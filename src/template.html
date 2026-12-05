@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14322b">
+<title>Epic Universe Day Map</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Figtree:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday field tool, used one-handed in a crowded park
+   IDEA the park's fold-out guide map, rebuilt from survey data and made live
+   PICTURE the 3D map itself, edge to edge, with the day's route as a red ribbon
+   COLOUR garden green ground, Celestial teal, warm stone; red is reserved for the walk you're on; GPS blue
+   TYPE Fraunces for titles + Figtree for text
+   LAYOUT full-screen map; slim header; swipeable stop cards at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#f6f3ec,#0f1714);--ink:light-dark(#14211c,#e9f0ec);--soft:light-dark(#55665e,#a8bab1);--card:light-dark(#ffffff,#18231f);--line:light-dark(#dfe5dc,#2a3832);--route:#e0342b;--teal:#14322b;--act:light-dark(#14322b,#2f8a6a);--actink:light-dark(#14322b,#a6e8cd);--gps:#1a73e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Figtree,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1{font:600 clamp(18px,4.6vw,24px)/1.1 Fraunces,Georgia,serif;margin:0;letter-spacing:-.01em}
+button{font:500 14px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;height:100%}
+#mapwrap{position:absolute;inset:0;overflow:hidden;background:#cdd8c3;touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ctl{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));display:grid;gap:6px}
+.ctl button{width:42px;height:42px;min-height:42px;min-width:42px;padding:0;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.layers{position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 64px)}
+.layers button{min-height:34px;font-size:13px;padding:0 10px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.layers button[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
+#compass.on{background:var(--act);color:#fff;border-color:var(--act)}
+#loc{position:absolute;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);height:44px;padding:0 14px;background:var(--gps);color:#fff;border:0;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#loc.on{background:#fff;color:var(--gps)}
+#gpsmsg{position:absolute;left:8px;right:120px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:rgba(20,33,28,.92);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;display:none}
+#bar{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));height:58px;display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#bar>button:not(#now){height:46px;min-height:46px;width:44px;padding:0;font-size:20px;flex:none;border-radius:12px}
+#bar #next{background:var(--act);color:#fff;border-color:var(--act)}
+#bar #done{background:var(--card);color:light-dark(#1f8a4c,#6fdc9c);border:2px solid light-dark(#1f8a4c,#4cc283);font-weight:700;font-size:22px}
+#bar #done.is{background:#1f8a4c;color:#fff}
+.late{color:light-dark(#b3261e,#ff8a80);font-weight:700}.early{color:light-dark(#1f7a45,#7ee0a6);font-weight:700}
+#info li.done{color:var(--soft)}#info li.done span:not(.ck){text-decoration:line-through}
+#info li .ck{margin-left:auto;color:light-dark(#1f8a4c,#6fdc9c);font-weight:700;white-space:nowrap}
+.adj{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.adj button{min-height:40px;height:40px;font-size:14px}
+.adj .u{color:light-dark(#b3261e,#ff8a80)}
+#toast{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:none;align-items:center;gap:10px;background:#14211c;color:#fff;border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:5}
+#toast.show{display:flex}
+#pop{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:6;max-height:60%;overflow:auto}
+#pop .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -6px 0 8px}
+#pop h2{font-size:17px;margin:2px 0 4px;line-height:1.25}
+#pop p{margin:6px 0;font-size:14px;color:var(--soft)}
+#pop .lk{display:grid;gap:8px;margin-top:10px}
+#pop a,#pop .go{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+#pop a.ph{background:#1a73e8;color:#fff;border-color:#1a73e8}
+#pop .go{width:100%;background:var(--act);color:#fff;border-color:var(--act)}
+#pop small{display:block;color:var(--soft);font-size:12px;margin-top:8px}
+#toast span{flex:1;min-width:0}
+#toast button{background:#fff;color:#b3261e;border:0;font-weight:700;min-height:42px}
+#info li .unck{margin-left:auto;min-height:34px;height:34px;padding:0 10px;font-size:13px;color:light-dark(#b3261e,#ff8a80);border-color:light-dark(#f0c9c5,#6b2a26);flex:none}
+#now{flex:1;min-width:0;height:46px;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;padding:0 4px}
+#now .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+#now .tx{min-width:0;flex:1}
+#now .l1{display:flex;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}
+#now .t{font-weight:700;font-size:15px;flex:none}
+#now .nm{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+#now .l2{font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#info{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);max-height:55%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
+#info.open{display:block}
+#info h2{font-size:17px;margin:2px 0 4px;line-height:1.25}
+#info p{margin:6px 0;font-size:14px;color:var(--soft)}
+#info .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -6px 0 8px}
+#info ol{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
+#info li{display:flex;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+#info li b{min-width:66px;white-space:nowrap}
+#info li.on{color:var(--actink);font-weight:700;background:light-dark(#e8f1ec,#21372f)}
+#info details summary{cursor:pointer;font-size:13px;color:var(--soft);padding:8px 0}
+#info details p{font-size:13px}
+.badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.b-no{background:#ffe6cc;color:#8a3c00}.b-ex{background:#dff3e6;color:#145a2c}.b-show{background:#ece3fb;color:#4b2a8a}.b-food{background:#fff0d6;color:#7a4a00}.b-go{background:#e3eef8;color:#0b4a7a}
+</style>
+<div id="app">
+<div id="mapwrap">
+  <canvas id="map" aria-label="3D map of Universal Epic Universe with your walking route"></canvas>
+  <div class="layers">
+    <button id="lyFood" aria-pressed="false" type="button">Food</button>
+    <button id="lyShop" aria-pressed="false" type="button">Shops</button>
+    <button id="lyWc" aria-pressed="true" type="button">WC</button>
+    <button id="lyAll" aria-pressed="false" type="button">Whole day</button>
+  </div>
+  <div class="ctl">
+    <button id="zin" type="button" aria-label="Zoom in">+</button>
+    <button id="zout" type="button" aria-label="Zoom out">&minus;</button>
+    <button id="rl" type="button" aria-label="Rotate left">&#8634;</button>
+    <button id="rr" type="button" aria-label="Rotate right">&#8635;</button>
+    <button id="tilt" type="button" aria-label="Switch 2D or 3D">2D</button>
+    <button id="compass" type="button" aria-label="Compass: rotate map with phone" aria-pressed="false"><span id="cn" style="display:inline-block;line-height:1"><span style="display:block;width:0;height:0;margin:0 auto 1px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid currentColor"></span>N</span></button>
+  </div>
+  <div id="gpsmsg" role="status"></div>
+  <button id="loc" type="button">Locate me</button>
+  <div id="info" role="dialog" aria-label="Stop details">
+    <button class="close" id="infoX" type="button" aria-label="Close details">&times;</button>
+    <div id="infoBody"></div>
+    <ol id="list"></ol>
+    <details><summary>About this map, accuracy and extras</summary>
+      <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates.</p>
+      <p><b>Route:</b> follows mapped walkways. Inside Super Nintendo World's entry and its warp-pipe portal the line is approximate. Follow park signs for the exact queue door.</p>
+      <p><b>Times:</b> walk times assume about 65 m a minute in crowds. Check show times and park hours in the Universal app that morning; posted hours for 12/19 are 10 AM to 10 PM.</p>
+      <p><b>Not pinned:</b> the nighttime spectacular, the Bowser Jr. challenge, character meets (Mario and Luigi, Peach, Toad, Donkey Kong, Toothless and friends, Dark Universe monsters). Their exact spots aren't in the map data.</p>
+      <p><b>GPS:</b> tap Locate me and allow location; phone GPS is usually within 5 to 15 m.</p>
+      <p><b>Compass:</b> tap the compass button to turn the map with your phone; tap it again for north up. Phone compasses can be 10 to 20 degrees off near metal and big rides; if it drifts, wave the phone in a figure 8. Rotating the map by hand switches the compass off.</p>
+    </details>
+  </div>
+  <div id="pop" role="dialog" aria-label="Stop" style="display:none"><button class="close" id="popX" type="button" aria-label="Close">&times;</button><div id="popB"></div></div>
+  <div id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
+  <div id="bar">
+    <button id="prev" type="button" aria-label="Previous stop">&#8249;</button>
+    <button id="now" type="button" aria-label="Show stop details"></button>
+    <button id="done" type="button" aria-label="Mark this stop done">&#10003;</button>
+    <button id="next" type="button" aria-label="Next stop">&#8250;</button>
+  </div>
+</div>
+</div>
+
+<script>
+{
+const RAW=`__DATA__`;
+const STOPS=__STOPS__;
+const LEGS=__LEGS__;
+const STEPS=__STEPS__;
+const LAT0=28.4435,LON0=-81.4477,KX=Math.cos(LAT0*Math.PI/180)*111320,KY=110574,X0=-470,Y0=-180;
+
+const F=[],PTS=[];
+for(const line of RAW.split('\n')){const [k,n,h,ly,c]=line.split('|');
+  if(k.endsWith('*')){for(const s of c.split(' ')){if(!s)continue;const [x,y]=s.split(',').map(Number);PTS.push({k:k.slice(1,-1),n:'',x,y})}continue}
+  if(k[0]==='.'){const [x,y]=c.split(',').map(Number);PTS.push({k:k.slice(1),n,x,y});continue}
+  const p=[];let x=0,y=0;c.split(' ').forEach((s,i)=>{if(!s)return;const [a,b]=s.split(',').map(Number);if(i===0){x=a;y=b}else{x+=a;y+=b}p.push([x,y])});
+  F.push({k,n,h:+h||0,ly:ly===''?null:+ly,p});
+}
+const LANDS=F.filter(f=>f.k==='LAND');
+function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function cen(p){let x=0,y=0;for(const q of p){x+=q[0];y+=q[1]}return [x/p.length,y/p.length]}
+function area(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]+p[i][0])*(p[j][1]-p[i][1]);return Math.abs(a/2)}
+function landOf(x,y){for(const l of LANDS)if(inPoly(x,y,l.p))return l.n.split(':')[0].split(' ').slice(-1)[0];return ''}
+const PAL={Park:['#ece2cc','#3f7d7a','#e7eadc'],Berk:['#b08a60','#6b4a2f','#e4d6b8'],Universe:['#857c80','#3d3743','#d3cfcc'],World:['#efc25a','#3d86c6','#f3e3b4'],Magic:['#ddd1bc','#56677a','#e2ddd3'],'':['#d3cabb','#9a948a','#d8dccd']};
+const HT={'Harry Potter and the Battle at the Ministry':30,'Le Cirque Arcanus':20,'Le Cirque Arcanus Tent':14,'Mario Kart: Bowser’s Challenge':26,'Mine-Cart Madness':12,'Monsters Unchained: The Frankenstein Experiment':24,'The Untrainable Dragon':18,'Universal Helios Grand Hotel':45,'Mead Hall':14,'Chronos Portal':36,'How To Train Your Dragon: Isle of Berk Portal':14,'Dark Universe Portal':14,'Super Nintendo World Portal':12,'The Wizarding World of Harry Potter: Ministry of Magic Portal':14,'Stardust Racers':10,"Hiccup's Wing Gliders":8,'Fyre Drill':6,'Curse of the Werewolf':8};
+const FOODN=/Tavern|Café|CelesTiki|Atlantic|Blue Dragon|Meteor|Star Sui|Comet|Bar Zenith|Plastered|Starbucks|Lacey|Frosty|Food Court|Mead Hall|Spit Fyre|Hooligan/;
+let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const BLD=[],ROOF=[],ROCK=[];
+for(const f of F){if(f.p.length<3)continue;const c=cen(f.p),L=landOf(c[0],c[1]),pal=PAL[L]||PAL[''];
+  if(f.k==='B'){const a=area(f.p);let h=HT[f.n]||(a<40?4:a<300?7:a<1500?10:14);let wall=pal[0],roof=pal[1];if(f.n==='Chronos Portal'){wall='#c9a24a';roof='#e7c76a'}if(f.n==='Universal Helios Grand Hotel'){wall='#ebe2d1';roof='#b49a6e'}const ghost=/Portal/.test(f.n)||(f.p[0][0]===467&&f.p[0][1]===309)||(f.ly===2&&!f.n);BLD.push({p:f.p,h,c,wall,roof,n:f.n,food:FOODN.test(f.n),ghost})}
+  else if(f.k==='R'){ROOF.push({p:f.p,h:f.n==='Constellation Carousel'?11:6,c,n:f.n})}
+  else if(f.k==='K'){ROCK.push({p:f.p,h:2+rnd()*2,c})}}
+const TREES=PTS.filter(p=>p.k==='t').map(p=>({x:p.x,y:p.y,r:2.4+rnd()*1.4,h:4.5+rnd()*2.5,g:rnd()}));
+const LAMPS=PTS.filter(p=>p.k==='l'),FOUNT=PTS.filter(p=>p.k==='f'),WC=PTS.filter(p=>p.k==='w');
+const POI=PTS.filter(p=>p.n&&p.k!=='r');
+const COAST=[];for(const f of F)if(f.k==='C'){const c=cen(f.p);const star=c[0]>520&&c[0]<760&&c[1]>290&&c[1]<480&&f.ly===null;const z=star?18:f.ly===null?4:[2,9,15,21][Math.max(0,Math.min(3,f.ly))];for(let i=1;i<f.p.length;i++)COAST.push({a:f.p[i-1],b:f.p[i],z,star})}
+
+const cv=document.getElementById('map'),ctx=cv.getContext('2d'),wrap=document.getElementById('mapwrap');
+let W=0,H=0,DPR=1;
+const cam={x:520,y:500,s:1,a:Math.PI/4,t:0.72};
+let ca=0,sa=0,ct=0,st=0;
+const S={step:0,all:false,food:false,shop:false,wc:true,gps:null};
+function upd(){ca=Math.cos(cam.a);sa=Math.sin(cam.a);ct=Math.cos(cam.t);st=Math.sin(cam.t)}
+function P(x,y,z){const dx=x-cam.x,dy=y-cam.y,xr=dx*ca-dy*sa,yr=dx*sa+dy*ca;return [W/2+xr*cam.s,H/2+(yr*ct-(z||0)*st)*cam.s,yr]}
+function depth(x,y){const dx=x-cam.x,dy=y-cam.y;return dx*sa+dy*ca}
+function path(p,z){ctx.beginPath();p.forEach((q,i)=>{const s=P(q[0],q[1],z);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])})}
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b=n&255;const m=v=>Math.max(0,Math.min(255,Math.round(f<1?v*f:v+(255-v)*(f-1))));return `rgb(${m(r)},${m(g)},${m(b)})`}
+const SUN=[0.62,0.38];const LD=[-0.6,-0.8];
+let grass=null;
+function mkGrass(){const c=document.createElement('canvas');c.width=c.height=24;const g=c.getContext('2d');g.fillStyle='#98cf7f';g.fillRect(0,0,24,24);for(let i=0;i<26;i++){g.fillStyle=i%2?'#86c26c':'#a9da8f';g.fillRect(rnd()*24,rnd()*24,2,2)}grass=ctx.createPattern(c,'repeat')}
+
+function draw(){
+  upd();ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#c7d3bc';ctx.fillRect(0,0,W,H);
+  for(const l of LANDS){const L=l.n.split(':')[0].split(' ').slice(-1)[0];path(l.p,0);ctx.closePath();ctx.fillStyle=(PAL[L]||PAL[''])[2];ctx.fill()}
+  for(const f of F){if(f.k==='G'&&f.p.length>2){path(f.p,0);ctx.closePath();ctx.fillStyle=grass;ctx.fill()}else if(f.k==='P'){path(f.p,0);ctx.closePath();ctx.fillStyle='#f5b3d2';ctx.fill()}}
+  for(const f of F)if(f.k==='W'&&f.p.length>2){path(f.p,0);ctx.closePath();ctx.fillStyle='#6fb3e4';ctx.fill();ctx.strokeStyle='#a9d6f3';ctx.lineWidth=Math.max(1,cam.s*.6);ctx.stroke()}
+  const pw=Math.max(2.2,3.6*cam.s);ctx.lineCap='round';ctx.lineJoin='round';
+  for(const f of F)if(f.k==='FA'){path(f.p,0);ctx.closePath();ctx.fillStyle='#efe4c9';ctx.fill()}
+  for(const pass of [0,1])for(const f of F)if(f.k==='F'||f.k==='ST'){path(f.p,f.ly>0?1:0);ctx.strokeStyle=pass?'#f1e7cf':'#cdb98f';ctx.lineWidth=pass?pw:pw+Math.max(1.2,cam.s*.9);ctx.stroke()}
+  for(const f of F)if(f.k==='BR'&&f.p.length>2){path(f.p,1);ctx.closePath();ctx.fillStyle='#e6d6b5';ctx.fill();ctx.strokeStyle='#8a7a5c';ctx.lineWidth=1;ctx.stroke()}
+  for(const f of FOUNT){const s=P(f.x,f.y,0);ctx.fillStyle='#e8f6ff';ctx.beginPath();ctx.arc(s[0],s[1],Math.max(1.5,cam.s*.7),0,7);ctx.fill()}
+  drawRoute();
+  if(st>0.05){ctx.fillStyle='rgba(25,40,30,.20)';ctx.beginPath();
+    for(const b of BLD){if(b.ghost)continue;const sx=SUN[0]*b.h,sy=SUN[1]*b.h;const p=b.p;for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length];const s1=P(a[0],a[1],0),s2=P(c[0],c[1],0),s3=P(c[0]+sx,c[1]+sy,0),s4=P(a[0]+sx,a[1]+sy,0);ctx.moveTo(s1[0],s1[1]);ctx.lineTo(s2[0],s2[1]);ctx.lineTo(s3[0],s3[1]);ctx.lineTo(s4[0],s4[1]);ctx.closePath()}}
+    ctx.fill('nonzero');
+    ctx.fillStyle='rgba(25,40,30,.18)';ctx.beginPath();for(const t of TREES){const s=P(t.x+SUN[0]*t.h,t.y+SUN[1]*t.h,0);ctx.moveTo(s[0]+t.r*cam.s,s[1]);ctx.ellipse(s[0],s[1],t.r*cam.s,t.r*cam.s*ct,0,0,7)}ctx.fill()}
+  const RP=[];if(st>0.05)for(let i=0;i<LEGS.length;i++){if(!(S.all||i===S.step-1||S.step===0&&i===0))continue;const p=LEGS[i].path;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/3));for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,y=a[1]+(b[1]-a[1])*k/n;const s=P(x,y,0);if(s[0]>-20&&s[0]<W+20&&s[1]>-20&&s[1]<H+20)RP.push(s)}}}
+  for(const b of BLD){b.occ=false;if(!RP.length||b.ghost)continue;let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of b.p){const s1=P(q[0],q[1],0),s2=P(q[0],q[1],b.h);x0=Math.min(x0,s1[0],s2[0]);x1=Math.max(x1,s1[0],s2[0]);y0=Math.min(y0,s1[1],s2[1]);y1=Math.max(y1,s1[1],s2[1])}const bd=depth(b.c[0],b.c[1]);for(const r of RP){if(r[0]>x0&&r[0]<x1&&r[1]>y0&&r[1]<y1&&r[2]<bd+2){const sc=[];for(const q of b.p){const s=P(q[0],q[1],b.h);sc.push([s[0],s[1]])}const bs=[];for(const q of b.p){const s=P(q[0],q[1],0);bs.push([s[0],s[1]])}if(inPoly(r[0],r[1],sc)||inPoly(r[0],r[1],bs)||(r[1]<Math.max(...bs.map(v=>v[1]))&&r[1]>Math.min(...sc.map(v=>v[1]))&&r[0]>x0+2&&r[0]<x1-2)){b.occ=true;break}}}}
+  const O=[];
+  for(const b of BLD)O.push([depth(b.c[0],b.c[1]),1,b]);
+  for(const r of ROOF)O.push([depth(r.c[0],r.c[1]),2,r]);
+  for(const r of ROCK)O.push([depth(r.c[0],r.c[1]),3,r]);
+  for(const t of TREES)O.push([depth(t.x,t.y),4,t]);
+  if(cam.s>1.3)for(const l of LAMPS)O.push([depth(l.x,l.y),5,l]);
+  for(const c of COAST)O.push([depth((c.a[0]+c.b[0])/2,(c.a[1]+c.b[1])/2),6,c]);
+  STOPS.forEach((s,i)=>{if(i>0)O.push([depth(s.xy[0],s.xy[1])+0.01,7,i])});
+  O.sort((a,b)=>a[0]-b[0]);
+  for(const [d,k,o] of O){if(k===1||k===3)prism(o,k===3);else if(k===2)canopy(o);else if(k===4)tree(o);else if(k===5)lamp(o);else if(k===6)coaster(o);else pin(o)}
+  xray();
+  if(S.gps)gpsDot();
+  labels();
+}
+function prism(b,rock){const p=b.p,h=b.h;ctx.globalAlpha=b.ghost?0.42:b.occ?0.3:1;const W2=[];for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length];W2.push([depth((a[0]+c[0])/2,(a[1]+c[1])/2),a,c])}
+  W2.sort((x,y)=>x[0]-y[0]);const base=rock?'#9c8668':b.wall;
+  if(st>0.05)for(const [d,a,c] of W2){const ex=c[0]-a[0],ey=c[1]-a[1],L=Math.hypot(ex,ey)||1;const f=0.62+0.38*Math.abs((ey*LD[0]-ex*LD[1])/L);const s1=P(a[0],a[1],0),s2=P(c[0],c[1],0),s3=P(c[0],c[1],h),s4=P(a[0],a[1],h);ctx.beginPath();ctx.moveTo(s1[0],s1[1]);ctx.lineTo(s2[0],s2[1]);ctx.lineTo(s3[0],s3[1]);ctx.lineTo(s4[0],s4[1]);ctx.closePath();ctx.fillStyle=shade(base,f);ctx.fill()}
+  path(p,st>0.05?h:0);ctx.closePath();ctx.fillStyle=rock?'#b39c7c':shade(b.roof,1.12);ctx.fill();ctx.strokeStyle=rock?'#7d6a50':shade(b.roof,0.7);ctx.lineWidth=1;ctx.stroke();ctx.globalAlpha=1}
+function canopy(r){const z=st>0.05?r.h:0;if(st>0.05){for(const q of [r.p[0],r.p[Math.floor(r.p.length/2)]]){const a=P(q[0],q[1],0),b=P(q[0],q[1],z);ctx.strokeStyle='#8f8676';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}}
+  path(r.p,z);ctx.closePath();ctx.fillStyle=r.n==='Constellation Carousel'?'#3b8c8a':'rgba(246,238,222,.92)';ctx.fill();ctx.strokeStyle=r.n==='Constellation Carousel'?'#d8b24a':'#b9a98a';ctx.lineWidth=r.n?2:1;ctx.stroke()}
+function tree(t){const b=P(t.x,t.y,0),c=P(t.x,t.y,st>0.05?t.h:0),R=Math.max(1.6,t.r*cam.s);if(st>0.05){ctx.strokeStyle='#6b4f33';ctx.lineWidth=Math.max(1,cam.s*.5);ctx.beginPath();ctx.moveTo(b[0],b[1]);ctx.lineTo(c[0],c[1]);ctx.stroke()}
+  const g=ctx.createRadialGradient(c[0]-R*.35,c[1]-R*.4,R*.1,c[0],c[1],R);g.addColorStop(0,t.g>.5?'#9bd16e':'#8fcb6a');g.addColorStop(1,t.g>.5?'#2f6b35':'#3c7a3a');ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],R,0,7);ctx.fill()}
+function lamp(l){const a=P(l.x,l.y,0),b=P(l.x,l.y,st>0.05?4.5:0);ctx.strokeStyle='#3a3a3a';ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.fillStyle='#ffe6a0';ctx.beginPath();ctx.arc(b[0],b[1],Math.max(1.5,cam.s*.4),0,7);ctx.fill()}
+function coaster(c){const z=st>0.05?c.z:0;const a=P(c.a[0],c.a[1],z),b=P(c.b[0],c.b[1],z);if(st>0.05&&z>3){const g=P(c.a[0],c.a[1],0);ctx.strokeStyle='rgba(90,90,90,.55)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(a[0],a[1]);ctx.stroke()}
+  ctx.strokeStyle=c.star?'#2d4f8f':'#5a6670';ctx.lineWidth=Math.max(1.5,cam.s*.9);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+const TCOL={no:'#ef6c00',ex:'#1f8a4c',show:'#6a3fc2',food:'#8d5a2b',go:'#1a73e8'};
+function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0;const g=P(s.xy[0],s.xy[1],0),t=P(s.xy[0],s.xy[1],z);
+  if(st>0.05){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
+  const dn=typeof DONE!=='undefined'&&DONE[i]!==undefined;const r=on?17:12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=dn?'#8b958f':TCOL[stp.type];ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.font=`700 ${on?15:12}px Figtree,system-ui,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dn?'\u2713':String(i),t[0],t[1]+1);s._pc=[t[0],t[1],r+6];s._scr=[t[0],t[1]-r-4]}
+function drawRoute(){const show=(i)=>S.all||i===S.step-1||S.step===0&&i===0;
+  for(let i=0;i<LEGS.length;i++){if(show(i))continue;path(LEGS[i].path,0.2);ctx.strokeStyle='rgba(60,75,70,.5)';ctx.lineWidth=Math.max(1.5,cam.s*1.2);ctx.setLineDash([4,5]);ctx.stroke();ctx.setLineDash([])}
+  for(let i=0;i<LEGS.length;i++){if(!show(i))continue;const p=LEGS[i].path;path(p,0.2);ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(7,cam.s*4.2);ctx.stroke();ctx.strokeStyle='#e0342b';ctx.lineWidth=Math.max(4.5,cam.s*2.8);ctx.stroke();
+    let acc=0;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let d=(acc>0?24-acc%24:12);while(d<L){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;const s0=P(x,y,0.2),s1=P(x+(b[0]-a[0])/L,y+(b[1]-a[1])/L,0.2);const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);const k=Math.max(4,cam.s*1.6);ctx.save();ctx.translate(s0[0],s0[1]);ctx.rotate(ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(-k*.7,-k*.75);ctx.lineTo(-k*.3,0);ctx.lineTo(-k*.7,k*.75);ctx.closePath();ctx.fill();ctx.restore();d+=24}acc+=L}}}
+function xray(){if(st<0.05)return;ctx.save();ctx.globalAlpha=0.55;for(let i=0;i<LEGS.length;i++){if(!(S.all||i===S.step-1||S.step===0&&i===0))continue;path(LEGS[i].path,0.2);ctx.setLineDash([6,6]);ctx.strokeStyle='#e0342b';ctx.lineWidth=Math.max(3,cam.s*1.6);ctx.stroke()}ctx.restore();ctx.setLineDash([])}
+function gpsDot(){const g=S.gps;const n=28;ctx.beginPath();for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;const s=P(g.x+Math.cos(a)*g.acc,g.y+Math.sin(a)*g.acc,0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}ctx.fillStyle='rgba(26,115,232,.16)';ctx.fill();ctx.strokeStyle='rgba(26,115,232,.5)';ctx.lineWidth=1;ctx.stroke();
+  if(S.head!=null){const h=S.head*Math.PI/180,L=Math.max(24,70/cam.s),w=0.45;const c0=P(g.x,g.y,0),c1=P(g.x+Math.sin(h-w)*L,g.y-Math.cos(h-w)*L,0),c2=P(g.x+Math.sin(h+w)*L,g.y-Math.cos(h+w)*L,0);const gr=ctx.createLinearGradient(c0[0],c0[1],(c1[0]+c2[0])/2,(c1[1]+c2[1])/2);gr.addColorStop(0,'rgba(26,115,232,.75)');gr.addColorStop(1,'rgba(26,115,232,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.lineTo(c2[0],c2[1]);ctx.closePath();ctx.fill()}
+  const s=P(g.x,g.y,0);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],7,0,7);ctx.fill()}
+function labels(){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=[];const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)};
+  if(S.gps){const s=P(S.gps.x,S.gps.y,0);put(s[0],S.head!=null?s[1]+30:s[1]-12,'You','700 13px Figtree,sans-serif','#1a73e8')}
+  STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'700 15px Figtree,sans-serif':'700 13px Figtree,sans-serif',on?'#14211c':'#3b4a43')});
+  const zt=st>0.05;
+  for(const l of LANDS){if(cam.s>2.2)continue;const c=cen(l.p);const s=P(c[0],c[1],0);put(s[0],s[1],l.n.replace('How To Train Your Dragon: ','').replace('The Wizarding World of Harry Potter: ',''),'700 14px Figtree,system-ui,sans-serif','#2c3a34')}
+  if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);put(s[0],s[1],'WC','700 12px Figtree,sans-serif','#0b4a7a')}
+  for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'500 12px Figtree,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c')}
+  if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],b.n.replace(' Pan-Asian Restaurant',''),'500 12px Figtree,sans-serif','#7a4a00')}
+  if(cam.s>1.6)for(const b of BLD){if(!b.n||b.food||HT[b.n]===undefined)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],b.n.replace('Harry Potter and the ','').replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained').replace(': Bowser’s Challenge','').replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ',''),'500 12px Figtree,sans-serif','#3b4a43')}}
+
+let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;req()}
+const ro=new ResizeObserver(()=>{resize();if(!fitted){fitAll();fitted=true}});let fitted=false;ro.observe(wrap);
+function fit(pts,pad){upd();const PL=12,PR=58,PT=52,PB=78;let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of pts){const dx=q[0],dy=q[1];const xr=dx*ca-dy*sa,yr=(dx*sa+dy*ca)*ct;a=Math.min(a,xr);c=Math.max(c,xr);b=Math.min(b,yr);d=Math.max(d,yr)}
+  const s=Math.min((W-PL-PR-pad)/Math.max(30,c-a),(H-PT-PB-pad)/Math.max(30,d-b));cam.s=Math.max(0.35,Math.min(9,s));const mx=(a+c)/2,my=(b+d)/2/ct;cam.x=mx*ca+my*sa;cam.y=-mx*sa+my*ca;const ox=(PL-PR)/2,oy=(PT-PB)/2,xr=-ox/cam.s,yr=-oy/(cam.s*ct);cam.x+=xr*ca+yr*sa;cam.y+=-xr*sa+yr*ca;req()}
+function fitAll(){const p=[];for(const l of LANDS)p.push(...l.p);fit(p,10)}
+function focus(i){if(S.all){fitAll();return}const pts=i===0?[[722,757],[600,620]]:LEGS[i-1].path;fit(pts,110);cam.s=Math.min(cam.s,4.2);req()}
+
+const TC={no:'#ef6c00',ex:'#1f8a4c',show:'#6a3fc2',food:'#8d5a2b',go:'#1a73e8'};
+const info=document.getElementById('info'),nowB=document.getElementById('now'),list=document.getElementById('list'),doneB=document.getElementById('done');
+const pm=s=>{const m=s.match(/(\d+):(\d+)\s*(AM|PM)/);let h=+m[1]%12;if(m[3]==='PM')h+=12;return h*60+ +m[2]};
+const fmt=v=>{v=Math.round(v);let h=Math.floor(v/60)%24,m=((v%60)+60)%60;const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+const A=STEPS.map(s=>pm(s.time));
+const KEY='epicDay1219done';let DONE={};try{DONE=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){DONE={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DONE))}catch(e){}};
+function proj(){const ks=Object.keys(DONE).map(Number);const t=A.slice();if(!ks.length)return {t,shift:0,k:-1};const k=Math.max(...ks);let shift=0;
+  if(k+1<A.length){let arr=DONE[k]+STEPS[k+1].walk;if(k+1===1)arr=Math.max(arr,A[1]);shift=Math.round(arr-A[k+1])}
+  for(let j=k+1;j<A.length;j++)t[j]=A[j]+shift;return {t,shift,k}}
+function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
+function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
+  const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
+  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${P0.k>=0&&!dn?stat(P0.shift):(i?('walk ~'+s.walk+' min, '+LEGS[i-1].m+' m'):'doors open 10:00 AM')}</span></span>`;
+  doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');
+  const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
+  let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
+  if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
+  body+=`</div><div class="meta" style="font-size:13px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>`;
+  if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
+  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:#1f8a4c;color:#fff;border-color:#1f8a4c">&#10003; Mark done now</button></div>`;
+  document.getElementById('infoBody').innerHTML=body;
+  list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('');
+  list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();render()}});
+  list.querySelectorAll('li').forEach((el,k)=>{el.onclick=()=>{pick(k);info.classList.remove('open')};el.onkeydown=e=>{if(e.key==='Enter'){pick(k);info.classList.remove('open')}}});
+  req()}
+const pop=document.getElementById('pop');
+function ll(xy){return [LAT0-(xy[1]+Y0)/KY,LON0+(xy[0]+X0)/KX]}
+function openPop(i){const s=STEPS[i],P0=proj(),dn=DONE[i]!==undefined;const [la,lo]=ll(STOPS[i].xy);
+  const q=encodeURIComponent('Epic Universe '+s.title+' entrance');
+  const tm=dn?'Done '+fmt(DONE[i]):(P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
+  document.getElementById('popB').innerHTML=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${tm}</b></div><p><b>Look for:</b> ${s.cue}</p>
+   <div class="lk"><a class="ph" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Photos of the entrance</a><a href="https://www.google.com/maps/search/?api=1&query=${la.toFixed(6)},${lo.toFixed(6)}" target="_blank" rel="noopener">Open this spot in Google Maps</a><button class="go" type="button" id="popGo">Show my route here</button></div>
+   <small>Photos open in Google, from people who've visited. The Google Maps pin is at the entrance spot shown on this map.</small>`;
+  info.classList.remove('open');toast.classList.remove('show');pop.style.display='block';
+  document.getElementById('popGo').onclick=()=>{pop.style.display='none';pick(i)}}
+document.getElementById('popX').onclick=()=>{pop.style.display='none'};
+let toastTimer=0;const toast=document.getElementById('toast');let lastDone=null;
+function showToast(i){lastDone=i;document.getElementById('toastT').textContent=`\u2713 ${STEPS[i].short} marked done at ${fmt(DONE[i])}`;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),9000)}
+document.getElementById('toastU').onclick=()=>{if(lastDone===null)return;delete DONE[lastDone];save();toast.classList.remove('show');pick(lastDone);lastDone=null};
+function markDone(i){DONE[i]=nowMin();save();showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render()}
+document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;const v=b.dataset.adj,i=S.step;
+  if(v==='now'){markDone(i);return}if(v==='undo'){delete DONE[i];save();render();return}DONE[i]+= +v;save();render()});
+doneB.onclick=()=>{if(DONE[S.step]===undefined)markDone(S.step);else info.classList.add('open')};
+function pick(i){S.step=Math.max(0,Math.min(STEPS.length-1,i));render();focus(S.step);distText()}
+nowB.onclick=()=>{toast.classList.remove('show');pop.style.display='none';info.classList.toggle('open')};
+document.getElementById('infoX').onclick=()=>info.classList.remove('open');
+document.getElementById('next').onclick=()=>pick(S.step===STEPS.length-1?0:S.step+1);
+document.getElementById('prev').onclick=()=>pick(S.step-1);
+const tog=(id,key)=>{const b=document.getElementById(id);b.onclick=()=>{S[key]=!S[key];b.setAttribute('aria-pressed',S[key]);if(key==='all')focus(S.step);req()}};
+tog('lyFood','food');tog('lyShop','shop');tog('lyWc','wc');tog('lyAll','all');
+document.getElementById('zin').onclick=()=>{cam.s=Math.min(9,cam.s*1.4);req()};
+document.getElementById('zout').onclick=()=>{cam.s=Math.max(0.35,cam.s/1.4);req()};
+document.getElementById('rl').onclick=()=>{stopHead();cam.a-=Math.PI/8;req();comp()};
+document.getElementById('rr').onclick=()=>{stopHead();cam.a+=Math.PI/8;req();comp()};
+document.getElementById('tilt').onclick=e=>{cam.t=cam.t>0.05?0:0.72;e.currentTarget.textContent=cam.t>0.05?'2D':'3D';req()};
+const compB=document.getElementById('compass');function comp(){document.getElementById('cn').style.transform=`rotate(${cam.a}rad)`}comp();
+let headOn=false,head=null,lastEv=0,oriOn=false;
+function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if((e.absolute||e.type==='deviceorientationabsolute')&&e.alpha!==null)h=360-e.alpha;if(h===null||isNaN(h))return;
+  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=((h+so)%360+360)%360;lastEv=Date.now();
+  if(head===null)head=h;else{const d=((h-head+540)%360)-180;head=(head+d*0.25+360)%360}S.head=head;if(headOn){cam.a=-head*Math.PI/180;comp()}req()}
+function headMode(on){headOn=on;compB.classList.toggle('on',on);compB.setAttribute('aria-pressed',on);if(!on){cam.a=0;comp();req()}}
+compB.onclick=async()=>{if(headOn){headMode(false);return}
+  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);try{if(iOS&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){say('Compass permission was declined.');setTimeout(()=>say(''),5000);return}}}catch(e){}
+  if(!oriOn){window.addEventListener('deviceorientationabsolute',onOri,true);window.addEventListener('deviceorientation',onOri,true);oriOn=true}
+  headMode(true);if(head!==null){cam.a=-head*Math.PI/180;comp();req()}
+  const t0=Date.now();setTimeout(()=>{if(headOn&&lastEv<t0){headMode(false);say(window.isSecureContext?'No compass reading from this phone. Try waving it in a figure 8 to calibrate, then tap the compass again.':'The compass needs the https link of this map in Chrome.');setTimeout(()=>say(''),6000)}},2500)};
+const stopHead=()=>{if(headOn)headMode(false)};
+
+const ptrs=new Map();let last=null;
+let tap=null;cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=null;tap=ptrs.size===1?{x:e.clientX,y:e.clientY,t:Date.now()}:null});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=10)tap=null;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  if(ptrs.size===1){const dx=e.clientX-prev[0],dy=e.clientY-prev[1];const xr=dx/cam.s,yr=dy/(cam.s*ct);cam.x-=xr*ca+yr*sa;cam.y-=-xr*sa+yr*ca;req()}
+  else if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),an=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]);if(last){cam.s=Math.max(0.35,Math.min(9,cam.s*d/last.d));if(!headOn){cam.a+=an-last.an;comp()}}last={d,an};req()}});
+const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});if(best>0)openPop(best)}tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
+
+const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');let watch=null,follow=false;
+function say(t){msg.textContent=t;msg.style.display=t?'block':'none'}
+function distText(){if(!S.gps||S.step===0)return;const s=STOPS[S.step].xy;const l2=nowB.querySelector('.l2');if(!l2)return;let g=l2.querySelector('.gd');if(!g){g=document.createElement('span');g.className='gd';l2.appendChild(g)}g.textContent=` · ${Math.round(Math.hypot(S.gps.x-s[0],S.gps.y-s[1]))} m away`}
+locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no location support.');return}
+  if(!window.isSecureContext){say('Location needs the https link of this map. Open it in Chrome from that link.');return}
+  if(watch!==null){follow=!follow;locB.classList.toggle('on',follow);if(follow&&S.gps){cam.x=S.gps.x;cam.y=S.gps.y;req()}return}
+  say('Finding you…');
+  try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};
+    const inside=x>60&&x<900&&y>-20&&y<880;say(inside?'':`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);
+    if(!follow&&inside){follow=true;locB.classList.add('on');cam.x=x;cam.y=y;cam.s=Math.max(cam.s,2.4)}else if(follow&&inside){cam.x=x;cam.y=y}
+    locB.textContent='Follow me';distText();req()},
+    err=>{say(err.code===1?'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');watch!==null&&navigator.geolocation.clearWatch(watch);watch=null},
+    {enableHighAccuracy:true,maximumAge:3000,timeout:20000})}catch(e){say('Location is not available in this view. Open the https link in Chrome.')}};
+
+mkGrass();resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={cam,req,pick,STOPS,S};
+}
+</script>
+</body>
+</html>

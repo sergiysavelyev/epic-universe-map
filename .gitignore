@@ -1,0 +1,4 @@
+src/blender/park.glb
+src/blender/*.blend1
+__pycache__/
+*.png

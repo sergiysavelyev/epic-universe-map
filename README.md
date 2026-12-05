@@ -1,0 +1,77 @@
+# Epic Universe Day Map
+
+A phone-first 3D map and day planner for one visit to Universal Epic Universe (Saturday, December 19, 2026), built for a Galaxy S25 Ultra in Chrome.
+
+**Live site:** https://sergiysavelyev.github.io/epic-universe-map/
+(`lite.html` is a lighter 2D version for weak signal or older phones.)
+
+## What it does
+
+- **3D park model** built in Blender from OpenStreetMap survey data: buildings, roofs, water, gardens, trees, lamps, fountains, coaster tracks, walls, planters, railings, statues and the parking lots.
+- **Two plans**, switched with the first chip at the top:
+  - **Express plan:** the fixed order built around the Express Pass. Dragon Racer's Rally (not on Express) is at opening.
+  - **Smart standby:** re-orders the remaining stops to finish soonest. It uses live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window. It re-plans every 2 minutes and on every ✓. It only swaps your next ride if that saves 8 minutes or more.
+- **Walking routes** on the mapped walkways, including parking to security, **Find** (search any ride, food, shop, restroom or lot and route to it) and **Save my car spot** for the walk back.
+- **Done tracking:** ✓ marks a stop finished, later times shift, and Undo/Uncheck fix mistakes. Progress is saved on the phone.
+- **Live GPS** dot, **compass mode** (map turns with the phone) and **live waits, status and show times** from ThemeParks.wiki.
+
+## Project layout
+
+```
+index.html, park.json, lite.html   the published site (GitHub Pages serves the repo root)
+build.sh                           rebuilds the site from src/
+src/
+  template3d.html                  the 3D app (three.js r128); placeholders are filled by build.py
+  template.html                    the 2D lite app
+  build.py                         injects data, stops, routes and the day's steps into a template
+  data.txt                         park features from OpenStreetMap (compact, delta-encoded)
+  parking.txt                      parking lots, drive aisles and the center walkway
+  extra.txt                        walls, retaining walls, railings, shrubs, pier, caves, splash pad
+  stops.json                       the 15 stops (entrance points) and route waypoints
+  route.py / legs.json             builds and stores the walking leg between consecutive stops
+  check.py                         verifies no route crosses a building
+  load.py                          reader for data.txt
+  blender/
+    textures.py                    draws the original wall/roof/ground textures (PIL)
+    gen.py                         builds the park model in Blender (bpy) and exports park.glb
+    glb2json.py                    converts park.glb into the self-contained park.json the app loads
+    EpicUniverseMap.blend          the Blender scene, for editing by hand
+tests/                             Playwright checks (headless Chromium with software WebGL)
+```
+
+## Building
+
+```bash
+./build.sh            # rebuild index.html and lite.html after editing src/
+./build.sh model      # also rebuild textures and the 3D model (pip install bpy pillow)
+python3 -m http.server 8765    # from the repo root, then open http://localhost:8765/
+```
+
+To change the day: edit the `S` list in `src/build.py` (times, titles, directions) and `src/stops.json` (where each stop is). Then run `python3 route.py` and `python3 check.py` in `src/`, and `./build.sh`.
+
+## Testing
+
+```bash
+pip install playwright && playwright install chromium
+python3 -m http.server 8765 &        # from the repo root
+cd tests && python3 reg3d.py         # full regression: done/undo, popups, live waits, compass, Find
+python3 standby.py                   # smart standby: switch, re-plan on ✓, undo, persistence
+python3 shotphone.py                 # phone-size screenshots in light and dark mode
+```
+
+The tests expect three.js under `/tmp/node_modules/three` (`npm i three@0.128.0 --prefix /tmp`) so they can run offline.
+
+## Accuracy and limits
+
+- Footprints and paths come from OpenStreetMap and are typically accurate to about a meter. Heights are estimates.
+- Statues are simple figures on plinths, not likenesses. Shrub placement inside a bed and the coaster trains are illustrative.
+- Super Nintendo World indoor paths and the walkway between Parking North and South are approximate.
+- Smart standby forecasts later waits with a typical-day crowd curve, scaled to the live waits. It is a model, not a promise. Show times are estimates until live times load.
+- GPS and compass need the https GitHub link and location permission in Chrome.
+
+## Data and credits
+
+- Map data © OpenStreetMap contributors, available under the Open Database License (ODbL).
+- Live waits, ride status and show times: Powered by ThemeParks.wiki.
+- Textures are original procedural drawings. No park photos or artwork are included. The photo links open a Google image search.
+- Not affiliated with or endorsed by Universal.

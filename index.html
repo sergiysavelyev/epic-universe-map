@@ -48,6 +48,9 @@ button:active{transform:scale(.95)}
 .layers{position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));display:flex;flex-wrap:nowrap;gap:6px;width:calc(100% - 66px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 2px 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .layers::-webkit-scrollbar{display:none}
 .layers button{flex:none;white-space:nowrap;min-height:34px;font-size:13px;padding:0 11px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.layers #lyMode{font-weight:700}
+.layers #lyMode.sm{background:#ef6c00;color:#fff;border-color:#ef6c00}
+#plan{font-size:13px;color:var(--soft);margin:4px 0 8px}#plan b{color:var(--ink)}
 .layers button[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
 #compass.on{background:var(--act);color:#fff;border-color:var(--act)}
 #loc{position:absolute;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);height:44px;padding:0 14px;background:var(--gps);color:#fff;border:0;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.25)}
@@ -118,6 +121,7 @@ button:active{transform:scale(.95)}
   <canvas id="map" aria-label="3D map of Universal Epic Universe with your walking route"></canvas>
   <div id="loadmsg" role="status">Loading 3D park…</div>
   <div class="layers">
+    <button id="lyMode" aria-pressed="false" type="button">Express plan</button>
     <button id="lyFind" aria-pressed="false" type="button">Find</button>
     <button id="lyFood" aria-pressed="false" type="button">Food</button>
     <button id="lyShop" aria-pressed="false" type="button">Shops</button>
@@ -137,6 +141,7 @@ button:active{transform:scale(.95)}
   <div id="info" role="dialog" aria-label="Stop details">
     <button class="close" id="infoX" type="button" aria-label="Close details">&times;</button>
     <div id="infoBody"></div>
+    <div id="plan"></div>
     <ol id="list"></ol>
     <details><summary>About this map, accuracy and extras</summary>
       <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates.</p>
@@ -145,6 +150,7 @@ button:active{transform:scale(.95)}
       <p><b>Not pinned:</b> the nighttime spectacular, the Bowser Jr. challenge, character meets (Mario and Luigi, Peach, Toad, Donkey Kong, Toothless and friends, Dark Universe monsters). Their exact spots aren't in the map data.</p>
       <p><b>3D model:</b> built in Blender from the same survey footprints; roofs, window bands and materials are an artistic rendering, not exact facades. <a href="lite.html">Switch to the lite map</a> to save battery.</p>
       <p><b>Live waits and show times:</b> from ThemeParks.wiki, which relays Universal's own posted times; refreshed every 2 minutes while the map is open. Posted waits are the park's estimates and can lag a few minutes.</p>
+      <p><b>Smart standby:</b> tap <b>Express plan</b> at the top to switch. The app then orders your remaining stops to finish soonest, using live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window of 11:30 AM to 2:30 PM. Later waits are forecast with a typical-day crowd curve (quiet at opening, busiest early afternoon), scaled to today's live waits. It is a model, not a promise. Down rides move to the end and come back when they reopen. The plan re-checks every 2 minutes and whenever you tap ✓, and it only changes your next ride if the new choice saves 8 minutes or more. Tap the chip again to return to your Express plan; rides you've marked done stay done in both.</p>
       <p><b>Details:</b> walls, raised planters, railings, shrub beds, the Berk pier and cave mouths, statue spots and the Astronomica splash pad come from the same survey data and sit where they are mapped. Statues are shown as simple figures on plinths, not likenesses. Shrub and flower placement inside a bed, and the coaster trains, are illustrative. Stardust Racers is drawn in its yellow-gold paint.</p>
       <p><b>Motion:</b> water, fountains, the route arrows and the coaster trains move for 45 seconds after you last touch the map, then pause to save battery. If your phone is set to reduce motion, the map stays still.</p>
       <p><b>Parking:</b> lots and aisles are surveyed OpenStreetMap data; the walkway between Parking North and South is drawn where the lots leave a gap, so treat it as approximate. Save your car spot when you park; Find › My car walks you back.</p>
@@ -1248,11 +1254,88 @@ const pm=s=>{const m=s.match(/(\d+):(\d+)\s*(AM|PM)/);let h=+m[1]%12;if(m[3]==='
 const fmt=v=>{v=Math.round(v);let h=Math.floor(v/60)%24,m=((v%60)+60)%60;const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
 const A=STEPS.map(s=>pm(s.time));
-const KEY='epicDay1219done';let DONE={};try{DONE=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){DONE={}}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(DONE))}catch(e){}};
+const KEY='epicDay1219done',KEYID='epicDay1219doneById';let DONE={},DONEID={};
+try{DONEID=JSON.parse(localStorage.getItem(KEYID)||'null');if(!DONEID){DONEID={};const old=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in old)if(STOPS[+k])DONEID[STOPS[+k].id]=old[k]}}catch(e){DONEID={}}
+const syncDone=()=>{DONE={};STOPS.forEach((s,i)=>{if(DONEID[s.id]!==undefined)DONE[i]=DONEID[s.id]})};syncDone();
+const save=()=>{DONEID={};for(const k in DONE)if(STOPS[+k])DONEID[STOPS[+k].id]=DONE[k];try{localStorage.setItem(KEYID,JSON.stringify(DONEID))}catch(e){}};
 function proj(){const ks=Object.keys(DONE).map(Number);const t=A.slice();if(!ks.length)return {t,shift:0,k:-1};const k=Math.max(...ks);let shift=0;
   if(k+1<A.length){let arr=DONE[k]+STEPS[k+1].walk;if(k+1===1)arr=Math.max(arr,A[1]);shift=Math.round(arr-A[k+1])}
   for(let j=k+1;j<A.length;j++)t[j]=A[j]+shift;return {t,shift,k}}
+
+/* ---------- Smart standby mode: re-orders the day from live waits, ride status, show times and walking ---------- */
+const CSTEPS=STEPS.map(s=>Object.assign({},s)),CSTOPS=STOPS.slice(),CLEGS=LEGS.slice(),CA=A.slice();
+const CIDX={};CSTOPS.forEach((s,i)=>CIDX[s.id]=i);
+let MODE='express';try{MODE=localStorage.getItem('epicMode')||'express'}catch(e){}
+const RIDEMIN={drr:4,wing:4,fyre:6,ministry:10,mario:10,mine:5,yoshi:7,monsters:9,werewolf:4,stardust:4,carousel:6};
+const TYPWAIT={drr:50,wing:40,fyre:20,ministry:75,mario:55,mine:70,yoshi:35,monsters:45,werewolf:40,stardust:65,carousel:15};
+const CURVE=[[540,.45],[600,.55],[660,.8],[720,.95],[780,1],[840,1],[900,.97],[960,.93],[1020,.88],[1080,.82],[1140,.75],[1200,.65],[1260,.5],[1320,.4]];
+function crowdM(T){if(T<=CURVE[0][0])return CURVE[0][1];for(let i=1;i<CURVE.length;i++)if(T<=CURVE[i][0]){const a=CURVE[i-1],b=CURVE[i];return a[1]+(b[1]-a[1])*(T-a[0])/(b[0]-a[0])}return CURVE[CURVE.length-1][1]}
+let WM=null,WNODE=null;
+function sssp(src){const N=GR.nodes.length,D=new Float64Array(N).fill(Infinity);D[src]=0;const H=[[0,src]];
+  const push=v=>{H.push(v);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
+  const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
+  while(H.length){const [d,u]=pop();if(d>D[u])continue;for(const [v,w] of GR.adj[u])if(d+w<D[v]){D[v]=d+w;push([d+w,v])}}return D}
+function walkMatrix(){if(WM)return WM;if(!GR)buildGraph();WNODE=CSTOPS.map(s=>nearestNode(s.xy[0],s.xy[1]));WM=WNODE.map(n=>{const D=sssp(n);return WNODE.map(m=>isFinite(D[m])?D[m]:4000)});return WM}
+function walkFrom(xy){const D=sssp(nearestNode(xy[0],xy[1]));return WNODE.map(m=>isFinite(D[m])?D[m]:4000)}
+const PLANINFO={t:0,crowd:null,finish:null,notes:[],live:false};
+function liveC(ci){return LIVE.map[norm(CSTEPS[ci].title)]||null}
+function parkOpen(){return Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')}
+function crowdLevel(){if(!parkOpen())return null;let s=0,ty=0;for(const id in TYPWAIT){const x=liveC(CIDX[id]);const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number'){s+=w;ty+=TYPWAIT[id]*crowdM(nowMin())}}return ty?Math.max(1,Math.min(10,Math.round(5*s/ty))):null}
+function rideState(ci,Tnow){const id=CSTOPS[ci].id,x=liveC(ci),open=parkOpen();
+  if(open&&x){if(x.status==='CLOSED'||x.status==='REFURBISHMENT')return {closed:true};if(x.status==='DOWN')return {down:true}}
+  let base=null;if(open&&x&&x.queue&&x.queue.STANDBY&&typeof x.queue.STANDBY.waitTime==='number')base={w:x.queue.STANDBY.waitTime,at:Tnow};
+  return {base,id}}
+function waitAt(st,T,crowd){if(st.base)return Math.max(0,st.base.w*crowdM(T)/Math.max(.3,crowdM(st.base.at)));const typ=TYPWAIT[st.id];if(typ===undefined)return 0;return typ*crowdM(T)*(crowd?0.6+0.08*crowd:1)}
+function showTimes(ci){const x=liveC(ci);const ns=nextShow(x);if(ns&&ns.length)return {est:false,list:ns.map(ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()})};
+  const base=CA[ci];const l=[];for(let k=-2;k<=5;k++)l.push(base+k*120);return {est:true,list:l}}
+function planStandby(){const W=walkMatrix();const now=nowMin();const T0=Math.max(600,now<21*60?now:600);const crowd=crowdLevel();const walkF=crowd&&crowd>7?1.12:1;
+  const doneIds=Object.keys(DONEID).filter(id=>CIDX[id]!==undefined).sort((a,b)=>DONEID[a]-DONEID[b]);const doneSet=new Set(doneIds.map(id=>CIDX[id]));doneSet.add(0);
+  const last=doneIds.length?CIDX[doneIds[doneIds.length-1]]:0;let from=W[last];let fromLabel=CSTEPS[last].short;
+  if(S.gps&&inPark(S.gps.x,S.gps.y)&&S.gps.y<700){from=walkFrom([S.gps.x,S.gps.y]);fromLabel='your location'}
+  const todo=[],later=[],closed=[];const st={};
+  for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const ty=CSTEPS[ci].type;if(ty==='show'){st[ci]={show:showTimes(ci)};todo.push(ci);continue}if(ty==='food'){st[ci]={food:true};todo.push(ci);continue}
+    const s=rideState(ci,now);st[ci]=s;if(s.closed)closed.push(ci);else if(s.down)later.push(ci);else todo.push(ci)}
+  const evalStep=(pos,t,ci,first)=>{const wm=(first?from[ci]:W[pos][ci])*walkF;const walk=wm/65;let arr=t+walk,wait=0,dur=0,pen=0,start=arr;const s=st[ci];
+    if(s.show){start=null;for(const v of s.show.list)if(v>=arr+8){start=v;break}if(start===null){start=arr;pen+=180}wait=start-arr;dur=25}
+    else if(s.food){dur=40;if(arr<690)pen+=(690-arr)*1.2;if(arr>870)pen+=(arr-870)*1.2}
+    else{wait=waitAt(s,arr,crowd);dur=RIDEMIN[CSTOPS[ci].id]||6}
+    const end=start+(s.show?0:wait)+dur;if(end>1320)pen+=(end-1320)*6;return {arr,wait,start,end,walk,wm,pen}};
+  // beam search over the remaining order
+  let beam=[{seq:[],t:T0,pos:last,pen:0,h:0,det:[]}];const B=260;
+  for(let d=0;d<todo.length;d++){const nb=[];for(const s of beam){for(const ci of todo){if(s.seq.includes(ci))continue;const e=evalStep(s.pos,s.t,ci,s.seq.length===0);
+        const seq=s.seq.concat(ci);let h=0;for(const cj of todo){if(seq.includes(cj))continue;const sj=st[cj];if(sj.food){h+=40+(e.end>870?(e.end-870)*1.2:0);continue}if(sj.show){const last=sj.show.list[sj.show.list.length-1];h+=30+(e.end+8>last?180:0);continue}h+=waitAt(sj,e.end,crowd)+(RIDEMIN[CSTOPS[cj].id]||6)+3}
+        nb.push({seq,t:e.end,pos:ci,pen:s.pen+e.pen,h,det:s.det.concat(e)})}}
+    nb.sort((a,b)=>(a.t+a.pen+a.h)-(b.t+b.pen+b.h));beam=nb.slice(0,B)}
+  let best=beam[0]||{seq:[],det:[],t:T0,pen:0};
+  // stability: keep the current next stop unless switching saves 8+ minutes
+  if(PLANINFO.next!==undefined&&best.seq.length&&best.seq[0]!==PLANINFO.next&&todo.includes(PLANINFO.next)){const keep=beam.filter(b=>b.seq[0]===PLANINFO.next).sort((a,b)=>(a.t+a.pen)-(b.t+b.pen))[0];if(keep&&(keep.t+keep.pen)-(best.t+best.pen)<8)best=keep}
+  const order=[0,...doneIds.map(id=>CIDX[id]).filter(ci=>ci!==0),...best.seq,...later,...closed];
+  const det={};best.seq.forEach((ci,k)=>det[ci]=best.det[k]);
+  const notes=[];if(later.length)notes.push(later.map(ci=>CSTEPS[ci].short).join(', ')+' '+(later.length>1?'are':'is')+' down, so moved to the end; the plan updates when '+(later.length>1?'they reopen':'it reopens')+'.');
+  if(best.det.length&&best.det[best.det.length-1].end>1320)notes.push('At these waits not everything fits before the 10:00 PM close; the stops at the end of the list are the ones to drop.');
+  if(closed.length)notes.push(closed.map(ci=>CSTEPS[ci].short).join(', ')+' '+(closed.length>1?'are':'is')+' closed today.');
+  const prevNext=PLANINFO.next;Object.assign(PLANINFO,{t:Date.now(),crowd,finish:best.det.length?best.det[best.det.length-1].end:null,notes,live:parkOpen(),from:fromLabel,next:best.seq[0],det,st,later,closed,estShows:todo.some(ci=>st[ci].show&&st[ci].show.est)});
+  return {order,changed:prevNext!==undefined&&prevNext!==best.seq[0]}}
+function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
+  const leg=(a,b)=>{if(b===a+1)return CLEGS[a];if(a===b+1)return {path:CLEGS[b].path.slice().reverse(),m:CLEGS[b].m};const k=a+'>'+b;if(!applyOrder.c)applyOrder.c={};if(!applyOrder.c[k]){const r=walkRoute(CSTOPS[a].xy,CSTOPS[b].xy);applyOrder.c[k]={path:r.path,m:r.m}}return applyOrder.c[k]};
+  const stand=MODE==='standby';
+  const ns=order.map((ci,k)=>{const s=Object.assign({},CSTEPS[ci]);if(stand&&ci>0){const d=PLANINFO.det&&PLANINFO.det[ci],stt=PLANINFO.st&&PLANINFO.st[ci];
+      if(s.type==='ex'||s.type==='no'){s.type='no';s.badge=stt&&stt.closed?'Closed':stt&&stt.down?'Down':'Standby';s.desc=s.desc.split(/(?<=\.)\s+/).filter(x=>!/Express/i.test(x)).join(' ')}
+      if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=s.type==='show'?`Show at ${fmt(d.start)}${stt.show.est?' (estimated: no live show times)':''} · walk ~${s.walk} min`:s.type==='food'?`Lunch ~40 min · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · expected wait ~${Math.round(d.wait)} min${stt.base?' (posted '+stt.base.w+' now)':' (typical, no live data)'} · walk ~${s.walk} min`}
+      else{s.time='Later';s.meta=stt&&stt.closed?'Closed today. Kept here in case it reopens.':'Down right now. The plan puts it back in when it reopens.'}}
+    return s});
+  STEPS.length=0;ns.forEach(s=>STEPS.push(s));STOPS.length=0;order.forEach(ci=>STOPS.push(CSTOPS[ci]));
+  LEGS.length=0;for(let k=1;k<order.length;k++)LEGS.push(leg(order[k-1],order[k]));
+  A.length=0;STEPS.forEach((s,k)=>A.push(/\d+:\d+/.test(s.time)?pm(s.time):(A[k-1]||600)+30));
+  if(stand)STEPS.forEach((s,k)=>{if(k>0&&!/\d/.test(s.time))s.time=fmt(A[k])});
+  syncDone();for(const d of DEST)if(d.sid)d.step=STOPS.findIndex(s=>s.id===d.sid);
+  routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?0:ni}
+function replan(why){if(MODE!=='standby'){applyOrder(CSTOPS.map((s,i)=>i));return}const r=planStandby();applyOrder(r.order);
+  if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);setTimeout(()=>say(''),6000)}}}
+function planLine(){const el=document.getElementById('plan');if(!el)return;if(MODE!=='standby'){el.innerHTML='Express plan: the fixed order built around your Express Pass. Tap <b>Express plan</b> at the top to switch to Smart standby.';return}
+  const p=PLANINFO;el.innerHTML=`<b>Smart standby plan</b>, from ${esc(p.from||'security')}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits.`:'The park is not open right now, so this uses typical waits for a busy December Saturday.'}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
+function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}const b=document.getElementById('lyMode');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
+  PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
 function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
   const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
@@ -1267,8 +1350,9 @@ function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefine
   if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
   else body+=`<div class="adj"><button type="button" data-adj="now" style="background:#1f8a4c;color:#fff;border-color:#1f8a4c">&#10003; Mark done now</button></div>`;
   document.getElementById('infoBody').innerHTML=body;
+  planLine();
   list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('');
-  list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();render()}});
+  list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();if(MODE==='standby')replan();render()}});
   list.querySelectorAll('li').forEach((el,k)=>{el.onclick=()=>{pick(k);info.classList.remove('open')};el.onkeydown=e=>{if(e.key==='Enter'){pick(k);info.classList.remove('open')}}});
   req()}
 const pop=document.getElementById('pop');
@@ -1292,7 +1376,7 @@ const hm=ms=>{const d=new Date(ms);return fmt(d.getHours()*60+d.getMinutes())};
 function liveText(x){if(!x)return null;const st=x.status;if(st==='DOWN')return {t:'Down now',c:'dn',short:'Down'};if(st==='CLOSED')return {t:'Closed now',c:'dn',short:'Closed'};if(st==='REFURBISHMENT')return {t:'Closed for refurbishment',c:'dn',short:'Refurb'};
   const ns=nextShow(x);if(ns)return {t:'Next show '+hm(ns[0]),c:'ok',short:hm(ns[0])};
   const w=x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')return {t:w+' min posted wait',c:'ok',short:w+'m'};return null}
-async function pullLive(){try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/live`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const m={};for(const x of j.liveData||[])m[norm(x.name)]=x;LIVE.map=m;LIVE.t=Date.now();LIVE.err='';render();req()}
+async function pullLive(){try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/live`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const m={};for(const x of j.liveData||[])m[norm(x.name)]=x;LIVE.map=m;LIVE.t=Date.now();LIVE.err='';if(MODE==='standby')replan('live');render();req()}
   catch(e){LIVE.err=/github\.io$/.test(location.hostname)?'Live waits could not load. Check your data connection.':'Live waits appear on your GitHub link of this map.'}}
 pullLive();setInterval(()=>{if(!document.hidden)pullLive()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>90000)pullLive()});
 function liveAgo(){if(!LIVE.t)return LIVE.err||'';const m=Math.round((Date.now()-LIVE.t)/60000);return `Live data ${m<1?'just now':m+' min ago'} · Powered by ThemeParks.wiki`}
@@ -1317,7 +1401,7 @@ function walkRoute(a,b){if(!GR)buildGraph();const s=nearestNode(a[0],a[1]),t=nea
 
 /* ---------- Find: search places and route to them ---------- */
 const DEST=[];{const seen=new Set();const add=(n,k,xy,step)=>{const key=n+'|'+Math.round(xy[0]/15)+Math.round(xy[1]/15);if(!n||seen.has(key))return;seen.add(key);DEST.push({n,k,xy,step})};
-  STEPS.forEach((s,i)=>{if(i>0&&s.type!=='food')add(s.title,s.type==='show'?'Show':'Ride',STOPS[i].xy,i)});
+  STEPS.forEach((s,i)=>{if(i>0&&s.type!=='food'){add(s.title,s.type==='show'?'Show':'Ride',STOPS[i].xy,i);DEST[DEST.length-1].sid=STOPS[i].id}});
   for(const p of PTS){if(!p.n)continue;if(p.k==='r')add(p.n,'Play area',[p.x,p.y]);else if(p.k==='e')add(p.n,'Food',[p.x,p.y]);else if(p.k==='s')add(p.n,'Shop',[p.x,p.y]);else if(p.k==='k')add(p.n,'Lockers',[p.x,p.y]);else if(p.k==='h')add(p.n,'First aid',[p.x,p.y]);else if(p.k==='a')add(p.n+' statue','Landmark',[p.x,p.y])}
   for(const b of BLD){if(!b.n)continue;if(b.food)add(b.n,'Food',b.c);else if(/Portal/.test(b.n))add(b.n.replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ',''),'Gateway',b.c)}
   for(const f of F)if(f.k==='P'&&f.n)add(f.n,'Play area',cen(f.p));
@@ -1345,11 +1429,11 @@ document.getElementById('findX').onclick=()=>{findEl.style.display='none';docume
 fq.addEventListener('input',showFind);
 let toastTimer=0;const toast=document.getElementById('toast');let lastDone=null;
 function showToast(i){lastDone=i;document.getElementById('toastT').textContent=`\u2713 ${STEPS[i].short} marked done at ${fmt(DONE[i])}`;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),9000)}
-document.getElementById('toastU').onclick=()=>{if(lastDone===null)return;delete DONE[lastDone];save();toast.classList.remove('show');pick(lastDone);lastDone=null};
-function markDone(i){DONE[i]=nowMin();save();showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render()}
+document.getElementById('toastU').onclick=()=>{if(lastDone===null)return;delete DONE[lastDone];save();if(MODE==='standby'){const id=STOPS[lastDone].id;replan();lastDone=STOPS.findIndex(s=>s.id===id)}toast.classList.remove('show');pick(lastDone);lastDone=null};
+function markDone(i){DONE[i]=nowMin();save();if(MODE==='standby'){const id=STOPS[i].id;PLANINFO.next=undefined;replan();i=STOPS.findIndex(s=>s.id===id)}showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render()}
 document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;const v=b.dataset.adj,i=S.step;
   if(v==='car'){saveCar();return}if(v==='nocar'){clearCar();return}
-  if(v==='now'){markDone(i);return}if(v==='undo'){delete DONE[i];save();render();return}DONE[i]+= +v;save();render()});
+  if(v==='now'){markDone(i);return}if(v==='undo'){delete DONE[i];save();if(MODE==='standby')replan();render();return}DONE[i]+= +v;save();render()});
 doneB.onclick=()=>{if(DONE[S.step]===undefined)markDone(S.step);else info.classList.add('open')};
 function pick(i){const prevStep=S.step;S.step=Math.max(0,Math.min(STEPS.length-1,i));if(prevStep!==S.step){nowB.classList.remove('sw');void nowB.offsetWidth;nowB.classList.add('sw')}if(S.custom){S.custom=null;custEl.style.display='none'}render();focus(S.step);distText()}
 nowB.onclick=()=>{toast.classList.remove('show');pop.style.display='none';info.classList.toggle('open')};
@@ -1357,6 +1441,7 @@ document.getElementById('infoX').onclick=()=>info.classList.remove('open');
 document.getElementById('next').onclick=()=>pick(S.step===STEPS.length-1?0:S.step+1);
 document.getElementById('prev').onclick=()=>pick(S.step-1);
 const tog=(id,key)=>{const b=document.getElementById(id);b.onclick=()=>{S[key]=!S[key];b.setAttribute('aria-pressed',S[key]);if(key==='all')focus(S.step);req()}};
+document.getElementById('lyMode').onclick=()=>{setMode(MODE==='standby'?'express':'standby');say(MODE==='standby'?'Smart standby: the order now follows live waits, ride status and show times.':'Back to your Express plan.');setTimeout(()=>say(''),5000)};
 tog('lyFood','food');tog('lyShop','shop');tog('lyWc','wc');tog('lyAll','all');
 document.getElementById('zin').onclick=()=>{cam.s=Math.min(9,cam.s*1.4);req()};
 document.getElementById('zout').onclick=()=>{cam.s=Math.max(0.35,cam.s/1.4);req()};
@@ -1400,6 +1485,8 @@ locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no loc
     err=>{say(err.code===1?'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');watch!==null&&navigator.geolocation.clearWatch(watch);watch=null},
     {enableHighAccuracy:true,maximumAge:3000,timeout:20000})}catch(e){say('Location is not available in this view. Open the https link in Chrome.')}};
 
+{const b=document.getElementById('lyMode');if(MODE==='standby'){b.textContent='Smart standby';b.classList.add('sm');b.setAttribute('aria-pressed','true')}}
+replan();
 resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={cam,req,pick,STOPS,S,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
