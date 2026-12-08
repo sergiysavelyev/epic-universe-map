@@ -9,9 +9,9 @@ name: Android test build
 on:
   push:
     branches: [main, 'claude/**']
-    paths: ['src/**', 'apps/mobile/**', 'park.json', 'build.sh', 'tools/app-icon/**', '.github/workflows/android.yml']
+    paths: ['src/**', 'apps/mobile/**', 'park.json', 'build.sh', 'tools/app-icon/**', 'tests/**', '.github/workflows/android.yml']
   pull_request:
-    paths: ['src/**', 'apps/mobile/**', 'park.json', 'build.sh', 'tools/app-icon/**', '.github/workflows/android.yml']
+    paths: ['src/**', 'apps/mobile/**', 'park.json', 'build.sh', 'tools/app-icon/**', 'tests/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 concurrency:
@@ -46,6 +46,9 @@ jobs:
         run: |
           ./build.sh
           git diff --exit-code index.html lite.html || { echo "::error::index.html or lite.html is out of date. Run ./build.sh and commit."; exit 1; }
+
+      - name: Unit tests for the shared core
+        run: node --test tests/test_arview.mjs
 
       - name: Install app dependencies
         working-directory: apps/mobile

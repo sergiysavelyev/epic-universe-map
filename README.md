@@ -15,6 +15,8 @@ A phone-first 3D map and day planner for one visit to Universal Epic Universe (S
   - **Smart standby:** re-orders the remaining stops to finish soonest. It uses live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window. It re-plans every 2 minutes and on every ✓. It only swaps your next ride if that saves 8 minutes or more.
 - **Walking routes** on the mapped walkways, including parking to security, **Find** (search any ride, food, shop, restroom or lot and route to it) and **Save my car spot** for the walk back.
 - **Done tracking:** ✓ marks a stop finished, later times shift, and Undo/Uncheck fix mistakes. Progress is saved on the phone.
+- **AR walking view:** tap **AR** and hold the phone up to see your route drawn on the ground through the camera, with a turn arrow. Uses GPS and the compass, so it is approximate. Camera frames stay on the phone.
+- **Night mode** (moon button): a dim, warm map for dark queues, with a flashlight toggle. Your route stays red.
 - **Live GPS** dot, **compass mode** (map turns with the phone) and **live waits, status and show times** from ThemeParks.wiki.
 
 ## Project layout
@@ -25,6 +27,7 @@ build.sh                           rebuilds the site from src/
 src/
   template3d.html                  the 3D app (three.js r128); placeholders are filled by build.py
   template.html                    the 2D lite app
+  core/arview.js                   AR view geometry (no DOM, no park data), inlined by build.py
   build.py                         injects data, stops, routes and the day's steps into a template
   data.txt                         park features from OpenStreetMap (compact, delta-encoded)
   parking.txt                      parking lots, drive aisles and the center walkway
@@ -63,6 +66,8 @@ python3 -m http.server 8765 &        # from the repo root
 cd tests && python3 reg3d.py         # full regression: done/undo, popups, live waits, compass, Find
 python3 standby.py                   # smart standby: switch, re-plan on ✓, undo, persistence
 python3 shotphone.py                 # phone-size screenshots in light and dark mode
+python3 arnight.py                   # AR view (fake camera, GPS and compass) and night mode
+node --test test_arview.mjs          # unit tests for src/core/arview.js (AR geometry)
 ```
 
 The tests expect three.js under `/tmp/node_modules/three` (`npm i three@0.128.0 --prefix /tmp`) so they can run offline.

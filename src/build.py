@@ -6,6 +6,8 @@ OUT=ARGS[1] if len(ARGS)>1 else 'index.html'
 t=open(TPL,encoding='utf-8').read()
 # --local-libs: load three.js from vendor/three/ next to the page instead of the CDN.
 # Used for the mobile app build (apps/mobile/www), which must work offline.
+# Shared, UI-free modules from src/core are inlined where the template asks for them.
+t=t.replace('/*__AR_CORE__*/',open('core/arview.js',encoding='utf-8').read())
 CDN_THREE='https://cdn.jsdelivr.net/npm/three@0.128.0/'
 if '--local-libs' in sys.argv and CDN_THREE in t:
     t=t.replace(CDN_THREE,'vendor/three/')

@@ -82,6 +82,34 @@ button:active{transform:scale(.95)}
 #cust span{flex:1;min-width:0}#cust button{background:#fff;color:#b3261e;border:0;font-weight:700;min-height:42px}
 .lv{font-weight:700;white-space:nowrap}.lv.dn{color:light-dark(#b3261e,#ff8a80)}.lv.ok{color:light-dark(#0b5c8a,#8fd0ff)}
 #loc{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px)}
+/* Night mode: a dim, warm map for dark queues and evening walks. Red stays reserved for your route. */
+:root[data-night]{color-scheme:dark;--bg:#0c0907;--ink:#e6b993;--soft:#a37f64;--card:#17110d;--line:#33261d;--act:#5a3a22;--actink:#f0c49c;--gps:#3d6fb8}
+:root[data-night] #mapwrap{background:#0c0907}
+:root[data-night] #map{filter:brightness(.8)}
+:root[data-night] #gpsmsg,:root[data-night] #toast{background:#1d140f;color:#e6b993}
+.ctl #arB{font-size:14px;font-weight:700;letter-spacing:.02em}
+.ctl #nightB.on,.ctl #torchB.on{background:var(--act);color:#fff;border-color:var(--act)}
+.ctl #torchB{display:none}:root[data-night] .ctl #torchB{display:block}
+.ctl svg{display:block;margin:auto}
+/* AR walking view */
+#ar{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden}
+#ar[hidden]{display:none}
+#arV,#arC{position:absolute;inset:0;width:100%;height:100%;display:block}
+#arV{object-fit:cover}
+#arTop{position:absolute;left:0;right:0;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#arGuide{width:76px;height:76px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45);border:3px solid #fff}
+#arArrow{display:block;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:34px solid #fff;transform-origin:50% 62%;transition:transform .15s linear}
+#arWord{font:700 18px Figtree,system-ui,sans-serif;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 14px;text-shadow:0 1px 2px #000}
+#arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 128px);text-align:center;font-size:15px;font-weight:700;display:none}
+#arHint span{background:rgba(0,0,0,.65);border-radius:12px;padding:6px 12px;display:inline-block}
+#arBot{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));background:rgba(12,14,13,.72);border-radius:16px;padding:10px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#arTo{font-weight:700;font-size:16px}
+#arNote{font-size:12px;color:#d6dcd8;margin-top:4px}
+#arBot .row{display:flex;gap:8px;margin-top:8px}
+#arBot button{flex:1;min-height:46px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
+#arBot #arX{background:#fff;color:#14211c;border-color:#fff}
+#arBot #arTorch.on{background:#f2c14e;color:#14211c;border-color:#f2c14e}
+@media (prefers-reduced-motion:reduce){#arArrow{transition:none}}
 #pop{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:6;max-height:60%;overflow:auto}
 #pop .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -6px 0 8px}
 #pop h2{font-size:17px;margin:2px 0 4px;line-height:1.25}
@@ -135,6 +163,9 @@ button:active{transform:scale(.95)}
     <button id="rr" type="button" aria-label="Rotate right">&#8635;</button>
     <button id="tilt" type="button" aria-label="Switch 2D or 3D">2D</button>
     <button id="compass" type="button" aria-label="Compass: rotate map with phone" aria-pressed="false"><span id="cn" style="display:inline-block;line-height:1"><span style="display:block;width:0;height:0;margin:0 auto 1px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid currentColor"></span>N</span></button>
+    <button id="arB" type="button" aria-label="AR walking view: see your route through the camera">AR</button>
+    <button id="nightB" type="button" aria-label="Night mode: dim, warm map" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg></button>
+    <button id="torchB" type="button" aria-label="Flashlight" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10v4l-3 5v11h-4V11L7 6V2zm2 2v1.5l3 5 3-5V4H9z"/></svg></button>
   </div>
   <div id="gpsmsg" role="status"></div>
   <button id="loc" type="button">Locate me</button>
@@ -154,6 +185,8 @@ button:active{transform:scale(.95)}
       <p><b>Details:</b> walls, raised planters, railings, shrub beds, the Berk pier and cave mouths, statue spots and the Astronomica splash pad come from the same survey data and sit where they are mapped. Statues are shown as simple figures on plinths, not likenesses. Shrub and flower placement inside a bed, and the coaster trains, are illustrative. Stardust Racers is drawn in its yellow-gold paint.</p>
       <p><b>Motion:</b> water, fountains, the route arrows and the coaster trains move for 45 seconds after you last touch the map, then pause to save battery. If your phone is set to reduce motion, the map stays still.</p>
       <p><b>Parking:</b> lots and aisles are surveyed OpenStreetMap data; the walkway between Parking North and South is drawn where the lots leave a gap, so treat it as approximate. Save your car spot when you park; Find › My car walks you back.</p>
+      <p><b>AR view:</b> tap <b>AR</b> and hold the phone up to see your route drawn on the ground through the camera, with an arrow to follow. It uses GPS and the compass, so it can be a few meters and 10 to 20 degrees off: follow the signs and watch where you walk. Camera images stay on your phone and are never saved or sent. AR closes after 5 minutes to save battery.</p>
+      <p><b>Night mode:</b> the moon button dims the map to warm tones for dark queues and evening walks; your route stays red. The flashlight button appears under it.</p>
       <p><b>GPS:</b> tap Locate me and allow location; phone GPS is usually within 5 to 15 m.</p>
       <p><b>Compass:</b> tap the compass button to turn the map with your phone; tap it again for north up. Phone compasses can be 10 to 20 degrees off near metal and big rides; if it drifts, wave the phone in a figure 8. Rotating the map by hand switches the compass off.</p>
     </details>
@@ -169,10 +202,153 @@ button:active{transform:scale(.95)}
     <button id="next" type="button" aria-label="Next stop">&#8250;</button>
   </div>
 </div>
+<div id="ar" role="dialog" aria-label="AR walking view" hidden>
+  <video id="arV" playsinline muted autoplay></video>
+  <canvas id="arC" aria-hidden="true"></canvas>
+  <div id="arTop"><div id="arGuide"><span id="arArrow" aria-hidden="true"></span></div><div id="arWord" role="status" aria-live="polite"></div></div>
+  <div id="arHint" role="status"><span></span></div>
+  <div id="arBot">
+    <div id="arTo"></div>
+    <div id="arNote"></div>
+    <div class="row"><button id="arTorch" type="button" aria-pressed="false">Flashlight</button><button id="arX" type="button">Close AR</button></div>
+  </div>
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+/* AR view geometry: pure functions, no DOM, no park data.
+ * Shared by the web app and the mobile apps; unit-tested in tests/test_arview.mjs.
+ *
+ * Frames
+ *   ENU world: x east, y north, z up, in metres, relative to the viewer's feet.
+ *   Device (W3C DeviceOrientation): x to the right of the screen, y to the top of the
+ *   screen, z out of the screen. The back camera looks along device -z.
+ *   Map coordinates used by the park packs: x east, y south (so north = -y).
+ */
+const ARVIEW = (function () {
+  const D2R = Math.PI / 180;
+
+  // W3C rotation matrix R = Rz(alpha) * Rx(beta) * Ry(gamma): device -> earth (ENU).
+  function deviceToWorld(alpha, beta, gamma) {
+    const a = (alpha || 0) * D2R, b = (beta || 0) * D2R, g = (gamma || 0) * D2R;
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+    return [
+      [ca * cg - sa * sb * sg, -sa * cb, ca * sg + sa * sb * cg],
+      [sa * cg + ca * sb * sg, ca * cb, sa * sg - ca * sb * cg],
+      [-cb * sg, sb, cb * cg],
+    ];
+  }
+  const mul = (M, v) => [M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2], M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2], M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+  /* Camera axes in ENU for an absolute orientation reading (alpha measured from north)
+   * and the screen rotation angle (screen.orientation.angle, degrees). */
+  function cameraAxes(alpha, beta, gamma, screenAngle) {
+    const R = deviceToWorld(alpha, beta, gamma);
+    const t = (screenAngle || 0) * D2R;
+    const right = mul(R, [Math.cos(t), -Math.sin(t), 0]);
+    const up = mul(R, [Math.sin(t), Math.cos(t), 0]);
+    const fwd = mul(R, [0, 0, -1]);
+    return { right, up, fwd };
+  }
+
+  /* Low-pass filter for camera axes: blend towards the new reading, then re-orthonormalise.
+   * k = share of the new reading (0..1). Avoids the jumps of filtering raw Euler angles. */
+  function smoothAxes(prev, next, k) {
+    if (!prev) return next;
+    const mix = (a, b) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    const fwd = norm(mix(prev.fwd, next.fwd));
+    let up = mix(prev.up, next.up);
+    up = norm(cross(cross(fwd, up), fwd));
+    const right = norm(cross(fwd, up));
+    return { right, up, fwd };
+  }
+
+  /* Focal length in screen pixels for a camera video shown with object-fit: cover.
+   * longFovDeg is the camera's field of view across the long side of its frame. */
+  function focalPx(videoW, videoH, viewW, viewH, longFovDeg) {
+    const vw = videoW || viewW, vh = videoH || viewH;
+    const fVideo = (Math.max(vw, vh) / 2) / Math.tan((longFovDeg || 68) * D2R / 2);
+    return fVideo * Math.max(viewW / vw, viewH / vh);
+  }
+
+  /* Project an ENU point (relative to the eye) to screen pixels. Returns null when the point
+   * is behind the camera or closer than `near` metres along the view direction. */
+  function project(v, axes, f, W, H, near) {
+    const z = dot(v, axes.fwd);
+    if (z < (near || 0.6)) return null;
+    return [W / 2 + dot(v, axes.right) / z * f, H / 2 - dot(v, axes.up) / z * f, z];
+  }
+
+  /* Map metres (x east, y south) relative to the viewer -> ENU at a given height. */
+  const mapToENU = (dx, dy, h) => [dx, -dy, h || 0];
+
+  /* Nearest point on a polyline. Returns {i, t, d, along, x, y}: segment index, fraction,
+   * distance to the path, and distance along the path from its start. */
+  function nearestOnPath(path, x, y) {
+    let best = { i: 0, t: 0, d: Infinity, along: 0, x: path[0][0], y: path[0][1] };
+    let acc = 0;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, L = Math.sqrt(L2);
+      const t = L2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2)) : 0;
+      const px = a[0] + dx * t, py = a[1] + dy * t, d = Math.hypot(x - px, y - py);
+      if (d < best.d) best = { i: i - 1, t, d, along: acc + L * t, x: px, y: py };
+      acc += L;
+    }
+    return best;
+  }
+
+  const pathLength = p => { let m = 0; for (let i = 1; i < p.length; i++) m += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return m; };
+
+  /* The part of a route ahead of the viewer, resampled every `step` metres, up to `ahead` metres.
+   * Returns {pts: [[x, y, distAlong]], off: distance from viewer to the route, left: metres to the end}. */
+  function routeAhead(path, x, y, ahead, step) {
+    if (!path || path.length < 2) return { pts: [], off: Infinity, left: 0 };
+    step = step || 1;
+    const n = nearestOnPath(path, x, y);
+    const total = pathLength(path);
+    const pts = [];
+    let seg = n.i, segStart = 0;
+    for (let i = 0; i < seg; i++) segStart += Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]);
+    for (let s = n.along; s <= Math.min(total, n.along + ahead) + 1e-6; s += step) {
+      while (seg < path.length - 2) {
+        const L = Math.hypot(path[seg + 1][0] - path[seg][0], path[seg + 1][1] - path[seg][1]);
+        if (s <= segStart + L) break;
+        segStart += L; seg++;
+      }
+      const a = path[seg], b = path[seg + 1];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const t = Math.max(0, Math.min(1, (s - segStart) / L));
+      pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, s - n.along]);
+    }
+    return { pts, off: n.d, left: Math.max(0, total - n.along) };
+  }
+
+  /* Signed horizontal angle (degrees) from where the camera points to an ENU direction.
+   * Positive = to the right. Uses the camera's forward vector flattened onto the ground,
+   * falling back to its up vector when the phone is held flat. */
+  function turnAngle(axes, v) {
+    let f = [axes.fwd[0], axes.fwd[1]];
+    if (Math.hypot(f[0], f[1]) < 0.35) f = [axes.up[0], axes.up[1]];
+    const hf = Math.atan2(f[0], f[1]);           // bearing of the view, from north, clockwise
+    const ht = Math.atan2(v[0], v[1]);           // bearing of the target
+    let d = (ht - hf) / D2R;
+    d = ((d + 540) % 360) - 180;
+    return d;
+  }
+
+  const turnWord = a => { const b = Math.abs(a); return b < 20 ? 'Straight ahead' : b > 150 ? 'Turn around' : a > 0 ? (b < 60 ? 'Bear right' : 'Turn right') : (b < 60 ? 'Bear left' : 'Turn left'); };
+
+  return { deviceToWorld, cameraAxes, smoothAxes, focalPx, project, mapToENU, nearestOnPath, pathLength, routeAhead, turnAngle, turnWord };
+})();
+if (typeof module === 'object' && module.exports) module.exports = ARVIEW;
+
+</script>
 <script>
 {
 const RAW=`B|Monsters Unchained: The Frankenstein Experiment|||96,444 98,-18 10,53 -14,2 4,19 8,0 1,2 0,4 -1,0 0,2 -2,0 -4,0 0,2 1,0 0,3 3,1 0,2 1,0 -1,7 -1,3 -3,-1 -1,3 -1,0 0,2 4,1 0,1 2,0 0,1 -1,6 -6,0 0,3 -1,0 -6,-1 0,-2 -16,-1 1,-30 -61,11 -14,-75
@@ -830,7 +1006,7 @@ new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=rende
   scene.add(root);
   if(tree)instance(tree,TREES,(M,t,i)=>{const s=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(s*(0.9+t.g*0.25),s,s*(0.9+t.g*0.25)))});
   if(lampP)instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,0,l.y-CY)});
-  parkLoaded=true;shKey='';loadMsg.style.display='none';kick()},
+  parkLoaded=true;if(NIGHT)nightScene();shKey='';loadMsg.style.display='none';kick()},
   ev=>{if(ev.total)loadMsg.textContent=`Loading 3D park… ${Math.round(ev.loaded/ev.total*100)}%`;else loadMsg.textContent=`Loading 3D park… ${(ev.loaded/1048576).toFixed(1)} MB`},
   err=>{loadMsg.innerHTML='The 3D model didn\'t load. <a href="lite.html" style="color:#fff;text-decoration:underline">Open the lite map</a>'});
 let FOUNTIM=null;const STARC=[],TRAINS=[];
@@ -1188,7 +1364,7 @@ function badges(){const placed=[];BQ.sort((a,b)=>(b.on-a.on)||(a.lv.c==='dn'?-1:
 function gpsDot(){const g=S.gps;const n=28;ctx.beginPath();for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;const s=P(g.x+Math.cos(a)*g.acc,g.y+Math.sin(a)*g.acc,0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}ctx.fillStyle='rgba(26,115,232,.16)';ctx.fill();ctx.strokeStyle='rgba(26,115,232,.5)';ctx.lineWidth=1;ctx.stroke();
   if(S.head!=null){const h=S.head*Math.PI/180,L=Math.max(24,70/cam.s),w=0.45;const c0=P(g.x,g.y,0),c1=P(g.x+Math.sin(h-w)*L,g.y-Math.cos(h-w)*L,0),c2=P(g.x+Math.sin(h+w)*L,g.y-Math.cos(h+w)*L,0);const gr=ctx.createLinearGradient(c0[0],c0[1],(c1[0]+c2[0])/2,(c1[1]+c2[1])/2);gr.addColorStop(0,'rgba(26,115,232,.75)');gr.addColorStop(1,'rgba(26,115,232,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.lineTo(c2[0],c2[1]);ctx.closePath();ctx.fill()}
   const s=P(g.x,g.y,0);if(ANIM.on){const ph=(ANIM.t%1.8)/1.8;ctx.strokeStyle=`rgba(26,115,232,${0.55*(1-ph)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(s[0],s[1],10+ph*20,0,7);ctx.stroke()}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],7,0,7);ctx.fill()}
-function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)};
+function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(12,9,7,.9)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#e6b993':col;ctx.fillText(t,x,y)};
   if(S.gps){const s=P(S.gps.x,S.gps.y,0);put(s[0],S.head!=null?s[1]+30:s[1]-12,'You','700 13px Figtree,sans-serif','#1a73e8')}
   STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'700 15px Figtree,sans-serif':'700 13px Figtree,sans-serif',on?'#14211c':'#3b4a43')});
   const zt=st>0.05;
@@ -1487,6 +1663,108 @@ locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no loc
     err=>{say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');watch!==null&&navigator.geolocation.clearWatch(watch);watch=null},
     {enableHighAccuracy:true,maximumAge:3000,timeout:20000})}catch(e){say('Location is not available in this view. Open the https link in Chrome.')}};
 
+/* ---------- night mode: dim warm light, dark sky; your red route stays the brightest thing ---------- */
+const NSKY=C(0x0c0907),HEMI=scene.children.find(o=>o.isHemisphereLight);
+const DAY={hc:HEMI.color.clone(),hg:HEMI.groundColor.clone(),hi:HEMI.intensity,sc:sun.color.clone(),si:sun.intensity,deep:WATER.uniforms.uDeep.value.clone(),mid:WATER.uniforms.uMid.value.clone(),sky:WATER.uniforms.uSky.value.clone()};
+let NIGHT=false;try{NIGHT=localStorage.getItem('mapNight')==='1'}catch(e){}
+function nightScene(){const n=NIGHT;HEMI.color.copy(n?C(0xffb36b):DAY.hc);HEMI.groundColor.copy(n?C(0x3a2414):DAY.hg);HEMI.intensity=n?0.13:DAY.hi;sun.color.copy(n?C(0xff9e57):DAY.sc);sun.intensity=n?0.1:DAY.si;
+  scene.background=n?NSKY:SKY;scene.fog.color.copy(n?NSKY:SKY);const U=WATER.uniforms;U.uDeep.value.copy(n?C(0x0d0805):DAY.deep);U.uMid.value.copy(n?C(0x24150c):DAY.mid);U.uSky.value.copy(n?C(0x3a2416):DAY.sky);
+  RM.case.color.set(n?0x2a1e16:0xffffff);
+  // unlit surfaces (parking aisles and similar) would glare at night: dim them too, except the route
+  const keep=new Set(Object.values(RM));scene.traverse(o=>{const m=o.material;if(!m||!m.isMeshBasicMaterial||keep.has(m))return;if(!m.userData.day)m.userData.day=m.color.clone();m.color.copy(m.userData.day).multiplyScalar(n?0.16:1)});
+  renderer.shadowMap.needsUpdate=true;shKey=''}
+function setNight(on){NIGHT=on;if(on)document.documentElement.dataset.night='1';else delete document.documentElement.dataset.night;
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=on?'#0c0907':'#14322b';
+  const b=document.getElementById('nightB');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  try{localStorage.setItem('mapNight',on?'1':'0')}catch(e){}if(!on&&CAMM.torch&&!AR.on)setTorch(false);nightScene();req()}
+document.getElementById('nightB').onclick=()=>{setNight(!NIGHT);say(NIGHT?'Night mode: a dim map for dark queues. Your route stays red. The flashlight button is under the moon.':'');if(NIGHT)setTimeout(()=>say(''),6000)};
+
+/* ---------- camera: one stream shared by AR and the flashlight; frames never leave the phone ---------- */
+const CAMM={stream:null,users:new Set(),torch:false};
+function camMsg(err){const n=err&&err.name;if(n==='NotAllowedError'||n==='SecurityError')return INAPP?'Camera is blocked. In Android Settings open Apps, then this app, then Permissions, then Camera, then Allow.':'Camera is blocked. In Chrome tap the lock icon by the address, then Permissions, then Camera, then Allow.';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return 'No back camera found on this phone.';if(!window.isSecureContext)return 'The camera needs the https link of this map.';return 'The camera could not start. Close other camera apps and try again.'}
+async function camOpen(user,deviceId){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:window.isSecureContext?'NotFoundError':'SecurityError'};
+  if(!CAMM.stream||!CAMM.stream.active||deviceId){if(CAMM.stream)CAMM.stream.getTracks().forEach(t=>t.stop());
+    CAMM.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:deviceId?{deviceId:{exact:deviceId},width:{ideal:1280},height:{ideal:720}}:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})}
+  CAMM.users.add(user);return CAMM.stream}
+function camClose(user){CAMM.users.delete(user);if(!CAMM.users.size&&CAMM.stream){CAMM.stream.getTracks().forEach(t=>t.stop());CAMM.stream=null;CAMM.torch=false;torchUI()}}
+const camTrack=()=>CAMM.stream&&CAMM.stream.getVideoTracks()[0];
+const hasTorch=t=>{try{return !!(t&&t.getCapabilities&&t.getCapabilities().torch)}catch(e){return false}};
+function torchUI(){for(const id of ['torchB','arTorch']){const b=document.getElementById(id);b.classList.toggle('on',CAMM.torch);b.setAttribute('aria-pressed',CAMM.torch)}}
+async function setTorch(on){
+  if(!on){if(CAMM.torch){try{await camTrack().applyConstraints({advanced:[{torch:false}]})}catch(e){}}CAMM.torch=false;torchUI();camClose('torch');return}
+  try{await camOpen('torch');
+    if(!hasTorch(camTrack())&&!AR.on){ // phones with several back cameras: find the one with the flash
+      const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
+      for(const d of devs){if(/front|user/i.test(d.label))continue;await camOpen('torch',d.deviceId);if(hasTorch(camTrack()))break}}
+    if(!hasTorch(camTrack())){camClose('torch');say('This phone does not let the map turn on the flashlight. Use the flashlight in quick settings.');setTimeout(()=>say(''),6000);return}
+    await camTrack().applyConstraints({advanced:[{torch:true}]});CAMM.torch=true;torchUI();
+    if(AR.on&&arV.srcObject!==CAMM.stream)arV.srcObject=CAMM.stream}
+  catch(e){camClose('torch');say(camMsg(e));setTimeout(()=>say(''),7000);AR.on&&arHint(camMsg(e))}}
+document.getElementById('torchB').onclick=()=>setTorch(!CAMM.torch);
+document.getElementById('arTorch').onclick=()=>setTorch(!CAMM.torch);
+
+/* ---------- AR walking view: your route drawn on the ground through the camera ---------- */
+const arEl=document.getElementById('ar'),arV=document.getElementById('arV'),arC=document.getElementById('arC'),actx=arC.getContext('2d');
+const AR={on:false,axes:null,lastOri:0,path:null,from:null,tkey:'',raf:0,last:0,timer:0,t0:0};
+const EYE=1.5,AR_AHEAD=60,AR_FOV=68,AR_MAX_MIN=5;
+function arTarget(){if(S.custom)return {name:S.custom.name,xy:S.custom.dest.xy};return {name:STEPS[S.step].short,xy:STOPS[S.step].xy}}
+function arHint(t){const h=document.getElementById('arHint');h.firstChild.textContent=t||'';h.style.display=t?'block':'none'}
+function arOri(e){if(!(e.absolute||e.type==='deviceorientationabsolute')||e.alpha===null)return;const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+  AR.axes=ARVIEW.smoothAxes(AR.axes,ARVIEW.cameraAxes(e.alpha,e.beta,e.gamma,so),REDUCED?0.6:0.3);AR.lastOri=Date.now()}
+async function arOpen(){if(AR.on)return;
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){say('AR walking arrows work on Android for now. iPhone support comes with the iPhone app.');setTimeout(()=>say(''),6000);return}
+  info.classList.remove('open');pop.style.display='none';findEl.style.display='none';
+  AR.on=true;AR.axes=null;AR.path=null;AR.t0=Date.now();arEl.hidden=false;arHint('Starting the camera…');
+  if(watch===null)locB.click();
+  window.addEventListener('deviceorientationabsolute',arOri,true);window.addEventListener('deviceorientation',arOri,true);
+  try{const st=await camOpen('ar');if(!AR.on){camClose('ar');return}arV.srcObject=st;await arV.play().catch(()=>{});arHint('')}
+  catch(e){arHint(camMsg(e))}
+  clearTimeout(AR.timer);AR.timer=setTimeout(()=>{if(AR.on){arClose();say(`AR closed after ${AR_MAX_MIN} minutes to save battery. Tap AR to open it again.`);setTimeout(()=>say(''),7000)}},AR_MAX_MIN*60000);
+  arLoop()}
+function arClose(){if(!AR.on)return;AR.on=false;arEl.hidden=true;clearTimeout(AR.timer);cancelAnimationFrame(AR.raf);AR.raf=0;
+  window.removeEventListener('deviceorientationabsolute',arOri,true);window.removeEventListener('deviceorientation',arOri,true);
+  arV.srcObject=null;camClose('ar');req()}
+document.getElementById('arB').onclick=arOpen;document.getElementById('arX').onclick=arClose;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){arClose();if(CAMM.torch)setTorch(false)}});
+function arLoop(){AR.raf=0;if(!AR.on)return;const now=performance.now();if(now-AR.last>=32){AR.last=now;arDraw(now)}AR.raf=requestAnimationFrame(arLoop)}
+function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clientWidth,h=arC.clientHeight;if(arC.width!==Math.round(w*dpr)||arC.height!==Math.round(h*dpr)){arC.width=Math.round(w*dpr);arC.height=Math.round(h*dpr)}
+  actx.setTransform(dpr,0,0,dpr,0,0);actx.clearRect(0,0,w,h);
+  const g=S.gps,tg=arTarget(),word=document.getElementById('arWord'),arrow=document.getElementById('arArrow'),guide=document.getElementById('arGuide');
+  document.getElementById('arNote').textContent=`Approximate: uses GPS${g?` (±${Math.round(g.acc)} m)`:''} and the phone's compass, which can be 10 to 20° off near rides and metal. Watch where you walk. Camera images stay on this phone and are not saved.`;
+  if(!g){document.getElementById('arTo').textContent='To '+tg.name;word.textContent='Finding you…';guide.style.visibility='hidden';return}
+  if(!AR.axes){guide.style.visibility='hidden';word.textContent='Reading the compass…';if(Date.now()-AR.t0>3000)arHint('No compass reading. Wave the phone in a figure 8, then hold it up.');return}
+  const inside=inPark(g.x,g.y),key=tg.xy.join();
+  if(inside&&(!AR.path||key!==AR.tkey||Math.hypot(g.x-AR.from[0],g.y-AR.from[1])>8)){AR.path=walkRoute([g.x,g.y],tg.xy).path;AR.from=[g.x,g.y];AR.tkey=key}
+  if(!inside)AR.path=null;
+  const ax=AR.axes,f=ARVIEW.focalPx(arV.videoWidth,arV.videoHeight,w,h,AR_FOV),E=(x,y,z)=>ARVIEW.mapToENU(x-g.x,y-g.y,z===undefined?-EYE:z);
+  const pr=v=>ARVIEW.project(v,ax,f,w,h,1.2);
+  let left,look;
+  if(AR.path){const ra=ARVIEW.routeAhead(AR.path,g.x,g.y,AR_AHEAD,1),P=ra.pts;left=Math.round(ra.left+ra.off);
+    // red ribbon on the ground
+    const L=[],R=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d*0.7,ny=dx/d*0.7;
+      L.push(pr(E(P[i][0]+nx,P[i][1]+ny)));R.push(pr(E(P[i][0]-nx,P[i][1]-ny)))}
+    actx.fillStyle='rgba(224,52,43,.8)';actx.strokeStyle='rgba(255,255,255,.75)';actx.lineWidth=2;
+    let run=[];const flush=()=>{if(run.length>1){actx.beginPath();run.forEach((k,j)=>j?actx.lineTo(L[k][0],L[k][1]):actx.moveTo(L[k][0],L[k][1]));for(let j=run.length-1;j>=0;j--)actx.lineTo(R[run[j]][0],R[run[j]][1]);actx.closePath();actx.fill();actx.stroke()}run=[]};
+    for(let i=0;i<P.length;i++){if(L[i]&&R[i])run.push(i);else flush()}flush();
+    // white chevrons along it; they drift forward unless reduced motion is on
+    const off=REDUCED?0:((now/1000)*1.4)%3;actx.strokeStyle='#fff';actx.lineCap='round';actx.lineJoin='round';
+    for(let s=1.5+off;s<Math.min(40,P.length-2);s+=3){const i=Math.floor(s),a=P[i],b=P[i+1];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+      const t=pr(E(a[0]+ux*0.45,a[1]+uy*0.45)),l=pr(E(a[0]-ux*0.25-uy*0.45,a[1]-uy*0.25+ux*0.45)),r=pr(E(a[0]-ux*0.25+uy*0.45,a[1]-uy*0.25-ux*0.45));
+      if(!t||!l||!r)continue;actx.lineWidth=Math.max(2,Math.min(9,40/t[2]));actx.beginPath();actx.moveTo(l[0],l[1]);actx.lineTo(t[0],t[1]);actx.lineTo(r[0],r[1]);actx.stroke()}
+    const k=P.findIndex(q=>q[2]>=8);const q=k>=0?P[k]:P[P.length-1]||[tg.xy[0],tg.xy[1]];look=E(q[0],q[1],0)}
+  else{left=Math.round(Math.hypot(tg.xy[0]-g.x,tg.xy[1]-g.y));look=E(tg.xy[0],tg.xy[1],0)}
+  // destination post
+  if(left<500){const b=pr(E(tg.xy[0],tg.xy[1])),t=pr(E(tg.xy[0],tg.xy[1],3.5-EYE));if(b&&t){actx.strokeStyle='rgba(255,255,255,.9)';actx.lineWidth=3;actx.beginPath();actx.moveTo(b[0],b[1]);actx.lineTo(t[0],t[1]);actx.stroke();
+    actx.font='700 15px Figtree,system-ui,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle='rgba(20,33,28,.85)';actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
+    actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,t[0],t[1]-19)}}
+  const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
+  const there=left<15;word.textContent=there?'You are there':ARVIEW.turnWord(ang);
+  const dist=left>=1000?(left/1000).toFixed(1)+' km':left+' m';
+  document.getElementById('arTo').textContent=there?`You're at ${tg.name}`:inside?`To ${tg.name}: ${dist} · about ${Math.max(1,Math.ceil(left/65))} min walk`:`${tg.name} is ${dist} away. The path arrows start when you're in the park.`;
+  arHint(ax.fwd[2]<-0.8?'Raise the phone to see the path ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':'')}
+if(NIGHT)setNight(true);
+window.__ar={AR,ARVIEW,arTarget};
 {const b=document.getElementById('lyMode');if(MODE==='standby'){b.textContent='Smart standby';b.classList.add('sm');b.setAttribute('aria-pressed','true')}}
 replan();
 resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={cam,req,pick,STOPS,S,get scene(){return scene},get camera(){return camera},THREE};
