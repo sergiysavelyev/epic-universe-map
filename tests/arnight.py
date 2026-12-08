@@ -47,6 +47,7 @@ async def main():
             st = await pg.evaluate("""()=>({open:!document.getElementById('ar').hidden,video:document.getElementById('arV').videoWidth,
               word:document.getElementById('arWord').textContent,dest:document.getElementById('arDest').textContent,to:document.getElementById('arTo').textContent,
               hint:document.getElementById('arHint').style.display,
+              mini:(()=>{const c=document.getElementById('arMini'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let r=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<80&&d[i+2]<80)r++;return r})(),
               red:(()=>{const c=document.getElementById('arC'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i]>150&&d[i+1]<110&&d[i+2]<110&&d[i+3]>100)n++;return n})()})""")
             await pg.screenshot(path=f"arnight_ar_{vp['width']}.png")
             # turn away: the guide should say to turn around
@@ -61,7 +62,7 @@ async def main():
             await pg.click('#nightB'); await pg.wait_for_timeout(300)
             day = await pg.evaluate("document.documentElement.dataset.night===undefined")
             print(vp['width'], {'night': night, **st, 'turned_away': back, 'closed': closed, 'camera_released': cam_off, 'day_again': day, 'errors': errs[:3]})
-            good = night == '1' and st['dest'].startswith("Dragon Racer's Rally · ") and st['word'] == 'Straight ahead' and st['open'] and st['video'] > 0 and st['red'] > 200 and back == 'Turn around' and closed and cam_off and day and not errs
+            good = night == '1' and st['dest'].startswith("Dragon Racer's Rally · ") and st['word'] == 'Straight ahead' and st['open'] and st['video'] > 0 and st['red'] > 200 and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
             ok = ok and good
             await ctx.close()
         await b.close()

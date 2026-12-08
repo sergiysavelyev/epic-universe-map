@@ -63,3 +63,19 @@ test('smoothAxes stays orthonormal', () => {
   near(Math.hypot(...s.fwd), 1); near(Math.hypot(...s.up), 1);
   near(s.fwd[0] * s.up[0] + s.fwd[1] * s.up[1] + s.fwd[2] * s.up[2], 0);
 });
+test('headingDeg: facing north is 0, facing west is 270', () => {
+  near(A.headingDeg(A.cameraAxes(0, 90, 0, 0)), 0);
+  near(A.headingDeg(A.cameraAxes(90, 90, 0, 0)), 270);
+});
+test('miniMapPoint is heading-up', () => {
+  // facing east (heading 90): a point 10 m east is straight up from the viewer
+  const p = A.miniMapPoint(10, 0, 90, 2, 50, 50); near(p[0], 50); near(p[1], 30);
+  // facing north: a point 10 m south (map y +10) is straight down
+  const q = A.miniMapPoint(0, 10, 0, 2, 50, 50); near(q[0], 50); near(q[1], 70);
+  // facing north: east is to the right
+  const r = A.miniMapPoint(10, 0, 0, 2, 50, 50); near(r[0], 70); near(r[1], 50);
+});
+test('pathOpacity fades with GPS accuracy and hides a loose fix', () => {
+  assert.equal(A.pathOpacity(5), 1); assert.equal(A.pathOpacity(40), 0); assert.equal(A.pathOpacity(undefined), 0);
+  const m = A.pathOpacity(20); assert.ok(m > 0.3 && m < 1);
+});

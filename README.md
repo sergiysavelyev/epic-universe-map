@@ -68,6 +68,7 @@ python3 standby.py                   # smart standby: switch, re-plan on ✓, un
 python3 shotphone.py                 # phone-size screenshots in light and dark mode
 python3 arnight.py                   # AR view (fake camera, GPS and compass) and night mode
 python3 sheet.py                     # stop details sheet: swipe up to open and expand, down to close
+python3 arcases.py                   # AR with weak GPS and outside the park
 node --test test_arview.mjs          # unit tests for src/core/arview.js (AR geometry)
 ```
 

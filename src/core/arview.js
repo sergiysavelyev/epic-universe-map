@@ -109,21 +109,42 @@ const ARVIEW = (function () {
     return { pts, off: n.d, left: Math.max(0, total - n.along) };
   }
 
-  /* Signed horizontal angle (degrees) from where the camera points to an ENU direction.
-   * Positive = to the right. Uses the camera's forward vector flattened onto the ground,
-   * falling back to its up vector when the phone is held flat. */
-  function turnAngle(axes, v) {
+  /* Compass bearing (degrees clockwise from north) of where the phone points: the camera's
+   * forward vector flattened onto the ground, or its up vector when the phone is held flat. */
+  function headingDeg(axes) {
     let f = [axes.fwd[0], axes.fwd[1]];
     if (Math.hypot(f[0], f[1]) < 0.35) f = [axes.up[0], axes.up[1]];
-    const hf = Math.atan2(f[0], f[1]);           // bearing of the view, from north, clockwise
-    const ht = Math.atan2(v[0], v[1]);           // bearing of the target
-    let d = (ht - hf) / D2R;
-    d = ((d + 540) % 360) - 180;
+    return ((Math.atan2(f[0], f[1]) / D2R) + 360) % 360;
+  }
+
+  /* Signed horizontal angle (degrees) from where the phone points to an ENU direction.
+   * Positive = to the right. */
+  function turnAngle(axes, v) {
+    const ht = Math.atan2(v[0], v[1]) / D2R;     // bearing of the target
+    let d = ht - headingDeg(axes);
+    d = ((d % 360) + 540) % 360 - 180;
     return d;
+  }
+
+  /* Heading-up mini map: map metres relative to the viewer (x east, y south) -> pixels, so that
+   * the direction the phone points is up. scale = pixels per metre, (cx, cy) = viewer's pixel. */
+  function miniMapPoint(dx, dy, heading, scale, cx, cy) {
+    const h = heading * D2R, e = dx, n = -dy;
+    const right = e * Math.cos(h) - n * Math.sin(h), up = e * Math.sin(h) + n * Math.cos(h);
+    return [cx + right * scale, cy - up * scale];
+  }
+
+  /* How strongly to draw the ground path for a GPS accuracy (metres): full when good,
+   * faded when so-so, hidden (0) when the fix is too loose to place a path on the ground. */
+  function pathOpacity(acc) {
+    if (!(acc >= 0)) return 0;
+    if (acc <= 12) return 1;
+    if (acc >= 35) return 0;
+    return 1 - 0.7 * (acc - 12) / (35 - 12);
   }
 
   const turnWord = a => { const b = Math.abs(a); return b < 20 ? 'Straight ahead' : b > 150 ? 'Turn around' : a > 0 ? (b < 60 ? 'Bear right' : 'Turn right') : (b < 60 ? 'Bear left' : 'Turn left'); };
 
-  return { deviceToWorld, cameraAxes, smoothAxes, focalPx, project, mapToENU, nearestOnPath, pathLength, routeAhead, turnAngle, turnWord };
+  return { deviceToWorld, cameraAxes, smoothAxes, focalPx, project, mapToENU, nearestOnPath, pathLength, routeAhead, headingDeg, turnAngle, turnWord, miniMapPoint, pathOpacity };
 })();
 if (typeof module === 'object' && module.exports) module.exports = ARVIEW;

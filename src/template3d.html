@@ -96,10 +96,11 @@ button:active{transform:scale(.95)}
 #ar[hidden]{display:none}
 #arV,#arC{position:absolute;inset:0;width:100%;height:100%;display:block}
 #arV{object-fit:cover}
-#arTop{position:absolute;left:0;right:0;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#arTop{position:absolute;left:0;right:0;padding:0 12px;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
 #arGuide{width:84px;height:84px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45);border:3px solid #fff}
 #arArrow{display:block;width:56px;height:56px;transform-origin:50% 50%;transition:transform .15s linear}
 #arWord{font:700 18px Figtree,system-ui,sans-serif;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 14px;text-shadow:0 1px 2px #000}
+#arMini{position:absolute;right:0;top:-132px;width:120px;height:120px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer}
 #arDest{font:700 16px Figtree,system-ui,sans-serif;background:rgba(0,0,0,.6);border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
 #arDest:empty{display:none}
 #arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 172px);text-align:center;font-size:15px;font-weight:700;display:none}
@@ -215,6 +216,7 @@ button:active{transform:scale(.95)}
   <div id="arTop"><div id="arGuide"><svg id="arArrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 23 L31 23 L31 45 L17 45 L17 23 L6 23 Z" fill="#fff" stroke="#7a1712" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div id="arWord" role="status" aria-live="polite"></div><div id="arDest"></div></div>
   <div id="arHint" role="status"><span></span></div>
   <div id="arBot">
+    <canvas id="arMini" role="button" aria-label="Mini map of the area around you. Tap to go back to the full map."></canvas>
     <div id="arTo"></div>
     <div id="arNote"></div>
     <div class="row"><button id="arTorch" type="button" aria-pressed="false">Flashlight</button><button id="arX" type="button">Close AR</button></div>
@@ -828,7 +830,8 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   const pr=v=>ARVIEW.project(v,ax,f,w,h,1.2);
   let left,look;
   if(AR.path){const ra=ARVIEW.routeAhead(AR.path,g.x,g.y,AR_AHEAD,1),P=ra.pts;left=Math.round(ra.left+ra.off);
-    // red ribbon on the ground
+    // red ribbon on the ground, faded or hidden when the GPS fix is loose
+    const op=ARVIEW.pathOpacity(g.acc);actx.globalAlpha=op;
     const L=[],R=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d*0.7,ny=dx/d*0.7;
       L.push(pr(E(P[i][0]+nx,P[i][1]+ny)));R.push(pr(E(P[i][0]-nx,P[i][1]-ny)))}
     actx.fillStyle='rgba(224,52,43,.8)';actx.strokeStyle='rgba(255,255,255,.75)';actx.lineWidth=2;
@@ -839,10 +842,14 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
     for(let s=1.5+off;s<Math.min(40,P.length-2);s+=3){const i=Math.floor(s),a=P[i],b=P[i+1];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
       const t=pr(E(a[0]+ux*0.45,a[1]+uy*0.45)),l=pr(E(a[0]-ux*0.25-uy*0.45,a[1]-uy*0.25+ux*0.45)),r=pr(E(a[0]-ux*0.25+uy*0.45,a[1]-uy*0.25-ux*0.45));
       if(!t||!l||!r)continue;actx.lineWidth=Math.max(2,Math.min(9,40/t[2]));actx.beginPath();actx.moveTo(l[0],l[1]);actx.lineTo(t[0],t[1]);actx.lineTo(r[0],r[1]);actx.stroke()}
+    actx.globalAlpha=1;
     const k=P.findIndex(q=>q[2]>=8);const q=k>=0?P[k]:P[P.length-1]||[tg.xy[0],tg.xy[1]];look=E(q[0],q[1],0)}
-  else{left=Math.round(Math.hypot(tg.xy[0]-g.x,tg.xy[1]-g.y));look=E(tg.xy[0],tg.xy[1],0)}
+  else{left=Math.round(Math.hypot(tg.xy[0]-g.x,tg.xy[1]-g.y));look=E(tg.xy[0],tg.xy[1],0);
+    const ux=(tg.xy[0]-g.x)/(left||1),uy=(tg.xy[1]-g.y)/(left||1);actx.strokeStyle='rgba(255,255,255,.9)';actx.lineCap='round';actx.setLineDash([]);
+    for(let s=2;s<Math.min(40,left);s+=2.5){const a=pr(E(g.x+ux*s,g.y+uy*s)),b=pr(E(g.x+ux*(s+1.2),g.y+uy*(s+1.2)));if(!a||!b)continue;actx.lineWidth=Math.max(2,Math.min(10,30/a[2]));actx.beginPath();actx.moveTo(a[0],a[1]);actx.lineTo(b[0],b[1]);actx.stroke()}}
   // destination post
-  if(left<500){const b=pr(E(tg.xy[0],tg.xy[1])),t=pr(E(tg.xy[0],tg.xy[1],3.5-EYE));if(b&&t){actx.strokeStyle='rgba(255,255,255,.9)';actx.lineWidth=3;actx.beginPath();actx.moveTo(b[0],b[1]);actx.lineTo(t[0],t[1]);actx.stroke();
+  const topY=document.getElementById('arTop').getBoundingClientRect().bottom+6;
+  if(left<200){const b=pr(E(tg.xy[0],tg.xy[1])),t=pr(E(tg.xy[0],tg.xy[1],3.5-EYE));if(b&&t&&t[1]-34>topY){actx.strokeStyle='rgba(255,255,255,.9)';actx.lineWidth=3;actx.beginPath();actx.moveTo(b[0],b[1]);actx.lineTo(t[0],t[1]);actx.stroke();
     actx.font='700 15px Figtree,system-ui,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle='rgba(20,33,28,.85)';actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
     actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,t[0],t[1]-19)}}
   const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
@@ -850,7 +857,31 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   const dist=left>=1000?(left/1000).toFixed(1)+' km':left+' m';
   dest.textContent=there?tg.name:inside?`${tg.name} · ${dist} · ${Math.max(1,Math.ceil(left/65))} min`:`${tg.name} · ${dist}`;
   document.getElementById('arTo').textContent=there?`You're at ${tg.name}`:inside?`To ${tg.name}: ${dist} · about ${Math.max(1,Math.ceil(left/65))} min walk`:`${tg.name} is ${dist} away. The path arrows start when you're in the park.`;
-  arHint(ax.fwd[2]<-0.8?'Raise the phone to see the path ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':'')}
+  arMini(now,g,tg,ARVIEW.headingDeg(ax),inside);
+  const weak=inside&&ARVIEW.pathOpacity(g.acc)===0;
+  arHint(ax.fwd[2]<-0.8?'Raise the phone to see the path ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':weak?`GPS is weak (±${Math.round(g.acc)} m), so the path on the ground is hidden. Follow the arrow and the mini map.`:!inside?'Outside the park the dashed line only shows the direction.':'')}
+/* heading-up mini map of the area around you: buildings, water and walkways from the survey data, your route in red */
+const arM=document.getElementById('arMini'),mctx=arM.getContext('2d'),MINI={R:60,M:85,last:0,feats:null};
+function miniFeats(){if(MINI.feats)return MINI.feats;MINI.feats=F.filter(f=>/^(B|W|F|ST)$/.test(f.k)&&f.p.length>1).map(f=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of f.p){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}return {f,bb:[a,b,c,d]}});return MINI.feats}
+function arMini(now,g,tg,hd,inside){if(now-MINI.last<100)return;MINI.last=now;const dpr=Math.min(2,window.devicePixelRatio||1),sz=MINI.R*2;
+  if(arM.width!==sz*dpr){arM.width=arM.height=sz*dpr}mctx.setTransform(dpr,0,0,dpr,0,0);mctx.clearRect(0,0,sz,sz);
+  const sc=MINI.R/MINI.M,T=(x,y)=>ARVIEW.miniMapPoint(x-g.x,y-g.y,hd,sc,MINI.R,MINI.R);
+  mctx.save();mctx.beginPath();mctx.arc(MINI.R,MINI.R,MINI.R-1,0,7);mctx.clip();mctx.fillStyle='rgba(16,22,19,.82)';mctx.fillRect(0,0,sz,sz);
+  const poly=(p,close)=>{mctx.beginPath();p.forEach((q,i)=>{const s=T(q[0],q[1]);i?mctx.lineTo(s[0],s[1]):mctx.moveTo(s[0],s[1])});if(close)mctx.closePath()};
+  if(inside){const r=MINI.M*1.5;for(const {f,bb} of miniFeats()){if(bb[2]<g.x-r||bb[0]>g.x+r||bb[3]<g.y-r||bb[1]>g.y+r)continue;
+      if(f.k==='W'){poly(f.p,true);mctx.fillStyle='#24536e';mctx.fill()}else if(f.k==='B'){poly(f.p,true);mctx.fillStyle='#59615d';mctx.fill()}else{poly(f.p,false);mctx.strokeStyle='rgba(200,206,202,.55)';mctx.lineWidth=1.2;mctx.stroke()}}
+    if(AR.path){poly(AR.path,false);mctx.strokeStyle='#fff';mctx.lineWidth=6;mctx.lineJoin='round';mctx.lineCap='round';mctx.stroke();mctx.strokeStyle='#e0342b';mctx.lineWidth=3.5;mctx.stroke()}}
+  // destination: a pin when it is on the mini map, otherwise a marker on the rim pointing at it
+  let d=T(tg.xy[0],tg.xy[1]);const dx=d[0]-MINI.R,dy=d[1]-MINI.R,dl=Math.hypot(dx,dy);if(dl>MINI.R-9)d=[MINI.R+dx/dl*(MINI.R-9),MINI.R+dy/dl*(MINI.R-9)];
+  mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(d[0],d[1],6.5,0,7);mctx.fill();mctx.fillStyle='#e0342b';mctx.beginPath();mctx.arc(d[0],d[1],4.5,0,7);mctx.fill();
+  // you: blue dot with a view wedge pointing up
+  mctx.fillStyle='rgba(26,115,232,.35)';mctx.beginPath();mctx.moveTo(MINI.R,MINI.R);mctx.arc(MINI.R,MINI.R,26,-Math.PI/2-0.5,-Math.PI/2+0.5);mctx.closePath();mctx.fill();
+  mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(MINI.R,MINI.R,6.5,0,7);mctx.fill();mctx.fillStyle='#1a73e8';mctx.beginPath();mctx.arc(MINI.R,MINI.R,4.8,0,7);mctx.fill();
+  // north marker on the rim
+  const n=ARVIEW.miniMapPoint(0,-1,hd,1,0,0),nl=Math.hypot(n[0],n[1])||1,nr=Math.hypot(MINI.R+n[0]/nl*(MINI.R-10)-d[0],MINI.R+n[1]/nl*(MINI.R-10)-d[1])<16?MINI.R-26:MINI.R-10,nx=MINI.R+n[0]/nl*nr,ny=MINI.R+n[1]/nl*nr;
+  mctx.font='700 11px Figtree,system-ui,sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';mctx.fillText('N',nx,ny);
+  mctx.restore();mctx.strokeStyle='rgba(255,255,255,.85)';mctx.lineWidth=2;mctx.beginPath();mctx.arc(MINI.R,MINI.R,MINI.R-1,0,7);mctx.stroke()}
+arM.onclick=arClose;
 if(NIGHT)setNight(true);
 window.__ar={AR,ARVIEW,arTarget};
 /* ---------- bottom sheet gestures: swipe up on the stop bar to open details (again for full height), swipe down to hide ---------- */
