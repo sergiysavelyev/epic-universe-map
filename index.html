@@ -1474,6 +1474,8 @@ cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max
 const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');let watch=null,follow=false;
 function say(t){msg.textContent=t;msg.style.display=t?'block':'none'}
 function distText(){if(!S.gps||S.step===0)return;const s=STOPS[S.step].xy;const l2=nowB.querySelector('.l2');if(!l2)return;let g=l2.querySelector('.gd');if(!g){g=document.createElement('span');g.className='gd';l2.appendChild(g)}g.textContent=` · ${Math.round(Math.hypot(S.gps.x-s[0],S.gps.y-s[1]))} m away`}
+// INAPP: running inside the mobile app shell (Capacitor), not a browser tab.
+const INAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no location support.');return}
   if(!window.isSecureContext){say('Location needs the https link of this map. Open it in Chrome from that link.');return}
   if(watch!==null){follow=!follow;locB.classList.toggle('on',follow);if(follow&&S.gps){cam.x=S.gps.x;cam.y=S.gps.y;req()}return}
@@ -1482,7 +1484,7 @@ locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no loc
     const inside=inPark(x,y);say(inside?'':`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);
     if(!follow&&inside){follow=true;locB.classList.add('on');cam.x=x;cam.y=y;cam.s=Math.max(cam.s,2.4)}else if(follow&&inside){cam.x=x;cam.y=y}
     locB.textContent='Follow me';distText();if(S.custom&&S.custom.gps&&Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok});custText()}req()},
-    err=>{say(err.code===1?'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');watch!==null&&navigator.geolocation.clearWatch(watch);watch=null},
+    err=>{say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');watch!==null&&navigator.geolocation.clearWatch(watch);watch=null},
     {enableHighAccuracy:true,maximumAge:3000,timeout:20000})}catch(e){say('Location is not available in this view. Open the https link in Chrome.')}};
 
 {const b=document.getElementById('lyMode');if(MODE==='standby'){b.textContent='Smart standby';b.classList.add('sm');b.setAttribute('aria-pressed','true')}}

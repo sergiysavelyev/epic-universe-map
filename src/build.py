@@ -1,8 +1,14 @@
 import json,math
 import sys
-TPL=sys.argv[1] if len(sys.argv)>1 else 'template.html'
-OUT=sys.argv[2] if len(sys.argv)>2 else 'index.html'
+ARGS=[a for a in sys.argv[1:] if not a.startswith('--')]
+TPL=ARGS[0] if len(ARGS)>0 else 'template.html'
+OUT=ARGS[1] if len(ARGS)>1 else 'index.html'
 t=open(TPL,encoding='utf-8').read()
+# --local-libs: load three.js from vendor/three/ next to the page instead of the CDN.
+# Used for the mobile app build (apps/mobile/www), which must work offline.
+CDN_THREE='https://cdn.jsdelivr.net/npm/three@0.128.0/'
+if '--local-libs' in sys.argv and CDN_THREE in t:
+    t=t.replace(CDN_THREE,'vendor/three/')
 t=t.replace("if(!fitted){fitAll();fitted=true}","if(!fitted){focus(S.step);fitted=true}")
 data=open('data.txt',encoding='utf-8').read()
 stops=json.load(open('stops.json')); legs=json.load(open('legs.json'))

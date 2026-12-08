@@ -5,6 +5,8 @@ A phone-first 3D map and day planner for one visit to Universal Epic Universe (S
 **Live site:** https://sergiysavelyev.github.io/epic-universe-map/
 (`lite.html` is a lighter 2D version for weak signal or older phones.)
 
+**Android test app:** [download the latest APK](https://github.com/sergiysavelyev/epic-universe-map/releases/download/android-test/park-day-map.apk) on the phone. Install steps are in [apps/mobile/README.md](apps/mobile/README.md).
+
 ## What it does
 
 - **3D park model** built in Blender from OpenStreetMap survey data: buildings, roofs, water, gardens, trees, lamps, fountains, coaster tracks, walls, planters, railings, statues and the parking lots.
@@ -37,6 +39,9 @@ src/
     glb2json.py                    converts park.glb into the self-contained park.json the app loads
     EpicUniverseMap.blend          the Blender scene, for editing by hand
 tests/                             Playwright checks (headless Chromium with software WebGL)
+apps/mobile/                       Android app (Capacitor) around the same web app; see apps/mobile/README.md
+tools/app-icon/                    draws the app's launcher icon and splash screen
+.github/workflows/android.yml      builds a test APK on GitHub for sideloading
 ```
 
 ## Building
@@ -44,6 +49,7 @@ tests/                             Playwright checks (headless Chromium with sof
 ```bash
 ./build.sh            # rebuild index.html and lite.html after editing src/
 ./build.sh model      # also rebuild textures and the 3D model (pip install bpy pillow)
+./build.sh app        # build the offline bundle for the Android app (cd apps/mobile && npm ci first)
 python3 -m http.server 8765    # from the repo root, then open http://localhost:8765/
 ```
 

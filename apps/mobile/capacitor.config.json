@@ -1,0 +1,8 @@
+{
+  "appId": "io.github.sergiysavelyev.parkdaymap",
+  "appName": "Park Day Map",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#14322b"
+  }
+}

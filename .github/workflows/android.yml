@@ -1,0 +1,96 @@
+name: Android test build
+
+# Builds a sideloadable APK of the park map app.
+# - Every run uploads the APK as a workflow artifact (zip, needs a GitHub sign-in to download).
+# - Runs on main also refresh the "android-test" pre-release, so the newest APK has a fixed
+#   download link that opens straight on the phone:
+#   https://github.com/<owner>/<repo>/releases/download/android-test/park-day-map.apk
+
+on:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['src/**', 'apps/mobile/**', 'park.json', 'build.sh', 'tools/app-icon/**', '.github/workflows/android.yml']
+  pull_request:
+    paths: ['src/**', 'apps/mobile/**', 'park.json', 'build.sh', 'tools/app-icon/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: apps/mobile/package-lock.json
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Check the published site matches src/
+        run: |
+          ./build.sh
+          git diff --exit-code index.html lite.html || { echo "::error::index.html or lite.html is out of date. Run ./build.sh and commit."; exit 1; }
+
+      - name: Install app dependencies
+        working-directory: apps/mobile
+        run: npm ci
+
+      - name: Build the offline web bundle and copy it into the Android project
+        working-directory: apps/mobile
+        run: npm run sync
+
+      - name: Build the APK
+        working-directory: apps/mobile/android
+        run: ./gradlew assembleDebug -PappVersionCode=${{ github.run_number }} --no-daemon --stacktrace
+
+      - name: Name the APK
+        run: |
+          mkdir -p out
+          cp apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk out/park-day-map.apk
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: park-day-map-apk-${{ github.run_number }}
+          path: out/park-day-map.apk
+          if-no-files-found: error
+
+  publish-test-release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: apk
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: park-day-map-apk-${{ github.run_number }}
+          path: out
+
+      - name: Update the android-test pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          NOTES="Test build ${{ github.run_number }} from commit ${{ github.sha }}. For sideloading only: signed with a public test key, not for store release."
+          if ! gh release view android-test >/dev/null 2>&1; then
+            gh release create android-test --prerelease --target "${{ github.sha }}" --title "Android test build" --notes "$NOTES"
+          fi
+          gh release upload android-test out/park-day-map.apk --clobber
+          gh release edit android-test --notes "$NOTES"
