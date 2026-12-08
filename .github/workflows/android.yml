@@ -2,8 +2,8 @@ name: Android test build
 
 # Builds a sideloadable APK of the park map app.
 # - Every run uploads the APK as a workflow artifact (zip, needs a GitHub sign-in to download).
-# - Runs on main also refresh the "android-test" pre-release, so the newest APK has a fixed
-#   download link that opens straight on the phone:
+# - Pushes (to main or a claude/... work branch) also refresh the "android-test" pre-release, so the
+#   newest APK has a fixed download link that opens straight on the phone:
 #   https://github.com/<owner>/<repo>/releases/download/android-test/park-day-map.apk
 
 on:
@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -65,20 +65,21 @@ jobs:
           cp apps/mobile/android/app/build/outputs/apk/debug/app-debug.apk out/park-day-map.apk
           ls -l out
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: park-day-map-apk-${{ github.run_number }}
           path: out/park-day-map.apk
           if-no-files-found: error
 
   publish-test-release:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    # Pushes to main and to work branches (claude/...) refresh it, so a build can be tried before merge.
+    if: github.event_name == 'push'
     needs: apk
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: park-day-map-apk-${{ github.run_number }}
           path: out
@@ -88,7 +89,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          NOTES="Test build ${{ github.run_number }} from commit ${{ github.sha }}. For sideloading only: signed with a public test key, not for store release."
+          NOTES="Test build ${{ github.run_number }} from ${{ github.ref_name }} at commit ${{ github.sha }}. For sideloading only: signed with a public test key, not for store release."
           if ! gh release view android-test >/dev/null 2>&1; then
             gh release create android-test --prerelease --target "${{ github.sha }}" --title "Android test build" --notes "$NOTES"
           fi

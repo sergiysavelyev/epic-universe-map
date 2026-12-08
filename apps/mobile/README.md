@@ -12,7 +12,7 @@ The map, planner, routes and live waits are the web code in `src/`. This folder 
 
 1. On the phone, open the latest APK link:
    https://github.com/sergiysavelyev/epic-universe-map/releases/download/android-test/park-day-map.apk
-   (This link is refreshed each time `main` changes. For a build from a pull request, open the run under the repo's **Actions** tab and download the `park-day-map-apk-…` artifact, then unzip it.)
+   (This link always holds the newest test build. Older builds are under the repo's **Actions** tab as `park-day-map-apk-…` artifacts, zipped.)
 2. Open the downloaded `park-day-map.apk`. Android asks to allow installs from Chrome (or Files): allow it for that app once.
 3. If Play Protect warns that the app is unknown, tap **More details › Install anyway**. It warns because the test build is not from the Play Store.
 4. Open **Park Day Map** and tap **Locate me**, then allow location **While using the app**.
