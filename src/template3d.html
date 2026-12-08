@@ -100,7 +100,9 @@ button:active{transform:scale(.95)}
 #arGuide{width:84px;height:84px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45);border:3px solid #fff}
 #arArrow{display:block;width:56px;height:56px;transform-origin:50% 50%;transition:transform .15s linear}
 #arWord{font:700 18px Figtree,system-ui,sans-serif;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 14px;text-shadow:0 1px 2px #000}
-#arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 128px);text-align:center;font-size:15px;font-weight:700;display:none}
+#arDest{font:700 16px Figtree,system-ui,sans-serif;background:rgba(0,0,0,.6);border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
+#arDest:empty{display:none}
+#arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 172px);text-align:center;font-size:15px;font-weight:700;display:none}
 #arHint span{background:rgba(0,0,0,.65);border-radius:12px;padding:6px 12px;display:inline-block}
 #arBot{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));background:rgba(12,14,13,.72);border-radius:16px;padding:10px 12px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #arTo{font-weight:700;font-size:16px}
@@ -210,7 +212,7 @@ button:active{transform:scale(.95)}
 <div id="ar" role="dialog" aria-label="AR walking view" hidden>
   <video id="arV" playsinline muted autoplay></video>
   <canvas id="arC" aria-hidden="true"></canvas>
-  <div id="arTop"><div id="arGuide"><svg id="arArrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 23 L31 23 L31 45 L17 45 L17 23 L6 23 Z" fill="#fff" stroke="#7a1712" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div id="arWord" role="status" aria-live="polite"></div></div>
+  <div id="arTop"><div id="arGuide"><svg id="arArrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 23 L31 23 L31 45 L17 45 L17 23 L6 23 Z" fill="#fff" stroke="#7a1712" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div id="arWord" role="status" aria-live="polite"></div><div id="arDest"></div></div>
   <div id="arHint" role="status"><span></span></div>
   <div id="arBot">
     <div id="arTo"></div>
@@ -816,8 +818,9 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   actx.setTransform(dpr,0,0,dpr,0,0);actx.clearRect(0,0,w,h);
   const g=S.gps,tg=arTarget(),word=document.getElementById('arWord'),arrow=document.getElementById('arArrow'),guide=document.getElementById('arGuide');
   document.getElementById('arNote').textContent=`Approximate: uses GPS${g?` (±${Math.round(g.acc)} m)`:''} and the phone's compass, which can be 10 to 20° off near rides and metal. Watch where you walk. Camera images stay on this phone and are not saved.`;
-  if(!g){document.getElementById('arTo').textContent='To '+tg.name;word.textContent='Finding you…';guide.style.visibility='hidden';return}
-  if(!AR.axes){guide.style.visibility='hidden';word.textContent='Reading the compass…';if(Date.now()-AR.t0>3000)arHint('No compass reading. Wave the phone in a figure 8, then hold it up.');return}
+  const dest=document.getElementById('arDest');
+  if(!g){dest.textContent=tg.name;document.getElementById('arTo').textContent='To '+tg.name;word.textContent='Finding you…';guide.style.visibility='hidden';return}
+  if(!AR.axes){dest.textContent=tg.name;guide.style.visibility='hidden';word.textContent='Reading the compass…';if(Date.now()-AR.t0>3000)arHint('No compass reading. Wave the phone in a figure 8, then hold it up.');return}
   const inside=inPark(g.x,g.y),key=tg.xy.join();
   if(inside&&(!AR.path||key!==AR.tkey||Math.hypot(g.x-AR.from[0],g.y-AR.from[1])>8)){AR.path=walkRoute([g.x,g.y],tg.xy).path;AR.from=[g.x,g.y];AR.tkey=key}
   if(!inside)AR.path=null;
@@ -845,6 +848,7 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
   const there=left<15;word.textContent=there?'You are there':ARVIEW.turnWord(ang);
   const dist=left>=1000?(left/1000).toFixed(1)+' km':left+' m';
+  dest.textContent=there?tg.name:inside?`${tg.name} · ${dist} · ${Math.max(1,Math.ceil(left/65))} min`:`${tg.name} · ${dist}`;
   document.getElementById('arTo').textContent=there?`You're at ${tg.name}`:inside?`To ${tg.name}: ${dist} · about ${Math.max(1,Math.ceil(left/65))} min walk`:`${tg.name} is ${dist} away. The path arrows start when you're in the park.`;
   arHint(ax.fwd[2]<-0.8?'Raise the phone to see the path ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':'')}
 if(NIGHT)setNight(true);
