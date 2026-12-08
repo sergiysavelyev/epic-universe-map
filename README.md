@@ -67,6 +67,7 @@ cd tests && python3 reg3d.py         # full regression: done/undo, popups, live 
 python3 standby.py                   # smart standby: switch, re-plan on ✓, undo, persistence
 python3 shotphone.py                 # phone-size screenshots in light and dark mode
 python3 arnight.py                   # AR view (fake camera, GPS and compass) and night mode
+python3 sheet.py                     # stop details sheet: swipe up to open and expand, down to close
 node --test test_arview.mjs          # unit tests for src/core/arview.js (AR geometry)
 ```
 

@@ -97,8 +97,8 @@ button:active{transform:scale(.95)}
 #arV,#arC{position:absolute;inset:0;width:100%;height:100%;display:block}
 #arV{object-fit:cover}
 #arTop{position:absolute;left:0;right:0;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
-#arGuide{width:76px;height:76px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45);border:3px solid #fff}
-#arArrow{display:block;width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-bottom:34px solid #fff;transform-origin:50% 62%;transition:transform .15s linear}
+#arGuide{width:84px;height:84px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45);border:3px solid #fff}
+#arArrow{display:block;width:56px;height:56px;transform-origin:50% 50%;transition:transform .15s linear}
 #arWord{font:700 18px Figtree,system-ui,sans-serif;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 14px;text-shadow:0 1px 2px #000}
 #arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 128px);text-align:center;font-size:15px;font-weight:700;display:none}
 #arHint span{background:rgba(0,0,0,.65);border-radius:12px;padding:6px 12px;display:inline-block}
@@ -131,6 +131,10 @@ button:active{transform:scale(.95)}
 #now .l2{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #info{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);max-height:55%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
 #info.open{display:block}
+#info.open.full{max-height:calc(100% - 150px - env(safe-area-inset-top))}
+#info{transition:transform .2s ease,max-height .2s ease}
+#info .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-4px auto 6px}
+#bar::before{content:'';position:absolute;top:3px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line);pointer-events:none}
 #info h2{font-size:17px;margin:2px 0 4px;line-height:1.25}
 #info p{margin:6px 0;font-size:14px;color:var(--soft)}
 #info .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -6px 0 8px}
@@ -170,6 +174,7 @@ button:active{transform:scale(.95)}
   <div id="gpsmsg" role="status"></div>
   <button id="loc" type="button">Locate me</button>
   <div id="info" role="dialog" aria-label="Stop details">
+    <div class="grab" aria-hidden="true"></div>
     <button class="close" id="infoX" type="button" aria-label="Close details">&times;</button>
     <div id="infoBody"></div>
     <div id="plan"></div>
@@ -205,7 +210,7 @@ button:active{transform:scale(.95)}
 <div id="ar" role="dialog" aria-label="AR walking view" hidden>
   <video id="arV" playsinline muted autoplay></video>
   <canvas id="arC" aria-hidden="true"></canvas>
-  <div id="arTop"><div id="arGuide"><span id="arArrow" aria-hidden="true"></span></div><div id="arWord" role="status" aria-live="polite"></div></div>
+  <div id="arTop"><div id="arGuide"><svg id="arArrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 23 L31 23 L31 45 L17 45 L17 23 L6 23 Z" fill="#fff" stroke="#7a1712" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div id="arWord" role="status" aria-live="polite"></div></div>
   <div id="arHint" role="status"><span></span></div>
   <div id="arBot">
     <div id="arTo"></div>
@@ -844,6 +849,26 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   arHint(ax.fwd[2]<-0.8?'Raise the phone to see the path ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':'')}
 if(NIGHT)setNight(true);
 window.__ar={AR,ARVIEW,arTarget};
+/* ---------- bottom sheet gestures: swipe up on the stop bar to open details (again for full height), swipe down to hide ---------- */
+{const bar=document.getElementById('bar');const isOpen=()=>info.classList.contains('open'),isFull=()=>info.classList.contains('full');
+  const openSheet=full=>{toast.classList.remove('show');pop.style.display='none';info.classList.add('open');info.classList.toggle('full',!!full)};
+  const closeSheet=()=>info.classList.remove('open','full');
+  new MutationObserver(()=>{if(!isOpen()&&isFull())info.classList.remove('full')}).observe(info,{attributes:true,attributeFilter:['class']});
+  let sb=null;
+  bar.addEventListener('touchstart',e=>{const t=e.touches[0];sb=e.touches.length===1?{x:t.clientX,y:t.clientY}:null},{passive:true});
+  bar.addEventListener('touchend',e=>{if(!sb)return;const t=e.changedTouches[0],dx=t.clientX-sb.x,dy=t.clientY-sb.y;sb=null;
+    if(Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx)*1.3)return;e.preventDefault(); // a swipe, not a tap
+    if(dy<0)openSheet(isOpen());else if(isFull())openSheet(false);else closeSheet()},{passive:false});
+  let sd=null;const reset=()=>{info.style.transform='';info.style.transition=''};
+  info.addEventListener('touchstart',e=>{if(e.touches.length!==1){sd=null;return}const t=e.touches[0];sd={x:t.clientX,y:t.clientY,top:info.scrollTop<=0,mode:''}},{passive:true});
+  info.addEventListener('touchmove',e=>{if(!sd)return;const t=e.touches[0],dx=t.clientX-sd.x,dy=t.clientY-sd.y;
+    if(!sd.mode){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;sd.mode=dy>0&&sd.top?'down':dy<0&&!isFull()?'up':'scroll'}
+    if(sd.mode==='scroll')return;e.preventDefault();
+    if(sd.mode==='down'){info.style.transition='none';info.style.transform=`translateY(${Math.max(0,dy)}px)`}},{passive:false});
+  info.addEventListener('touchend',e=>{if(!sd)return;const dy=e.changedTouches[0].clientY-sd.y,m=sd.mode;sd=null;reset();
+    if(m==='down'&&dy>70){if(isFull()&&dy<170)openSheet(false);else closeSheet()}
+    else if(m==='up'&&dy<-40)openSheet(true)},{passive:true});
+  info.addEventListener('touchcancel',()=>{sd=null;reset()})}
 {const b=document.getElementById('lyMode');if(MODE==='standby'){b.textContent='Smart standby';b.classList.add('sm');b.setAttribute('aria-pressed','true')}}
 replan();
 resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={cam,req,pick,STOPS,S,get scene(){return scene},get camera(){return camera},THREE};
