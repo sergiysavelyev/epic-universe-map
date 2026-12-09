@@ -2,8 +2,11 @@
  * Pure functions, no DOM. Park specifics (attractions, presets, arrival modes) come from the
  * park pack passed in. Unit-tested in tests/test_setup.mjs.
  *
- * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null }.
+ * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, food }.
  * "rides" holds every chosen stop id: rides, shows and the meal break.
+ * food describes the meal break: { place: diningId|null, slot: mealSlotId, at: minute|null, ahead: bool }
+ *   place null = no preference (the plan's default spot), at = reservation time (table service only),
+ *   ahead = order ahead in the park's app where the place offers it.
  */
 const PLANSETUP = (function () {
   const VERSION = 1;
@@ -42,8 +45,62 @@ const PLANSETUP = (function () {
     return null;
   }
 
+  function defaultFood(pack) {
+    const slots = pack.mealSlots || [];
+    return { place: null, slot: slots.length ? slots[0].id : null, at: null, ahead: true };
+  }
+
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack) };
+  }
+
+  function places(pack) { return (pack.dining && pack.dining.places) || []; }
+  function place(pack, id) { return places(pack).find(p => p.id === id) || null; }
+
+  // Validate a saved food choice: unknown places and slots fall back, a reservation needs a place that takes them.
+  function normalizeFood(pack, f) {
+    const d = defaultFood(pack);
+    if (!f || typeof f !== 'object') return d;
+    const p = f.place ? place(pack, f.place) : null;
+    const slot = (pack.mealSlots || []).some(x => x.id === f.slot) ? f.slot : d.slot;
+    const at = p && p.reservations && Number.isFinite(f.at) && f.at >= 0 && f.at < 1440 ? Math.round(f.at) : null;
+    return { place: p ? p.id : null, slot, at, ahead: f.ahead !== false };
+  }
+
+  /* Everything the planners need about the meal break, from the pack and the visitor's food choice.
+   * base: the meal attraction (for its default length). Returns
+   * { place, slot, label, win: [from, to], at, ahead, dur, typ, custom }
+   *   typ = estimated minutes in line (null when unknown or reserved), custom = differs from the default plan.
+   */
+  function meal(pack, food, base) {
+    const f = normalizeFood(pack, food), slots = pack.mealSlots || [];
+    const slot = slots.find(x => x.id === f.slot) || null;
+    const win = (slot ? slot.window : pack.lunchWindow || ['11:30 AM', '2:30 PM']).map(toMin);
+    const p = f.place ? place(pack, f.place) : null;
+    const at = f.at;
+    const ahead = !!(p && p.mobileOrder && f.ahead && at === null);
+    const dur = p ? p.mealMin : (base && base.mealMin) || 40;
+    const typ = !p || at !== null ? null : ahead && Number.isFinite(p.mobileWait) ? p.mobileWait : p.typicalWait;
+    const label = at !== null ? (at >= 16 * 60 ? 'Dinner' : 'Lunch') : slot ? (slot.id === 'dinner' ? 'Dinner' : 'Lunch') : 'Lunch';
+    const custom = !!p || (slots.length > 0 && f.slot !== slots[0].id);
+    return { place: p, slot, label, win, at, ahead, dur, typ, custom };
+  }
+
+  // Places grouped by service type, in the pack's order, each optionally filtered.
+  function placeGroups(pack, filter) {
+    const sv = (pack.dining && pack.dining.services) || [];
+    return sv.map(s => ({ service: s, places: places(pack).filter(p => p.service === s.id && (!filter || filter(p))) })).filter(g => g.places.length);
+  }
+
+  /* Move one stop in a fixed plan so it sits in time order, e.g. a dinner reservation.
+   * ids: stop ids in plan order (the first, the arrival, never moves); times: planned minute per id;
+   * Returns the new id order. Other stops keep their relative order. */
+  function moveByTime(ids, times, id, t) {
+    if (!ids.includes(id) || !Number.isFinite(t)) return ids.slice();
+    const rest = ids.filter(x => x !== id);
+    let k = rest.findIndex((x, i) => i > 0 && times[x] > t);
+    if (k < 0) k = rest.length;
+    return rest.slice(0, k).concat(id, rest.slice(k));
   }
 
   // Validate a saved setup against the pack: drop unknown ids, fall back to defaults.
@@ -56,7 +113,7 @@ const PLANSETUP = (function () {
     const arrival = pack.arrival.modes.some(m => m.id === saved.arrival) ? saved.arrival : d.arrival;
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn }, fresh: false };
+    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food) }, fresh: false };
   }
 
   function arrivalMode(pack, id) {
@@ -89,23 +146,35 @@ const PLANSETUP = (function () {
     return out;
   }
 
+  // 600 -> "10:00 AM"
+  function fmt(v) {
+    v = Math.round(v); let h = Math.floor(v / 60) % 24; const m = ((v % 60) + 60) % 60;
+    const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(m).padStart(2, '0') + ' ' + ap;
+  }
+
   function diff(before, after) {
     const a = new Set(before), b = new Set(after);
     return { added: after.filter(id => !a.has(id)), removed: before.filter(id => !b.has(id)) };
   }
 
-  // Short line for the plan card, e.g. "8 rides, 2 shows, lunch".
-  function summary(pack, ids) {
+  // Short line for the plan card, e.g. "8 rides, 2 shows, lunch" or "..., dinner at Atlantic 6:00 PM".
+  function summary(pack, ids, food) {
     const by = {}; for (const a of pack.attractions) by[a.id] = a;
     let r = 0, s = 0, m = false;
     for (const id of ids) { const a = by[id]; if (!a) continue; if (a.kind === 'ride') r++; else if (a.kind === 'show') s++; else if (a.kind === 'meal') m = true; }
     const parts = [];
     if (r) parts.push(r + (r === 1 ? ' ride' : ' rides'));
     if (s) parts.push(s + (s === 1 ? ' show' : ' shows'));
-    if (m) parts.push('lunch');
+    if (m) {
+      const ml = meal(pack, food, null); let t = ml.label.toLowerCase();
+      if (ml.place) t += ' at ' + (ml.place.short || ml.place.name);
+      if (ml.at !== null) t += ' ' + fmt(ml.at);
+      parts.push(t);
+    }
     return parts.length ? parts.join(', ') : 'nothing chosen yet';
   }
 
-  return { VERSION, toMin, fits, presetIds, matchPreset, defaults, normalize, arrivalMode, keepIds, retimeFixed, diff, summary };
+  return { VERSION, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+    places, place, placeGroups, meal, moveByTime };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

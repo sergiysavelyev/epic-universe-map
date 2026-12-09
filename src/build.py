@@ -15,6 +15,25 @@ PARKDIR='../parks/epic-universe/'
 PACK=json.load(open(PARKDIR+'park.json',encoding='utf-8'))
 PACK['attractions']=json.load(open(PARKDIR+'attractions.json',encoding='utf-8'))['attractions']
 PACK.pop('_about',None)
+# Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's
+# centre or a point), never by hand. The build stops if a name is missing from the map data.
+def map_xy(name):
+    for line in open('data.txt',encoding='utf-8'):
+        f=line.rstrip('\n').split('|')
+        if len(f)<5 or f[1]!=name: continue
+        if f[0].startswith('.'): x,y=map(float,f[4].split(',')); return [round(x,1),round(y,1)]
+        if f[0]=='B':
+            pts=[];x=y=0
+            for i,c in enumerate(f[4].split()):
+                a,b=map(float,c.split(','))
+                if i==0: x,y=a,b
+                else: x+=a;y+=b
+                pts.append((x,y))
+            return [round(sum(p[0] for p in pts)/len(pts),1),round(sum(p[1] for p in pts)/len(pts),1)]
+    raise SystemExit('dining.json: "%s" is not in the map data (src/data.txt)'%name)
+DIN=json.load(open(PARKDIR+'dining.json',encoding='utf-8'));DIN.pop('_about',None)
+for pl in DIN['places']: pl['xy']=map_xy(pl.pop('osm'))
+PACK['dining']=DIN
 ARR0=next(m for m in PACK['arrival']['modes'] if m['id']==PACK['arrival']['default'])
 CDN_THREE='https://cdn.jsdelivr.net/npm/three@0.128.0/'
 if '--local-libs' in sys.argv and CDN_THREE in t:

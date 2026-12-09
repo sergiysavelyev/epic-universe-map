@@ -174,6 +174,18 @@ button:active{transform:scale(.95)}
 #setupSum{flex:1;font-size:13px;color:var(--soft)}
 #setupGo{flex:none;min-height:48px;padding:0 20px;background:var(--act);color:#fff;border-color:var(--act);font-weight:700;font-size:15px}
 #setupGo:disabled{opacity:.5}
+#setupBody .fopt{display:flex;gap:12px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+#setupBody .fopt input{margin-top:2px}
+#setupBody .fopt b{display:block;font-size:15px;font-weight:600;line-height:1.25}#setupBody .fopt .fd{display:block;font-size:12px;color:var(--soft);margin-top:1px}
+#setupBody .ftags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#setupBody .ftag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--soft) 16%,transparent);color:var(--ink)}
+#setupBody .ftag.mo{background:#dff3e6;color:#145a2c}#setupBody .ftag.rs{background:#ece3fb;color:#4b2a8a}#setupBody .ftag.lv{background:#e3eef8;color:#0b4a7a}
+#setupBody .fbox{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0 4px}
+#setupBody .fbox .sopt{margin-bottom:6px}
+#setupBody .frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+#setupBody input[type=time]{width:auto;height:40px;min-height:40px;font:inherit;font-size:15px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);accent-color:auto}
+#setupBody .flink{font-size:13px;color:var(--act);text-decoration:underline}
+#infoBody .flinks{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:6px 0}#infoBody .flinks a{color:var(--act)}
 #info .plantop{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:4px}#info .plantop span{flex:1}
 #info .plantop button{min-height:36px;height:36px;font-size:13px;flex:none}
 #info details summary{cursor:pointer;font-size:13px;color:var(--soft);padding:8px 0}
@@ -221,6 +233,7 @@ button:active{transform:scale(.95)}
       <p><b>3D model:</b> built in Blender from the same survey footprints; roofs, window bands and materials are an artistic rendering, not exact facades. <a href="lite.html">Switch to the lite map</a> to save battery.</p>
       <p><b>Live waits and show times:</b> from ThemeParks.wiki, which relays Universal's own posted times; refreshed every 2 minutes while the map is open. Posted waits are the park's estimates and can lag a few minutes.</p>
       <p><b>Your picks and arrival:</b> tap <b>Rides</b> at the top (or <b>Change</b> above) to choose the rides, shows and lunch break in your plan and how you get there. Mid-visit changes re-plan the rest of the day from where you are and keep the stops you finished; <b>Skip this stop</b> on a stop card drops just that one. Saved on this phone only. Height minimums are from Universal's ride height page; thrill levels are this app's rough guide. Arrival details (shuttle bus loop, Ride Share area, Helios Grand entrance) come from guides checked in December 2026, so follow park signs on the day.</p>
+      <p><b>Food stop:</b> under <b>Rides</b>, tick the lunch break to pick a place (quick service, table service, snacks or bars), a time (lunch, early or late lunch, dinner), ordering ahead in the Universal app, or a reservation time that the plan keeps fixed. The restaurant list, mobile ordering and reservations come from Universal and park guides checked in December 2026; line times are this app's estimates unless a posted wait shows. Places are located from OpenStreetMap.</p>
       <p><b>Smart standby:</b> tap <b>Express plan</b> at the top to switch. The app then orders your remaining stops to finish soonest, using live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window of 11:30 AM to 2:30 PM. Later waits are forecast with a typical-day crowd curve (quiet at opening, busiest early afternoon), scaled to today's live waits. It is a model, not a promise. Down rides move to the end and come back when they reopen. The plan re-checks every 2 minutes and whenever you tap ✓, and it only changes your next ride if the new choice saves 8 minutes or more. Tap the chip again to return to your Express plan; rides you've marked done stay done in both.</p>
       <p><b>Details:</b> walls, raised planters, railings, shrub beds, the Berk pier and cave mouths, statue spots and the Astronomica splash pad come from the same survey data and sit where they are mapped. Statues are shown as simple figures on plinths, not likenesses. Shrub and flower placement inside a bed, and the coaster trains, are illustrative. Stardust Racers is drawn in its yellow-gold paint.</p>
       <p><b>Motion:</b> water, fountains, the route arrows and the coaster trains move for 45 seconds after you last touch the map, then pause to save battery. If your phone is set to reduce motion, the map stays still.</p>
@@ -589,6 +602,39 @@ function applyArrival(){const m=PLANSETUP.arrivalMode(PACK,SETUP.arrival);ARR=m;
   if(m.xy){CSTOPS[0]=Object.assign({},START0.stop,{xy:m.xy.slice()});const r=walkRoute(m.xy,CSTOPS[1].xy);CLEGS[0]={path:r.path,m:r.m}}
   else{CSTOPS[0]=START0.stop;CLEGS[0]=START0.leg}
   WM=null;applyOrder.c={};_pp=null;routeKey='';occKey=''}
+/* food stop: the visitor's chosen place, time slot or reservation for the plan's meal break */
+const MEALA=PACK.attractions.find(a=>a.kind==='meal'),MEALID=MEALA?MEALA.id:null,MCI=MEALID?CIDX[MEALID]:-1;
+const LANDN={};(PACK.lands||[]).forEach(l=>LANDN[l.id]=l.name);const SVCN={};((PACK.dining||{}).services||[]).forEach(x=>SVCN[x.id]=x.label);
+const MEAL0=MCI>0?{step:Object.assign({},CSTEPS[MCI]),stop:CSTOPS[MCI],legIn:CLEGS[MCI-1],legOut:CLEGS[MCI]}:null;
+let MEAL=PLANSETUP.meal(PACK,null,MEALA);
+function foodDesc(m){const p=m.place;if(!p)return '';const bits=[];
+  bits.push(`${p.food}. ${SVCN[p.service]||''} in ${LANDN[p.land]||'the park'}.`);
+  if(m.at!==null)bits.push(`Your table is booked for ${fmt(m.at)}, so arrive a few minutes early.`);
+  else if(m.ahead)bits.push(`Order ahead in the Universal Orlando Resort app about 15 minutes before you get there, then tap Prepare My Order when you arrive.`);
+  else if(p.reservations)bits.push('Walk-up tables depend on the day. Booking ahead is recommended.');
+  if(p.mobileOrder===null&&p.service==='quick')bits.push('Mobile ordering here is not confirmed, so check the app.');
+  if(p.note)bits.push(p.note);
+  bits.push("Check today's hours in the Universal app; the wait shown is an estimate unless it says posted.");
+  return bits.join(' ')}
+function applyFood(){if(!MEAL0)return;MEAL=PLANSETUP.meal(PACK,SETUP.food,MEALA);const m=MEAL,p=m.place,st=CSTEPS[MCI];
+  Object.assign(st,MEAL0.step);CSTOPS[MCI]=MEAL0.stop;CLEGS[MCI-1]=MEAL0.legIn;CLEGS[MCI]=MEAL0.legOut;
+  if(p){CSTOPS[MCI]=Object.assign({},MEAL0.stop,{xy:p.xy.slice()});const r1=walkRoute(CSTOPS[MCI-1].xy,p.xy);CLEGS[MCI-1]={path:r1.path,m:r1.m};
+    if(MCI+1<CSTOPS.length){const r2=walkRoute(p.xy,CSTOPS[MCI+1].xy);CLEGS[MCI]={path:r2.path,m:r2.m}}
+    const nm=p.short||p.name;Object.assign(st,{title:`${m.label} at ${p.name}`,short:nm,badge:m.at!==null?'Reservation':m.label,desc:foodDesc(m),cue:`${p.name}, in ${LANDN[p.land]||'the park'}. Turn on Food on the map to see its label.`})}
+  else if(m.custom){Object.assign(st,{title:`${m.label} (${m.slot?m.slot.hint:'any time'})`,short:m.label,badge:m.label,desc:`Any food spot works: tap Food on the map to see them all, or pick a place under Rides. ${m.slot?m.slot.label+': '+m.slot.hint+'.':''}`,cue:'Any food spot along your route.'})}
+  WM=null;applyOrder.c={};_pp=null;routeKey='';occKey=''}
+// Meal state for the smart planner. The default (no place, default slot) keeps the original simple lunch break.
+function foodState(){const m=MEAL;if(!m.custom)return {food:true,dur:MEALA.mealMin||40};
+  const s={food:true,dur:m.dur,win:m.win};if(m.at!==null){s.at=m.at;return s}
+  if(m.typ!==null)s.typ=m.typ;const x=m.place&&!m.ahead?liveFood(m.place):null;const w=x&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;
+  if(typeof w==='number'&&parkOpen())s.base={w,at:nowMin()};return s}
+function liveFood(p){const x=LIVE.map[norm(p.name)];return x&&x.entityType==='RESTAURANT'?x:null}
+function foodMeta(d,stt){const m=MEAL;let t=`${m.label} ~${m.dur} min`;
+  if(stt&&typeof stt.at==='number')t+=` · table at ${fmt(stt.at)}${d.wait>1?' (~'+Math.round(d.wait)+' min early)':''}`;
+  else if(d.wait>=1)t+=` · ${m.ahead?'pickup':'line'} ~${Math.round(d.wait)} min${stt&&stt.base?' (posted '+stt.base.w+' now)':' (estimate)'}`;
+  return t+` · walk ~${Math.max(1,Math.ceil(d.walk))} min`}
+// Express plan: where a chosen meal time sits. Keeps the hand-made lunch time when it falls in the chosen window.
+function mealTarget(){const m=MEAL;if(m.at!==null)return m.at;const t=CA[MCI];return t>=m.win[0]&&t<=m.win[1]?t:m.win[0]}
 let WM=null,WNODE=null;
 function sssp(src){const N=GR.nodes.length,D=new Float64Array(N).fill(Infinity);D[src]=0;const H=[[0,src]];
   const push=v=>{H.push(v);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
@@ -597,6 +643,7 @@ function sssp(src){const N=GR.nodes.length,D=new Float64Array(N).fill(Infinity);
 function walkMatrix(){if(WM)return WM;if(!GR)buildGraph();WNODE=CSTOPS.map(s=>nearestNode(s.xy[0],s.xy[1]));WM=WNODE.map(n=>{const D=sssp(n);return WNODE.map(m=>isFinite(D[m])?D[m]:4000)});return WM}
 function walkFrom(xy){const D=sssp(nearestNode(xy[0],xy[1]));return WNODE.map(m=>isFinite(D[m])?D[m]:4000)}
 const PLANINFO={t:0,crowd:null,finish:null,notes:[],live:false};
+const det_=(best,ci)=>{const k=best.seq.indexOf(ci);return k<0?null:best.det[k]};
 function liveC(ci){return LIVE.map[norm(CSTEPS[ci].title)]||null}
 function parkOpen(){return Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')}
 function crowdLevel(){if(!parkOpen())return null;let s=0,ty=0;for(const id in TYPWAIT){const x=liveC(CIDX[id]);const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number'){s+=w;ty+=TYPWAIT[id]*crowdM(nowMin())}}return ty?Math.max(1,Math.min(10,Math.round(5*s/ty))):null}
@@ -612,7 +659,7 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const T0=Math.max
   if(S.gps&&inPark(S.gps.x,S.gps.y)&&S.gps.y<700){from=walkFrom([S.gps.x,S.gps.y]);fromLabel='your location'}
   const todo=[],later=[],closed=[];const st={};
   for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const id=CSTOPS[ci].id;if(!chosen(id))continue;const a=ATTR[id]||{};const ty=CSTEPS[ci].type;
-    if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};todo.push(ci);continue}if(ty==='food'){st[ci]={food:true,dur:a.mealMin||40};todo.push(ci);continue}
+    if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};todo.push(ci);continue}if(ty==='food'){st[ci]=ci===MCI?foodState():{food:true,dur:a.mealMin||40};todo.push(ci);continue}
     const s=rideState(ci,now);s.typ=TYPWAIT[id];s.dur=RIDEMIN[id]||6;st[ci]=s;if(s.closed)closed.push(ci);else if(s.down)later.push(ci);else todo.push(ci)}
   const best=PLANNER.plan({todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,close:CLOSE,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next});
   const order=[0,...doneIds.map(id=>CIDX[id]).filter(ci=>ci!==0),...best.seq,...later,...closed];
@@ -620,24 +667,31 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const T0=Math.max
   const notes=[];if(later.length)notes.push(later.map(ci=>CSTEPS[ci].short).join(', ')+' '+(later.length>1?'are':'is')+' down, so moved to the end; the plan updates when '+(later.length>1?'they reopen':'it reopens')+'.');
   if(best.det.length&&best.det[best.det.length-1].end>CLOSE)notes.push(`At these waits not everything fits before the ${fmt(CLOSE)} close; the stops at the end of the list are the ones to drop.`);
   if(closed.length)notes.push(closed.map(ci=>CSTEPS[ci].short).join(', ')+' '+(closed.length>1?'are':'is')+' closed today.');
+  if(MEAL.place&&det_(best,MCI)){const x=liveFood(MEAL.place);if(x&&parkOpen()&&x.status==='CLOSED')notes.push(MEAL.place.name+' shows as closed in the live data right now. Check the Universal app.');
+    const dm=det_(best,MCI);if(MEAL.at!==null&&dm.arr>MEAL.at+PLANNER.RES_GRACE)notes.push(`You would reach ${MEAL.place.short||MEAL.place.name} after your ${fmt(MEAL.at)} table. Drop a ride or change the reservation time.`)}
   const prevNext=PLANINFO.next;Object.assign(PLANINFO,{t:Date.now(),crowd,finish:best.det.length?best.det[best.det.length-1].end:null,notes,live:parkOpen(),from:fromLabel,next:best.seq[0],det,st,later,closed,estShows:todo.some(ci=>st[ci].show&&st[ci].show.est)});
   return {order,changed:prevNext!==undefined&&prevNext!==best.seq[0]}}
 /* Express (fixed) plan: the hand-made order, minus stops the visitor left out, re-timed to close the gaps */
-function fixedOrder(){const doneIds=Object.keys(DONEID);const ids=PLANSETUP.keepIds(CSTOPS.map(s=>s.id),SETUP.rides,doneIds);return ids.map(id=>CIDX[id])}
+function fixedOrder(){const doneIds=Object.keys(DONEID);let ids=PLANSETUP.keepIds(CSTOPS.map(s=>s.id),SETUP.rides,doneIds);
+  if(MEAL.custom&&MEALID&&DONEID[MEALID]===undefined){const tm={};CSTOPS.forEach((s,ci)=>tm[s.id]=CA[ci]);ids=PLANSETUP.moveByTime(ids,tm,MEALID,mealTarget())}
+  return ids.map(id=>CIDX[id])}
 function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   const leg=(a,b)=>{if(b===a+1)return CLEGS[a];if(a===b+1)return {path:CLEGS[b].path.slice().reverse(),m:CLEGS[b].m};const k=a+'>'+b;if(!applyOrder.c)applyOrder.c={};if(!applyOrder.c[k]){const r=walkRoute(CSTOPS[a].xy,CSTOPS[b].xy);applyOrder.c[k]={path:r.path,m:r.m}}return applyOrder.c[k]};
   const stand=MODE==='standby';
   const ns=order.map((ci,k)=>{const s=Object.assign({},CSTEPS[ci]);if(stand&&ci>0){const d=PLANINFO.det&&PLANINFO.det[ci],stt=PLANINFO.st&&PLANINFO.st[ci];
       if(s.type==='ex'||s.type==='no'){s.type='no';s.badge=stt&&stt.closed?'Closed':stt&&stt.down?'Down':'Standby';s.desc=s.desc.split(/(?<=\.)\s+/).filter(x=>!/Express/i.test(x)).join(' ')}
-      if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=s.type==='show'?`Show at ${fmt(d.start)}${stt.show.est?' (estimated: no live show times)':''} · walk ~${s.walk} min`:s.type==='food'?`Lunch ~40 min · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · expected wait ~${Math.round(d.wait)} min${stt.base?' (posted '+stt.base.w+' now)':' (typical, no live data)'} · walk ~${s.walk} min`}
+      if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=s.type==='show'?`Show at ${fmt(d.start)}${stt.show.est?' (estimated: no live show times)':''} · walk ~${s.walk} min`:s.type==='food'?(ci===MCI?foodMeta(d,stt):`Lunch ~40 min · walk ~${s.walk} min`):`Join the line ~${fmt(d.arr)} · expected wait ~${Math.round(d.wait)} min${stt.base?' (posted '+stt.base.w+' now)':' (typical, no live data)'} · walk ~${s.walk} min`}
       else{s.time='Later';s.meta=stt&&stt.closed?'Closed today. Kept here in case it reopens.':'Down right now. The plan puts it back in when it reopens.'}}
     if(k===1&&ARR&&ARR.firstLegNote)s.desc=ARR.firstLegNote+' '+s.desc;
     return s});
   if(!stand&&order.length){const legs=order.map((ci,k)=>k?leg(order[k-1],ci):null);const wIn=legs.map(L=>L?Math.max(1,Math.ceil(L.m/65)):0);
     const items=order.map((ci,k)=>{const nx=ci+1<CSTEPS.length?ci+1:-1;let dwell=nx>0?CA[nx]-CA[ci]-ORIGWALK[nx]:0;if(k===0)dwell=Math.max(0,OPEN-CA[0]-(wIn[1]||0));
+      if(ci===MCI&&MEAL.custom)return {t:mealTarget(),dwell:MEAL.dur+(MEAL.typ||0),walkIn:wIn[k],fixed:true};
       return {t:CA[ci],dwell,walkIn:wIn[k],fixed:CSTEPS[ci].type==='show'||CSTEPS[ci].type==='food'}});
     const tt=PLANSETUP.retimeFixed(items);
-    ns.forEach((s,k)=>{s.time=fmt(tt[k]);if(k>0){s.walk=wIn[k];s.meta=`Walk about ${wIn[k]} min · ${legs[k].m} m from stop ${k-1}`}})}
+    ns.forEach((s,k)=>{s.time=fmt(tt[k]);if(k>0){s.walk=wIn[k];s.meta=`Walk about ${wIn[k]} min · ${legs[k].m} m from stop ${k-1}`;
+      if(order[k]===MCI&&MEAL.custom){const m=MEAL;s.meta=`${m.at!==null?'Table at '+fmt(m.at):m.label+' ~'+m.dur+' min'}${m.typ?` · ${m.ahead?'pickup':'line'} ~${m.typ} min (estimate)`:''} · `+s.meta;
+        if(m.at!==null&&tt[k]>m.at+PLANNER.RES_GRACE)s.meta+=` · you would be ${Math.round(tt[k]-m.at)} min late for the table`}}})}
   STEPS.length=0;ns.forEach(s=>STEPS.push(s));STOPS.length=0;order.forEach(ci=>STOPS.push(CSTOPS[ci]));
   LEGS.length=0;for(let k=1;k<order.length;k++)LEGS.push(leg(order[k-1],order[k]));
   A.length=0;STEPS.forEach((s,k)=>A.push(/\d+:\d+/.test(s.time)?pm(s.time):(A[k-1]||600)+30));
@@ -646,7 +700,7 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?Math.max(0,STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined)):ni}
 function replan(why){if(MODE!=='standby'){applyOrder(fixedOrder());return}const r=planStandby();applyOrder(r.order);
   if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);setTimeout(()=>say(''),6000)}}}
-function planLine(){const el=document.getElementById('plan');if(!el)return;const top=`<div class="plantop"><span><b>Your picks:</b> ${PLANSETUP.summary(PACK,SETUP.rides)} · ${esc(ARR?ARR.label:'')}</span><button type="button" data-setup="1">Change</button></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Tap <b>Express plan</b> at the top to switch to Smart standby.';return}
+function planLine(){const el=document.getElementById('plan');if(!el)return;const top=`<div class="plantop"><span><b>Your picks:</b> ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food))} · ${esc(ARR?ARR.label:'')}</span><button type="button" data-setup="1">Change</button></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Tap <b>Express plan</b> at the top to switch to Smart standby.';return}
   const p=PLANINFO;el.innerHTML=top+`<b>Smart standby plan</b>, from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits.`:'The park is not open right now, so this uses typical waits for a busy December Saturday.'}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}const b=document.getElementById('lyMode');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
@@ -659,7 +713,7 @@ function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefine
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
   {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">Now: <span class="lv ${lv.c}">${lv.t}</span>${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:13px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
-  body+=`</div><div class="meta" style="font-size:13px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p><div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
+  body+=`</div><div class="meta" style="font-size:13px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}<div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
   else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
@@ -670,6 +724,10 @@ function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefine
   list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();if(MODE==='standby')replan();render()}});
   list.querySelectorAll('li').forEach((el,k)=>{el.onclick=()=>{pick(k);info.classList.remove('open')};el.onkeydown=e=>{if(e.key==='Enter'){pick(k);info.classList.remove('open')}}});
   req()}
+function foodLinks(i){const p=STOPS[i]&&STOPS[i].id===MEALID?MEAL.place:null,D=PACK.dining||{};if(!p)return '';const l=[];
+  if(p.reservations&&D.reservations)l.push(`<a href="${D.reservations.url}" target="_blank" rel="noopener">Reservations on Universal's site</a>`);
+  if(p.mobileOrder&&D.mobileOrder)l.push(`<a href="${D.mobileOrder.url}" target="_blank" rel="noopener">How mobile ordering works</a>`);
+  return l.length?`<div class="flinks">${l.join('')}</div>`:''}
 const pop=document.getElementById('pop');
 function ll(xy){return [LAT0-(xy[1]+Y0)/KY,LON0+(xy[0]+X0)/KX]}
 function openPop(i){const s=STEPS[i],P0=proj(),dn=DONE[i]!==undefined;const [la,lo]=ll(STOPS[i].xy);
@@ -954,11 +1012,41 @@ window.__ar={AR,ARVIEW,arTarget};
 /* ---------- plan setup: choose stops and how you arrive (first run, then any time from Rides) ---------- */
 const setupEl=document.getElementById('setup'),setupBody=document.getElementById('setupBody'),setupGo=document.getElementById('setupGo'),setupChip=document.getElementById('lySetup');
 const INTENS={gentle:'Gentle',moderate:'Some thrills',thrill:'Big thrill'};let DRAFT=null;
-function openSetup(first){DRAFT={rides:new Set(SETUP.rides),arrival:SETUP.arrival,riderIn:SETUP.riderIn,mode:MODE,first:!!first};
+const hhmm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v)%60).padStart(2,'0');
+function openSetup(first){const f0=Object.assign({},SETUP.food);
+  DRAFT={rides:new Set(SETUP.rides),arrival:SETUP.arrival,riderIn:SETUP.riderIn,mode:MODE,first:!!first,food:f0,fsvc:'all',fres:f0.at!==null,fat:f0.at!==null?f0.at:null};
   info.classList.remove('open');pop.style.display='none';findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');
   document.getElementById('setupH').textContent=first?'Plan your day':'Your rides and arrival';setupGo.textContent=first?'Plan my day':'Update plan';
   setupEl.hidden=false;drawSetup();setupBody.scrollTop=0;document.getElementById('setupH').focus()}
 function closeSetup(){setupEl.hidden=true;DRAFT=null;if(SETUP_FRESH){SETUP_FRESH=false;saveSetup()}setupChip.focus()}
+/* food stop picker inside the setup sheet */
+function draftFood(){const D=DRAFT;return D?Object.assign({},D.food,{at:D.fres?D.fat:null}):SETUP.food}
+function waitTag(p){const x=liveFood(p),w=x&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;
+  if(typeof w==='number'&&parkOpen())return `<span class="ftag lv">${w} min posted wait</span>`;
+  if(p.reservations)return `<span class="ftag">Walk-up ~${p.typicalWait} min (est.)</span>`;
+  return `<span class="ftag">Line ~${p.typicalWait} min at busy times (est.)</span>`}
+function foodSection(){const D=DRAFT,f=D.food,m=PLANSETUP.meal(PACK,draftFood(),MEALA),Dn=PACK.dining;
+  let h=`<div class="fbox" id="foodBox"><span class="slab" id="fwLab" style="margin-top:2px">When to eat</span><div class="chips" role="group" aria-labelledby="fwLab">${(PACK.mealSlots||[]).map(x=>`<button type="button" data-fslot="${x.id}" aria-pressed="${!D.fres&&f.slot===x.id}"${D.fres?' disabled':''} title="${esc(x.hint)}">${esc(x.label)}</button>`).join('')}</div>`;
+  h+=`<span class="slab">${D.fres?'Your reservation sets the time.':esc((m.slot&&m.slot.hint)||'')}</span>`;
+  h+=`<span class="slab" id="fpLab">Where</span><div class="chips" role="group" aria-labelledby="fpLab"><button type="button" data-fsvc="all" aria-pressed="${D.fsvc==='all'}">All</button>${Dn.services.map(x=>`<button type="button" data-fsvc="${x.id}" aria-pressed="${D.fsvc===x.id}">${esc(x.label)}</button>`).join('')}<button type="button" data-fsvc="mobile" aria-pressed="${D.fsvc==='mobile'}">Mobile order</button><button type="button" data-fsvc="reserve" aria-pressed="${D.fsvc==='reserve'}">Takes reservations</button></div>`;
+  const flt=D.fsvc==='all'?null:D.fsvc==='mobile'?(p=>p.mobileOrder===true):D.fsvc==='reserve'?(p=>p.reservations):(p=>p.service===D.fsvc);
+  const opts=placeOpts(m);
+  h+=`<div role="radiogroup" aria-label="Food place">`;
+  if(!flt||f.place===null)h+=`<label class="fopt"><input type="radio" name="fplace" value=""${f.place===null?' checked':''}><span><b>No preference</b><span class="fd">Any food spot. The plan keeps a ${m.dur||40} minute break near your route.</span></span></label>`;
+  for(const g of PLANSETUP.placeGroups(PACK,p=>!flt||flt(p)||p.id===f.place)){h+=`<div class="sgh">${esc(g.service.label)}</div>`;
+    for(const p of g.places){const tags=[];if(p.mobileOrder===true)tags.push('<span class="ftag mo">Mobile order</span>');if(p.reservations)tags.push('<span class="ftag rs">Reservations</span>');tags.push(waitTag(p));
+      h+=`<label class="fopt"><input type="radio" name="fplace" value="${p.id}"${f.place===p.id?' checked':''}><span><b>${esc(p.name)}</b><span class="fd">${esc(p.food)} · ${esc(LANDN[p.land]||'')} · about ${p.mealMin} min</span><span class="ftags">${tags.join('')}</span></span></label>`;if(f.place===p.id)h+=opts}}
+  h+=`</div>`;
+  h+=`<p class="snote" style="margin-top:8px">Places, mobile ordering and reservations from Universal and park guides, checked December 2026. Waits are estimates unless marked posted.</p></div>`;
+  return h}
+// Options for the chosen place, shown right under it: order ahead, walk up or a reservation time.
+function placeOpts(m){const D=DRAFT,f=D.food,p=m.place,Dn=PACK.dining;let h='';if(!p)return h;
+  if(p.mobileOrder===true&&!D.fres)h+=`<label class="sit"><input type="checkbox" data-fahead="1"${f.ahead!==false?' checked':''}><span class="snm"><b>I'll order ahead in the app</b><span>Pickup is usually quicker than the counter line (estimate). ${esc(Dn.mobileOrder.how)}</span></span></label>`;
+  if(p&&p.reservations){const v=D.fat!==null?D.fat:Math.round((m.win[0]+m.win[1])/2/15)*15;
+    h+=`<span class="slab">Reservation</span><div role="radiogroup" aria-label="Reservation"><label class="sopt"><input type="radio" name="fres" value="walk"${!D.fres?' checked':''}><span><b>Walk up</b><span>Try for a table when you get there. Waits vary (estimate ~${p.typicalWait} min).</span></span></label><label class="sopt"><input type="radio" name="fres" value="have"${D.fres?' checked':''}><span><b>I have a reservation</b><span>The plan keeps this time fixed and fits rides around it.</span></span></label></div>`;
+    if(D.fres)h+=`<div class="frow"><label for="fat">Table at</label><input type="time" id="fat" step="300" min="${hhmm(OPEN)}" max="${hhmm(CLOSE-30)}" value="${hhmm(v)}"></div>`;
+    h+=`<div class="frow"><a class="flink" href="${Dn.reservations.url}" target="_blank" rel="noopener">Book on Universal's site</a></div>`}
+  return h?`<div class="fbox" style="margin:6px 0 8px 34px">${h}</div>`:''}
 function draftIds(){const done=new Set(Object.keys(DONEID));return PACK.attractions.filter(a=>done.has(a.id)||(DRAFT.rides.has(a.id)&&PLANSETUP.fits(a,DRAFT.riderIn))).map(a=>a.id)}
 function drawSetup(keep){const D=DRAFT,done=new Set(Object.keys(DONEID)),y=setupBody.scrollTop;
   const preset=PLANSETUP.matchPreset(PACK,PACK.attractions.filter(a=>D.rides.has(a.id)&&PLANSETUP.fits(a,D.riderIn)).map(a=>a.id),D.riderIn);
@@ -968,30 +1056,38 @@ function drawSetup(keep){const D=DRAFT,done=new Set(Object.keys(DONEID)),y=setup
   const groups=[...(PACK.lands||[]),{id:null,name:'Breaks'}];
   for(const g of groups){const items=PACK.attractions.filter(a=>a.land===g.id);if(!items.length)continue;h+=`<div class="sgh">${esc(g.name)}</div>`;
     for(const a of items){const dn=done.has(a.id),fit=PLANSETUP.fits(a,D.riderIn),on=dn||(fit&&D.rides.has(a.id));const bits=[];
-      if(a.kind==='show')bits.push('Show, about '+(a.showMin||25)+' min');else if(a.kind==='meal')bits.push('About '+(a.mealMin||40)+' min, placed in the lunch window');
+      if(a.kind==='show')bits.push('Show, about '+(a.showMin||25)+' min');else if(a.kind==='meal'){const m=PLANSETUP.meal(PACK,draftFood(),a);bits.push(m.place?`${m.place.name}, about ${m.dur} min`:'About '+m.dur+' min, any food spot');bits.push(m.at!==null?'table at '+fmt(m.at):(m.slot?m.slot.label.toLowerCase()+', '+m.slot.hint.replace(/,.*$/,''):'in the lunch window'))}
       else{bits.push(a.minHeightIn?a.minHeightIn+' in minimum':'Any height');if(INTENS[a.intensity])bits.push(INTENS[a.intensity]);if(a.note)bits.push(a.note)}
       const why=dn?'Done':!fit?'Too short':'';
-      h+=`<label class="sit${!fit&&!dn?' off':''}"><input type="checkbox" data-id="${a.id}"${on?' checked':''}${dn||!fit?' disabled':''}><span class="snm"><b>${esc(a.name)}</b><span>${esc(bits.join(' · '))}</span></span>${why?`<span class="swhy">${why}</span>`:''}</label>`}}
+      h+=`<label class="sit${!fit&&!dn?' off':''}"><input type="checkbox" data-id="${a.id}"${on?' checked':''}${dn||!fit?' disabled':''}><span class="snm"><b>${esc(a.name)}</b><span>${esc(bits.join(' · '))}</span></span>${why?`<span class="swhy">${why}</span>`:''}</label>`;
+      if(a.kind==='meal'&&a.id===MEALID&&on&&!dn&&PACK.dining)h+=foodSection()}}
   h+=`<h3>Getting there</h3><div role="radiogroup" aria-label="How you arrive">${PACK.arrival.modes.map(m=>`<label class="sopt"><input type="radio" name="arr" value="${m.id}"${m.id===D.arrival?' checked':''}><span><b>${esc(m.label)}</b><span>${esc(m.hint)}</span></span></label>`).join('')}</div>`;
   if(PACK.lineSkip)h+=`<h3>Lines</h3><div role="radiogroup" aria-label="Line type"><label class="sopt"><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span><b>Standby</b><span>Smart order from live waits, ride status, show times and walking</span></span></label><label class="sopt"><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span><b>${esc(PACK.lineSkip.name)}</b><span>${esc(PACK.lineSkip.planHint)}. Stops you leave out are skipped.</span></span></label></div>`;
   h+=`<p class="snote">Saved on this phone only. Height minimums are from the park's ride height page; thrill levels are this app's rough guide.</p>`;
   setupBody.innerHTML=h;setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
-  const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids);setupGo.disabled=!ids.length}
+  const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood());setupGo.disabled=!ids.length}
 setupBody.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DRAFT)return;
   if(b.dataset.preset){DRAFT.rides=new Set(PLANSETUP.presetIds(PACK,b.dataset.preset,DRAFT.riderIn));drawSetup(`[data-preset="${b.dataset.preset}"]`)}
-  else if(b.dataset.h!==undefined){DRAFT.riderIn=PACK.riderHeights[+b.dataset.h].in;drawSetup(`[data-h="${b.dataset.h}"]`)}});
+  else if(b.dataset.h!==undefined){DRAFT.riderIn=PACK.riderHeights[+b.dataset.h].in;drawSetup(`[data-h="${b.dataset.h}"]`)}
+  else if(b.dataset.fslot){DRAFT.food.slot=b.dataset.fslot;drawSetup(`[data-fslot="${b.dataset.fslot}"]`)}
+  else if(b.dataset.fsvc){DRAFT.fsvc=b.dataset.fsvc;drawSetup(`[data-fsvc="${b.dataset.fsvc}"]`)}});
 setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
   if(t.dataset.id){if(t.checked)DRAFT.rides.add(t.dataset.id);else DRAFT.rides.delete(t.dataset.id);drawSetup(`[data-id="${t.dataset.id}"]`)}
-  else if(t.name==='arr')DRAFT.arrival=t.value;else if(t.name==='q')DRAFT.mode=t.value});
+  else if(t.name==='arr')DRAFT.arrival=t.value;else if(t.name==='q')DRAFT.mode=t.value;
+  else if(t.name==='fplace'){DRAFT.food.place=t.value||null;const p=DRAFT.food.place&&PLANSETUP.place(PACK,DRAFT.food.place);if(!p||!p.reservations)DRAFT.fres=false;drawSetup(`[name="fplace"][value="${t.value}"]`)}
+  else if(t.dataset.fahead){DRAFT.food.ahead=t.checked;drawSetup('[data-fahead]')}
+  else if(t.name==='fres'){DRAFT.fres=t.value==='have';if(DRAFT.fres&&DRAFT.fat===null){const m=PLANSETUP.meal(PACK,DRAFT.food,MEALA);DRAFT.fat=Math.round((m.win[0]+m.win[1])/2/15)*15}drawSetup(`[name="fres"][value="${t.value}"]`)}
+  else if(t.id==='fat'){const v=String(t.value).match(/^(\d+):(\d+)/);if(v){DRAFT.fat=+v[1]*60+ +v[2];drawSetup('#fat')}}});
 function commitSetup(){const D=DRAFT;if(!D)return;const done=new Set(Object.keys(DONEID));
   const rides=PACK.attractions.map(a=>a.id).filter(id=>D.rides.has(id)&&PLANSETUP.fits(ATTR[id],D.riderIn));
   const before=SETUP.rides.slice(),arrChanged=D.arrival!==SETUP.arrival,modeChanged=D.mode!==MODE,first=D.first;
-  SETUP=Object.assign({},SETUP,{rides,arrival:D.arrival,riderIn:D.riderIn});SETUP_FRESH=false;saveSetup();
-  if(arrChanged)applyArrival();setupEl.hidden=true;DRAFT=null;PLANINFO.next=undefined;
+  const food=PLANSETUP.normalizeFood(PACK,draftFood()),foodChanged=JSON.stringify(food)!==JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food));
+  SETUP=Object.assign({},SETUP,{rides,arrival:D.arrival,riderIn:D.riderIn,food});SETUP_FRESH=false;saveSetup();
+  if(arrChanged)applyArrival();if(foodChanged||arrChanged)applyFood();setupEl.hidden=true;DRAFT=null;PLANINFO.next=undefined;
   if(modeChanged)setMode(D.mode);else{replan();render();focus(S.step)}
   const nm=id=>(CSTEPS[CIDX[id]]||{}).short||id;const df=PLANSETUP.diff(before.filter(id=>!done.has(id)),rides.filter(id=>!done.has(id)));let m;
-  if(first)m=`Your plan: ${PLANSETUP.summary(PACK,rides)}. Change it any time from Rides.`;
-  else{const bits=[];if(df.added.length)bits.push('added '+df.added.map(nm).join(', '));if(df.removed.length)bits.push('removed '+df.removed.map(nm).join(', '));if(arrChanged)bits.push('arriving by '+ARR.label.toLowerCase());m=bits.length?'Plan updated: '+bits.join('; ')+'.':'Plan unchanged.'}
+  if(first)m=`Your plan: ${PLANSETUP.summary(PACK,rides,SETUP.food)}. Change it any time from Rides.`;
+  else{const bits=[];if(foodChanged&&rides.includes(MEALID))bits.push(PLANSETUP.summary(PACK,[MEALID],SETUP.food));if(df.added.length)bits.push('added '+df.added.map(nm).join(', '));if(df.removed.length)bits.push('removed '+df.removed.map(nm).join(', '));if(arrChanged)bits.push('arriving by '+ARR.label.toLowerCase());m=bits.length?'Plan updated: '+bits.join('; ')+'.':'Plan unchanged.'}
   say(m);setTimeout(()=>say(''),7000);setupChip.focus()}
 function skipStop(i){const id=STOPS[i].id,name=STEPS[i].short;SETUP.rides=SETUP.rides.filter(x=>x!==id);saveSetup();PLANINFO.next=undefined;replan();render();focus(S.step);
   say(`Skipped ${name}. Add it back under Rides.`);setTimeout(()=>say(''),7000)}
@@ -1000,6 +1096,7 @@ setupEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();c
 setupEl.addEventListener('click',e=>{if(e.target===setupEl)closeSetup()});
 document.getElementById('plan').addEventListener('click',e=>{if(e.target.closest('[data-setup]'))openSetup(false)});
 applyArrival();
+applyFood();
 replan();
 resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}if(SETUP_FRESH)openSetup(true);window.__map={cam,req,pick,STOPS,STEPS,S,get SETUP(){return SETUP},openSetup,get scene(){return scene},get camera(){return camera},THREE};
 }

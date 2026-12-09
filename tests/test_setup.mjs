@@ -8,6 +8,8 @@ const P = require('../src/core/setup.js');
 const dir = new URL('../parks/epic-universe/', import.meta.url);
 const PACK = JSON.parse(readFileSync(new URL('park.json', dir)));
 PACK.attractions = JSON.parse(readFileSync(new URL('attractions.json', dir))).attractions;
+PACK.dining = JSON.parse(readFileSync(new URL('dining.json', dir)));
+const MAPDATA = readFileSync(new URL('../src/data.txt', import.meta.url), 'utf8');
 const STOPS = JSON.parse(readFileSync(new URL('../src/stops.json', import.meta.url))).map(s => s.id);
 
 test('pack: every attraction is a stop, every stop after the arrival is an attraction', () => {
@@ -54,7 +56,7 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 });
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true } });
   assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.length);
 });
 
@@ -85,6 +87,63 @@ test('retimeFixed: unchanged plan keeps its times; removing a stop pulls rides e
 test('diff and summary', () => {
   assert.deepEqual(P.diff(['a', 'b'], ['b', 'c']), { added: ['c'], removed: ['a'] });
   assert.equal(P.summary(PACK, ['stardust', 'mine', 'show1', 'lunch']), '2 rides, 1 show, lunch');
+  assert.equal(P.summary(PACK, ['lunch'], { place: 'mead-hall', slot: 'late' }), 'lunch at Mead Hall');
+  assert.equal(P.summary(PACK, ['lunch'], { place: 'atlantic', at: 1080 }), 'dinner at Atlantic 6:00 PM');
+  assert.equal(P.summary(PACK, ['mine'], { place: 'atlantic', at: 1080 }), '1 ride');
   assert.equal(P.summary(PACK, ['yoshi']), '1 ride');
   assert.equal(P.summary(PACK, []), 'nothing chosen yet');
+});
+
+test('dining pack: every place is on the map, with a known land and service type', () => {
+  const ids = new Set(), lands = new Set(PACK.lands.map(l => l.id)), sv = new Set(PACK.dining.services.map(x => x.id));
+  const named = new Set(MAPDATA.split('\n').map(l => l.split('|')).filter(f => f[0] === 'B' || f[0][0] === '.').map(f => f[1]));
+  for (const p of PACK.dining.places) {
+    assert.ok(!ids.has(p.id), 'unique ' + p.id); ids.add(p.id);
+    assert.ok(lands.has(p.land), p.id + ' land'); assert.ok(sv.has(p.service), p.id + ' service');
+    assert.ok(named.has(p.osm), p.id + ' is named in the map data as ' + p.osm);
+    assert.ok(p.mealMin > 0 && p.typicalWait >= 0, p.id + ' estimates');
+    assert.equal(typeof p.reservations, 'boolean', p.id);
+    assert.ok([true, false, null].includes(p.mobileOrder), p.id);
+    if (p.reservations) assert.equal(p.service, 'table', p.id + ' only table service takes reservations here');
+  }
+  assert.ok(PACK.mealSlots.length && PACK.mealSlots[0].id === 'lunch');
+  assert.deepEqual(PACK.mealSlots[0].window, PACK.lunchWindow, 'the default slot is the planner lunch window');
+});
+
+test('food choice: normalize keeps good choices and drops bad ones', () => {
+  assert.deepEqual(P.normalizeFood(PACK, null), { place: null, slot: 'lunch', at: null, ahead: true });
+  assert.deepEqual(P.normalizeFood(PACK, { place: 'nope', slot: 'brunch', at: 700 }), { place: null, slot: 'lunch', at: null, ahead: true });
+  // a reservation time needs a place that takes reservations
+  assert.equal(P.normalizeFood(PACK, { place: 'pizza-moon', at: 700 }).at, null);
+  assert.deepEqual(P.normalizeFood(PACK, { place: 'atlantic', slot: 'dinner', at: 1080.4, ahead: false }), { place: 'atlantic', slot: 'dinner', at: 1080, ahead: false });
+  // old saves without food get the default
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['lunch'] }).setup.food, P.defaultFood(PACK));
+});
+
+test('meal: default, a quick-service pick, ordering ahead and a reservation', () => {
+  const base = PACK.attractions.find(a => a.kind === 'meal');
+  const d = P.meal(PACK, null, base);
+  assert.equal(d.custom, false); assert.equal(d.place, null); assert.equal(d.dur, base.mealMin); assert.equal(d.typ, null);
+  assert.deepEqual(d.win, PACK.lunchWindow.map(P.toMin)); assert.equal(d.label, 'Lunch');
+  const q = P.meal(PACK, { place: 'pizza-moon' }, base);
+  assert.equal(q.custom, true); assert.equal(q.ahead, true); assert.equal(q.typ, q.place.mobileWait);
+  const walkup = P.meal(PACK, { place: 'pizza-moon', ahead: false }, base);
+  assert.equal(walkup.typ, walkup.place.typicalWait);
+  const noApp = P.meal(PACK, { place: 'oak-star' }, base);
+  assert.equal(noApp.ahead, false, 'mobile order not confirmed, so no ordering ahead');
+  const dn = P.meal(PACK, { slot: 'dinner' }, base);
+  assert.equal(dn.custom, true); assert.equal(dn.label, 'Dinner'); assert.deepEqual(dn.win, [1020, 1170]);
+  const res = P.meal(PACK, { place: 'atlantic', at: 1110 }, base);
+  assert.equal(res.at, 1110); assert.equal(res.typ, null); assert.equal(res.label, 'Dinner'); assert.equal(res.dur, res.place.mealMin);
+  const groups = P.placeGroups(PACK);
+  assert.deepEqual(groups.map(g => g.service.id), ['quick', 'table', 'snack', 'bar']);
+  assert.deepEqual(P.placeGroups(PACK, p => p.reservations).map(g => g.places.map(p => p.id)), [['atlantic', 'blue-dragon']]);
+});
+
+test('moveByTime puts a fixed-time meal in time order', () => {
+  const t = { start: 540, a: 600, l: 825, b: 870, c: 1000 };
+  assert.deepEqual(P.moveByTime(['start', 'a', 'l', 'b', 'c'], t, 'l', 825), ['start', 'a', 'l', 'b', 'c']);
+  assert.deepEqual(P.moveByTime(['start', 'a', 'l', 'b', 'c'], t, 'l', 1080), ['start', 'a', 'b', 'c', 'l']);
+  assert.deepEqual(P.moveByTime(['start', 'a', 'l', 'b', 'c'], t, 'l', 560), ['start', 'l', 'a', 'b', 'c']);
+  assert.deepEqual(P.moveByTime(['start', 'a'], t, 'l', 700), ['start', 'a']);
 });

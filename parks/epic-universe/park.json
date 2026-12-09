@@ -12,6 +12,44 @@
     "11:30 AM",
     "2:30 PM"
   ],
+  "mealSlots": [
+    {
+      "id": "lunch",
+      "label": "Lunch",
+      "window": [
+        "11:30 AM",
+        "2:30 PM"
+      ],
+      "hint": "11:30 AM to 2:30 PM, placed where it fits best"
+    },
+    {
+      "id": "early",
+      "label": "Early lunch",
+      "window": [
+        "11:00 AM",
+        "12:00 PM"
+      ],
+      "hint": "11 AM to noon, ahead of the lunch rush"
+    },
+    {
+      "id": "late",
+      "label": "Late lunch",
+      "window": [
+        "1:30 PM",
+        "3:00 PM"
+      ],
+      "hint": "1:30 to 3 PM, after the lunch rush"
+    },
+    {
+      "id": "dinner",
+      "label": "Dinner",
+      "window": [
+        "5:00 PM",
+        "7:30 PM"
+      ],
+      "hint": "5 to 7:30 PM"
+    }
+  ],
   "crowdCurve": [
     [
       540,
