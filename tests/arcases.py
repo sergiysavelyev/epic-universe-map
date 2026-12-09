@@ -22,6 +22,6 @@ async def main():
     w,e1=await run(b,28.438753857145443,-81.44515765966317,50,'weak')
     o,e2=await run(b,28.4700,-81.4300,10,'outside')
     await b.close()
-    ok=w['red']==0 and w['hint'].startswith('GPS is weak') and o['hint'].startswith('Outside the park') and o['dest'].endswith('km') and not e1 and not e2
+    ok=w['red']==0 and w['hint'].startswith('GPS is weak') and o['hint']=='' and 'Outside the park' in o['to'] and o['dest'].endswith('km') and not e1 and not e2
     print('PASS' if ok else 'FAIL');sys.exit(0 if ok else 1)
 asyncio.run(main())

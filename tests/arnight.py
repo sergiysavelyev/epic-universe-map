@@ -56,13 +56,20 @@ async def main():
                 await pg.wait_for_timeout(40)
             await pg.wait_for_timeout(300)
             back = await pg.evaluate("document.getElementById('arWord').textContent")
+            first_open = await pg.evaluate("!document.getElementById('arMore').hidden")
+            await pg.click('#arX'); await pg.wait_for_timeout(300)
+            await pg.click('#arB'); await pg.wait_for_timeout(800)
+            later_closed = await pg.evaluate("document.getElementById('arMore').hidden")
+            await pg.screenshot(path=f"arnight_ar_compact_{vp['width']}.png")
+            await pg.click('#arInfo'); await pg.wait_for_timeout(200)
+            info_opens = await pg.evaluate("!document.getElementById('arMore').hidden")
             await pg.click('#arX'); await pg.wait_for_timeout(300)
             closed = await pg.evaluate("document.getElementById('ar').hidden")
             cam_off = await pg.evaluate("!document.getElementById('arV').srcObject")
             await pg.click('#nightB'); await pg.wait_for_timeout(300)
             day = await pg.evaluate("document.documentElement.dataset.night===undefined")
-            print(vp['width'], {'night': night, **st, 'turned_away': back, 'closed': closed, 'camera_released': cam_off, 'day_again': day, 'errors': errs[:3]})
-            good = night == '1' and st['dest'].startswith("Dragon Racer's Rally · ") and st['word'] == 'Straight ahead' and st['open'] and st['video'] > 0 and st['red'] > 200 and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
+            print(vp['width'], {'night': night, **st, 'turned_away': back, 'closed': closed, 'camera_released': cam_off, 'day_again': day, 'info': [first_open, later_closed, info_opens], 'errors': errs[:3]})
+            good = first_open and later_closed and info_opens and night == '1' and st['dest'].startswith("Dragon Racer's Rally · ") and st['word'] == 'Straight ahead' and st['open'] and st['video'] > 0 and st['red'] > 200 and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
             ok = ok and good
             await ctx.close()
         await b.close()
