@@ -88,8 +88,7 @@ button:active{transform:scale(.95)}
 :root[data-night] #map{filter:brightness(.8)}
 :root[data-night] #gpsmsg,:root[data-night] #toast{background:#1d140f;color:#e6b993}
 .ctl #arB{font-size:14px;font-weight:700;letter-spacing:.02em}
-.ctl #nightB.on,.ctl #torchB.on{background:var(--act);color:#fff;border-color:var(--act)}
-.ctl #torchB{display:none}:root[data-night] .ctl #torchB{display:block}
+.ctl #nightB.on{background:var(--act);color:#fff;border-color:var(--act)}
 .ctl svg{display:block;margin:auto}
 /* AR walking view */
 #ar{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden}
@@ -114,7 +113,6 @@ button:active{transform:scale(.95)}
 #arBot #arInfo[aria-expanded=true]{background:#fff;color:#14211c;border-color:#fff}
 #arBot button{flex:1;min-height:46px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
 #arBot #arX{background:#fff;color:#14211c;border-color:#fff}
-#arBot #arTorch.on{background:#f2c14e;color:#14211c;border-color:#f2c14e}
 @media (prefers-reduced-motion:reduce){#arArrow{transition:none}}
 #pop{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:6;max-height:60%;overflow:auto}
 #pop .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -6px 0 8px}
@@ -175,7 +173,6 @@ button:active{transform:scale(.95)}
     <button id="compass" type="button" aria-label="Compass: rotate map with phone" aria-pressed="false"><span id="cn" style="display:inline-block;line-height:1"><span style="display:block;width:0;height:0;margin:0 auto 1px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid currentColor"></span>N</span></button>
     <button id="arB" type="button" aria-label="AR walking view: see your route through the camera">AR</button>
     <button id="nightB" type="button" aria-label="Night mode: dim, warm map" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg></button>
-    <button id="torchB" type="button" aria-label="Flashlight" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10v4l-3 5v11h-4V11L7 6V2zm2 2v1.5l3 5 3-5V4H9z"/></svg></button>
   </div>
   <div id="gpsmsg" role="status"></div>
   <button id="loc" type="button">Locate me</button>
@@ -197,7 +194,7 @@ button:active{transform:scale(.95)}
       <p><b>Motion:</b> water, fountains, the route arrows and the coaster trains move for 45 seconds after you last touch the map, then pause to save battery. If your phone is set to reduce motion, the map stays still.</p>
       <p><b>Parking:</b> lots and aisles are surveyed OpenStreetMap data; the walkway between Parking North and South is drawn where the lots leave a gap, so treat it as approximate. Save your car spot when you park; Find › My car walks you back.</p>
       <p><b>AR view:</b> tap <b>AR</b> and hold the phone up to see your route drawn on the ground through the camera, with an arrow to follow. It uses GPS and the compass, so it can be a few meters and 10 to 20 degrees off: follow the signs and watch where you walk. Camera images stay on your phone and are never saved or sent. AR closes after 5 minutes to save battery.</p>
-      <p><b>Night mode:</b> the moon button dims the map to warm tones for dark queues and evening walks; your route stays red. The flashlight button appears under it.</p>
+      <p><b>Night mode:</b> the moon button dims the map to warm tones for dark queues and evening walks; your route stays red.</p>
       <p><b>GPS:</b> tap Locate me and allow location; phone GPS is usually within 5 to 15 m.</p>
       <p><b>Compass:</b> tap the compass button to turn the map with your phone; tap it again for north up. Phone compasses can be 10 to 20 degrees off near metal and big rides; if it drifts, wave the phone in a figure 8. Rotating the map by hand switches the compass off.</p>
     </details>
@@ -221,7 +218,7 @@ button:active{transform:scale(.95)}
   <div id="arBot">
     <canvas id="arMini" role="button" aria-label="Mini map of the area around you. Tap to go back to the full map."></canvas>
     <div id="arMore" hidden><div id="arTo"></div><div id="arNote"></div></div>
-    <div class="row"><button id="arInfo" type="button" aria-expanded="false" aria-controls="arMore" aria-label="About this view: accuracy and privacy"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="10" width="2" height="7" rx="1" fill="currentColor"/><circle cx="12" cy="7" r="1.3" fill="currentColor"/></svg></button><button id="arTorch" type="button" aria-pressed="false">Flashlight</button><button id="arX" type="button">Close AR</button></div>
+    <div class="row"><button id="arInfo" type="button" aria-expanded="false" aria-controls="arMore" aria-label="About this view: accuracy and privacy"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="10" width="2" height="7" rx="1" fill="currentColor"/><circle cx="12" cy="7" r="1.3" fill="currentColor"/></svg></button><button id="arX" type="button">Close AR</button></div>
   </div>
 </div>
 </div>
@@ -1679,20 +1676,26 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&M
 const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});if(best>0)openPop(best)}tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
-const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');let watch=null,follow=false;
+const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');let watch=null,follow=false,followSaved=null,autoFollowDone=false;
 function say(t){msg.textContent=t;msg.style.display=t?'block':'none'}
 function distText(){if(!S.gps||S.step===0)return;const s=STOPS[S.step].xy;const l2=nowB.querySelector('.l2');if(!l2)return;let g=l2.querySelector('.gd');if(!g){g=document.createElement('span');g.className='gd';l2.appendChild(g)}g.textContent=` · ${Math.round(Math.hypot(S.gps.x-s[0],S.gps.y-s[1]))} m away`}
 // INAPP: running inside the mobile app shell (Capacitor), not a browser tab.
 const INAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+// Follow me keeps the map on you; Unfollow puts the map back exactly where it was before.
+function setFollow(on){if(on===follow)return;follow=on;locB.classList.toggle('on',on);locB.setAttribute('aria-pressed',on);if(watch!==null)locB.textContent=on?'Unfollow':'Follow me';
+  if(on){followSaved={x:cam.x,y:cam.y,s:cam.s,a:cam.a,t:cam.t};if(S.gps){cam.x=S.gps.x;cam.y=S.gps.y;cam.s=Math.max(cam.s,2.4)}req()}
+  else if(followSaved){const v=followSaved;followSaved=null;glide(()=>{cam.x=v.x;cam.y=v.y;cam.s=v.s;cam.t=v.t;if(!headOn)cam.a=v.a});const tb=document.getElementById('tilt');if(tb)tb.textContent=v.t>0.05?'2D':'3D';if(typeof comp==='function')comp()}}
 locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no location support.');return}
   if(!window.isSecureContext){say('Location needs the https link of this map. Open it in Chrome from that link.');return}
-  if(watch!==null){follow=!follow;locB.classList.toggle('on',follow);if(follow&&S.gps){cam.x=S.gps.x;cam.y=S.gps.y;req()}return}
+  if(watch!==null){setFollow(!follow);return}
   say('Finding you…');
   try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};
     const inside=inPark(x,y);say(inside?'':`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);
-    if(!follow&&inside){follow=true;locB.classList.add('on');cam.x=x;cam.y=y;cam.s=Math.max(cam.s,2.4)}else if(follow&&inside){cam.x=x;cam.y=y}
-    locB.textContent='Follow me';distText();if(S.custom&&S.custom.gps&&Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok});custText()}req()},
-    err=>{say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');watch!==null&&navigator.geolocation.clearWatch(watch);watch=null},
+    if(!follow&&inside&&!autoFollowDone){autoFollowDone=true;setFollow(true)}else if(follow&&inside){cam.x=x;cam.y=y}
+    locB.textContent=follow?'Unfollow':'Follow me';distText();if(S.custom&&S.custom.gps&&Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok});custText()}req()},
+    err=>{say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):S.gps?'GPS signal is weak right now. The map shows your last position.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');
+      // a lost signal or a slow fix is temporary: keep watching. Only a blocked permission stops it.
+      if(err.code===1){watch!==null&&navigator.geolocation.clearWatch(watch);watch=null;setFollow(false);locB.textContent='Locate me'}else if(S.gps)setTimeout(()=>say(''),6000)},
     {enableHighAccuracy:true,maximumAge:3000,timeout:20000})}catch(e){say('Location is not available in this view. Open the https link in Chrome.')}};
 
 /* ---------- night mode: dim warm light, dark sky; your red route stays the brightest thing ---------- */
@@ -1708,33 +1711,18 @@ function nightScene(){const n=NIGHT;HEMI.color.copy(n?C(0xffb36b):DAY.hc);HEMI.g
 function setNight(on){NIGHT=on;if(on)document.documentElement.dataset.night='1';else delete document.documentElement.dataset.night;
   const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=on?'#0c0907':'#14322b';
   const b=document.getElementById('nightB');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
-  try{localStorage.setItem('mapNight',on?'1':'0')}catch(e){}if(!on&&CAMM.torch&&!AR.on)setTorch(false);nightScene();req()}
-document.getElementById('nightB').onclick=()=>{setNight(!NIGHT);say(NIGHT?'Night mode: a dim map for dark queues. Your route stays red. The flashlight button is under the moon.':'');if(NIGHT)setTimeout(()=>say(''),6000)};
+  try{localStorage.setItem('mapNight',on?'1':'0')}catch(e){}nightScene();req()}
+document.getElementById('nightB').onclick=()=>{setNight(!NIGHT);say(NIGHT?'Night mode: a dim map for dark queues. Your route stays red. ':'');if(NIGHT)setTimeout(()=>say(''),6000)};
 
-/* ---------- camera: one stream shared by AR and the flashlight; frames never leave the phone ---------- */
-const CAMM={stream:null,users:new Set(),torch:false};
+/* ---------- camera for the AR view; frames never leave the phone ---------- */
+const CAMM={stream:null,users:new Set()};
 function camMsg(err){const n=err&&err.name;if(n==='NotAllowedError'||n==='SecurityError')return INAPP?'Camera is blocked. In Android Settings open Apps, then this app, then Permissions, then Camera, then Allow.':'Camera is blocked. In Chrome tap the lock icon by the address, then Permissions, then Camera, then Allow.';
   if(n==='NotFoundError'||n==='OverconstrainedError')return 'No back camera found on this phone.';if(!window.isSecureContext)return 'The camera needs the https link of this map.';return 'The camera could not start. Close other camera apps and try again.'}
 async function camOpen(user,deviceId){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:window.isSecureContext?'NotFoundError':'SecurityError'};
   if(!CAMM.stream||!CAMM.stream.active||deviceId){if(CAMM.stream)CAMM.stream.getTracks().forEach(t=>t.stop());
     CAMM.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:deviceId?{deviceId:{exact:deviceId},width:{ideal:1280},height:{ideal:720}}:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})}
   CAMM.users.add(user);return CAMM.stream}
-function camClose(user){CAMM.users.delete(user);if(!CAMM.users.size&&CAMM.stream){CAMM.stream.getTracks().forEach(t=>t.stop());CAMM.stream=null;CAMM.torch=false;torchUI()}}
-const camTrack=()=>CAMM.stream&&CAMM.stream.getVideoTracks()[0];
-const hasTorch=t=>{try{return !!(t&&t.getCapabilities&&t.getCapabilities().torch)}catch(e){return false}};
-function torchUI(){for(const id of ['torchB','arTorch']){const b=document.getElementById(id);b.classList.toggle('on',CAMM.torch);b.setAttribute('aria-pressed',CAMM.torch)}}
-async function setTorch(on){
-  if(!on){if(CAMM.torch){try{await camTrack().applyConstraints({advanced:[{torch:false}]})}catch(e){}}CAMM.torch=false;torchUI();camClose('torch');return}
-  try{await camOpen('torch');
-    if(!hasTorch(camTrack())&&!AR.on){ // phones with several back cameras: find the one with the flash
-      const devs=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='videoinput');
-      for(const d of devs){if(/front|user/i.test(d.label))continue;await camOpen('torch',d.deviceId);if(hasTorch(camTrack()))break}}
-    if(!hasTorch(camTrack())){camClose('torch');say('This phone does not let the map turn on the flashlight. Use the flashlight in quick settings.');setTimeout(()=>say(''),6000);return}
-    await camTrack().applyConstraints({advanced:[{torch:true}]});CAMM.torch=true;torchUI();
-    if(AR.on&&arV.srcObject!==CAMM.stream)arV.srcObject=CAMM.stream}
-  catch(e){camClose('torch');say(camMsg(e));setTimeout(()=>say(''),7000);AR.on&&arHint(camMsg(e))}}
-document.getElementById('torchB').onclick=()=>setTorch(!CAMM.torch);
-document.getElementById('arTorch').onclick=()=>setTorch(!CAMM.torch);
+function camClose(user){CAMM.users.delete(user);if(!CAMM.users.size&&CAMM.stream){CAMM.stream.getTracks().forEach(t=>t.stop());CAMM.stream=null}}
 
 /* ---------- AR walking view: your route drawn on the ground through the camera ---------- */
 const arEl=document.getElementById('ar'),arV=document.getElementById('arV'),arC=document.getElementById('arC'),actx=arC.getContext('2d');
@@ -1760,8 +1748,8 @@ function arClose(){if(!AR.on)return;AR.on=false;arEl.hidden=true;clearTimeout(AR
 const arInfoB=document.getElementById('arInfo'),arMore=document.getElementById('arMore');
 function arInfo(on){arMore.hidden=!on;arInfoB.setAttribute('aria-expanded',on)}
 arInfoB.onclick=()=>arInfo(arMore.hidden);
-document.getElementById('arB').onclick=()=>{let seen=false;try{seen=localStorage.getItem('arInfoSeen')==='1';localStorage.setItem('arInfoSeen','1')}catch(e){}arInfo(!seen);arOpen()};document.getElementById('arX').onclick=arClose;
-document.addEventListener('visibilitychange',()=>{if(document.hidden){arClose();if(CAMM.torch)setTorch(false)}});
+document.getElementById('arB').onclick=()=>{arInfo(false);arOpen()};document.getElementById('arX').onclick=arClose;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)arClose()});
 function arLoop(){AR.raf=0;if(!AR.on)return;const now=performance.now();if(now-AR.last>=32){AR.last=now;arDraw(now)}AR.raf=requestAnimationFrame(arLoop)}
 function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clientWidth,h=arC.clientHeight;if(arC.width!==Math.round(w*dpr)||arC.height!==Math.round(h*dpr)){arC.width=Math.round(w*dpr);arC.height=Math.round(h*dpr)}
   actx.setTransform(dpr,0,0,dpr,0,0);actx.clearRect(0,0,w,h);

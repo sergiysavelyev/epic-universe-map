@@ -16,7 +16,7 @@ A phone-first 3D map and day planner for one visit to Universal Epic Universe (S
 - **Walking routes** on the mapped walkways, including parking to security, **Find** (search any ride, food, shop, restroom or lot and route to it) and **Save my car spot** for the walk back.
 - **Done tracking:** ✓ marks a stop finished, later times shift, and Undo/Uncheck fix mistakes. Progress is saved on the phone.
 - **AR walking view:** tap **AR** and hold the phone up to see your route drawn on the ground through the camera, with a turn arrow. Uses GPS and the compass, so it is approximate. Camera frames stay on the phone.
-- **Night mode** (moon button): a dim, warm map for dark queues, with a flashlight toggle. Your route stays red.
+- **Night mode** (moon button): a dim, warm map for dark queues. Your route stays red.
 - **Live GPS** dot, **compass mode** (map turns with the phone) and **live waits, status and show times** from ThemeParks.wiki.
 
 ## Project layout
@@ -69,6 +69,7 @@ python3 shotphone.py                 # phone-size screenshots in light and dark 
 python3 arnight.py                   # AR view (fake camera, GPS and compass) and night mode
 python3 sheet.py                     # stop details sheet: swipe up to open and expand, down to close
 python3 arcases.py                   # AR with weak GPS and outside the park
+python3 follow.py                    # Follow me / Unfollow puts the map back where it was
 node --test test_arview.mjs          # unit tests for src/core/arview.js (AR geometry)
 ```
 

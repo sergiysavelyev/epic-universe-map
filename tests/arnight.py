@@ -69,7 +69,7 @@ async def main():
             await pg.click('#nightB'); await pg.wait_for_timeout(300)
             day = await pg.evaluate("document.documentElement.dataset.night===undefined")
             print(vp['width'], {'night': night, **st, 'turned_away': back, 'closed': closed, 'camera_released': cam_off, 'day_again': day, 'info': [first_open, later_closed, info_opens], 'errors': errs[:3]})
-            good = first_open and later_closed and info_opens and night == '1' and st['dest'].startswith("Dragon Racer's Rally · ") and st['word'] == 'Straight ahead' and st['open'] and st['video'] > 0 and st['red'] > 200 and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
+            good = (not first_open) and later_closed and info_opens and night == '1' and st['dest'].startswith("Dragon Racer's Rally · ") and st['word'] == 'Straight ahead' and st['open'] and st['video'] > 0 and st['red'] > 200 and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
             ok = ok and good
             await ctx.close()
         await b.close()
