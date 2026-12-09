@@ -88,3 +88,20 @@ test('diff and summary', () => {
   assert.equal(P.summary(PACK, ['yoshi']), '1 ride');
   assert.equal(P.summary(PACK, []), 'nothing chosen yet');
 });
+
+test('day: today in the park time zone, labels, and what to do on open', () => {
+  // 03:30 UTC on Dec 20 is still Dec 19 in Orlando
+  assert.equal(P.todayIn('America/New_York', new Date('2026-12-20T03:30:00Z')), '2026-12-19');
+  assert.equal(P.todayIn('America/New_York', new Date('2026-12-20T05:30:00Z')), '2026-12-20');
+  assert.equal(P.dayLabel('2026-12-19', '2026-12-09'), 'Sat, Dec 19');
+  assert.equal(P.dayLabel('2027-01-02', '2026-12-09'), 'Sat, Jan 2, 2027');
+  assert.equal(P.dayLabel('nope'), '');
+  assert.equal(P.dayStatus({ date: '2026-12-19' }, '2026-12-09', 3), 'current'); // planned ahead
+  assert.equal(P.dayStatus({ date: '2026-12-19' }, '2026-12-19', 3), 'current');
+  assert.equal(P.dayStatus({ date: '2026-12-19' }, '2026-12-20', 0), 'roll');
+  assert.equal(P.dayStatus({ date: '2026-12-19' }, '2026-12-20', 4), 'ask');
+  assert.equal(P.dayStatus({ date: '2026-12-19', askedOn: '2026-12-20' }, '2026-12-20', 4), 'current');
+  assert.deepEqual(P.normalizeDay(null, '2026-12-09'), { v: 1, date: '2026-12-09' });
+  assert.equal(P.normalizeDay({ v: 1, date: '2026-13-45' }, '2026-12-09').date, '2026-12-09');
+  assert.equal(P.normalizeDay({ v: 1, date: '2026-12-19', askedOn: '2026-12-20' }, '2026-12-09').askedOn, '2026-12-20');
+});

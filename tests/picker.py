@@ -64,7 +64,7 @@ async def main():
             got=await ids(pg);msg=await pg.inner_text('#gpsmsg');print('after swap:',got,'|',msg)
             check(first in got and drop not in got and 'yoshi' in got,'re-planned: kept the finished ride, dropped one, added Yoshi')
             check('Plan updated' in msg,'tells you what changed')
-            check(await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('epicDay1219doneById'))).length")==1,'done history kept')
+            check(await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('parkDone:epic-universe:'+__map.VDAY.date))).length")==1,'done history kept')
             # skip from the stop card
             n=await pg.evaluate("__map.STOPS.findIndex((s,k)=>k>0&&!document.querySelector('#l'+k).classList.contains('done'))")
             sid=(await ids(pg))[n];await pg.evaluate(f"__map.pick({n})");await pg.click('#now');await pg.wait_for_timeout(300)

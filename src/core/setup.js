@@ -106,6 +106,43 @@ const PLANSETUP = (function () {
     return parts.length ? parts.join(', ') : 'nothing chosen yet';
   }
 
-  return { VERSION, toMin, fits, presetIds, matchPreset, defaults, normalize, arrivalMode, keepIds, retimeFixed, diff, summary };
+  /* ---------- the visit day ----------
+   * A day is { v: 1, date: 'YYYY-MM-DD' (park time zone), askedOn?: date }. Progress (done stops) is
+   * stored per date, so going back to a date brings its progress back. */
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  function isDate(s) { return typeof s === 'string' && ISO.test(s) && !isNaN(Date.parse(s + 'T12:00:00Z')); }
+
+  // Today's date in the park's time zone, as YYYY-MM-DD.
+  function todayIn(timeZone, now) {
+    const f = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    const p = {}; for (const x of f.formatToParts(now || new Date())) p[x.type] = x.value;
+    return p.year + '-' + p.month + '-' + p.day;
+  }
+
+  // "2026-12-19" -> "Sat, Dec 19" (adds the year when it isn't this year's).
+  function dayLabel(date, today) {
+    if (!isDate(date)) return '';
+    const d = new Date(date + 'T12:00:00Z');
+    const o = { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' };
+    if (isDate(today) && today.slice(0, 4) !== date.slice(0, 4)) o.year = 'numeric';
+    return new Intl.DateTimeFormat('en-US', o).format(d);
+  }
+
+  // What to do with the saved day when the app opens:
+  //   'current' - it is today or a future (planned) day: keep it
+  //   'roll'    - it is in the past with nothing done: quietly move it to today
+  //   'ask'     - it is in the past with progress: offer a new day (once per day)
+  function dayStatus(day, today, doneCount) {
+    if (!day || !isDate(day.date) || day.date >= today) return 'current';
+    if (!doneCount) return 'roll';
+    return day.askedOn === today ? 'current' : 'ask';
+  }
+
+  function normalizeDay(saved, today) {
+    if (saved && saved.v === 1 && isDate(saved.date)) return { v: 1, date: saved.date, askedOn: isDate(saved.askedOn) ? saved.askedOn : undefined };
+    return { v: 1, date: today };
+  }
+
+  return { VERSION, isDate, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fits, presetIds, matchPreset, defaults, normalize, arrivalMode, keepIds, retimeFixed, diff, summary };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;
