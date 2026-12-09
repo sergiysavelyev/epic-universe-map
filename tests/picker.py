@@ -1,0 +1,93 @@
+# Ride picker, arrival modes and mid-visit re-planning.
+# Run from tests/ with the site served at :8765 (python3 -m http.server 8765 from the repo root).
+import asyncio
+from helpers import route2
+from playwright.async_api import async_playwright
+URL='http://localhost:8765/index.html'
+ok=True
+def check(c,msg):
+    global ok
+    print(('PASS ' if c else 'FAIL ')+msg); ok=ok and c
+async def loaded(pg):
+    for i in range(80):
+        await pg.wait_for_timeout(400)
+        if not await pg.is_visible('#loadmsg'): break
+    await pg.wait_for_timeout(1200)
+ids=lambda pg: pg.evaluate("__map.STOPS.map(s=>s.id)")
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        for name,vp,scheme in [('s25',{'width':412,'height':915},'dark'),('iphone',{'width':390,'height':844},'light')]:
+            ctx=await b.new_context(viewport=vp,device_scale_factor=2,color_scheme=scheme,has_touch=True,is_mobile=True,timezone_id='America/New_York')
+            pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+            await pg.route('**/*',route2);await pg.goto(URL);await loaded(pg)
+            check(await pg.is_visible('#setup'),f'{name}: first run opens the picker')
+            await pg.screenshot(path=f'picker_{name}.png')
+            if name=='iphone':
+                await pg.click('#setupX');await pg.wait_for_timeout(300)
+                check(not await pg.is_visible('#setup'),'closing keeps the default picks')
+                await pg.reload();await loaded(pg)
+                check(not await pg.is_visible('#setup'),'picker does not nag after closing once')
+                check(len(await ids(pg))==15,'default plan has every stop')
+                await pg.click('#lySetup');await pg.click('label.sopt:has(input[value="rideshare"])');await pg.click('#setupGo');await pg.wait_for_timeout(1500)
+                meta=await pg.evaluate("__map.STEPS[0].meta");print('rideshare meta:',meta)
+                import re
+                check(bool(re.search(r'about \d+ m from the Ride Share area',meta)),'rideshare: walk measured from the mapped Ride Share area')
+                await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(800)
+                await pg.screenshot(path='picker_iphone_rideshare.png')
+                check(not errs,f'{name}: no page errors {errs[:3]}')
+                await ctx.close();continue
+            # quick pick + height + arrival + line type
+            await pg.click('[data-preset="thrills"]');await pg.wait_for_timeout(200)
+            summ=await pg.inner_text('#setupSum');check(summ.startswith('8 rides') and 'lunch' in summ,f'Big thrills summary: {summ}')
+            await pg.click('[data-h="1"]');await pg.wait_for_timeout(200)  # 40-47 in
+            check(await pg.is_disabled('[data-id="stardust"]'),'48 in ride disabled for a 40 in rider')
+            summ=await pg.inner_text('#setupSum');check(summ.startswith('5 rides'),f'height filter summary: {summ}')
+            await pg.click('label.sopt:has(input[value="helios"])');await pg.click('label.sopt:has(input[value="standby"])')
+            await pg.screenshot(path=f'picker_{name}_chosen.png',full_page=False)
+            await pg.click('#setupGo');await pg.wait_for_timeout(2500)
+            got=await ids(pg);print('plan:',got)
+            check(set(got)=={'start','wing','ministry','mario','mine','werewolf','lunch'},'plan holds exactly the chosen stops')
+            check(await pg.evaluate("__map.STOPS[0].xy.join()")=='293,394','starts at the Helios Grand entrance')
+            await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(300)
+            body=await pg.inner_text('#infoBody')
+            check('Helios Grand hotel entrance' in body and 'Save my car' not in body,'arrival card: hotel entrance, no car button')
+            check((await pg.inner_text('#lyMode'))=='Smart standby','line type switched to standby')
+            # mid-visit: finish the first ride, then swap rides
+            await pg.evaluate("__map.pick(1)");await pg.wait_for_timeout(300)
+            first=(await ids(pg))[1];await pg.click('#done');await pg.wait_for_timeout(1500)
+            await pg.click('#lySetup');await pg.wait_for_timeout(300)
+            check(await pg.is_disabled(f'[data-id="{first}"]'),f'finished stop {first} is locked in the picker')
+            drop=[x for x in ['mine','mario','werewolf'] if x!=first][0]
+            await pg.click(f'label.sit:has([data-id="{drop}"])');await pg.click('label.sit:has([data-id="yoshi"])')
+            await pg.click('#setupGo');await pg.wait_for_timeout(2500)
+            got=await ids(pg);msg=await pg.inner_text('#gpsmsg');print('after swap:',got,'|',msg)
+            check(first in got and drop not in got and 'yoshi' in got,'re-planned: kept the finished ride, dropped one, added Yoshi')
+            check('Plan updated' in msg,'tells you what changed')
+            check(await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('epicDay1219doneById'))).length")==1,'done history kept')
+            # skip from the stop card
+            n=await pg.evaluate("__map.STOPS.findIndex((s,k)=>k>0&&!document.querySelector('#l'+k).classList.contains('done'))")
+            sid=(await ids(pg))[n];await pg.evaluate(f"__map.pick({n})");await pg.click('#now');await pg.wait_for_timeout(300)
+            await pg.click('[data-adj="skip"]');await pg.wait_for_timeout(1500)
+            check(sid not in await ids(pg),f'Skip this stop removed {sid}')
+            await pg.click('#infoX') if await pg.is_visible('#infoX') else None
+            # Express plan honours the picks and closes gaps
+            await pg.click('#lySetup');await pg.click('[data-h="0"]');await pg.click('[data-preset="all"]')
+            for x in ['drr','wing']: await pg.click(f'label.sit:has([data-id="{x}"])')
+            await pg.click('label.sopt:has(input[value="drive"])');await pg.click('label.sopt:has(input[value="express"])')
+            await pg.click('#setupGo');await pg.wait_for_timeout(2000)
+            got=await ids(pg);check(got[0]=='start' and 'drr' not in got and 'wing' not in got and (first in got),'Express plan drops left-out stops, keeps finished')
+            times=await pg.evaluate("__map.STEPS.map(s=>s.time)");print('express times:',list(zip(got,times)))
+            k=got.index('fyre') if 'fyre' in got else -1
+            check(k>0 and times[k]=='10:00 AM','first ride moves up to opening')
+            check(times[got.index('show1')]=='11:25 AM','shows keep their time')
+            await pg.reload();await loaded(pg)
+            check(not await pg.is_visible('#setup') and 'drr' not in await ids(pg),'picks and arrival survive a reload')
+            await pg.evaluate("__map.pick(0)");await pg.click('#now');await pg.wait_for_timeout(300)
+            check('Save my car' in await pg.inner_text('#infoBody'),'driving brings back Save my car')
+            await pg.screenshot(path=f'picker_{name}_plan.png')
+            check(not errs,f'{name}: no page errors {errs[:3]}')
+            await ctx.close()
+        await b.close()
+    print('ALL PASS' if ok else 'SOME FAILED')
+asyncio.run(main())

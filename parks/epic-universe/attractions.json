@@ -1,0 +1,19 @@
+{
+  "_about": "Attractions the day planner can include. ids match src/stops.json. minHeightIn and companionUnderIn are from Universal's ride height page (checked 2026-12-09: https://www.universalorlando.com/web/en/us/plan-your-visit/hours-information/ride-height-requirements). intensity is this app's own rough guide for the picker presets. rideMin and typicalWait are estimates used when there is no live data.",
+  "attractions": [
+    {"id": "stardust", "name": "Stardust Racers", "land": "celestial", "kind": "ride", "intensity": "thrill", "minHeightIn": 48, "rideMin": 4, "typicalWait": 65},
+    {"id": "carousel", "name": "Constellation Carousel", "land": "celestial", "kind": "ride", "intensity": "gentle", "companionUnderIn": 48, "rideMin": 6, "typicalWait": 15},
+    {"id": "drr", "name": "Dragon Racer's Rally", "land": "berk", "kind": "ride", "intensity": "thrill", "minHeightIn": 48, "rideMin": 4, "typicalWait": 50},
+    {"id": "wing", "name": "Hiccup's Wing Gliders", "land": "berk", "kind": "ride", "intensity": "moderate", "minHeightIn": 40, "companionUnderIn": 48, "rideMin": 4, "typicalWait": 40},
+    {"id": "fyre", "name": "Fyre Drill", "land": "berk", "kind": "ride", "intensity": "gentle", "companionUnderIn": 48, "rideMin": 6, "typicalWait": 20, "note": "you will get wet"},
+    {"id": "show1", "name": "The Untrainable Dragon", "land": "berk", "kind": "show", "showMin": 25},
+    {"id": "ministry", "name": "Harry Potter and the Battle at the Ministry", "land": "ministry", "kind": "ride", "intensity": "moderate", "minHeightIn": 40, "companionUnderIn": 48, "rideMin": 10, "typicalWait": 75},
+    {"id": "cirque", "name": "Le Cirque Arcanus", "land": "ministry", "kind": "show", "showMin": 25},
+    {"id": "mario", "name": "Mario Kart: Bowser's Challenge", "land": "nintendo", "kind": "ride", "intensity": "moderate", "minHeightIn": 40, "companionUnderIn": 48, "rideMin": 10, "typicalWait": 55},
+    {"id": "mine", "name": "Mine-Cart Madness", "land": "nintendo", "kind": "ride", "intensity": "moderate", "minHeightIn": 40, "companionUnderIn": 48, "rideMin": 5, "typicalWait": 70},
+    {"id": "yoshi", "name": "Yoshi's Adventure", "land": "nintendo", "kind": "ride", "intensity": "gentle", "minHeightIn": 34, "companionUnderIn": 48, "rideMin": 7, "typicalWait": 35},
+    {"id": "monsters", "name": "Monsters Unchained: The Frankenstein Experiment", "land": "dark", "kind": "ride", "intensity": "thrill", "minHeightIn": 48, "rideMin": 9, "typicalWait": 45},
+    {"id": "werewolf", "name": "Curse of the Werewolf", "land": "dark", "kind": "ride", "intensity": "thrill", "minHeightIn": 40, "companionUnderIn": 48, "rideMin": 4, "typicalWait": 40},
+    {"id": "lunch", "name": "Lunch break", "land": null, "kind": "meal", "mealMin": 40}
+  ]
+}

@@ -1,7 +1,7 @@
 """AR walking view and night mode, with a fake camera, a fixed GPS spot and simulated compass readings.
 Run from tests/ with the site served on :8765 (see README). Writes arnight_*.png."""
 import asyncio, math, sys
-from helpers import route2
+from helpers import route2,SEED
 from playwright.async_api import async_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/index.html'
@@ -17,7 +17,7 @@ async def main():
             pg = await ctx.new_page()
             errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))
-            await pg.route('**/*', route2)
+            await pg.add_init_script(SEED);await pg.route('**/*', route2)
             await pg.goto(URL)
             for _ in range(80):
                 await pg.wait_for_timeout(500)

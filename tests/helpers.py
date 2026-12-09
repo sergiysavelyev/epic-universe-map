@@ -17,3 +17,7 @@ LIVEJ={"liveData":[
 async def route2(r):
     if 'themeparks.wiki' in r.request.url: return await r.fulfill(status=200,content_type='application/json',body=json.dumps(LIVEJ),headers={'access-control-allow-origin':'*'})
     return await route(r)
+
+# Tests that are not about the first-run setup sheet start as a returning visitor with the default
+# picks (every stop, arriving by car), so the sheet does not cover the map.
+SEED="try{if(!localStorage.getItem('parkSetup:epic-universe'))localStorage.setItem('parkSetup:epic-universe',JSON.stringify({v:1,rides:null,arrival:'drive',riderIn:null}))}catch(e){}"

@@ -1,0 +1,222 @@
+{
+  "_about": "Park pack metadata used by the planner and the setup sheet. Arrival details checked 2026-12-09 against https://theunofficialguides.com/2026/01/15/unofficial-guide-to-epic-universe-transportation/ and https://orlandoinformer.com/universal/universal-helios-grand-hotel-distance-from-the-parks/ . Re-check before relying on them.",
+  "id": "epic-universe",
+  "name": "Universal Epic Universe",
+  "timeZone": "America/New_York",
+  "hours": {
+    "open": "10:00 AM",
+    "close": "10:00 PM",
+    "note": "Posted hours for 12/19. Check the park's app that morning."
+  },
+  "lunchWindow": [
+    "11:30 AM",
+    "2:30 PM"
+  ],
+  "crowdCurve": [
+    [
+      540,
+      0.45
+    ],
+    [
+      600,
+      0.55
+    ],
+    [
+      660,
+      0.8
+    ],
+    [
+      720,
+      0.95
+    ],
+    [
+      780,
+      1
+    ],
+    [
+      840,
+      1
+    ],
+    [
+      900,
+      0.97
+    ],
+    [
+      960,
+      0.93
+    ],
+    [
+      1020,
+      0.88
+    ],
+    [
+      1080,
+      0.82
+    ],
+    [
+      1140,
+      0.75
+    ],
+    [
+      1200,
+      0.65
+    ],
+    [
+      1260,
+      0.5
+    ],
+    [
+      1320,
+      0.4
+    ]
+  ],
+  "lands": [
+    {
+      "id": "celestial",
+      "name": "Celestial Park"
+    },
+    {
+      "id": "berk",
+      "name": "Isle of Berk"
+    },
+    {
+      "id": "ministry",
+      "name": "Ministry of Magic"
+    },
+    {
+      "id": "nintendo",
+      "name": "Super Nintendo World"
+    },
+    {
+      "id": "dark",
+      "name": "Dark Universe"
+    }
+  ],
+  "lineSkip": {
+    "id": "express",
+    "name": "Universal Express",
+    "plan": "Express plan",
+    "planHint": "A fixed order built around an Express Pass"
+  },
+  "riderHeights": [
+    {
+      "in": null,
+      "label": "Everyone 48 in+"
+    },
+    {
+      "in": 40,
+      "label": "40 to 47 in"
+    },
+    {
+      "in": 34,
+      "label": "34 to 39 in"
+    },
+    {
+      "in": 0,
+      "label": "Under 34 in"
+    }
+  ],
+  "presets": [
+    {
+      "id": "all",
+      "label": "Everything",
+      "rule": {}
+    },
+    {
+      "id": "thrills",
+      "label": "Big thrills",
+      "rule": {
+        "intensity": [
+          "thrill",
+          "moderate"
+        ],
+        "shows": false
+      }
+    },
+    {
+      "id": "family",
+      "label": "Family",
+      "rule": {
+        "intensity": [
+          "gentle",
+          "moderate"
+        ]
+      }
+    },
+    {
+      "id": "none",
+      "label": "Clear",
+      "rule": {
+        "none": true
+      }
+    }
+  ],
+  "arrival": {
+    "default": "drive",
+    "modes": [
+      {
+        "id": "drive",
+        "label": "Drive and park",
+        "hint": "Paid lots, then about a 7 minute walk to security. Save your car spot.",
+        "car": true,
+        "route": "lots",
+        "title": "Parking to security",
+        "short": "Security",
+        "desc": "From the regular paid lots (Parking North and South), walk to the walkway between the two lots and head west toward the gold Chronos tower, about 7 minutes from the middle of the lots. Tap Save my car spot when you park. At security keep to the left lanes, then wait by the Chronos gate. The park opens at 10:00.",
+        "meta": "Walk ~7 min, about 450 m from the middle of the lots · doors open 10:00 AM",
+        "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
+        "walk": 7
+      },
+      {
+        "id": "shuttle",
+        "label": "Universal hotel shuttle",
+        "hint": "Free resort buses stop at the bus loop by the front of the park. No parking.",
+        "title": "Shuttle bus to security",
+        "short": "Security",
+        "desc": "Universal's resort shuttle buses stop at the bus loop beside the valet loop, at the front of the park. Follow the signs a short way to the security tents, then wait by the Chronos gate. The park opens at 10:00. The bus loop isn't in the map data, so that short walk isn't drawn.",
+        "meta": "Bus loop to security: a short walk, not drawn · doors open 10:00 AM",
+        "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
+        "walk": 5
+      },
+      {
+        "id": "rideshare",
+        "label": "Rideshare or drop-off",
+        "hint": "Dropped off at the Ride Share area by the parking entrance, then a walk to security. No parking.",
+        "fromLot": "Ride Share",
+        "title": "Ride Share drop-off to security",
+        "short": "Security",
+        "desc": "Rideshare and drop-off cars use the Ride Share area at the front of the parking complex. It is mapped from OpenStreetMap, so follow the drop-off signs if the loop has moved. Follow the red route to the security tents, then wait by the Chronos gate. The park opens at 10:00.",
+        "meta": "Walk ~{min} min, about {m} m from the Ride Share area · doors open 10:00 AM",
+        "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
+        "walk": 7
+      },
+      {
+        "id": "walk",
+        "label": "Walk from a nearby hotel",
+        "hint": "Such as Stella Nova, about 10 minutes on foot across the street. No parking.",
+        "title": "Walk in to security",
+        "short": "Security",
+        "desc": "From a nearby hotel such as Stella Nova (about 10 minutes across the street), follow the signs to the security tents, then wait by the Chronos gate. The park opens at 10:00. The walk from the hotels isn't in the map data, so it isn't drawn.",
+        "meta": "Walk to security: follow park signs, not drawn · doors open 10:00 AM",
+        "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
+        "walk": 10
+      },
+      {
+        "id": "helios",
+        "label": "Helios Grand hotel guest",
+        "hint": "The hotel's own park entrance from the lobby, at the back of the park near Dark Universe and the Ministry.",
+        "xy": [
+          293,
+          394
+        ],
+        "title": "Helios Grand hotel entrance",
+        "short": "Hotel entrance",
+        "desc": "Use the hotel's own park entrance from the lobby. It brings you in at the back of the park, between Dark Universe and the Ministry of Magic, instead of the main Chronos gate. In the morning it is for Helios Grand guests only. Check entry times and any bag check with the hotel that morning. The park opens at 10:00.",
+        "meta": "Hotel lobby entrance, mapped from OpenStreetMap · doors open 10:00 AM",
+        "cue": "The hotel's park entrance off the lobby.",
+        "firstLegNote": "You come in at the back of the park, not the Chronos gate, so follow the red route rather than the gate directions here.",
+        "walk": 0
+      }
+    ]
+  }
+}

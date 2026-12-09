@@ -1,13 +1,13 @@
 import asyncio,json,math
 from playwright.async_api import async_playwright
-from helpers import route,route2
+from helpers import route,route2,SEED
 MOCK=open('shot5.py').read().split('MOCK="""')[1].split('"""')[0]
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=1);await ctx.add_init_script(MOCK);pg=await ctx.new_page()
         errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.route('**/*',route2);await pg.goto('http://localhost:8765/index.html');await pg.wait_for_timeout(3500)
+        await pg.add_init_script(SEED);await pg.route('**/*',route2);await pg.goto('http://localhost:8765/index.html');await pg.wait_for_timeout(3500)
         await pg.evaluate("__setNow(9,10)");await pg.click('#done');await pg.wait_for_timeout(200)
         await pg.evaluate("__setNow(10,30)");await pg.click('#done');await pg.wait_for_timeout(300)
         print('done tracking:',(await pg.inner_text('#now')).replace('\n',' '))

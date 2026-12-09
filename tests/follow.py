@@ -1,7 +1,7 @@
 """Locate me / Follow me / Unfollow: Unfollow puts the map back exactly where it was, and a new GPS fix
 does not turn following back on by itself."""
 import asyncio, sys
-from helpers import route2
+from helpers import route2,SEED
 from playwright.async_api import async_playwright
 LAT, LON = 28.438753857145443, -81.44515765966317   # inside the park, near security
 CAM = "(()=>{const c=__map.cam;return [c.x,c.y,c.s,c.a,c.t].map(v=>Math.round(v*100)/100)})()"
@@ -13,7 +13,7 @@ async def main():
                                   permissions=['geolocation'], geolocation={'latitude': LAT, 'longitude': LON, 'accuracy': 6})
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.route('**/*', route2); await pg.goto('http://localhost:8765/index.html')
+        await pg.add_init_script(SEED);await pg.route('**/*', route2); await pg.goto('http://localhost:8765/index.html')
         for _ in range(80):
             await pg.wait_for_timeout(500)
             if not await pg.is_visible('#loadmsg'): break

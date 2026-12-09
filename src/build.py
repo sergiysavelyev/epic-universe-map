@@ -8,6 +8,14 @@ t=open(TPL,encoding='utf-8').read()
 # Used for the mobile app build (apps/mobile/www), which must work offline.
 # Shared, UI-free modules from src/core are inlined where the template asks for them.
 t=t.replace('/*__AR_CORE__*/',open('core/arview.js',encoding='utf-8').read())
+t=t.replace('/*__PLANNER_CORE__*/',open('core/planner.js',encoding='utf-8').read())
+t=t.replace('/*__SETUP_CORE__*/',open('core/setup.js',encoding='utf-8').read())
+# Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
+PARKDIR='../parks/epic-universe/'
+PACK=json.load(open(PARKDIR+'park.json',encoding='utf-8'))
+PACK['attractions']=json.load(open(PARKDIR+'attractions.json',encoding='utf-8'))['attractions']
+PACK.pop('_about',None)
+ARR0=next(m for m in PACK['arrival']['modes'] if m['id']==PACK['arrival']['default'])
 CDN_THREE='https://cdn.jsdelivr.net/npm/three@0.128.0/'
 if '--local-libs' in sys.argv and CDN_THREE in t:
     t=t.replace(CDN_THREE,'vendor/three/')
@@ -17,7 +25,7 @@ stops=json.load(open('stops.json')); legs=json.load(open('legs.json'))
 for l in legs: l['path']=[[round(p[0],1),round(p[1],1)] for p in l['path']]
 W=lambda m: max(1,math.ceil(m/65))
 S=[
-("start","9:00 AM","go","Arrive","Parking to security","Security","From the regular paid lots (Parking North and South), walk to the walkway between the two lots and head west toward the gold Chronos tower, about 7 minutes from the middle of the lots. Tap Save my car spot when you park. At security keep to the left lanes, then wait by the Chronos gate. The park opens at 10:00."),
+("start","9:00 AM","go","Arrive",ARR0['title'],ARR0['short'],ARR0['desc']),
 ("drr","10:00 AM","no","No Express","Dragon Racer's Rally","Dragon Racer's Rally","At opening: through the Chronos gate, past the Luna statue, keep RIGHT through Celestial Park, take the first portal on the right into Isle of Berk, then go LEFT. Regular line. 48 in minimum. Free cubbies for bags."),
 ("wing","10:45 AM","ex","Express","Hiccup's Wing Gliders","Wing Gliders","Right next door, deeper along Berk's left side. The queue area is by Hiccup's workshop. Lockers at the ride."),
 ("fyre","11:05 AM","ex","Express","Fyre Drill","Fyre Drill","Down Berk's lagoon path. Water-cannon boats: expect to get wet."),
@@ -32,16 +40,16 @@ S=[
 ("werewolf","5:00 PM","ex","Express","Curse of the Werewolf","Curse of the Werewolf","A short walk within Dark Universe."),
 ("stardust","5:45 PM","ex","Express","Stardust Racers","Stardust Racers","Back through the Dark Universe gate, around the north side of the Cosmos Fountain. The entrance is by Meteor Astropub. Lockers are required: loose items go in them."),
 ("carousel","6:15 PM","ex","Express","Constellation Carousel","Carousel","Down to the domed carousel on the lake island. After this: re-rides, character meets, shopping and the nighttime show. Check the app for its time.")]
-CUES={'start': 'The security tents and ticket scanners, then the tall gold Chronos tower ahead.', 'drr': "Two tall dragon-riding trainer arms that lift riders up to about 67 feet, on Berk's left side after the rock portal.", 'wing': "The family coaster's queue area by Hiccup's workshop, just past Dragon Racer's Rally.", 'fyre': "Boats on Berk's lagoon with water cannons.", 'show1': "The large theater building on Berk's right side, along the lagoon path.", 'ministry': 'Go through the Paris street portal, then follow the signs for the Ministry ride.', 'cirque': 'The circus theater in the same Paris street area.', 'lunch': 'Pizza Moon, right beside the green warp pipe into Super Nintendo World.', 'mario': "Bowser's castle, the biggest building in Super Nintendo World.", 'mine': 'Donkey Kong Country, at the back of Super Nintendo World.', 'yoshi': "Yoshi's ride, toward the middle of Super Nintendo World.", 'monsters': 'Darkmoor village past the Dark Universe gate. Lockers are at the entrance.', 'werewolf': "The coaster inside Dark Universe's village.", 'stardust': 'Meteor Astropub, which sits just outside the entrance, with the giant coaster tracks overhead.', 'carousel': 'The domed carousel on the island in the lake.'}
+CUES={'start': ARR0['cue'], 'drr': "Two tall dragon-riding trainer arms that lift riders up to about 67 feet, on Berk's left side after the rock portal.", 'wing': "The family coaster's queue area by Hiccup's workshop, just past Dragon Racer's Rally.", 'fyre': "Boats on Berk's lagoon with water cannons.", 'show1': "The large theater building on Berk's right side, along the lagoon path.", 'ministry': 'Go through the Paris street portal, then follow the signs for the Ministry ride.', 'cirque': 'The circus theater in the same Paris street area.', 'lunch': 'Pizza Moon, right beside the green warp pipe into Super Nintendo World.', 'mario': "Bowser's castle, the biggest building in Super Nintendo World.", 'mine': 'Donkey Kong Country, at the back of Super Nintendo World.', 'yoshi': "Yoshi's ride, toward the middle of Super Nintendo World.", 'monsters': 'Darkmoor village past the Dark Universe gate. Lockers are at the entrance.', 'werewolf': "The coaster inside Dark Universe's village.", 'stardust': 'Meteor Astropub, which sits just outside the entrance, with the giant coaster tracks overhead.', 'carousel': 'The domed carousel on the island in the lake.'}
 steps=[]
 for i,(sid,tm,ty,badge,title,short,desc) in enumerate(S):
     assert stops[i]['id']==sid
-    if i==0: meta='Walk ~7 min, about 450 m from the middle of the lots · doors open 10:00 AM'; walk=7
+    if i==0: meta=ARR0['meta']; walk=ARR0['walk']
     else:
         m=legs[i-1]['m'];walk=W(m);meta=f'Walk about {walk} min · {m} m from stop {i-1}'
     steps.append(dict(time=tm,type=ty,badge=badge,title=title,short=short,desc=desc,meta=meta,walk=walk,cue=CUES[sid]))
 park=open('parking.txt',encoding='utf-8').read().strip()
 extra=open('extra.txt',encoding='utf-8').read().strip()
-out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False))
+out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
 open(OUT,'w',encoding='utf-8').write(out)
 print('built',len(out))

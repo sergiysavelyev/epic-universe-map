@@ -1,12 +1,12 @@
 import asyncio,time
-from helpers import route2
+from helpers import route2,SEED
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=2,timezone_id='America/New_York')
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-        await pg.route('**/*',route2);await pg.goto('http://localhost:8765/index.html')
+        await pg.add_init_script(SEED);await pg.route('**/*',route2);await pg.goto('http://localhost:8765/index.html')
         for i in range(80):
             await pg.wait_for_timeout(500)
             if not await pg.is_visible('#loadmsg'): break

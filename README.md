@@ -10,6 +10,7 @@ A phone-first 3D map and day planner for one visit to Universal Epic Universe (S
 ## What it does
 
 - **3D park model** built in Blender from OpenStreetMap survey data: buildings, roofs, water, gardens, trees, lamps, fountains, coaster tracks, walls, planters, railings, statues and the parking lots.
+- **Your picks and arrival** (the **Rides** chip; opens by itself on first visit): choose the rides, shows and lunch break to plan for, with quick picks (Everything, Big thrills, Family) and a shortest-rider height filter. Choose how you arrive: drive and park, Universal hotel shuttle, rideshare or drop-off, walk from a nearby hotel, or the Helios Grand hotel entrance. Changing picks mid-visit re-plans the rest of the day and keeps finished stops; **Skip this stop** on a stop card drops one. Saved on the phone only.
 - **Two plans**, switched with the first chip at the top:
   - **Express plan:** the fixed order built around the Express Pass. Dragon Racer's Rally (not on Express) is at opening.
   - **Smart standby:** re-orders the remaining stops to finish soonest. It uses live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window. It re-plans every 2 minutes and on every ✓. It only swaps your next ride if that saves 8 minutes or more.
@@ -28,6 +29,8 @@ src/
   template3d.html                  the 3D app (three.js r128); placeholders are filled by build.py
   template.html                    the 2D lite app
   core/arview.js                   AR view geometry (no DOM, no park data), inlined by build.py
+  core/planner.js                  day planner beam search and wait forecast (no DOM, no park data)
+  core/setup.js                    ride picks, presets, height filter, arrival modes, fixed-plan re-timing (no DOM)
   build.py                         injects data, stops, routes and the day's steps into a template
   data.txt                         park features from OpenStreetMap (compact, delta-encoded)
   parking.txt                      parking lots, drive aisles and the center walkway
@@ -41,6 +44,8 @@ src/
     gen.py                         builds the park model in Blender (bpy) and exports park.glb
     glb2json.py                    converts park.glb into the self-contained park.json the app loads
     EpicUniverseMap.blend          the Blender scene, for editing by hand
+parks/epic-universe/               park data pack: park.json (hours, lands, presets, arrival modes, line-skip name)
+                                   and attractions.json (heights, ride minutes, typical waits); build.py merges both
 tests/                             Playwright checks (headless Chromium with software WebGL)
 apps/mobile/                       Android app (Capacitor) around the same web app; see apps/mobile/README.md
 tools/app-icon/                    draws the app's launcher icon and splash screen

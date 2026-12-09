@@ -1,5 +1,5 @@
 import asyncio
-from helpers import route
+from helpers import route,SEED
 from playwright.async_api import async_playwright
 async def main():
     async with async_playwright() as p:
@@ -9,7 +9,7 @@ async def main():
         async def r(rq):
             if 'themeparks' in rq.request.url: return await rq.abort()
             await route(rq)
-        await pg.route('**/*',r);await pg.goto('http://localhost:8765/index.html')
+        await pg.add_init_script(SEED);await pg.route('**/*',r);await pg.goto('http://localhost:8765/index.html')
         for i in range(80):
             await pg.wait_for_timeout(500)
             if not await pg.is_visible('#loadmsg'): break
