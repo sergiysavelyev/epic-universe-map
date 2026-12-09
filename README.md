@@ -13,12 +13,12 @@ A phone-first 3D map and day planner for one visit to Universal Epic Universe (S
 - **Your picks and arrival** (the **Rides** chip; opens by itself on first visit): choose the rides, shows and lunch break to plan for, with quick picks (Everything, Big thrills, Family) and a shortest-rider height filter. Choose how you arrive: drive and park, Universal hotel shuttle, rideshare or drop-off, walk from a nearby hotel, or the Helios Grand hotel entrance. Changing picks mid-visit re-plans the rest of the day and keeps finished stops; **Skip this stop** on a stop card drops one. The sheet also holds the **visit date** and **Start a new day** (fresh picks, nothing done, car spot forgotten). Progress is saved per date, and opening the app on a later day with old progress asks whether to start a new day. Saved on the phone only.
 - **Two plans**, switched with the first chip at the top:
   - **Express plan:** the fixed order built around the Express Pass. Dragon Racer's Rally (not on Express) is at opening.
-  - **Smart standby:** re-orders the remaining stops to finish soonest. It uses live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window. It re-plans every 2 minutes and on every ✓. It only swaps your next ride if that saves 8 minutes or more.
+  - **Smart standby:** re-orders the remaining stops to finish soonest. It also reads the US National Weather Service hourly forecast and plans outdoor rides (which close for lightning and sometimes heavy rain) around storms, re-slots a ride that is down for after it is likely back (after the storm, or a typical 30-minute breakdown), says when a planned ride goes down or comes back, and uses the park's own wait forecasts when the live feed carries them. It uses live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window. It re-plans every 2 minutes and on every ✓. It only swaps your next ride if that saves 8 minutes or more.
 - **Walking routes** on the mapped walkways, including parking to security, **Find** (search any ride, food, shop, restroom or lot and route to it) and **Save my car spot** for the walk back.
 - **Done tracking:** ✓ marks a stop finished, later times shift, and Undo/Uncheck fix mistakes. Progress is saved on the phone.
 - **AR walking view:** tap **AR** and hold the phone up to see your route drawn on the ground through the camera, with a turn arrow. Uses GPS and the compass, so it is approximate. Camera frames stay on the phone.
 - **Night mode** (moon button): a dim, warm map for dark queues. Your route stays red.
-- **Live GPS** dot, **compass mode** (map turns with the phone) and **live waits, status and show times** from ThemeParks.wiki.
+- **Live GPS** dot, **compass mode** (map turns with the phone) and **live waits, status and show times** from ThemeParks.wiki, and the hourly weather forecast from the US National Weather Service.
 
 ## Project layout
 

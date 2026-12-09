@@ -3,6 +3,11 @@
   "id": "epic-universe",
   "name": "Universal Epic Universe",
   "timeZone": "America/New_York",
+  "live": {
+    "provider": "themeparks.wiki",
+    "name": "ThemeParks.wiki",
+    "entityId": "12dbb85b-265f-44e6-bccf-f1faa17211fc"
+  },
   "hours": {
     "open": "10:00 AM",
     "close": "10:00 PM",
@@ -70,6 +75,12 @@
       0.4
     ]
   ],
+  "typicalDownMin": 30,
+  "weather": {
+    "provider": "nws",
+    "name": "US National Weather Service",
+    "note": "Hourly forecast for the park area. Thunderstorm and rain chances feed the planner's storm risk; this is an estimate, not the park's own call."
+  },
   "lands": [
     {
       "id": "celestial",

@@ -3,8 +3,12 @@
  *
  * Times are minutes after midnight in the park's time zone. Distances are metres.
  * A "stop state" describes one remaining stop:
- *   ride: { typ, dur, base? }   typ = typical wait, dur = ride minutes,
- *                               base = { w, at } posted wait w at minute at (live data)
+ *   ride: { typ, dur, base?, fc?, outdoor?, availFrom? }
+ *         typ = typical wait, dur = ride minutes,
+ *         base = { w, at }: posted wait w at minute at (live data)
+ *         fc = [[minute, wait], ...]: the park's own wait forecast for today, when the feed has one
+ *         outdoor = closes for lightning, so storm risk counts against it
+ *         availFrom = minute it is expected back (it is down now); the plan won't count on it earlier
  *   show: { show: { list: [start minutes], est }, dur }
  *   meal: { food: true, dur }
  */
@@ -22,8 +26,23 @@ const PLANNER = (function () {
     return curve[curve.length - 1][1];
   }
 
+  // Linear interpolation in a [[minute, value], ...] table, clamped at the ends.
+  function interp(tab, T) {
+    if (T <= tab[0][0]) return tab[0][1];
+    for (let i = 1; i < tab.length; i++) if (T <= tab[i][0]) {
+      const a = tab[i - 1], b = tab[i]; return a[1] + (b[1] - a[1]) * (T - a[0]) / ((b[0] - a[0]) || 1);
+    }
+    return tab[tab.length - 1][1];
+  }
+
   // Expected standby wait for a ride joined at minute T.
+  // With the park's forecast: forecast at T, shifted by how far the posted wait is off the forecast now.
   function waitAt(st, T, crowd, curve) {
+    if (st.fc && st.fc.length) {
+      const f = interp(st.fc, T);
+      if (st.base) { const f0 = interp(st.fc, st.base.at); return Math.max(0, f + (st.base.w - f0) * Math.max(0, 1 - Math.abs(T - st.base.at) / 180)); }
+      return Math.max(0, f);
+    }
     if (st.base) return Math.max(0, st.base.w * crowdM(curve, T) / Math.max(0.3, crowdM(curve, st.base.at)));
     if (st.typ === undefined || st.typ === null) return 0;
     return st.typ * crowdM(curve, T) * (crowd ? 0.6 + 0.08 * crowd : 1);
@@ -38,12 +57,14 @@ const PLANNER = (function () {
    *   T0, crowd, walkF,       start minute, crowd level 1-10 or null, walking slow-down factor
    *   close, lunch: [a, b],   park close minute, lunch window
    *   curve, beam, keepNext   crowd curve, beam width, current next stop to keep unless 8+ min better
+   *   risk: T => 0..1         chance outdoor rides are closed for weather at minute T (optional)
+   *   stormMin                expected minutes lost when an outdoor ride is closed on arrival (default 40)
    * }
    * Returns { seq: [key], det: [{ arr, wait, start, end, walk, wm, pen }] } aligned with seq.
    */
   function plan(o) {
     const st = o.st, curve = o.curve, crowd = o.crowd, walkF = o.walkF || 1;
-    const close = o.close, L0 = o.lunch[0], L1 = o.lunch[1];
+    const close = o.close, L0 = o.lunch[0], L1 = o.lunch[1], risk = o.risk || null, storm = o.stormMin || 40;
     const todo = o.todo.slice();
     const evalStep = (pos, t, k, first) => {
       const wm = (first ? o.from(k) : o.walk(pos, k)) * walkF; const walk = wm / WALK_M_PER_MIN;
@@ -54,8 +75,12 @@ const PLANNER = (function () {
         wait = start - arr; dur = s.dur || 25;
       } else if (s.food) {
         dur = s.dur || 40; if (arr < L0) pen += (L0 - arr) * 1.2; if (arr > L1) pen += (arr - L1) * 1.2;
-      } else { wait = waitAt(s, arr, crowd, curve); dur = s.dur || 6; }
-      const end = start + (s.show ? 0 : wait) + dur; if (end > close) pen += (end - close) * 6;
+      } else {
+        if (s.availFrom !== undefined && arr < s.availFrom) { start = s.availFrom; pen += 10; }
+        wait = (start - arr) + waitAt(s, start, crowd, curve); dur = s.dur || 6;
+        if (s.outdoor && risk) pen += risk(start) * storm;
+      }
+      const end = (s.show ? start : arr + wait) + dur; if (end > close) pen += (end - close) * 6;
       return { arr, wait, start, end, walk, wm, pen };
     };
     const rest = (seq, end) => {
@@ -64,7 +89,8 @@ const PLANNER = (function () {
         if (seq.includes(k)) continue; const s = st[k];
         if (s.food) { h += (s.dur || 40) + (end > L1 ? (end - L1) * 1.2 : 0); continue; }
         if (s.show) { const last = s.show.list[s.show.list.length - 1]; h += 30 + (end + 8 > last ? 180 : 0); continue; }
-        h += waitAt(s, end, crowd, curve) + (s.dur || 6) + 3;
+        const t = s.availFrom !== undefined ? Math.max(end, s.availFrom) : end;
+        h += (t - end) + waitAt(s, t, crowd, curve) + (s.dur || 6) + 3 + (s.outdoor && risk ? risk(t) * storm : 0);
       }
       return h;
     };
@@ -87,6 +113,30 @@ const PLANNER = (function () {
     return { seq: best.seq, det: best.det };
   }
 
-  return { WALK_M_PER_MIN, crowdM, waitAt, plan };
+  /* Weather: hourly periods [{ start, end (minutes), pop (0-100), thunder (bool) }] -> risk(T).
+   * Rough model, labelled as an estimate in the app: thunder means a good chance of a lightning
+   * closure; heavy rain closes some outdoor rides too, less often. */
+  function stormRisk(periods) {
+    const ps = (periods || []).filter(p => typeof p.start === 'number');
+    return T => {
+      const p = ps.find(q => T >= q.start && T < q.end); if (!p) return 0;
+      const pop = Math.max(0, Math.min(100, p.pop || 0)) / 100;
+      return p.thunder ? Math.min(0.9, 0.15 + pop * 0.85) : pop * 0.3;
+    };
+  }
+
+  // When a ride that is down now is likely back: after the storm if weather is the likely cause,
+  // otherwise after a typical breakdown. Returns a minute, or null when not before close.
+  function expectBack(o) {
+    // o = { now, outdoor, risk, typicalDownMin, close }
+    let t = o.now + (o.typicalDownMin || 30);
+    if (o.outdoor && o.risk && o.risk(o.now) >= 0.3) {
+      let u = o.now; while (u < o.close && o.risk(u) >= 0.3) u += 15;
+      t = Math.max(t, u + 15);
+    }
+    return t < o.close ? Math.round(t) : null;
+  }
+
+  return { WALK_M_PER_MIN, crowdM, interp, waitAt, plan, stormRisk, expectBack };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANNER;

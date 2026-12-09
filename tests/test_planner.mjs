@@ -48,3 +48,39 @@ test('a show waits for its start time; lunch lands in the window', () => {
 test('empty plan', () => {
   assert.deepEqual(P.plan({ ...base, todo: [], st: {}, from: () => 0, walk: () => 0 }).seq, []);
 });
+
+test('park forecast: used when present, nudged by the posted wait now', () => {
+  const fc = [[600, 20], [720, 60], [900, 30]];
+  assert.equal(P.waitAt({ fc }, 660, null, CURVE), 40);
+  assert.equal(P.waitAt({ fc, base: { w: 30, at: 600 } }, 600, null, CURVE), 30); // posted beats forecast now
+  assert.equal(P.waitAt({ fc, base: { w: 30, at: 600 } }, 780, null, CURVE), 50); // 3 h later: forecast only
+});
+
+test('storm risk: thunder matters most, rain somewhat', () => {
+  const r = P.stormRisk([{ start: 900, end: 960, pop: 60, thunder: true }, { start: 960, end: 1020, pop: 80, thunder: false }]);
+  assert.equal(r(800), 0); assert.ok(r(930) > 0.6); assert.ok(r(990) > 0.2 && r(990) < 0.3);
+});
+
+test('outdoor rides are done before a storm, indoor ones during it', () => {
+  // T0 = 600; storm 10:10 to 11:30. Both rides 5 min walk apart, 0 wait, 15 min each.
+  const risk = P.stormRisk([{ start: 610, end: 690, pop: 90, thunder: true }]);
+  const st = { out: { typ: 0, dur: 15, outdoor: true }, inn: { typ: 0, dur: 15 } };
+  const base2 = { ...base, todo: ['inn', 'out'], st, from: () => 0, walk: () => 0, risk };
+  assert.deepEqual(P.plan(base2).seq, ['out', 'inn']);
+  // without the storm the tie keeps input order
+  assert.deepEqual(P.plan({ ...base2, risk: null }).seq, ['inn', 'out']);
+});
+
+test('a ride that is down is planned after it is expected back', () => {
+  const st = { a: { typ: 0, dur: 5 }, b: { typ: 0, dur: 5, availFrom: 700 }, c: { typ: 0, dur: 5 } };
+  const r = P.plan({ ...base, todo: ['b', 'a', 'c'], st, from: k => X[k], walk: dist });
+  assert.equal(r.seq[r.seq.length - 1], 'b');
+  assert.ok(r.det[2].start >= 700);
+});
+
+test('expectBack: weather closures wait out the storm, breakdowns a typical time', () => {
+  const risk = P.stormRisk([{ start: 600, end: 720, pop: 80, thunder: true }]);
+  assert.equal(P.expectBack({ now: 630, outdoor: true, risk, typicalDownMin: 30, close: 1320 }), 735);
+  assert.equal(P.expectBack({ now: 630, outdoor: false, risk, typicalDownMin: 30, close: 1320 }), 660);
+  assert.equal(P.expectBack({ now: 1300, outdoor: false, typicalDownMin: 30, close: 1320 }), null);
+});
