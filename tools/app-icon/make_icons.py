@@ -77,27 +77,8 @@ def foreground(px, with_bg=False, round_mask=False, scale=1.0):
     return img
 
 
-def aurora(w, h):
-    """Soft glows like the app's home background: indigo top left, cyan right, violet bottom."""
-    img = Image.new('RGB', (w, h), BG)
-    sw, sh = max(1, w // 8), max(1, h // 8)
-    small = Image.new('RGB', (sw, sh), BG)
-    px = small.load()
-    glows = [((0.10, -0.05), (0.70, 0.45), (99, 102, 241), 0.50), ((1.05, 0.35), (0.55, 0.40), (6, 182, 212), 0.26),
-             ((0.40, 1.10), (0.80, 0.50), (168, 85, 247), 0.36)]
-    for y in range(sh):
-        for x in range(sw):
-            r, g, b = BG
-            for (cx, cy), (rx, ry), col, a in glows:
-                dx, dy = (x / sw - cx) / rx, (y / sh - cy) / ry
-                t = max(0.0, 1 - math.sqrt(dx * dx + dy * dy) / 0.7) * a
-                r, g, b = r + (col[0] - r) * t, g + (col[1] - g) * t, b + (col[2] - b) * t
-            px[x, y] = (int(r), int(g), int(b))
-    return small.resize((w, h), Image.BICUBIC)
-
-
 def splash(w, h):
-    img = aurora(w, h)
+    img = Image.new('RGB', (w, h), BG)   # flat, like the home screen
     s = int(min(w, h) * 0.6)
     icon = foreground(s)
     img.paste(icon, ((w - s) // 2, (h - s) // 2), icon)

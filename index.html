@@ -75,7 +75,7 @@ button:active{transform:scale(.95)}
 #fq{flex:1;font:16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink)}
 #find .close{min-height:44px;width:44px;padding:0}
 .fsub{font-size:12px;color:var(--soft);margin:6px 2px}
-#fres{overflow:auto;min-height:0}
+#fres{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #fres button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:8px 2px;min-height:48px}
 #fres .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;flex:none}
 #fres .nm{flex:1;min-width:0}#fres .nm b{display:block;font-size:15px}#fres .nm span{font-size:12px;color:var(--soft)}
@@ -296,13 +296,14 @@ body{background:var(--bg)}
 /* top bar: fits without scrolling; side controls sit lower right, above the stop bar */
 .layers{width:auto;right:0;left:0;overflow:visible;justify-content:flex-start;padding:4px 10px 10px}
 .layers button{background:var(--mat)!important;-webkit-backdrop-filter:blur(20px) saturate(170%)!important;backdrop-filter:blur(20px) saturate(170%)!important;border:1px solid var(--matline);color:var(--ink);box-shadow:0 4px 18px rgba(10,15,40,.16)}
-.layers #lyHome,.layers #lyFind,.layers #lyLayers,.layers #lyAll{width:42px;padding:0;display:grid;place-items:center}
+.layers #lyHome,.layers #lyFind,.layers #lyLayers{width:42px;padding:0;display:grid;place-items:center}
 .layers #lyHome{color:var(--act)}
 .layers button[aria-pressed=true]{background:var(--grad)!important;color:#fff;border-color:transparent}
 #layersP{position:absolute;left:10px;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 56px);z-index:8;display:flex;gap:8px;padding:8px;border-radius:20px;background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--matline);box-shadow:0 10px 30px rgba(10,15,40,.2);animation:downIn .2s var(--ease)}
 #layersP[hidden]{display:none}
-#layersP button{flex:1;min-height:42px;background:var(--fill);border:0;border-radius:14px;font-weight:600}
-#layersP button[aria-pressed=true]{background:var(--grad);color:#fff}
+#layersP button{flex:1 1 0;min-width:0;min-height:58px;padding:6px 2px;background:var(--fill);border:0;border-radius:14px;font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
+#layersP button span{white-space:nowrap}
+#layersP button[aria-pressed=true]{background:var(--act);color:#fff}
 .ctl{top:auto;right:10px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 78px);gap:8px}
 .ctl button{background:var(--mat);border:1px solid var(--matline);color:var(--ink);box-shadow:0 4px 18px rgba(10,15,40,.16);border-radius:14px}
 .ctl #loc{position:static;width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;color:var(--act);border-radius:14px;bottom:auto;right:auto}
@@ -325,7 +326,7 @@ body{background:var(--bg)}
 #arMore{border-radius:14px;touch-action:none}
 #arMore .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);margin:0 auto 8px}
 /* ---------- Home: one month of park days on glass, all visits in a row above ---------- */
-#home,.hpage{background:var(--aurora),var(--bg);color:var(--ink)}
+#home,.hpage{background:var(--bg);color:var(--ink)}
 #home{position:fixed;inset:0;z-index:40;overflow:hidden;display:flex}
 #home[hidden]{display:none}
 #home .hwrap{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
@@ -333,18 +334,17 @@ body{background:var(--bg)}
 .hvis{flex:none;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -12px;padding:4px 12px 22px;scroll-padding:0 12px;margin-bottom:-8px}
 .hvis::-webkit-scrollbar{display:none}
 .vc{position:relative;flex:0 0 auto;width:min(80%,330px);scroll-snap-align:start;border-radius:24px;overflow:hidden;color:#fff;
-  background:radial-gradient(120% 140% at 0% 0%,rgba(255,255,255,.24),transparent 55%),linear-gradient(135deg,var(--c1),var(--c2));
-  box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.14)}
+  background:var(--c1);box-shadow:0 4px 12px rgba(0,0,0,.18)}
 .vc:only-child{width:100%}
 .vc.past{opacity:.62;filter:saturate(.55)}
 .vc .vgo{width:100%;display:flex;align-items:center;gap:12px;padding:14px 56px 14px 14px;min-height:84px;background:transparent;color:inherit;text-align:left;border-radius:0}
-.vc .vgo .pi{width:54px;height:54px;box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,255,255,.22)}
+.vc .vgo .pi{width:54px;height:54px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
 .vc .vt{flex:1;display:flex;flex-direction:column;min-width:0;gap:1px}
 .vc .vt small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.82}
 .vc .vt b{font-size:19px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vc .vt span{font-size:14px;opacity:.88}
 .vc .ved{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);color:#fff}
-.vc.hint{--c1:#5b7cff;--c2:#8b5cf6;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:84px;font-size:16px;font-weight:600}
+.vc.hint{--c1:var(--act);display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:84px;font-size:16px;font-weight:600}
 .vc.hint svg{flex:none}
 /* month: big glass days, the park icon sits inside its day */
 .hmon{flex:none;display:flex;align-items:center;gap:8px;padding:2px 2px 10px}
@@ -355,30 +355,31 @@ body{background:var(--bg)}
 .hwk{flex:none;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 0 6px}
 .hwk span{text-align:center;font-size:12px;font-weight:600;color:var(--soft);letter-spacing:.04em}
 .hgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(var(--rows,6),minmax(0,1fr));gap:6px;min-height:0;touch-action:pan-y}
-#hCal{flex:1 1 auto;max-height:calc(var(--rows,6)*128px + (var(--rows,6) - 1)*6px)}
-.hgrid .d{position:relative;min-width:0;min-height:0;height:auto;padding:7px 2px 7px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;
+#hCal{flex:0 1 auto;height:calc(var(--rows,6)*72px + (var(--rows,6) - 1)*6px);max-height:100%;margin-bottom:auto}
+
+.hgrid .d{position:relative;min-width:0;min-height:0;height:auto;padding:6px 2px 5px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;
   background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:600;line-height:1;transition:transform .15s var(--ease)}
 .hgrid .d.x{visibility:hidden}
 .hgrid .d:active{transform:scale(.93)}
 .hgrid .d.past:not(.has){opacity:.38}
 .hgrid .d.off{opacity:.3;pointer-events:none}
-.hgrid .d.has{--pc:#3a3a8c;color:#fff;border-color:transparent;background:radial-gradient(90% 70% at 30% 10%,rgba(255,255,255,.22),transparent 70%),linear-gradient(165deg,color-mix(in srgb,var(--pc) 50%,#7b6cff),var(--pc));box-shadow:0 6px 18px color-mix(in srgb,var(--pc) 50%,transparent),inset 0 0 0 1px rgba(255,255,255,.16)}
+.hgrid .d.has{--pc:#3a3a8c;color:#fff;border-color:transparent;background:var(--pc);box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .hgrid .d.has.past{filter:saturate(.5);opacity:.7}
-.hgrid .d.today{border:2px solid transparent;background:linear-gradient(light-dark(#fff,#161b34),light-dark(#fff,#161b34)) padding-box,var(--grad) border-box;color:var(--actink)}
-.hgrid .d.today.has{color:#fff;background:linear-gradient(165deg,color-mix(in srgb,var(--pc) 50%,#7b6cff),var(--pc)) padding-box,var(--grad) border-box}
-.hgrid .d.sel{color:#fff;border-color:transparent;background:var(--grad);box-shadow:0 6px 18px rgba(91,124,255,.4)}
+.hgrid .d.today{border:2px solid var(--act);color:var(--actink)}
+.hgrid .d.today.has{color:#fff;background:var(--pc);border-color:var(--act)}
+.hgrid .d.sel{color:#fff;border-color:transparent;background:var(--act)}
 .hgrid .d .pk{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 #hCal .d{container-type:size}
-.hgrid .d .pi{--s:min(46px,88cqw,calc(100cqh - 30px));width:var(--s);height:var(--s);box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.hgrid .d .pi{--s:min(42px,88cqw,calc(100cqh - 20px));width:var(--s);height:var(--s);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.22)}
 .hgrid .d .pi+.pi{margin-left:-30%}
 .hgrid .d.pop .pi{animation:piPop .6s cubic-bezier(.2,1.6,.4,1)}
 .hgrid.goL{animation:monL .32s var(--ease)}.hgrid.goR{animation:monR .32s var(--ease)}
 @keyframes monL{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
 @keyframes monR{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
 @keyframes piPop{0%{transform:scale(.1);opacity:0}100%{transform:scale(1);opacity:1}}
-.pi{display:inline-block;border-radius:50%;flex:none;box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 1px 3px rgba(0,0,0,.2)}
+.pi{display:inline-block;border-radius:50%;flex:none}
 .pi svg{display:block;width:100%;height:100%}
-#home .hfoot{flex:none;margin:auto 0 0;padding-top:10px;font-size:11px;color:var(--soft);text-align:center;opacity:.8}
+#home .hfoot{flex:none;margin:0;padding-top:10px;font-size:11px;color:var(--soft);text-align:center;opacity:.8}
 /* full-screen pages over the calendar: add a visit, edit a visit (swipe right or the chevron to go back) */
 .hpage{position:fixed;inset:0;z-index:46;overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .32s var(--ease);box-shadow:-10px 0 30px rgba(0,0,0,.25)}
 .hpage.in{transform:none}
@@ -400,7 +401,7 @@ body{background:var(--bg)}
 .hpage .row[aria-pressed=true] .chev{color:var(--act);opacity:1}
 .hpage .row.del,.hpage .row.del>svg:first-child{color:light-dark(#c93400,#ff9f0a)}
 .hpage .vhead{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 20px}
-.hpage .vhead .pi{width:88px;height:88px;margin-bottom:12px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
+.hpage .vhead .pi{width:88px;height:88px;margin-bottom:12px}
 .hpage .vhead h2{margin:0}
 .hpage .vhead p{margin:4px 0 0;color:var(--soft);font-size:17px}
 .hpage .mcal{padding:10px 10px 12px}
@@ -426,8 +427,7 @@ body{background:var(--bg)}
     <button id="lyHome" type="button" aria-label="Home: your calendar of park days"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.2H9.6V20H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
     <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: rides, food, arrival and line type">My day</button>
     <button id="lyFind" aria-pressed="false" type="button" aria-label="Find a ride, food, shop or restroom"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-    <button id="lyLayers" aria-pressed="false" aria-expanded="false" aria-controls="layersP" type="button" aria-label="Show on the map: food, shops, restrooms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
-    <button id="lyAll" aria-pressed="false" type="button" aria-label="Whole day: show every stop"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="18" r="2.4" fill="currentColor"/><circle cx="18.5" cy="6" r="2.4" fill="currentColor"/><path d="M7.5 16.5c3-1 2-5 5-6s3.5-2 4.5-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2.5 3"/></svg></button>
+    <button id="lyLayers" aria-pressed="false" aria-expanded="false" aria-controls="layersP" type="button" aria-label="Show on the map: all stops, food, shops, restrooms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
   </div>
   <div class="ctl">
     <button id="tilt" type="button" aria-label="Switch 2D or 3D">2D</button>
@@ -436,7 +436,7 @@ body{background:var(--bg)}
     <button id="loc" type="button" aria-label="Locate me" title="Locate me"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg></button>
     <button id="nightB" type="button" aria-label="Night mode: dim, warm map" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg></button>
   </div>
-  <div id="layersP" role="group" aria-label="Show on the map" hidden><button id="lyFood" aria-pressed="false" type="button">Food</button><button id="lyShop" aria-pressed="false" type="button">Shops</button><button id="lyWc" aria-pressed="true" type="button">Restrooms</button></div>
+  <div id="layersP" role="group" aria-label="Show on the map" hidden><button id="lyAll" aria-pressed="false" type="button" aria-label="Whole day: show every stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 19c4-1 2-6 6-7s4-4 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="0.1 3.6"/><circle cx="6" cy="19" r="2.3" fill="currentColor"/><path d="M18 2.5a3.4 3.4 0 0 1 3.4 3.4c0 2.5-3.4 5.6-3.4 5.6s-3.4-3.1-3.4-5.6A3.4 3.4 0 0 1 18 2.5z" fill="currentColor"/></svg><span>All stops</span></button><button id="lyFood" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M16.5 21V3c-2.2 1.2-3.5 3.6-3.5 7v3h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Food</span></button><button id="lyShop" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Shops</span></button><button id="lyWc" aria-pressed="true" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="4.5" r="1.9" fill="currentColor"/><circle cx="16.5" cy="4.5" r="1.9" fill="currentColor"/><path d="M5.5 8h4v6h-1v7h-2v-7h-1z" fill="currentColor"/><path d="M16.5 8c1.3 0 2 .6 2.3 1.6L20.5 15h-2v6h-4v-6h-2l1.7-5.4C14.5 8.6 15.2 8 16.5 8z" fill="currentColor"/><path d="M12 7v14" stroke="currentColor" stroke-width="1" opacity=".5"/></svg><span>Restrooms</span></button></div>
   <div id="gpsmsg" role="status"></div>
   <div id="info" role="dialog" aria-label="Stop details">
     <div class="grab" aria-hidden="true"></div>
@@ -519,7 +519,7 @@ body{background:var(--bg)}
 function swipeAway(el,o){if(!el)return;let s=null;const ax=o.dir==='right'?'x':'y',sg=o.dir==='up'?-1:1,tgt=o.move||el;
   const mv=v=>{tgt.style.transition='none';tgt.style.transform=ax==='x'?`translateX(${v}px)`:`translateY(${v}px)`};
   const reset=()=>{tgt.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';tgt.style.transform='';setTimeout(()=>{tgt.style.transition=''},260)};
-  el.addEventListener('touchstart',e=>{s=null;if(e.touches.length!==1||e.target.closest('input,select,textarea,canvas'))return;const t=e.touches[0],sc=o.scroll?o.scroll():null;
+  el.addEventListener('touchstart',e=>{s=null;if(e.touches.length!==1||e.target.closest('input,select,textarea,canvas')||(o.skip&&e.target.closest(o.skip)))return;const t=e.touches[0],sc=o.scroll?o.scroll():null;
     s={x:t.clientX,y:t.clientY,t:Date.now(),top:!sc||sc.scrollTop<=0,mode:''}},{passive:true});
   el.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,d=ax==='x'?dx:dy,q=ax==='x'?dy:dx;
     if(!s.mode){if(Math.abs(d)<8&&Math.abs(q)<8)return;s.mode=Math.abs(d)>Math.abs(q)*1.2&&d*sg>0&&(ax==='x'||sg<0||s.top)?'drag':'no'}
@@ -2801,7 +2801,7 @@ replan();
 /* every pop-up can be swiped away */
 swipeAway(setupEl.querySelector('.sbox'),{dir:'down',scroll:()=>setupBody,onClose:closeSetup});
 swipeAway(document.getElementById('pop'),{dir:'down',scroll:()=>document.getElementById('pop'),onClose:()=>document.getElementById('popX').click()});
-swipeAway(document.getElementById('find'),{dir:'up',onClose:()=>document.getElementById('findX').click()});
+swipeAway(document.getElementById('find'),{dir:'up',skip:'#fres',onClose:()=>document.getElementById('findX').click()});
 swipeAway(toast,{dir:'down',onClose:()=>toast.classList.remove('show')});
 swipeAway(document.getElementById('cust'),{dir:'down',onClose:()=>document.getElementById('custX').click()});
 swipeAway(msg,{dir:'down',onClose:()=>say('')});
@@ -2930,7 +2930,7 @@ const GLYPH={
   coaster:(f)=>`<path d="M6 36c5 0 6-22 12-22s5 22 10 22 6-14 9-14 4 14 5 14" fill="none" stroke="${f}" stroke-width="2.8" stroke-linecap="round"/><path d="M6 39h36" stroke="${f}" stroke-width="2" opacity=".6"/><path d="M18 16v20M28 30v6M37 24v12" stroke="${f}" stroke-width="1.4" opacity=".6"/>`};
 const colOf=p=>{const ic=p.icon||{};return {bg:ic.bg||'#3a3a8c',fg:ic.fg||'#f2d27a'}};
 function icon(p,label){const ic=p.icon||{},c=colOf(p),g=GLYPH[ic.glyph]||GLYPH.wheel;
-  return `<span class="pi" style="background:radial-gradient(circle at 32% 26%,rgba(255,255,255,.24),transparent 60%),${c.bg}"${label?` role="img" aria-label="${esc(label)}"`:' aria-hidden="true"'}><svg viewBox="0 0 48 48">${g(c.fg)}</svg></span>`}
+  return `<span class="pi" style="background:${c.bg}"${label?` role="img" aria-label="${esc(label)}"`:' aria-hidden="true"'}><svg viewBox="0 0 48 48">${g(c.fg)}</svg></span>`}
 const IC={
   pen:'<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
   chev:'<svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
