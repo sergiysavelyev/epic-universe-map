@@ -52,7 +52,7 @@ async def main():
             await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(300)
             body=await pg.inner_text('#infoBody')
             check('Helios Grand hotel entrance' in body and 'Save my car' not in body,'arrival card: hotel entrance, no car button')
-            check((await pg.inner_text('#lyMode'))=='Smart standby','line type switched to standby')
+            check(await pg.evaluate("localStorage.getItem('epicMode')")=='standby' and 'Smart standby plan' in await pg.evaluate("document.getElementById('plan').innerText"),'line type switched to standby')
             # mid-visit: finish the first ride, then swap rides
             await pg.evaluate("__map.pick(1)");await pg.wait_for_timeout(300)
             first=(await ids(pg))[1];await pg.click('#done');await pg.wait_for_timeout(1500)

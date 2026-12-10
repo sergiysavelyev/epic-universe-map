@@ -25,7 +25,7 @@ async def main():
         l2 = await pg.inner_text('#loc'); back = await pg.evaluate(CAM)
         await ctx.set_geolocation({'latitude': LAT + 0.0001, 'longitude': LON, 'accuracy': 6}); await pg.wait_for_timeout(1500)
         l3 = await pg.inner_text('#loc'); still = await pg.evaluate(CAM)       # a new fix must not re-follow
-        await pg.click('#zin'); await pg.wait_for_timeout(300); zoomed = await pg.evaluate(CAM)
+        await pg.evaluate("__map.cam.s=Math.min(9,__map.cam.s*1.4);__map.req();0"); await pg.wait_for_timeout(300); zoomed = await pg.evaluate(CAM)
         await pg.click('#loc'); await pg.wait_for_timeout(1200); l4 = await pg.inner_text('#loc')
         await pg.click('#loc'); await pg.wait_for_timeout(1500); back2 = await pg.evaluate(CAM)
         print({'start': start, 'following': following, 'back': back, 'labels': [l1, l2, l3, l4], 'still': still, 'zoomed': zoomed, 'back2': back2, 'errors': errs[:3]})

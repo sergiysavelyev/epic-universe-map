@@ -10,7 +10,7 @@ Needs Pillow (pip install pillow).
 import math, os, sys
 from PIL import Image, ImageDraw
 
-BG = (20, 50, 43)          # #14322b, the app's dark green theme colour
+BG = (28, 28, 30)          # #1c1c1e, the app shell's neutral graphite
 PIN = (246, 239, 222)      # warm off-white
 ROUTE = (224, 52, 43)      # #e0342b, the "your route" red used in the map
 SS = 4                     # supersampling for smooth edges

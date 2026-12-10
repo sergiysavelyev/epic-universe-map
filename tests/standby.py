@@ -13,7 +13,7 @@ async def main():
         await pg.wait_for_timeout(2500)
         order=lambda: pg.evaluate("__map.STOPS.map(s=>s.id).join(' > ')")
         print('express:',await order())
-        t0=time.time();await pg.click('#lyMode');await pg.wait_for_timeout(1500);print('switch took ~',round(time.time()-t0,1),'s')
+        t0=time.time();await pg.evaluate("__map.setMode('standby')");await pg.wait_for_timeout(1500);print('switch took ~',round(time.time()-t0,1),'s')
         print('standby:',await order())
         await pg.click('#now');await pg.wait_for_timeout(500)
         print('plan:',await pg.inner_text('#plan'))
@@ -29,7 +29,7 @@ async def main():
         for i in range(80):
             await pg.wait_for_timeout(500)
             if not await pg.is_visible('#loadmsg'): break
-        await pg.wait_for_timeout(2000);print('after reload mode chip:',await pg.inner_text('#lyMode'),'|',await order())
-        await pg.click('#lyMode');await pg.wait_for_timeout(1200);print('back to express:',await order())
+        await pg.wait_for_timeout(2000);print('after reload mode chip:',await pg.evaluate("localStorage.getItem('epicMode')"),'|',await order())
+        await pg.evaluate("__map.setMode('express')");await pg.wait_for_timeout(1200);print('back to express:',await order())
         print(errs[:4]);await b.close()
 asyncio.run(main())

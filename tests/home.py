@@ -1,4 +1,4 @@
-# Home calendar: add a visit, park icon on the day, open the map, back to home, edit and remove a visit.
+# Home calendar: add a visit (full-screen page), park icon on the day, open the map, back to home, edit and remove a visit, swipe pop-ups away.
 # Future-day plan: at 8:23 PM with tonight's rides closed, a visit next week plans from opening (or the
 # arrival time) with typical waits, not from the clock. AR shows a dark loading screen until the camera runs.
 # Run from tests/ with the site served at :8765. Writes home_*.png.
@@ -21,6 +21,12 @@ async def r(rt):
         return await rt.fulfill(status=200,content_type='application/json',body=json.dumps(body),headers={'access-control-allow-origin':'*'})
     if 'api.weather.gov' in u: return await rt.abort()
     return await route(rt)
+async def swipe(pg,sel,dx,dy):
+    await pg.evaluate('''([sel,dx,dy])=>{const el=document.querySelector(sel),r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+20;
+      const T=(cx,cy)=>new Touch({identifier:1,target:el,clientX:cx,clientY:cy});
+      el.dispatchEvent(new TouchEvent('touchstart',{bubbles:true,cancelable:true,touches:[T(x,y)],changedTouches:[T(x,y)]}));
+      for(let i=1;i<=8;i++)el.dispatchEvent(new TouchEvent('touchmove',{bubbles:true,cancelable:true,touches:[T(x+dx*i/8,y+dy*i/8)],changedTouches:[T(x+dx*i/8,y+dy*i/8)]}));
+      el.dispatchEvent(new TouchEvent('touchend',{bubbles:true,cancelable:true,touches:[],changedTouches:[T(x+dx,y+dy)]}))}''',[sel,dx,dy])
 def mins(t):
     h,m=t.split(' ')[0].split(':');return int(h)%12*60+int(m)+(720 if t.endswith('PM') else 0)
 import sys,time
@@ -35,22 +41,29 @@ async def main():
             await pg.add_init_script(SEED);await pg.add_init_script("localStorage.setItem('epicMode','standby')")
             await pg.route('**/*',r);await pg.goto(URL);await pg.wait_for_timeout(2500)
             w=vp['width']
-            check(await pg.is_visible('#home') and await pg.is_visible('#hAdd'),f'{w}: the app starts on the calendar')
-            check(await pg.inner_text('#hMon')=='December 2026','opens on this month')
-            check(await pg.get_attribute('#hGrid button[data-d="2026-12-09"]','aria-current')=='date','today is marked')
-            check('Tap a day' in await pg.inner_text('#hList'),'empty calendar says how to start')
+            check(await pg.is_visible('#home'),f'{w}: the app starts on the calendar')
+            check((await pg.inner_text('#hCal .mon.cur h2')).startswith('December'),'this month comes first')
+            check(await pg.locator('#hCal .mon').count()==12,'a year of months to scroll')
+            check(await pg.get_attribute('#hCal [data-d="2026-12-09"]','aria-current')=='date','today is marked')
+            check('Tap any date' in await pg.inner_text('#hHero'),'empty calendar says how to start')
+            check(await pg.locator('#hAdd,#hList,#lyMode,#zin').count()==0,'no duplicate ways in: no add button, visit list, mode chip or zoom buttons')
             await pg.screenshot(path=f'home_empty_{w}.png')
-            await pg.click('#hGrid button[data-d="2026-12-19"]');await pg.wait_for_timeout(400)
-            check(await pg.is_visible('#hSheet') and 'Sat, Dec 19' in await pg.inner_text('#hSheetB'),'tapping a free day asks for a park')
+            await pg.click('#hCal [data-d="2026-12-19"]');await pg.wait_for_timeout(600)
+            box=await pg.evaluate("(()=>{const r=document.getElementById('hPage').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
+            check(await pg.is_visible('#hPage') and 'December 19' in await pg.inner_text('#hPageB') and box==[0,0,vp['width'],vp['height']],f'tapping a free day opens a full-screen park picker {box}')
+            await swipe(pg,'#hPage',160,0);await pg.wait_for_timeout(1200)
+            check(not await pg.is_visible('#hPage'),'swiping the page right goes back to the calendar')
+            await pg.click('#hCal [data-d="2026-12-19"]');await pg.wait_for_timeout(600)
             await pg.screenshot(path=f'home_add_{w}.png')
             await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(700)
-            check(await pg.locator('#hGrid button[data-d="2026-12-19"] .pi').count()==1,'the park icon appears on the day')
-            check('In 10 days' in await pg.inner_text('#hList'),'the visit is listed under Coming up')
+            check(not await pg.is_visible('#hPage'),'picking a park closes the page')
+            check(await pg.locator('#hCal [data-d="2026-12-19"] .pi').count()==1,'the park icon appears on the day')
+            hero=await pg.inner_text('#hHero');check('Epic Universe' in hero and '10' in hero,f'the next-visit card counts down: {hero!r}')
             await pg.screenshot(path=f'home_added_{w}.png')
-            await pg.click('#hGrid button[data-d="2026-12-08"]');await pg.wait_for_timeout(300)
-            check(not await pg.is_visible('#hSheet') and 'later day' in await pg.inner_text('#hToastT'),'a past day cannot get a new visit')
+            await pg.click('#hCal [data-d="2026-12-08"]');await pg.wait_for_timeout(300)
+            check(not await pg.is_visible('#hPage') and 'later date' in await pg.inner_text('#hToastT'),'a past day cannot get a new visit')
             # open the visit
-            await pg.click('#hGrid button[data-d="2026-12-19"]')
+            await pg.click('#hCal [data-d="2026-12-19"]')
             for i in range(60):
                 await pg.wait_for_timeout(400)
                 if not await pg.is_visible('#loadmsg'): break
@@ -72,6 +85,9 @@ async def main():
             await pg.click('#infoX')
             # arrival time
             await pg.click('#lySetup');await pg.wait_for_timeout(400)
+            await swipe(pg,'#setup .shead',0,200);await pg.wait_for_timeout(500)
+            check(not await pg.is_visible('#setup'),'My day swipes down to close')
+            await pg.click('#lySetup');await pg.wait_for_timeout(400)
             await pg.click('[data-arr-at="later"]');await pg.fill('#sArr','12:30');await pg.dispatch_event('#sArr','change');await pg.wait_for_timeout(200)
             await pg.screenshot(path=f'home_arrive_{w}.png')
             await pg.click('#setupGo');await pg.wait_for_timeout(1500)
@@ -81,22 +97,27 @@ async def main():
             # home button, then Back from the map
             await pg.click('#lyHome');await pg.wait_for_timeout(500)
             check(await pg.is_visible('#home') and await pg.evaluate('location.hash')=='','the home button returns to the calendar')
-            await pg.click('[data-open="2026-12-19/epic-universe"]');await pg.wait_for_timeout(1200)
-            check(not await pg.is_visible('#home'),'the visit card opens the map')
+            await pg.click('#hHero [data-open="2026-12-19/epic-universe"]');await pg.wait_for_timeout(1200)
+            check(not await pg.is_visible('#home'),'the next-visit card opens the map')
             await pg.go_back();await pg.wait_for_timeout(600)
             check(await pg.is_visible('#home'),'the phone\'s Back returns to the calendar')
             # edit: move the date, then remove with undo
-            await pg.click('[data-edit="2026-12-19/epic-universe"]');await pg.wait_for_timeout(300)
+            await pg.click('#hHero [data-edit="2026-12-19/epic-universe"]');await pg.wait_for_timeout(600)
+            check(await pg.is_visible('#hPage') and 'Remove visit' in await pg.inner_text('#hPageB'),'the pencil opens a full-screen edit page')
             await pg.screenshot(path=f'home_edit_{w}.png')
             await pg.fill('#hDate','2026-12-22');await pg.dispatch_event('#hDate','change');await pg.wait_for_timeout(300)
-            check(await pg.locator('#hGrid button[data-d="2026-12-22"] .pi').count()==1 and await pg.locator('#hGrid button[data-d="2026-12-19"] .pi').count()==0,'changing the date moves the icon')
+            check(await pg.locator('#hCal [data-d="2026-12-22"] .pi').count()==1 and await pg.locator('#hCal [data-d="2026-12-19"] .pi').count()==0,'changing the date moves the icon')
             check(await pg.evaluate('__map.VDAY.date')=='2026-12-22','and the plan follows it')
-            await pg.click('#hSheet [data-del]');await pg.wait_for_timeout(300)
-            check(await pg.locator('#hGrid .pi').count()==0,'remove takes the visit off the calendar')
+            await pg.click('#hPage [data-del]');await pg.wait_for_timeout(600)
+            check(await pg.locator('#hCal .pi').count()==0 and not await pg.is_visible('#hPage'),'remove takes the visit off the calendar')
             await pg.click('#hToastB');await pg.wait_for_timeout(300)
-            check(await pg.locator('#hGrid button[data-d="2026-12-22"] .pi').count()==1,'undo brings it back')
+            check(await pg.locator('#hCal [data-d="2026-12-22"] .pi').count()==1,'undo brings it back')
+            # press and hold a park date to edit it
+            await pg.dispatch_event('#hCal [data-d="2026-12-22"]','pointerdown',{'clientX':10,'clientY':10});await pg.wait_for_timeout(800)
+            check(await pg.is_visible('#hPage') and 'Remove visit' in await pg.inner_text('#hPageB'),'press and hold opens the edit page')
+            await pg.click('#hBack');await pg.wait_for_timeout(600)
             # reload while on the map stays on the map
-            await pg.click('#hGrid button[data-d="2026-12-22"]');await pg.wait_for_timeout(800);await pg.reload()
+            await pg.click('#hCal [data-d="2026-12-22"]');await pg.wait_for_timeout(800);await pg.reload()
             await pg.wait_for_timeout(3000)
             check(not await pg.is_visible('#home') and await pg.evaluate('__map.VDAY.date')=='2026-12-22','reloading the map keeps the map and the visit')
             # AR: a camera that is slow to start shows a dark loading screen, never the video placeholder

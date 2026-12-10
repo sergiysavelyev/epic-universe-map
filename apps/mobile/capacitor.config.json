@@ -3,6 +3,6 @@
   "appName": "Park Day Map",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#14322b"
+    "backgroundColor": "#000000"
   }
 }
