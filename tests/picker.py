@@ -24,7 +24,7 @@ async def main():
             check(await pg.is_visible('#setup'),f'{name}: first run opens the picker')
             await pg.screenshot(path=f'picker_{name}.png')
             if name=='iphone':
-                await pg.click('#setupX');await pg.wait_for_timeout(300)
+                await pg.evaluate("document.getElementById('setupX').click()");await pg.wait_for_timeout(300)
                 check(not await pg.is_visible('#setup'),'closing keeps the default picks')
                 await pg.reload();await loaded(pg)
                 check(not await pg.is_visible('#setup'),'picker does not nag after closing once')
@@ -70,7 +70,7 @@ async def main():
             sid=(await ids(pg))[n];await pg.evaluate(f"__map.pick({n})");await pg.click('#now');await pg.wait_for_timeout(300)
             await pg.click('[data-adj="skip"]');await pg.wait_for_timeout(1500)
             check(sid not in await ids(pg),f'Skip this stop removed {sid}')
-            await pg.click('#infoX') if await pg.is_visible('#infoX') else None
+            await pg.evaluate("document.getElementById('infoX').click()")
             # Express plan honours the picks and closes gaps
             await pg.click('#lySetup');await pg.click('[data-h="0"]');await pg.click('[data-preset="all"]')
             for x in ['drr','wing']: await pg.click(f'label.sit:has([data-id="{x}"])')

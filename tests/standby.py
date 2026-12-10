@@ -19,7 +19,7 @@ async def main():
         print('plan:',await pg.inner_text('#plan'))
         print('list:',(await pg.inner_text('#list')).replace('\n',' | ')[:900])
         print('body:',(await pg.inner_text('#infoBody'))[:300].replace('\n',' | '))
-        await pg.click('#infoX')
+        await pg.evaluate("document.getElementById('infoX').click()")
         await pg.screenshot(path='sb1.png')
         # mark first ride done -> replan
         await pg.evaluate("__map.pick(1)");await pg.wait_for_timeout(600);await pg.click('#done');await pg.wait_for_timeout(1500)

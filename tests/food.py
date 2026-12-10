@@ -61,7 +61,7 @@ async def main():
             await pg.evaluate("__map.pick(__map.STOPS.findIndex(s=>s.id==='lunch'))");await pg.click('#now');await pg.wait_for_timeout(300)
             body=await pg.inner_text('#infoBody');check("Reservations on Universal's site" in body,'stop card links to reservations')
             await pg.screenshot(path=f'food_{name}_card.png')
-            if await pg.is_visible('#infoX'): await pg.click('#infoX')
+            await pg.evaluate("document.getElementById('infoX').click()")
             # smart standby fits rides around the table
             await setup(pg);await pg.click('label.sopt:has(input[value="standby"])');await go(pg);await pg.wait_for_timeout(1000)
             d=await step(pg);print('standby with reservation:',d['ids'],d['time'],d['meta'])

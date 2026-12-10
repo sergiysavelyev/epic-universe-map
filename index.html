@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0f24">
 <title>Epic Universe Day Map</title>
 <style>
 /* VOICE everyday field tool, used one-handed in a crowded park
@@ -281,82 +281,141 @@ button:active{transform:scale(.96)}
 .b-food{background:color-mix(in srgb,#a2845e 20%,transparent);color:light-dark(#7a5c35,#d2b48c)}
 .b-go{background:var(--fill);color:var(--soft)}
 .lv.ok{color:var(--actink)}
-/* ---------- Home: calendar of park days ---------- */
-#home{position:fixed;inset:0;z-index:40;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* ================= Futuristic minimal: glass on a soft aurora, one gradient accent (overrides above) ================= */
+:root{--bg:light-dark(#eef1f8,#0a0f24);--ink:light-dark(#121528,#eef1ff);--soft:light-dark(#5f6680,#8d94b3);
+  --card:light-dark(rgba(255,255,255,.72),rgba(160,175,255,.075));--card2:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.09));
+  --fill:light-dark(rgba(80,90,140,.10),rgba(255,255,255,.08));--line:light-dark(rgba(60,70,120,.12),rgba(175,190,255,.13));
+  --act:light-dark(#4a5dff,#7c8cff);--actink:light-dark(#3346f0,#a5b0ff);--grad:linear-gradient(135deg,#5b7cff,#8b5cf6);
+  --mat:light-dark(rgba(255,255,255,.80),rgba(18,22,38,.74));--matline:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.09));
+  --sheet:light-dark(rgba(246,248,255,.94),rgba(12,15,28,.94));
+  --aurora:radial-gradient(70% 45% at 10% -5%,light-dark(rgba(110,120,255,.22),rgba(99,102,241,.5)),transparent 70%),radial-gradient(55% 40% at 105% 35%,light-dark(rgba(34,190,220,.16),rgba(6,182,212,.26)),transparent 70%),radial-gradient(80% 50% at 40% 110%,light-dark(rgba(170,110,255,.16),rgba(168,85,247,.36)),transparent 70%)}
+body{background:var(--bg)}
+/* no close buttons: every pop-up swipes away (they stay for keyboards and screen readers via Escape) */
+#infoX,#popX,#findX,#setupX{display:none!important}
+#info .grab{width:38px;height:5px;background:var(--line);border-radius:3px}
+/* top bar: fits without scrolling; side controls sit lower right, above the stop bar */
+.layers{width:auto;right:0;left:0;overflow:visible;justify-content:flex-start;padding:4px 10px 10px}
+.layers button{background:var(--mat)!important;-webkit-backdrop-filter:blur(20px) saturate(170%)!important;backdrop-filter:blur(20px) saturate(170%)!important;border:1px solid var(--matline);color:var(--ink);box-shadow:0 4px 18px rgba(10,15,40,.16)}
+.layers #lyHome,.layers #lyFind,.layers #lyLayers,.layers #lyAll{width:42px;padding:0;display:grid;place-items:center}
+.layers #lyHome{color:var(--act)}
+.layers button[aria-pressed=true]{background:var(--grad)!important;color:#fff;border-color:transparent}
+#layersP{position:absolute;left:10px;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 56px);z-index:8;display:flex;gap:8px;padding:8px;border-radius:20px;background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--matline);box-shadow:0 10px 30px rgba(10,15,40,.2);animation:downIn .2s var(--ease)}
+#layersP[hidden]{display:none}
+#layersP button{flex:1;min-height:42px;background:var(--fill);border:0;border-radius:14px;font-weight:600}
+#layersP button[aria-pressed=true]{background:var(--grad);color:#fff}
+.ctl{top:auto;right:10px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 78px);gap:8px}
+.ctl button{background:var(--mat);border:1px solid var(--matline);color:var(--ink);box-shadow:0 4px 18px rgba(10,15,40,.16);border-radius:14px}
+.ctl #loc{position:static;width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;color:var(--act);border-radius:14px;bottom:auto;right:auto}
+.ctl #loc.on,#compass.on,.ctl #nightB.on{background:var(--grad);color:#fff;border-color:transparent}
+#gpsmsg{right:64px}
+/* surfaces */
+#bar{background:var(--mat);border:1px solid var(--matline);box-shadow:0 8px 30px rgba(10,15,40,.2)}
+#bar>button:not(#now){background:var(--fill)}
+#bar #next,#bar #done.is,#setupGo,#pop .go,.adj button[data-adj=now]{background:var(--grad)!important;color:#fff}
+#bar #done{color:var(--act)}
+#info,#pop,#find{background:var(--mat);border:1px solid var(--matline);box-shadow:0 12px 40px rgba(10,15,40,.25)}
+#info li.on{color:var(--actink);background:color-mix(in srgb,var(--act) 14%,transparent)}
+#setup{background:rgba(5,8,20,.35)}
+#setup .sbox{background:var(--sheet);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-top:1px solid var(--matline)}
+#setup .sfoot{background:transparent}
+#setupBody .sit,#setupBody .sopt,#setupBody .fbox,#setupBody .chips button{background:var(--card2)}
+#setupBody .chips button[aria-pressed=true]{background:var(--grad);color:#fff}
+#setupBody .sopt:has(input:checked){border-color:var(--act);background:var(--card2)}
+#arBot{background:rgba(10,14,28,.62);border:1px solid rgba(255,255,255,.1)}
+#arMore{border-radius:14px;touch-action:none}
+#arMore .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);margin:0 auto 8px}
+/* ---------- Home: one month of park days on glass, all visits in a row above ---------- */
+#home,.hpage{background:var(--aurora),var(--bg);color:var(--ink)}
+#home{position:fixed;inset:0;z-index:40;overflow:hidden;display:flex}
 #home[hidden]{display:none}
-#home .hwrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 16px calc(max(16px,env(safe-area-inset-bottom)) + 8px)}
-#home .htop{padding:10px 4px 14px}
-#home .hdate{margin:0;font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.02em}
-#home h1{font:700 34px/1.1 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;letter-spacing:-.025em;margin:2px 0 0}
-.hero{position:relative;display:flex;align-items:stretch;border-radius:24px;overflow:hidden;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.18);margin-bottom:18px;
-  background:radial-gradient(120% 140% at 0% 0%,rgba(255,255,255,.22),transparent 55%),linear-gradient(135deg,var(--c1,#5e5ce6),var(--c2,#0a84ff))}
-.hero .hgo{flex:1;display:flex;align-items:center;gap:14px;padding:18px;background:transparent;color:inherit;text-align:left;border-radius:0;min-height:104px}
-.hero .hgo .pi{width:62px;height:62px;box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,255,255,.25)}
-.hero .ht{flex:1;display:flex;flex-direction:column;gap:1px;min-width:0}
-.hero .ht small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
-.hero .ht b{font-size:21px;letter-spacing:-.02em;line-height:1.15}
-.hero .ht span{font-size:15px;opacity:.9}
-.hero .hc{display:flex;flex-direction:column;align-items:center;line-height:1}
-.hero .hc b{font-size:40px;font-weight:700;letter-spacing:-.03em}
-.hero .hc small{font-size:13px;font-weight:600;opacity:.85;margin-top:2px}
-.hero .hed{position:absolute;top:10px;right:10px;width:34px;height:34px;min-height:34px;min-width:34px;padding:0;border-radius:999px;background:rgba(255,255,255,.2);color:#fff;display:grid;place-items:center}
-.hero.has .hgo{padding-right:56px}
-.hero.empty{padding:20px 20px 22px;flex-direction:column;gap:4px}
-.hero.empty b{font-size:22px;letter-spacing:-.02em}.hero.empty span{opacity:.9;font-size:15px}
-.hero.empty .spark{position:absolute;right:18px;top:16px;opacity:.9}
-#home .hwk{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:repeat(7,1fr);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);margin:0 -16px;padding:8px 16px 6px;border-bottom:1px solid var(--line)}
-#home .hwk span{text-align:center;font-size:12px;font-weight:600;color:var(--soft)}
-#hCal .mon{padding:14px 0 6px}
-#hCal .mon h2{margin:0 4px 8px;font-size:22px;font-weight:700;letter-spacing:-.02em}
-#hCal .mon h2 span{color:var(--soft);font-weight:600}
-#hCal .mon.cur h2{color:var(--act)}
-#hCal .days{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
-#hCal .d{position:relative;min-width:0;min-height:0;height:62px;padding:4px 0 0;background:transparent;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:17px;font-weight:500;color:var(--ink)}
-#hCal .d .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;line-height:1}
-#hCal .d.past{color:var(--soft)}
-#hCal .d.past:not(.has){opacity:.55}
-#hCal .d.today .n{background:var(--act);color:#fff;font-weight:700}
-#hCal .d.has .n{font-weight:700}
-#hCal .d .pi{width:26px;height:26px}
-#hCal .d .pi+.pi{margin-left:-9px}
-#hCal .d .pk{display:flex}
-#hCal .d.pop .pi{animation:piPop .6s cubic-bezier(.2,1.6,.4,1)}
-#hCal .d:active{background:var(--fill)}
+#home .hwrap{flex:1;display:flex;flex-direction:column;min-height:0;width:100%;max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom))}
+/* all visits, upcoming first: swipe sideways */
+.hvis{flex:none;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -12px;padding:4px 12px 22px;scroll-padding:0 12px;margin-bottom:-8px}
+.hvis::-webkit-scrollbar{display:none}
+.vc{position:relative;flex:0 0 auto;width:min(80%,330px);scroll-snap-align:start;border-radius:24px;overflow:hidden;color:#fff;
+  background:radial-gradient(120% 140% at 0% 0%,rgba(255,255,255,.24),transparent 55%),linear-gradient(135deg,var(--c1),var(--c2));
+  box-shadow:0 6px 14px rgba(0,0,0,.22),inset 0 0 0 1px rgba(255,255,255,.14)}
+.vc:only-child{width:100%}
+.vc.past{opacity:.62;filter:saturate(.55)}
+.vc .vgo{width:100%;display:flex;align-items:center;gap:12px;padding:14px 56px 14px 14px;min-height:84px;background:transparent;color:inherit;text-align:left;border-radius:0}
+.vc .vgo .pi{width:54px;height:54px;box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 0 0 2px rgba(255,255,255,.22)}
+.vc .vt{flex:1;display:flex;flex-direction:column;min-width:0;gap:1px}
+.vc .vt small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.82}
+.vc .vt b{font-size:19px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc .vt span{font-size:14px;opacity:.88}
+.vc .ved{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);color:#fff}
+.vc.hint{--c1:#5b7cff;--c2:#8b5cf6;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:84px;font-size:16px;font-weight:600}
+.vc.hint svg{flex:none}
+/* month: big glass days, the park icon sits inside its day */
+.hmon{flex:none;display:flex;align-items:center;gap:8px;padding:2px 2px 10px}
+.hmon h2{flex:1;margin:0;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.hmon h2 span{color:var(--soft);font-weight:500}
+.hmon button{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.hmon button:disabled{opacity:.3}
+.hwk{flex:none;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 0 6px}
+.hwk span{text-align:center;font-size:12px;font-weight:600;color:var(--soft);letter-spacing:.04em}
+.hgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(var(--rows,6),minmax(0,1fr));gap:6px;min-height:0;touch-action:pan-y}
+#hCal{flex:1 1 auto;max-height:calc(var(--rows,6)*128px + (var(--rows,6) - 1)*6px)}
+.hgrid .d{position:relative;min-width:0;min-height:0;height:auto;padding:7px 2px 7px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;
+  background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:600;line-height:1;transition:transform .15s var(--ease)}
+.hgrid .d.x{visibility:hidden}
+.hgrid .d:active{transform:scale(.93)}
+.hgrid .d.past:not(.has){opacity:.38}
+.hgrid .d.off{opacity:.3;pointer-events:none}
+.hgrid .d.has{--pc:#3a3a8c;color:#fff;border-color:transparent;background:radial-gradient(90% 70% at 30% 10%,rgba(255,255,255,.22),transparent 70%),linear-gradient(165deg,color-mix(in srgb,var(--pc) 50%,#7b6cff),var(--pc));box-shadow:0 6px 18px color-mix(in srgb,var(--pc) 50%,transparent),inset 0 0 0 1px rgba(255,255,255,.16)}
+.hgrid .d.has.past{filter:saturate(.5);opacity:.7}
+.hgrid .d.today{border:2px solid transparent;background:linear-gradient(light-dark(#fff,#161b34),light-dark(#fff,#161b34)) padding-box,var(--grad) border-box;color:var(--actink)}
+.hgrid .d.today.has{color:#fff;background:linear-gradient(165deg,color-mix(in srgb,var(--pc) 50%,#7b6cff),var(--pc)) padding-box,var(--grad) border-box}
+.hgrid .d.sel{color:#fff;border-color:transparent;background:var(--grad);box-shadow:0 6px 18px rgba(91,124,255,.4)}
+.hgrid .d .pk{flex:1 1 auto;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
+#hCal .d{container-type:size}
+.hgrid .d .pi{--s:min(46px,88cqw,calc(100cqh - 30px));width:var(--s);height:var(--s);box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.hgrid .d .pi+.pi{margin-left:-30%}
+.hgrid .d.pop .pi{animation:piPop .6s cubic-bezier(.2,1.6,.4,1)}
+.hgrid.goL{animation:monL .32s var(--ease)}.hgrid.goR{animation:monR .32s var(--ease)}
+@keyframes monL{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes monR{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
 @keyframes piPop{0%{transform:scale(.1);opacity:0}100%{transform:scale(1);opacity:1}}
 .pi{display:inline-block;border-radius:50%;flex:none;box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 1px 3px rgba(0,0,0,.2)}
 .pi svg{display:block;width:100%;height:100%}
-#home .hfoot{margin:18px 4px 0;font-size:12px;color:var(--soft);text-align:center}
-/* full-screen pages over the calendar: add a visit, edit a visit */
-.hpage{position:fixed;inset:0;z-index:46;background:var(--bg);color:var(--ink);overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .32s var(--ease);box-shadow:-10px 0 30px rgba(0,0,0,.2)}
+#home .hfoot{flex:none;margin:auto 0 0;padding-top:10px;font-size:11px;color:var(--soft);text-align:center;opacity:.8}
+/* full-screen pages over the calendar: add a visit, edit a visit (swipe right or the chevron to go back) */
+.hpage{position:fixed;inset:0;z-index:46;overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .32s var(--ease);box-shadow:-10px 0 30px rgba(0,0,0,.25)}
 .hpage.in{transform:none}
 .hpage[hidden]{display:none}
-.hpage .pin{max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 16px calc(max(20px,env(safe-area-inset-bottom)) + 10px)}
-.hpage .pbar{display:flex;align-items:center;height:48px}
-.hpage .pback{display:flex;align-items:center;gap:2px;background:transparent;color:var(--act);padding:0 6px 0 0;font-size:17px;font-weight:500}
-.hpage .pkick{margin:14px 4px 0;font-size:15px;font-weight:600;color:var(--act)}
-.hpage h2{margin:2px 4px 22px;font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:1.1}
-.hpage .plab{margin:0 4px 8px;font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.02em}
-.hpage .group{background:var(--card);border-radius:16px;overflow:hidden;margin-bottom:22px}
-.hpage .row{position:relative;width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:56px;background:transparent;border-radius:0;text-align:left;font-weight:500;font-size:17px}
+.hpage .pin{max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px calc(max(20px,env(safe-area-inset-bottom)) + 10px)}
+.hpage .pbar{display:flex;align-items:center;height:52px}
+.hpage .pback{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.hpage .pkick{margin:10px 4px 0;font-size:15px;font-weight:600;color:var(--actink)}
+.hpage h2{margin:2px 4px 20px;font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.hpage .group{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:14px}
+.hpage .row{position:relative;width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;background:transparent;border-radius:0;text-align:left;font-weight:600;font-size:17px;color:var(--ink)}
 .hpage .row+.row::before{content:'';position:absolute;top:0;right:0;left:16px;border-top:1px solid var(--line)}
+.hpage .row>svg:first-child{color:var(--actink);flex:none}
 .hpage .row .pi{width:52px;height:52px}
 .hpage .row .rt{flex:1;display:flex;flex-direction:column;min-width:0}
 .hpage .row .rt small{color:var(--soft);font-size:14px;font-weight:400}
-.hpage .row .rv{color:var(--soft);font-weight:400}
 .hpage .row .chev{color:var(--soft);opacity:.6}
-.hpage .row:disabled{opacity:.5}
+.hpage .row:disabled{opacity:.45}
 .hpage .row[aria-pressed=true] .chev{color:var(--act);opacity:1}
-.hpage .row input[type=date]{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
-.hpage .row.del{color:light-dark(#c93400,#ff9f0a)}
-.hpage .vhead{display:flex;flex-direction:column;align-items:center;text-align:center;margin:8px 0 24px}
-.hpage .vhead .pi{width:96px;height:96px;margin-bottom:14px;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.hpage .row.del,.hpage .row.del>svg:first-child{color:light-dark(#c93400,#ff9f0a)}
+.hpage .vhead{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 20px}
+.hpage .vhead .pi{width:88px;height:88px;margin-bottom:12px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
 .hpage .vhead h2{margin:0}
 .hpage .vhead p{margin:4px 0 0;color:var(--soft);font-size:17px}
-#hToast{position:fixed;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 6px);z-index:48;display:none;align-items:center;gap:10px;background:light-dark(rgba(28,28,30,.92),rgba(58,58,60,.94));color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:528px;margin:0 auto;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.hpage .mcal{padding:10px 10px 12px}
+.hpage .mcal .hmon{padding:0 0 8px 6px}.hpage .mcal .hmon h2{font-size:19px;letter-spacing:-.01em}
+.hpage .mcal .hmon button{width:36px;height:36px;min-width:36px;min-height:36px;background:var(--fill);border:0}
+.hpage .mcal .hgrid{gap:4px}
+.hpage .mcal .hgrid .d{aspect-ratio:1;padding:0;justify-content:center;border-radius:12px;font-size:15px}
+.hpage .mcal .hgrid .d .pk{display:none}
+#hToast{position:fixed;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 6px);z-index:48;display:none;align-items:center;gap:10px;background:light-dark(rgba(20,24,44,.92),rgba(40,46,72,.94));color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:528px;margin:0 auto;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #hToast.show{display:flex;animation:upIn .3s var(--ease)}
 #hToast span{flex:1;font-size:15px}
 #hToast button{flex:none;min-height:38px;font-weight:600;background:rgba(255,255,255,.18);color:#fff;border-radius:12px}
 #hToast button[hidden]{display:none}
+#setup.over{position:fixed;z-index:60}
+@media (prefers-reduced-motion:reduce){.hgrid.goL,.hgrid.goR,.hgrid .d.pop .pi{animation:none}.hpage{transition:none}}
 </style>
 <div id="app">
 <div id="mapwrap">
@@ -365,21 +424,20 @@ button:active{transform:scale(.96)}
   <div id="loadmsg" role="status">Loading 3D park…</div>
   <div class="layers">
     <button id="lyHome" type="button" aria-label="Home: your calendar of park days"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.2H9.6V20H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
-    <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: start a new day, or edit the date, rides and how you arrive">My day</button>
-    <button id="lyFind" aria-pressed="false" type="button">Find</button>
-    <button id="lyFood" aria-pressed="false" type="button">Food</button>
-    <button id="lyShop" aria-pressed="false" type="button">Shops</button>
-    <button id="lyWc" aria-pressed="true" type="button">WC</button>
-    <button id="lyAll" aria-pressed="false" type="button">Whole day</button>
+    <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: rides, food, arrival and line type">My day</button>
+    <button id="lyFind" aria-pressed="false" type="button" aria-label="Find a ride, food, shop or restroom"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+    <button id="lyLayers" aria-pressed="false" aria-expanded="false" aria-controls="layersP" type="button" aria-label="Show on the map: food, shops, restrooms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
+    <button id="lyAll" aria-pressed="false" type="button" aria-label="Whole day: show every stop"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5.5" cy="18" r="2.4" fill="currentColor"/><circle cx="18.5" cy="6" r="2.4" fill="currentColor"/><path d="M7.5 16.5c3-1 2-5 5-6s3.5-2 4.5-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="2.5 3"/></svg></button>
   </div>
   <div class="ctl">
     <button id="tilt" type="button" aria-label="Switch 2D or 3D">2D</button>
     <button id="compass" type="button" aria-label="Compass: rotate map with phone" aria-pressed="false"><span id="cn" style="display:inline-block;line-height:1"><span style="display:block;width:0;height:0;margin:0 auto 1px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid currentColor"></span>N</span></button>
     <button id="arB" type="button" aria-label="AR walking view: see your route through the camera">AR</button>
+    <button id="loc" type="button" aria-label="Locate me" title="Locate me"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg></button>
     <button id="nightB" type="button" aria-label="Night mode: dim, warm map" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg></button>
   </div>
+  <div id="layersP" role="group" aria-label="Show on the map" hidden><button id="lyFood" aria-pressed="false" type="button">Food</button><button id="lyShop" aria-pressed="false" type="button">Shops</button><button id="lyWc" aria-pressed="true" type="button">Restrooms</button></div>
   <div id="gpsmsg" role="status"></div>
-  <button id="loc" type="button">Locate me</button>
   <div id="info" role="dialog" aria-label="Stop details">
     <div class="grab" aria-hidden="true"></div>
     <button class="close" id="infoX" type="button" aria-label="Close details">&times;</button>
@@ -390,7 +448,7 @@ button:active{transform:scale(.96)}
       <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates.</p>
       <p><b>Route:</b> follows mapped walkways. Inside Super Nintendo World's entry and its warp-pipe portal the line is approximate. Follow park signs for the exact queue door.</p>
       <p><b>Times:</b> walk times assume about 65 m a minute in crowds. Park hours for your date come from the park's published schedule (via ThemeParks.wiki) when it is available; otherwise the plan uses usual hours and says so. Check show times and hours in the Universal app that morning.</p>
-      <p><b>Calendar and arrival:</b> the app opens on your calendar of park days. Tap a day to add a visit, tap a day with a park to open its plan, and use the pencil to move or remove it; the house button on the map goes back. A day that isn't today is planned from opening, or from the arrival time you set under <b>My day</b>, with typical waits; live waits and ride closures only apply on the day itself. Park icons are simple generic drawings, not park logos.</p>
+      <p><b>Calendar and arrival:</b> the app opens on your calendar of park days. Swipe sideways or use the arrows to change the month. Tap a day to add a visit, or a day with a park to open its plan. Every visit has a card in the row at the top: its pencil opens My day for that visit, moves it to another day or removes it. The house button on the map goes back. A day that isn't today is planned from opening, or from the arrival time you set under <b>My day</b>, with typical waits; live waits and ride closures only apply on the day itself. Park icons are simple generic drawings, not park logos.</p>
       <p><b>Not pinned:</b> the nighttime spectacular, the Bowser Jr. challenge, character meets (Mario and Luigi, Peach, Toad, Donkey Kong, Toothless and friends, Dark Universe monsters). Their exact spots aren't in the map data.</p>
       <p><b>3D model:</b> built in Blender from the same survey footprints; roofs, window bands and materials are an artistic rendering, not exact facades. <a href="lite.html">Switch to the lite map</a> to save battery.</p>
       <p><b>Live waits and show times:</b> from ThemeParks.wiki, which relays Universal's own posted times; refreshed every 2 minutes while the map is open. Posted waits are the park's estimates and can lag a few minutes.</p>
@@ -436,20 +494,20 @@ button:active{transform:scale(.96)}
   <div id="arHint" role="status"><span></span></div>
   <div id="arBot">
     <canvas id="arMini" role="button" aria-label="Mini map of the area around you. Tap to go back to the full map."></canvas>
-    <div id="arMore" hidden><div id="arTo"></div><div id="arNote"></div></div>
+    <div id="arMore" hidden><div class="grab" aria-hidden="true"></div><div id="arTo"></div><div id="arNote"></div></div>
     <div class="row"><button id="arInfo" type="button" aria-expanded="false" aria-controls="arMore" aria-label="About this view: accuracy and privacy"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="10" width="2" height="7" rx="1" fill="currentColor"/><circle cx="12" cy="7" r="1.3" fill="currentColor"/></svg></button><button id="arX" type="button">Close AR</button></div>
   </div>
 </div>
 <section id="home" aria-label="Your park days" hidden>
   <div class="hwrap">
-    <header class="htop"><p class="hdate" id="hToday"></p><h1>Park Days</h1></header>
-    <div id="hHero"></div>
+    <div class="hvis" id="hVis" role="list" aria-label="Your visits"></div>
+    <div class="hmon"><h2 id="hMon" aria-live="polite"></h2><button id="hPrev" type="button" aria-label="Previous month"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="hNext" type="button" aria-label="Next month"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="hwk" id="hWk" aria-hidden="true"></div>
-    <div id="hCal" role="group" aria-label="Calendar. Tap a date to add a visit, or a date with a park to open its plan. Press and hold a park date to edit it."></div>
-    <p class="hfoot">Not affiliated with, or endorsed by, any theme park. Plans stay on this phone.</p>
+    <div id="hCal" class="hgrid" role="group" aria-label="Calendar. Tap a day to add a visit, or a day with a park to open its plan. Swipe sideways to change the month."></div>
+    <p class="hfoot">Not affiliated with any theme park · Plans stay on this phone</p>
   </div>
 </section>
-<section id="hPage" class="hpage" role="dialog" aria-modal="true" aria-labelledby="hPageH" hidden><div class="pin"><div class="pbar"><button id="hBack" class="pback" type="button" aria-label="Back to the calendar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Calendar</button></div><div id="hPageB"></div></div></section>
+<section id="hPage" class="hpage" role="dialog" aria-modal="true" aria-labelledby="hPageH" hidden><div class="pin"><div class="pbar"><button id="hBack" class="pback" type="button" aria-label="Back to the calendar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="hPageB"></div></div></section>
 <div id="hToast" role="status" aria-live="polite"><span id="hToastT"></span><button id="hToastB" type="button" hidden></button></div>
 </div>
 
@@ -2319,8 +2377,8 @@ function openPop(i){const s=STEPS[i],P0=proj(),dn=DONE[i]!==undefined;const [la,
   const q=encodeURIComponent('Epic Universe '+s.title+' entrance');
   const tm=dn?'Done '+fmt(DONE[i]):(P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
   document.getElementById('popB').innerHTML=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${tm}</b></div>${(()=>{const x=liveFor(i),lv=liveText(x);if(!lv)return '';const ns=nextShow(x);return `<p>Now: <span class="lv ${lv.c}">${lv.t}</span>${ns&&ns.length>1?' · later '+ns.slice(1,4).map(hm).join(', '):''}</p>`})()}<p><b>Look for:</b> ${s.cue}</p>
-   <div class="lk"><a class="ph" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Photos of the entrance</a><a href="https://www.google.com/maps/search/?api=1&query=${la.toFixed(6)},${lo.toFixed(6)}" target="_blank" rel="noopener">Open this spot in Google Maps</a><button class="go" type="button" id="popGo">Show my route here</button><button class="go" type="button" id="popWalk" style="background:#e0342b;border-color:#e0342b">Walk here now</button></div>
-   <small>Photos open in Google, from people who've visited. The Google Maps pin is at the entrance spot shown on this map.</small>`;
+   <div class="lk"><a class="ph" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Photos of the entrance</a><button class="go" type="button" id="popGo">Show my route here</button><button class="go" type="button" id="popWalk">Walk here now</button></div>
+`;
   info.classList.remove('open');toast.classList.remove('show');pop.style.display='block';
   document.getElementById('popGo').onclick=()=>{pop.style.display='none';S.custom=null;custEl.style.display='none';pick(i)};document.getElementById('popWalk').onclick=()=>{pop.style.display='none';startCustom({n:s.title,k:'Ride',xy:STOPS[i].xy,step:i})}}
 document.getElementById('popX').onclick=()=>{pop.style.display='none'};
@@ -2428,6 +2486,8 @@ document.getElementById('next').onclick=()=>pick(S.step===STEPS.length-1?0:S.ste
 document.getElementById('prev').onclick=()=>pick(S.step-1);
 const tog=(id,key)=>{const b=document.getElementById(id);b.onclick=()=>{S[key]=!S[key];b.setAttribute('aria-pressed',S[key]);if(key==='all')focus(S.step);req()}};
 tog('lyFood','food');tog('lyShop','shop');tog('lyWc','wc');tog('lyAll','all');
+{const lb=document.getElementById('lyLayers'),lp=document.getElementById('layersP');const set=on=>{lp.hidden=!on;lb.setAttribute('aria-expanded',on);lb.setAttribute('aria-pressed',on||S.food||S.shop)};
+  lb.onclick=()=>set(lp.hidden);swipeAway(lp,{dir:'up',onClose:()=>set(false)});document.getElementById('mapwrap').addEventListener('pointerdown',e=>{if(!lp.hidden&&!e.target.closest('#layersP,#lyLayers'))set(false)},true)}
 document.getElementById('tilt').onclick=e=>{cam.t=cam.t>0.05?0:0.85;e.currentTarget.textContent=cam.t>0.05?'2D':'3D';req()};
 const compB=document.getElementById('compass');function comp(){document.getElementById('cn').style.transform=`rotate(${cam.a}rad)`}comp();
 let headOn=false,head=null,lastEv=0,oriOn=false;
@@ -2452,13 +2512,13 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&M
 const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});if(best>0)openPop(best)}tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
-const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');let watch=null,follow=false,followSaved=null,autoFollowDone=false;
+const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');const locSet=s=>{locB.setAttribute('aria-label',s);locB.title=s};let watch=null,follow=false,followSaved=null,autoFollowDone=false;
 function say(t){msg.textContent=t;msg.style.display=t?'block':'none'}
 function distText(){if(!S.gps||S.step===0)return;const s=STOPS[S.step].xy;const l2=nowB.querySelector('.l2');if(!l2)return;let g=l2.querySelector('.gd');if(!g){g=document.createElement('span');g.className='gd';l2.appendChild(g)}g.textContent=` · ${Math.round(Math.hypot(S.gps.x-s[0],S.gps.y-s[1]))} m away`}
 // INAPP: running inside the mobile app shell (Capacitor), not a browser tab.
 const INAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 // Follow me keeps the map on you; Unfollow puts the map back exactly where it was before.
-function setFollow(on){if(on===follow)return;follow=on;locB.classList.toggle('on',on);locB.setAttribute('aria-pressed',on);if(watch!==null)locB.textContent=on?'Unfollow':'Follow me';
+function setFollow(on){if(on===follow)return;follow=on;locB.classList.toggle('on',on);locB.setAttribute('aria-pressed',on);if(watch!==null)locSet(on?'Unfollow':'Follow me');
   if(on){followSaved={x:cam.x,y:cam.y,s:cam.s,a:cam.a,t:cam.t};if(S.gps){cam.x=S.gps.x;cam.y=S.gps.y;cam.s=Math.max(cam.s,2.4)}req()}
   else if(followSaved){const v=followSaved;followSaved=null;glide(()=>{cam.x=v.x;cam.y=v.y;cam.s=v.s;cam.t=v.t;if(!headOn)cam.a=v.a});const tb=document.getElementById('tilt');if(tb)tb.textContent=v.t>0.05?'2D':'3D';if(typeof comp==='function')comp()}}
 locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no location support.');return}
@@ -2468,10 +2528,10 @@ locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no loc
   try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};
     const inside=inPark(x,y);say(inside?'':`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);
     if(!follow&&inside&&!autoFollowDone){autoFollowDone=true;setFollow(true)}else if(follow&&inside){cam.x=x;cam.y=y}
-    locB.textContent=follow?'Unfollow':'Follow me';distText();if(S.custom&&S.custom.gps&&Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok});custText()}req()},
+    locSet(follow?'Unfollow':'Follow me');distText();if(S.custom&&S.custom.gps&&Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok});custText()}req()},
     err=>{say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):S.gps?'GPS signal is weak right now. The map shows your last position.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');
       // a lost signal or a slow fix is temporary: keep watching. Only a blocked permission stops it.
-      if(err.code===1){watch!==null&&navigator.geolocation.clearWatch(watch);watch=null;setFollow(false);locB.textContent='Locate me'}else if(S.gps)setTimeout(()=>say(''),6000)},
+      if(err.code===1){watch!==null&&navigator.geolocation.clearWatch(watch);watch=null;setFollow(false);locSet('Locate me')}else if(S.gps)setTimeout(()=>say(''),6000)},
     {enableHighAccuracy:true,maximumAge:3000,timeout:20000})}catch(e){say('Location is not available in this view. Open the https link in Chrome.')}};
 
 /* ---------- night mode: dim warm light, dark sky; your red route stays the brightest thing ---------- */
@@ -2485,7 +2545,7 @@ function nightScene(){const n=NIGHT;HEMI.color.copy(n?C(0xffb36b):DAY.hc);HEMI.g
   const keep=new Set(Object.values(RM));scene.traverse(o=>{const m=o.material;if(!m||!m.isMeshBasicMaterial||keep.has(m))return;if(!m.userData.day)m.userData.day=m.color.clone();m.color.copy(m.userData.day).multiplyScalar(n?0.16:1)});
   renderer.shadowMap.needsUpdate=true;shKey=''}
 function setNight(on){NIGHT=on;if(on)document.documentElement.dataset.night='1';else delete document.documentElement.dataset.night;
-  document.querySelectorAll('meta[name=theme-color]').forEach((m,k)=>{m.content=on?'#0c0907':(k?'#000000':'#f2f2f7')});
+  document.querySelectorAll('meta[name=theme-color]').forEach((m,k)=>{m.content=on?'#0c0907':(k?'#0a0f24':'#eef1f8')});
   const b=document.getElementById('nightB');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
   try{localStorage.setItem('mapNight',on?'1':'0')}catch(e){}nightScene();req()}
 document.getElementById('nightB').onclick=()=>{setNight(!NIGHT);say(NIGHT?'Night mode: a dim map for dark queues. Your route stays red. ':'');if(NIGHT)setTimeout(()=>say(''),6000)};
@@ -2523,7 +2583,7 @@ function arClose(){if(!AR.on)return;AR.on=false;arEl.hidden=true;arEl.classList.
   arV.srcObject=null;camClose('ar');req()}
 const arInfoB=document.getElementById('arInfo'),arMore=document.getElementById('arMore');
 function arInfo(on){arMore.hidden=!on;arInfoB.setAttribute('aria-expanded',on)}
-arInfoB.onclick=()=>arInfo(arMore.hidden);
+arInfoB.onclick=()=>arInfo(arMore.hidden);swipeAway(arMore,{dir:'down',onClose:()=>arInfo(false)});
 arV.addEventListener('playing',()=>{if(AR.on&&arV.videoWidth)arEl.classList.add('live')});arV.addEventListener('resize',()=>{if(AR.on&&arV.videoWidth&&!arV.paused)arEl.classList.add('live')});
 document.getElementById('arB').onclick=()=>{arInfo(false);arOpen()};document.getElementById('arX').onclick=arClose;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)arClose()});
@@ -2850,7 +2910,7 @@ if (typeof module === 'object' && module.exports) module.exports = PARKVISITS;
 {
 const PARKS=[{"id":"epic-universe","name":"Universal Epic Universe","short":"Epic Universe","place":"Orlando, Florida","icon":{"glyph":"orbit","bg":"#26305f","fg":"#f2c75c"},"timeZone":"America/New_York","map":true}],M=window.__map,PK=M?M.PACK:null;
 const VKEY='parkVisits',SEEDKEY='parkVisitsSeeded';
-const $=id=>document.getElementById(id),home=$('home'),cal=$('hCal'),hero=$('hHero'),page=$('hPage'),pageB=$('hPageB'),hToast=$('hToast');
+const $=id=>document.getElementById(id),home=$('home'),cal=$('hCal'),vis=$('hVis'),page=$('hPage'),pageB=$('hPageB'),hToast=$('hToast');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const parkOf=id=>PARKS.find(p=>p.id===id)||{id,name:id,short:id,place:'',icon:{},map:false};
 const mapPark=PARKS.find(p=>p.map)||PARKS[0];
@@ -2877,31 +2937,43 @@ const IC={
   cal:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   bin:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
   check:'<svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  day:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  left:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  right:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   spark:'<svg class="spark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2 6.5L20.5 11 14 13l-2 7-2-7-6.5-2L10 8.5z" fill="#fff" opacity=".9"/><path d="M19 2.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff" opacity=".7"/></svg>'};
 
-/* calendar: this month and the next eleven, scrolling down; weeks start on Sunday */
-const MONTHS=12,WK0=0;
+/* calendar: one month at a time (arrows or a sideways swipe); weeks start on Sunday */
+const WK0=0,AHEAD=23;
 const LONG=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}),MNAME=new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'});
-const WEEKDAY=new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'}),MDAY=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',timeZone:'UTC'});
+const WEEKDAY=new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'}),MDAY=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',timeZone:'UTC'}),MYR=new Intl.DateTimeFormat('en-US',{month:'short',year:'numeric',timeZone:'UTC'});
 const U=d=>new Date(d+'T12:00:00Z'),dLabel=d=>PLANSETUP.dayLabel(d,today()),dLong=d=>LONG.format(U(d));
+const ymOf=d=>({y:+d.slice(0,4),m:+d.slice(5,7)}),ymN=o=>o.y*12+o.m-1,ymAdd=(o,n)=>{const r=PARKVISITS.addMonths(o.y,o.m,n);return {y:r.year,m:r.month}};
 $('hWk').innerHTML=Array.from({length:7},(_,i)=>`<span>${'SMTWTFS'[(i+WK0)%7]}</span>`).join('');
-let popDate=null;
-function drawCal(){const t=today(),y0=+t.slice(0,4),m0=+t.slice(5,7);let h='';
-  for(let k=0;k<MONTHS;k++){const {year,month}=PARKVISITS.addMonths(y0,m0,k),cells=PARKVISITS.monthGrid(year,month,WK0);
-    h+=`<section class="mon${k===0?' cur':''}" data-ym="${year}-${String(month).padStart(2,'0')}"><h2>${MNAME.format(new Date(Date.UTC(year,month-1,1)))}${year!==y0||k===0?` <span>${year}</span>`:''}</h2><div class="days">`;
-    for(const c of cells){if(!c.inMonth){if(c.date<`${year}-${String(month).padStart(2,'0')}-01`)h+='<span></span>';continue}
-      const vs=PARKVISITS.on(V,c.date),cls=['d',c.date<t?'past':'',c.date===t?'today':'',vs.length?'has':'',c.date===popDate?'pop':''].filter(Boolean).join(' ');
-      const lab=`${dLong(c.date)}${c.date===t?', today':''}${vs.length?': '+vs.map(v=>parkOf(v.park).short).join(' and ')+'. Opens the plan; press and hold to edit':c.date<t?'':'. Add a visit'}`;
-      h+=`<button type="button" class="${cls}" data-d="${c.date}" aria-label="${esc(lab)}"${c.date===t?' aria-current="date"':''}><span class="n">${c.day}</span>${vs.length?`<span class="pk">${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</span>`:''}</button>`}
-    h+='</div></section>'}
-  cal.innerHTML=h;popDate=null}
-function drawHero(){const t=today(),v=PARKVISITS.upcoming(V,t)[0];
-  $('hToday').textContent=dLong(t);
-  if(!v){hero.className='hero empty';hero.style.cssText='';hero.innerHTML=`${IC.spark}<b>Plan a park day</b><span>Tap any date below to add a visit.</span>`;return}
-  const p=parkOf(v.park),c=colOf(p),n=PARKVISITS.daysBetween(t,v.date);
-  hero.className='hero has';hero.style.cssText=`--c1:${c.bg};--c2:color-mix(in srgb,${c.bg} 55%,#0a84ff)`;
-  hero.innerHTML=`<button type="button" class="hgo" data-open="${esc(v.id)}" aria-label="Open the plan: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span class="ht"><small>${n===0?'Today':'Next visit'}</small><b>${esc(p.short)}</b><span>${esc(dLabel(v.date))}</span></span>${n>0?`<span class="hc"><b>${n}</b><small>${n===1?'day':'days'}</small></span>`:''}</button><button type="button" class="hed" data-edit="${esc(v.id)}" aria-label="Edit this visit">${IC.pen}</button>`}
-function draw(){drawHero();drawCal()}
+const reduce=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+let popDate=null,MON=ymOf(today());
+const monLo=()=>{const t=ymOf(today()),f=V.visits[0];return f&&ymN(ymOf(f.date))<ymN(t)?ymOf(f.date):t},monHi=()=>ymAdd(ymOf(today()),AHEAD);
+const monTitle=o=>`${MNAME.format(new Date(Date.UTC(o.y,o.m-1,1)))}${o.y!==+today().slice(0,4)?` <span>${o.y}</span>`:''}`;
+// one month of days; the home calendar and the edit page's date picker both use it
+function gridHTML(o,opt){const t=today(),cells=PARKVISITS.monthGrid(o.y,o.m,WK0),first=`${o.y}-${String(o.m).padStart(2,'0')}-01`;
+  const lead=cells.findIndex(c=>c.inMonth),days=cells.filter(c=>c.inMonth).length,rows=Math.ceil((lead+days)/7);let h='';
+  for(const c of cells.slice(0,rows*7)){if(!c.inMonth){h+='<span class="d x" aria-hidden="true"></span>';continue}
+    const vs=opt.icons?PARKVISITS.on(V,c.date):[],sel=opt.sel===c.date,off=opt.min&&c.date<opt.min;
+    const cls=['d',c.date<t?'past':'',c.date===t?'today':'',vs.length?'has':'',sel?'sel':'',off?'off':'',c.date===popDate?'pop':''].filter(Boolean).join(' ');
+    const lab=`${dLong(c.date)}${c.date===t?', today':''}${vs.length?': '+vs.map(v=>parkOf(v.park).short).join(' and ')+'. Opens the plan':sel?', selected':(c.date<t||off)?'':opt.icons?'. Add a visit':'. Move here'}`;
+    h+=`<button type="button" class="${cls}" data-d="${c.date}"${vs.length?` style="--pc:${colOf(parkOf(vs[0].park)).bg}"`:''} aria-label="${esc(lab)}"${c.date===t?' aria-current="date"':''}${off?' disabled':''}><span class="n">${c.day}</span>${vs.length?`<span class="pk">${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</span>`:''}</button>`}
+  return {h,rows}}
+function drawCal(dir){const g=gridHTML(MON,{icons:true});cal.innerHTML=g.h;cal.style.setProperty('--rows',g.rows);popDate=null;
+  $('hMon').innerHTML=monTitle(MON);$('hPrev').disabled=ymN(MON)<=ymN(monLo());$('hNext').disabled=ymN(MON)>=ymN(monHi());
+  cal.classList.remove('goL','goR');if(dir&&!reduce()){void cal.offsetWidth;cal.classList.add(dir>0?'goL':'goR')}}
+function moveMon(n){const to=ymAdd(MON,n);if(ymN(to)<ymN(monLo())||ymN(to)>ymN(monHi()))return false;MON=to;drawCal(n);return true}
+$('hPrev').onclick=()=>moveMon(-1);$('hNext').onclick=()=>moveMon(1);
+// every visit, upcoming first then the most recent past ones; tap a card to open it, the pencil to edit it
+function drawVisits(){const t=today(),list=PARKVISITS.upcoming(V,t).concat(PARKVISITS.past(V,t));
+  if(!list.length){vis.innerHTML=`<div class="vc hint" role="listitem">${IC.spark}<span>Tap a day to plan a park visit</span></div>`;return}
+  vis.innerHTML=list.map(v=>{const p=parkOf(v.park),c=colOf(p),n=PARKVISITS.daysBetween(t,v.date);
+    const kick=n===0?'Today':n===1?'Tomorrow':n>1?`In ${n} days`:MYR.format(U(v.date));
+    return `<div class="vc${n<0?' past':''}" role="listitem" style="--c1:${c.bg};--c2:color-mix(in srgb,${c.bg} 50%,#6d5cff)"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the plan: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span class="vt"><small>${esc(kick)}</small><b>${esc(p.short)}</b><span>${esc(n<0?MDAY.format(U(v.date)):dLabel(v.date))}</span></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit ${esc(p.short)}, ${esc(dLong(v.date))}">${IC.pen}</button></div>`}).join('')}
+function draw(){drawVisits();drawCal()}
 
 /* full-screen pages over the calendar */
 let PG=null;
@@ -2910,26 +2982,31 @@ function openPage(s){PG=s;drawPage();page.hidden=false;page.scrollTop=0;requestA
 function hidePage(){if(page.hidden)return;page.classList.remove('in');PG=null;setTimeout(()=>{if(!page.classList.contains('in'))page.hidden=true},330)}
 function closePage(){if(location.hash==='#visit'&&history.state&&history.state.v==='page')history.back();else hidePage()}
 function drawPage(){const s=PG;if(!s)return;let h='';
-  if(s.kind==='add'){h=`<p class="pkick">${esc(WEEKDAY.format(U(s.date)))}</p><h2 id="hPageH" tabindex="-1">${esc(MDAY.format(U(s.date)))}</h2><p class="plab">Choose a park</p><div class="group">`;
-    h+=PARKS.map(p=>`<button type="button" class="row" data-pick="${esc(p.id)}"${p.map?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${p.map?'':' · coming later'}</small></span>${IC.chev}</button>`).join('')+'</div>';
-}
-  else if(s.kind==='edit'){const v=PARKVISITS.find(V,s.id);if(!v){closePage();return}const p=parkOf(v.park);
+  if(s.kind==='add'){h=`<p class="pkick">${esc(WEEKDAY.format(U(s.date)))}</p><h2 id="hPageH" tabindex="-1">${esc(MDAY.format(U(s.date)))}</h2><div class="group">`;
+    h+=PARKS.map(p=>`<button type="button" class="row" data-pick="${esc(p.id)}"${p.map?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${p.map?'':' · coming later'}</small></span>${IC.chev}</button>`).join('')+'</div>'}
+  else if(s.kind==='edit'){const v=PARKVISITS.find(V,s.id);if(!v){closePage();return}const p=parkOf(v.park),t=today();
+    if(!s.mon)s.mon=ymOf(v.date);const min=v.date<t?v.date:t,g=gridHTML(s.mon,{sel:v.date,min});
     h=`<div class="vhead">${icon(p)}<h2 id="hPageH" tabindex="-1">${esc(p.short)}</h2><p>${esc(dLong(v.date))}</p></div>`;
-    h+=`<div class="group"><label class="row">${IC.cal}<span class="rt">Date</span><span class="rv">${esc(dLabel(v.date))}</span>${IC.chev}<input type="date" id="hDate" value="${v.date}" min="${today()<v.date?today():v.date}" aria-label="Change the date"></label></div>`;
-    if(PARKS.length>1)h+=`<p class="plab">Park</p><div class="group">`+PARKS.map(q=>`<button type="button" class="row" data-park="${esc(q.id)}" aria-pressed="${q.id===v.park}"${q.map?'':' disabled'}>${icon(q)}<span class="rt"><b>${esc(q.short)}</b><small>${esc(q.place)}</small></span>${q.id===v.park?IC.check:''}</button>`).join('')+'</div>';
+    if(p.map&&M)h+=`<div class="group"><button type="button" class="row" data-myday="1">${IC.day}<span class="rt">My day<small>Rides, food, arrival and lines</small></span>${IC.chev}</button></div>`;
+    h+=`<div class="group mcal" role="group" aria-label="Move this visit to another day"><div class="hmon"><h2>${monTitle(s.mon)}</h2><button type="button" data-mon="-1" aria-label="Previous month"${ymN(s.mon)<=ymN(ymOf(min))?' disabled':''}>${IC.left}</button><button type="button" data-mon="1" aria-label="Next month"${ymN(s.mon)>=ymN(monHi())?' disabled':''}>${IC.right}</button></div><div class="hwk" aria-hidden="true">${$('hWk').innerHTML}</div><div class="hgrid" style="--rows:${g.rows}">${g.h}</div></div>`;
+    if(PARKS.length>1)h+=`<div class="group">`+PARKS.map(q=>`<button type="button" class="row" data-park="${esc(q.id)}" aria-pressed="${q.id===v.park}"${q.map?'':' disabled'}>${icon(q)}<span class="rt"><b>${esc(q.short)}</b><small>${esc(q.place)}</small></span>${q.id===v.park?IC.check:''}</button>`).join('')+'</div>';
     h+=`<div class="group"><button type="button" class="row del" data-del="${esc(v.id)}">${IC.bin}<span class="rt">Remove visit</span></button></div>`}
   pageB.innerHTML=h}
+function moveVisit(v,d){if(!v||d===v.date)return;const before=V;if(v.park===mapPark.id&&M)M.moveDay(v.date,d);
+  V=PARKVISITS.update(V,v.id,{date:d});saveV();PG.id=d+'/'+v.park;PG.mon=ymOf(d);popDate=d;MON=ymOf(d);draw();drawPage();buzz();say(`Moved to ${dLabel(d)}.`)}
+// My day for any visit: the plan sheet opens over the calendar for that date
+const setupEl=$('setup');
+function openMyDay(v){if(!M||!v)return;M.openDay(v.date);setupEl.classList.add('over');M.openSetup(false)}
+new MutationObserver(()=>{if(setupEl.hidden)setupEl.classList.remove('over')}).observe(setupEl,{attributes:true,attributeFilter:['hidden']});
 page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG)return;
-  if(b.dataset.pick){const d=PG.date,park=b.dataset.pick;V=PARKVISITS.add(V,d,park);saveV();popDate=d;draw();closePage();buzz();
-    setTimeout(()=>{const c=cal.querySelector(`[data-d="${d}"]`);if(c)c.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},120);
-    say(`${parkOf(park).short} on ${dLabel(d)}. Tap the date to open your plan.`)}
+  if(b.dataset.pick){const d=PG.date,park=b.dataset.pick;V=PARKVISITS.add(V,d,park);saveV();popDate=d;MON=ymOf(d);draw();closePage();buzz();
+    say(`${parkOf(park).short} on ${dLabel(d)}. Tap the day to open your plan.`)}
   else if(b.dataset.del){const v=PARKVISITS.find(V,b.dataset.del);if(!v)return;const before=V;V=PARKVISITS.remove(V,v.id);saveV();draw();closePage();
     say(`Removed ${parkOf(v.park).short} on ${dLabel(v.date)}.`,'Undo',()=>{V=before;saveV();draw()})}
+  else if(b.dataset.myday)openMyDay(PARKVISITS.find(V,PG.id));
+  else if(b.dataset.mon){PG.mon=ymAdd(PG.mon,+b.dataset.mon);drawPage()}
+  else if(b.dataset.d)moveVisit(PARKVISITS.find(V,PG.id),b.dataset.d);
   else if(b.dataset.park){const v=PARKVISITS.find(V,PG.id);if(!v||v.park===b.dataset.park)return;V=PARKVISITS.update(V,v.id,{park:b.dataset.park});saveV();PG.id=v.date+'/'+b.dataset.park;drawPage();draw()}});
-page.addEventListener('change',e=>{if(!PG)return;const d=e.target.value;if(!PARKVISITS.isDate(d))return;
-  if(e.target.id==='hAddDate'&&d>=today()){PG.date=d;drawPage();return}
-  if(e.target.id!=='hDate')return;const v=PARKVISITS.find(V,PG.id);if(!v||d===v.date)return;
-  if(v.park===mapPark.id&&M)M.moveDay(v.date,d);V=PARKVISITS.update(V,v.id,{date:d});saveV();PG.id=d+'/'+v.park;popDate=d;draw();drawPage();say(`Moved to ${dLabel(d)}.`)});
 $('hBack').onclick=closePage;
 swipeAway(page,{dir:'right',onClose:()=>{page.classList.remove('in');closePage()}});
 
@@ -2938,19 +3015,18 @@ function say(t,btn,fn){$('hToastT').textContent=t;const b=$('hToastB');b.textCon
 $('hToastB').onclick=()=>{hToast.classList.remove('show');const f=toastFn;toastFn=null;if(f)f()};
 swipeAway(hToast,{dir:'down',onClose:()=>hToast.classList.remove('show')});
 
-/* taps: a free date adds a visit, a park date opens the plan, press and hold a park date to edit it */
-let held=null,holdT=0;
-cal.addEventListener('pointerdown',e=>{const b=e.target.closest('button[data-d]');held=null;clearTimeout(holdT);if(!b||!PARKVISITS.on(V,b.dataset.d).length)return;
-  const x=e.clientX,y=e.clientY;holdT=setTimeout(()=>{held=b.dataset.d;buzz();const v=PARKVISITS.on(V,held)[0];openPage({kind:'edit',id:v.id})},520);
-  const cancel=ev=>{if(!ev||ev.type!=='pointermove'||Math.hypot(ev.clientX-x,ev.clientY-y)>10){clearTimeout(holdT);b.removeEventListener('pointermove',cancel)}};
-  b.addEventListener('pointermove',cancel);b.addEventListener('pointerup',cancel,{once:true});b.addEventListener('pointercancel',cancel,{once:true})});
-cal.addEventListener('contextmenu',e=>{if(e.target.closest('button[data-d]'))e.preventDefault()});
-cal.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b)return;const d=b.dataset.d;if(held===d){held=null;return}const vs=PARKVISITS.on(V,d);
-  if(vs.length)openVisit(vs[0]);else if(d<today())say('Pick today or a later date to plan a visit.');else openPage({kind:'add',date:d})});
-hero.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openVisit(PARKVISITS.find(V,b.dataset.open));else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
+/* taps: a free day adds a visit, a park day opens its plan; a sideways swipe changes the month */
+let sw=null,swiped=0;
+cal.addEventListener('pointerdown',e=>{sw={x:e.clientX,y:e.clientY}});
+cal.addEventListener('pointerup',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;sw=null;
+  if(Math.abs(dx)>45&&Math.abs(dx)>1.4*Math.abs(dy)){swiped=Date.now();moveMon(dx<0?1:-1)}});
+cal.addEventListener('pointercancel',()=>{sw=null});
+cal.addEventListener('click',e=>{const b=e.target.closest('button[data-d]');if(!b||Date.now()-swiped<400)return;const d=b.dataset.d,vs=PARKVISITS.on(V,d);
+  if(vs.length)openVisit(vs[0]);else if(d<today())say('Pick today or a later day to plan a visit.');else openPage({kind:'add',date:d})});
+vis.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openVisit(PARKVISITS.find(V,b.dataset.open));else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
-function showHome(){home.hidden=false;draw();if(M&&M.arOn)M.arClose();document.title='Park Days'}
+function showHome(){home.hidden=false;MON=ymOf(today());draw();if(M&&M.arOn)M.arClose();document.title='Park Days'}
 function showMap(){home.hidden=true;hidePage();hToast.classList.remove('show');document.title=(PK&&PK.shortName||'Park')+' day map'}
 function openVisit(v){if(!v)return;if(!parkOf(v.park).map){say(`${parkOf(v.park).short}'s map isn't in this version yet.`);return}
   if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap();if(M)M.openDay(v.date)}
@@ -2962,9 +3038,9 @@ window.HOME={dayMoved(park,from,to){const old=PARKVISITS.on(V,from).find(v=>v.pa
   if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome};
 // Android app: Back closes what is open first, then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(App&&App.addListener)App.addListener('backButton',()=>{if(!page.hidden){closePage();return}if(M&&M.arOn){M.arClose();return}if(M&&M.setupOpen){M.closeSheet();return}
+  if(App&&App.addListener)App.addListener('backButton',()=>{if(M&&M.arOn){M.arClose();return}if(M&&M.setupOpen){M.closeSetup();return}if(!page.hidden){closePage();return}
     if(home.hidden){goHome();return}if(App.exitApp)App.exitApp()})}catch(e){}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!page.hidden){e.preventDefault();closePage()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!page.hidden&&!(M&&M.setupOpen)){e.preventDefault();closePage()}});
 
 // start: on the map if the address says so (reload, or a link), else on the calendar
 if(location.hash==='#map'){history.replaceState(null,'',location.pathname+location.search);history.pushState({v:'map'},'','#map');showMap();
