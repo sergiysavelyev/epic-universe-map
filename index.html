@@ -48,7 +48,7 @@ button:active{transform:scale(.95)}
 .layers{position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));display:flex;flex-wrap:nowrap;gap:6px;width:calc(100% - 66px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 2px 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .layers::-webkit-scrollbar{display:none}
 .layers button{flex:none;white-space:nowrap;min-height:34px;font-size:13px;padding:0 11px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.layers #lyMode{font-weight:700}
+.layers #lyMode,.layers #lySetup{font-weight:700}
 .layers #lyMode.sm{background:#ef6c00;color:#fff;border-color:#ef6c00}
 #plan{font-size:13px;color:var(--soft);margin:4px 0 8px}#plan b{color:var(--ink)}
 .layers button[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
@@ -82,6 +82,38 @@ button:active{transform:scale(.95)}
 #cust span{flex:1;min-width:0}#cust button{background:#fff;color:#b3261e;border:0;font-weight:700;min-height:42px}
 .lv{font-weight:700;white-space:nowrap}.lv.dn{color:light-dark(#b3261e,#ff8a80)}.lv.ok{color:light-dark(#0b5c8a,#8fd0ff)}
 #loc{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px)}
+/* Night mode: a dim, warm map for dark queues and evening walks. Red stays reserved for your route. */
+:root[data-night]{color-scheme:dark;--bg:#0c0907;--ink:#e6b993;--soft:#a37f64;--card:#17110d;--line:#33261d;--act:#5a3a22;--actink:#f0c49c;--gps:#3d6fb8}
+:root[data-night] #mapwrap{background:#0c0907}
+:root[data-night] #map{filter:brightness(.8)}
+:root[data-night] #gpsmsg,:root[data-night] #toast{background:#1d140f;color:#e6b993}
+.ctl #arB{font-size:14px;font-weight:700;letter-spacing:.02em}
+.ctl #nightB.on{background:var(--act);color:#fff;border-color:var(--act)}
+.ctl svg{display:block;margin:auto}
+/* AR walking view */
+#ar{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden}
+#ar[hidden]{display:none}
+#arV,#arC{position:absolute;inset:0;width:100%;height:100%;display:block}
+#arV{object-fit:cover}
+#arTop{position:absolute;left:0;right:0;padding:0 12px;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#arGuide{width:84px;height:84px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45);border:3px solid #fff}
+#arArrow{display:block;width:56px;height:56px;transform-origin:50% 50%;transition:transform .15s linear}
+#arWord{font:700 18px Figtree,system-ui,sans-serif;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 14px;text-shadow:0 1px 2px #000}
+#arMini{position:absolute;right:0;top:-132px;width:120px;height:120px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer}
+#arDest{font:700 16px Figtree,system-ui,sans-serif;background:rgba(0,0,0,.6);border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
+#arDest:empty{display:none}
+#arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 172px);text-align:center;font-size:15px;font-weight:700;display:none}
+#arHint span{background:rgba(0,0,0,.65);border-radius:12px;padding:6px 12px;display:inline-block}
+#arBot{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));background:rgba(12,14,13,.72);border-radius:16px;padding:8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#arMore{padding:4px 4px 8px}#arMore[hidden]{display:none}
+#arTo{font-weight:700;font-size:15px}
+#arNote{font-size:12px;color:#d6dcd8;margin-top:4px}
+#arBot .row{display:flex;gap:8px}
+#arBot #arInfo{flex:none;width:46px;padding:0;display:grid;place-items:center}
+#arBot #arInfo[aria-expanded=true]{background:#fff;color:#14211c;border-color:#fff}
+#arBot button{flex:1;min-height:46px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
+#arBot #arX{background:#fff;color:#14211c;border-color:#fff}
+@media (prefers-reduced-motion:reduce){#arArrow{transition:none}}
 #pop{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:6;max-height:60%;overflow:auto}
 #pop .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -6px 0 8px}
 #pop h2{font-size:17px;margin:2px 0 4px;line-height:1.25}
@@ -103,6 +135,10 @@ button:active{transform:scale(.95)}
 #now .l2{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #info{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);max-height:55%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
 #info.open{display:block}
+#info.open.full{max-height:calc(100% - 150px - env(safe-area-inset-top))}
+#info{transition:transform .2s ease,max-height .2s ease}
+#info .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-4px auto 6px}
+#bar::before{content:'';position:absolute;top:3px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line);pointer-events:none}
 #info h2{font-size:17px;margin:2px 0 4px;line-height:1.25}
 #info p{margin:6px 0;font-size:14px;color:var(--soft)}
 #info .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -6px 0 8px}
@@ -110,6 +146,55 @@ button:active{transform:scale(.95)}
 #info li{display:flex;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
 #info li b{min-width:66px;white-space:nowrap}
 #info li.on{color:var(--actink);font-weight:700;background:light-dark(#e8f1ec,#21372f)}
+#setup{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+#setup[hidden]{display:none}
+#setup .sbox{width:100%;max-width:560px;max-height:calc(100% - max(14px,env(safe-area-inset-top)));display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.3);animation:upIn .26s cubic-bezier(.2,.8,.2,1)}
+#setup .shead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 4px}
+#setup h2{font:600 22px/1.15 Fraunces,Georgia,serif;margin:0;outline:none}
+#setup .close{min-height:40px;height:40px;width:40px;padding:0;font-size:20px}
+#setupBody{overflow:auto;padding:0 16px 10px;overscroll-behavior:contain;touch-action:pan-y}
+#setupBody h3{font-size:15px;margin:16px 0 8px}
+#setupBody .sintro,#setupBody .snote{font-size:13px;color:var(--soft);margin:4px 0 0}
+#setupBody .snote{margin:14px 0 4px}
+#setupBody .chips{display:flex;flex-wrap:wrap;gap:6px}
+#setupBody .chips button{min-height:38px;border-radius:999px;font-size:13px;padding:0 13px}
+#setupBody .chips button[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
+#setupBody .slab{display:block;font-size:12px;color:var(--soft);margin:12px 0 5px}
+#setupBody .sgh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:14px 0 0}
+#setupBody .sit{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+#setupBody .sit.off{opacity:.55;cursor:default}
+#setupBody input{width:22px;height:22px;flex:none;margin:0;accent-color:#1f8a4c}
+#setupBody .snm{flex:1}#setupBody .snm b{display:block;font-size:15px;font-weight:600;line-height:1.25}#setupBody .snm span{font-size:12px;color:var(--soft)}
+#setupBody .swhy{font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap}
+#setupBody .sopt{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer}
+#setupBody .sopt input{margin-top:2px}
+#setupBody .sopt:has(input:checked){border-color:var(--act);background:color-mix(in srgb,var(--act) 16%,transparent)}
+#setupBody .sopt b{display:block;font-size:15px;font-weight:600}#setupBody .sopt span span{display:block;font-size:12px;color:var(--soft);margin-top:1px}
+#setup .sfoot{display:flex;gap:10px;align-items:center;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#setupSum{flex:1;font-size:13px;color:var(--soft)}
+#setupGo{flex:none;min-height:48px;padding:0 20px;background:var(--act);color:#fff;border-color:var(--act);font-weight:700;font-size:15px}
+#setupGo:disabled{opacity:.5}
+#setupBody .fopt{display:flex;gap:12px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+#setupBody .fopt input{margin-top:2px}
+#setupBody .fopt b{display:block;font-size:15px;font-weight:600;line-height:1.25}#setupBody .fopt .fd{display:block;font-size:12px;color:var(--soft);margin-top:1px}
+#setupBody .ftags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+#setupBody .ftag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--soft) 16%,transparent);color:var(--ink)}
+#setupBody .ftag.mo{background:#dff3e6;color:#145a2c}#setupBody .ftag.rs{background:#ece3fb;color:#4b2a8a}#setupBody .ftag.lv{background:#e3eef8;color:#0b4a7a}
+#setupBody .fbox{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0 4px}
+#setupBody .fbox .sopt{margin-bottom:6px}
+#setupBody .frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin-top:6px}
+#setupBody input[type=time]{width:auto;height:40px;min-height:40px;font:inherit;font-size:15px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);accent-color:auto}
+#setupBody .flink{font-size:13px;color:var(--act);text-decoration:underline}
+#infoBody .flinks{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:6px 0}#infoBody .flinks a{color:var(--act)}
+#dayBan{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:6;animation:upIn .26s cubic-bezier(.2,.8,.2,1)}
+#dayBan[hidden]{display:none}#dayBan span{flex:1}#dayBan button{flex:none;min-height:40px}
+#dayNew{background:var(--act);color:#fff;border-color:var(--act);font-weight:700}
+#setupBody .sday{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#setupBody .sday input[type=date]{width:auto;height:44px;font:15px Figtree,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 10px;accent-color:auto;color-scheme:inherit}
+#setupBody .sday button[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
+#setupBody .snew{margin:8px 0 0;padding:8px 10px;border-radius:12px;font-size:13px;background:color-mix(in srgb,var(--act) 16%,transparent)}
+#info .plantop{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:4px}#info .plantop span{flex:1}
+#info .plantop button{min-height:36px;height:36px;font-size:13px;flex:none}
 #info details summary{cursor:pointer;font-size:13px;color:var(--soft);padding:8px 0}
 #info details p{font-size:13px}
 .badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap}
@@ -121,6 +206,7 @@ button:active{transform:scale(.95)}
   <canvas id="map" aria-label="3D map of Universal Epic Universe with your walking route"></canvas>
   <div id="loadmsg" role="status">Loading 3D park…</div>
   <div class="layers">
+    <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: start a new day, or edit the date, rides and how you arrive">My day</button>
     <button id="lyMode" aria-pressed="false" type="button">Express plan</button>
     <button id="lyFind" aria-pressed="false" type="button">Find</button>
     <button id="lyFood" aria-pressed="false" type="button">Food</button>
@@ -135,10 +221,13 @@ button:active{transform:scale(.95)}
     <button id="rr" type="button" aria-label="Rotate right">&#8635;</button>
     <button id="tilt" type="button" aria-label="Switch 2D or 3D">2D</button>
     <button id="compass" type="button" aria-label="Compass: rotate map with phone" aria-pressed="false"><span id="cn" style="display:inline-block;line-height:1"><span style="display:block;width:0;height:0;margin:0 auto 1px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid currentColor"></span>N</span></button>
+    <button id="arB" type="button" aria-label="AR walking view: see your route through the camera">AR</button>
+    <button id="nightB" type="button" aria-label="Night mode: dim, warm map" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg></button>
   </div>
   <div id="gpsmsg" role="status"></div>
   <button id="loc" type="button">Locate me</button>
   <div id="info" role="dialog" aria-label="Stop details">
+    <div class="grab" aria-hidden="true"></div>
     <button class="close" id="infoX" type="button" aria-label="Close details">&times;</button>
     <div id="infoBody"></div>
     <div id="plan"></div>
@@ -150,10 +239,16 @@ button:active{transform:scale(.95)}
       <p><b>Not pinned:</b> the nighttime spectacular, the Bowser Jr. challenge, character meets (Mario and Luigi, Peach, Toad, Donkey Kong, Toothless and friends, Dark Universe monsters). Their exact spots aren't in the map data.</p>
       <p><b>3D model:</b> built in Blender from the same survey footprints; roofs, window bands and materials are an artistic rendering, not exact facades. <a href="lite.html">Switch to the lite map</a> to save battery.</p>
       <p><b>Live waits and show times:</b> from ThemeParks.wiki, which relays Universal's own posted times; refreshed every 2 minutes while the map is open. Posted waits are the park's estimates and can lag a few minutes.</p>
+      <p><b>Weather and ride closures:</b> Smart standby reads the US National Weather Service hourly forecast for the park area. When thunderstorms or heavy rain are likely it plans outdoor rides, which close for lightning and sometimes heavy rain, before or after the storm, and indoor rides during it. A ride that goes down is planned again for after it is likely back: after the storm if weather is the likely cause, otherwise after a typical 30-minute breakdown. These are estimates; the park decides when rides reopen. When the live feed carries the park's own wait forecasts, they replace the typical-day crowd curve.</p>
+      <p><b>Your picks and arrival:</b> tap <b>My day</b> at the top (or <b>Edit day</b> above) to choose the rides, shows and lunch break in your plan and how you get there. Mid-visit changes re-plan the rest of the day from where you are and keep the stops you finished; <b>Skip this stop</b> on a stop card drops just that one. Saved on this phone only. Height minimums are from Universal's ride height page; thrill levels are this app's rough guide. Arrival details (shuttle bus loop, Ride Share area, Helios Grand entrance) come from guides checked in December 2026, so follow park signs on the day.</p>
+      <p><b>Food stop:</b> under <b>My day</b>, tick the lunch break to pick a place (quick service, table service, snacks or bars), a time (lunch, early or late lunch, dinner), ordering ahead in the Universal app, or a reservation time that the plan keeps fixed. The restaurant list, mobile ordering and reservations come from Universal and park guides checked in December 2026; line times are this app's estimates unless a posted wait shows. Places are located from OpenStreetMap.</p>
       <p><b>Smart standby:</b> tap <b>Express plan</b> at the top to switch. The app then orders your remaining stops to finish soonest, using live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window of 11:30 AM to 2:30 PM. Later waits are forecast with a typical-day crowd curve (quiet at opening, busiest early afternoon), scaled to today's live waits. It is a model, not a promise. Down rides move to the end and come back when they reopen. The plan re-checks every 2 minutes and whenever you tap ✓, and it only changes your next ride if the new choice saves 8 minutes or more. Tap the chip again to return to your Express plan; rides you've marked done stay done in both.</p>
       <p><b>Details:</b> walls, raised planters, railings, shrub beds, the Berk pier and cave mouths, statue spots and the Astronomica splash pad come from the same survey data and sit where they are mapped. Statues are shown as simple figures on plinths, not likenesses. Shrub and flower placement inside a bed, and the coaster trains, are illustrative. Stardust Racers is drawn in its yellow-gold paint.</p>
       <p><b>Motion:</b> water, fountains, the route arrows and the coaster trains move for 45 seconds after you last touch the map, then pause to save battery. If your phone is set to reduce motion, the map stays still.</p>
       <p><b>Parking:</b> lots and aisles are surveyed OpenStreetMap data; the walkway between Parking North and South is drawn where the lots leave a gap, so treat it as approximate. Save your car spot when you park; Find › My car walks you back.</p>
+      <p><b>AR view:</b> tap <b>AR</b> and hold the phone up to see your route drawn on the ground through the camera, with an arrow to follow. It uses GPS and the compass, so it can be a few meters and 10 to 20 degrees off: follow the signs and watch where you walk. Camera images stay on your phone and are never saved or sent. AR closes after 5 minutes to save battery.</p>
+      <p><b>Night mode:</b> the moon button dims the map to warm tones for dark queues and evening walks; your route stays red.</p>
+      <p><b>Version:</b> Website</p>
       <p><b>GPS:</b> tap Locate me and allow location; phone GPS is usually within 5 to 15 m.</p>
       <p><b>Compass:</b> tap the compass button to turn the map with your phone; tap it again for north up. Phone compasses can be 10 to 20 degrees off near metal and big rides; if it drifts, wave the phone in a figure 8. Rotating the map by hand switches the compass off.</p>
     </details>
@@ -161,6 +256,7 @@ button:active{transform:scale(.95)}
   <div id="pop" role="dialog" aria-label="Stop" style="display:none"><button class="close" id="popX" type="button" aria-label="Close">&times;</button><div id="popB"></div></div>
   <div id="find" role="dialog" aria-label="Find a place" style="display:none"><div class="frow"><input id="fq" type="search" placeholder="Ride, food, shop, restroom…" autocomplete="off" aria-label="Search"><button class="close" id="findX" type="button" aria-label="Close">&times;</button></div><div class="fsub" id="ffrom"></div><div id="fres"></div></div>
   <div id="cust" role="status" style="display:none"><span id="custT"></span><button id="custX" type="button">End</button></div>
+  <div id="dayBan" role="region" aria-label="New day" hidden><span id="dayBanT"></span><button id="dayNew" type="button">New day</button><button id="dayKeep" type="button">Keep</button></div>
   <div id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
   <div id="bar">
     <button id="prev" type="button" aria-label="Previous stop">&#8249;</button>
@@ -169,10 +265,554 @@ button:active{transform:scale(.95)}
     <button id="next" type="button" aria-label="Next stop">&#8250;</button>
   </div>
 </div>
+<div id="setup" role="dialog" aria-modal="true" aria-labelledby="setupH" hidden>
+  <div class="sbox">
+    <div class="shead"><h2 id="setupH" tabindex="-1">Plan your day</h2><button class="close" id="setupX" type="button" aria-label="Close without changes">&times;</button></div>
+    <div id="setupBody"></div>
+    <div class="sfoot"><span id="setupSum" role="status"></span><button id="setupGo" type="button">Plan my day</button></div>
+  </div>
+</div>
+<div id="ar" role="dialog" aria-label="AR walking view" hidden>
+  <video id="arV" playsinline muted autoplay></video>
+  <canvas id="arC" aria-hidden="true"></canvas>
+  <div id="arTop"><div id="arGuide"><svg id="arArrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 23 L31 23 L31 45 L17 45 L17 23 L6 23 Z" fill="#fff" stroke="#7a1712" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div id="arWord" role="status" aria-live="polite"></div><div id="arDest"></div></div>
+  <div id="arHint" role="status"><span></span></div>
+  <div id="arBot">
+    <canvas id="arMini" role="button" aria-label="Mini map of the area around you. Tap to go back to the full map."></canvas>
+    <div id="arMore" hidden><div id="arTo"></div><div id="arNote"></div></div>
+    <div class="row"><button id="arInfo" type="button" aria-expanded="false" aria-controls="arMore" aria-label="About this view: accuracy and privacy"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><rect x="11" y="10" width="2" height="7" rx="1" fill="currentColor"/><circle cx="12" cy="7" r="1.3" fill="currentColor"/></svg></button><button id="arX" type="button">Close AR</button></div>
+  </div>
+</div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+/* AR view geometry: pure functions, no DOM, no park data.
+ * Shared by the web app and the mobile apps; unit-tested in tests/test_arview.mjs.
+ *
+ * Frames
+ *   ENU world: x east, y north, z up, in metres, relative to the viewer's feet.
+ *   Device (W3C DeviceOrientation): x to the right of the screen, y to the top of the
+ *   screen, z out of the screen. The back camera looks along device -z.
+ *   Map coordinates used by the park packs: x east, y south (so north = -y).
+ */
+const ARVIEW = (function () {
+  const D2R = Math.PI / 180;
+
+  // W3C rotation matrix R = Rz(alpha) * Rx(beta) * Ry(gamma): device -> earth (ENU).
+  function deviceToWorld(alpha, beta, gamma) {
+    const a = (alpha || 0) * D2R, b = (beta || 0) * D2R, g = (gamma || 0) * D2R;
+    const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+    return [
+      [ca * cg - sa * sb * sg, -sa * cb, ca * sg + sa * sb * cg],
+      [sa * cg + ca * sb * sg, ca * cb, sa * sg - ca * sb * cg],
+      [-cb * sg, sb, cb * cg],
+    ];
+  }
+  const mul = (M, v) => [M[0][0] * v[0] + M[0][1] * v[1] + M[0][2] * v[2], M[1][0] * v[0] + M[1][1] * v[1] + M[1][2] * v[2], M[2][0] * v[0] + M[2][1] * v[1] + M[2][2] * v[2]];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const norm = v => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; };
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+  /* Camera axes in ENU for an absolute orientation reading (alpha measured from north)
+   * and the screen rotation angle (screen.orientation.angle, degrees). */
+  function cameraAxes(alpha, beta, gamma, screenAngle) {
+    const R = deviceToWorld(alpha, beta, gamma);
+    const t = (screenAngle || 0) * D2R;
+    const right = mul(R, [Math.cos(t), -Math.sin(t), 0]);
+    const up = mul(R, [Math.sin(t), Math.cos(t), 0]);
+    const fwd = mul(R, [0, 0, -1]);
+    return { right, up, fwd };
+  }
+
+  /* Low-pass filter for camera axes: blend towards the new reading, then re-orthonormalise.
+   * k = share of the new reading (0..1). Avoids the jumps of filtering raw Euler angles. */
+  function smoothAxes(prev, next, k) {
+    if (!prev) return next;
+    const mix = (a, b) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k];
+    const fwd = norm(mix(prev.fwd, next.fwd));
+    let up = mix(prev.up, next.up);
+    up = norm(cross(cross(fwd, up), fwd));
+    const right = norm(cross(fwd, up));
+    return { right, up, fwd };
+  }
+
+  /* Focal length in screen pixels for a camera video shown with object-fit: cover.
+   * longFovDeg is the camera's field of view across the long side of its frame. */
+  function focalPx(videoW, videoH, viewW, viewH, longFovDeg) {
+    const vw = videoW || viewW, vh = videoH || viewH;
+    const fVideo = (Math.max(vw, vh) / 2) / Math.tan((longFovDeg || 68) * D2R / 2);
+    return fVideo * Math.max(viewW / vw, viewH / vh);
+  }
+
+  /* Project an ENU point (relative to the eye) to screen pixels. Returns null when the point
+   * is behind the camera or closer than `near` metres along the view direction. */
+  function project(v, axes, f, W, H, near) {
+    const z = dot(v, axes.fwd);
+    if (z < (near || 0.6)) return null;
+    return [W / 2 + dot(v, axes.right) / z * f, H / 2 - dot(v, axes.up) / z * f, z];
+  }
+
+  /* Map metres (x east, y south) relative to the viewer -> ENU at a given height. */
+  const mapToENU = (dx, dy, h) => [dx, -dy, h || 0];
+
+  /* Nearest point on a polyline. Returns {i, t, d, along, x, y}: segment index, fraction,
+   * distance to the path, and distance along the path from its start. */
+  function nearestOnPath(path, x, y) {
+    let best = { i: 0, t: 0, d: Infinity, along: 0, x: path[0][0], y: path[0][1] };
+    let acc = 0;
+    for (let i = 1; i < path.length; i++) {
+      const a = path[i - 1], b = path[i];
+      const dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, L = Math.sqrt(L2);
+      const t = L2 ? Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / L2)) : 0;
+      const px = a[0] + dx * t, py = a[1] + dy * t, d = Math.hypot(x - px, y - py);
+      if (d < best.d) best = { i: i - 1, t, d, along: acc + L * t, x: px, y: py };
+      acc += L;
+    }
+    return best;
+  }
+
+  const pathLength = p => { let m = 0; for (let i = 1; i < p.length; i++) m += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return m; };
+
+  /* The part of a route ahead of the viewer, resampled every `step` metres, up to `ahead` metres.
+   * Returns {pts: [[x, y, distAlong]], off: distance from viewer to the route, left: metres to the end}. */
+  function routeAhead(path, x, y, ahead, step) {
+    if (!path || path.length < 2) return { pts: [], off: Infinity, left: 0 };
+    step = step || 1;
+    const n = nearestOnPath(path, x, y);
+    const total = pathLength(path);
+    const pts = [];
+    let seg = n.i, segStart = 0;
+    for (let i = 0; i < seg; i++) segStart += Math.hypot(path[i + 1][0] - path[i][0], path[i + 1][1] - path[i][1]);
+    for (let s = n.along; s <= Math.min(total, n.along + ahead) + 1e-6; s += step) {
+      while (seg < path.length - 2) {
+        const L = Math.hypot(path[seg + 1][0] - path[seg][0], path[seg + 1][1] - path[seg][1]);
+        if (s <= segStart + L) break;
+        segStart += L; seg++;
+      }
+      const a = path[seg], b = path[seg + 1];
+      const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+      const t = Math.max(0, Math.min(1, (s - segStart) / L));
+      pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, s - n.along]);
+    }
+    return { pts, off: n.d, left: Math.max(0, total - n.along) };
+  }
+
+  /* Compass bearing (degrees clockwise from north) of where the phone points: the camera's
+   * forward vector flattened onto the ground, or its up vector when the phone is held flat. */
+  function headingDeg(axes) {
+    let f = [axes.fwd[0], axes.fwd[1]];
+    if (Math.hypot(f[0], f[1]) < 0.35) f = [axes.up[0], axes.up[1]];
+    return ((Math.atan2(f[0], f[1]) / D2R) + 360) % 360;
+  }
+
+  /* Signed horizontal angle (degrees) from where the phone points to an ENU direction.
+   * Positive = to the right. */
+  function turnAngle(axes, v) {
+    const ht = Math.atan2(v[0], v[1]) / D2R;     // bearing of the target
+    let d = ht - headingDeg(axes);
+    d = ((d % 360) + 540) % 360 - 180;
+    return d;
+  }
+
+  /* Heading-up mini map: map metres relative to the viewer (x east, y south) -> pixels, so that
+   * the direction the phone points is up. scale = pixels per metre, (cx, cy) = viewer's pixel. */
+  function miniMapPoint(dx, dy, heading, scale, cx, cy) {
+    const h = heading * D2R, e = dx, n = -dy;
+    const right = e * Math.cos(h) - n * Math.sin(h), up = e * Math.sin(h) + n * Math.cos(h);
+    return [cx + right * scale, cy - up * scale];
+  }
+
+  /* How strongly to draw the ground path for a GPS accuracy (metres): full when good,
+   * faded when so-so, hidden (0) when the fix is too loose to place a path on the ground. */
+  function pathOpacity(acc) {
+    if (!(acc >= 0)) return 0;
+    if (acc <= 12) return 1;
+    if (acc >= 35) return 0;
+    return 1 - 0.7 * (acc - 12) / (35 - 12);
+  }
+
+  const turnWord = a => { const b = Math.abs(a); return b < 20 ? 'Straight ahead' : b > 150 ? 'Turn around' : a > 0 ? (b < 60 ? 'Bear right' : 'Turn right') : (b < 60 ? 'Bear left' : 'Turn left'); };
+
+  return { deviceToWorld, cameraAxes, smoothAxes, focalPx, project, mapToENU, nearestOnPath, pathLength, routeAhead, headingDeg, turnAngle, turnWord, miniMapPoint, pathOpacity };
+})();
+if (typeof module === 'object' && module.exports) module.exports = ARVIEW;
+
+/* Day planner core: pure functions, no DOM, no park data.
+ * Shared by the web app and the mobile apps; unit-tested in tests/test_planner.mjs.
+ *
+ * Times are minutes after midnight in the park's time zone. Distances are metres.
+ * A "stop state" describes one remaining stop:
+ *   ride: { typ, dur, base?, fc?, outdoor?, availFrom? }
+ *         typ = typical wait, dur = ride minutes,
+ *         base = { w, at }: posted wait w at minute at (live data)
+ *         fc = [[minute, wait], ...]: the park's own wait forecast for today, when the feed has one
+ *         outdoor = closes for lightning, so storm risk counts against it
+ *         availFrom = minute it is expected back (it is down now); the plan won't count on it earlier
+ *   show: { show: { list: [start minutes], est }, dur }
+ *   meal: { food: true, dur, win?, at?, typ?, base? }
+ *                               win = [from, to] minutes to eat in (defaults to o.lunch),
+ *                               at = reservation minute (a fixed time, like a show),
+ *                               typ/base = expected minutes in line to order or be seated
+ */
+const PLANNER = (function () {
+  const WALK_M_PER_MIN = 65;
+  const RES_GRACE = 10; // minutes late for a reservation before the plan counts it as missed
+
+  // Typical-day crowd multiplier at minute T, from a park's [[minute, factor], ...] curve.
+  function crowdM(curve, T) {
+    if (!curve || !curve.length) return 1;
+    if (T <= curve[0][0]) return curve[0][1];
+    for (let i = 1; i < curve.length; i++) if (T <= curve[i][0]) {
+      const a = curve[i - 1], b = curve[i];
+      return a[1] + (b[1] - a[1]) * (T - a[0]) / (b[0] - a[0]);
+    }
+    return curve[curve.length - 1][1];
+  }
+
+  // Linear interpolation in a [[minute, value], ...] table, clamped at the ends.
+  function interp(tab, T) {
+    if (T <= tab[0][0]) return tab[0][1];
+    for (let i = 1; i < tab.length; i++) if (T <= tab[i][0]) {
+      const a = tab[i - 1], b = tab[i]; return a[1] + (b[1] - a[1]) * (T - a[0]) / ((b[0] - a[0]) || 1);
+    }
+    return tab[tab.length - 1][1];
+  }
+
+  // Expected standby wait for a ride joined at minute T.
+  // With the park's forecast: forecast at T, shifted by how far the posted wait is off the forecast now.
+  function waitAt(st, T, crowd, curve) {
+    if (st.fc && st.fc.length) {
+      const f = interp(st.fc, T);
+      if (st.base) { const f0 = interp(st.fc, st.base.at); return Math.max(0, f + (st.base.w - f0) * Math.max(0, 1 - Math.abs(T - st.base.at) / 180)); }
+      return Math.max(0, f);
+    }
+    if (st.base) return Math.max(0, st.base.w * crowdM(curve, T) / Math.max(0.3, crowdM(curve, st.base.at)));
+    if (st.typ === undefined || st.typ === null) return 0;
+    return st.typ * crowdM(curve, T) * (crowd ? 0.6 + 0.08 * crowd : 1);
+  }
+
+  /* Beam search over the order of the remaining stops, finishing soonest.
+   * o = {
+   *   todo: [key],            stops to order (any keys: numbers or strings)
+   *   st: { key: state },     see above
+   *   from: key => metres,    walking distance from the current position to a stop
+   *   walk: (a, b) => metres, walking distance between two stops
+   *   T0, crowd, walkF,       start minute, crowd level 1-10 or null, walking slow-down factor
+   *   close, lunch: [a, b],   park close minute, lunch window
+   *   curve, beam, keepNext   crowd curve, beam width, current next stop to keep unless 8+ min better
+   *   risk: T => 0..1         chance outdoor rides are closed for weather at minute T (optional)
+   *   stormMin                expected minutes lost when an outdoor ride is closed on arrival (default 40)
+   * }
+   * Returns { seq: [key], det: [{ arr, wait, start, end, walk, wm, pen }] } aligned with seq.
+   */
+  function plan(o) {
+    const st = o.st, curve = o.curve, crowd = o.crowd, walkF = o.walkF || 1;
+    const close = o.close, L0 = o.lunch[0], L1 = o.lunch[1], risk = o.risk || null, storm = o.stormMin || 40;
+    const todo = o.todo.slice();
+    const evalStep = (pos, t, k, first) => {
+      const wm = (first ? o.from(k) : o.walk(pos, k)) * walkF; const walk = wm / WALK_M_PER_MIN;
+      let arr = t + walk, wait = 0, dur = 0, pen = 0, start = arr; const s = st[k];
+      if (s.show) {
+        start = null; for (const v of s.show.list) if (v >= arr + 8) { start = v; break; }
+        if (start === null) { start = arr; pen += 180; }
+        wait = start - arr; dur = s.dur || 25;
+      } else if (s.food && typeof s.at === 'number') {
+        // reservation: wait for the booked time; arriving late risks losing the table
+        start = Math.max(arr, s.at); wait = start - arr; dur = s.dur || 40;
+        if (arr > s.at + RES_GRACE) pen += 300 + (arr - s.at) * 6;
+      } else if (s.food) {
+        const w0 = s.win ? s.win[0] : L0, w1 = s.win ? s.win[1] : L1;
+        dur = s.dur || 40; if (arr < w0) pen += (w0 - arr) * 1.2; if (arr > w1) pen += (arr - w1) * 1.2;
+        wait = waitAt(s, arr, crowd, curve);
+      } else {
+        if (s.availFrom !== undefined && arr < s.availFrom) { start = s.availFrom; pen += 10; }
+        wait = (start - arr) + waitAt(s, start, crowd, curve); dur = s.dur || 6;
+        if (s.outdoor && risk) pen += risk(start) * storm;
+      }
+      const fixedStart = s.show || (s.food && typeof s.at === 'number');
+      const end = (fixedStart ? start : arr + wait) + dur; if (end > close) pen += (end - close) * 6;
+      return { arr, wait, start, end, walk, wm, pen };
+    };
+    const rest = (seq, end) => {
+      let h = 0;
+      for (const k of todo) {
+        if (seq.includes(k)) continue; const s = st[k];
+        if (s.food && typeof s.at === 'number') { h += (s.dur || 40) + (end > s.at + RES_GRACE ? 300 : 0); continue; }
+        if (s.food) { const w1 = s.win ? s.win[1] : L1; h += (s.dur || 40) + waitAt(s, end, crowd, curve) + (end > w1 ? (end - w1) * 1.2 : 0); continue; }
+        if (s.show) { const last = s.show.list[s.show.list.length - 1]; h += 30 + (end + 8 > last ? 180 : 0); continue; }
+        const t = s.availFrom !== undefined ? Math.max(end, s.availFrom) : end;
+        h += (t - end) + waitAt(s, t, crowd, curve) + (s.dur || 6) + 3 + (s.outdoor && risk ? risk(t) * storm : 0);
+      }
+      return h;
+    };
+    let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, h: 0, det: [] }]; const B = o.beam || 260;
+    for (let d = 0; d < todo.length; d++) {
+      const nb = [];
+      for (const s of beam) for (const k of todo) {
+        if (s.seq.includes(k)) continue;
+        const e = evalStep(s.pos, s.t, k, s.seq.length === 0); const seq = s.seq.concat(k);
+        nb.push({ seq, t: e.end, pos: k, pen: s.pen + e.pen, h: rest(seq, e.end), det: s.det.concat(e) });
+      }
+      nb.sort((a, b) => (a.t + a.pen + a.h) - (b.t + b.pen + b.h)); beam = nb.slice(0, B);
+    }
+    let best = beam[0] || { seq: [], det: [], t: o.T0, pen: 0 };
+    // stability: keep the current next stop unless switching saves 8+ minutes
+    if (o.keepNext !== undefined && best.seq.length && best.seq[0] !== o.keepNext && todo.includes(o.keepNext)) {
+      const keep = beam.filter(b => b.seq[0] === o.keepNext).sort((a, b) => (a.t + a.pen) - (b.t + b.pen))[0];
+      if (keep && (keep.t + keep.pen) - (best.t + best.pen) < 8) best = keep;
+    }
+    return { seq: best.seq, det: best.det };
+  }
+
+  /* Weather: hourly periods [{ start, end (minutes), pop (0-100), thunder (bool) }] -> risk(T).
+   * Rough model, labelled as an estimate in the app: thunder means a good chance of a lightning
+   * closure; heavy rain closes some outdoor rides too, less often. */
+  function stormRisk(periods) {
+    const ps = (periods || []).filter(p => typeof p.start === 'number');
+    return T => {
+      const p = ps.find(q => T >= q.start && T < q.end); if (!p) return 0;
+      const pop = Math.max(0, Math.min(100, p.pop || 0)) / 100;
+      return p.thunder ? Math.min(0.9, 0.15 + pop * 0.85) : pop * 0.3;
+    };
+  }
+
+  // When a ride that is down now is likely back: after the storm if weather is the likely cause,
+  // otherwise after a typical breakdown. Returns a minute, or null when not before close.
+  function expectBack(o) {
+    // o = { now, outdoor, risk, typicalDownMin, close }
+    let t = o.now + (o.typicalDownMin || 30);
+    if (o.outdoor && o.risk && o.risk(o.now) >= 0.3) {
+      let u = o.now; while (u < o.close && o.risk(u) >= 0.3) u += 15;
+      t = Math.max(t, u + 15);
+    }
+    return t < o.close ? Math.round(t) : null;
+  }
+
+  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, stormRisk, expectBack };
+})();
+if (typeof module === 'object' && module.exports) module.exports = PLANNER;
+
+/* Visit setup core: which stops the visitor wants and how they arrive.
+ * Pure functions, no DOM. Park specifics (attractions, presets, arrival modes) come from the
+ * park pack passed in. Unit-tested in tests/test_setup.mjs.
+ *
+ * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, food }.
+ * "rides" holds every chosen stop id: rides, shows and the meal break.
+ * food describes the meal break: { place: diningId|null, slot: mealSlotId, at: minute|null, ahead: bool }
+ *   place null = no preference (the plan's default spot), at = reservation time (table service only),
+ *   ahead = order ahead in the park's app where the place offers it.
+ */
+const PLANSETUP = (function () {
+  const VERSION = 1;
+
+  // "10:00 AM" -> 600
+  function toMin(s) {
+    const m = String(s).match(/(\d+):(\d+)\s*(AM|PM)/i); if (!m) return null;
+    let h = +m[1] % 12; if (/PM/i.test(m[3])) h += 12; return h * 60 + +m[2];
+  }
+
+  // Can a rider of this height (inches; null = no limit) ride this attraction?
+  function fits(a, riderIn) {
+    if (riderIn === null || riderIn === undefined) return true;
+    return !a.minHeightIn || riderIn >= a.minHeightIn;
+  }
+
+  // Ids a preset picks. rule: { none, intensity: [..], shows: bool, meal: bool }.
+  function presetIds(pack, presetId, riderIn) {
+    const p = (pack.presets || []).find(x => x.id === presetId); const rule = (p && p.rule) || {};
+    if (rule.none) return [];
+    return pack.attractions.filter(a => {
+      if (a.kind === 'show') return rule.shows !== false;
+      if (a.kind === 'meal') return rule.meal !== false;
+      if (!fits(a, riderIn)) return false;
+      return !rule.intensity || rule.intensity.includes(a.intensity);
+    }).map(a => a.id);
+  }
+
+  // Which preset (if any) exactly matches a selection.
+  function matchPreset(pack, ids, riderIn) {
+    const want = new Set(ids);
+    for (const p of pack.presets || []) {
+      const got = presetIds(pack, p.id, riderIn);
+      if (got.length === want.size && got.every(id => want.has(id))) return p.id;
+    }
+    return null;
+  }
+
+  function defaultFood(pack) {
+    const slots = pack.mealSlots || [];
+    return { place: null, slot: slots.length ? slots[0].id : null, at: null, ahead: true };
+  }
+
+  function defaults(pack) {
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack) };
+  }
+
+  function places(pack) { return (pack.dining && pack.dining.places) || []; }
+  function place(pack, id) { return places(pack).find(p => p.id === id) || null; }
+
+  // Validate a saved food choice: unknown places and slots fall back, a reservation needs a place that takes them.
+  function normalizeFood(pack, f) {
+    const d = defaultFood(pack);
+    if (!f || typeof f !== 'object') return d;
+    const p = f.place ? place(pack, f.place) : null;
+    const slot = (pack.mealSlots || []).some(x => x.id === f.slot) ? f.slot : d.slot;
+    const at = p && p.reservations && Number.isFinite(f.at) && f.at >= 0 && f.at < 1440 ? Math.round(f.at) : null;
+    return { place: p ? p.id : null, slot, at, ahead: f.ahead !== false };
+  }
+
+  /* Everything the planners need about the meal break, from the pack and the visitor's food choice.
+   * base: the meal attraction (for its default length). Returns
+   * { place, slot, label, win: [from, to], at, ahead, dur, typ, custom }
+   *   typ = estimated minutes in line (null when unknown or reserved), custom = differs from the default plan.
+   */
+  function meal(pack, food, base) {
+    const f = normalizeFood(pack, food), slots = pack.mealSlots || [];
+    const slot = slots.find(x => x.id === f.slot) || null;
+    const win = (slot ? slot.window : pack.lunchWindow || ['11:30 AM', '2:30 PM']).map(toMin);
+    const p = f.place ? place(pack, f.place) : null;
+    const at = f.at;
+    const ahead = !!(p && p.mobileOrder && f.ahead && at === null);
+    const dur = p ? p.mealMin : (base && base.mealMin) || 40;
+    const typ = !p || at !== null ? null : ahead && Number.isFinite(p.mobileWait) ? p.mobileWait : p.typicalWait;
+    const label = at !== null ? (at >= 16 * 60 ? 'Dinner' : 'Lunch') : slot ? (slot.id === 'dinner' ? 'Dinner' : 'Lunch') : 'Lunch';
+    const custom = !!p || (slots.length > 0 && f.slot !== slots[0].id);
+    return { place: p, slot, label, win, at, ahead, dur, typ, custom };
+  }
+
+  // Places grouped by service type, in the pack's order, each optionally filtered.
+  function placeGroups(pack, filter) {
+    const sv = (pack.dining && pack.dining.services) || [];
+    return sv.map(s => ({ service: s, places: places(pack).filter(p => p.service === s.id && (!filter || filter(p))) })).filter(g => g.places.length);
+  }
+
+  /* Move one stop in a fixed plan so it sits in time order, e.g. a dinner reservation.
+   * ids: stop ids in plan order (the first, the arrival, never moves); times: planned minute per id;
+   * Returns the new id order. Other stops keep their relative order. */
+  function moveByTime(ids, times, id, t) {
+    if (!ids.includes(id) || !Number.isFinite(t)) return ids.slice();
+    const rest = ids.filter(x => x !== id);
+    let k = rest.findIndex((x, i) => i > 0 && times[x] > t);
+    if (k < 0) k = rest.length;
+    return rest.slice(0, k).concat(id, rest.slice(k));
+  }
+
+  // Validate a saved setup against the pack: drop unknown ids, fall back to defaults.
+  // Returns { setup, fresh } where fresh means nothing usable was saved (show the picker).
+  function normalize(pack, saved) {
+    const d = defaults(pack);
+    if (!saved || typeof saved !== 'object' || saved.v !== VERSION) return { setup: d, fresh: true };
+    const known = new Set(pack.attractions.map(a => a.id));
+    const rides = Array.isArray(saved.rides) ? saved.rides.filter((id, i, a) => known.has(id) && a.indexOf(id) === i) : d.rides;
+    const arrival = pack.arrival.modes.some(m => m.id === saved.arrival) ? saved.arrival : d.arrival;
+    const heights = (pack.riderHeights || []).map(h => h.in);
+    const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
+    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food) }, fresh: false };
+  }
+
+  function arrivalMode(pack, id) {
+    return pack.arrival.modes.find(m => m.id === id) || pack.arrival.modes.find(m => m.id === pack.arrival.default);
+  }
+
+  // Keep the plan's stops that are chosen, plus any already done (history is never dropped).
+  // ids: stop ids in plan order, the first being the arrival stop, which is always kept.
+  function keepIds(ids, chosen, doneIds) {
+    const c = new Set(chosen), d = new Set(doneIds || []);
+    return ids.filter((id, i) => i === 0 || c.has(id) || d.has(id));
+  }
+
+  /* Re-time a fixed (hand-made) plan after stops were removed or the first walk changed.
+   * items, in plan order, each { t, dwell, walkIn, fixed }:
+   *   t      planned minute in the original plan
+   *   dwell  minutes spent at the stop before walking on (original gap minus the original walk out)
+   *   walkIn minutes of walking from the previous kept item
+   *   fixed  true for shows and meals: never earlier than planned
+   * With nothing removed and the original walks, every time comes back unchanged.
+   */
+  function retimeFixed(items) {
+    const out = []; let prevEnd = null;
+    items.forEach((it, k) => {
+      let t;
+      if (k === 0) t = it.t;
+      else { const reach = prevEnd + it.walkIn; t = it.fixed ? Math.max(it.t, reach) : reach; }
+      out.push(t); prevEnd = t + Math.max(0, it.dwell || 0);
+    });
+    return out;
+  }
+
+  // 600 -> "10:00 AM"
+  function fmt(v) {
+    v = Math.round(v); let h = Math.floor(v / 60) % 24; const m = ((v % 60) + 60) % 60;
+    const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + String(m).padStart(2, '0') + ' ' + ap;
+  }
+
+  function diff(before, after) {
+    const a = new Set(before), b = new Set(after);
+    return { added: after.filter(id => !a.has(id)), removed: before.filter(id => !b.has(id)) };
+  }
+
+  // Short line for the plan card, e.g. "8 rides, 2 shows, lunch" or "..., dinner at Atlantic 6:00 PM".
+  function summary(pack, ids, food) {
+    const by = {}; for (const a of pack.attractions) by[a.id] = a;
+    let r = 0, s = 0, m = false;
+    for (const id of ids) { const a = by[id]; if (!a) continue; if (a.kind === 'ride') r++; else if (a.kind === 'show') s++; else if (a.kind === 'meal') m = true; }
+    const parts = [];
+    if (r) parts.push(r + (r === 1 ? ' ride' : ' rides'));
+    if (s) parts.push(s + (s === 1 ? ' show' : ' shows'));
+    if (m) {
+      const ml = meal(pack, food, null); let t = ml.label.toLowerCase();
+      if (ml.place) t += ' at ' + (ml.place.short || ml.place.name);
+      if (ml.at !== null) t += ' ' + fmt(ml.at);
+      parts.push(t);
+    }
+    return parts.length ? parts.join(', ') : 'nothing chosen yet';
+  }
+
+  /* ---------- the visit day ----------
+   * A day is { v: 1, date: 'YYYY-MM-DD' (park time zone), askedOn?: date }. Progress (done stops) is
+   * stored per date, so going back to a date brings its progress back. */
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  function isDate(s) { return typeof s === 'string' && ISO.test(s) && !isNaN(Date.parse(s + 'T12:00:00Z')); }
+
+  // Today's date in the park's time zone, as YYYY-MM-DD.
+  function todayIn(timeZone, now) {
+    const f = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    const p = {}; for (const x of f.formatToParts(now || new Date())) p[x.type] = x.value;
+    return p.year + '-' + p.month + '-' + p.day;
+  }
+
+  // "2026-12-19" -> "Sat, Dec 19" (adds the year when it isn't this year's).
+  function dayLabel(date, today) {
+    if (!isDate(date)) return '';
+    const d = new Date(date + 'T12:00:00Z');
+    const o = { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' };
+    if (isDate(today) && today.slice(0, 4) !== date.slice(0, 4)) o.year = 'numeric';
+    return new Intl.DateTimeFormat('en-US', o).format(d);
+  }
+
+  // What to do with the saved day when the app opens:
+  //   'current' - it is today or a future (planned) day: keep it
+  //   'roll'    - it is in the past with nothing done: quietly move it to today
+  //   'ask'     - it is in the past with progress: offer a new day (once per day)
+  function dayStatus(day, today, doneCount) {
+    if (!day || !isDate(day.date) || day.date >= today) return 'current';
+    if (!doneCount) return 'roll';
+    return day.askedOn === today ? 'current' : 'ask';
+  }
+
+  function normalizeDay(saved, today) {
+    if (saved && saved.v === 1 && isDate(saved.date)) return { v: 1, date: saved.date, askedOn: isDate(saved.askedOn) ? saved.askedOn : undefined };
+    return { v: 1, date: today };
+  }
+
+  return { VERSION, isDate, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+    places, place, placeGroups, meal, moveByTime };
+})();
+if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;
+
+</script>
 <script>
 {
 const RAW=`B|Monsters Unchained: The Frankenstein Experiment|||96,444 98,-18 10,53 -14,2 4,19 8,0 1,2 0,4 -1,0 0,2 -2,0 -4,0 0,2 1,0 0,3 3,1 0,2 1,0 -1,7 -1,3 -3,-1 -1,3 -1,0 0,2 4,1 0,1 2,0 0,1 -1,6 -6,0 0,3 -1,0 -6,-1 0,-2 -16,-1 1,-30 -61,11 -14,-75
@@ -739,6 +1379,7 @@ B|The Oak and Star Tavern|||298,560 10,11 4,-3 3,2 2,-2 3,3 3,-3 4,4 5,-4 4,4 7,
 const STOPS=[{"id":"start","xy":[722,757]},{"id":"drr","xy":[701,409],"via":[]},{"id":"wing","xy":[716,441],"via":[[699,445]]},{"id":"fyre","xy":[707,507],"via":[[706,450]]},{"id":"show1","xy":[732,566],"via":[]},{"id":"ministry","xy":[449,240],"via":[]},{"id":"cirque","xy":[474.6,250.0],"via":[]},{"id":"lunch","xy":[419.0,585.0],"via":[]},{"id":"mario","xy":[449.1,698.9],"via":[[461,594],[461,603],[456,640],[441,660]]},{"id":"mine","xy":[394.5,749.0],"via":[]},{"id":"yoshi","xy":[416,689],"via":[]},{"id":"monsters","xy":[203.0,504.0],"via":[[441,660],[456,640],[461,603],[461,594],[310,482]]},{"id":"werewolf","xy":[262.0,571.0],"via":[]},{"id":"stardust","xy":[528,384],"via":[[310,482]]},{"id":"carousel","xy":[452,524],"via":[]}];
 const LEGS=[{"frm":"start","to":"drr","path":[[722.0,757.0],[627.0,663.0],[628.0,658.0],[632.5,651.3],[630.5,650.3],[633.5,641.3],[632.0,638.8],[628.5,633.3],[625.8,633.1],[625.4,633.2],[624.5,632.7],[623.8,631.3],[620.5,629.8],[616.0,623.3],[607.5,618.0],[601.0,611.8],[605.5,602.3],[598.0,599.0],[585.6,592.4],[575.1,582.9],[562.0,565.0],[559.0,556.0],[553.0,542.0],[554.0,531.0],[557.0,524.0],[562.0,521.0],[567.0,515.0],[572.0,513.0],[585.3,512.0],[589.0,512.0],[590.0,513.0],[593.0,514.0],[595.0,512.0],[602.0,511.0],[601.0,504.0],[602.4,494.4],[609.5,485.5],[626.5,471.5],[650.0,449.0],[664.0,440.0],[685.0,432.0],[692.0,435.0],[701,409]],"m":524},{"frm":"drr","to":"wing","path":[[701.0,409.0],[692.0,435.0],[699.0,445.0],[706.0,450.0],[716,441]],"m":62},{"frm":"wing","to":"fyre","path":[[716.0,441.0],[706.0,450.0],[707.0,457.0],[704.0,469.0],[693.0,486.0],[703.0,498.0],[710.5,501.5],[707,507]],"m":84},{"frm":"fyre","to":"show1","path":[[707.0,507.0],[710.5,501.5],[718.0,505.0],[736.0,508.0],[743.0,513.0],[749.0,525.0],[750.0,539.2],[750.0,555.0],[732.0,565.0],[732,566]],"m":107},{"frm":"show1","to":"ministry","path":[[732.0,566.0],[732.0,565.0],[710.0,569.0],[659.0,538.0],[650.0,526.0],[618.0,528.0],[605.0,518.0],[598.0,521.0],[590.0,521.0],[579.0,526.0],[574.0,527.0],[568.0,526.0],[562.0,521.0],[557.0,524.0],[543.0,506.0],[530.0,497.0],[516.0,491.0],[511.0,482.0],[498.0,468.0],[499.0,458.0],[498.0,449.0],[494.0,441.0],[493.0,437.0],[500.0,425.0],[501.0,419.0],[496.0,390.0],[485.0,378.0],[470.0,367.0],[467.0,361.0],[467.0,357.0],[468.0,354.0],[468.0,351.0],[464.5,343.5],[467.0,333.0],[458.0,330.0],[460.0,325.0],[464.4,321.4],[469.0,321.0],[469.9,313.7],[469.5,313.5],[470.2,313.8],[470.2,313.8],[470.2,313.8],[470.2,313.8],[470.5,310.0],[471.0,310.0],[471.2,309.3],[481.5,266.2],[477.1,258.4],[447.9,250.6],[449,240]],"m":568},{"frm":"ministry","to":"cirque","path":[[449.0,240.0],[447.9,250.6],[471.3,256.9],[474.6,250.0]],"m":43},{"frm":"cirque","to":"lunch","path":[[474.6,250.0],[471.3,256.9],[477.1,258.4],[481.5,266.2],[471.2,309.3],[471.0,310.0],[470.5,310.0],[471.0,310.0],[470.9,310.0],[470.8,310.0],[470.2,313.8],[469.5,313.5],[469.9,313.7],[469.0,321.0],[457.0,320.0],[452.0,324.0],[448.0,336.0],[448.0,343.0],[443.0,355.0],[441.0,363.0],[436.0,364.0],[421.4,368.4],[414.0,374.0],[409.0,385.0],[424.0,391.0],[436.0,401.0],[445.0,415.0],[450.0,431.0],[450.0,447.0],[445.0,462.0],[435.0,476.0],[422.0,485.0],[414.0,510.0],[411.0,526.0],[412.0,535.0],[423.0,556.0],[420.0,570.0],[426.0,580.0],[419.0,585.0]],"m":422},{"frm":"lunch","to":"mario","path":[[419.0,585.0],[426.0,580.0],[434.0,585.0],[461.0,594.0],[461.0,603.0],[456.0,640.0],[451.5,653.6],[451.0,655.0],[448.0,655.0],[441.6,660.6],[441.0,661.0],[441.0,660.0],[441.0,665.0],[440.0,669.0],[436.0,671.0],[434.0,674.0],[434.0,681.0],[437.0,682.0],[449.1,698.9]],"m":170},{"frm":"mario","to":"mine","path":[[449.1,698.9],[437.0,682.0],[434.0,681.0],[434.0,674.0],[431.0,671.0],[426.0,668.0],[425.0,664.0],[418.0,664.0],[405.0,666.0],[393.0,678.0],[381.4,693.4],[379.0,697.0],[377.0,706.0],[377.0,723.0],[374.0,746.0],[382.0,749.0],[394.5,749.0]],"m":176},{"frm":"mine","to":"yoshi","path":[[394.5,749.0],[382.0,749.0],[374.0,746.0],[377.0,723.0],[377.0,706.0],[379.0,697.0],[393.0,678.0],[405.0,666.0],[418.0,664.0],[425.0,664.0],[426.0,668.0],[431.0,671.0],[434.0,674.0],[434.0,681.0],[416,689]],"m":172},{"frm":"yoshi","to":"monsters","path":[[416.0,689.0],[434.0,681.0],[434.0,674.0],[436.0,671.0],[440.0,669.0],[441.0,665.0],[441.0,660.0],[441.0,661.0],[441.6,660.6],[448.0,655.0],[451.0,655.0],[456.0,640.0],[461.0,603.0],[461.0,594.0],[448.8,590.0],[445.0,588.0],[440.0,567.0],[423.0,556.0],[412.0,535.0],[401.6,525.5],[386.0,515.0],[383.0,517.0],[379.0,517.0],[376.0,515.0],[373.0,511.0],[373.0,507.0],[356.0,496.0],[350.0,498.0],[339.7,497.1],[333.0,493.0],[333.0,473.5],[327.7,470.0],[310.0,480.0],[310.0,482.0],[310.0,480.0],[303.0,484.0],[302.0,484.0],[291.0,480.0],[288.0,481.0],[287.0,484.0],[287.0,486.0],[283.0,489.0],[276.0,491.0],[263.0,491.0],[239.0,515.0],[232.0,506.0],[225.0,506.0],[218.0,501.0],[210.0,502.0],[208.0,505.0],[203.0,504.0]],"m":482},{"frm":"monsters","to":"werewolf","path":[[203.0,504.0],[208.0,505.0],[210.0,502.0],[218.0,501.0],[225.0,506.0],[232.0,506.0],[239.0,515.0],[248.0,521.0],[255.0,527.0],[265.0,545.0],[264.7,552.7],[263.0,556.0],[258.0,560.0],[262.0,571.0]],"m":114},{"frm":"werewolf","to":"stardust","path":[[262.0,571.0],[258.0,560.0],[263.0,556.0],[264.7,552.7],[265.0,545.0],[255.0,527.0],[248.0,521.0],[239.0,515.0],[263.0,491.0],[276.0,491.0],[283.0,489.0],[287.0,486.0],[287.0,484.0],[288.0,481.0],[291.0,480.0],[302.0,484.0],[303.0,484.0],[310.0,480.0],[310.0,482.0],[310.0,480.0],[310.6,479.6],[333.0,467.0],[328.0,461.0],[320.0,460.0],[320.0,449.0],[318.0,441.0],[329.0,437.0],[332.0,434.0],[334.0,428.0],[344.0,426.0],[354.0,408.0],[367.0,397.0],[377.4,389.4],[392.0,383.0],[409.0,385.0],[414.0,374.0],[422.0,368.0],[436.0,364.0],[453.0,362.0],[470.0,367.0],[478.8,373.4],[485.0,378.0],[496.0,390.0],[497.0,394.0],[507.0,390.0],[524.0,381.0],[528,384]],"m":486},{"frm":"stardust","to":"carousel","path":[[528.0,384.0],[524.0,381.0],[507.0,390.0],[497.0,394.0],[501.0,419.0],[500.0,425.0],[493.0,437.0],[494.0,441.0],[498.0,449.0],[499.0,458.0],[498.0,468.0],[481.0,463.0],[472.0,462.0],[440.0,468.0],[440.0,469.0],[435.0,476.0],[422.0,485.0],[413.7,511.5],[411.0,526.0],[412.0,535.0],[442.0,532.0],[452,524]],"m":292}];
 const STEPS=[{"time": "9:00 AM", "type": "go", "badge": "Arrive", "title": "Parking to security", "short": "Security", "desc": "From the regular paid lots (Parking North and South), walk to the walkway between the two lots and head west toward the gold Chronos tower, about 7 minutes from the middle of the lots. Tap Save my car spot when you park. At security keep to the left lanes, then wait by the Chronos gate. The park opens at 10:00.", "meta": "Walk ~7 min, about 450 m from the middle of the lots · doors open 10:00 AM", "walk": 7, "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead."}, {"time": "10:00 AM", "type": "no", "badge": "No Express", "title": "Dragon Racer's Rally", "short": "Dragon Racer's Rally", "desc": "At opening: through the Chronos gate, past the Luna statue, keep RIGHT through Celestial Park, take the first portal on the right into Isle of Berk, then go LEFT. Regular line. 48 in minimum. Free cubbies for bags.", "meta": "Walk about 9 min · 524 m from stop 0", "walk": 9, "cue": "Two tall dragon-riding trainer arms that lift riders up to about 67 feet, on Berk's left side after the rock portal."}, {"time": "10:45 AM", "type": "ex", "badge": "Express", "title": "Hiccup's Wing Gliders", "short": "Wing Gliders", "desc": "Right next door, deeper along Berk's left side. The queue area is by Hiccup's workshop. Lockers at the ride.", "meta": "Walk about 1 min · 62 m from stop 1", "walk": 1, "cue": "The family coaster's queue area by Hiccup's workshop, just past Dragon Racer's Rally."}, {"time": "11:05 AM", "type": "ex", "badge": "Express", "title": "Fyre Drill", "short": "Fyre Drill", "desc": "Down Berk's lagoon path. Water-cannon boats: expect to get wet.", "meta": "Walk about 2 min · 84 m from stop 2", "walk": 2, "cue": "Boats on Berk's lagoon with water cannons."}, {"time": "11:25 AM", "type": "show", "badge": "Show", "title": "The Untrainable Dragon", "short": "Untrainable Dragon", "desc": "Theater on Berk's right side, near the portal path. Check today's show times in the Universal app.", "meta": "Walk about 2 min · 107 m from stop 3", "walk": 2, "cue": "The large theater building on Berk's right side, along the lagoon path."}, {"time": "12:15 PM", "type": "ex", "badge": "Express", "title": "Harry Potter and the Battle at the Ministry", "short": "Battle at the Ministry", "desc": "Back out through the Berk portal, right along Celestial Park past Meteor Astropub, then the Paris street portal into Ministry of Magic.", "meta": "Walk about 9 min · 568 m from stop 4", "walk": 9, "cue": "Go through the Paris street portal, then follow the signs for the Ministry ride."}, {"time": "1:00 PM", "type": "show", "badge": "Show", "title": "Le Cirque Arcanus", "short": "Le Cirque Arcanus", "desc": "A few steps away in the same Paris street. Check show times in the app.", "meta": "Walk about 1 min · 43 m from stop 5", "walk": 1, "cue": "The circus theater in the same Paris street area."}, {"time": "1:45 PM", "type": "food", "badge": "Lunch", "title": "Lunch (Pizza Moon is closest to your next ride)", "short": "Lunch", "desc": "Back through the Ministry portal and around the west side of the Cosmos Fountain. Pizza Moon sits right by the Super Nintendo World warp pipe. Any spot works; the map's Food button shows them all.", "meta": "Walk about 7 min · 422 m from stop 6", "walk": 7, "cue": "Pizza Moon, right beside the green warp pipe into Super Nintendo World."}, {"time": "2:30 PM", "type": "ex", "badge": "Express", "title": "Mario Kart: Bowser's Challenge", "short": "Mario Kart", "desc": "Through the green warp pipe into Super Nintendo World. Bowser's castle is the big building. Path inside is approximate.", "meta": "Walk about 3 min · 170 m from stop 7", "walk": 3, "cue": "Bowser's castle, the biggest building in Super Nintendo World."}, {"time": "3:00 PM", "type": "ex", "badge": "Express", "title": "Mine-Cart Madness", "short": "Mine-Cart Madness", "desc": "In Donkey Kong Country, at the back of Super Nintendo World.", "meta": "Walk about 3 min · 176 m from stop 8", "walk": 3, "cue": "Donkey Kong Country, at the back of Super Nintendo World."}, {"time": "3:30 PM", "type": "ex", "badge": "Express", "title": "Yoshi's Adventure", "short": "Yoshi's Adventure", "desc": "Back toward the land's center.", "meta": "Walk about 3 min · 172 m from stop 9", "walk": 3, "cue": "Yoshi's ride, toward the middle of Super Nintendo World."}, {"time": "4:15 PM", "type": "ex", "badge": "Express", "title": "Monsters Unchained: The Frankenstein Experiment", "short": "Monsters Unchained", "desc": "Out the warp pipe, left around Celestial Park to the Dark Universe gate, then through Darkmoor village. Lockers at the ride.", "meta": "Walk about 8 min · 482 m from stop 10", "walk": 8, "cue": "Darkmoor village past the Dark Universe gate. Lockers are at the entrance."}, {"time": "5:00 PM", "type": "ex", "badge": "Express", "title": "Curse of the Werewolf", "short": "Curse of the Werewolf", "desc": "A short walk within Dark Universe.", "meta": "Walk about 2 min · 114 m from stop 11", "walk": 2, "cue": "The coaster inside Dark Universe's village."}, {"time": "5:45 PM", "type": "ex", "badge": "Express", "title": "Stardust Racers", "short": "Stardust Racers", "desc": "Back through the Dark Universe gate, around the north side of the Cosmos Fountain. The entrance is by Meteor Astropub. Lockers are required: loose items go in them.", "meta": "Walk about 8 min · 486 m from stop 12", "walk": 8, "cue": "Meteor Astropub, which sits just outside the entrance, with the giant coaster tracks overhead."}, {"time": "6:15 PM", "type": "ex", "badge": "Express", "title": "Constellation Carousel", "short": "Carousel", "desc": "Down to the domed carousel on the lake island. After this: re-rides, character meets, shopping and the nighttime show. Check the app for its time.", "meta": "Walk about 5 min · 292 m from stop 13", "walk": 5, "cue": "The domed carousel on the island in the lake."}];
+const PACK={"id":"epic-universe","name":"Universal Epic Universe","timeZone":"America/New_York","live":{"provider":"themeparks.wiki","name":"ThemeParks.wiki","entityId":"12dbb85b-265f-44e6-bccf-f1faa17211fc"},"hours":{"open":"10:00 AM","close":"10:00 PM","note":"Posted hours for 12/19. Check the park's app that morning."},"lunchWindow":["11:30 AM","2:30 PM"],"mealSlots":[{"id":"lunch","label":"Lunch","window":["11:30 AM","2:30 PM"],"hint":"11:30 AM to 2:30 PM, placed where it fits best"},{"id":"early","label":"Early lunch","window":["11:00 AM","12:00 PM"],"hint":"11 AM to noon, ahead of the lunch rush"},{"id":"late","label":"Late lunch","window":["1:30 PM","3:00 PM"],"hint":"1:30 to 3 PM, after the lunch rush"},{"id":"dinner","label":"Dinner","window":["5:00 PM","7:30 PM"],"hint":"5 to 7:30 PM"}],"crowdCurve":[[540,0.45],[600,0.55],[660,0.8],[720,0.95],[780,1],[840,1],[900,0.97],[960,0.93],[1020,0.88],[1080,0.82],[1140,0.75],[1200,0.65],[1260,0.5],[1320,0.4]],"typicalDownMin":30,"weather":{"provider":"nws","name":"US National Weather Service","note":"Hourly forecast for the park area. Thunderstorm and rain chances feed the planner's storm risk; this is an estimate, not the park's own call."},"lands":[{"id":"celestial","name":"Celestial Park"},{"id":"berk","name":"Isle of Berk"},{"id":"ministry","name":"Ministry of Magic"},{"id":"nintendo","name":"Super Nintendo World"},{"id":"dark","name":"Dark Universe"}],"lineSkip":{"id":"express","name":"Universal Express","plan":"Express plan","planHint":"A fixed order built around an Express Pass"},"riderHeights":[{"in":null,"label":"Everyone 48 in+"},{"in":40,"label":"40 to 47 in"},{"in":34,"label":"34 to 39 in"},{"in":0,"label":"Under 34 in"}],"presets":[{"id":"all","label":"Everything","rule":{}},{"id":"thrills","label":"Big thrills","rule":{"intensity":["thrill","moderate"],"shows":false}},{"id":"family","label":"Family","rule":{"intensity":["gentle","moderate"]}},{"id":"none","label":"Clear","rule":{"none":true}}],"arrival":{"default":"drive","modes":[{"id":"drive","label":"Drive and park","hint":"Paid lots, then about a 7 minute walk to security. Save your car spot.","car":true,"route":"lots","title":"Parking to security","short":"Security","desc":"From the regular paid lots (Parking North and South), walk to the walkway between the two lots and head west toward the gold Chronos tower, about 7 minutes from the middle of the lots. Tap Save my car spot when you park. At security keep to the left lanes, then wait by the Chronos gate. The park opens at 10:00.","meta":"Walk ~7 min, about 450 m from the middle of the lots · doors open 10:00 AM","cue":"The security tents and ticket scanners, then the tall gold Chronos tower ahead.","walk":7},{"id":"shuttle","label":"Universal hotel shuttle","hint":"Free resort buses stop at the bus loop by the front of the park. No parking.","title":"Shuttle bus to security","short":"Security","desc":"Universal's resort shuttle buses stop at the bus loop beside the valet loop, at the front of the park. Follow the signs a short way to the security tents, then wait by the Chronos gate. The park opens at 10:00. The bus loop isn't in the map data, so that short walk isn't drawn.","meta":"Bus loop to security: a short walk, not drawn · doors open 10:00 AM","cue":"The security tents and ticket scanners, then the tall gold Chronos tower ahead.","walk":5},{"id":"rideshare","label":"Rideshare or drop-off","hint":"Dropped off at the Ride Share area by the parking entrance, then a walk to security. No parking.","fromLot":"Ride Share","title":"Ride Share drop-off to security","short":"Security","desc":"Rideshare and drop-off cars use the Ride Share area at the front of the parking complex. It is mapped from OpenStreetMap, so follow the drop-off signs if the loop has moved. Follow the red route to the security tents, then wait by the Chronos gate. The park opens at 10:00.","meta":"Walk ~{min} min, about {m} m from the Ride Share area · doors open 10:00 AM","cue":"The security tents and ticket scanners, then the tall gold Chronos tower ahead.","walk":7},{"id":"walk","label":"Walk from a nearby hotel","hint":"Such as Stella Nova, about 10 minutes on foot across the street. No parking.","title":"Walk in to security","short":"Security","desc":"From a nearby hotel such as Stella Nova (about 10 minutes across the street), follow the signs to the security tents, then wait by the Chronos gate. The park opens at 10:00. The walk from the hotels isn't in the map data, so it isn't drawn.","meta":"Walk to security: follow park signs, not drawn · doors open 10:00 AM","cue":"The security tents and ticket scanners, then the tall gold Chronos tower ahead.","walk":10},{"id":"helios","label":"Helios Grand hotel guest","hint":"The hotel's own park entrance from the lobby, at the back of the park near Dark Universe and the Ministry.","xy":[293,394],"title":"Helios Grand hotel entrance","short":"Hotel entrance","desc":"Use the hotel's own park entrance from the lobby. It brings you in at the back of the park, between Dark Universe and the Ministry of Magic, instead of the main Chronos gate. In the morning it is for Helios Grand guests only. Check entry times and any bag check with the hotel that morning. The park opens at 10:00.","meta":"Hotel lobby entrance, mapped from OpenStreetMap · doors open 10:00 AM","cue":"The hotel's park entrance off the lobby.","firstLegNote":"You come in at the back of the park, not the Chronos gate, so follow the red route rather than the gate directions here.","walk":0}]},"attractions":[{"id":"stardust","name":"Stardust Racers","land":"celestial","kind":"ride","intensity":"thrill","minHeightIn":48,"outdoor":true,"rideMin":4,"typicalWait":65},{"id":"carousel","name":"Constellation Carousel","land":"celestial","kind":"ride","intensity":"gentle","companionUnderIn":48,"outdoor":true,"rideMin":6,"typicalWait":15},{"id":"drr","name":"Dragon Racer's Rally","land":"berk","kind":"ride","intensity":"thrill","minHeightIn":48,"outdoor":true,"rideMin":4,"typicalWait":50},{"id":"wing","name":"Hiccup's Wing Gliders","land":"berk","kind":"ride","intensity":"moderate","minHeightIn":40,"companionUnderIn":48,"outdoor":true,"rideMin":4,"typicalWait":40},{"id":"fyre","name":"Fyre Drill","land":"berk","kind":"ride","intensity":"gentle","companionUnderIn":48,"outdoor":true,"rideMin":6,"typicalWait":20,"note":"you will get wet"},{"id":"show1","name":"The Untrainable Dragon","land":"berk","kind":"show","showMin":25},{"id":"ministry","name":"Harry Potter and the Battle at the Ministry","land":"ministry","kind":"ride","intensity":"moderate","minHeightIn":40,"companionUnderIn":48,"rideMin":10,"typicalWait":75},{"id":"cirque","name":"Le Cirque Arcanus","land":"ministry","kind":"show","showMin":25},{"id":"mario","name":"Mario Kart: Bowser's Challenge","land":"nintendo","kind":"ride","intensity":"moderate","minHeightIn":40,"companionUnderIn":48,"rideMin":10,"typicalWait":55},{"id":"mine","name":"Mine-Cart Madness","land":"nintendo","kind":"ride","intensity":"moderate","minHeightIn":40,"companionUnderIn":48,"outdoor":true,"rideMin":5,"typicalWait":70},{"id":"yoshi","name":"Yoshi's Adventure","land":"nintendo","kind":"ride","intensity":"gentle","minHeightIn":34,"companionUnderIn":48,"outdoor":true,"rideMin":7,"typicalWait":35},{"id":"monsters","name":"Monsters Unchained: The Frankenstein Experiment","land":"dark","kind":"ride","intensity":"thrill","minHeightIn":48,"rideMin":9,"typicalWait":45},{"id":"werewolf","name":"Curse of the Werewolf","land":"dark","kind":"ride","intensity":"thrill","minHeightIn":40,"companionUnderIn":48,"outdoor":true,"rideMin":4,"typicalWait":40},{"id":"lunch","name":"Lunch break","land":null,"kind":"meal","mealMin":40}],"dining":{"services":[{"id":"quick","label":"Quick service","hint":"Order at a counter or ahead in the app"},{"id":"table","label":"Table service","hint":"Sit-down, reservations recommended"},{"id":"snack","label":"Snacks","hint":"Carts and kiosks, little or no seating"},{"id":"bar","label":"Bars","hint":"Drinks and light bites"}],"reservations":{"how":"Book online through Universal Orlando's dining reservations page.","url":"https://www.universalorlando.com/web/en/us/plan-your-visit/dining-experiences/reservations"},"mobileOrder":{"how":"Order in the Universal Orlando Resort app, then tap Prepare My Order when you get there.","url":"https://www.universalorlando.com/web/en/us/plan-your-visit/mobile-food-ordering"},"places":[{"id":"pizza-moon","name":"Pizza Moon","land":"celestial","service":"quick","food":"Pizza","reservations":false,"mobileOrder":true,"mealMin":35,"typicalWait":15,"mobileWait":5,"xy":[408.0,594.0]},{"id":"oak-star","name":"The Oak & Star Tavern","land":"celestial","service":"quick","food":"Barbecue","reservations":false,"mobileOrder":null,"mealMin":35,"typicalWait":15,"mobileWait":5,"xy":[330.6,545.3]},{"id":"meteor","name":"Meteor Astropub","land":"celestial","service":"quick","food":"Quick bites","reservations":false,"mobileOrder":true,"mealMin":35,"typicalWait":15,"mobileWait":5,"xy":[461.4,397.9]},{"id":"comet-dogs","name":"Comet Dogs","land":"celestial","service":"quick","food":"Hot dogs","reservations":false,"mobileOrder":null,"mealMin":25,"typicalWait":10,"mobileWait":5,"xy":[488.2,581.4]},{"id":"starbucks","name":"Starbucks","land":"celestial","service":"quick","food":"Coffee and pastries","reservations":false,"mobileOrder":null,"mealMin":20,"typicalWait":15,"mobileWait":5,"xy":[382.6,534.2]},{"id":"atlantic","name":"Atlantic","land":"celestial","service":"table","food":"Seafood and steak","reservations":true,"mobileOrder":null,"mealMin":75,"typicalWait":45,"mobileWait":null,"xy":[536.7,630.5]},{"id":"blue-dragon","name":"The Blue Dragon Pan-Asian Restaurant","short":"The Blue Dragon","land":"celestial","service":"table","food":"Pan-Asian","reservations":true,"mobileOrder":null,"mealMin":70,"typicalWait":40,"mobileWait":null,"xy":[306.7,426.0]},{"id":"toadstool","name":"Toadstool Cafe","land":"nintendo","service":"quick","food":"Mushroom Kingdom themed meals","reservations":false,"mobileOrder":true,"mealMin":40,"typicalWait":35,"mobileWait":15,"note":"The most in-demand place to eat, so waits can be long. Check the Universal app for its current wait.","xy":[445.0,677.0]},{"id":"mead-hall","name":"Mead Hall","land":"berk","service":"quick","food":"Viking feast fare","reservations":false,"mobileOrder":true,"mealMin":40,"typicalWait":15,"mobileWait":5,"xy":[732.7,480.0]},{"id":"spit-fyre","name":"Spit Fyre Grill","land":"berk","service":"quick","food":"Grilled food","reservations":false,"mobileOrder":null,"mealMin":30,"typicalWait":15,"mobileWait":5,"xy":[665.5,560.8]},{"id":"hooligans","name":"Hooligan's Grog & Gruel","land":"berk","service":"quick","food":"Snacks and mac and cheese cones","reservations":false,"mobileOrder":true,"mealMin":25,"typicalWait":10,"mobileWait":5,"xy":[660.5,427.6]},{"id":"sirene","name":"Café L’air De La Sirène","land":"ministry","service":"quick","food":"Pastries and light meals","reservations":false,"mobileOrder":true,"mealMin":30,"typicalWait":15,"mobileWait":5,"xy":[446.1,280.4]},{"id":"gobelet","name":"Le Gobelet Noir","land":"ministry","service":"quick","food":"Themed meals in a candlelit setting","reservations":false,"mobileOrder":true,"mealMin":35,"typicalWait":15,"mobileWait":5,"xy":[518.0,279.0]},{"id":"stakehaus","name":"Das Stakehaus","land":"dark","service":"quick","food":"Gothic vampire themed meals","reservations":false,"mobileOrder":true,"mealMin":35,"typicalWait":15,"mobileWait":5,"xy":[252.0,477.0]},{"id":"burning-blade","name":"The Burning Blade Tavern","land":"dark","service":"quick","food":"Themed meals","reservations":false,"mobileOrder":true,"mealMin":30,"typicalWait":10,"mobileWait":5,"xy":[184.3,597.6]},{"id":"star-sui-bao","name":"Star Sui Bao","land":"celestial","service":"snack","food":"Kiosk","reservations":false,"mobileOrder":null,"mealMin":15,"typicalWait":10,"mobileWait":null,"xy":[528.4,529.4]},{"id":"frosty-moon","name":"Frosty Moon","land":"celestial","service":"snack","food":"Kiosk","reservations":false,"mobileOrder":null,"mealMin":15,"typicalWait":10,"mobileWait":null,"xy":[353.9,506.2]},{"id":"yoshi-snack","name":"Yoshi's Snack Island","land":"nintendo","service":"snack","food":"Snacks and drinks","reservations":false,"mobileOrder":null,"mealMin":15,"typicalWait":10,"mobileWait":null,"xy":[422.0,678.0]},{"id":"turbo-boost","name":"Turbo-Boost Treats","land":"nintendo","service":"snack","food":"Snacks","reservations":false,"mobileOrder":null,"mealMin":15,"typicalWait":10,"mobileWait":null,"xy":[398.0,658.0]},{"id":"bieraubeurre","name":"Bièraubeurre Cart","land":"ministry","service":"snack","food":"Butterbeer, ice cream and fudge","reservations":false,"mobileOrder":null,"mealMin":15,"typicalWait":10,"mobileWait":null,"xy":[456.0,246.0]},{"id":"de-lacey","name":"De Lacey's Cottage","land":"dark","service":"snack","food":"Kiosk","reservations":false,"mobileOrder":null,"mealMin":15,"typicalWait":10,"mobileWait":null,"xy":[187.4,551.6]},{"id":"celestiki","name":"CelesTiki","land":"celestial","service":"bar","food":"Tropical drinks","reservations":false,"mobileOrder":null,"mealMin":20,"typicalWait":10,"mobileWait":null,"xy":[349.8,490.1]},{"id":"bar-zenith","name":"Bar Zenith","land":"celestial","service":"bar","food":"Cocktails","reservations":false,"mobileOrder":null,"mealMin":20,"typicalWait":10,"mobileWait":null,"xy":[464.5,439.9]},{"id":"plastered-owl","name":"The Plastered Owl","land":"celestial","service":"bar","food":"Drinks","reservations":false,"mobileOrder":null,"mealMin":20,"typicalWait":10,"mobileWait":null,"xy":[376.6,555.6]},{"id":"bar-moonshine","name":"Bar Moonshine","land":"ministry","service":"bar","food":"Themed cocktails","reservations":false,"mobileOrder":null,"mealMin":20,"typicalWait":10,"mobileWait":null,"xy":[530.0,268.0]}]}};
 const LAT0=28.4435,LON0=-81.4477,KX=Math.cos(LAT0*Math.PI/180)*111320,KY=110574,X0=-470,Y0=-180;
 
 const F=[],PTS=[];
@@ -830,7 +1471,7 @@ new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=rende
   scene.add(root);
   if(tree)instance(tree,TREES,(M,t,i)=>{const s=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(s*(0.9+t.g*0.25),s,s*(0.9+t.g*0.25)))});
   if(lampP)instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,0,l.y-CY)});
-  parkLoaded=true;shKey='';loadMsg.style.display='none';kick()},
+  parkLoaded=true;if(NIGHT)nightScene();shKey='';loadMsg.style.display='none';kick()},
   ev=>{if(ev.total)loadMsg.textContent=`Loading 3D park… ${Math.round(ev.loaded/ev.total*100)}%`;else loadMsg.textContent=`Loading 3D park… ${(ev.loaded/1048576).toFixed(1)} MB`},
   err=>{loadMsg.innerHTML='The 3D model didn\'t load. <a href="lite.html" style="color:#fff;text-decoration:underline">Open the lite map</a>'});
 let FOUNTIM=null;const STARC=[],TRAINS=[];
@@ -856,12 +1497,12 @@ function ribbon(p,w,y,mat){const pos=[],idx=[];for(let i=0;i<p.length;i++){const
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;return m}
 const RM={case:new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),red:new THREE.MeshBasicMaterial({color:C(0xe0342b),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}),grey:new THREE.MeshBasicMaterial({color:C(0x4a5852),transparent:true,opacity:0.55,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5})};
 const activeLeg=i=>!S.custom&&(S.all||i===S.step-1);
-const activePaths=()=>{if(S.custom)return [S.custom.path];const a=LEGS.filter((L,i)=>activeLeg(i)).map(L=>L.path);if(S.step===0||S.all)a.push(parkPathCached());return a};
-function buildRoute(){const w=Math.max(2.4,Math.min(14,6/cam.s));const key=S.step+'|'+S.all+'|'+w.toFixed(1)+'|'+(S.custom?S.custom.id:'')+'|'+(CAR?CAR.t:'');if(key===routeKey)return;routeKey=key;
+const activePaths=()=>{if(S.custom)return [S.custom.path];const a=LEGS.filter((L,i)=>activeLeg(i)).map(L=>L.path);if(S.step===0||S.all){const pp=parkPathCached();if(pp.length>1)a.push(pp)}return a};
+function buildRoute(){const w=Math.max(2.4,Math.min(14,6/cam.s));const key=S.step+'|'+S.all+'|'+w.toFixed(1)+'|'+(S.custom?S.custom.id:'')+'|'+(CAR?CAR.t:'')+'|'+(ARR?ARR.id:'');if(key===routeKey)return;routeKey=key;
   while(routeG.children.length){const c=routeG.children.pop();c.geometry.dispose()}
   LEGS.forEach((L,i)=>{if(activeLeg(i)){routeG.add(ribbon(L.path,w+1.4,0.1,RM.case));routeG.add(ribbon(L.path,w,0.14,RM.red))}else routeG.add(ribbon(L.path,w*0.4,0.09,RM.grey))});
   if(S.custom){routeG.add(ribbon(S.custom.path,w+1.4,0.1,RM.case));routeG.add(ribbon(S.custom.path,w,0.14,RM.red))}
-  else if(S.step===0||S.all){const pp=parkPathCached();routeG.add(ribbon(pp,w+1.4,0.1,RM.case));routeG.add(ribbon(pp,w,0.14,RM.red))}}
+  else if((S.step===0||S.all)&&parkPathCached().length>1){const pp=parkPathCached();routeG.add(ribbon(pp,w+1.4,0.1,RM.case));routeG.add(ribbon(pp,w,0.14,RM.red))}}
 
 /* ---------- parking lots, center walkway, saved car ---------- */
 const PARKRAW=`PK|Parking North|1315,753 1313,751 1313,749 1312,600 1312,596 1312,559 1303,538 1299,530 1295,523 1289,517 1283,513 1278,510 1269,507 1264,507 1177,507 1107,507 1039,508 1029,510 1020,510 1010,514 1007,518 1002,535 976,536 975,670 977,674 981,677 981,679 980,680 969,679 968,679 968,762 1303,761 1315,753
@@ -1156,8 +1797,9 @@ const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
 }
 const inPark=(x,y)=>x>-60&&x<1360&&y>-80&&y<1080;
 let CAR=null;try{CAR=JSON.parse(localStorage.getItem('epicCar')||'null')}catch(e){CAR=null}
-function parkPath(){if(CAR){const r=walkRoute([CAR.x,CAR.y],STOPS[0].xy);return r.path}const i=WALK.findIndex(q=>q[0]===1160);return WALK.slice(Math.max(0,i))}
-let _pp=null,_ppk='';function parkPathCached(){const k=CAR?CAR.x+','+CAR.y:'';if(!_pp||k!==_ppk){_pp=parkPath();_ppk=k}return _pp}
+function arrFrom(){if(!ARR||!ARR.fromLot)return null;const L=LOTS.find(l=>l.n===ARR.fromLot);return L?cen(L.p):null}
+function parkPath(){const af=arrFrom();if(af)return walkRoute(af,STOPS[0].xy).path;if(ARR&&!ARR.car)return [];if(CAR){const r=walkRoute([CAR.x,CAR.y],STOPS[0].xy);return r.path}const i=WALK.findIndex(q=>q[0]===1160);return WALK.slice(Math.max(0,i))}
+let _pp=null,_ppk='';function parkPathCached(){const k=(CAR?CAR.x+','+CAR.y:'')+(ARR?ARR.id:'');if(!_pp||k!==_ppk){_pp=parkPath();_ppk=k}return _pp}
 function pathLen(p){let m=0;for(let i=1;i<p.length;i++)m+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return Math.round(m)}
 function saveCar(){if(!S.gps){say('Tap Locate me first, wait for the blue dot, then save your car.');setTimeout(()=>say(''),6000);return}CAR={x:S.gps.x,y:S.gps.y,t:Date.now()};try{localStorage.setItem('epicCar',JSON.stringify(CAR))}catch(e){}_pp=null;routeKey='';occKey='';render();req();say('Car spot saved. Find › My car walks you back to it.');setTimeout(()=>say(''),5000)}
 function clearCar(){CAR=null;try{localStorage.removeItem('epicCar')}catch(e){}_pp=null;routeKey='';occKey='';render();req()}
@@ -1188,7 +1830,7 @@ function badges(){const placed=[];BQ.sort((a,b)=>(b.on-a.on)||(a.lv.c==='dn'?-1:
 function gpsDot(){const g=S.gps;const n=28;ctx.beginPath();for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;const s=P(g.x+Math.cos(a)*g.acc,g.y+Math.sin(a)*g.acc,0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}ctx.fillStyle='rgba(26,115,232,.16)';ctx.fill();ctx.strokeStyle='rgba(26,115,232,.5)';ctx.lineWidth=1;ctx.stroke();
   if(S.head!=null){const h=S.head*Math.PI/180,L=Math.max(24,70/cam.s),w=0.45;const c0=P(g.x,g.y,0),c1=P(g.x+Math.sin(h-w)*L,g.y-Math.cos(h-w)*L,0),c2=P(g.x+Math.sin(h+w)*L,g.y-Math.cos(h+w)*L,0);const gr=ctx.createLinearGradient(c0[0],c0[1],(c1[0]+c2[0])/2,(c1[1]+c2[1])/2);gr.addColorStop(0,'rgba(26,115,232,.75)');gr.addColorStop(1,'rgba(26,115,232,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.lineTo(c2[0],c2[1]);ctx.closePath();ctx.fill()}
   const s=P(g.x,g.y,0);if(ANIM.on){const ph=(ANIM.t%1.8)/1.8;ctx.strokeStyle=`rgba(26,115,232,${0.55*(1-ph)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(s[0],s[1],10+ph*20,0,7);ctx.stroke()}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],7,0,7);ctx.fill()}
-function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=col;ctx.fillText(t,x,y)};
+function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(12,9,7,.9)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#e6b993':col;ctx.fillText(t,x,y)};
   if(S.gps){const s=P(S.gps.x,S.gps.y,0);put(s[0],S.head!=null?s[1]+30:s[1]-12,'You','700 13px Figtree,sans-serif','#1a73e8')}
   STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'700 15px Figtree,sans-serif':'700 13px Figtree,sans-serif',on?'#14211c':'#3b4a43')});
   const zt=st>0.05;
@@ -1247,17 +1889,25 @@ function fit(pts,pad){if(!W)return;const PL=12,PR=58,PT=52,PB=78;let cx=0,cy=0;f
   req()}
 function fitAll(){const p=[];for(const l of LANDS)p.push(...l.p);fit(p,10)}
 function focus(i){glide(()=>focusNow(i))}
-function focusNow(i){if(S.custom){fit(S.custom.path,110);cam.s=Math.min(cam.s,4.2);req();return}if(S.all){fitAll();return}const pts=i===0?[...parkPathCached(),[660,700]]:LEGS[i-1].path;fit(pts,110);cam.s=Math.min(cam.s,4.2);req()}
+function focusNow(i){if(S.custom){fit(S.custom.path,110);cam.s=Math.min(cam.s,4.2);req();return}if(S.all){fitAll();return}const pp0=i===0?parkPathCached():null;const pts=i===0?(pp0.length>1?[...pp0,[660,700]]:LEGS[0]?LEGS[0].path:[STOPS[0].xy,[STOPS[0].xy[0]+60,STOPS[0].xy[1]+60]]):LEGS[i-1].path;fit(pts,110);cam.s=Math.min(cam.s,4.2);req()}
 const TC={no:'#ef6c00',ex:'#1f8a4c',show:'#6a3fc2',food:'#8d5a2b',go:'#1a73e8'};
 const info=document.getElementById('info'),nowB=document.getElementById('now'),list=document.getElementById('list'),doneB=document.getElementById('done');
 const pm=s=>{const m=s.match(/(\d+):(\d+)\s*(AM|PM)/);let h=+m[1]%12;if(m[3]==='PM')h+=12;return h*60+ +m[2]};
 const fmt=v=>{v=Math.round(v);let h=Math.floor(v/60)%24,m=((v%60)+60)%60;const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
 const A=STEPS.map(s=>pm(s.time));
-const KEY='epicDay1219done',KEYID='epicDay1219doneById';let DONE={},DONEID={};
-try{DONEID=JSON.parse(localStorage.getItem(KEYID)||'null');if(!DONEID){DONEID={};const old=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in old)if(STOPS[+k])DONEID[STOPS[+k].id]=old[k]}}catch(e){DONEID={}}
+/* the visit day: a date in the park's time zone; done stops are saved per date, on this device only */
+const DAYKEY='parkDay:'+PACK.id,TODAY=()=>PLANSETUP.todayIn(PACK.timeZone);
+let VDAY;try{VDAY=PLANSETUP.normalizeDay(JSON.parse(localStorage.getItem(DAYKEY)||'null'),TODAY())}catch(e){VDAY=PLANSETUP.normalizeDay(null,TODAY())}
+const saveDay=()=>{try{localStorage.setItem(DAYKEY,JSON.stringify(VDAY))}catch(e){}};
+const doneKey=d=>'parkDone:'+PACK.id+':'+(d||VDAY.date);
+const loadDone=d=>{try{const v=JSON.parse(localStorage.getItem(doneKey(d))||'null');return v&&typeof v==='object'?v:{}}catch(e){return {}}};
+let DONE={},DONEID=loadDone();
+// one-time move of progress saved by earlier versions (one fixed day, index or id keyed) into the current day
+try{const LK='epicDay1219done',LKID='epicDay1219doneById';const oid=JSON.parse(localStorage.getItem(LKID)||'null'),old=JSON.parse(localStorage.getItem(LK)||'null');
+  if(oid||old){if(!Object.keys(DONEID).length){if(oid)DONEID=oid;else for(const k in old)if(STOPS[+k])DONEID[STOPS[+k].id]=old[k];localStorage.setItem(doneKey(),JSON.stringify(DONEID))}localStorage.removeItem(LK);localStorage.removeItem(LKID)}}catch(e){}
 const syncDone=()=>{DONE={};STOPS.forEach((s,i)=>{if(DONEID[s.id]!==undefined)DONE[i]=DONEID[s.id]})};syncDone();
-const save=()=>{DONEID={};for(const k in DONE)if(STOPS[+k])DONEID[STOPS[+k].id]=DONE[k];try{localStorage.setItem(KEYID,JSON.stringify(DONEID))}catch(e){}};
+const save=()=>{DONEID={};for(const k in DONE)if(STOPS[+k])DONEID[STOPS[+k].id]=DONE[k];try{localStorage.setItem(doneKey(),JSON.stringify(DONEID))}catch(e){}};
 function proj(){const ks=Object.keys(DONE).map(Number);const t=A.slice();if(!ks.length)return {t,shift:0,k:-1};const k=Math.max(...ks);let shift=0;
   if(k+1<A.length){let arr=DONE[k]+STEPS[k+1].walk;if(k+1===1)arr=Math.max(arr,A[1]);shift=Math.round(arr-A[k+1])}
   for(let j=k+1;j<A.length;j++)t[j]=A[j]+shift;return {t,shift,k}}
@@ -1265,11 +1915,57 @@ function proj(){const ks=Object.keys(DONE).map(Number);const t=A.slice();if(!ks.
 /* ---------- Smart standby mode: re-orders the day from live waits, ride status, show times and walking ---------- */
 const CSTEPS=STEPS.map(s=>Object.assign({},s)),CSTOPS=STOPS.slice(),CLEGS=LEGS.slice(),CA=A.slice();
 const CIDX={};CSTOPS.forEach((s,i)=>CIDX[s.id]=i);
+const ORIGWALK=CSTEPS.map(s=>s.walk),START0={step:Object.assign({},CSTEPS[0]),stop:CSTOPS[0],leg:CLEGS[0]};
 let MODE='express';try{MODE=localStorage.getItem('epicMode')||'express'}catch(e){}
-const RIDEMIN={drr:4,wing:4,fyre:6,ministry:10,mario:10,mine:5,yoshi:7,monsters:9,werewolf:4,stardust:4,carousel:6};
-const TYPWAIT={drr:50,wing:40,fyre:20,ministry:75,mario:55,mine:70,yoshi:35,monsters:45,werewolf:40,stardust:65,carousel:15};
-const CURVE=[[540,.45],[600,.55],[660,.8],[720,.95],[780,1],[840,1],[900,.97],[960,.93],[1020,.88],[1080,.82],[1140,.75],[1200,.65],[1260,.5],[1320,.4]];
-function crowdM(T){if(T<=CURVE[0][0])return CURVE[0][1];for(let i=1;i<CURVE.length;i++)if(T<=CURVE[i][0]){const a=CURVE[i-1],b=CURVE[i];return a[1]+(b[1]-a[1])*(T-a[0])/(b[0]-a[0])}return CURVE[CURVE.length-1][1]}
+/* park pack: ride minutes, typical waits, crowd curve, hours and lunch window */
+const ATTR={};PACK.attractions.forEach(a=>ATTR[a.id]=a);
+const RIDEMIN={},TYPWAIT={};PACK.attractions.forEach(a=>{if(a.kind==='ride'){RIDEMIN[a.id]=a.rideMin;TYPWAIT[a.id]=a.typicalWait}});
+const CURVE=PACK.crowdCurve,OPEN=PLANSETUP.toMin(PACK.hours.open),CLOSE=PLANSETUP.toMin(PACK.hours.close),LUNCH=PACK.lunchWindow.map(PLANSETUP.toMin);
+const crowdM=T=>PLANNER.crowdM(CURVE,T);
+/* visit setup: chosen stops and arrival mode, kept on this device only */
+const SETUPKEY='parkSetup:'+PACK.id;let SETUP,SETUP_FRESH,ARR;
+{let saved=null;try{saved=JSON.parse(localStorage.getItem(SETUPKEY)||'null')}catch(e){}const r=PLANSETUP.normalize(PACK,saved);SETUP=r.setup;SETUP_FRESH=r.fresh}
+const chosen=id=>SETUP.rides.includes(id);
+function saveSetup(){try{localStorage.setItem(SETUPKEY,JSON.stringify(SETUP))}catch(e){}}
+function applyArrival(){const m=PLANSETUP.arrivalMode(PACK,SETUP.arrival);ARR=m;
+  Object.assign(CSTEPS[0],START0.step,{title:m.title,short:m.short,desc:m.desc,meta:m.meta,cue:m.cue,walk:m.walk});
+  if(m.fromLot&&/\{m\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=Math.max(1,Math.ceil(r.m/65));CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',r.m).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\} m/,'Walk')}
+  if(m.xy){CSTOPS[0]=Object.assign({},START0.stop,{xy:m.xy.slice()});const r=walkRoute(m.xy,CSTOPS[1].xy);CLEGS[0]={path:r.path,m:r.m}}
+  else{CSTOPS[0]=START0.stop;CLEGS[0]=START0.leg}
+  WM=null;applyOrder.c={};_pp=null;routeKey='';occKey=''}
+/* food stop: the visitor's chosen place, time slot or reservation for the plan's meal break */
+const MEALA=PACK.attractions.find(a=>a.kind==='meal'),MEALID=MEALA?MEALA.id:null,MCI=MEALID?CIDX[MEALID]:-1;
+const LANDN={};(PACK.lands||[]).forEach(l=>LANDN[l.id]=l.name);const SVCN={};((PACK.dining||{}).services||[]).forEach(x=>SVCN[x.id]=x.label);
+const MEAL0=MCI>0?{step:Object.assign({},CSTEPS[MCI]),stop:CSTOPS[MCI],legIn:CLEGS[MCI-1],legOut:CLEGS[MCI]}:null;
+let MEAL=PLANSETUP.meal(PACK,null,MEALA);
+function foodDesc(m){const p=m.place;if(!p)return '';const bits=[];
+  bits.push(`${p.food}. ${SVCN[p.service]||''} in ${LANDN[p.land]||'the park'}.`);
+  if(m.at!==null)bits.push(`Your table is booked for ${fmt(m.at)}, so arrive a few minutes early.`);
+  else if(m.ahead)bits.push(`Order ahead in the Universal Orlando Resort app about 15 minutes before you get there, then tap Prepare My Order when you arrive.`);
+  else if(p.reservations)bits.push('Walk-up tables depend on the day. Booking ahead is recommended.');
+  if(p.mobileOrder===null&&p.service==='quick')bits.push('Mobile ordering here is not confirmed, so check the app.');
+  if(p.note)bits.push(p.note);
+  bits.push("Check today's hours in the Universal app; the wait shown is an estimate unless it says posted.");
+  return bits.join(' ')}
+function applyFood(){if(!MEAL0)return;MEAL=PLANSETUP.meal(PACK,SETUP.food,MEALA);const m=MEAL,p=m.place,st=CSTEPS[MCI];
+  Object.assign(st,MEAL0.step);CSTOPS[MCI]=MEAL0.stop;CLEGS[MCI-1]=MEAL0.legIn;CLEGS[MCI]=MEAL0.legOut;
+  if(p){CSTOPS[MCI]=Object.assign({},MEAL0.stop,{xy:p.xy.slice()});const r1=walkRoute(CSTOPS[MCI-1].xy,p.xy);CLEGS[MCI-1]={path:r1.path,m:r1.m};
+    if(MCI+1<CSTOPS.length){const r2=walkRoute(p.xy,CSTOPS[MCI+1].xy);CLEGS[MCI]={path:r2.path,m:r2.m}}
+    const nm=p.short||p.name;Object.assign(st,{title:`${m.label} at ${p.name}`,short:nm,badge:m.at!==null?'Reservation':m.label,desc:foodDesc(m),cue:`${p.name}, in ${LANDN[p.land]||'the park'}. Turn on Food on the map to see its label.`})}
+  else if(m.custom){Object.assign(st,{title:`${m.label} (${m.slot?m.slot.hint:'any time'})`,short:m.label,badge:m.label,desc:`Any food spot works: tap Food on the map to see them all, or pick a place under My day. ${m.slot?m.slot.label+': '+m.slot.hint+'.':''}`,cue:'Any food spot along your route.'})}
+  WM=null;applyOrder.c={};_pp=null;routeKey='';occKey=''}
+// Meal state for the smart planner. The default (no place, default slot) keeps the original simple lunch break.
+function foodState(){const m=MEAL;if(!m.custom)return {food:true,dur:MEALA.mealMin||40};
+  const s={food:true,dur:m.dur,win:m.win};if(m.at!==null){s.at=m.at;return s}
+  if(m.typ!==null)s.typ=m.typ;const x=m.place&&!m.ahead?liveFood(m.place):null;const w=x&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;
+  if(typeof w==='number'&&parkOpen())s.base={w,at:nowMin()};return s}
+function liveFood(p){const x=LIVE.map[norm(p.name)];return x&&x.entityType==='RESTAURANT'?x:null}
+function foodMeta(d,stt){const m=MEAL;let t=`${m.label} ~${m.dur} min`;
+  if(stt&&typeof stt.at==='number')t+=` · table at ${fmt(stt.at)}${d.wait>1?' (~'+Math.round(d.wait)+' min early)':''}`;
+  else if(d.wait>=1)t+=` · ${m.ahead?'pickup':'line'} ~${Math.round(d.wait)} min${stt&&stt.base?' (posted '+stt.base.w+' now)':' (estimate)'}`;
+  return t+` · walk ~${Math.max(1,Math.ceil(d.walk))} min`}
+// Express plan: where a chosen meal time sits. Keeps the hand-made lunch time when it falls in the chosen window.
+function mealTarget(){const m=MEAL;if(m.at!==null)return m.at;const t=CA[MCI];return t>=m.win[0]&&t<=m.win[1]?t:m.win[0]}
 let WM=null,WNODE=null;
 function sssp(src){const N=GR.nodes.length,D=new Float64Array(N).fill(Infinity);D[src]=0;const H=[[0,src]];
   const push=v=>{H.push(v);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
@@ -1278,83 +1974,102 @@ function sssp(src){const N=GR.nodes.length,D=new Float64Array(N).fill(Infinity);
 function walkMatrix(){if(WM)return WM;if(!GR)buildGraph();WNODE=CSTOPS.map(s=>nearestNode(s.xy[0],s.xy[1]));WM=WNODE.map(n=>{const D=sssp(n);return WNODE.map(m=>isFinite(D[m])?D[m]:4000)});return WM}
 function walkFrom(xy){const D=sssp(nearestNode(xy[0],xy[1]));return WNODE.map(m=>isFinite(D[m])?D[m]:4000)}
 const PLANINFO={t:0,crowd:null,finish:null,notes:[],live:false};
+const det_=(best,ci)=>{const k=best.seq.indexOf(ci);return k<0?null:best.det[k]};
 function liveC(ci){return LIVE.map[norm(CSTEPS[ci].title)]||null}
 function parkOpen(){return Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')}
 function crowdLevel(){if(!parkOpen())return null;let s=0,ty=0;for(const id in TYPWAIT){const x=liveC(CIDX[id]);const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number'){s+=w;ty+=TYPWAIT[id]*crowdM(nowMin())}}return ty?Math.max(1,Math.min(10,Math.round(5*s/ty))):null}
 function rideState(ci,Tnow){const id=CSTOPS[ci].id,x=liveC(ci),open=parkOpen();
   if(open&&x){if(x.status==='CLOSED'||x.status==='REFURBISHMENT')return {closed:true};if(x.status==='DOWN')return {down:true}}
   let base=null;if(open&&x&&x.queue&&x.queue.STANDBY&&typeof x.queue.STANDBY.waitTime==='number')base={w:x.queue.STANDBY.waitTime,at:Tnow};
-  return {base,id}}
-function waitAt(st,T,crowd){if(st.base)return Math.max(0,st.base.w*crowdM(T)/Math.max(.3,crowdM(st.base.at)));const typ=TYPWAIT[st.id];if(typ===undefined)return 0;return typ*crowdM(T)*(crowd?0.6+0.08*crowd:1)}
+  return {base,id,fc:liveForecast(x)}}
+/* the park's own wait forecast, when the live feed carries one: [{time, waitTime}] -> [[minute, wait]] for today */
+const PARKCLOCK=new Intl.DateTimeFormat('en-CA',{timeZone:PACK.timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function parkTime(ms){const p={};for(const x of PARKCLOCK.formatToParts(new Date(ms)))p[x.type]=x.value;return {date:p.year+'-'+p.month+'-'+p.day,min:(+p.hour)*60+(+p.minute)}}
+function liveForecast(x){if(!x||!Array.isArray(x.forecast))return null;const today=TODAY();const fc=[];
+  for(const f of x.forecast){const ms=Date.parse(f&&f.time);if(isNaN(ms)||typeof f.waitTime!=='number')continue;const t=parkTime(ms);if(t.date===today)fc.push([t.min,f.waitTime])}
+  fc.sort((a,b)=>a[0]-b[0]);return fc.length>=2?fc:null}
 function showTimes(ci){const x=liveC(ci);const ns=nextShow(x);if(ns&&ns.length)return {est:false,list:ns.map(ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()})};
   const base=CA[ci];const l=[];for(let k=-2;k<=5;k++)l.push(base+k*120);return {est:true,list:l}}
-function planStandby(){const W=walkMatrix();const now=nowMin();const T0=Math.max(600,now<21*60?now:600);const crowd=crowdLevel();const walkF=crowd&&crowd>7?1.12:1;
+function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk();const T0=Math.max(OPEN,now<CLOSE-60?now:OPEN);const crowd=crowdLevel();const walkF=crowd&&crowd>7?1.12:1;
   const doneIds=Object.keys(DONEID).filter(id=>CIDX[id]!==undefined).sort((a,b)=>DONEID[a]-DONEID[b]);const doneSet=new Set(doneIds.map(id=>CIDX[id]));doneSet.add(0);
   const last=doneIds.length?CIDX[doneIds[doneIds.length-1]]:0;let from=W[last];let fromLabel=CSTEPS[last].short;
   if(S.gps&&inPark(S.gps.x,S.gps.y)&&S.gps.y<700){from=walkFrom([S.gps.x,S.gps.y]);fromLabel='your location'}
   const todo=[],later=[],closed=[];const st={};
-  for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const ty=CSTEPS[ci].type;if(ty==='show'){st[ci]={show:showTimes(ci)};todo.push(ci);continue}if(ty==='food'){st[ci]={food:true};todo.push(ci);continue}
-    const s=rideState(ci,now);st[ci]=s;if(s.closed)closed.push(ci);else if(s.down)later.push(ci);else todo.push(ci)}
-  const evalStep=(pos,t,ci,first)=>{const wm=(first?from[ci]:W[pos][ci])*walkF;const walk=wm/65;let arr=t+walk,wait=0,dur=0,pen=0,start=arr;const s=st[ci];
-    if(s.show){start=null;for(const v of s.show.list)if(v>=arr+8){start=v;break}if(start===null){start=arr;pen+=180}wait=start-arr;dur=25}
-    else if(s.food){dur=40;if(arr<690)pen+=(690-arr)*1.2;if(arr>870)pen+=(arr-870)*1.2}
-    else{wait=waitAt(s,arr,crowd);dur=RIDEMIN[CSTOPS[ci].id]||6}
-    const end=start+(s.show?0:wait)+dur;if(end>1320)pen+=(end-1320)*6;return {arr,wait,start,end,walk,wm,pen}};
-  // beam search over the remaining order
-  let beam=[{seq:[],t:T0,pos:last,pen:0,h:0,det:[]}];const B=260;
-  for(let d=0;d<todo.length;d++){const nb=[];for(const s of beam){for(const ci of todo){if(s.seq.includes(ci))continue;const e=evalStep(s.pos,s.t,ci,s.seq.length===0);
-        const seq=s.seq.concat(ci);let h=0;for(const cj of todo){if(seq.includes(cj))continue;const sj=st[cj];if(sj.food){h+=40+(e.end>870?(e.end-870)*1.2:0);continue}if(sj.show){const last=sj.show.list[sj.show.list.length-1];h+=30+(e.end+8>last?180:0);continue}h+=waitAt(sj,e.end,crowd)+(RIDEMIN[CSTOPS[cj].id]||6)+3}
-        nb.push({seq,t:e.end,pos:ci,pen:s.pen+e.pen,h,det:s.det.concat(e)})}}
-    nb.sort((a,b)=>(a.t+a.pen+a.h)-(b.t+b.pen+b.h));beam=nb.slice(0,B)}
-  let best=beam[0]||{seq:[],det:[],t:T0,pen:0};
-  // stability: keep the current next stop unless switching saves 8+ minutes
-  if(PLANINFO.next!==undefined&&best.seq.length&&best.seq[0]!==PLANINFO.next&&todo.includes(PLANINFO.next)){const keep=beam.filter(b=>b.seq[0]===PLANINFO.next).sort((a,b)=>(a.t+a.pen)-(b.t+b.pen))[0];if(keep&&(keep.t+keep.pen)-(best.t+best.pen)<8)best=keep}
+  for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const id=CSTOPS[ci].id;if(!chosen(id))continue;const a=ATTR[id]||{};const ty=CSTEPS[ci].type;
+    if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};todo.push(ci);continue}if(ty==='food'){st[ci]=ci===MCI?foodState():{food:true,dur:a.mealMin||40};todo.push(ci);continue}
+    const s=rideState(ci,now);s.typ=TYPWAIT[id];s.dur=RIDEMIN[id]||6;s.outdoor=!!a.outdoor;st[ci]=s;if(s.closed){closed.push(ci);continue}
+    if(s.down){const back=PLANNER.expectBack({now:Math.max(now,OPEN),outdoor:s.outdoor,risk,typicalDownMin:PACK.typicalDownMin,close:CLOSE});if(back===null){later.push(ci);continue}s.availFrom=back;s.weather=s.outdoor&&!!risk&&risk(Math.max(now,OPEN))>=0.3}
+    todo.push(ci)}
+  const best=PLANNER.plan({todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,close:CLOSE,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next,risk,stormMin:40});
   const order=[0,...doneIds.map(id=>CIDX[id]).filter(ci=>ci!==0),...best.seq,...later,...closed];
   const det={};best.seq.forEach((ci,k)=>det[ci]=best.det[k]);
-  const notes=[];if(later.length)notes.push(later.map(ci=>CSTEPS[ci].short).join(', ')+' '+(later.length>1?'are':'is')+' down, so moved to the end; the plan updates when '+(later.length>1?'they reopen':'it reopens')+'.');
-  if(best.det.length&&best.det[best.det.length-1].end>1320)notes.push('At these waits not everything fits before the 10:00 PM close; the stops at the end of the list are the ones to drop.');
+  const notes=[];const back=best.seq.filter(ci=>st[ci].availFrom!==undefined);
+  if(back.length)notes.push(back.map(ci=>`${CSTEPS[ci].short} is down${st[ci].weather?' (likely weather)':''}, so it's planned for after ~${fmt(st[ci].availFrom)}, when it's likely back (estimate).`).join(' '));
+  const storm=WX.summary&&risk&&best.seq.some(ci=>st[ci].outdoor);if(storm)notes.push(`Weather: ${WX.summary} Outdoor rides that close for lightning or heavy rain are planned around it (estimate).`);
+  if(later.length)notes.push(later.map(ci=>CSTEPS[ci].short).join(', ')+' '+(later.length>1?'are':'is')+' down, so moved to the end; the plan updates when '+(later.length>1?'they reopen':'it reopens')+'.');
+  if(best.det.length&&best.det[best.det.length-1].end>CLOSE)notes.push(`At these waits not everything fits before the ${fmt(CLOSE)} close; the stops at the end of the list are the ones to drop.`);
   if(closed.length)notes.push(closed.map(ci=>CSTEPS[ci].short).join(', ')+' '+(closed.length>1?'are':'is')+' closed today.');
-  const prevNext=PLANINFO.next;Object.assign(PLANINFO,{t:Date.now(),crowd,finish:best.det.length?best.det[best.det.length-1].end:null,notes,live:parkOpen(),from:fromLabel,next:best.seq[0],det,st,later,closed,estShows:todo.some(ci=>st[ci].show&&st[ci].show.est)});
+  if(MEAL.place&&det_(best,MCI)){const x=liveFood(MEAL.place);if(x&&parkOpen()&&x.status==='CLOSED')notes.push(MEAL.place.name+' shows as closed in the live data right now. Check the Universal app.');
+    const dm=det_(best,MCI);if(MEAL.at!==null&&dm.arr>MEAL.at+PLANNER.RES_GRACE)notes.push(`You would reach ${MEAL.place.short||MEAL.place.name} after your ${fmt(MEAL.at)} table. Drop a ride or change the reservation time.`)}
+  const prevNext=PLANINFO.next;Object.assign(PLANINFO,{t:Date.now(),crowd,finish:best.det.length?best.det[best.det.length-1].end:null,notes,live:parkOpen(),from:fromLabel,next:best.seq[0],det,st,later,closed,estShows:todo.some(ci=>st[ci].show&&st[ci].show.est),fc:todo.some(ci=>st[ci].fc)});
   return {order,changed:prevNext!==undefined&&prevNext!==best.seq[0]}}
+/* Express (fixed) plan: the hand-made order, minus stops the visitor left out, re-timed to close the gaps */
+function fixedOrder(){const doneIds=Object.keys(DONEID);let ids=PLANSETUP.keepIds(CSTOPS.map(s=>s.id),SETUP.rides,doneIds);
+  if(MEAL.custom&&MEALID&&DONEID[MEALID]===undefined){const tm={};CSTOPS.forEach((s,ci)=>tm[s.id]=CA[ci]);ids=PLANSETUP.moveByTime(ids,tm,MEALID,mealTarget())}
+  return ids.map(id=>CIDX[id])}
 function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   const leg=(a,b)=>{if(b===a+1)return CLEGS[a];if(a===b+1)return {path:CLEGS[b].path.slice().reverse(),m:CLEGS[b].m};const k=a+'>'+b;if(!applyOrder.c)applyOrder.c={};if(!applyOrder.c[k]){const r=walkRoute(CSTOPS[a].xy,CSTOPS[b].xy);applyOrder.c[k]={path:r.path,m:r.m}}return applyOrder.c[k]};
   const stand=MODE==='standby';
   const ns=order.map((ci,k)=>{const s=Object.assign({},CSTEPS[ci]);if(stand&&ci>0){const d=PLANINFO.det&&PLANINFO.det[ci],stt=PLANINFO.st&&PLANINFO.st[ci];
       if(s.type==='ex'||s.type==='no'){s.type='no';s.badge=stt&&stt.closed?'Closed':stt&&stt.down?'Down':'Standby';s.desc=s.desc.split(/(?<=\.)\s+/).filter(x=>!/Express/i.test(x)).join(' ')}
-      if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=s.type==='show'?`Show at ${fmt(d.start)}${stt.show.est?' (estimated: no live show times)':''} · walk ~${s.walk} min`:s.type==='food'?`Lunch ~40 min · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · expected wait ~${Math.round(d.wait)} min${stt.base?' (posted '+stt.base.w+' now)':' (typical, no live data)'} · walk ~${s.walk} min`}
+      if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=s.type==='show'?`Show at ${fmt(d.start)}${stt.show.est?' (estimated: no live show times)':''} · walk ~${s.walk} min`:s.type==='food'?(ci===MCI?foodMeta(d,stt):`Lunch ~40 min · walk ~${s.walk} min`):stt.availFrom!==undefined?`Down now${stt.weather?', likely weather':''}. Planned for ~${fmt(d.start)}, when it's likely back (estimate) · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · expected wait ~${Math.round(d.wait)} min${stt.fc?' (park forecast'+(stt.base?', posted '+stt.base.w+' now)':')'):stt.base?' (posted '+stt.base.w+' now)':' (typical, no live data)'}${stt.outdoor&&WX.risk&&WX.risk(d.arr)>=0.3?' · weather risk: outdoor ride':''} · walk ~${s.walk} min`}
       else{s.time='Later';s.meta=stt&&stt.closed?'Closed today. Kept here in case it reopens.':'Down right now. The plan puts it back in when it reopens.'}}
+    if(k===1&&ARR&&ARR.firstLegNote)s.desc=ARR.firstLegNote+' '+s.desc;
     return s});
+  if(!stand&&order.length){const legs=order.map((ci,k)=>k?leg(order[k-1],ci):null);const wIn=legs.map(L=>L?Math.max(1,Math.ceil(L.m/65)):0);
+    const items=order.map((ci,k)=>{const nx=ci+1<CSTEPS.length?ci+1:-1;let dwell=nx>0?CA[nx]-CA[ci]-ORIGWALK[nx]:0;if(k===0)dwell=Math.max(0,OPEN-CA[0]-(wIn[1]||0));
+      if(ci===MCI&&MEAL.custom)return {t:mealTarget(),dwell:MEAL.dur+(MEAL.typ||0),walkIn:wIn[k],fixed:true};
+      return {t:CA[ci],dwell,walkIn:wIn[k],fixed:CSTEPS[ci].type==='show'||CSTEPS[ci].type==='food'}});
+    const tt=PLANSETUP.retimeFixed(items);
+    ns.forEach((s,k)=>{s.time=fmt(tt[k]);if(k>0){s.walk=wIn[k];s.meta=`Walk about ${wIn[k]} min · ${legs[k].m} m from stop ${k-1}`;
+      if(order[k]===MCI&&MEAL.custom){const m=MEAL;s.meta=`${m.at!==null?'Table at '+fmt(m.at):m.label+' ~'+m.dur+' min'}${m.typ?` · ${m.ahead?'pickup':'line'} ~${m.typ} min (estimate)`:''} · `+s.meta;
+        if(m.at!==null&&tt[k]>m.at+PLANNER.RES_GRACE)s.meta+=` · you would be ${Math.round(tt[k]-m.at)} min late for the table`}}})}
   STEPS.length=0;ns.forEach(s=>STEPS.push(s));STOPS.length=0;order.forEach(ci=>STOPS.push(CSTOPS[ci]));
   LEGS.length=0;for(let k=1;k<order.length;k++)LEGS.push(leg(order[k-1],order[k]));
   A.length=0;STEPS.forEach((s,k)=>A.push(/\d+:\d+/.test(s.time)?pm(s.time):(A[k-1]||600)+30));
   if(stand)STEPS.forEach((s,k)=>{if(k>0&&!/\d/.test(s.time))s.time=fmt(A[k])});
   syncDone();for(const d of DEST)if(d.sid)d.step=STOPS.findIndex(s=>s.id===d.sid);
-  routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?0:ni}
-function replan(why){if(MODE!=='standby'){applyOrder(CSTOPS.map((s,i)=>i));return}const r=planStandby();applyOrder(r.order);
+  routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?Math.max(0,STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined)):ni}
+function replan(why){if(MODE!=='standby'){applyOrder(fixedOrder());return}const r=planStandby();applyOrder(r.order);
   if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);setTimeout(()=>say(''),6000)}}}
-function planLine(){const el=document.getElementById('plan');if(!el)return;if(MODE!=='standby'){el.innerHTML='Express plan: the fixed order built around your Express Pass. Tap <b>Express plan</b> at the top to switch to Smart standby.';return}
-  const p=PLANINFO;el.innerHTML=`<b>Smart standby plan</b>, from ${esc(p.from||'security')}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits.`:'The park is not open right now, so this uses typical waits for a busy December Saturday.'}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
+function planLine(){const el=document.getElementById('plan');if(!el)return;const top=`<div class="plantop"><span><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}:</b> ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food))} · ${esc(ARR?ARR.label:'')}</span><button type="button" data-setup="1">Edit day</button><button type="button" data-setup="new">New day</button></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Tap <b>Express plan</b> at the top to switch to Smart standby.';return}
+  const p=PLANINFO;el.innerHTML=top+`<b>Smart standby plan</b>, from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits${p.fc?', with the park\'s own wait forecasts':''}.`:'The park is not open right now, so this uses typical waits for a busy December Saturday.'}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}const b=document.getElementById('lyMode');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
 function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
   const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
-  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?('walk ~'+s.walk+' min'):'doors open 10:00 AM')}</span></span>`;
+  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?('walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}</span></span>`;
   doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');
   const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
   {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">Now: <span class="lv ${lv.c}">${lv.t}</span>${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:13px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
-  body+=`</div><div class="meta" style="font-size:13px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p><div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
+  body+=`</div><div class="meta" style="font-size:13px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}<div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
-  if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
-  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:#1f8a4c;color:#fff;border-color:#1f8a4c">&#10003; Mark done now</button></div>`;
+  if(i===0&&ARR&&!ARR.car)body+='';
+  else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
+  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:#1f8a4c;color:#fff;border-color:#1f8a4c">&#10003; Mark done now</button>${dn?'':'<button type="button" data-adj="skip">Skip this stop</button>'}</div>`;
   document.getElementById('infoBody').innerHTML=body;
   planLine();
   list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('');
   list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();if(MODE==='standby')replan();render()}});
   list.querySelectorAll('li').forEach((el,k)=>{el.onclick=()=>{pick(k);info.classList.remove('open')};el.onkeydown=e=>{if(e.key==='Enter'){pick(k);info.classList.remove('open')}}});
   req()}
+function foodLinks(i){const p=STOPS[i]&&STOPS[i].id===MEALID?MEAL.place:null,D=PACK.dining||{};if(!p)return '';const l=[];
+  if(p.reservations&&D.reservations)l.push(`<a href="${D.reservations.url}" target="_blank" rel="noopener">Reservations on Universal's site</a>`);
+  if(p.mobileOrder&&D.mobileOrder)l.push(`<a href="${D.mobileOrder.url}" target="_blank" rel="noopener">How mobile ordering works</a>`);
+  return l.length?`<div class="flinks">${l.join('')}</div>`:''}
 const pop=document.getElementById('pop');
 function ll(xy){return [LAT0-(xy[1]+Y0)/KY,LON0+(xy[0]+X0)/KX]}
 function openPop(i){const s=STEPS[i],P0=proj(),dn=DONE[i]!==undefined;const [la,lo]=ll(STOPS[i].xy);
@@ -1368,7 +2083,7 @@ function openPop(i){const s=STEPS[i],P0=proj(),dn=DONE[i]!==undefined;const [la,
 document.getElementById('popX').onclick=()=>{pop.style.display='none'};
 
 /* ---------- live waits, ride status and show times (ThemeParks.wiki) ---------- */
-const LID='12dbb85b-265f-44e6-bccf-f1faa17211fc';const LIVE={t:0,map:{},err:''};
+const LID=PACK.live.entityId;const LIVE={t:0,map:{},err:''};
 const norm=s=>String(s||'').toLowerCase().replace(/[™®]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function liveFor(i){return LIVE.map[norm(STEPS[i].title)]||null}
 function nextShow(x){if(!x||!x.showtimes)return null;const now=Date.now();const n=x.showtimes.map(s=>new Date(s.startTime).getTime()).filter(v=>v>now-60000).sort((a,b)=>a-b);return n.length?n:null}
@@ -1376,10 +2091,29 @@ const hm=ms=>{const d=new Date(ms);return fmt(d.getHours()*60+d.getMinutes())};
 function liveText(x){if(!x)return null;const st=x.status;if(st==='DOWN')return {t:'Down now',c:'dn',short:'Down'};if(st==='CLOSED')return {t:'Closed now',c:'dn',short:'Closed'};if(st==='REFURBISHMENT')return {t:'Closed for refurbishment',c:'dn',short:'Refurb'};
   const ns=nextShow(x);if(ns)return {t:'Next show '+hm(ns[0]),c:'ok',short:hm(ns[0])};
   const w=x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')return {t:w+' min posted wait',c:'ok',short:w+'m'};return null}
-async function pullLive(){try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/live`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const m={};for(const x of j.liveData||[])m[norm(x.name)]=x;LIVE.map=m;LIVE.t=Date.now();LIVE.err='';if(MODE==='standby')replan('live');render();req()}
+function statusNews(prev,next){if(!LIVE.t)return '';const up=[],down=[];
+  for(const a of PACK.attractions){if(a.kind!=='ride'||!chosen(a.id)||DONEID[a.id]!==undefined)continue;const ci=CIDX[a.id];if(ci===undefined)continue;const k=norm(CSTEPS[ci].title),p=prev[k],n=next[k];if(!p||!n)continue;
+    if(p.status==='DOWN'&&n.status==='OPERATING')up.push(CSTEPS[ci].short);else if(p.status==='OPERATING'&&n.status==='DOWN')down.push(CSTEPS[ci].short)}
+  const t=[];if(up.length)t.push(`${up.join(', ')} ${up.length>1?'are':'is'} back up${MODE==='standby'?' and back in your plan':''}.`);if(down.length)t.push(`${down.join(', ')} just went down${MODE==='standby'?'; the plan moves it to after it is likely back':''}.`);return t.join(' ')}
+async function pullLive(){try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/live`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const m={};for(const x of j.liveData||[])m[norm(x.name)]=x;const news=statusNews(LIVE.map,m);LIVE.map=m;LIVE.t=Date.now();LIVE.err='';if(MODE==='standby')replan(news?'news':'live');render();req();if(news){say(news);setTimeout(()=>say(''),9000)}}
   catch(e){LIVE.err=/github\.io$/.test(location.hostname)?'Live waits could not load. Check your data connection.':'Live waits appear on your GitHub link of this map.'}}
-pullLive();setInterval(()=>{if(!document.hidden)pullLive()},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>90000)pullLive()});
-function liveAgo(){if(!LIVE.t)return LIVE.err||'';const m=Math.round((Date.now()-LIVE.t)/60000);return `Live data ${m<1?'just now':m+' min ago'} · Powered by ThemeParks.wiki`}
+pullLive();setInterval(()=>{if(!document.hidden)pullLive()},120000);setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>90000)pullLive()});
+function liveAgo(){const w=WX.t?` · Weather: ${PACK.weather.name}`:'';if(!LIVE.t)return (LIVE.err||'')+w;const m=Math.round((Date.now()-LIVE.t)/60000);return `Live data ${m<1?'just now':m+' min ago'} · Powered by ThemeParks.wiki${w}`}
+/* ---------- weather: hourly forecast for the park area -> storm risk for outdoor rides (estimate) ---------- */
+const WX={t:0,periods:null,risk:null,summary:'',err:''};const WXKEY='wx:'+PACK.id;
+function wxRisk(){return WX.risk&&VDAY.date===TODAY()?WX.risk:null}
+function wxApply(raw){const today=TODAY();const ps=[];for(const p of raw||[]){const a=Date.parse(p.startTime),b=Date.parse(p.endTime);if(isNaN(a)||isNaN(b))continue;const ta=parkTime(a),tb=parkTime(b);if(ta.date!==today)continue;
+    ps.push({start:ta.min,end:tb.date===today?tb.min:1440,pop:p.probabilityOfPrecipitation&&typeof p.probabilityOfPrecipitation.value==='number'?p.probabilityOfPrecipitation.value:0,thunder:/thunder|t-storm/i.test(p.shortForecast||'')})}
+  WX.periods=ps;WX.risk=ps.length?PLANNER.stormRisk(ps):null;
+  const bad=ps.filter(p=>((p.thunder&&p.pop>=30)||p.pop>=60)&&p.end>OPEN&&p.start<CLOSE);WX.summary=bad.length?`${bad.some(p=>p.thunder)?'thunderstorms':'heavy rain'} possible ${fmt(Math.max(OPEN,bad[0].start))} to ${fmt(Math.min(CLOSE,bad[bad.length-1].end))}.`:''}
+async function pullWeather(){if(!PACK.weather||PACK.weather.provider!=='nws')return;
+  try{const c=JSON.parse(localStorage.getItem(WXKEY)||'null');if(c&&Date.now()-c.t<45*60000&&Array.isArray(c.periods)){WX.t=c.t;wxApply(c.periods);return}}catch(e){}
+  try{const pts=[];for(const l of LANDS)pts.push(...l.p);let x=0,y=0;for(const q of pts){x+=q[0];y+=q[1]}const [la,lo]=ll([x/pts.length,y/pts.length]);
+    // plain GET with no custom headers, so browsers can call the service directly (no proxy)
+    const r1=await fetch(`https://api.weather.gov/points/${la.toFixed(4)},${lo.toFixed(4)}`);if(!r1.ok)throw 0;const u=(await r1.json()).properties.forecastHourly;
+    const r2=await fetch(u);if(!r2.ok)throw 0;const periods=((await r2.json()).properties.periods||[]).slice(0,30).map(p=>({startTime:p.startTime,endTime:p.endTime,probabilityOfPrecipitation:p.probabilityOfPrecipitation,shortForecast:p.shortForecast}));
+    WX.t=Date.now();wxApply(periods);try{localStorage.setItem(WXKEY,JSON.stringify({t:WX.t,periods}))}catch(e){}
+    if(MODE==='standby'){replan();render()}}catch(e){WX.err='Weather forecast unavailable.'}}
 
 /* ---------- walking router on the mapped walkways ---------- */
 let GR=null;
@@ -1408,7 +2142,7 @@ const DEST=[];{const seen=new Set();const add=(n,k,xy,step)=>{const key=n+'|'+Ma
   WC.forEach((w,i)=>DEST.push({n:'Restroom',k:'Restroom',xy:[w.x,w.y]}));for(const L of LOTS)DEST.push({n:L.n,k:'Parking',xy:L.n==='Parking North'?[1150,758]:L.n==='Parking South'?[1150,777]:cen(L.p)})}
 const KC={Car:'#1a73e8',Parking:'#55665e',Ride:'#1f8a4c',Show:'#6a3fc2',Food:'#8d5a2b',Shop:'#4b2a8a',Restroom:'#0b4a7a',Lockers:'#55665e',"First aid":'#b3261e','Play area':'#c2185b',Gateway:'#14322b',Landmark:'#9a6b00'};
 const findEl=document.getElementById('find'),fq=document.getElementById('fq'),fres=document.getElementById('fres'),custEl=document.getElementById('cust');
-function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?'security':'stop '+(S.step-1)+' ('+STEPS[S.step-1].short+')',gps:false}}
+function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short.toLowerCase():'security'):'stop '+(S.step-1)+' ('+STEPS[S.step-1].short+')',gps:false}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showFind(){const o=origin();document.getElementById('ffrom').textContent='Walking from '+o.label+(o.gps?'':' (tap Locate me to start from where you are)');
   const q=norm(fq.value);let list=DEST.map(d=>({d,dist:Math.hypot(d.xy[0]-o.xy[0],d.xy[1]-o.xy[1])}));
@@ -1417,12 +2151,12 @@ function showFind(){const o=origin();document.getElementById('ffrom').textConten
   list.sort((a,b)=>(q?0:(a.d.k==='Ride'||a.d.k==='Show'?-1e6:0)-(b.d.k==='Ride'||b.d.k==='Show'?-1e6:0))+a.dist-b.dist);
   if(rest.length)list.unshift({d:{...rest[0].d,n:'Nearest restroom'},dist:rest[0].dist});
   if(CAR&&(!q||norm('my car parking').includes(q)))list.unshift({d:{n:'My car',k:'Car',xy:[CAR.x,CAR.y]},dist:Math.hypot(CAR.x-o.xy[0],CAR.y-o.xy[1])});
-  fres.innerHTML=list.slice(0,40).map((x,i)=>{const lv=x.d.step?liveText(liveFor(x.d.step)):null;return `<button type="button" data-i="${i}"><span class="ic" style="background:${KC[x.d.k]||'#55665e'}">${esc(x.d.k[0])}</span><span class="nm"><b>${esc(x.d.n)}</b><span>${esc(x.d.k)}${lv?` · <span class="lv ${lv.c}">${esc(lv.t)}</span>`:''}</span></span><span class="rt">~${Math.max(1,Math.ceil(x.dist*1.3/65))} min</span></button>`}).join('')||'<div class="fsub">Nothing found.</div>';
+  fres.innerHTML=list.slice(0,40).map((x,i)=>{const lv=x.d.sid?liveText(liveC(CIDX[x.d.sid])):null;return `<button type="button" data-i="${i}"><span class="ic" style="background:${KC[x.d.k]||'#55665e'}">${esc(x.d.k[0])}</span><span class="nm"><b>${esc(x.d.n)}</b><span>${esc(x.d.k)}${lv?` · <span class="lv ${lv.c}">${esc(lv.t)}</span>`:''}</span></span><span class="rt">~${Math.max(1,Math.ceil(x.dist*1.3/65))} min</span></button>`}).join('')||'<div class="fsub">Nothing found.</div>';
   fres._list=list.slice(0,40)}
 fres.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=fres._list[+b.dataset.i];if(!x)return;startCustom(x.d)});
 function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={id:Date.now(),name:d.n,dest:d,path:r.path,m:r.m,gps:o.gps,from:o.xy.slice(),ok:r.ok};
   findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none';custText();custEl.style.display='flex';focus(S.step)}
-function custText(){const c=S.custom;if(!c)return;const lv=c.dest.step?liveText(liveFor(c.dest.step)):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${c.m} m${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}`}
+function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${c.m} m${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}`}
 document.getElementById('custX').onclick=()=>{S.custom=null;custEl.style.display='none';focus(S.step)};
 document.getElementById('lyFind').onclick=e=>{const on=findEl.style.display==='none';findEl.style.display=on?'flex':'none';e.currentTarget.setAttribute('aria-pressed',on);if(on){info.classList.remove('open');pop.style.display='none';fq.value='';showFind();setTimeout(()=>fq.focus(),50)}};
 document.getElementById('findX').onclick=()=>{findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')};
@@ -1433,7 +2167,7 @@ document.getElementById('toastU').onclick=()=>{if(lastDone===null)return;delete 
 function markDone(i){DONE[i]=nowMin();save();if(MODE==='standby'){const id=STOPS[i].id;PLANINFO.next=undefined;replan();i=STOPS.findIndex(s=>s.id===id)}showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render()}
 document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;const v=b.dataset.adj,i=S.step;
   if(v==='car'){saveCar();return}if(v==='nocar'){clearCar();return}
-  if(v==='now'){markDone(i);return}if(v==='undo'){delete DONE[i];save();if(MODE==='standby')replan();render();return}DONE[i]+= +v;save();render()});
+  if(v==='now'){markDone(i);return}if(v==='skip'){skipStop(i);return}if(v==='undo'){delete DONE[i];save();if(MODE==='standby')replan();render();return}DONE[i]+= +v;save();render()});
 doneB.onclick=()=>{if(DONE[S.step]===undefined)markDone(S.step);else info.classList.add('open')};
 function pick(i){const prevStep=S.step;S.step=Math.max(0,Math.min(STEPS.length-1,i));if(prevStep!==S.step){nowB.classList.remove('sw');void nowB.offsetWidth;nowB.classList.add('sw')}if(S.custom){S.custom=null;custEl.style.display='none'}render();focus(S.step);distText()}
 nowB.onclick=()=>{toast.classList.remove('show');pop.style.display='none';info.classList.toggle('open')};
@@ -1471,23 +2205,282 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&M
 const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});if(best>0)openPop(best)}tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
-const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');let watch=null,follow=false;
+const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');let watch=null,follow=false,followSaved=null,autoFollowDone=false;
 function say(t){msg.textContent=t;msg.style.display=t?'block':'none'}
 function distText(){if(!S.gps||S.step===0)return;const s=STOPS[S.step].xy;const l2=nowB.querySelector('.l2');if(!l2)return;let g=l2.querySelector('.gd');if(!g){g=document.createElement('span');g.className='gd';l2.appendChild(g)}g.textContent=` · ${Math.round(Math.hypot(S.gps.x-s[0],S.gps.y-s[1]))} m away`}
+// INAPP: running inside the mobile app shell (Capacitor), not a browser tab.
+const INAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+// Follow me keeps the map on you; Unfollow puts the map back exactly where it was before.
+function setFollow(on){if(on===follow)return;follow=on;locB.classList.toggle('on',on);locB.setAttribute('aria-pressed',on);if(watch!==null)locB.textContent=on?'Unfollow':'Follow me';
+  if(on){followSaved={x:cam.x,y:cam.y,s:cam.s,a:cam.a,t:cam.t};if(S.gps){cam.x=S.gps.x;cam.y=S.gps.y;cam.s=Math.max(cam.s,2.4)}req()}
+  else if(followSaved){const v=followSaved;followSaved=null;glide(()=>{cam.x=v.x;cam.y=v.y;cam.s=v.s;cam.t=v.t;if(!headOn)cam.a=v.a});const tb=document.getElementById('tilt');if(tb)tb.textContent=v.t>0.05?'2D':'3D';if(typeof comp==='function')comp()}}
 locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no location support.');return}
   if(!window.isSecureContext){say('Location needs the https link of this map. Open it in Chrome from that link.');return}
-  if(watch!==null){follow=!follow;locB.classList.toggle('on',follow);if(follow&&S.gps){cam.x=S.gps.x;cam.y=S.gps.y;req()}return}
+  if(watch!==null){setFollow(!follow);return}
   say('Finding you…');
   try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};
     const inside=inPark(x,y);say(inside?'':`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);
-    if(!follow&&inside){follow=true;locB.classList.add('on');cam.x=x;cam.y=y;cam.s=Math.max(cam.s,2.4)}else if(follow&&inside){cam.x=x;cam.y=y}
-    locB.textContent='Follow me';distText();if(S.custom&&S.custom.gps&&Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok});custText()}req()},
-    err=>{say(err.code===1?'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');watch!==null&&navigator.geolocation.clearWatch(watch);watch=null},
+    if(!follow&&inside&&!autoFollowDone){autoFollowDone=true;setFollow(true)}else if(follow&&inside){cam.x=x;cam.y=y}
+    locB.textContent=follow?'Unfollow':'Follow me';distText();if(S.custom&&S.custom.gps&&Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok});custText()}req()},
+    err=>{say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):S.gps?'GPS signal is weak right now. The map shows your last position.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');
+      // a lost signal or a slow fix is temporary: keep watching. Only a blocked permission stops it.
+      if(err.code===1){watch!==null&&navigator.geolocation.clearWatch(watch);watch=null;setFollow(false);locB.textContent='Locate me'}else if(S.gps)setTimeout(()=>say(''),6000)},
     {enableHighAccuracy:true,maximumAge:3000,timeout:20000})}catch(e){say('Location is not available in this view. Open the https link in Chrome.')}};
 
+/* ---------- night mode: dim warm light, dark sky; your red route stays the brightest thing ---------- */
+const NSKY=C(0x0c0907),HEMI=scene.children.find(o=>o.isHemisphereLight);
+const DAY={hc:HEMI.color.clone(),hg:HEMI.groundColor.clone(),hi:HEMI.intensity,sc:sun.color.clone(),si:sun.intensity,deep:WATER.uniforms.uDeep.value.clone(),mid:WATER.uniforms.uMid.value.clone(),sky:WATER.uniforms.uSky.value.clone()};
+let NIGHT=false;try{NIGHT=localStorage.getItem('mapNight')==='1'}catch(e){}
+function nightScene(){const n=NIGHT;HEMI.color.copy(n?C(0xffb36b):DAY.hc);HEMI.groundColor.copy(n?C(0x3a2414):DAY.hg);HEMI.intensity=n?0.13:DAY.hi;sun.color.copy(n?C(0xff9e57):DAY.sc);sun.intensity=n?0.1:DAY.si;
+  scene.background=n?NSKY:SKY;scene.fog.color.copy(n?NSKY:SKY);const U=WATER.uniforms;U.uDeep.value.copy(n?C(0x0d0805):DAY.deep);U.uMid.value.copy(n?C(0x24150c):DAY.mid);U.uSky.value.copy(n?C(0x3a2416):DAY.sky);
+  RM.case.color.set(n?0x2a1e16:0xffffff);
+  // unlit surfaces (parking aisles and similar) would glare at night: dim them too, except the route
+  const keep=new Set(Object.values(RM));scene.traverse(o=>{const m=o.material;if(!m||!m.isMeshBasicMaterial||keep.has(m))return;if(!m.userData.day)m.userData.day=m.color.clone();m.color.copy(m.userData.day).multiplyScalar(n?0.16:1)});
+  renderer.shadowMap.needsUpdate=true;shKey=''}
+function setNight(on){NIGHT=on;if(on)document.documentElement.dataset.night='1';else delete document.documentElement.dataset.night;
+  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=on?'#0c0907':'#14322b';
+  const b=document.getElementById('nightB');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+  try{localStorage.setItem('mapNight',on?'1':'0')}catch(e){}nightScene();req()}
+document.getElementById('nightB').onclick=()=>{setNight(!NIGHT);say(NIGHT?'Night mode: a dim map for dark queues. Your route stays red. ':'');if(NIGHT)setTimeout(()=>say(''),6000)};
+
+/* ---------- camera for the AR view; frames never leave the phone ---------- */
+const CAMM={stream:null,users:new Set()};
+function camMsg(err){const n=err&&err.name;if(n==='NotAllowedError'||n==='SecurityError')return INAPP?'Camera is blocked. In Android Settings open Apps, then this app, then Permissions, then Camera, then Allow.':'Camera is blocked. In Chrome tap the lock icon by the address, then Permissions, then Camera, then Allow.';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return 'No back camera found on this phone.';if(!window.isSecureContext)return 'The camera needs the https link of this map.';return 'The camera could not start. Close other camera apps and try again.'}
+async function camOpen(user,deviceId){if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw {name:window.isSecureContext?'NotFoundError':'SecurityError'};
+  if(!CAMM.stream||!CAMM.stream.active||deviceId){if(CAMM.stream)CAMM.stream.getTracks().forEach(t=>t.stop());
+    CAMM.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:deviceId?{deviceId:{exact:deviceId},width:{ideal:1280},height:{ideal:720}}:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}})}
+  CAMM.users.add(user);return CAMM.stream}
+function camClose(user){CAMM.users.delete(user);if(!CAMM.users.size&&CAMM.stream){CAMM.stream.getTracks().forEach(t=>t.stop());CAMM.stream=null}}
+
+/* ---------- AR walking view: your route drawn on the ground through the camera ---------- */
+const arEl=document.getElementById('ar'),arV=document.getElementById('arV'),arC=document.getElementById('arC'),actx=arC.getContext('2d');
+const AR={on:false,axes:null,lastOri:0,path:null,from:null,tkey:'',raf:0,last:0,timer:0,t0:0};
+const EYE=1.5,AR_AHEAD=60,AR_FOV=68,AR_MAX_MIN=5;
+function arTarget(){if(S.custom)return {name:S.custom.name,xy:S.custom.dest.xy};return {name:STEPS[S.step].short,xy:STOPS[S.step].xy}}
+function arHint(t){const h=document.getElementById('arHint');h.firstChild.textContent=t||'';h.style.display=t?'block':'none'}
+function arOri(e){if(!(e.absolute||e.type==='deviceorientationabsolute')||e.alpha===null)return;const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
+  AR.axes=ARVIEW.smoothAxes(AR.axes,ARVIEW.cameraAxes(e.alpha,e.beta,e.gamma,so),REDUCED?0.6:0.3);AR.lastOri=Date.now()}
+async function arOpen(){if(AR.on)return;
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){say('AR walking arrows work on Android for now. iPhone support comes with the iPhone app.');setTimeout(()=>say(''),6000);return}
+  info.classList.remove('open');pop.style.display='none';findEl.style.display='none';
+  AR.on=true;AR.axes=null;AR.path=null;arM.width=arM.width;AR.t0=Date.now();arEl.hidden=false;arHint('Starting the camera…');
+  if(watch===null)locB.click();
+  window.addEventListener('deviceorientationabsolute',arOri,true);window.addEventListener('deviceorientation',arOri,true);
+  try{const st=await camOpen('ar');if(!AR.on){camClose('ar');return}arV.srcObject=st;await arV.play().catch(()=>{});arHint('')}
+  catch(e){arHint(camMsg(e))}
+  clearTimeout(AR.timer);AR.timer=setTimeout(()=>{if(AR.on){arClose();say(`AR closed after ${AR_MAX_MIN} minutes to save battery. Tap AR to open it again.`);setTimeout(()=>say(''),7000)}},AR_MAX_MIN*60000);
+  arLoop()}
+function arClose(){if(!AR.on)return;AR.on=false;arEl.hidden=true;clearTimeout(AR.timer);cancelAnimationFrame(AR.raf);AR.raf=0;
+  window.removeEventListener('deviceorientationabsolute',arOri,true);window.removeEventListener('deviceorientation',arOri,true);
+  arV.srcObject=null;camClose('ar');req()}
+const arInfoB=document.getElementById('arInfo'),arMore=document.getElementById('arMore');
+function arInfo(on){arMore.hidden=!on;arInfoB.setAttribute('aria-expanded',on)}
+arInfoB.onclick=()=>arInfo(arMore.hidden);
+document.getElementById('arB').onclick=()=>{arInfo(false);arOpen()};document.getElementById('arX').onclick=arClose;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)arClose()});
+function arLoop(){AR.raf=0;if(!AR.on)return;const now=performance.now();if(now-AR.last>=32){AR.last=now;arDraw(now)}AR.raf=requestAnimationFrame(arLoop)}
+function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clientWidth,h=arC.clientHeight;if(arC.width!==Math.round(w*dpr)||arC.height!==Math.round(h*dpr)){arC.width=Math.round(w*dpr);arC.height=Math.round(h*dpr)}
+  actx.setTransform(dpr,0,0,dpr,0,0);actx.clearRect(0,0,w,h);
+  const g=S.gps,tg=arTarget(),word=document.getElementById('arWord'),arrow=document.getElementById('arArrow'),guide=document.getElementById('arGuide');
+  document.getElementById('arNote').textContent=`Approximate: uses GPS${g?` (±${Math.round(g.acc)} m)`:''} and the phone's compass, which can be 10 to 20° off near rides and metal. Watch where you walk. Camera images stay on this phone and are not saved.`;
+  const dest=document.getElementById('arDest');
+  if(!g){dest.textContent=tg.name;document.getElementById('arTo').textContent='To '+tg.name;word.textContent='Finding you…';guide.style.visibility='hidden';return}
+  if(!AR.axes){dest.textContent=tg.name;guide.style.visibility='hidden';word.textContent='Reading the compass…';if(Date.now()-AR.t0>3000)arHint('No compass reading. Wave the phone in a figure 8, then hold it up.');return}
+  const inside=inPark(g.x,g.y),key=tg.xy.join();
+  if(inside&&(!AR.path||key!==AR.tkey||Math.hypot(g.x-AR.from[0],g.y-AR.from[1])>8)){AR.path=walkRoute([g.x,g.y],tg.xy).path;AR.from=[g.x,g.y];AR.tkey=key}
+  if(!inside)AR.path=null;
+  const ax=AR.axes,f=ARVIEW.focalPx(arV.videoWidth,arV.videoHeight,w,h,AR_FOV),E=(x,y,z)=>ARVIEW.mapToENU(x-g.x,y-g.y,z===undefined?-EYE:z);
+  const pr=v=>ARVIEW.project(v,ax,f,w,h,1.2);
+  let left,look;
+  if(AR.path){const ra=ARVIEW.routeAhead(AR.path,g.x,g.y,AR_AHEAD,1),P=ra.pts;left=Math.round(ra.left+ra.off);
+    // red ribbon on the ground, faded or hidden when the GPS fix is loose
+    const op=ARVIEW.pathOpacity(g.acc);actx.globalAlpha=op;
+    const L=[],R=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d*0.7,ny=dx/d*0.7;
+      L.push(pr(E(P[i][0]+nx,P[i][1]+ny)));R.push(pr(E(P[i][0]-nx,P[i][1]-ny)))}
+    actx.fillStyle='rgba(224,52,43,.8)';actx.strokeStyle='rgba(255,255,255,.75)';actx.lineWidth=2;
+    let run=[];const flush=()=>{if(run.length>1){actx.beginPath();run.forEach((k,j)=>j?actx.lineTo(L[k][0],L[k][1]):actx.moveTo(L[k][0],L[k][1]));for(let j=run.length-1;j>=0;j--)actx.lineTo(R[run[j]][0],R[run[j]][1]);actx.closePath();actx.fill();actx.stroke()}run=[]};
+    for(let i=0;i<P.length;i++){if(L[i]&&R[i])run.push(i);else flush()}flush();
+    // white chevrons along it; they drift forward unless reduced motion is on
+    const off=REDUCED?0:((now/1000)*1.4)%3;actx.strokeStyle='#fff';actx.lineCap='round';actx.lineJoin='round';
+    for(let s=1.5+off;s<Math.min(40,P.length-2);s+=3){const i=Math.floor(s),a=P[i],b=P[i+1];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+      const t=pr(E(a[0]+ux*0.45,a[1]+uy*0.45)),l=pr(E(a[0]-ux*0.25-uy*0.45,a[1]-uy*0.25+ux*0.45)),r=pr(E(a[0]-ux*0.25+uy*0.45,a[1]-uy*0.25-ux*0.45));
+      if(!t||!l||!r)continue;actx.lineWidth=Math.max(2,Math.min(9,40/t[2]));actx.beginPath();actx.moveTo(l[0],l[1]);actx.lineTo(t[0],t[1]);actx.lineTo(r[0],r[1]);actx.stroke()}
+    actx.globalAlpha=1;
+    const k=P.findIndex(q=>q[2]>=8);const q=k>=0?P[k]:P[P.length-1]||[tg.xy[0],tg.xy[1]];look=E(q[0],q[1],0)}
+  else{left=Math.round(Math.hypot(tg.xy[0]-g.x,tg.xy[1]-g.y));look=E(tg.xy[0],tg.xy[1],0);
+    const ux=(tg.xy[0]-g.x)/(left||1),uy=(tg.xy[1]-g.y)/(left||1);actx.strokeStyle='rgba(255,255,255,.9)';actx.lineCap='round';actx.setLineDash([]);
+    for(let s=2;s<Math.min(40,left);s+=2.5){const a=pr(E(g.x+ux*s,g.y+uy*s)),b=pr(E(g.x+ux*(s+1.2),g.y+uy*(s+1.2)));if(!a||!b)continue;actx.lineWidth=Math.max(2,Math.min(10,30/a[2]));actx.beginPath();actx.moveTo(a[0],a[1]);actx.lineTo(b[0],b[1]);actx.stroke()}}
+  // destination post
+  const topY=document.getElementById('arTop').getBoundingClientRect().bottom+6;
+  if(left<200){const b=pr(E(tg.xy[0],tg.xy[1])),t=pr(E(tg.xy[0],tg.xy[1],3.5-EYE));if(b&&t&&t[1]-34>topY){actx.strokeStyle='rgba(255,255,255,.9)';actx.lineWidth=3;actx.beginPath();actx.moveTo(b[0],b[1]);actx.lineTo(t[0],t[1]);actx.stroke();
+    actx.font='700 15px Figtree,system-ui,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle='rgba(20,33,28,.85)';actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
+    actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,t[0],t[1]-19)}}
+  const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
+  const there=left<15;word.textContent=there?'You are there':ARVIEW.turnWord(ang);
+  const dist=left>=1000?(left/1000).toFixed(1)+' km':left+' m';
+  dest.textContent=there?tg.name:inside?`${tg.name} · ${dist} · ${Math.max(1,Math.ceil(left/65))} min`:`${tg.name} · ${dist}`;
+  document.getElementById('arTo').textContent=there?`You're at ${tg.name}`:inside?`To ${tg.name}: ${dist} · about ${Math.max(1,Math.ceil(left/65))} min walk`:`${tg.name} is ${dist} away. Outside the park the dashed line only shows the direction; the path on the ground starts once you're inside.`;
+  arMini(now,g,tg,ARVIEW.headingDeg(ax),inside);
+  const weak=inside&&ARVIEW.pathOpacity(g.acc)===0;
+  arHint(ax.fwd[2]<-0.8?'Raise the phone to see the path ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':weak?`GPS is weak (±${Math.round(g.acc)} m), so the path on the ground is hidden. Follow the arrow and the mini map.`:'')}
+/* heading-up mini map of the area around you: buildings, water and walkways from the survey data, your route in red */
+const arM=document.getElementById('arMini'),mctx=arM.getContext('2d'),MINI={R:60,M:85,last:0,feats:null};
+function miniFeats(){if(MINI.feats)return MINI.feats;MINI.feats=F.filter(f=>/^(B|W|F|ST)$/.test(f.k)&&f.p.length>1).map(f=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of f.p){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}return {f,bb:[a,b,c,d]}});return MINI.feats}
+function arMini(now,g,tg,hd,inside){if(now-MINI.last<100)return;MINI.last=now;const dpr=Math.min(2,window.devicePixelRatio||1),sz=MINI.R*2;
+  if(arM.width!==sz*dpr){arM.width=arM.height=sz*dpr}mctx.setTransform(dpr,0,0,dpr,0,0);mctx.clearRect(0,0,sz,sz);
+  const sc=MINI.R/MINI.M,T=(x,y)=>ARVIEW.miniMapPoint(x-g.x,y-g.y,hd,sc,MINI.R,MINI.R);
+  mctx.save();mctx.beginPath();mctx.arc(MINI.R,MINI.R,MINI.R-1,0,7);mctx.clip();mctx.fillStyle='rgba(16,22,19,.82)';mctx.fillRect(0,0,sz,sz);
+  const poly=(p,close)=>{mctx.beginPath();p.forEach((q,i)=>{const s=T(q[0],q[1]);i?mctx.lineTo(s[0],s[1]):mctx.moveTo(s[0],s[1])});if(close)mctx.closePath()};
+  if(inside){const r=MINI.M*1.5;for(const {f,bb} of miniFeats()){if(bb[2]<g.x-r||bb[0]>g.x+r||bb[3]<g.y-r||bb[1]>g.y+r)continue;
+      if(f.k==='W'){poly(f.p,true);mctx.fillStyle='#24536e';mctx.fill()}else if(f.k==='B'){poly(f.p,true);mctx.fillStyle='#59615d';mctx.fill()}else{poly(f.p,false);mctx.strokeStyle='rgba(200,206,202,.55)';mctx.lineWidth=1.2;mctx.stroke()}}
+    if(AR.path){poly(AR.path,false);mctx.strokeStyle='#fff';mctx.lineWidth=6;mctx.lineJoin='round';mctx.lineCap='round';mctx.stroke();mctx.strokeStyle='#e0342b';mctx.lineWidth=3.5;mctx.stroke()}}
+  // destination: a pin when it is on the mini map, otherwise a marker on the rim pointing at it
+  let d=T(tg.xy[0],tg.xy[1]);const dx=d[0]-MINI.R,dy=d[1]-MINI.R,dl=Math.hypot(dx,dy);if(dl>MINI.R-9)d=[MINI.R+dx/dl*(MINI.R-9),MINI.R+dy/dl*(MINI.R-9)];
+  mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(d[0],d[1],6.5,0,7);mctx.fill();mctx.fillStyle='#e0342b';mctx.beginPath();mctx.arc(d[0],d[1],4.5,0,7);mctx.fill();
+  // you: blue dot with a view wedge pointing up
+  mctx.fillStyle='rgba(26,115,232,.35)';mctx.beginPath();mctx.moveTo(MINI.R,MINI.R);mctx.arc(MINI.R,MINI.R,26,-Math.PI/2-0.5,-Math.PI/2+0.5);mctx.closePath();mctx.fill();
+  mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(MINI.R,MINI.R,6.5,0,7);mctx.fill();mctx.fillStyle='#1a73e8';mctx.beginPath();mctx.arc(MINI.R,MINI.R,4.8,0,7);mctx.fill();
+  // north marker on the rim
+  const n=ARVIEW.miniMapPoint(0,-1,hd,1,0,0),nl=Math.hypot(n[0],n[1])||1,nr=Math.hypot(MINI.R+n[0]/nl*(MINI.R-10)-d[0],MINI.R+n[1]/nl*(MINI.R-10)-d[1])<16?MINI.R-26:MINI.R-10,nx=MINI.R+n[0]/nl*nr,ny=MINI.R+n[1]/nl*nr;
+  mctx.font='700 11px Figtree,system-ui,sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';mctx.fillText('N',nx,ny);
+  mctx.restore();mctx.strokeStyle='rgba(255,255,255,.85)';mctx.lineWidth=2;mctx.beginPath();mctx.arc(MINI.R,MINI.R,MINI.R-1,0,7);mctx.stroke()}
+arM.onclick=arClose;
+if(NIGHT)setNight(true);
+window.__ar={AR,ARVIEW,arTarget};
+/* ---------- bottom sheet gestures: swipe up on the stop bar to open details (again for full height), swipe down to hide ---------- */
+{const bar=document.getElementById('bar');const isOpen=()=>info.classList.contains('open'),isFull=()=>info.classList.contains('full');
+  const openSheet=full=>{toast.classList.remove('show');pop.style.display='none';info.classList.add('open');info.classList.toggle('full',!!full)};
+  const closeSheet=()=>info.classList.remove('open','full');
+  new MutationObserver(()=>{if(!isOpen()&&isFull())info.classList.remove('full')}).observe(info,{attributes:true,attributeFilter:['class']});
+  let sb=null;
+  bar.addEventListener('touchstart',e=>{const t=e.touches[0];sb=e.touches.length===1?{x:t.clientX,y:t.clientY}:null},{passive:true});
+  bar.addEventListener('touchend',e=>{if(!sb)return;const t=e.changedTouches[0],dx=t.clientX-sb.x,dy=t.clientY-sb.y;sb=null;
+    if(Math.abs(dy)<36||Math.abs(dy)<Math.abs(dx)*1.3)return;e.preventDefault(); // a swipe, not a tap
+    if(dy<0)openSheet(isOpen());else if(isFull())openSheet(false);else closeSheet()},{passive:false});
+  let sd=null;const reset=()=>{info.style.transform='';info.style.transition=''};
+  info.addEventListener('touchstart',e=>{if(e.touches.length!==1){sd=null;return}const t=e.touches[0];sd={x:t.clientX,y:t.clientY,top:info.scrollTop<=0,mode:''}},{passive:true});
+  info.addEventListener('touchmove',e=>{if(!sd)return;const t=e.touches[0],dx=t.clientX-sd.x,dy=t.clientY-sd.y;
+    if(!sd.mode){if(Math.abs(dy)<8||Math.abs(dy)<Math.abs(dx))return;sd.mode=dy>0&&sd.top?'down':dy<0&&!isFull()?'up':'scroll'}
+    if(sd.mode==='scroll')return;e.preventDefault();
+    if(sd.mode==='down'){info.style.transition='none';info.style.transform=`translateY(${Math.max(0,dy)}px)`}},{passive:false});
+  info.addEventListener('touchend',e=>{if(!sd)return;const dy=e.changedTouches[0].clientY-sd.y,m=sd.mode;sd=null;reset();
+    if(m==='down'&&dy>70){if(isFull()&&dy<170)openSheet(false);else closeSheet()}
+    else if(m==='up'&&dy<-40)openSheet(true)},{passive:true});
+  info.addEventListener('touchcancel',()=>{sd=null;reset()})}
 {const b=document.getElementById('lyMode');if(MODE==='standby'){b.textContent='Smart standby';b.classList.add('sm');b.setAttribute('aria-pressed','true')}}
+
+/* ---------- plan setup: choose stops and how you arrive (first run, then any time from Rides) ---------- */
+const setupEl=document.getElementById('setup'),setupBody=document.getElementById('setupBody'),setupGo=document.getElementById('setupGo'),setupChip=document.getElementById('lySetup');
+const INTENS={gentle:'Gentle',moderate:'Some thrills',thrill:'Big thrill'};let DRAFT=null;
+const hhmm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v)%60).padStart(2,'0');
+function openSetup(first,newDay){DRAFT={rides:new Set(SETUP.rides),arrival:SETUP.arrival,riderIn:SETUP.riderIn,mode:MODE,first:!!first,date:VDAY.date,newDay:false,food:Object.assign({},SETUP.food),fsvc:'all',fres:SETUP.food.at!==null,fat:SETUP.food.at};if(newDay)draftNewDay();dayBan.hidden=true;
+  info.classList.remove('open');pop.style.display='none';findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');
+  document.getElementById('setupH').textContent=first||DRAFT.newDay?'Plan your day':'Edit your day';setupGo.textContent=first||DRAFT.newDay?'Plan my day':'Update plan';
+  setupEl.hidden=false;drawSetup();setupBody.scrollTop=0;document.getElementById('setupH').focus()}
+function closeSetup(){setupEl.hidden=true;DRAFT=null;if(SETUP_FRESH){SETUP_FRESH=false;saveSetup()}setupChip.focus()}
+/* food stop picker inside the setup sheet */
+function draftFood(){const D=DRAFT;return D?Object.assign({},D.food,{at:D.fres?D.fat:null}):SETUP.food}
+function waitTag(p){const x=liveFood(p),w=x&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;
+  if(typeof w==='number'&&parkOpen())return `<span class="ftag lv">${w} min posted wait</span>`;
+  if(p.reservations)return `<span class="ftag">Walk-up ~${p.typicalWait} min (est.)</span>`;
+  return `<span class="ftag">Line ~${p.typicalWait} min at busy times (est.)</span>`}
+function foodSection(){const D=DRAFT,f=D.food,m=PLANSETUP.meal(PACK,draftFood(),MEALA),Dn=PACK.dining;
+  let h=`<div class="fbox" id="foodBox"><span class="slab" id="fwLab" style="margin-top:2px">When to eat</span><div class="chips" role="group" aria-labelledby="fwLab">${(PACK.mealSlots||[]).map(x=>`<button type="button" data-fslot="${x.id}" aria-pressed="${!D.fres&&f.slot===x.id}"${D.fres?' disabled':''} title="${esc(x.hint)}">${esc(x.label)}</button>`).join('')}</div>`;
+  h+=`<span class="slab">${D.fres?'Your reservation sets the time.':esc((m.slot&&m.slot.hint)||'')}</span>`;
+  h+=`<span class="slab" id="fpLab">Where</span><div class="chips" role="group" aria-labelledby="fpLab"><button type="button" data-fsvc="all" aria-pressed="${D.fsvc==='all'}">All</button>${Dn.services.map(x=>`<button type="button" data-fsvc="${x.id}" aria-pressed="${D.fsvc===x.id}">${esc(x.label)}</button>`).join('')}<button type="button" data-fsvc="mobile" aria-pressed="${D.fsvc==='mobile'}">Mobile order</button><button type="button" data-fsvc="reserve" aria-pressed="${D.fsvc==='reserve'}">Takes reservations</button></div>`;
+  const flt=D.fsvc==='all'?null:D.fsvc==='mobile'?(p=>p.mobileOrder===true):D.fsvc==='reserve'?(p=>p.reservations):(p=>p.service===D.fsvc);
+  const opts=placeOpts(m);
+  h+=`<div role="radiogroup" aria-label="Food place">`;
+  if(!flt||f.place===null)h+=`<label class="fopt"><input type="radio" name="fplace" value=""${f.place===null?' checked':''}><span><b>No preference</b><span class="fd">Any food spot. The plan keeps a ${m.dur||40} minute break near your route.</span></span></label>`;
+  for(const g of PLANSETUP.placeGroups(PACK,p=>!flt||flt(p)||p.id===f.place)){h+=`<div class="sgh">${esc(g.service.label)}</div>`;
+    for(const p of g.places){const tags=[];if(p.mobileOrder===true)tags.push('<span class="ftag mo">Mobile order</span>');if(p.reservations)tags.push('<span class="ftag rs">Reservations</span>');tags.push(waitTag(p));
+      h+=`<label class="fopt"><input type="radio" name="fplace" value="${p.id}"${f.place===p.id?' checked':''}><span><b>${esc(p.name)}</b><span class="fd">${esc(p.food)} · ${esc(LANDN[p.land]||'')} · about ${p.mealMin} min</span><span class="ftags">${tags.join('')}</span></span></label>`;if(f.place===p.id)h+=opts}}
+  h+=`</div>`;
+  h+=`<p class="snote" style="margin-top:8px">Places, mobile ordering and reservations from Universal and park guides, checked December 2026. Waits are estimates unless marked posted.</p></div>`;
+  return h}
+// Options for the chosen place, shown right under it: order ahead, walk up or a reservation time.
+function placeOpts(m){const D=DRAFT,f=D.food,p=m.place,Dn=PACK.dining;let h='';if(!p)return h;
+  if(p.mobileOrder===true&&!D.fres)h+=`<label class="sit"><input type="checkbox" data-fahead="1"${f.ahead!==false?' checked':''}><span class="snm"><b>I'll order ahead in the app</b><span>Pickup is usually quicker than the counter line (estimate). ${esc(Dn.mobileOrder.how)}</span></span></label>`;
+  if(p&&p.reservations){const v=D.fat!==null?D.fat:Math.round((m.win[0]+m.win[1])/2/15)*15;
+    h+=`<span class="slab">Reservation</span><div role="radiogroup" aria-label="Reservation"><label class="sopt"><input type="radio" name="fres" value="walk"${!D.fres?' checked':''}><span><b>Walk up</b><span>Try for a table when you get there. Waits vary (estimate ~${p.typicalWait} min).</span></span></label><label class="sopt"><input type="radio" name="fres" value="have"${D.fres?' checked':''}><span><b>I have a reservation</b><span>The plan keeps this time fixed and fits rides around it.</span></span></label></div>`;
+    if(D.fres)h+=`<div class="frow"><label for="fat">Table at</label><input type="time" id="fat" step="300" min="${hhmm(OPEN)}" max="${hhmm(CLOSE-30)}" value="${hhmm(v)}"></div>`;
+    h+=`<div class="frow"><a class="flink" href="${Dn.reservations.url}" target="_blank" rel="noopener">Book on Universal's site</a></div>`}
+  return h?`<div class="fbox" style="margin:6px 0 8px 34px">${h}</div>`:''}
+function draftNewDay(){DRAFT.newDay=true;DRAFT.date=TODAY();DRAFT.rides=new Set(PLANSETUP.defaults(PACK).rides);DRAFT.food=PLANSETUP.defaultFood(PACK);DRAFT.fres=false;DRAFT.fat=null}
+function draftDone(){return DRAFT&&(DRAFT.newDay||DRAFT.date!==VDAY.date)?(DRAFT.newDay&&DRAFT.date===VDAY.date?{}:loadDone(DRAFT.date)):DONEID}
+function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.attractions.filter(a=>done.has(a.id)||(DRAFT.rides.has(a.id)&&PLANSETUP.fits(a,DRAFT.riderIn))).map(a=>a.id)}
+function drawSetup(keep){const D=DRAFT,done=new Set(Object.keys(draftDone())),y=setupBody.scrollTop;
+  const preset=PLANSETUP.matchPreset(PACK,PACK.attractions.filter(a=>D.rides.has(a.id)&&PLANSETUP.fits(a,D.riderIn)).map(a=>a.id),D.riderIn);
+  const today=TODAY(),dl=d=>PLANSETUP.dayLabel(d,today),nDone=Object.keys(DONEID).length;
+  let h=`<p class="sintro">${D.first?'Pick what you want to do. The plan orders only these, and you can change them any time from <b>My day</b> at the top.':D.newDay?'A fresh day: pick what you want to do today.':'Changes re-plan the rest of your day from where you are now. Stops you already finished stay in your plan.'}</p>`;
+  h+=`<h3>Day</h3><div class="sday"><input type="date" id="sDate" value="${D.date}" aria-label="Visit date">${D.first?'':`<button type="button" data-newday="1" aria-pressed="${D.newDay}">Start a new day</button>`}</div>`;
+  if(D.newDay)h+=`<p class="snew">${D.date===VDAY.date&&nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for ${esc(dl(D.date))}.`:nDone?`Progress for ${esc(dl(VDAY.date))} stays saved on this phone under that date.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Plan my day.</p>`;
+  else if(D.date!==VDAY.date)h+=`<p class="snew">Switching to ${esc(dl(D.date))}. ${Object.keys(draftDone()).length?'Its saved progress comes back.':'Nothing is finished for that date yet.'} Progress for ${esc(dl(VDAY.date))} stays saved under its date.</p>`;
+  if(PACK.hours)h+=`<p class="snote">Planned with park hours ${esc(PACK.hours.open)} to ${esc(PACK.hours.close)}. ${esc(PACK.hours.note||'')}</p>`;
+  h+=`<h3>Rides and shows</h3><div class="chips" role="group" aria-label="Quick picks">${(PACK.presets||[]).map(p=>`<button type="button" data-preset="${p.id}" aria-pressed="${preset===p.id}">${esc(p.label)}</button>`).join('')}</div>`;
+  h+=`<span class="slab" id="hLab">Shortest rider in your group</span><div class="chips" role="group" aria-labelledby="hLab">${(PACK.riderHeights||[]).map((r,k)=>`<button type="button" data-h="${k}" aria-pressed="${r.in===D.riderIn}">${esc(r.label)}</button>`).join('')}</div>`;
+  const groups=[...(PACK.lands||[]),{id:null,name:'Breaks'}];
+  for(const g of groups){const items=PACK.attractions.filter(a=>a.land===g.id);if(!items.length)continue;h+=`<div class="sgh">${esc(g.name)}</div>`;
+    for(const a of items){const dn=done.has(a.id),fit=PLANSETUP.fits(a,D.riderIn),on=dn||(fit&&D.rides.has(a.id));const bits=[];
+      if(a.kind==='show')bits.push('Show, about '+(a.showMin||25)+' min');else if(a.kind==='meal'){const m=PLANSETUP.meal(PACK,draftFood(),a);bits.push(m.place?`${m.place.name}, about ${m.dur} min`:'About '+m.dur+' min, any food spot');bits.push(m.at!==null?'table at '+fmt(m.at):(m.slot?m.slot.label.toLowerCase()+', '+m.slot.hint.replace(/,.*$/,''):'in the lunch window'))}
+      else{bits.push(a.minHeightIn?a.minHeightIn+' in minimum':'Any height');if(INTENS[a.intensity])bits.push(INTENS[a.intensity]);if(a.note)bits.push(a.note)}
+      const why=dn?'Done':!fit?'Too short':'';
+      h+=`<label class="sit${!fit&&!dn?' off':''}"><input type="checkbox" data-id="${a.id}"${on?' checked':''}${dn||!fit?' disabled':''}><span class="snm"><b>${esc(a.name)}</b><span>${esc(bits.join(' · '))}</span></span>${why?`<span class="swhy">${why}</span>`:''}</label>`;
+      if(a.kind==='meal'&&a.id===MEALID&&on&&!dn&&PACK.dining)h+=foodSection()}}
+  h+=`<h3>Getting there</h3><div role="radiogroup" aria-label="How you arrive">${PACK.arrival.modes.map(m=>`<label class="sopt"><input type="radio" name="arr" value="${m.id}"${m.id===D.arrival?' checked':''}><span><b>${esc(m.label)}</b><span>${esc(m.hint)}</span></span></label>`).join('')}</div>`;
+  if(PACK.lineSkip)h+=`<h3>Lines</h3><div role="radiogroup" aria-label="Line type"><label class="sopt"><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span><b>Standby</b><span>Smart order from live waits, ride status, show times and walking</span></span></label><label class="sopt"><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span><b>${esc(PACK.lineSkip.name)}</b><span>${esc(PACK.lineSkip.planHint)}. Stops you leave out are skipped.</span></span></label></div>`;
+  h+=`<p class="snote">Version: Website. Saved on this phone only. Height minimums are from the park's ride height page; thrill levels are this app's rough guide.</p>`;
+  setupBody.innerHTML=h;setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
+  const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood());setupGo.disabled=!ids.length}
+setupBody.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DRAFT)return;
+  if(b.dataset.newday){if(DRAFT.newDay){DRAFT.newDay=false;DRAFT.date=VDAY.date;DRAFT.rides=new Set(SETUP.rides)}else draftNewDay();document.getElementById('setupH').textContent=DRAFT.newDay?'Plan your day':'Edit your day';setupGo.textContent=DRAFT.newDay?'Plan my day':'Update plan';drawSetup('[data-newday]')}
+  else if(b.dataset.preset){DRAFT.rides=new Set(PLANSETUP.presetIds(PACK,b.dataset.preset,DRAFT.riderIn));drawSetup(`[data-preset="${b.dataset.preset}"]`)}
+  else if(b.dataset.h!==undefined){DRAFT.riderIn=PACK.riderHeights[+b.dataset.h].in;drawSetup(`[data-h="${b.dataset.h}"]`)}
+  else if(b.dataset.fslot){DRAFT.food.slot=b.dataset.fslot;drawSetup(`[data-fslot="${b.dataset.fslot}"]`)}
+  else if(b.dataset.fsvc){DRAFT.fsvc=b.dataset.fsvc;drawSetup(`[data-fsvc="${b.dataset.fsvc}"]`)}});
+setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
+  if(t.dataset.id){if(t.checked)DRAFT.rides.add(t.dataset.id);else DRAFT.rides.delete(t.dataset.id);drawSetup(`[data-id="${t.dataset.id}"]`)}
+  else if(t.id==='sDate'){if(PLANSETUP.isDate(t.value)){DRAFT.date=t.value;drawSetup('#sDate')}}
+  else if(t.name==='arr')DRAFT.arrival=t.value;else if(t.name==='q')DRAFT.mode=t.value;
+  else if(t.name==='fplace'){DRAFT.food.place=t.value||null;const p=DRAFT.food.place&&PLANSETUP.place(PACK,DRAFT.food.place);if(!p||!p.reservations)DRAFT.fres=false;drawSetup(`[name="fplace"][value="${t.value}"]`)}
+  else if(t.dataset.fahead){DRAFT.food.ahead=t.checked;drawSetup('[data-fahead]')}
+  else if(t.name==='fres'){DRAFT.fres=t.value==='have';if(DRAFT.fres&&DRAFT.fat===null){const m=PLANSETUP.meal(PACK,DRAFT.food,MEALA);DRAFT.fat=Math.round((m.win[0]+m.win[1])/2/15)*15}drawSetup(`[name="fres"][value="${t.value}"]`)}
+  else if(t.id==='fat'){const v=String(t.value).match(/^(\d+):(\d+)/);if(v){DRAFT.fat=+v[1]*60+ +v[2];drawSetup('#fat')}}});
+function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.date!==VDAY.date,oldLabel=PLANSETUP.dayLabel(VDAY.date,TODAY());
+  if(dayChanged){if(D.newDay&&D.date===VDAY.date){try{localStorage.removeItem(doneKey())}catch(e){}}
+    VDAY={v:1,date:D.date,askedOn:VDAY.askedOn};saveDay();DONEID=loadDone(D.date);syncDone();
+    if(D.newDay&&CAR){CAR=null;try{localStorage.removeItem('epicCar')}catch(e){}_pp=null}lastDone=null;toast.classList.remove('show')}
+  const done=new Set(Object.keys(DONEID));
+  const rides=PACK.attractions.map(a=>a.id).filter(id=>D.rides.has(id)&&PLANSETUP.fits(ATTR[id],D.riderIn));
+  const before=SETUP.rides.slice(),arrChanged=D.arrival!==SETUP.arrival,modeChanged=D.mode!==MODE,first=D.first;
+  const food=PLANSETUP.normalizeFood(PACK,draftFood()),foodChanged=JSON.stringify(food)!==JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food));
+  SETUP=Object.assign({},SETUP,{rides,arrival:D.arrival,riderIn:D.riderIn,food});SETUP_FRESH=false;saveSetup();
+  if(arrChanged)applyArrival();if(foodChanged||arrChanged)applyFood();setupEl.hidden=true;DRAFT=null;PLANINFO.next=undefined;
+  if(modeChanged)setMode(D.mode);else{replan();render();focus(S.step)}
+  if(dayChanged){let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}
+  const nm=id=>(CSTEPS[CIDX[id]]||{}).short||id;const df=PLANSETUP.diff(before.filter(id=>!done.has(id)),rides.filter(id=>!done.has(id)));let m;
+  if(first)m=`Your plan: ${PLANSETUP.summary(PACK,rides,SETUP.food)}. Change it any time from My day.`;
+  else if(D.newDay)m=`New day, ${PLANSETUP.dayLabel(VDAY.date,TODAY())}: ${PLANSETUP.summary(PACK,rides,SETUP.food)}.${Object.keys(DONEID).length?'':' Nothing done yet.'}`;
+  else if(dayChanged)m=`Switched from ${oldLabel} to ${PLANSETUP.dayLabel(VDAY.date,TODAY())}.`;
+  else{const bits=[];if(foodChanged&&rides.includes(MEALID))bits.push(PLANSETUP.summary(PACK,[MEALID],SETUP.food));if(df.added.length)bits.push('added '+df.added.map(nm).join(', '));if(df.removed.length)bits.push('removed '+df.removed.map(nm).join(', '));if(arrChanged)bits.push('arriving by '+ARR.label.toLowerCase());m=bits.length?'Plan updated: '+bits.join('; ')+'.':'Plan unchanged.'}
+  say(m);setTimeout(()=>say(''),7000);setupChip.focus()}
+function skipStop(i){const id=STOPS[i].id,name=STEPS[i].short;SETUP.rides=SETUP.rides.filter(x=>x!==id);saveSetup();PLANINFO.next=undefined;replan();render();focus(S.step);
+  say(`Skipped ${name}. Add it back under My day.`);setTimeout(()=>say(''),7000)}
+setupGo.onclick=commitSetup;document.getElementById('setupX').onclick=closeSetup;setupChip.onclick=()=>openSetup(false);
+setupEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSetup()}});
+setupEl.addEventListener('click',e=>{if(e.target===setupEl)closeSetup()});
+document.getElementById('plan').addEventListener('click',e=>{const b=e.target.closest('[data-setup]');if(b)openSetup(false,b.dataset.setup==='new')});
+const dayBan=document.getElementById('dayBan');
+{const today=TODAY(),n=Object.keys(DONEID).length,st=PLANSETUP.dayStatus(VDAY,today,n);
+  if(st==='roll'){VDAY={v:1,date:today};saveDay()}
+  else if(st==='ask'&&!SETUP_FRESH){document.getElementById('dayBanT').textContent=`This plan is from ${PLANSETUP.dayLabel(VDAY.date,today)}, with ${n} ${n===1?'stop':'stops'} done.`;dayBan.hidden=false}}
+document.getElementById('dayNew').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay();openSetup(false,true)};
+document.getElementById('dayKeep').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay()};
+applyArrival();
+applyFood();
 replan();
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={cam,req,pick,STOPS,S,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}if(SETUP_FRESH)openSetup(true);window.__map={cam,req,pick,STOPS,STEPS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},openSetup,pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 </body>

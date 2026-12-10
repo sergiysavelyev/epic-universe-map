@@ -2,10 +2,32 @@
 # Rebuild the site from src/. Run from the repo root.
 #   ./build.sh          -> rebuild index.html and lite.html from the templates and data
 #   ./build.sh model    -> also regenerate textures + the Blender park model (needs: pip install bpy pillow)
+#   ./build.sh app      -> build the offline web bundle for the mobile app into apps/mobile/www
+#                          (needs: cd apps/mobile && npm ci, for the pinned three.js)
 set -e
-cd "$(dirname "$0")/src"
+ROOT="$(cd "$(dirname "$0")" && pwd)"
+cd "$ROOT/src"
 if [ "$1" = "model" ]; then
   (cd blender && python3 textures.py && python3 gen.py && python3 glb2json.py park.glb ../../park.json)
+fi
+if [ "$1" = "app" ]; then
+  WWW="$ROOT/apps/mobile/www"
+  THREE="$ROOT/apps/mobile/node_modules/three"
+  if [ ! -f "$THREE/build/three.min.js" ]; then
+    echo "three.js is missing. Run: (cd apps/mobile && npm ci)" >&2; exit 1
+  fi
+  rm -rf "$WWW"; mkdir -p "$WWW/vendor/three/build" "$WWW/vendor/three/examples/js/loaders"
+  python3 build.py template3d.html "$WWW/index.html" --local-libs
+  python3 build.py template.html "$WWW/lite.html" --local-libs
+  if grep -q "cdn.jsdelivr.net" "$WWW/index.html" "$WWW/lite.html"; then
+    echo "The app bundle still loads a library from the CDN. Update the --local-libs rule in src/build.py." >&2; exit 1
+  fi
+  cp "$ROOT/park.json" "$WWW/park.json"
+  cp "$THREE/build/three.min.js" "$WWW/vendor/three/build/"
+  cp "$THREE/examples/js/loaders/GLTFLoader.js" "$WWW/vendor/three/examples/js/loaders/"
+  cp "$THREE/LICENSE" "$WWW/vendor/three/LICENSE"
+  echo "App web bundle ready in apps/mobile/www"
+  exit 0
 fi
 python3 build.py template3d.html ../index.html
 python3 build.py template.html ../lite.html

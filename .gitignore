@@ -2,3 +2,6 @@ src/blender/park.glb
 src/blender/*.blend1
 __pycache__/
 *.png
+apps/mobile/node_modules/
+apps/mobile/www/
+!apps/mobile/android/app/src/main/res/**/*.png

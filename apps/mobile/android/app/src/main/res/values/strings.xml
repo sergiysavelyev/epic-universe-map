@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Park Day Map</string>
+    <string name="title_activity_main">Park Day Map</string>
+    <string name="package_name">io.github.sergiysavelyev.parkdaymap</string>
+    <string name="custom_url_scheme">io.github.sergiysavelyev.parkdaymap</string>
+</resources>

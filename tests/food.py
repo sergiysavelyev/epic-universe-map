@@ -1,0 +1,84 @@
+# Food stop picker: place, time slot, ordering ahead and reservations feeding both plans.
+# Run from tests/ with the site served at :8765 (python3 -m http.server 8765 from the repo root).
+import asyncio,json,datetime
+from helpers import route,LIVEJ,SEED
+from playwright.async_api import async_playwright
+URL='http://localhost:8765/index.html'
+ok=True
+def check(c,msg):
+    global ok
+    print(('PASS ' if c else 'FAIL ')+msg); ok=ok and c
+LIVEF={"liveData":LIVEJ["liveData"]+[{"name":"Pizza Moon","entityType":"RESTAURANT","status":"OPERATING","queue":{"STANDBY":{"waitTime":25}}}]}
+async def routeF(r):
+    if 'themeparks.wiki' in r.request.url: return await r.fulfill(status=200,content_type='application/json',body=json.dumps(LIVEF),headers={'access-control-allow-origin':'*'})
+    return await route(r)
+async def loaded(pg):
+    for i in range(80):
+        await pg.wait_for_timeout(400)
+        if not await pg.is_visible('#loadmsg'): break
+    await pg.wait_for_timeout(1200)
+step=lambda pg: pg.evaluate("(()=>{const k=__map.STOPS.findIndex(s=>s.id==='lunch');return k<0?null:Object.assign({k,xy:__map.STOPS[k].xy,ids:__map.STOPS.map(s=>s.id)},__map.STEPS[k])})()")
+async def setup(pg): await pg.click('#lySetup');await pg.wait_for_timeout(300);await pg.locator('#foodBox').scroll_into_view_if_needed()
+async def go(pg): await pg.click('#setupGo');await pg.wait_for_timeout(2000)
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        for name,vp,scheme in [('s25',{'width':412,'height':915},'dark'),('iphone',{'width':390,'height':844},'light')]:
+            ctx=await b.new_context(viewport=vp,device_scale_factor=2,color_scheme=scheme,has_touch=True,is_mobile=True,timezone_id='America/New_York')
+            pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+            # 9:30 AM park time on a park day, so the smart plan starts at opening
+            await pg.clock.install(time=datetime.datetime(2026,12,19,14,30,tzinfo=datetime.timezone.utc))
+            await pg.add_init_script(SEED);await pg.route('**/*',routeF);await pg.goto(URL);await loaded(pg)
+            d=await step(pg);check(d['title'].startswith('Lunch (Pizza Moon'),f'{name}: default lunch stop unchanged')
+            await setup(pg)
+            check(await pg.is_visible('#foodBox'),'food picker shows under the lunch break')
+            n=await pg.locator('input[name=fplace]').count();check(n>=20,f'lists the dining places ({n})')
+            check('25 min posted wait' in await pg.inner_text('label.fopt:has(input[value="pizza-moon"])'),'live restaurant wait shown when the feed has one')
+            check('(est.)' in await pg.inner_text('label.fopt:has(input[value="mead-hall"])'),'estimated wait is labelled as an estimate')
+            await pg.click('[data-fsvc="table"]');await pg.wait_for_timeout(200)
+            vis=await pg.eval_on_selector_all('input[name=fplace]','e=>e.map(x=>x.value)')
+            check(set(vis)=={'','atlantic','blue-dragon'},f'Table service filter: {vis}')
+            await pg.click('[data-fsvc="all"]');await pg.click('label.fopt:has(input[value="mead-hall"])');await pg.wait_for_timeout(200)
+            check(await pg.is_visible('[data-fahead]'),'order-ahead option for a mobile order place')
+            await pg.locator('[data-fahead]').scroll_into_view_if_needed();await pg.screenshot(path=f'food_{name}_picker.png')
+            await go(pg)
+            d=await step(pg)
+            check(d['title']=='Lunch at Mead Hall' and d['short']=='Mead Hall','Express: the stop is the chosen place')
+            check(abs(d['xy'][0]-744)<30 and abs(d['xy'][1]-460)<30,f'stop moved to Mead Hall on the map {d["xy"]}')
+            check('Universal Orlando Resort app' in d['desc'],'tells you to order ahead in the app')
+            check('lunch at Mead Hall' in await pg.inner_text('#plan'),'plan card names the place')
+            # reservation at 6 PM
+            await setup(pg);await pg.click('label.fopt:has(input[value="atlantic"])');await pg.wait_for_timeout(200)
+            await pg.click('label.sopt:has(input[name=fres][value=have])');await pg.wait_for_timeout(200)
+            await pg.fill('#fat','18:00');await pg.dispatch_event('#fat','change');await pg.wait_for_timeout(200)
+            check('dinner at Atlantic 6:00 PM' in await pg.inner_text('#setupSum'),'summary shows the reservation')
+            check(await pg.is_disabled('[data-fslot="lunch"]'),'time slots step aside for a reservation')
+            await pg.locator('#fat').scroll_into_view_if_needed();await pg.screenshot(path=f'food_{name}_reservation.png')
+            await go(pg)
+            d=await step(pg);print('express with reservation:',d['ids'],d['time'],d['meta'])
+            check(d['time']=='6:00 PM' and d['badge']=='Reservation','Express: the reservation keeps its time')
+            ids=d['ids'];check(ids.index('lunch')==ids.index('stardust')+1,'Express: dinner moved after the 5:45 PM ride')
+            await pg.evaluate("__map.pick(__map.STOPS.findIndex(s=>s.id==='lunch'))");await pg.click('#now');await pg.wait_for_timeout(300)
+            body=await pg.inner_text('#infoBody');check("Reservations on Universal's site" in body,'stop card links to reservations')
+            await pg.screenshot(path=f'food_{name}_card.png')
+            if await pg.is_visible('#infoX'): await pg.click('#infoX')
+            # smart standby fits rides around the table
+            await setup(pg);await pg.click('label.sopt:has(input[value="standby"])');await go(pg);await pg.wait_for_timeout(1000)
+            d=await step(pg);print('standby with reservation:',d['ids'],d['time'],d['meta'])
+            check('table at 6:00 PM' in d['meta'],'Smart standby: meal fixed at the table time')
+            t=d['time'];h,m=t.split(' ')[0].split(':');mins=(int(h)%12+(12 if 'PM' in t else 0))*60+int(m)
+            check(1050<=mins<=1090,f'Smart standby: you get to the table on time ({t})')
+            # dinner window, no particular place
+            await setup(pg);await pg.click('label.fopt:has(input[name=fplace][value=""])');await pg.click('[data-fslot="dinner"]');await pg.click('label.sopt:has(input[value="express"])');await go(pg)
+            d=await step(pg);print('dinner slot:',d['title'],d['time'])
+            check(d['title'].startswith('Dinner') and d['time'] in ('5:00 PM','5:05 PM','5:10 PM','5:15 PM'),'Dinner slot moves the break to dinner time')
+            await pg.reload();await loaded(pg)
+            check((await pg.evaluate("__map.SETUP.food.slot"))=='dinner','food choice survives a reload')
+            # back to the default: the original plan returns exactly
+            await setup(pg);await pg.click('[data-fslot="lunch"]');await go(pg)
+            d=await step(pg);check(d['title'].startswith('Lunch (Pizza Moon') and d['time']=='1:45 PM','default choice restores the original lunch stop')
+            check(not errs,f'{name}: no page errors {errs[:3]}')
+            await ctx.close()
+        await b.close()
+    print('ALL PASS' if ok else 'SOME FAILED')
+asyncio.run(main())
