@@ -82,6 +82,8 @@ button:active{transform:scale(.95)}
 #cust span{flex:1;min-width:0}#cust button{background:#fff;color:#b3261e;border:0;font-weight:700;min-height:42px}
 .lv{font-weight:700;white-space:nowrap}.lv.dn{color:light-dark(#b3261e,#ff8a80)}.lv.ok{color:light-dark(#0b5c8a,#8fd0ff)}
 #loc{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px)}
+/* while a found place's route bar is showing, Locate me sits just above it instead of under it */
+#mapwrap:has(#cust[style*="flex"]) #loc,body:has(#cust[style*="flex"]) #loc{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 124px)}
 /* Night mode: a dim, warm map for dark queues and evening walks. Red stays reserved for your route. */
 :root[data-night]{color-scheme:dark;--bg:#0c0907;--ink:#e6b993;--soft:#a37f64;--card:#17110d;--line:#33261d;--act:#5a3a22;--actink:#f0c49c;--gps:#3d6fb8}
 :root[data-night] #mapwrap{background:#0c0907}
@@ -530,7 +532,9 @@ function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const box
   if(cam.s>1.6)for(const b of BLD){if(!b.n||b.food||HT[b.n]===undefined)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],b.n.replace('Harry Potter and the ','').replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained').replace(': Bowser’s Challenge','').replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ',''),'500 12px Figtree,sans-serif','#3b4a43')}}
 
 
-function xray(){if(cam.t<0.05)return;ctx.save();ctx.globalAlpha=0.5;for(const pp of activePaths()){path(pp,0.2);ctx.setLineDash([6,7]);ctx.strokeStyle='#e0342b';ctx.lineWidth=2.5;ctx.stroke()}ctx.restore();ctx.setLineDash([])
+// the dashed x-ray line (route seen through buildings) only matters when the map is tilted; the moving
+// white chevrons along the route run in both 2D and 3D
+function xray(){if(cam.t>=0.05){ctx.save();ctx.globalAlpha=0.5;for(const pp of activePaths()){path(pp,0.2);ctx.setLineDash([6,7]);ctx.strokeStyle='#e0342b';ctx.lineWidth=2.5;ctx.stroke()}ctx.restore();ctx.setLineDash([])}
   for(const p of activePaths()){let acc=0;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const fl=ANIM.on?(ANIM.t*9)%30:0;let d=((15+fl-acc)%30+30)%30;
     while(d<L){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;const s0=P(x,y,0.3),s1=P(x+(b[0]-a[0])/L,y+(b[1]-a[1])/L,0.3);if(s0[0]!==-9999&&s1[0]!==-9999){const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);const k=5;ctx.save();ctx.translate(s0[0],s0[1]);ctx.rotate(ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(-k*.7,-k*.75);ctx.lineTo(-k*.3,0);ctx.lineTo(-k*.7,k*.75);ctx.closePath();ctx.fill();ctx.restore()}d+=30}acc+=L}}}
 const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -736,18 +740,18 @@ function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}cons
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
 function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
   const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
-  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?('walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}</span></span>`;
+  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?('<span class="wk">walk ~'+s.walk+' min</span>'):'doors open '+fmt(OPEN))}</span></span>`;
   doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');
   const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
   {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">Now: <span class="lv ${lv.c}">${lv.t}</span>${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:13px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
-  body+=`</div><div class="meta" style="font-size:13px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}<div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
+  body+=`</div><div class="meta" style="font-size:13px;color:var(--soft);margin-top:2px">${s.meta}</div><div class="gdi" style="font-size:13px;margin-top:2px"></div><p>${s.desc}${showNote}</p>${foodLinks(i)}<div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
   else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
   else body+=`<div class="adj"><button type="button" data-adj="now" style="background:#1f8a4c;color:#fff;border-color:#1f8a4c">&#10003; Mark done now</button>${dn?'':'<button type="button" data-adj="skip">Skip this stop</button>'}</div>`;
-  document.getElementById('infoBody').innerHTML=body;
+  document.getElementById('infoBody').innerHTML=body;distText();
   planLine();
   list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('');
   list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();if(MODE==='standby')replan();render()}});
@@ -819,6 +823,18 @@ function walkRoute(a,b){if(!GR)buildGraph();const s=nearestNode(a[0],a[1]),t=nea
   while(H.length){const [d,u]=pop();if(u===t)break;if(d>D[u])continue;for(const [v,w] of GR.adj[u]){if(d+w<D[v]){D[v]=d+w;pv[v]=u;push([d+w,v])}}}
   let pts=[];if(isFinite(D[t])){let c=t;while(c!==-1){pts.push(GR.nodes[c]);c=pv[c]}pts.reverse()}
   const path=[a,...pts,b];let m=0;for(let i=1;i<path.length;i++)m+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);return {path,m:Math.round(m),ok:isFinite(D[t])}}
+// walking metres from one point to every place on the walkways (one Dijkstra), for the Find list
+var WF={k:'',D:null,s:0,a:null};
+function walkFrom(a){const k=Math.round(a[0]/4)+','+Math.round(a[1]/4);if(WF.k===k)return WF;if(!GR)buildGraph();const s=nearestNode(a[0],a[1]),N=GR.nodes.length;const D=new Float64Array(N).fill(Infinity);D[s]=0;
+  const H=[[0,s]];const push=v=>{H.push(v);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
+  const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
+  while(H.length){const [d,u]=pop();if(d>D[u])continue;for(const [v,w] of GR.adj[u]){if(d+w<D[v]){D[v]=d+w;push([d+w,v])}}}
+  WF={k,D,s,a:a.slice()};return WF}
+// metres to walk from the walkFrom() origin to b; falls back to a straight-line guess if b can't be reached
+function walkM(wf,b,key){if(!GR)buildGraph();const n0=GR.nodes[wf.s];let t;if(key&&key._nn!==undefined)t=key._nn;else{t=nearestNode(b[0],b[1]);if(key)key._nn=t}
+  const n1=GR.nodes[t];if(!isFinite(wf.D[t]))return Math.round(Math.hypot(b[0]-wf.a[0],b[1]-wf.a[1])*1.3);
+  return Math.round(Math.hypot(n0[0]-wf.a[0],n0[1]-wf.a[1])+wf.D[t]+Math.hypot(b[0]-n1[0],b[1]-n1[1]))}
+const walkMin=m=>Math.max(1,Math.ceil(m/65));
 
 /* ---------- Find: search places and route to them ---------- */
 const DEST=[];{const seen=new Set();const add=(n,k,xy,step)=>{const key=n+'|'+Math.round(xy[0]/15)+Math.round(xy[1]/15);if(!n||seen.has(key))return;seen.add(key);DEST.push({n,k,xy,step})};
@@ -832,18 +848,18 @@ const findEl=document.getElementById('find'),fq=document.getElementById('fq'),fr
 function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short.toLowerCase():'security'):'stop '+(S.step-1)+' ('+STEPS[S.step-1].short+')',gps:false}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function showFind(){const o=origin();document.getElementById('ffrom').textContent='Walking from '+o.label+(o.gps?'':' (tap Locate me to start from where you are)');
-  const q=norm(fq.value);let list=DEST.map(d=>({d,dist:Math.hypot(d.xy[0]-o.xy[0],d.xy[1]-o.xy[1])}));
+  const q=norm(fq.value);const wf=walkFrom(o.xy);let list=DEST.map(d=>({d,dist:walkM(wf,d.xy,d)}));
   if(q){list=list.filter(x=>norm(x.d.n+' '+x.d.k).includes(q))}
   const rest=list.filter(x=>x.d.k==='Restroom').sort((a,b)=>a.dist-b.dist);list=list.filter(x=>x.d.k!=='Restroom');
   list.sort((a,b)=>(q?0:(a.d.k==='Ride'||a.d.k==='Show'?-1e6:0)-(b.d.k==='Ride'||b.d.k==='Show'?-1e6:0))+a.dist-b.dist);
   if(rest.length)list.unshift({d:{...rest[0].d,n:'Nearest restroom'},dist:rest[0].dist});
-  if(CAR&&(!q||norm('my car parking').includes(q)))list.unshift({d:{n:'My car',k:'Car',xy:[CAR.x,CAR.y]},dist:Math.hypot(CAR.x-o.xy[0],CAR.y-o.xy[1])});
-  fres.innerHTML=list.slice(0,40).map((x,i)=>{const lv=x.d.sid?liveText(liveC(CIDX[x.d.sid])):null;return `<button type="button" data-i="${i}"><span class="ic" style="background:${KC[x.d.k]||'#55665e'}">${esc(x.d.k[0])}</span><span class="nm"><b>${esc(x.d.n)}</b><span>${esc(x.d.k)}${lv?` · <span class="lv ${lv.c}">${esc(lv.t)}</span>`:''}</span></span><span class="rt">~${Math.max(1,Math.ceil(x.dist*1.3/65))} min</span></button>`}).join('')||'<div class="fsub">Nothing found.</div>';
+  if(CAR&&(!q||norm('my car parking').includes(q)))list.unshift({d:{n:'My car',k:'Car',xy:[CAR.x,CAR.y]},dist:walkM(wf,[CAR.x,CAR.y])});
+  fres.innerHTML=list.slice(0,40).map((x,i)=>{const lv=x.d.sid?liveText(liveC(CIDX[x.d.sid])):null;return `<button type="button" data-i="${i}"><span class="ic" style="background:${KC[x.d.k]||'#55665e'}">${esc(x.d.k[0])}</span><span class="nm"><b>${esc(x.d.n)}</b><span>${esc(x.d.k)}${lv?` · <span class="lv ${lv.c}">${esc(lv.t)}</span>`:''}</span></span><span class="rt">~${walkMin(x.dist)} min</span></button>`}).join('')||'<div class="fsub">Nothing found.</div>';
   fres._list=list.slice(0,40)}
 fres.addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;const x=fres._list[+b.dataset.i];if(!x)return;startCustom(x.d)});
 function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={id:Date.now(),name:d.n,dest:d,path:r.path,m:r.m,gps:o.gps,from:o.xy.slice(),ok:r.ok};
   findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none';custText();custEl.style.display='flex';focus(S.step)}
-function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${c.m} m${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}`}
+function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${walkMin(c.m)} min, ${c.m} m${c.gps?' from you':''}${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}`}
 document.getElementById('custX').onclick=()=>{S.custom=null;custEl.style.display='none';focus(S.step)};
 document.getElementById('lyFind').onclick=e=>{const on=findEl.style.display==='none';findEl.style.display=on?'flex':'none';e.currentTarget.setAttribute('aria-pressed',on);if(on){info.classList.remove('open');pop.style.display='none';fq.value='';showFind();setTimeout(()=>fq.focus(),50)}};
 document.getElementById('findX').onclick=()=>{findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')};
@@ -894,7 +910,18 @@ cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max
 
 const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');let watch=null,follow=false,followSaved=null,autoFollowDone=false;
 function say(t){msg.textContent=t;msg.style.display=t?'block':'none'}
-function distText(){if(!S.gps||S.step===0)return;const s=STOPS[S.step].xy;const l2=nowB.querySelector('.l2');if(!l2)return;let g=l2.querySelector('.gd');if(!g){g=document.createElement('span');g.className='gd';l2.appendChild(g)}g.textContent=` · ${Math.round(Math.hypot(S.gps.x-s[0],S.gps.y-s[1]))} m away`}
+// time to the stop you're on, walked on the mapped walkways from your GPS position (not from the
+// previous stop); re-routed after you move about 8 m. Outside the park it falls back to straight-line metres.
+var GLEG={k:'',from:null,m:0};
+function distText(){const l2=nowB.querySelector('.l2'),gi=document.querySelector('#infoBody .gdi');const g=S.gps,i=S.step;
+  if(!g||i===0||DONE[i]!==undefined){if(gi)gi.textContent='';return}
+  const st=STOPS[i].xy;let txt,full;
+  if(inPark(g.x,g.y)){const k=i+'|'+st.join();if(GLEG.k!==k||Math.hypot(g.x-GLEG.from[0],g.y-GLEG.from[1])>8){GLEG={k,from:[g.x,g.y],m:walkRoute([g.x,g.y],st).m}}
+    const m=GLEG.m;txt=m<15?"you're here":`~${walkMin(m)} min from you`;full=m<15?"You're here.":`From where you are now: about ${walkMin(m)} min walk, ${m} m.`}
+  else{const m=Math.round(Math.hypot(g.x-st[0],g.y-st[1]));txt=`${m>=1000?(m/1000).toFixed(1)+' km':m+' m'} away`;full=`From where you are now: ${txt} in a straight line.`}
+  if(gi)gi.textContent=full;if(!l2)return;
+  const wk=l2.querySelector('.wk');if(wk){wk.textContent=txt;return}
+  let gd=l2.querySelector('.gd');if(!gd){gd=document.createElement('span');gd.className='gd';l2.appendChild(gd)}gd.textContent=' · '+txt}
 // INAPP: running inside the mobile app shell (Capacitor), not a browser tab.
 const INAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 // Follow me keeps the map on you; Unfollow puts the map back exactly where it was before.
@@ -908,7 +935,9 @@ locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no loc
   try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};
     const inside=inPark(x,y);say(inside?'':`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);
     if(!follow&&inside&&!autoFollowDone){autoFollowDone=true;setFollow(true)}else if(follow&&inside){cam.x=x;cam.y=y}
-    locB.textContent=follow?'Unfollow':'Follow me';distText();if(S.custom&&S.custom.gps&&Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok});custText()}req()},
+    // a found place's route and time always start from where you are once there is a fix in the park,
+    // even if the route was first drawn from the previous stop; it re-routes as you walk
+    locB.textContent=follow?'Unfollow':'Follow me';distText();if(S.custom&&inside&&(!S.custom.gps||Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>10)){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],gps:true,id:Date.now(),ok:r.ok});custText()}req()},
     err=>{say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):S.gps?'GPS signal is weak right now. The map shows your last position.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');
       // a lost signal or a slow fix is temporary: keep watching. Only a blocked permission stops it.
       if(err.code===1){watch!==null&&navigator.geolocation.clearWatch(watch);watch=null;setFollow(false);locB.textContent='Locate me'}else if(S.gps)setTimeout(()=>say(''),6000)},
