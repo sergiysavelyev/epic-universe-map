@@ -9,7 +9,7 @@ async def main():
         async def r(rq):
             if 'themeparks' in rq.request.url: return await rq.abort()
             await route(rq)
-        await pg.add_init_script(SEED);await pg.route('**/*',r);await pg.goto('http://localhost:8765/index.html')
+        await pg.add_init_script(SEED);await pg.route('**/*',r);await pg.goto('http://localhost:8765/index.html#map')
         for i in range(80):
             await pg.wait_for_timeout(500)
             if not await pg.is_visible('#loadmsg'): break

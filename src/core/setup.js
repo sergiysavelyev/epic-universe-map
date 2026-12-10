@@ -2,7 +2,8 @@
  * Pure functions, no DOM. Park specifics (attractions, presets, arrival modes) come from the
  * park pack passed in. Unit-tested in tests/test_setup.mjs.
  *
- * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, food }.
+ * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, food, arriveAt: minute|null }.
+ * arriveAt = when the visitor plans to reach the entrance (park local minutes); null = before opening.
  * "rides" holds every chosen stop id: rides, shows and the meal break.
  * food describes the meal break: { place: diningId|null, slot: mealSlotId, at: minute|null, ahead: bool }
  *   place null = no preference (the plan's default spot), at = reservation time (table service only),
@@ -51,7 +52,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack) };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -113,7 +114,8 @@ const PLANSETUP = (function () {
     const arrival = pack.arrival.modes.some(m => m.id === saved.arrival) ? saved.arrival : d.arrival;
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food) }, fresh: false };
+    const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
+    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt }, fresh: false };
   }
 
   function arrivalMode(pack, id) {
@@ -211,7 +213,56 @@ const PLANSETUP = (function () {
     return { v: 1, date: today };
   }
 
-  return { VERSION, isDate, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  /* ---------- park hours and when the plan starts ---------- */
+
+  // "2026-12-19T09:00:00-05:00" -> minutes after midnight on `date` in the park's local time (the
+  // feed gives local times with their offset). A closing time after midnight counts past 1440.
+  function localMin(iso, date) {
+    const m = String(iso || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/); if (!m) return null;
+    let v = +m[2] * 60 + +m[3];
+    if (isDate(date) && m[1] > date) v += 1440;
+    return v;
+  }
+
+  /* Opening hours for one date.
+   * schedule: entries from the live provider ({ date, type, openingTime, closingTime }), or null.
+   * Returns { open, close, src, early } where src is
+   *   'schedule' - the park's published schedule for that date
+   *   'posted'   - the pack's posted hours, which were checked for exactly that date
+   *   'typical'  - the pack's hours used as a stand-in (label as an estimate in the app)
+   * and early = start of extra (early entry) hours for that date, or null. */
+  function hoursFor(pack, date, schedule) {
+    const ph = pack.hours || {};
+    const fall = { open: toMin(ph.open), close: toMin(ph.close), src: ph.date && ph.date === date ? 'posted' : 'typical', early: null };
+    const day = (Array.isArray(schedule) ? schedule : []).filter(e => e && e.date === date);
+    const op = day.filter(e => e.type === 'OPERATING').map(e => ({ o: localMin(e.openingTime, date), c: localMin(e.closingTime, date) }))
+      .filter(x => x.o !== null && x.c !== null && x.c > x.o);
+    if (!op.length) return fall;
+    const ex = day.filter(e => e.type === 'EXTRA_HOURS').map(e => localMin(e.openingTime, date)).filter(v => v !== null);
+    const open = Math.min(...op.map(x => x.o)), close = Math.max(...op.map(x => x.c));
+    const early = ex.length && Math.min(...ex) < open ? Math.min(...ex) : null;
+    return { open, close, src: 'schedule', early };
+  }
+
+  // Default arrival: a while before opening (pack.arrival.beforeOpenMin, 60 if not set).
+  function arriveTime(pack, setup, open) {
+    if (setup && Number.isFinite(setup.arriveAt)) return setup.arriveAt;
+    const b = pack.arrival && Number.isFinite(pack.arrival.beforeOpenMin) ? pack.arrival.beforeOpenMin : 60;
+    return open - b;
+  }
+
+  /* When the smart plan starts, and whether today's live data applies.
+   * o: { date, today, now (park minutes), open, close, arrive }
+   * Today: from now (or the arrival, if that is still ahead), using live waits.
+   * Another day: from the arrival time, never before opening, with typical waits only. */
+  function planStart(o) {
+    const live = o.date === o.today;
+    let t0 = Math.max(o.open, Number.isFinite(o.arrive) ? o.arrive : o.open);
+    if (live && o.now > t0 && o.now < o.close - 60) t0 = o.now;
+    return { t0, live };
+  }
+
+  return { VERSION, isDate, localMin, hoursFor, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

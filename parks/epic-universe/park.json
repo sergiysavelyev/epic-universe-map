@@ -2,6 +2,14 @@
   "_about": "Park pack metadata used by the planner and the setup sheet. Arrival details checked 2026-12-09 against https://theunofficialguides.com/2026/01/15/unofficial-guide-to-epic-universe-transportation/ and https://orlandoinformer.com/universal/universal-helios-grand-hotel-distance-from-the-parks/ . Re-check before relying on them.",
   "id": "epic-universe",
   "name": "Universal Epic Universe",
+  "shortName": "Epic Universe",
+  "place": "Orlando, Florida",
+  "icon": {
+    "glyph": "orbit",
+    "bg": "#26305f",
+    "fg": "#f2c75c",
+    "_note": "Generic glyph drawn by the app (no park logos or artwork). Colours are our own."
+  },
   "timeZone": "America/New_York",
   "live": {
     "provider": "themeparks.wiki",
@@ -11,7 +19,8 @@
   "hours": {
     "open": "10:00 AM",
     "close": "10:00 PM",
-    "note": "Posted hours for 12/19. Check the park's app that morning."
+    "note": "Posted hours for 2026-12-19, used as a stand-in for other dates when the live schedule is not available. Check the park app that morning.",
+    "date": "2026-12-19"
   },
   "lunchWindow": [
     "11:30 AM",
@@ -211,8 +220,8 @@
         "route": "lots",
         "title": "Parking to security",
         "short": "Security",
-        "desc": "From the regular paid lots (Parking North and South), walk to the walkway between the two lots and head west toward the gold Chronos tower, about 7 minutes from the middle of the lots. Tap Save my car spot when you park. At security keep to the left lanes, then wait by the Chronos gate. The park opens at 10:00.",
-        "meta": "Walk ~7 min, about 450 m from the middle of the lots · doors open 10:00 AM",
+        "desc": "From the regular paid lots (Parking North and South), walk to the walkway between the two lots and head west toward the gold Chronos tower, about 7 minutes from the middle of the lots. Tap Save my car spot when you park. At security keep to the left lanes, then wait by the Chronos gate. The park opens at {open}.",
+        "meta": "Walk ~7 min, about 450 m from the middle of the lots · doors open {open}",
         "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
         "walk": 7
       },
@@ -222,8 +231,8 @@
         "hint": "Free resort buses stop at the bus loop by the front of the park. No parking.",
         "title": "Shuttle bus to security",
         "short": "Security",
-        "desc": "Universal's resort shuttle buses stop at the bus loop beside the valet loop, at the front of the park. Follow the signs a short way to the security tents, then wait by the Chronos gate. The park opens at 10:00. The bus loop isn't in the map data, so that short walk isn't drawn.",
-        "meta": "Bus loop to security: a short walk, not drawn · doors open 10:00 AM",
+        "desc": "Universal's resort shuttle buses stop at the bus loop beside the valet loop, at the front of the park. Follow the signs a short way to the security tents, then wait by the Chronos gate. The park opens at {open}. The bus loop isn't in the map data, so that short walk isn't drawn.",
+        "meta": "Bus loop to security: a short walk, not drawn · doors open {open}",
         "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
         "walk": 5
       },
@@ -234,8 +243,8 @@
         "fromLot": "Ride Share",
         "title": "Ride Share drop-off to security",
         "short": "Security",
-        "desc": "Rideshare and drop-off cars use the Ride Share area at the front of the parking complex. It is mapped from OpenStreetMap, so follow the drop-off signs if the loop has moved. Follow the red route to the security tents, then wait by the Chronos gate. The park opens at 10:00.",
-        "meta": "Walk ~{min} min, about {m} m from the Ride Share area · doors open 10:00 AM",
+        "desc": "Rideshare and drop-off cars use the Ride Share area at the front of the parking complex. It is mapped from OpenStreetMap, so follow the drop-off signs if the loop has moved. Follow the red route to the security tents, then wait by the Chronos gate. The park opens at {open}.",
+        "meta": "Walk ~{min} min, about {m} m from the Ride Share area · doors open {open}",
         "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
         "walk": 7
       },
@@ -245,8 +254,8 @@
         "hint": "Such as Stella Nova, about 10 minutes on foot across the street. No parking.",
         "title": "Walk in to security",
         "short": "Security",
-        "desc": "From a nearby hotel such as Stella Nova (about 10 minutes across the street), follow the signs to the security tents, then wait by the Chronos gate. The park opens at 10:00. The walk from the hotels isn't in the map data, so it isn't drawn.",
-        "meta": "Walk to security: follow park signs, not drawn · doors open 10:00 AM",
+        "desc": "From a nearby hotel such as Stella Nova (about 10 minutes across the street), follow the signs to the security tents, then wait by the Chronos gate. The park opens at {open}. The walk from the hotels isn't in the map data, so it isn't drawn.",
+        "meta": "Walk to security: follow park signs, not drawn · doors open {open}",
         "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
         "walk": 10
       },
@@ -260,12 +269,13 @@
         ],
         "title": "Helios Grand hotel entrance",
         "short": "Hotel entrance",
-        "desc": "Use the hotel's own park entrance from the lobby. It brings you in at the back of the park, between Dark Universe and the Ministry of Magic, instead of the main Chronos gate. In the morning it is for Helios Grand guests only. Check entry times and any bag check with the hotel that morning. The park opens at 10:00.",
-        "meta": "Hotel lobby entrance, mapped from OpenStreetMap · doors open 10:00 AM",
+        "desc": "Use the hotel's own park entrance from the lobby. It brings you in at the back of the park, between Dark Universe and the Ministry of Magic, instead of the main Chronos gate. In the morning it is for Helios Grand guests only. Check entry times and any bag check with the hotel that morning. The park opens at {open}.",
+        "meta": "Hotel lobby entrance, mapped from OpenStreetMap · doors open {open}",
         "cue": "The hotel's park entrance off the lobby.",
         "firstLegNote": "You come in at the back of the park, not the Chronos gate, so follow the red route rather than the gate directions here.",
         "walk": 0
       }
-    ]
+    ],
+    "beforeOpenMin": 60
   }
 }

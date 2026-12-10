@@ -9,8 +9,10 @@ A phone-first 3D map and day planner for one visit to Universal Epic Universe (S
 
 ## What it does
 
+- **Home calendar** (the start screen): tap a day to add a visit and pick a park (from the park packs in `parks/`); the park's generic icon appears on that day. Tap a day with a park to open its map and plan, use the pencil on a visit card to move or remove it, and the house button (or the phone's Back) returns to the calendar. Visits are saved on the phone only. Opening `index.html#map` goes straight to the map.
+- **Visit day hours and arrival:** a day that isn't today is planned from opening, or from your own arrival time (**My day** › When you get there), using that date's hours from the park's published schedule (ThemeParks.wiki) or the pack's usual hours, labelled as an estimate. Live waits and closures only apply on the day itself.
 - **3D park model** built in Blender from OpenStreetMap survey data: buildings, roofs, water, gardens, trees, lamps, fountains, coaster tracks, walls, planters, railings, statues and the parking lots.
-- **Your picks and arrival** (the **My day** chip, or **Edit day** and **New day** on the plan card; opens by itself on first visit): choose the rides, shows and lunch break to plan for, with quick picks (Everything, Big thrills, Family) and a shortest-rider height filter. Choose how you arrive: drive and park, Universal hotel shuttle, rideshare or drop-off, walk from a nearby hotel, or the Helios Grand hotel entrance. Changing picks mid-visit re-plans the rest of the day and keeps finished stops; **Skip this stop** on a stop card drops one. The sheet also holds the **visit date** and **Start a new day** (fresh picks, nothing done, car spot forgotten). Progress is saved per date, and opening the app on a later day with old progress asks whether to start a new day. Saved on the phone only.
+- **Your picks and arrival** (the **My day** chip, or **Edit day** and **New day** on the plan card; opens by itself on first visit): choose the rides, shows and lunch break to plan for, with quick picks (Everything, Big thrills, Family) and a shortest-rider height filter. Choose how you arrive: drive and park, Universal hotel shuttle, rideshare or drop-off, walk from a nearby hotel, or the Helios Grand hotel entrance. Changing picks mid-visit re-plans the rest of the day and keeps finished stops; **Skip this stop** on a stop card drops one. The sheet also holds the **visit date** and **Start a new day** (fresh picks, nothing done, car spot forgotten). Progress is saved per date, and each calendar visit keeps its own progress. Saved on the phone only.
 - **Food stop** (inside **My day**, under the lunch break): pick a place to eat from the park pack's dining list (quick service, table service, snacks, bars; filters for mobile order and reservations), a time slot (lunch, early or late lunch, dinner), ordering ahead in the park app, or a reservation time. Both plans use it: Express moves the meal into time order and keeps a reservation fixed; Smart standby fits rides around it and counts the estimated (or posted, when the live feed has one) line. Data: `parks/epic-universe/dining.json`, located by name from the map data at build time.
 - **Two plans**, switched with the first chip at the top:
   - **Express plan:** the fixed order built around the Express Pass. Dragon Racer's Rally (not on Express) is at opening.
@@ -31,7 +33,8 @@ src/
   template.html                    the 2D lite app
   core/arview.js                   AR view geometry (no DOM, no park data), inlined by build.py
   core/planner.js                  day planner beam search and wait forecast (no DOM, no park data)
-  core/setup.js                    ride picks, presets, height filter, arrival modes, fixed-plan re-timing (no DOM)
+  core/setup.js                    ride picks, presets, height filter, arrival modes and time, park hours per date, plan start, fixed-plan re-timing (no DOM)
+  core/visits.js                   the home calendar's visits and month grid (no DOM, no park data)
   build.py                         injects data, stops, routes and the day's steps into a template
   data.txt                         park features from OpenStreetMap (compact, delta-encoded)
   parking.txt                      parking lots, drive aisles and the center walkway

@@ -1,9 +1,9 @@
-# Visit day: new-day prompt, Start a new day, switching dates, legacy progress migration.
+# Visit day: old days become calendar visits, Start a new day, switching dates, legacy progress migration.
 # Run from tests/ with the site served at :8765.
 import asyncio,json
 from helpers import route2,SEED
 from playwright.async_api import async_playwright
-URL='http://localhost:8765/index.html'
+URL='http://localhost:8765/index.html#map'
 ok=True
 def check(c,msg):
     global ok
@@ -25,10 +25,10 @@ async def main():
         old="localStorage.setItem('parkDay:epic-universe',JSON.stringify({v:1,date:'2026-12-01'}));localStorage.setItem('parkDone:epic-universe:2026-12-01',JSON.stringify({drr:610,wing:650}));localStorage.setItem('epicCar',JSON.stringify({x:1100,y:700,t:1}));"
         ctx,pg,errs=await page(b,old)
         today=await pg.evaluate("PLANSETUP.todayIn('America/New_York')")
-        check(await pg.is_visible('#dayBan'),'opening on a later date with progress offers a new day')
-        t=await pg.inner_text('#dayBanT');check('Tue, Dec 1' in t and '2 stops done' in t,f'banner: {t}')
-        await pg.screenshot(path='day_banner.png')
-        await pg.click('#dayNew');await pg.wait_for_timeout(400)
+        check(not await pg.is_visible('#dayBan'),'no new-day banner: the calendar replaces it')
+        check(await pg.evaluate("__map.VDAY.date")=='2026-12-01' and await done(pg)==2,'the earlier day with progress opens as it was')
+        check(await pg.evaluate("HOME.visits.visits.map(v=>v.date).join()")=='2026-12-01','the earlier day with progress became a calendar visit')
+        await pg.click('#lySetup');await pg.click('[data-newday]');await pg.wait_for_timeout(400)
         check(await pg.is_visible('#setup') and await pg.get_attribute('[data-newday]','aria-pressed')=='true','New day opens the sheet in new-day mode')
         check(await pg.input_value('#sDate')==today,'date set to today')
         note=await pg.inner_text('.snew');print('note:',note);check('stays saved' in note and 'car spot' in note,'explains what happens to old progress and the car')
@@ -60,11 +60,12 @@ async def main():
         check(errs==[],f'no page errors {errs[:3]}');await ctx.close()
         # past day with nothing done: quietly moves to today
         ctx,pg,errs=await page(b,"localStorage.setItem('parkDay:epic-universe',JSON.stringify({v:1,date:'2026-11-20'}));")
-        check(not await pg.is_visible('#dayBan') and await pg.evaluate("__map.VDAY.date")==today,'empty past day rolls to today without asking')
+        check(not await pg.is_visible('#dayBan') and await pg.evaluate("HOME.visits.visits.length")==0,'an empty past day is not added to the calendar')
         await ctx.close()
         # planned future day: kept, no prompt
         ctx,pg,errs=await page(b,"localStorage.setItem('parkDay:epic-universe',JSON.stringify({v:1,date:'2099-12-19'}));")
         check(not await pg.is_visible('#dayBan') and await pg.evaluate("__map.VDAY.date")=='2099-12-19','a planned future day is kept')
+        check(await pg.evaluate("HOME.visits.visits.map(v=>v.date).join()")=='2099-12-19','and shows on the calendar')
         await ctx.close()
         # progress saved by the previous version moves into the current day
         ctx,pg,errs=await page(b,"localStorage.setItem('epicDay1219doneById',JSON.stringify({drr:600,wing:640,fyre:670}));")

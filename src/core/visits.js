@@ -1,0 +1,94 @@
+/* Visits core: the calendar of planned park days on the home screen.
+ * Pure functions, no DOM, no park specifics. Unit-tested in tests/test_visits.mjs.
+ *
+ * Saved state is { v: 1, visits: [{ id, date: 'YYYY-MM-DD', park: parkId }] }, kept on this device only.
+ * One visit per park per date; a date can hold visits to several parks (park hopping).
+ * Each function returns a new state and never changes the one passed in.
+ */
+const PARKVISITS = (function () {
+  const VERSION = 1;
+  const ISO = /^\d{4}-\d{2}-\d{2}$/;
+  const isDate = s => typeof s === 'string' && ISO.test(s) && !isNaN(Date.parse(s + 'T12:00:00Z'));
+  const byDate = (a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.park < b.park ? -1 : a.park > b.park ? 1 : 0;
+  const mkId = (date, park) => date + '/' + park;
+
+  // Validate a saved state; parks: known park ids (visits to unknown parks are kept, so a newer
+  // app version's parks survive, but flagged by the UI). Duplicates (same park, same date) collapse.
+  function normalize(saved) {
+    const out = [], seen = new Set();
+    const list = saved && saved.v === VERSION && Array.isArray(saved.visits) ? saved.visits : [];
+    for (const x of list) {
+      if (!x || !isDate(x.date) || typeof x.park !== 'string' || !x.park) continue;
+      const id = mkId(x.date, x.park); if (seen.has(id)) continue; seen.add(id);
+      out.push({ id, date: x.date, park: x.park });
+    }
+    return { v: VERSION, visits: out.sort(byDate) };
+  }
+
+  function add(state, date, park) {
+    const s = normalize(state);
+    if (!isDate(date) || !park || s.visits.some(x => x.date === date && x.park === park)) return s;
+    return normalize({ v: VERSION, visits: s.visits.concat({ date, park }) });
+  }
+
+  // Change a visit's date and/or park. If that would duplicate another visit, the two merge.
+  function update(state, id, ch) {
+    const s = normalize(state);
+    const visits = s.visits.map(x => x.id !== id ? x : { date: isDate(ch && ch.date) ? ch.date : x.date, park: (ch && ch.park) || x.park });
+    return normalize({ v: VERSION, visits });
+  }
+
+  function remove(state, id) {
+    const s = normalize(state);
+    return { v: VERSION, visits: s.visits.filter(x => x.id !== id) };
+  }
+
+  function find(state, id) { return normalize(state).visits.find(x => x.id === id) || null; }
+  function on(state, date) { return normalize(state).visits.filter(x => x.date === date); }
+  function upcoming(state, today) { return normalize(state).visits.filter(x => x.date >= today); }
+  function past(state, today) { return normalize(state).visits.filter(x => x.date < today).reverse(); }
+
+  // The visit to open when the app starts on the map: today's, else the next one, else the latest past one.
+  function current(state, today, park) {
+    const v = normalize(state).visits.filter(x => !park || x.park === park);
+    return v.find(x => x.date === today) || v.find(x => x.date > today) || v[v.length - 1] || null;
+  }
+
+  /* Calendar month grid: 6 weeks x 7 days, starting on weekStart (0 = Sunday).
+   * Returns [{ date, day, inMonth }] (42 cells). month is 1-12. */
+  function monthGrid(year, month, weekStart) {
+    const ws = weekStart || 0;
+    const first = new Date(Date.UTC(year, month - 1, 1));
+    const lead = (first.getUTCDay() - ws + 7) % 7;
+    const cells = [];
+    for (let i = 0; i < 42; i++) {
+      const d = new Date(Date.UTC(year, month - 1, 1 - lead + i));
+      cells.push({ date: d.toISOString().slice(0, 10), day: d.getUTCDate(), inMonth: d.getUTCMonth() === month - 1 });
+    }
+    return cells;
+  }
+
+  // Move a month: (2026, 12, +1) -> { year: 2027, month: 1 }
+  function addMonths(year, month, n) {
+    const k = year * 12 + (month - 1) + n;
+    return { year: Math.floor(k / 12), month: (k % 12) + 1 };
+  }
+
+  // Whole days from a to b (dates), e.g. ('2026-12-10', '2026-12-19') -> 9
+  function daysBetween(a, b) {
+    if (!isDate(a) || !isDate(b)) return null;
+    return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 86400000);
+  }
+
+  /* First run after the calendar arrived: turn the day an earlier version saved for a park into a
+   * visit, when it is today or later, or has progress saved for it. legacy: { date } or null. */
+  function seed(state, park, legacy, today, hasProgress) {
+    const s = normalize(state);
+    if (s.visits.length || !legacy || !isDate(legacy.date)) return s;
+    if (legacy.date >= today || hasProgress) return add(s, legacy.date, park);
+    return s;
+  }
+
+  return { VERSION, isDate, normalize, add, update, remove, find, on, upcoming, past, current, monthGrid, addMonths, daysBetween, seed };
+})();
+if (typeof module === 'object' && module.exports) module.exports = PARKVISITS;

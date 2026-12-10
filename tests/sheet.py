@@ -20,7 +20,7 @@ async def main():
             ctx = await b.new_context(viewport=vp, has_touch=True, is_mobile=True, color_scheme='dark')
             pg = await ctx.new_page(); errs = []
             pg.on('pageerror', lambda e: errs.append(str(e)))
-            await pg.add_init_script(SEED);await pg.route('**/*', route2); await pg.goto('http://localhost:8765/index.html')
+            await pg.add_init_script(SEED);await pg.route('**/*', route2); await pg.goto('http://localhost:8765/index.html#map')
             for _ in range(80):
                 await pg.wait_for_timeout(500)
                 if not await pg.is_visible('#loadmsg'): break

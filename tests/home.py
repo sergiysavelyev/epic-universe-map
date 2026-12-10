@@ -1,0 +1,113 @@
+# Home calendar: add a visit, park icon on the day, open the map, back to home, edit and remove a visit.
+# Future-day plan: at 8:23 PM with tonight's rides closed, a visit next week plans from opening (or the
+# arrival time) with typical waits, not from the clock. AR shows a dark loading screen until the camera runs.
+# Run from tests/ with the site served at :8765. Writes home_*.png.
+import asyncio,json,datetime
+from helpers import route,SEED
+from playwright.async_api import async_playwright
+URL='http://localhost:8765/index.html'
+ok=True
+def check(c,msg):
+    global ok
+    print(('PASS ' if c else 'FAIL ')+msg); ok=ok and c
+NAMES=["Stardust Racers","Constellation Carousel","Dragon Racer's Rally","Hiccup's Wing Gliders","Fyre Drill","Harry Potter and the Battle at the Ministry™","Mario Kart™: Bowser's Challenge","Mine-Cart Madness™","Yoshi's Adventure™","Monsters Unchained: The Frankenstein Experiment","Curse of the Werewolf"]
+# tonight: everything closed except Stardust and the carousel (as in the screenshot that reported the bug)
+LIVE={"liveData":[{"name":n,"entityType":"ATTRACTION","status":"OPERATING" if n in NAMES[:2] else "CLOSED","queue":{"STANDBY":{"waitTime":10}}} for n in NAMES]}
+SCHED={"schedule":[{"date":"2026-12-19","type":"OPERATING","openingTime":"2026-12-19T09:00:00-05:00","closingTime":"2026-12-19T21:00:00-05:00"}]}
+async def r(rt):
+    u=rt.request.url
+    if 'themeparks.wiki' in u:
+        body=SCHED if '/schedule' in u else LIVE
+        return await rt.fulfill(status=200,content_type='application/json',body=json.dumps(body),headers={'access-control-allow-origin':'*'})
+    if 'api.weather.gov' in u: return await rt.abort()
+    return await route(rt)
+def mins(t):
+    h,m=t.split(' ')[0].split(':');return int(h)%12*60+int(m)+(720 if t.endswith('PM') else 0)
+import sys,time
+VPS=[({'width':412,'height':915},'dark'),({'width':375,'height':667},'light')][:int(sys.argv[1]) if len(sys.argv)>1 else 2]
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        for vp,scheme in VPS:
+            ctx=await b.new_context(viewport=vp,device_scale_factor=2,color_scheme=scheme,has_touch=True,is_mobile=True,timezone_id='America/New_York')
+            pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+            await pg.clock.install(time=datetime.datetime.fromisoformat('2026-12-09T20:23:00-05:00'))
+            await pg.add_init_script(SEED);await pg.add_init_script("localStorage.setItem('epicMode','standby')")
+            await pg.route('**/*',r);await pg.goto(URL);await pg.wait_for_timeout(2500)
+            w=vp['width']
+            check(await pg.is_visible('#home') and await pg.is_visible('#hAdd'),f'{w}: the app starts on the calendar')
+            check(await pg.inner_text('#hMon')=='December 2026','opens on this month')
+            check(await pg.get_attribute('#hGrid button[data-d="2026-12-09"]','aria-current')=='date','today is marked')
+            check('Tap a day' in await pg.inner_text('#hList'),'empty calendar says how to start')
+            await pg.screenshot(path=f'home_empty_{w}.png')
+            await pg.click('#hGrid button[data-d="2026-12-19"]');await pg.wait_for_timeout(400)
+            check(await pg.is_visible('#hSheet') and 'Sat, Dec 19' in await pg.inner_text('#hSheetB'),'tapping a free day asks for a park')
+            await pg.screenshot(path=f'home_add_{w}.png')
+            await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(700)
+            check(await pg.locator('#hGrid button[data-d="2026-12-19"] .pi').count()==1,'the park icon appears on the day')
+            check('In 10 days' in await pg.inner_text('#hList'),'the visit is listed under Coming up')
+            await pg.screenshot(path=f'home_added_{w}.png')
+            await pg.click('#hGrid button[data-d="2026-12-08"]');await pg.wait_for_timeout(300)
+            check(not await pg.is_visible('#hSheet') and 'later day' in await pg.inner_text('#hToastT'),'a past day cannot get a new visit')
+            # open the visit
+            await pg.click('#hGrid button[data-d="2026-12-19"]')
+            for i in range(60):
+                await pg.wait_for_timeout(400)
+                if not await pg.is_visible('#loadmsg'): break
+            await pg.wait_for_timeout(2500)
+            check(not await pg.is_visible('#home') and await pg.evaluate('location.hash')=='#map','tapping the day opens the map')
+            check(await pg.evaluate('__map.VDAY.date')=='2026-12-19','for that visit\'s date')
+            h=await pg.evaluate('__map.HOURS')
+            check(h['open']==540 and h['close']==1260 and h['src']=='schedule',f'uses the published hours for that date {h}')
+            steps=await pg.evaluate("__map.STEPS.map((s,k)=>({id:__map.STOPS[k].id,time:s.time,badge:s.badge}))")
+            print('  plan:',' | '.join(s['time']+' '+s['id']+' '+s['badge'] for s in steps[:5]))
+            check(steps[0]['time']=='8:00 AM','arrival an hour before the 9 AM opening')
+            check(all(mins(s['time'])>=540 and mins(s['time'])<1260+60 for s in steps[1:]),'every stop is within that day\'s hours, not from 8:23 PM')
+            check(not any(s['badge'] in ('Closed','Down') for s in steps),'tonight\'s closed rides are not carried into next week')
+            await pg.click('#now');await pg.wait_for_timeout(400)
+            plan=await pg.inner_text('#plan');print('  ',plan[:330].replace('\n',' '))
+            check('from opening at 9:00 AM' in plan and 'typical waits' in plan,'plan card explains the start and the waits')
+            check('Crowd level' not in plan,'no live crowd level for a future day')
+            await pg.screenshot(path=f'home_map_{w}.png')
+            await pg.click('#infoX')
+            # arrival time
+            await pg.click('#lySetup');await pg.wait_for_timeout(400)
+            await pg.click('[data-arr-at="later"]');await pg.fill('#sArr','12:30');await pg.dispatch_event('#sArr','change');await pg.wait_for_timeout(200)
+            await pg.screenshot(path=f'home_arrive_{w}.png')
+            await pg.click('#setupGo');await pg.wait_for_timeout(1500)
+            steps=await pg.evaluate("__map.STEPS.map(s=>s.time)")
+            check(steps[0]=='12:30 PM' and all(mins(t)>=750 for t in steps[1:]),f'a 12:30 PM arrival starts the plan then ({steps[:3]})')
+            check('12:30 PM arrival' in await pg.evaluate("document.getElementById('plan').innerText"),'plan card names the arrival time')
+            # home button, then Back from the map
+            await pg.click('#lyHome');await pg.wait_for_timeout(500)
+            check(await pg.is_visible('#home') and await pg.evaluate('location.hash')=='','the home button returns to the calendar')
+            await pg.click('[data-open="2026-12-19/epic-universe"]');await pg.wait_for_timeout(1200)
+            check(not await pg.is_visible('#home'),'the visit card opens the map')
+            await pg.go_back();await pg.wait_for_timeout(600)
+            check(await pg.is_visible('#home'),'the phone\'s Back returns to the calendar')
+            # edit: move the date, then remove with undo
+            await pg.click('[data-edit="2026-12-19/epic-universe"]');await pg.wait_for_timeout(300)
+            await pg.screenshot(path=f'home_edit_{w}.png')
+            await pg.fill('#hDate','2026-12-22');await pg.dispatch_event('#hDate','change');await pg.wait_for_timeout(300)
+            check(await pg.locator('#hGrid button[data-d="2026-12-22"] .pi').count()==1 and await pg.locator('#hGrid button[data-d="2026-12-19"] .pi').count()==0,'changing the date moves the icon')
+            check(await pg.evaluate('__map.VDAY.date')=='2026-12-22','and the plan follows it')
+            await pg.click('#hSheet [data-del]');await pg.wait_for_timeout(300)
+            check(await pg.locator('#hGrid .pi').count()==0,'remove takes the visit off the calendar')
+            await pg.click('#hToastB');await pg.wait_for_timeout(300)
+            check(await pg.locator('#hGrid button[data-d="2026-12-22"] .pi').count()==1,'undo brings it back')
+            # reload while on the map stays on the map
+            await pg.click('#hGrid button[data-d="2026-12-22"]');await pg.wait_for_timeout(800);await pg.reload()
+            await pg.wait_for_timeout(3000)
+            check(not await pg.is_visible('#home') and await pg.evaluate('__map.VDAY.date')=='2026-12-22','reloading the map keeps the map and the visit')
+            # AR: a camera that is slow to start shows a dark loading screen, never the video placeholder
+            await pg.evaluate("navigator.mediaDevices.getUserMedia=()=>new Promise(()=>{});0")
+            await pg.click('#arB');await pg.wait_for_timeout(500)
+            st=await pg.evaluate("({load:getComputedStyle(document.getElementById('arLoad')).display,vid:getComputedStyle(document.getElementById('arV')).opacity,top:getComputedStyle(document.getElementById('arTop')).visibility,poster:document.getElementById('arV').getAttribute('poster').slice(0,15)})")
+            check(st['load']!='none' and st['vid']=='0' and st['top']=='hidden' and st['poster'].startswith('data:image/gif'),f'AR waits on a dark loading screen {st}')
+            await pg.screenshot(path=f'home_arload_{w}.png')
+            await pg.click('#arX')
+            check(errs==[],f'no page errors {errs[:3]}')
+            await ctx.close()
+        await b.close()
+    print('ALL PASS' if ok else 'SOME FAILED')
+asyncio.run(main())

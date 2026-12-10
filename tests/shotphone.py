@@ -8,7 +8,7 @@ async def main():
             pg=await b.new_page(viewport={'width':412,'height':915},device_scale_factor=2,color_scheme=scheme,has_touch=True,is_mobile=True)
             errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
             await pg.add_init_script(SEED);await pg.route('**/*',route2)
-            await pg.goto('http://localhost:8765/index.html')
+            await pg.goto('http://localhost:8765/index.html#map')
             for i in range(80):
                 await pg.wait_for_timeout(500)
                 if not await pg.is_visible('#loadmsg'): break

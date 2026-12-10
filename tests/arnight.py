@@ -4,7 +4,7 @@ import asyncio, math, sys
 from helpers import route2,SEED
 from playwright.async_api import async_playwright
 
-URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/index.html'
+URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8765/index.html#map'
 
 async def main():
     async with async_playwright() as p:
@@ -44,7 +44,7 @@ async def main():
                 await pg.evaluate(f"window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',{{alpha:{alpha},beta:75,gamma:0,absolute:true}}))")
                 await pg.wait_for_timeout(40)
             await pg.wait_for_timeout(600)
-            st = await pg.evaluate("""()=>({open:!document.getElementById('ar').hidden,video:document.getElementById('arV').videoWidth,
+            st = await pg.evaluate("""()=>({open:!document.getElementById('ar').hidden,live:document.getElementById('ar').classList.contains('live'),load:getComputedStyle(document.getElementById('arLoad')).display,video:document.getElementById('arV').videoWidth,
               word:document.getElementById('arWord').textContent,dest:document.getElementById('arDest').textContent,to:document.getElementById('arTo').textContent,
               hint:document.getElementById('arHint').style.display,
               mini:(()=>{const c=document.getElementById('arMini'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let r=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<80&&d[i+2]<80)r++;return r})(),
@@ -69,7 +69,7 @@ async def main():
             await pg.click('#nightB'); await pg.wait_for_timeout(300)
             day = await pg.evaluate("document.documentElement.dataset.night===undefined")
             print(vp['width'], {'night': night, **st, 'turned_away': back, 'closed': closed, 'camera_released': cam_off, 'day_again': day, 'info': [first_open, later_closed, info_opens], 'errors': errs[:3]})
-            good = (not first_open) and later_closed and info_opens and night == '1' and st['dest'].startswith("Dragon Racer's Rally · ") and st['word'] == 'Straight ahead' and st['open'] and st['video'] > 0 and st['red'] > 200 and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
+            good = (not first_open) and later_closed and info_opens and night == '1' and st['dest'].startswith("Dragon Racer's Rally · ") and st['word'] == 'Straight ahead' and st['open'] and st['live'] and st['load'] == 'none' and st['video'] > 0 and st['red'] > 200 and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
             ok = ok and good
             await ctx.close()
         await b.close()

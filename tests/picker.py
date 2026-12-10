@@ -3,7 +3,7 @@
 import asyncio
 from helpers import route2
 from playwright.async_api import async_playwright
-URL='http://localhost:8765/index.html'
+URL='http://localhost:8765/index.html#map'
 ok=True
 def check(c,msg):
     global ok
