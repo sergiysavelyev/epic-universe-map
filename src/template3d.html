@@ -222,10 +222,11 @@ button{font:600 15px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-seri
 button:active{transform:scale(.96)}
 /* floating controls on the map: translucent material, no borders */
 .layers button,.ctl button,#bar,#loc,#find,#pop,#info,#toast,#cust,#gpsmsg,#loadmsg{-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
-.layers{gap:8px;-webkit-mask-image:none;mask-image:none;width:calc(100% - 70px)}
-.layers button{background:var(--mat);color:var(--ink);border:1px solid var(--matline);box-shadow:var(--shadow);min-height:38px;font-size:14px;font-weight:600;padding:0 14px}
+.layers{gap:8px;-webkit-mask-image:none;mask-image:none;width:calc(100% - 66px);left:0;padding:4px 8px 12px}
+.layers button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.layers button{background:light-dark(rgba(255,255,255,.95),rgba(44,44,46,.95));color:var(--ink);border:1px solid var(--matline);box-shadow:0 1px 3px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.06);min-height:38px;font-size:14px;font-weight:600;padding:0 14px}
 .layers button[aria-pressed=true]{background:var(--act);color:#fff;border-color:transparent}
-.layers #lyHome{width:38px;padding:0;background:var(--mat);color:var(--act);border:1px solid var(--matline)}
+.layers #lyHome{width:38px;padding:0;background:light-dark(rgba(255,255,255,.95),rgba(44,44,46,.95));color:var(--act);border:1px solid var(--matline)}
 .ctl{gap:8px;right:10px}
 .ctl button{background:var(--mat);color:var(--ink);border:1px solid var(--matline);box-shadow:var(--shadow);width:42px;height:42px;border-radius:13px;font-size:15px;font-weight:600}
 #compass.on,.ctl #nightB.on{background:var(--act);color:#fff;border-color:transparent}
