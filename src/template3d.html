@@ -48,7 +48,7 @@ button:active{transform:scale(.95)}
 .layers{position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));display:flex;flex-wrap:nowrap;gap:6px;width:calc(100% - 66px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 2px 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .layers::-webkit-scrollbar{display:none}
 .layers button{flex:none;white-space:nowrap;min-height:34px;font-size:13px;padding:0 11px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.layers #lyMode{font-weight:700}
+.layers #lyMode,.layers #lySetup{font-weight:700}
 .layers #lyMode.sm{background:#ef6c00;color:#fff;border-color:#ef6c00}
 #plan{font-size:13px;color:var(--soft);margin:4px 0 8px}#plan b{color:var(--ink)}
 .layers button[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
@@ -206,8 +206,8 @@ button:active{transform:scale(.95)}
   <canvas id="map" aria-label="3D map of Universal Epic Universe with your walking route"></canvas>
   <div id="loadmsg" role="status">Loading 3D park…</div>
   <div class="layers">
+    <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: start a new day, or edit the date, rides and how you arrive">My day</button>
     <button id="lyMode" aria-pressed="false" type="button">Express plan</button>
-    <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="Rides and arrival: choose what to include in your plan">Rides</button>
     <button id="lyFind" aria-pressed="false" type="button">Find</button>
     <button id="lyFood" aria-pressed="false" type="button">Food</button>
     <button id="lyShop" aria-pressed="false" type="button">Shops</button>
@@ -240,14 +240,15 @@ button:active{transform:scale(.95)}
       <p><b>3D model:</b> built in Blender from the same survey footprints; roofs, window bands and materials are an artistic rendering, not exact facades. <a href="lite.html">Switch to the lite map</a> to save battery.</p>
       <p><b>Live waits and show times:</b> from ThemeParks.wiki, which relays Universal's own posted times; refreshed every 2 minutes while the map is open. Posted waits are the park's estimates and can lag a few minutes.</p>
       <p><b>Weather and ride closures:</b> Smart standby reads the US National Weather Service hourly forecast for the park area. When thunderstorms or heavy rain are likely it plans outdoor rides, which close for lightning and sometimes heavy rain, before or after the storm, and indoor rides during it. A ride that goes down is planned again for after it is likely back: after the storm if weather is the likely cause, otherwise after a typical 30-minute breakdown. These are estimates; the park decides when rides reopen. When the live feed carries the park's own wait forecasts, they replace the typical-day crowd curve.</p>
-      <p><b>Your picks and arrival:</b> tap <b>Rides</b> at the top (or <b>Change</b> above) to choose the rides, shows and lunch break in your plan and how you get there. Mid-visit changes re-plan the rest of the day from where you are and keep the stops you finished; <b>Skip this stop</b> on a stop card drops just that one. Saved on this phone only. Height minimums are from Universal's ride height page; thrill levels are this app's rough guide. Arrival details (shuttle bus loop, Ride Share area, Helios Grand entrance) come from guides checked in December 2026, so follow park signs on the day.</p>
-      <p><b>Food stop:</b> under <b>Rides</b>, tick the lunch break to pick a place (quick service, table service, snacks or bars), a time (lunch, early or late lunch, dinner), ordering ahead in the Universal app, or a reservation time that the plan keeps fixed. The restaurant list, mobile ordering and reservations come from Universal and park guides checked in December 2026; line times are this app's estimates unless a posted wait shows. Places are located from OpenStreetMap.</p>
+      <p><b>Your picks and arrival:</b> tap <b>My day</b> at the top (or <b>Edit day</b> above) to choose the rides, shows and lunch break in your plan and how you get there. Mid-visit changes re-plan the rest of the day from where you are and keep the stops you finished; <b>Skip this stop</b> on a stop card drops just that one. Saved on this phone only. Height minimums are from Universal's ride height page; thrill levels are this app's rough guide. Arrival details (shuttle bus loop, Ride Share area, Helios Grand entrance) come from guides checked in December 2026, so follow park signs on the day.</p>
+      <p><b>Food stop:</b> under <b>My day</b>, tick the lunch break to pick a place (quick service, table service, snacks or bars), a time (lunch, early or late lunch, dinner), ordering ahead in the Universal app, or a reservation time that the plan keeps fixed. The restaurant list, mobile ordering and reservations come from Universal and park guides checked in December 2026; line times are this app's estimates unless a posted wait shows. Places are located from OpenStreetMap.</p>
       <p><b>Smart standby:</b> tap <b>Express plan</b> at the top to switch. The app then orders your remaining stops to finish soonest, using live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window of 11:30 AM to 2:30 PM. Later waits are forecast with a typical-day crowd curve (quiet at opening, busiest early afternoon), scaled to today's live waits. It is a model, not a promise. Down rides move to the end and come back when they reopen. The plan re-checks every 2 minutes and whenever you tap ✓, and it only changes your next ride if the new choice saves 8 minutes or more. Tap the chip again to return to your Express plan; rides you've marked done stay done in both.</p>
       <p><b>Details:</b> walls, raised planters, railings, shrub beds, the Berk pier and cave mouths, statue spots and the Astronomica splash pad come from the same survey data and sit where they are mapped. Statues are shown as simple figures on plinths, not likenesses. Shrub and flower placement inside a bed, and the coaster trains, are illustrative. Stardust Racers is drawn in its yellow-gold paint.</p>
       <p><b>Motion:</b> water, fountains, the route arrows and the coaster trains move for 45 seconds after you last touch the map, then pause to save battery. If your phone is set to reduce motion, the map stays still.</p>
       <p><b>Parking:</b> lots and aisles are surveyed OpenStreetMap data; the walkway between Parking North and South is drawn where the lots leave a gap, so treat it as approximate. Save your car spot when you park; Find › My car walks you back.</p>
       <p><b>AR view:</b> tap <b>AR</b> and hold the phone up to see your route drawn on the ground through the camera, with an arrow to follow. It uses GPS and the compass, so it can be a few meters and 10 to 20 degrees off: follow the signs and watch where you walk. Camera images stay on your phone and are never saved or sent. AR closes after 5 minutes to save battery.</p>
       <p><b>Night mode:</b> the moon button dims the map to warm tones for dark queues and evening walks; your route stays red.</p>
+      <p><b>Version:</b> __BUILD__</p>
       <p><b>GPS:</b> tap Locate me and allow location; phone GPS is usually within 5 to 15 m.</p>
       <p><b>Compass:</b> tap the compass button to turn the map with your phone; tap it again for north up. Phone compasses can be 10 to 20 degrees off near metal and big rides; if it drifts, wave the phone in a figure 8. Rotating the map by hand switches the compass off.</p>
     </details>
@@ -638,7 +639,7 @@ function applyFood(){if(!MEAL0)return;MEAL=PLANSETUP.meal(PACK,SETUP.food,MEALA)
   if(p){CSTOPS[MCI]=Object.assign({},MEAL0.stop,{xy:p.xy.slice()});const r1=walkRoute(CSTOPS[MCI-1].xy,p.xy);CLEGS[MCI-1]={path:r1.path,m:r1.m};
     if(MCI+1<CSTOPS.length){const r2=walkRoute(p.xy,CSTOPS[MCI+1].xy);CLEGS[MCI]={path:r2.path,m:r2.m}}
     const nm=p.short||p.name;Object.assign(st,{title:`${m.label} at ${p.name}`,short:nm,badge:m.at!==null?'Reservation':m.label,desc:foodDesc(m),cue:`${p.name}, in ${LANDN[p.land]||'the park'}. Turn on Food on the map to see its label.`})}
-  else if(m.custom){Object.assign(st,{title:`${m.label} (${m.slot?m.slot.hint:'any time'})`,short:m.label,badge:m.label,desc:`Any food spot works: tap Food on the map to see them all, or pick a place under Rides. ${m.slot?m.slot.label+': '+m.slot.hint+'.':''}`,cue:'Any food spot along your route.'})}
+  else if(m.custom){Object.assign(st,{title:`${m.label} (${m.slot?m.slot.hint:'any time'})`,short:m.label,badge:m.label,desc:`Any food spot works: tap Food on the map to see them all, or pick a place under My day. ${m.slot?m.slot.label+': '+m.slot.hint+'.':''}`,cue:'Any food spot along your route.'})}
   WM=null;applyOrder.c={};_pp=null;routeKey='';occKey=''}
 // Meal state for the smart planner. The default (no place, default slot) keeps the original simple lunch break.
 function foodState(){const m=MEAL;if(!m.custom)return {food:true,dur:MEALA.mealMin||40};
@@ -728,7 +729,7 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?Math.max(0,STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined)):ni}
 function replan(why){if(MODE!=='standby'){applyOrder(fixedOrder());return}const r=planStandby();applyOrder(r.order);
   if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);setTimeout(()=>say(''),6000)}}}
-function planLine(){const el=document.getElementById('plan');if(!el)return;const top=`<div class="plantop"><span><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}:</b> ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food))} · ${esc(ARR?ARR.label:'')}</span><button type="button" data-setup="1">Change</button></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Tap <b>Express plan</b> at the top to switch to Smart standby.';return}
+function planLine(){const el=document.getElementById('plan');if(!el)return;const top=`<div class="plantop"><span><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}:</b> ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food))} · ${esc(ARR?ARR.label:'')}</span><button type="button" data-setup="1">Edit day</button><button type="button" data-setup="new">New day</button></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Tap <b>Express plan</b> at the top to switch to Smart standby.';return}
   const p=PLANINFO;el.innerHTML=top+`<b>Smart standby plan</b>, from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits${p.fc?', with the park\'s own wait forecasts':''}.`:'The park is not open right now, so this uses typical waits for a busy December Saturday.'}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}const b=document.getElementById('lyMode');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
@@ -1099,7 +1100,7 @@ function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.att
 function drawSetup(keep){const D=DRAFT,done=new Set(Object.keys(draftDone())),y=setupBody.scrollTop;
   const preset=PLANSETUP.matchPreset(PACK,PACK.attractions.filter(a=>D.rides.has(a.id)&&PLANSETUP.fits(a,D.riderIn)).map(a=>a.id),D.riderIn);
   const today=TODAY(),dl=d=>PLANSETUP.dayLabel(d,today),nDone=Object.keys(DONEID).length;
-  let h=`<p class="sintro">${D.first?'Pick what you want to do. The plan orders only these, and you can change them any time from <b>Rides</b> at the top.':D.newDay?'A fresh day: pick what you want to do today.':'Changes re-plan the rest of your day from where you are now. Stops you already finished stay in your plan.'}</p>`;
+  let h=`<p class="sintro">${D.first?'Pick what you want to do. The plan orders only these, and you can change them any time from <b>My day</b> at the top.':D.newDay?'A fresh day: pick what you want to do today.':'Changes re-plan the rest of your day from where you are now. Stops you already finished stay in your plan.'}</p>`;
   h+=`<h3>Day</h3><div class="sday"><input type="date" id="sDate" value="${D.date}" aria-label="Visit date">${D.first?'':`<button type="button" data-newday="1" aria-pressed="${D.newDay}">Start a new day</button>`}</div>`;
   if(D.newDay)h+=`<p class="snew">${D.date===VDAY.date&&nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for ${esc(dl(D.date))}.`:nDone?`Progress for ${esc(dl(VDAY.date))} stays saved on this phone under that date.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Plan my day.</p>`;
   else if(D.date!==VDAY.date)h+=`<p class="snew">Switching to ${esc(dl(D.date))}. ${Object.keys(draftDone()).length?'Its saved progress comes back.':'Nothing is finished for that date yet.'} Progress for ${esc(dl(VDAY.date))} stays saved under its date.</p>`;
@@ -1116,7 +1117,7 @@ function drawSetup(keep){const D=DRAFT,done=new Set(Object.keys(draftDone())),y=
       if(a.kind==='meal'&&a.id===MEALID&&on&&!dn&&PACK.dining)h+=foodSection()}}
   h+=`<h3>Getting there</h3><div role="radiogroup" aria-label="How you arrive">${PACK.arrival.modes.map(m=>`<label class="sopt"><input type="radio" name="arr" value="${m.id}"${m.id===D.arrival?' checked':''}><span><b>${esc(m.label)}</b><span>${esc(m.hint)}</span></span></label>`).join('')}</div>`;
   if(PACK.lineSkip)h+=`<h3>Lines</h3><div role="radiogroup" aria-label="Line type"><label class="sopt"><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span><b>Standby</b><span>Smart order from live waits, ride status, show times and walking</span></span></label><label class="sopt"><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span><b>${esc(PACK.lineSkip.name)}</b><span>${esc(PACK.lineSkip.planHint)}. Stops you leave out are skipped.</span></span></label></div>`;
-  h+=`<p class="snote">Saved on this phone only. Height minimums are from the park's ride height page; thrill levels are this app's rough guide.</p>`;
+  h+=`<p class="snote">Version: __BUILD__. Saved on this phone only. Height minimums are from the park's ride height page; thrill levels are this app's rough guide.</p>`;
   setupBody.innerHTML=h;setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
   const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood());setupGo.disabled=!ids.length}
 setupBody.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!DRAFT)return;
@@ -1146,17 +1147,17 @@ function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.d
   if(modeChanged)setMode(D.mode);else{replan();render();focus(S.step)}
   if(dayChanged){let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}
   const nm=id=>(CSTEPS[CIDX[id]]||{}).short||id;const df=PLANSETUP.diff(before.filter(id=>!done.has(id)),rides.filter(id=>!done.has(id)));let m;
-  if(first)m=`Your plan: ${PLANSETUP.summary(PACK,rides,SETUP.food)}. Change it any time from Rides.`;
+  if(first)m=`Your plan: ${PLANSETUP.summary(PACK,rides,SETUP.food)}. Change it any time from My day.`;
   else if(D.newDay)m=`New day, ${PLANSETUP.dayLabel(VDAY.date,TODAY())}: ${PLANSETUP.summary(PACK,rides,SETUP.food)}.${Object.keys(DONEID).length?'':' Nothing done yet.'}`;
   else if(dayChanged)m=`Switched from ${oldLabel} to ${PLANSETUP.dayLabel(VDAY.date,TODAY())}.`;
   else{const bits=[];if(foodChanged&&rides.includes(MEALID))bits.push(PLANSETUP.summary(PACK,[MEALID],SETUP.food));if(df.added.length)bits.push('added '+df.added.map(nm).join(', '));if(df.removed.length)bits.push('removed '+df.removed.map(nm).join(', '));if(arrChanged)bits.push('arriving by '+ARR.label.toLowerCase());m=bits.length?'Plan updated: '+bits.join('; ')+'.':'Plan unchanged.'}
   say(m);setTimeout(()=>say(''),7000);setupChip.focus()}
 function skipStop(i){const id=STOPS[i].id,name=STEPS[i].short;SETUP.rides=SETUP.rides.filter(x=>x!==id);saveSetup();PLANINFO.next=undefined;replan();render();focus(S.step);
-  say(`Skipped ${name}. Add it back under Rides.`);setTimeout(()=>say(''),7000)}
+  say(`Skipped ${name}. Add it back under My day.`);setTimeout(()=>say(''),7000)}
 setupGo.onclick=commitSetup;document.getElementById('setupX').onclick=closeSetup;setupChip.onclick=()=>openSetup(false);
 setupEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSetup()}});
 setupEl.addEventListener('click',e=>{if(e.target===setupEl)closeSetup()});
-document.getElementById('plan').addEventListener('click',e=>{if(e.target.closest('[data-setup]'))openSetup(false)});
+document.getElementById('plan').addEventListener('click',e=>{const b=e.target.closest('[data-setup]');if(b)openSetup(false,b.dataset.setup==='new')});
 const dayBan=document.getElementById('dayBan');
 {const today=TODAY(),n=Object.keys(DONEID).length,st=PLANSETUP.dayStatus(VDAY,today,n);
   if(st==='roll'){VDAY={v:1,date:today};saveDay()}

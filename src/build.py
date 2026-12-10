@@ -1,4 +1,4 @@
-import json,math
+import json,math,os
 import sys
 ARGS=[a for a in sys.argv[1:] if not a.startswith('--')]
 TPL=ARGS[0] if len(ARGS)>0 else 'template.html'
@@ -34,6 +34,8 @@ def map_xy(name):
 DIN=json.load(open(PARKDIR+'dining.json',encoding='utf-8'));DIN.pop('_about',None)
 for pl in DIN['places']: pl['xy']=map_xy(pl.pop('osm'))
 PACK['dining']=DIN
+# Version stamp: the app bundle built on GitHub says which test build it is; the website says "Website".
+BUILD=('Test build %s, commit %s' % (os.environ['GITHUB_RUN_NUMBER'], os.environ.get('GITHUB_SHA','')[:7])) if '--local-libs' in sys.argv and os.environ.get('GITHUB_RUN_NUMBER') else ('App, local build' if '--local-libs' in sys.argv else 'Website')
 ARR0=next(m for m in PACK['arrival']['modes'] if m['id']==PACK['arrival']['default'])
 CDN_THREE='https://cdn.jsdelivr.net/npm/three@0.128.0/'
 if '--local-libs' in sys.argv and CDN_THREE in t:
@@ -69,6 +71,6 @@ for i,(sid,tm,ty,badge,title,short,desc) in enumerate(S):
     steps.append(dict(time=tm,type=ty,badge=badge,title=title,short=short,desc=desc,meta=meta,walk=walk,cue=CUES[sid]))
 park=open('parking.txt',encoding='utf-8').read().strip()
 extra=open('extra.txt',encoding='utf-8').read().strip()
-out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
+out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__BUILD__',BUILD).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
 open(OUT,'w',encoding='utf-8').write(out)
 print('built',len(out))
