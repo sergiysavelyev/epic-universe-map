@@ -49,6 +49,30 @@ test('empty plan', () => {
   assert.deepEqual(P.plan({ ...base, todo: [], st: {}, from: () => 0, walk: () => 0 }).seq, []);
 });
 
+test('a meal can have its own window and a line to order', () => {
+  const st = { a: { typ: 0, dur: 30 }, l: { food: true, dur: 30, win: [1020, 1110], typ: 10 } };
+  const r = P.plan({ ...base, curve: [[0, 1]], todo: ['l', 'a'], st, from: () => 0, walk: () => 0 });
+  const at = Object.fromEntries(r.seq.map((k, i) => [k, r.det[i]]));
+  assert.deepEqual(r.seq, ['a', 'l'], 'dinner goes after the ride');
+  assert.equal(at.l.wait, 10, 'line at a flat crowd curve');
+  assert.equal(at.l.end, at.l.arr + 10 + 30);
+});
+
+test('a reservation is a fixed time: rides fill the time before it', () => {
+  const st = { a: { typ: 0, dur: 20 }, b: { typ: 0, dur: 20 }, l: { food: true, dur: 60, at: 700 } };
+  const r = P.plan({ ...base, todo: ['l', 'a', 'b'], st, from: () => 0, walk: () => 0 });
+  const at = Object.fromEntries(r.seq.map((k, i) => [k, r.det[i]]));
+  assert.equal(at.l.start, 700); assert.equal(at.l.end, 760);
+  assert.ok(at.l.arr <= 700 + P.RES_GRACE, 'on time for the table');
+  assert.ok(at.a.end <= 700 && at.b.end <= 700, 'both rides fit before the reservation');
+});
+
+test('a reservation that cannot be reached in time is flagged by its penalty', () => {
+  const st = { l: { food: true, dur: 60, at: 560 } };
+  const r = P.plan({ ...base, todo: ['l'], st, from: () => 0, walk: () => 0 });
+  assert.ok(r.det[0].pen >= 300);
+});
+
 test('park forecast: used when present, nudged by the posted wait now', () => {
   const fc = [[600, 20], [720, 60], [900, 30]];
   assert.equal(P.waitAt({ fc }, 660, null, CURVE), 40);

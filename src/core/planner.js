@@ -10,10 +10,14 @@
  *         outdoor = closes for lightning, so storm risk counts against it
  *         availFrom = minute it is expected back (it is down now); the plan won't count on it earlier
  *   show: { show: { list: [start minutes], est }, dur }
- *   meal: { food: true, dur }
+ *   meal: { food: true, dur, win?, at?, typ?, base? }
+ *                               win = [from, to] minutes to eat in (defaults to o.lunch),
+ *                               at = reservation minute (a fixed time, like a show),
+ *                               typ/base = expected minutes in line to order or be seated
  */
 const PLANNER = (function () {
   const WALK_M_PER_MIN = 65;
+  const RES_GRACE = 10; // minutes late for a reservation before the plan counts it as missed
 
   // Typical-day crowd multiplier at minute T, from a park's [[minute, factor], ...] curve.
   function crowdM(curve, T) {
@@ -73,21 +77,29 @@ const PLANNER = (function () {
         start = null; for (const v of s.show.list) if (v >= arr + 8) { start = v; break; }
         if (start === null) { start = arr; pen += 180; }
         wait = start - arr; dur = s.dur || 25;
+      } else if (s.food && typeof s.at === 'number') {
+        // reservation: wait for the booked time; arriving late risks losing the table
+        start = Math.max(arr, s.at); wait = start - arr; dur = s.dur || 40;
+        if (arr > s.at + RES_GRACE) pen += 300 + (arr - s.at) * 6;
       } else if (s.food) {
-        dur = s.dur || 40; if (arr < L0) pen += (L0 - arr) * 1.2; if (arr > L1) pen += (arr - L1) * 1.2;
+        const w0 = s.win ? s.win[0] : L0, w1 = s.win ? s.win[1] : L1;
+        dur = s.dur || 40; if (arr < w0) pen += (w0 - arr) * 1.2; if (arr > w1) pen += (arr - w1) * 1.2;
+        wait = waitAt(s, arr, crowd, curve);
       } else {
         if (s.availFrom !== undefined && arr < s.availFrom) { start = s.availFrom; pen += 10; }
         wait = (start - arr) + waitAt(s, start, crowd, curve); dur = s.dur || 6;
         if (s.outdoor && risk) pen += risk(start) * storm;
       }
-      const end = (s.show ? start : arr + wait) + dur; if (end > close) pen += (end - close) * 6;
+      const fixedStart = s.show || (s.food && typeof s.at === 'number');
+      const end = (fixedStart ? start : arr + wait) + dur; if (end > close) pen += (end - close) * 6;
       return { arr, wait, start, end, walk, wm, pen };
     };
     const rest = (seq, end) => {
       let h = 0;
       for (const k of todo) {
         if (seq.includes(k)) continue; const s = st[k];
-        if (s.food) { h += (s.dur || 40) + (end > L1 ? (end - L1) * 1.2 : 0); continue; }
+        if (s.food && typeof s.at === 'number') { h += (s.dur || 40) + (end > s.at + RES_GRACE ? 300 : 0); continue; }
+        if (s.food) { const w1 = s.win ? s.win[1] : L1; h += (s.dur || 40) + waitAt(s, end, crowd, curve) + (end > w1 ? (end - w1) * 1.2 : 0); continue; }
         if (s.show) { const last = s.show.list[s.show.list.length - 1]; h += 30 + (end + 8 > last ? 180 : 0); continue; }
         const t = s.availFrom !== undefined ? Math.max(end, s.availFrom) : end;
         h += (t - end) + waitAt(s, t, crowd, curve) + (s.dur || 6) + 3 + (s.outdoor && risk ? risk(t) * storm : 0);
@@ -137,6 +149,6 @@ const PLANNER = (function () {
     return t < o.close ? Math.round(t) : null;
   }
 
-  return { WALK_M_PER_MIN, crowdM, interp, waitAt, plan, stormRisk, expectBack };
+  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, stormRisk, expectBack };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANNER;
