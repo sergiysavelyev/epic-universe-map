@@ -52,7 +52,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null) };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -115,7 +115,7 @@ const PLANSETUP = (function () {
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt }, fresh: false };
+    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra) }, fresh: false };
   }
 
   function arrivalMode(pack, id) {
@@ -231,17 +231,59 @@ const PLANSETUP = (function () {
    *   'posted'   - the pack's posted hours, which were checked for exactly that date
    *   'typical'  - the pack's hours used as a stand-in (label as an estimate in the app)
    * and early = start of extra (early entry) hours for that date, or null. */
-  function hoursFor(pack, date, schedule) {
+  function hoursFor(pack, date, schedule, extra) {
     const ph = pack.hours || {};
-    const fall = { open: toMin(ph.open), close: toMin(ph.close), src: ph.date && ph.date === date ? 'posted' : 'typical', early: null };
     const day = (Array.isArray(schedule) ? schedule : []).filter(e => e && e.date === date);
     const op = day.filter(e => e.type === 'OPERATING').map(e => ({ o: localMin(e.openingTime, date), c: localMin(e.closingTime, date) }))
       .filter(x => x.o !== null && x.c !== null && x.c > x.o);
-    if (!op.length) return fall;
-    const ex = day.filter(e => e.type === 'EXTRA_HOURS').map(e => localMin(e.openingTime, date)).filter(v => v !== null);
-    const open = Math.min(...op.map(x => x.o)), close = Math.max(...op.map(x => x.c));
-    const early = ex.length && Math.min(...ex) < open ? Math.min(...ex) : null;
-    return { open, close, src: 'schedule', early };
+    let h;
+    if (!op.length) h = { open: toMin(ph.open), close: toMin(ph.close), src: ph.date && ph.date === date ? 'posted' : 'typical', early: null };
+    else {
+      const ex = day.filter(e => e.type === 'EXTRA_HOURS').map(e => localMin(e.openingTime, date)).filter(v => v !== null);
+      const open = Math.min(...op.map(x => x.o)), close = Math.max(...op.map(x => x.c));
+      h = { open, close, src: 'schedule', early: ex.length && Math.min(...ex) < open ? Math.min(...ex) : null };
+    }
+    h.regOpen = h.open; h.regClose = h.close;
+    h.extras = extrasFor(pack, date, day, h);
+    h.used = [];
+    // the guest's own extra hours (early entry, late hours) move the planning window
+    for (const x of h.extras) {
+      if (!extra || !extra[x.id]) continue;
+      if (x.when === 'morning' && x.start < h.open) { h.open = x.start; h.used.push(x); }
+      if (x.when === 'evening' && x.end > h.close) { h.close = x.end; h.used.push(x); }
+    }
+    return h;
+  }
+
+  /* Extra hours a park offers on one date, from the pack's rules and the day's published schedule.
+   * pack.extraHours: [{ id, when: 'morning'|'evening', label, who, minutes?, until?, lands?, fromSchedule?, note? }]
+   *   morning: the schedule's EXTRA_HOURS before opening, else (unless fromSchedule) `minutes` before opening up to `until`
+   *   evening: only from the schedule: EXTRA_HOURS or TICKETED_EVENT running past closing
+   * Returns [{ id, when, label, who, lands, note, start, end, src: 'schedule'|'usual', ticketed }] */
+  function extrasFor(pack, date, day, h) {
+    const out = [], rows = (day || []).map(e => ({ t: e.type, d: e.description || '', o: localMin(e.openingTime, date), c: localMin(e.closingTime, date) }))
+      .filter(x => x.o !== null && x.c !== null && x.c > x.o);
+    for (const x of pack.extraHours || []) {
+      const base = { id: x.id, when: x.when, label: x.label || x.id, who: x.who || '', whoShort: x.whoShort || '', lands: Array.isArray(x.lands) ? x.lands : null, note: x.note || '', ticketed: !!x.ticketed };
+      if (x.when === 'morning') {
+        const ex = rows.filter(r => r.t === 'EXTRA_HOURS' && r.o < h.open);
+        if (ex.length) out.push(Object.assign(base, { start: Math.min(...ex.map(r => r.o)), end: h.open, src: 'schedule' }));
+        else if (!x.fromSchedule && Number.isFinite(x.minutes) && (!x.until || date <= x.until)) out.push(Object.assign(base, { start: h.open - x.minutes, end: h.open, src: 'usual' }));
+      } else if (x.when === 'evening') {
+        const ex = rows.filter(r => (r.t === 'EXTRA_HOURS' || r.t === 'TICKETED_EVENT') && r.c > h.close);
+        if (ex.length) {
+          const r = ex.reduce((a, b) => b.c > a.c ? b : a);
+          out.push(Object.assign(base, { start: Math.max(h.close, r.o), end: r.c, src: 'schedule', ticketed: base.ticketed || r.t === 'TICKETED_EVENT', label: r.d || base.label }));
+        }
+      }
+    }
+    return out;
+  }
+
+  function normalizeExtra(pack, e) {
+    const out = {};
+    for (const x of pack.extraHours || []) out[x.id] = !!(e && typeof e === 'object' && e[x.id] === true);
+    return out;
   }
 
   // Default arrival: a while before opening (pack.arrival.beforeOpenMin, 60 if not set).
@@ -262,7 +304,7 @@ const PLANSETUP = (function () {
     return { t0, live };
   }
 
-  return { VERSION, isDate, localMin, hoursFor, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

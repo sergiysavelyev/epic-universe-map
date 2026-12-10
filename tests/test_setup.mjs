@@ -56,7 +56,7 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null });
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false } });
   assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.length);
 });
 
@@ -171,12 +171,34 @@ test('hours: the published schedule for the date wins, else the pack hours, labe
     { date: '2026-12-20', type: 'EXTRA_HOURS', openingTime: '2026-12-20T08:00:00-05:00', closingTime: '2026-12-20T09:00:00-05:00' },
     { date: '2026-12-31', type: 'OPERATING', openingTime: '2026-12-31T09:00:00-05:00', closingTime: '2027-01-01T01:00:00-05:00' },
   ];
-  assert.deepEqual(P.hoursFor(PACK, '2026-12-20', sched), { open: 540, close: 1260, src: 'schedule', early: 480 });
+  const h20 = P.hoursFor(PACK, '2026-12-20', sched);
+  assert.deepEqual([h20.open, h20.close, h20.src, h20.early], [540, 1260, 'schedule', 480]);
   assert.equal(P.hoursFor(PACK, '2026-12-31', sched).close, 1500, 'closing after midnight');
   const posted = P.hoursFor(PACK, PACK.hours.date, null);
   assert.equal(posted.src, 'posted'); assert.equal(posted.open, P.toMin(PACK.hours.open));
   assert.equal(P.hoursFor(PACK, '2027-02-02', sched).src, 'typical', 'another date without a schedule is only an estimate');
   assert.equal(P.hoursFor(PACK, '2027-02-02', [{ date: '2027-02-02', type: 'TICKETED_EVENT', openingTime: '2027-02-02T19:00:00-05:00', closingTime: '2027-02-02T23:00:00-05:00' }]).src, 'typical', 'events are not opening hours');
+});
+
+test('extra hours: early entry from the schedule or the pack, late hours only from the schedule', () => {
+  const sched = [
+    { date: '2026-12-20', type: 'OPERATING', openingTime: '2026-12-20T09:00:00-05:00', closingTime: '2026-12-20T21:00:00-05:00' },
+    { date: '2026-12-20', type: 'EXTRA_HOURS', openingTime: '2026-12-20T08:00:00-05:00', closingTime: '2026-12-20T09:00:00-05:00' },
+    { date: '2026-12-21', type: 'OPERATING', openingTime: '2026-12-21T10:00:00-05:00', closingTime: '2026-12-21T21:00:00-05:00' },
+    { date: '2026-12-21', type: 'TICKETED_EVENT', description: 'Universal Nights', openingTime: '2026-12-21T19:00:00-05:00', closingTime: '2026-12-22T00:00:00-05:00' },
+  ];
+  const a = P.hoursFor(PACK, '2026-12-20', sched);
+  assert.deepEqual(a.extras.map(x => [x.id, x.start, x.end, x.src]), [['early', 480, 540, 'schedule']], 'early entry from the schedule; no late hours that day');
+  assert.equal(a.open, 540, 'not used unless chosen');
+  const b = P.hoursFor(PACK, '2026-12-20', sched, { early: true });
+  assert.deepEqual([b.open, b.regOpen, b.used.length], [480, 540, 1], 'chosen: the plan starts at early entry');
+  const c = P.hoursFor(PACK, '2026-12-21', sched, { early: true, late: true });
+  assert.deepEqual([c.open, c.close, c.regClose], [540, 1440, 1260], 'usual early hour from the pack; the ticketed event runs to midnight');
+  const late = c.extras.find(x => x.id === 'late');
+  assert.equal(late.label, 'Universal Nights'); assert.equal(late.ticketed, true); assert.equal(c.extras.find(x => x.id === 'early').src, 'usual');
+  assert.equal(P.hoursFor(PACK, '2027-02-02', null).extras.length, 0, 'after the posted rules end, early entry needs the schedule');
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: null, arrival: 'drive', extra: { early: true, bogus: true } }).setup.extra, { early: true, late: false });
+  assert.deepEqual(P.defaults(PACK).extra, { early: false, late: false });
 });
 
 test('arrival time: before opening by default, or the visitor\'s own time', () => {

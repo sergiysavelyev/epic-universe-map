@@ -857,9 +857,11 @@ const RIDEMIN={},TYPWAIT={};PACK.attractions.forEach(a=>{if(a.kind==='ride'){RID
 const CURVE=PACK.crowdCurve,OPEN0=PLANSETUP.toMin(PACK.hours.open),LUNCH=PACK.lunchWindow.map(PLANSETUP.toMin);
 /* park hours for the visit date: the park's published schedule when we have it, else the pack's hours (labelled) */
 const SCHED={list:[],months:{}};let HOURS=PLANSETUP.hoursFor(PACK,VDAY.date,null),OPEN=HOURS.open,CLOSE=HOURS.close;
-function setHours(){HOURS=PLANSETUP.hoursFor(PACK,VDAY.date,SCHED.list);OPEN=HOURS.open;CLOSE=HOURS.close}
-const hoursFor=d=>PLANSETUP.hoursFor(PACK,d,SCHED.list);
-function hoursText(h,short){const r=`${fmt(h.open)} to ${fmt(h.close)}`;if(short)return r;return h.src==='schedule'?`Park hours ${r} (the park's published schedule${h.early!==null?`; early entry from ${fmt(h.early)} for eligible guests`:''}).`:h.src==='posted'?`Park hours ${r} (posted). Check the park's app that morning.`:`Park hours ${r} are usual hours, an estimate: the park's schedule for this date hasn't loaded. Check the park's app.`}
+function setHours(){HOURS=PLANSETUP.hoursFor(PACK,VDAY.date,SCHED.list,SETUP.extra);OPEN=HOURS.open;CLOSE=HOURS.close}
+const hoursFor=(d,ex)=>PLANSETUP.hoursFor(PACK,d,SCHED.list,ex===undefined?SETUP.extra:ex);
+function hoursText(h,short){const r=`${fmt(h.regOpen)} to ${fmt(h.regClose)}`;if(short)return `${fmt(h.open)} to ${fmt(h.close)}`;
+  const ex=(h.used||[]).map(x=>` ${x.when==='morning'?'Early entry':esc(x.label)} ${fmt(x.start)} to ${fmt(x.end)}${x.src==='usual'?' (usual timing, an estimate)':''}.`).join('');
+  return (h.src==='schedule'?`Park hours ${r} (the park's published schedule).`:h.src==='posted'?`Park hours ${r} (posted). Check the park's app that morning.`:`Park hours ${r} are usual hours, an estimate: the park's schedule for this date hasn't loaded. Check the park's app.`)+ex}
 const liveDay=()=>VDAY.date===TODAY();
 const arriveMin=()=>PLANSETUP.arriveTime(PACK,SETUP,OPEN);
 const crowdM=T=>PLANNER.crowdM(CURVE,T);
@@ -939,12 +941,13 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk
   for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const id=CSTOPS[ci].id;if(!chosen(id))continue;const a=ATTR[id]||{};const ty=CSTEPS[ci].type;
     if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};todo.push(ci);continue}if(ty==='food'){st[ci]=ci===MCI?foodState():{food:true,dur:a.mealMin||40};todo.push(ci);continue}
     const s=rideState(ci,now);s.typ=TYPWAIT[id];s.dur=RIDEMIN[id]||6;s.outdoor=!!a.outdoor;st[ci]=s;if(s.closed){closed.push(ci);continue}
+    const ee=(HOURS.used||[]).find(x=>x.when==='morning');if(ee&&ee.lands&&!ee.lands.includes(a.land)&&now<HOURS.regOpen){s.availFrom=Math.max(s.availFrom||0,HOURS.regOpen);s.notEarly=true}
     if(s.down){const back=PLANNER.expectBack({now:Math.max(now,OPEN),outdoor:s.outdoor,risk,typicalDownMin:PACK.typicalDownMin,close:CLOSE});if(back===null){later.push(ci);continue}s.availFrom=back;s.weather=s.outdoor&&!!risk&&risk(Math.max(now,OPEN))>=0.3}
     todo.push(ci)}
   const best=PLANNER.plan({todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,close:CLOSE,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next,risk,stormMin:40});
   const order=[0,...doneIds.map(id=>CIDX[id]).filter(ci=>ci!==0),...best.seq,...later,...closed];
   const det={};best.seq.forEach((ci,k)=>det[ci]=best.det[k]);
-  const notes=[];const back=best.seq.filter(ci=>st[ci].availFrom!==undefined);
+  const notes=[];const back=best.seq.filter(ci=>st[ci].availFrom!==undefined&&!st[ci].notEarly);
   if(back.length)notes.push(back.map(ci=>`${CSTEPS[ci].short} is down${st[ci].weather?' (likely weather)':''}, so it's planned for after ~${fmt(st[ci].availFrom)}, when it's likely back (estimate).`).join(' '));
   const storm=WX.summary&&risk&&best.seq.some(ci=>st[ci].outdoor);if(storm)notes.push(`Weather: ${WX.summary} Outdoor rides that close for lightning or heavy rain are planned around it (estimate).`);
   if(later.length)notes.push(later.map(ci=>CSTEPS[ci].short).join(', ')+' '+(later.length>1?'are':'is')+' down, so moved to the end; the plan updates when '+(later.length>1?'they reopen':'it reopens')+'.');
@@ -1044,8 +1047,8 @@ async function pullSchedule(date){date=date||VDAY.date;if(!PLANSETUP.isDate(date
   const use=list=>{SCHED.months[ym]=list;SCHED.list=[].concat(...Object.values(SCHED.months));const before=OPEN+'/'+CLOSE+'/'+HOURS.src;setHours();
     if(before!==OPEN+'/'+CLOSE+'/'+HOURS.src){PLANINFO.next=undefined;replan();render();req()}};
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Array.isArray(c.list)){use(c.list);if(Date.now()-c.t<6*3600000)return}}catch(e){}
-  try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/schedule/${ym.slice(0,4)}/${+ym.slice(5)}`);if(!r.ok)return;const j=await r.json();
-    const list=(j.schedule||[]).filter(e=>e&&typeof e.date==='string'&&e.date.slice(0,7)===ym).map(e=>({date:e.date,type:e.type,openingTime:e.openingTime,closingTime:e.closingTime}));
+  try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/schedule/${ym.slice(0,4)}/${ym.slice(5)}`);if(!r.ok)return;const j=await r.json();
+    const list=(j.schedule||[]).filter(e=>e&&typeof e.date==='string'&&e.date.slice(0,7)===ym).map(e=>({date:e.date,type:e.type,openingTime:e.openingTime,closingTime:e.closingTime,description:typeof e.description==='string'?e.description.slice(0,60):''}));
     try{localStorage.setItem(key,JSON.stringify({t:Date.now(),list}))}catch(e){}use(list)}catch(e){}}
 pullSchedule();
 pullLive();setInterval(()=>{if(!document.hidden)pullLive()},120000);setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>90000)pullLive()});
@@ -1109,7 +1112,7 @@ function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={
   findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none';custText();custEl.style.display='flex';focus(S.step)}
 function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${c.m} m${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}`}
 document.getElementById('custX').onclick=()=>{S.custom=null;custEl.style.display='none';focus(S.step)};
-document.getElementById('lyFind').onclick=e=>{const on=findEl.style.display==='none';findEl.style.display=on?'flex':'none';e.currentTarget.setAttribute('aria-pressed',on);if(on){info.classList.remove('open');pop.style.display='none';fq.value='';showFind();setTimeout(()=>fq.focus(),50)}};
+document.getElementById('lyFind').onclick=e=>{const on=findEl.style.display==='none';findEl.style.display=on?'flex':'none';e.currentTarget.setAttribute('aria-pressed',on);if(on){info.classList.remove('open');pop.style.display='none';closeLayers();fq.value='';showFind();setTimeout(()=>fq.focus(),50)}};
 document.getElementById('findX').onclick=()=>{findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')};
 fq.addEventListener('input',showFind);
 let toastTimer=0;const toast=document.getElementById('toast');let lastDone=null;
@@ -1121,13 +1124,15 @@ document.getElementById('infoBody').addEventListener('click',e=>{const b=e.targe
   if(v==='now'){markDone(i);return}if(v==='skip'){skipStop(i);return}if(v==='undo'){delete DONE[i];save();if(MODE==='standby')replan();render();return}DONE[i]+= +v;save();render()});
 doneB.onclick=()=>{if(DONE[S.step]===undefined)markDone(S.step);else info.classList.add('open')};
 function pick(i){const prevStep=S.step;S.step=Math.max(0,Math.min(STEPS.length-1,i));if(prevStep!==S.step){nowB.classList.remove('sw');void nowB.offsetWidth;nowB.classList.add('sw')}if(S.custom){S.custom=null;custEl.style.display='none'}render();focus(S.step);distText()}
-nowB.onclick=()=>{toast.classList.remove('show');pop.style.display='none';info.classList.toggle('open')};
+nowB.onclick=()=>{toast.classList.remove('show');pop.style.display='none';closeLayers();findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.toggle('open')};
 document.getElementById('infoX').onclick=()=>info.classList.remove('open');
 document.getElementById('next').onclick=()=>pick(S.step===STEPS.length-1?0:S.step+1);
 document.getElementById('prev').onclick=()=>pick(S.step-1);
+let closeLayers=()=>{};
 const tog=(id,key)=>{const b=document.getElementById(id);b.onclick=()=>{S[key]=!S[key];b.setAttribute('aria-pressed',S[key]);if(key==='all')focus(S.step);req()}};
 tog('lyFood','food');tog('lyShop','shop');tog('lyWc','wc');tog('lyAll','all');
-{const lb=document.getElementById('lyLayers'),lp=document.getElementById('layersP');const set=on=>{lp.hidden=!on;lb.setAttribute('aria-expanded',on);lb.setAttribute('aria-pressed',on||S.food||S.shop)};
+{const lb=document.getElementById('lyLayers'),lp=document.getElementById('layersP');const set=on=>{lp.hidden=!on;lb.setAttribute('aria-expanded',on);lb.setAttribute('aria-pressed',on||S.food||S.shop);
+  if(on){findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none'}};closeLayers=()=>set(false);
   lb.onclick=()=>set(lp.hidden);swipeAway(lp,{dir:'up',onClose:()=>set(false)});document.getElementById('mapwrap').addEventListener('pointerdown',e=>{if(!lp.hidden&&!e.target.closest('#layersP,#lyLayers'))set(false)},true)}
 document.getElementById('tilt').onclick=e=>{cam.t=cam.t>0.05?0:0.85;e.currentTarget.textContent=cam.t>0.05?'2D':'3D';req()};
 const compB=document.getElementById('compass');function comp(){document.getElementById('cn').style.transform=`rotate(${cam.a}rad)`}comp();
@@ -1322,8 +1327,8 @@ window.__ar={AR,ARVIEW,arTarget};
 const setupEl=document.getElementById('setup'),setupBody=document.getElementById('setupBody'),setupGo=document.getElementById('setupGo'),setupChip=document.getElementById('lySetup');
 const INTENS={gentle:'Gentle',moderate:'Some thrills',thrill:'Big thrill'};let DRAFT=null;
 const hhmm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v)%60).padStart(2,'0');
-function openSetup(first,newDay){DRAFT={rides:new Set(SETUP.rides),arrival:SETUP.arrival,riderIn:SETUP.riderIn,mode:MODE,first:!!first,date:VDAY.date,newDay:false,food:Object.assign({},SETUP.food),fsvc:'all',fres:SETUP.food.at!==null,fat:SETUP.food.at,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null};if(newDay)draftNewDay();dayBan.hidden=true;
-  info.classList.remove('open');pop.style.display='none';findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');
+function openSetup(first,newDay){DRAFT={rides:new Set(SETUP.rides),arrival:SETUP.arrival,riderIn:SETUP.riderIn,mode:MODE,first:!!first,date:VDAY.date,newDay:false,food:Object.assign({},SETUP.food),fsvc:'all',fres:SETUP.food.at!==null,fat:SETUP.food.at,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,extra:Object.assign({},SETUP.extra)};if(newDay)draftNewDay();dayBan.hidden=true;
+  info.classList.remove('open');pop.style.display='none';findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');closeLayers();
   document.getElementById('setupH').textContent=first?'Plan your day':'My day';setupGo.textContent=first||DRAFT.newDay?'Plan my day':'Update plan';
   setupEl.hidden=false;drawSetup();setupBody.scrollTop=0;document.getElementById('setupH').focus()}
 function closeSetup(){setupEl.hidden=true;DRAFT=null;if(SETUP_FRESH){SETUP_FRESH=false;saveSetup()}setupChip.focus()}
@@ -1364,10 +1369,12 @@ function drawSetup(keep){const D=DRAFT,done=new Set(Object.keys(draftDone())),y=
   let h=`<p class="sintro">${D.first?'Pick what you want to do. The plan orders only these, and you can change them any time from <b>My day</b> at the top.':D.newDay?'A fresh day: pick what you want to do today.':'Changes re-plan the rest of your day from where you are now. Stops you already finished stay in your plan.'}</p>`;
   h+=`<h3>${esc(PLANSETUP.dayLabel(D.date,today))}</h3>`;
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
-  {const hd=hoursFor(D.date),dflt=PLANSETUP.arriveTime(PACK,null,hd.open),later=D.arriveAt!==null;
+  {const hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.arriveTime(PACK,null,hd.open),later=D.arriveAt!==null;
     h+=`<span class="slab" id="aLab">When you get there</span><div class="chips" role="group" aria-labelledby="aLab"><button type="button" data-arr-at="open" aria-pressed="${!later}">Before opening · ${fmt(dflt)}</button><button type="button" data-arr-at="later" aria-pressed="${later}">Pick a time</button></div>`;
     if(later)h+=`<div class="sday"><input type="time" id="sArr" step="300" value="${hhmm(D.arriveAt)}" aria-label="Arrival time"><span class="slab" style="margin:0">The plan starts when you arrive${D.arriveAt<hd.open?', or at opening':''}.</span></div>`;
-    h+=`<p class="snote">${esc(hoursText(hd))}</p>`}
+    if(hd.extras.length){h+=`<span class="slab" id="xLab">Extra hours</span><div class="chips" role="group" aria-labelledby="xLab">${hd.extras.map(x=>`<button type="button" data-extra="${esc(x.id)}" aria-pressed="${!!D.extra[x.id]}">${x.when==='morning'?'Early entry':esc(x.label)} · ${fmt(x.when==='morning'?x.start:x.end)}</button>`).join('')}</div>`;
+      h+=`<p class="snote">${hd.extras.map(x=>{const off=x.lands?PACK.lands.filter(l=>!x.lands.includes(l.id)).map(l=>l.name):[];return `${x.when==='morning'?'Early entry':esc(x.label)}: ${esc(x.whoShort||x.who)}${x.src==='usual'?', usual timing':''}.${off.length?` ${esc(off.join(', '))} from ${fmt(hd.regOpen)}.`:''}`}).join(' ')}</p>`}
+    h+=`<p class="snote">${hoursText(Object.assign({},hd,{used:[]}))}</p>`}
   h+=`<h3>Rides and shows</h3><div class="chips" role="group" aria-label="Quick picks">${(PACK.presets||[]).map(p=>`<button type="button" data-preset="${p.id}" aria-pressed="${preset===p.id}">${esc(p.label)}</button>`).join('')}</div>`;
   h+=`<span class="slab" id="hLab">Shortest rider in your group</span><div class="chips" role="group" aria-labelledby="hLab">${(PACK.riderHeights||[]).map((r,k)=>`<button type="button" data-h="${k}" aria-pressed="${r.in===D.riderIn}">${esc(r.label)}</button>`).join('')}</div>`;
   const groups=[...(PACK.lands||[]),{id:null,name:'Breaks'}];
@@ -1390,6 +1397,7 @@ setupBody.addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
   else if(b.dataset.h!==undefined){DRAFT.riderIn=PACK.riderHeights[+b.dataset.h].in;drawSetup(`[data-h="${b.dataset.h}"]`)}
   else if(b.dataset.fslot){DRAFT.food.slot=b.dataset.fslot;drawSetup(`[data-fslot="${b.dataset.fslot}"]`)}
   else if(b.dataset.fsvc){DRAFT.fsvc=b.dataset.fsvc;drawSetup(`[data-fsvc="${b.dataset.fsvc}"]`)}
+  else if(b.dataset.extra){DRAFT.extra[b.dataset.extra]=!DRAFT.extra[b.dataset.extra];drawSetup(`[data-extra="${b.dataset.extra}"]`)}
   else if(b.dataset.arrAt){const hd=hoursFor(DRAFT.date);DRAFT.arriveAt=b.dataset.arrAt==='open'?null:(DRAFT.arriveAt!==null?DRAFT.arriveAt:Math.min(hd.close-120,Math.max(hd.open,Math.ceil(nowMin()/15)*15>hd.open&&DRAFT.date===TODAY()?Math.ceil(nowMin()/15)*15:hd.open+60)));drawSetup(`[data-arr-at="${b.dataset.arrAt}"]`)}});
 setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
   if(t.dataset.id){if(t.checked)DRAFT.rides.add(t.dataset.id);else DRAFT.rides.delete(t.dataset.id);drawSetup(`[data-id="${t.dataset.id}"]`)}
@@ -1408,7 +1416,7 @@ function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.d
   const rides=PACK.attractions.map(a=>a.id).filter(id=>D.rides.has(id)&&PLANSETUP.fits(ATTR[id],D.riderIn));
   const before=SETUP.rides.slice(),arrChanged=D.arrival!==SETUP.arrival,atChanged=D.arriveAt!==(Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null),modeChanged=D.mode!==MODE,first=D.first;
   const food=PLANSETUP.normalizeFood(PACK,draftFood()),foodChanged=JSON.stringify(food)!==JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food));
-  SETUP=Object.assign({},SETUP,{rides,arrival:D.arrival,riderIn:D.riderIn,food,arriveAt:D.arriveAt});SETUP_FRESH=false;saveSetup();
+  const exChanged=JSON.stringify(D.extra)!==JSON.stringify(SETUP.extra);SETUP=Object.assign({},SETUP,{rides,arrival:D.arrival,riderIn:D.riderIn,food,arriveAt:D.arriveAt,extra:PLANSETUP.normalizeExtra(PACK,D.extra)});SETUP_FRESH=false;saveSetup();if(exChanged){setHours();applyArrival()}
   if(arrChanged)applyArrival();if(foodChanged||arrChanged)applyFood();setupEl.hidden=true;DRAFT=null;PLANINFO.next=undefined;
   if(modeChanged)setMode(D.mode);else{replan();render();focus(S.step)}
   if(dayChanged){let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}

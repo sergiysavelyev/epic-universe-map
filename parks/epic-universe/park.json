@@ -277,5 +277,37 @@
       }
     ],
     "beforeOpenMin": 60
-  }
+  },
+  "extraHours": [
+    {
+      "id": "early",
+      "when": "morning",
+      "label": "Early entry",
+      "minutes": 60,
+      "until": "2026-12-31",
+      "who": "Universal Orlando hotel guests (room key and park ticket)",
+      "lands": [
+        "celestial",
+        "ministry",
+        "nintendo",
+        "berk"
+      ],
+      "note": "Up to an hour before opening. Open areas and rides change without notice: check the signs at the entrance.",
+      "checked": "2026-12-10",
+      "source": "Universal Orlando early park admission rules as reported by Undercover Tourist (Dec 5, 2026) and KennythePirate (Jan 2026); daily through Dec 31, 2026, after that only when the park's schedule lists it.",
+      "whoShort": "Universal hotel guests"
+    },
+    {
+      "id": "late",
+      "when": "evening",
+      "label": "Late hours",
+      "fromSchedule": true,
+      "ticketed": true,
+      "who": "Only with a separate after-hours ticket (such as Universal Nights)",
+      "note": "Shown only on dates when the park's schedule lists an after-hours event or extra evening hours.",
+      "checked": "2026-12-10",
+      "source": "Universal Nights after-hours event (separate ticket, 9 PM to midnight; no December 2026 dates announced as of Dec 2026).",
+      "whoShort": "separate event ticket"
+    }
+  ]
 }

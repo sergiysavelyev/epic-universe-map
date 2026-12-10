@@ -1,0 +1,52 @@
+# Early entry in My day: the chip appears for a date with early entry, moves the plan start an hour earlier,
+# and rides outside the early-entry lands wait for regular opening. Top menu panels close each other.
+# Run from tests/ with the site served at :8765.
+import asyncio,datetime,sys
+from helpers import route,SEED
+from playwright.async_api import async_playwright
+URL='http://localhost:8765/index.html#map'
+ok=True
+def check(c,msg):
+    global ok
+    print(('PASS ' if c else 'FAIL ')+msg); ok=ok and c
+async def r(rt):
+    if 'themeparks.wiki' in rt.request.url or 'weather.gov' in rt.request.url: return await rt.abort()
+    return await route(rt)
+def mins(t):
+    h,m=t.split(' ')[0].split(':');return int(h)%12*60+int(m)+(720 if t.endswith('PM') else 0)
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=1,has_touch=True,is_mobile=True,timezone_id='America/New_York')
+        pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.clock.install(time=datetime.datetime.fromisoformat('2026-12-10T10:00:00-05:00'))
+        await pg.add_init_script(SEED+";localStorage.setItem('epicMode','standby');localStorage.setItem('parkDay:epic-universe',JSON.stringify({v:1,date:'2026-12-19',askedOn:'2026-12-10'}))")
+        await pg.route('**/*',r);await pg.goto(URL)
+        for i in range(60):
+            await pg.wait_for_timeout(400)
+            if not await pg.is_visible('#loadmsg'): break
+        await pg.wait_for_timeout(1500)
+        # top menu: one panel at a time
+        await pg.click('#lyFind');await pg.wait_for_timeout(200);await pg.click('#lyLayers');await pg.wait_for_timeout(200)
+        check(await pg.is_visible('#layersP') and not await pg.is_visible('#find'),'opening layers closes search')
+        await pg.click('#lyFind');await pg.wait_for_timeout(200)
+        check(await pg.is_visible('#find') and not await pg.is_visible('#layersP'),'opening search closes layers')
+        await pg.click('#lyFind');await pg.wait_for_timeout(200)
+        t0=await pg.evaluate("__map.STEPS.map(s=>s.time)")
+        await pg.click('#lySetup');await pg.wait_for_timeout(400)
+        check(await pg.locator('[data-extra="early"]').count()==1 and await pg.locator('[data-extra="late"]').count()==0,'My day offers early entry; no late hours without a scheduled event')
+        txt=await pg.inner_text('#setupBody');check('Universal hotel guests' in txt and 'Dark Universe from 10:00 AM' in txt,'it says who can use it and what opens later')
+        await pg.click('[data-extra="early"]');await pg.wait_for_timeout(200)
+        check(await pg.get_attribute('[data-extra="early"]','aria-pressed')=='true' and 'Before opening · 8:00 AM' in await pg.inner_text('#setupBody'),'choosing it moves the arrival an hour earlier')
+        await pg.screenshot(path='extra_setup.png')
+        await pg.click('#setupGo');await pg.wait_for_timeout(1500)
+        steps=await pg.evaluate("__map.STEPS.map((s,k)=>({id:__map.STOPS[k].id,time:s.time}))")
+        print('  before:',t0[:4],' after:',[s['time']+' '+s['id'] for s in steps[:6]])
+        check(mins(steps[1]['time'])<600,'the first ride is before regular opening')
+        dark=[s for s in steps if s['id'] in ('monsters','werewolf')]
+        check(all(mins(s['time'])>=600 for s in dark),f'Dark Universe waits for regular opening {dark}')
+        check(await pg.evaluate("__map.SETUP.extra.early")==True,'the choice is saved')
+        check(errs==[],f'no page errors {errs[:3]}')
+        await b.close()
+    print('ALL PASS' if ok else 'SOME FAILED');sys.exit(0 if ok else 1)
+asyncio.run(main())
