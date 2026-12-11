@@ -1,0 +1,76 @@
+"""Compare the map's building outlines (src/data.txt) with OpenStreetMap.
+
+Fetches every building and building part around the park from the Overpass API, projects it into
+the map's local metres (same projection as the app), matches each of our buildings to the OSM
+outline it overlaps most, and reports how far apart they are. Writes:
+  out/osm_buildings.json  every OSM outline, projected (id, tags, ring in metres)
+  out/report.json         one row per building in data.txt
+  out/report.md           a readable summary (also shown on the workflow run page)
+Run: python tools/osm-check/check.py   (needs network access and shapely)
+"""
+import json, math, os, sys, time, urllib.parse, urllib.request
+from shapely.geometry import Polygon
+from shapely.validation import make_valid
+
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+sys.path.insert(0, os.path.join(ROOT, 'src'))
+from load import load  # noqa: E402
+
+# the app's projection (template3d.html): local metres, x east, y south
+LAT0, LON0 = 28.4435, -81.4477
+KX = math.cos(LAT0 * math.pi / 180) * 111320; KY = 110574; X0, Y0 = -470, -180
+def xy(lat, lon): return ((lon - LON0) * KX - X0, (LAT0 - lat) * KY - Y0)
+def ll(x, y): return (LAT0 - (y + Y0) / KY, LON0 + (x + X0) / KX)
+
+feats, _ = load(os.path.join(ROOT, 'src', 'data.txt'))
+ours = [f for f in feats if f['k'] in ('B', 'BR')]
+xs = [x for f in feats for x, y in f['p']]; ys = [y for f in feats for x, y in f['p']]
+s, w = ll(min(xs) - 60, max(ys) + 60); n, e = ll(max(xs) + 60, min(ys) - 60)
+q = f'[out:json][timeout:90];(way["building"]({s},{w},{n},{e});way["building:part"]({s},{w},{n},{e});relation["building"]({s},{w},{n},{e}););out geom tags;'
+body = None
+for attempt in range(4):
+    try:
+        req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(), headers={'User-Agent': 'park-map-osm-check/1.0'})
+        body = json.load(urllib.request.urlopen(req, timeout=120)); break
+    except Exception as ex:
+        print('overpass attempt', attempt + 1, 'failed:', ex); time.sleep(20 * (attempt + 1))
+if body is None: sys.exit('Overpass did not answer')
+
+osm = []
+for el in body['elements']:
+    rings = []
+    if el['type'] == 'way' and 'geometry' in el: rings = [el['geometry']]
+    elif el['type'] == 'relation':
+        rings = [m['geometry'] for m in el.get('members', []) if m.get('role') == 'outer' and 'geometry' in m]
+    for r in rings:
+        ring = [xy(p['lat'], p['lon']) for p in r]
+        if len(ring) >= 4: osm.append({'id': f"{el['type']}/{el['id']}", 'tags': el.get('tags', {}), 'ring': [[round(a, 2), round(b, 2)] for a, b in ring]})
+
+def poly(r):
+    p = Polygon(r)
+    return p if p.is_valid else make_valid(p)
+for o in osm: o['_p'] = poly(o['ring'])
+
+rows = []
+for f in ours:
+    p = poly(f['p']); best, bi = None, 0
+    for o in osm:
+        if not o['_p'].intersects(p): continue
+        inter = o['_p'].intersection(p).area; iou = inter / (o['_p'].union(p).area or 1)
+        if iou > bi: bi, best = iou, o
+    row = {'name': f['n'], 'kind': f['k'], 'layer': f['ly'], 'ours': f['p'], 'area': round(p.area)}
+    if best:
+        row.update(osm=best['id'], osm_name=best['tags'].get('name', ''), iou=round(bi, 3), hausdorff_m=round(p.exterior.hausdorff_distance(Polygon(best['ring']).exterior), 1) if p.geom_type == 'Polygon' else None,
+                   ours_pts=len(f['p']), osm_pts=len(best['ring']), osm_ring=best['ring'])
+    rows.append(row)
+
+os.makedirs('out', exist_ok=True)
+json.dump([{k: v for k, v in o.items() if k != '_p'} for o in osm], open('out/osm_buildings.json', 'w'), indent=0)
+json.dump(rows, open('out/report.json', 'w'), indent=0)
+bad = [r for r in rows if 'osm' not in r or r['iou'] < 0.9 or (r['hausdorff_m'] or 0) > 2.0]
+md = [f'# Building outlines vs OpenStreetMap', '', f'{len(rows)} buildings in data.txt, {len(osm)} OSM outlines fetched {time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime())}.', '',
+      f'{len(rows) - len(bad)} match closely (overlap 90%+ and every point within 2 m). {len(bad)} to look at:', '', '| building | OSM | overlap | max gap m | points ours/OSM |', '|---|---|---|---|---|']
+for r in sorted(bad, key=lambda r: r.get('iou', 0)):
+    md.append(f"| {r['name'] or '(unnamed) at ' + str(r['ours'][0])} | {r.get('osm', 'none')} {r.get('osm_name', '')} | {r.get('iou', '-')} | {r.get('hausdorff_m', '-')} | {r.get('ours_pts', len(r['ours']))}/{r.get('osm_pts', '-')} |")
+open('out/report.md', 'w').write('\n'.join(md) + '\n')
+print('\n'.join(md))
