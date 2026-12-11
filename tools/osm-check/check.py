@@ -29,12 +29,14 @@ s, w = ll(min(xs) - 60, max(ys) + 60); n, e = ll(max(xs) + 60, min(ys) - 60)
 q = f'[out:json][timeout:90];(way["building"]({s},{w},{n},{e});way["building:part"]({s},{w},{n},{e});relation["building"]({s},{w},{n},{e}););out geom tags;'
 # public Overpass instances, tried in turn (they share the same OSM data and history)
 SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
+T_END = time.time() + 15 * 60  # stay well inside the job's time limit
 def overpass(qs, need=False):
     for attempt in range(6):
+        if time.time() > T_END: break
         url = SERVERS[attempt % len(SERVERS)]
         try:
             req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': qs}).encode(), headers={'User-Agent': 'park-map-osm-check/1.0'})
-            return json.load(urllib.request.urlopen(req, timeout=120))
+            return json.load(urllib.request.urlopen(req, timeout=max(10, min(120, T_END - time.time()))))
         except Exception as ex:
             print('overpass', url, 'failed:', ex); time.sleep(10 * (attempt + 1))
     if need: sys.exit('Overpass did not answer')
