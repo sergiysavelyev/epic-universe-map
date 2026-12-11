@@ -20,6 +20,8 @@ jobs:
       - run: pip install shapely==2.1.2
       - run: python tools/osm-check/check.py
         continue-on-error: true
+      - run: python tools/osm-check/entrances.py
+        continue-on-error: true
       - run: cat out/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report this time (Overpass did not answer)." >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@v6
