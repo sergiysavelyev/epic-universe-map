@@ -27,14 +27,19 @@ ours = [f for f in feats if f['k'] in ('B', 'BR')]
 xs = [x for f in feats for x, y in f['p']]; ys = [y for f in feats for x, y in f['p']]
 s, w = ll(min(xs) - 60, max(ys) + 60); n, e = ll(max(xs) + 60, min(ys) - 60)
 q = f'[out:json][timeout:90];(way["building"]({s},{w},{n},{e});way["building:part"]({s},{w},{n},{e});relation["building"]({s},{w},{n},{e}););out geom tags;'
-body = None
-for attempt in range(4):
-    try:
-        req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': q}).encode(), headers={'User-Agent': 'park-map-osm-check/1.0'})
-        body = json.load(urllib.request.urlopen(req, timeout=120)); break
-    except Exception as ex:
-        print('overpass attempt', attempt + 1, 'failed:', ex); time.sleep(20 * (attempt + 1))
-if body is None: sys.exit('Overpass did not answer')
+# public Overpass instances, tried in turn (they share the same OSM data and history)
+SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
+def overpass(qs, need=False):
+    for attempt in range(6):
+        url = SERVERS[attempt % len(SERVERS)]
+        try:
+            req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': qs}).encode(), headers={'User-Agent': 'park-map-osm-check/1.0'})
+            return json.load(urllib.request.urlopen(req, timeout=120))
+        except Exception as ex:
+            print('overpass', url, 'failed:', ex); time.sleep(10 * (attempt + 1))
+    if need: sys.exit('Overpass did not answer')
+    return {'elements': []}
+body = overpass(q, need=True)
 
 osm = []
 for el in body['elements']:
@@ -77,14 +82,6 @@ print('\n'.join(md))
 
 # Buildings with no OSM building under them today: what is mapped there now, and was a building
 # mapped there before (Overpass keeps history, so dated queries show when it changed)?
-def overpass(qs):
-    for attempt in range(3):
-        try:
-            req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': qs}).encode(), headers={'User-Agent': 'park-map-osm-check/1.0'})
-            return json.load(urllib.request.urlopen(req, timeout=120))
-        except Exception as ex:
-            print('overpass retry', ex); time.sleep(15 * (attempt + 1))
-    return {'elements': []}
 gone = [r for r in rows if r['kind'] == 'B' and ('osm' not in r or r['iou'] < 0.05)]
 hist = []
 for r in gone:
