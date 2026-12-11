@@ -74,3 +74,31 @@ for r in sorted(bad, key=lambda r: r.get('iou', 0)):
     md.append(f"| {r['name'] or '(unnamed) at ' + str(r['ours'][0])} | {r.get('osm', 'none')} {r.get('osm_name', '')} | {r.get('iou', '-')} | {r.get('hausdorff_m', '-')} | {r.get('ours_pts', len(r['ours']))}/{r.get('osm_pts', '-')} |")
 open('out/report.md', 'w').write('\n'.join(md) + '\n')
 print('\n'.join(md))
+
+# Buildings with no OSM building under them today: what is mapped there now, and was a building
+# mapped there before (Overpass keeps history, so dated queries show when it changed)?
+def overpass(qs):
+    for attempt in range(3):
+        try:
+            req = urllib.request.Request('https://overpass-api.de/api/interpreter', data=urllib.parse.urlencode({'data': qs}).encode(), headers={'User-Agent': 'park-map-osm-check/1.0'})
+            return json.load(urllib.request.urlopen(req, timeout=120))
+        except Exception as ex:
+            print('overpass retry', ex); time.sleep(15 * (attempt + 1))
+    return {'elements': []}
+gone = [r for r in rows if r['kind'] == 'B' and ('osm' not in r or r['iou'] < 0.05)]
+hist = []
+for r in gone:
+    c = Polygon(r['ours']).representative_point(); lat, lon = ll(c.x, c.y)
+    now = overpass(f'[out:json][timeout:60];(way(around:6,{lat},{lon});relation(around:6,{lat},{lon}););out tags;')
+    h = {'name': r['name'], 'at': r['ours'][0], 'area': r['area'], 'now': [{'id': f"{e['type']}/{e['id']}", 'tags': e.get('tags', {})} for e in now['elements']], 'before': {}}
+    for d in ('2025-03-01', '2025-09-01', '2026-03-01', '2026-09-01'):
+        old = overpass(f'[out:json][timeout:60][date:"{d}T00:00:00Z"];(way["building"](around:6,{lat},{lon}););out tags;')
+        h['before'][d] = [{'id': f"way/{e['id']}", 'tags': e.get('tags', {})} for e in old['elements']]
+        time.sleep(2)
+    hist.append(h)
+json.dump(hist, open('out/missing.json', 'w'), indent=1)
+md = ['', '## Buildings with no OSM building today', '']
+for h in hist:
+    md.append(f"- {h['name'] or '(unnamed) at ' + str(h['at'])}, {h['area']} m²: now {', '.join((e['tags'].get('name') or '') + ' ' + ','.join(f'{k}={v}' for k, v in e['tags'].items() if k in ('building', 'man_made', 'attraction', 'amenity', 'shop', 'roof', 'disused:building', 'demolished:building')) for e in h['now']) or 'nothing'}; building there on " + ', '.join(f"{d}: {'yes ' + ' '.join(e['id'] for e in v) if v else 'no'}" for d, v in h['before'].items()))
+open('out/report.md', 'a').write('\n'.join(md) + '\n')
+print('\n'.join(md))

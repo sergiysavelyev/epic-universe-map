@@ -37,5 +37,5 @@ jobs:
           if ! gh release view osm-check >/dev/null 2>&1; then
             gh release create osm-check --prerelease --target "${{ github.sha }}" --title "OSM building check" --notes "$NOTES"
           fi
-          gh release upload osm-check out/report.md out/report.json out/osm_buildings.json --clobber
+          gh release upload osm-check out/report.md out/report.json out/osm_buildings.json out/missing.json --clobber
           gh release edit osm-check --notes "$NOTES"
