@@ -361,6 +361,13 @@ const PLANSETUP = (function () {
     return out;
   }
 
+  /* The park's seasonal event on a date, if any (pack.seasons: [{ id, name, from, to, style, lands }]).
+   * style is a generic look the app knows ('winter', 'halloween'); dates come from the park's announcements. */
+  function seasonFor(pack, date) {
+    if (!isDate(date)) return null;
+    return (pack.seasons || []).find(s => isDate(s.from) && isDate(s.to) && s.from <= date && date <= s.to) || null;
+  }
+
   // Default arrival: a while before opening (pack.arrival.beforeOpenMin, 60 if not set).
   function arriveTime(pack, setup, open) {
     if (setup && Number.isFinite(setup.arriveAt)) return setup.arriveAt;
@@ -380,6 +387,6 @@ const PLANSETUP = (function () {
   }
 
   return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
-    places, place, placeGroups, meal, moveByTime, normalizeAdds, rideTimes, setRideTimes, placeStop, addStop, removeStop, insertCheapest, MAX_RIDES };
+    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, addStop, removeStop, insertCheapest, MAX_RIDES };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

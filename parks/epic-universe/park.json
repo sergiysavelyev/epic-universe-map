@@ -400,5 +400,23 @@
       "rainAdd": -0.7,
       "thunderAdd": -0.5
     }
-  }
+  },
+  "seasons": [
+    {
+      "id": "holidays-2026",
+      "name": "Universal Orlando Holidays",
+      "from": "2026-11-14",
+      "to": "2027-01-03",
+      "style": "winter",
+      "lands": [
+        "celestial",
+        "berk",
+        "ministry",
+        "nintendo"
+      ],
+      "note": "Holiday decor in Celestial Park, Isle of Berk (Snoggletog), Ministry of Magic and Super Nintendo World. Dark Universe isn't listed as decorated.",
+      "source": "Universal Orlando Holidays 2026 dates and Epic Universe decor: mainstmagic.com (Nov 2026), insidethemagic.net, laughingplace.com",
+      "checked": "2026-12-11"
+    }
+  ]
 }

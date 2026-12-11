@@ -248,3 +248,12 @@ test('insertCheapest puts a stop where it adds the least walking', () => {
   assert.deepEqual(P.insertCheapest(['s', 'a', 'b', 'c'], 'x', d, 4), ['s', 'a', 'b', 'c', 'x'], 'not before min');
   assert.deepEqual(P.insertCheapest(['s'], 'x', d), ['s', 'x']);
 });
+
+test('seasonFor: the seasonal event on a date', () => {
+  assert.equal(P.seasonFor(PACK, '2026-12-19').style, 'winter');
+  assert.equal(P.seasonFor(PACK, '2027-01-03').id, 'holidays-2026', 'last day included');
+  assert.equal(P.seasonFor(PACK, '2027-01-04'), null);
+  assert.equal(P.seasonFor(PACK, '2026-11-13'), null);
+  assert.equal(P.seasonFor(PACK, 'soon'), null);
+  assert.equal(P.seasonFor({}, '2026-12-19'), null);
+});

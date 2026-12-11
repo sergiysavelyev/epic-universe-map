@@ -547,6 +547,7 @@ b,strong,h1,h2,h3,th{font-weight:600}
       <p><b>Motion:</b> water, fountains, the route arrows and the coaster trains move for 45 seconds after you last touch the map, then pause to save battery. If your phone is set to reduce motion, the map stays still.</p>
       <p><b>Parking:</b> lots and aisles are surveyed OpenStreetMap data; the walkway between Parking North and South is drawn where the lots leave a gap, so treat it as approximate. Save your car spot when you park; Find › My car walks you back.</p>
       <p><b>AR view:</b> tap <b>AR</b> and hold the phone up to see your route drawn on the ground through the camera, with an arrow to follow. It uses GPS and the compass, so it can be a few meters and 10 to 20 degrees off: follow the signs and watch where you walk. Camera images stay on your phone and are never saved or sent. AR closes after 5 minutes to save battery.</p>
+      <p><b>Seasons:</b> when the park runs a seasonal event on your visit date (for Epic Universe: Universal Orlando Holidays, Nov 14, 2026 to Jan 3, 2027, from the park's announcement), the map gets a light seasonal touch: a frostier ground and small twinkling lights in the trees of the decorated lands. It is a mood, not a map of the real decorations. Dates live in the park pack and are checked against the park's announcements.</p>
       <p><b>Night mode:</b> the moon button dims the map to warm tones for dark queues and evening walks; your route stays red.</p>
       <p><b>Version:</b> __BUILD__</p>
       <p><b>GPS:</b> tap the locate button <svg class="iloc" width="14" height="14" viewBox="0 0 24 24" aria-label="locate button" role="img"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg> (lower right) and allow location; phone GPS is usually within 5 to 15 m.</p>
@@ -701,6 +702,29 @@ void main(){vec2 p=vW.xz;float px=length(fwidth(p));float amp=0.32*smoothstep(3.
   float sp=pow(max(dot(reflect(-uSun,n),v),0.0),140.0);col+=vec3(1.0,0.97,0.9)*sp*0.55*smoothstep(3.0,0.6,px);
   gl_FragColor=linearToOutputTexel(vec4(col,0.96));}`});
 /* ---------- park model, trees, lamps, fountains, coasters ---------- */
+/* seasonal look: when the park runs a seasonal event on the visit date (pack.seasons, from the park's
+   announcements), the map changes a little: a frostier or duskier ground and small twinkling lights in the
+   decorated lands' trees. Lights never use red (red is the route); they twinkle only while the map animates. */
+const SEASON_LOOK={winter:{lights:[0xfff1c2,0xffd166,0xbfe3ff],mul:0xe4eeff,emi:0x1c2430,tree:0xeaf2ff,treeMix:0.16},
+  halloween:{lights:[0xff9a3c,0xb98cff,0xffd166],mul:0xe0d2bc,emi:0x140c18,tree:0xc98a3c,treeMix:0.14}};
+const SEASONMATS={base:[],tree:[]},TREEBOX={r:2,h:5.6};let SEASON=null,SEASONG=null;
+function packLand(x,y){const n=landAt(x,y);if(!n)return '';const l=(PACK.lands||[]).find(l=>n.includes(l.name));return l?l.id:''}
+function seasonTint(){const L=SEASON&&SEASON_LOOK[SEASON.style];  // frost/dusk tint; the glow is dimmed at night so the ground never lights up
+  SEASONMATS.base.forEach(m=>{const u=m.userData;m.color.copy(u.c0);if(m.emissive)m.emissive.copy(u.e0);if(L){m.color.lerp(u.c0.clone().multiply(C(L.mul)),u.sw);if(m.emissive)m.emissive.lerp(C(L.emi),u.sw*(NIGHT?0.15:1))}});
+  SEASONMATS.tree.forEach(m=>{m.color.copy(m.userData.c0);if(L)m.color.lerp(C(L.tree),L.treeMix)})}
+function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,VDAY.date);if(!parkLoaded)return;const L=SEASON&&SEASON_LOOK[SEASON.style];
+  if(SEASONG){scene.remove(SEASONG);SEASONG.geometry.dispose();SEASONG=null}
+  seasonTint();
+  if(!L){req();return}
+  const lands=new Set(SEASON.lands||[]),pos=[],col=[],ph=[],cc=L.lights.map(h=>C(h));let rr=7;const rnd2=()=>{rr=(rr*16807)%2147483647;return rr/2147483647};
+  for(const tr of TREES){if(lands.size&&!lands.has(packLand(tr.x,tr.y)))continue;const s=tr.h/5.6,w=TREEBOX.r*s*(0.9+tr.g*0.25),th=TREEBOX.h*s;
+    const cr=Math.min(w,th*0.4),cy=th-cr;for(let k=0;k<8;k++){const a=rnd2()*6.283,e=rnd2()*1.2-0.25,r=cr*1.08;pos.push(tr.x-CX+Math.cos(a)*Math.cos(e)*r,cy+Math.sin(e)*r,tr.y-CY+Math.sin(a)*Math.cos(e)*r);const c=cc[k%cc.length];col.push(c.r,c.g,c.b);ph.push(rnd2()*6.283)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('ph',new THREE.Float32BufferAttribute(ph,1));
+  const m=new THREE.ShaderMaterial({uniforms:{uTime:UT,uPx:{value:DPR||1}},transparent:true,depthWrite:false,
+    vertexShader:`attribute vec3 color;attribute float ph;uniform float uTime;uniform float uPx;varying vec3 vC;varying float vA;
+      void main(){vC=color;vA=0.6+0.4*sin(uTime*2.2+ph);vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(300.0/-mv.z,3.0,9.0)*uPx;}`,
+    fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-0.5;float r=dot(d,d);if(r>0.25)discard;float a=smoothstep(0.25,0.0,r);gl_FragColor=vec4(vC*(0.9+0.6*a),a*vA);}`});
+  SEASONG=new THREE.Points(g,m);SEASONG.renderOrder=3;scene.add(SEASONG);req()}
 const BMESH=[],BROOT=[];let parkLoaded=false;const loadMsg=document.getElementById('loadmsg');
 const LAYOFF={G_base:[1,1],G_grass:[-1,-1],G_water:[-2,-2],G_plaza:[-3,-3],G_play:[-3,-3],G_paths:[-4,-4]};
 function instance(proto,list,mk){proto.updateMatrixWorld(true);const meshes=[];proto.traverse(o=>{if(o.isMesh)meshes.push(o)});
@@ -715,13 +739,15 @@ new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=rende
     if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.map){m.map.anisotropy=aniso}}
       const top=o.parent&&o.parent.name&&o.parent.name.startsWith('G_')?o.parent.name:o.name;
       if(top.startsWith('G_')||o.name.startsWith('G_')){if(Array.isArray(o.material))o.material=o.material.map(m=>m.clone());else o.material=o.material.clone();mats.length=0;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));o.castShadow=top==='G_rock'||top==='G_bridge';o.receiveShadow=true;const off=LAYOFF[top];if(off){for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=off[0];m.polygonOffsetUnits=off[1]}}
-        if(top==='G_base'){for(const m of mats){m.color=C(0xa7b892)}}
+        if(top==='G_base'){for(const m of mats){m.color=C(0xa7b892)}}{const sw=top==='G_base'||top==='G_grass'||top.startsWith('G_land')?1:top==='G_plaza'||top==='G_paths'?0.5:0;if(sw)for(const m of mats){if(!m.color)continue;m.userData.c0=m.color.clone();m.userData.e0=m.emissive?m.emissive.clone():null;m.userData.sw=sw;SEASONMATS.base.push(m)}}
         if(top==='G_water'){o.material=WATER;o.receiveShadow=false}}
       else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}}});
   scene.add(root);
+  if(tree){const bb=new THREE.Box3().setFromObject(tree),sz=new THREE.Vector3();bb.getSize(sz);TREEBOX.r=Math.max(sz.x,sz.z)/2;TREEBOX.h=sz.y}
+  if(tree)tree.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.color){m.userData.c0=m.color.clone();SEASONMATS.tree.push(m)}})});
   if(tree)instance(tree,TREES,(M,t,i)=>{const s=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(s*(0.9+t.g*0.25),s,s*(0.9+t.g*0.25)))});
   if(lampP)instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,0,l.y-CY)});
-  parkLoaded=true;if(NIGHT)nightScene();shKey='';loadMsg.style.display='none';kick()},
+  parkLoaded=true;if(NIGHT)nightScene();applySeason();shKey='';loadMsg.style.display='none';kick()},
   ev=>{if(ev.total)loadMsg.textContent=`Loading 3D park… ${Math.round(ev.loaded/ev.total*100)}%`;else loadMsg.textContent=`Loading 3D park… ${(ev.loaded/1048576).toFixed(1)} MB`},
   err=>{loadMsg.innerHTML='The 3D model didn\'t load. <a href="lite.html" style="color:#fff;text-decoration:underline">Open the lite map</a>'});
 let FOUNTIM=null;const STARC=[],TRAINS=[];
@@ -1102,8 +1128,9 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?Math.max(0,STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined)):ni}
 function replan(why){if(MODE!=='standby'){applyOrder(fixedOrder());return}const r=planStandby();applyOrder(r.order);
   if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);sayClear(6000)}}}
-function planLine(){const el=document.getElementById('plan');if(!el)return;const prg=dayProgress();const top=(prg.n&&prg.d>=prg.n?`<button type="button" class="rlink" data-recap="1">${ring(prg.d,prg.n)}Your day recap</button>`:'')+`<div class="plantop"><span><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${esc(hoursText(HOURS,true))}${HOURS.src==='typical'?' (usual)':''}</span>: ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds))} · ${esc(ARR?ARR.label:'')}</span></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Switch to Smart standby under <b>My day</b>. '+esc(hoursText(HOURS));return}
-  const p=PLANINFO;el.innerHTML=top+`<b>Smart standby plan</b>, from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits${p.fc?', with the park\'s own wait forecasts':''}.`:`${liveDay()?'The park is not open yet.':`Planned ${arriveMin()>OPEN?'from your '+fmt(arriveMin())+' arrival':'from opening at '+fmt(OPEN)}.`} ${p.est?`Expected crowd <b>${p.est.level}/10</b>, ${esc(p.est.word.toLowerCase())}${p.est.reasons.length?` (${esc(p.est.reasons.join(', '))})`:''}: an estimate, waits scaled to match.`:'Typical waits (estimate).'} Live waits take over on the day.`} ${esc(hoursText(HOURS))}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
+function seasonText(){const S=PLANSETUP.seasonFor(PACK,VDAY.date);return S?` ${esc(S.name)} (${esc(PLANSETUP.dayLabel(S.from,TODAY()))} to ${esc(PLANSETUP.dayLabel(S.to,TODAY()))}): ${esc(S.note||'')} The map shows a light seasonal touch.`:''}
+function planLine(){const el=document.getElementById('plan');if(!el)return;const prg=dayProgress();const top=(prg.n&&prg.d>=prg.n?`<button type="button" class="rlink" data-recap="1">${ring(prg.d,prg.n)}Your day recap</button>`:'')+`<div class="plantop"><span><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${esc(hoursText(HOURS,true))}${HOURS.src==='typical'?' (usual)':''}</span>: ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds))} · ${esc(ARR?ARR.label:'')}</span></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Switch to Smart standby under <b>My day</b>. '+esc(hoursText(HOURS))+seasonText();return}
+  const p=PLANINFO;el.innerHTML=top+`<b>Smart standby plan</b>, from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits${p.fc?', with the park\'s own wait forecasts':''}.`:`${liveDay()?'The park is not open yet.':`Planned ${arriveMin()>OPEN?'from your '+fmt(arriveMin())+' arrival':'from opening at '+fmt(OPEN)}.`} ${p.est?`Expected crowd <b>${p.est.level}/10</b>, ${esc(p.est.word.toLowerCase())}${p.est.reasons.length?` (${esc(p.est.reasons.join(', '))})`:''}: an estimate, waits scaled to match.`:'Typical waits (estimate).'} Live waits take over on the day.`} ${esc(hoursText(HOURS))}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${seasonText()}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}applyAdds();const b=document.getElementById('lyMode')||document.createElement('b');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
@@ -1351,7 +1378,7 @@ function nightScene(){const n=NIGHT;HEMI.color.copy(n?C(0xffb36b):DAY.hc);HEMI.g
   RM.case.color.set(n?0x2a1e16:0xffffff);
   // unlit surfaces (parking aisles and similar) would glare at night: dim them too, except the route
   const keep=new Set(Object.values(RM));scene.traverse(o=>{const m=o.material;if(!m||!m.isMeshBasicMaterial||keep.has(m))return;if(!m.userData.day)m.userData.day=m.color.clone();m.color.copy(m.userData.day).multiplyScalar(n?0.16:1)});
-  renderer.shadowMap.needsUpdate=true;shKey=''}
+  if(parkLoaded)seasonTint();renderer.shadowMap.needsUpdate=true;shKey=''}
 function setNight(on){NIGHT=on;if(on)document.documentElement.dataset.night='1';else delete document.documentElement.dataset.night;
   document.querySelectorAll('meta[name=theme-color]').forEach((m,k)=>{m.content=on?'#0c0907':(k?'#0a0f24':'#eef1f8')});
   const b=document.getElementById('nightB');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
@@ -1580,7 +1607,7 @@ setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
   else if(t.id==='fat'){const v=String(t.value).match(/^(\d+):(\d+)/);if(v){DRAFT.fat=+v[1]*60+ +v[2];drawSetup('#fat')}}});
 function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.date!==VDAY.date,oldLabel=PLANSETUP.dayLabel(VDAY.date,TODAY());
   if(dayChanged){if(D.newDay&&D.date===VDAY.date){try{localStorage.removeItem(doneKey())}catch(e){}}
-    const oldDate=VDAY.date;VDAY={v:1,date:D.date,askedOn:VDAY.askedOn};saveDay();DONEID=loadDone(D.date);syncDone();setHours();pullSchedule();if(window.HOME&&oldDate!==D.date)HOME.dayMoved(PACK.id,oldDate,D.date);
+    const oldDate=VDAY.date;VDAY={v:1,date:D.date,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(D.date);syncDone();setHours();pullSchedule();if(window.HOME&&oldDate!==D.date)HOME.dayMoved(PACK.id,oldDate,D.date);
     if(D.newDay&&CAR){CAR=null;try{localStorage.removeItem('epicCar')}catch(e){}_pp=null}lastDone=null;toast.classList.remove('show')}
   const done=new Set(Object.keys(DONEID));
   const rides=PACK.attractions.map(a=>a.id).filter(id=>D.rides.has(id)&&PLANSETUP.fits(ATTR[id],D.riderIn));
@@ -1627,13 +1654,13 @@ const dayBan=document.getElementById('dayBan');
 document.getElementById('dayNew').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay();openSetup(false,true)};
 document.getElementById('dayKeep').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay()};
 /* for the home calendar: open a visit's day on the map, move a day's progress when its visit moves */
-function openDay(date){if(PLANSETUP.isDate(date)&&date!==VDAY.date){VDAY={v:1,date,askedOn:VDAY.askedOn};saveDay();DONEID=loadDone(date);syncDone();setHours();lastDone=null;toast.classList.remove('show');
+function openDay(date){if(PLANSETUP.isDate(date)&&date!==VDAY.date){VDAY={v:1,date,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(date);syncDone();setHours();lastDone=null;toast.classList.remove('show');
     PLANINFO.next=undefined;replan();let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n);focus(S.step)}
   pullSchedule();if(Date.now()-LIVE.t>90000)pullLive();resize();render();
   if(SETUP_FRESH&&setupEl.hidden)openSetup(true)}
 function moveDay(from,to){if(!PLANSETUP.isDate(from)||!PLANSETUP.isDate(to)||from===to)return;
   try{const a=localStorage.getItem(doneKey(from)),b=localStorage.getItem(doneKey(to));if(a&&(!b||b==='{}')){localStorage.setItem(doneKey(to),a);localStorage.removeItem(doneKey(from))}}catch(e){}
-  if(VDAY.date===from){VDAY={v:1,date:to,askedOn:VDAY.askedOn};saveDay();DONEID=loadDone(to);syncDone();setHours();pullSchedule();replan();render()}}
+  if(VDAY.date===from){VDAY={v:1,date:to,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(to);syncDone();setHours();pullSchedule();replan();render()}}
 function hasProgress(date){return Object.keys(loadDone(date)).length>0}
 applyArrival();
 applyFood();
@@ -1647,7 +1674,7 @@ swipeAway(document.getElementById('find'),{dir:'down',skip:'#fres',onClose:()=>d
 swipeAway(toast,{dir:'down',onClose:()=>toast.classList.remove('show')});
 swipeAway(document.getElementById('cust'),{dir:'down',onClose:()=>document.getElementById('custX').click()});
 swipeAway(msg,{dir:'down',onClose:()=>say('')});
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,openRecap,markDone,get recapOpen(){return !recapEl.hidden},addStopFrom,endPick,get picking(){return FIND.pick},get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,get recapOpen(){return !recapEl.hidden},addStopFrom,endPick,get picking(){return FIND.pick},get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -1686,6 +1713,8 @@ const IC={
   bin:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
   check:'<svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   day:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  snow:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  pumpkin:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="8.5" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5V4.5M12 7.5c-2 1.8-2 10.6 0 13M12 7.5c2 1.8 2 10.6 0 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
   people:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><path d="M2.5 19c.4-3.6 3-5.6 6.5-5.6s6.1 2 6.5 5.6z" fill="currentColor"/><circle cx="16.8" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M15.6 13.6c3.3-.3 5.6 1.5 6 4.9h-4.4c-.2-2-.8-3.6-1.6-4.9z" fill="currentColor" opacity=".7"/></svg>',
   left:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   right:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -1716,7 +1745,7 @@ function calHTML(mon,opt,label){const g=gridHTML(mon,opt),lo=opt.min?ymOf(opt.mi
 function drawVisits(){const t=today(),list=PARKVISITS.upcoming(V,t);
   vis.innerHTML=list.map(v=>{const p=parkOf(v.park),c=colOf(p),n=PARKVISITS.daysBetween(t,v.date);
     const kick=n===0?'Today':n===1?'Tomorrow':`In ${n} days`;
-    return `<div class="vc${v.id===popId?' pop':''}" role="listitem" style="--c1:${c.bg}"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the plan: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span class="vt"><small>${esc(kick)}</small><b>${esc(p.short)}</b><span>${esc(dLabel(v.date))}${(()=>{const cr=M&&M.crowdFor?M.crowdFor(v.date):null;return cr?` · <span class="vcr" aria-label="Expected crowd ${cr.level} of 10${cr.live?' from live waits':', estimate'}">${IC.people}${esc(cr.word)}</span>`:''})()}</span></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit ${esc(p.short)}, ${esc(dLong(v.date))}">${IC.pen}</button></div>`}).join('');popId=null}
+    return `<div class="vc${v.id===popId?' pop':''}" role="listitem" style="--c1:${c.bg}"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the plan: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span class="vt"><small>${esc(kick)}</small><b>${esc(p.short)}</b><span>${esc(dLabel(v.date))}${(()=>{const cr=M&&M.crowdFor?M.crowdFor(v.date):null;return cr?` · <span class="vcr" aria-label="Expected crowd ${cr.level} of 10${cr.live?' from live waits':', estimate'}">${IC.people}${esc(cr.word)}</span>`:''})()}${(()=>{const s=M&&M.seasonFor&&M.PACK&&v.park===M.PACK.id?M.seasonFor(v.date):null;return s?` <span class="vcr vse" role="img" aria-label="${esc(s.name)}">${s.style==='halloween'?IC.pumpkin:IC.snow}</span>`:''})()}</span></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit ${esc(p.short)}, ${esc(dLong(v.date))}">${IC.pen}</button></div>`}).join('');popId=null}
 function draw(){drawVisits()}
 
 /* full-screen pages over home: add a visit (day, then park), edit a visit */
