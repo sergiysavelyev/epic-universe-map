@@ -1,11 +1,9 @@
 name: OSM building check
 
 # Compares the map's building outlines with OpenStreetMap (Overpass API) and uploads a report.
-# Runs when the check itself changes, or by hand from the Actions tab.
+# Runs only by hand (Actions tab > OSM building check > Run workflow). It never fails the run:
+# findings go in the report, so it sends no failure emails.
 on:
-  push:
-    branches: [main, 'claude/**']
-    paths: ['tools/osm-check/**', '.github/workflows/osm-check.yml', 'src/data.txt']
   workflow_dispatch:
 
 jobs:
@@ -20,7 +18,8 @@ jobs:
           python-version: '3.12'
       - run: pip install shapely==2.1.2
       - run: python tools/osm-check/check.py
-      - run: cat out/report.md >> "$GITHUB_STEP_SUMMARY"
+        continue-on-error: true
+      - run: cat out/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report this time (Overpass did not answer)." >> "$GITHUB_STEP_SUMMARY"
         if: always()
       - uses: actions/upload-artifact@v6
         if: always()
@@ -29,6 +28,7 @@ jobs:
           path: out/
       - name: Publish the report on the osm-check pre-release
         if: always()
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
@@ -37,5 +37,5 @@ jobs:
           if ! gh release view osm-check >/dev/null 2>&1; then
             gh release create osm-check --prerelease --target "${{ github.sha }}" --title "OSM building check" --notes "$NOTES"
           fi
-          gh release upload osm-check out/report.md out/report.json out/osm_buildings.json out/missing.json --clobber
+          gh release upload osm-check out/*.md out/*.json --clobber
           gh release edit osm-check --notes "$NOTES"
