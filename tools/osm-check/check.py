@@ -121,7 +121,7 @@ if gone:
     for r in gone:
         P = Polygon(r['ours']); x0, y0, x1, y1 = P.bounds; s2, w2 = ll(x0 - 5, y1 + 5); n2, e2 = ll(x1 + 5, y0 - 5); boxes.append(f'{s2},{w2},{n2},{e2}')
     dated = {}
-    for d in ('2025-03-01', '2025-09-01', '2026-03-01', '2026-09-01'):
+    for d in ('2025-03-01', '2025-09-01', '2026-03-01', '2026-06-01', '2026-09-01', '2026-11-01'):
         qs = f'[out:json][timeout:120][date:"{d}T00:00:00Z"];(' + ''.join(f'way["building"]({b});relation["building"]({b});' for b in boxes) + ');out geom tags;'
         dated[d] = outlines(overpass(qs)['elements'])
     for r in gone:
@@ -130,10 +130,17 @@ if gone:
         for d, cands in dated.items():
             o, v = best_match(P, cands); h['before'][d] = {'id': o['id'], 'name': o['tags'].get('name') or o['tags'].get('ref', ''), 'building': o['tags'].get('building', ''), 'iou': v} if o else None
         hist.append(h)
+    # what is mapped there now, whatever its tags (a building may have become a multipolygon, a roof or an area)
+    anyq = '[out:json][timeout:120];(' + ''.join(f'way({b});relation({b});' for b in boxes) + ');out geom tags;'
+    here = [o for o in outlines(overpass(anyq)['elements']) if o['tags']]
+    for r, h in zip(gone, hist):
+        P = poly(r['ours']); o, v = best_match(P, here)
+        h['any_now'] = {'id': o['id'], 'iou': v, 'tags': {k: t for k, t in o['tags'].items() if not k.startswith(('website', 'wiki', 'source'))}, 'ring': o['ring']} if o else None
 json.dump(hist, open('out/missing.json', 'w'), indent=1)
 md = ['', '## Buildings that match no OSM building closely (best overlap today and in the past)', '']
 for h in hist:
     fmt_m = lambda m: f"{m['id']} {m['name']} (overlap {m['iou']})" if m else 'none'
-    md.append(f"- {h['name'] or '(unnamed) at ' + str(h['at'])}, {h['area']} m²: best OSM match now {fmt_m(h['now'])}; " + '; '.join(f"{d}: {fmt_m(v)}" for d, v in h['before'].items()))
+    a = h.get('any_now'); a = f"{a['id']} overlap {a['iou']} tags {a['tags']}" if a else 'nothing'
+    md.append(f"- {h['name'] or '(unnamed) at ' + str(h['at'])}, {h['area']} m²: best OSM building now {fmt_m(h['now'])}; any feature now: {a}; " + '; '.join(f"{d}: {fmt_m(v)}" for d, v in h['before'].items()))
 open('out/report.md', 'a').write('\n'.join(md) + '\n')
 print('\n'.join(md))
