@@ -43,15 +43,37 @@ def overpass(qs, need=False):
     return {'elements': []}
 body = overpass(q, need=True)
 
-osm = []
-for el in body['elements']:
-    rings = []
-    if el['type'] == 'way' and 'geometry' in el: rings = [el['geometry']]
-    elif el['type'] == 'relation':
-        rings = [m['geometry'] for m in el.get('members', []) if m.get('role') == 'outer' and 'geometry' in m]
-    for r in rings:
-        ring = [xy(p['lat'], p['lon']) for p in r]
-        if len(ring) >= 4: osm.append({'id': f"{el['type']}/{el['id']}", 'tags': el.get('tags', {}), 'ring': [[round(a, 2), round(b, 2)] for a, b in ring]})
+def stitch(parts):
+    """Join way geometries (lists of (x, y)) into closed rings, as multipolygon outers are often split."""
+    parts = [p[:] for p in parts if len(p) >= 2]; rings = []
+    while parts:
+        r = parts.pop(0)
+        while r[0] != r[-1]:
+            for k, q2 in enumerate(parts):
+                if q2[0] == r[-1]: r += q2[1:]
+                elif q2[-1] == r[-1]: r += q2[-2::-1]
+                elif q2[-1] == r[0]: r = q2[:-1] + r
+                elif q2[0] == r[0]: r = q2[:0:-1] + r
+                else: continue
+                parts.pop(k); break
+            else: break
+        if r[0] == r[-1] and len(r) >= 4: rings.append(r)
+    return rings
+
+def outlines(elements):
+    out = []
+    for el in elements:
+        if el['type'] == 'way' and 'geometry' in el:
+            rings = [[(p['lat'], p['lon']) for p in el['geometry']]]
+        elif el['type'] == 'relation':
+            rings = stitch([[(p['lat'], p['lon']) for p in m['geometry']] for m in el.get('members', []) if m.get('type') == 'way' and m.get('role', 'outer') in ('outer', '') and 'geometry' in m])
+        else: continue
+        for r in rings:
+            ring = [xy(a, b) for a, b in r]
+            if len(ring) >= 4: out.append({'id': f"{el['type']}/{el['id']}", 'tags': el.get('tags', {}), 'ring': [[round(a, 2), round(b, 2)] for a, b in ring]})
+    return out
+
+osm = outlines(body['elements'])
 
 def poly(r):
     p = Polygon(r)
@@ -84,29 +106,34 @@ print('\n'.join(md))
 
 # Buildings with no OSM building under them today: what is mapped there now, and was a building
 # mapped there before (Overpass keeps history, so dated queries show when it changed)?
-gone = [r for r in rows if r['kind'] == 'B' and ('osm' not in r or r['iou'] < 0.05)]
-pts = []
-for r in gone:
-    c = Polygon(r['ours']).representative_point(); pts.append((r, c, ll(c.x, c.y)))
-def near(els, c):
-    out = []
-    for e in els:
-        g = e.get('center') or ({'lat': e['lat'], 'lon': e['lon']} if 'lat' in e else None)
-        if g and math.dist(xy(g['lat'], g['lon']), (c.x, c.y)) < 60: out.append({'id': f"{e['type']}/{e['id']}", 'tags': e.get('tags', {})})
-    return out
-def union(filt, date=None):
-    hdr = f'[out:json][timeout:120]' + (f'[date:"{date}T00:00:00Z"]' if date else '') + ';('
-    return hdr + ''.join(f'{filt}(around:6,{lat},{lon});' for _, _, (lat, lon) in pts) + ');out tags center;'
-hist = [{'name': r['name'], 'at': r['ours'][0], 'area': r['area'], 'now': [], 'before': {}} for r, _, _ in pts]
-if pts:
-    now = overpass(union('nwr'))['elements']
-    for h, (r, c, _) in zip(hist, pts): h['now'] = near(now, c)
+gone = [r for r in rows if r['kind'] == 'B' and ('osm' not in r or r['iou'] < 0.5)]
+def best_match(p, cands):
+    b, bi = None, 0
+    for o in cands:
+        g = poly(o['ring'])
+        if not g.intersects(p): continue
+        iou = g.intersection(p).area / (g.union(p).area or 1)
+        if iou > bi: bi, b = iou, o
+    return b, round(bi, 3)
+hist = []
+if gone:
+    boxes = []
+    for r in gone:
+        P = Polygon(r['ours']); x0, y0, x1, y1 = P.bounds; s2, w2 = ll(x0 - 5, y1 + 5); n2, e2 = ll(x1 + 5, y0 - 5); boxes.append(f'{s2},{w2},{n2},{e2}')
+    dated = {}
     for d in ('2025-03-01', '2025-09-01', '2026-03-01', '2026-09-01'):
-        old = overpass(union('way["building"]', d))['elements']
-        for h, (r, c, _) in zip(hist, pts): h['before'][d] = near(old, c)
+        qs = f'[out:json][timeout:120][date:"{d}T00:00:00Z"];(' + ''.join(f'way["building"]({b});relation["building"]({b});' for b in boxes) + ');out geom tags;'
+        dated[d] = outlines(overpass(qs)['elements'])
+    for r in gone:
+        P = poly(r['ours']); h = {'name': r['name'], 'at': r['ours'][0], 'area': r['area'], 'before': {}}
+        o, v = best_match(P, osm); h['now'] = {'id': o['id'], 'name': o['tags'].get('name') or o['tags'].get('ref', ''), 'iou': v, 'area': round(poly(o['ring']).area)} if o else None
+        for d, cands in dated.items():
+            o, v = best_match(P, cands); h['before'][d] = {'id': o['id'], 'name': o['tags'].get('name') or o['tags'].get('ref', ''), 'building': o['tags'].get('building', ''), 'iou': v} if o else None
+        hist.append(h)
 json.dump(hist, open('out/missing.json', 'w'), indent=1)
-md = ['', '## Buildings with no OSM building today', '']
+md = ['', '## Buildings that match no OSM building closely (best overlap today and in the past)', '']
 for h in hist:
-    md.append(f"- {h['name'] or '(unnamed) at ' + str(h['at'])}, {h['area']} m²: now {', '.join((e['tags'].get('name') or '') + ' ' + ','.join(f'{k}={v}' for k, v in e['tags'].items() if k in ('building', 'man_made', 'attraction', 'amenity', 'shop', 'roof', 'disused:building', 'demolished:building')) for e in h['now']) or 'nothing'}; building there on " + ', '.join(f"{d}: {'yes ' + ' '.join(e['id'] for e in v) if v else 'no'}" for d, v in h['before'].items()))
+    fmt_m = lambda m: f"{m['id']} {m['name']} (overlap {m['iou']})" if m else 'none'
+    md.append(f"- {h['name'] or '(unnamed) at ' + str(h['at'])}, {h['area']} m²: best OSM match now {fmt_m(h['now'])}; " + '; '.join(f"{d}: {fmt_m(v)}" for d, v in h['before'].items()))
 open('out/report.md', 'a').write('\n'.join(md) + '\n')
 print('\n'.join(md))
