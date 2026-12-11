@@ -101,8 +101,8 @@ async def main():
             await swipe(pg,'#fres .fr:nth-child(3) .fgo',0,-200);await pg.wait_for_timeout(500)
             top1=await pg.evaluate("document.getElementById('find').getBoundingClientRect().top")
             check(await pg.is_visible('#find') and abs(top1-top0)<1,f'scrolling the search list leaves the box in place ({top0} -> {top1})')
-            await swipe(pg,'#find .frow',0,-120);await pg.wait_for_timeout(600)
-            check(not await pg.is_visible('#find'),'swiping the search bar up still closes it')
+            await swipe(pg,'#find .frow',0,140);await pg.wait_for_timeout(600)
+            check(not await pg.is_visible('#find'),'swiping the search panel down closes it')
             # whole day lives in the layers panel, with a label
             await pg.click('#lyLayers');await pg.wait_for_timeout(200)
             check('All stops' in await pg.inner_text('#layersP'),'whole day is a labelled option under layers')

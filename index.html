@@ -18,9 +18,9 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-h1{font:600 clamp(18px,4.6vw,24px)/1.1 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;margin:0;letter-spacing:-.01em}
-button{font:500 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+h1{font:600 28px/1.1 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;margin:0;letter-spacing:-.01em}
+button{font:14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -42,54 +42,54 @@ button:active{transform:scale(.95)}
 #mapwrap{position:absolute;inset:0;overflow:hidden;background:#cdd8c3;touch-action:none}
 #map,#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gl{pointer-events:none}
-#loadmsg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(20,33,28,.9);color:#fff;border-radius:12px;padding:10px 16px;font-size:14px;pointer-events:auto}
-.ctl{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));display:grid;gap:6px}
-.ctl button{width:42px;height:42px;min-height:42px;min-width:42px;padding:0;font-size:17px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
-.layers{position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));display:flex;flex-wrap:nowrap;gap:6px;width:calc(100% - 66px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 2px 6px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+#loadmsg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(20,33,28,.9);color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;pointer-events:auto}
+.ctl{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));display:grid;gap:8px}
+.ctl button{width:42px;height:42px;min-height:42px;min-width:42px;padding:0;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.layers{position:absolute;left:8px;top:max(8px,env(safe-area-inset-top));display:flex;flex-wrap:nowrap;gap:8px;width:calc(100% - 66px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:0 2px 8px;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .layers::-webkit-scrollbar{display:none}
-.layers button{flex:none;white-space:nowrap;min-height:34px;font-size:13px;padding:0 11px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
-.layers #lyMode,.layers #lySetup{font-weight:700}
+.layers button{flex:none;white-space:nowrap;min-height:34px;font-size:14px;padding:0 12px;border-radius:999px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.layers #lyMode,.layers #lySetup{font-weight:600}
 .layers #lyHome{padding:0;width:40px;display:grid;place-items:center;background:var(--act);color:#fff;border-color:var(--act)}
-#plan .hrs{font-weight:500;color:var(--soft);white-space:nowrap}
+#plan .hrs{font-weight:400;color:var(--soft);white-space:nowrap}
 .layers #lyMode.sm{background:#ef6c00;color:#fff;border-color:#ef6c00}
-#plan{font-size:13px;color:var(--soft);margin:4px 0 8px}#plan b{color:var(--ink)}
+#plan{font-size:14px;color:var(--soft);margin:4px 0 8px}#plan b{color:var(--ink)}
 .layers button[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
 #compass.on{background:var(--act);color:#fff;border-color:var(--act)}
-#loc{position:absolute;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);height:44px;padding:0 14px;background:var(--gps);color:#fff;border:0;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+#loc{position:absolute;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);height:44px;padding:0 16px;background:var(--gps);color:#fff;border:0;font-weight:600;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 #loc.on{background:#fff;color:var(--gps)}
-#gpsmsg{position:absolute;left:8px;right:120px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:rgba(20,33,28,.92);color:#fff;border-radius:12px;padding:8px 12px;font-size:13px;display:none}
-#bar{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));height:58px;display:flex;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
-#bar>button:not(#now){height:46px;min-height:46px;width:44px;padding:0;font-size:20px;flex:none;border-radius:12px}
+#gpsmsg{position:absolute;left:8px;right:120px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:rgba(20,33,28,.92);color:#fff;border-radius:12px;padding:8px 12px;font-size:14px;display:none}
+#bar{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));height:58px;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+#bar>button:not(#now){height:46px;min-height:46px;width:44px;padding:0;font-size:28px;flex:none;border-radius:12px}
 #bar #next{background:var(--act);color:#fff;border-color:var(--act)}
-#bar #done{background:var(--card);color:light-dark(#1f8a4c,#6fdc9c);border:2px solid light-dark(#1f8a4c,#4cc283);font-weight:700;font-size:22px}
+#bar #done{background:var(--card);color:light-dark(#1f8a4c,#6fdc9c);border:2px solid light-dark(#1f8a4c,#4cc283);font-weight:600;font-size:28px}
 #bar #done.is{background:#1f8a4c;color:#fff}
-.late{color:light-dark(#b3261e,#ff8a80);font-weight:700}.early{color:light-dark(#1f7a45,#7ee0a6);font-weight:700}
+.late{color:light-dark(#b3261e,#ff8a80);font-weight:600}.early{color:light-dark(#1f7a45,#7ee0a6);font-weight:600}
 #info li.done{color:var(--soft)}#info li.done span:not(.ck){text-decoration:line-through}
-#info li .ck{margin-left:auto;color:light-dark(#1f8a4c,#6fdc9c);font-weight:700;white-space:nowrap}
-.adj{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.adj button{min-height:40px;height:40px;font-size:14px}
+#info li .ck{margin-left:auto;color:light-dark(#1f8a4c,#6fdc9c);font-weight:600;white-space:nowrap}
+.adj{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.adj button{min-height:40px;height:40px;font-size:14px}
 .adj .u{color:light-dark(#b3261e,#ff8a80)}
-#toast{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:none;align-items:center;gap:10px;background:#14211c;color:#fff;border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:5}
+#toast{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:none;align-items:center;gap:12px;background:#14211c;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:5}
 #toast.show{display:flex}
-#find{position:absolute;left:8px;right:8px;top:max(52px,calc(env(safe-area-inset-top) + 48px));max-height:62%;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:7}
+#find{position:absolute;left:8px;right:8px;top:max(52px,calc(env(safe-area-inset-top) + 48px));max-height:62%;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:7}
 #find .frow{display:flex;gap:8px;align-items:center}
 #fq{flex:1;font:16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink)}
 #find .close{min-height:44px;width:44px;padding:0}
-.fsub{font-size:12px;color:var(--soft);margin:6px 2px}
+.fsub{font-size:12px;color:var(--soft);margin:8px 2px}
 #fres{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-#fres button{display:flex;width:100%;align-items:center;gap:10px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:8px 2px;min-height:48px}
-#fres .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700;flex:none}
-#fres .nm{flex:1;min-width:0}#fres .nm b{display:block;font-size:15px}#fres .nm span{font-size:12px;color:var(--soft)}
+#fres button{display:flex;width:100%;align-items:center;gap:12px;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:8px 2px;min-height:48px}
+#fres .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;flex:none}
+#fres .nm{flex:1;min-width:0}#fres .nm b{display:block;font-size:16px}#fres .nm span{font-size:12px;color:var(--soft)}
 #fres .rt{font-size:12px;color:var(--soft);white-space:nowrap;text-align:right}
-#cust{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:flex;align-items:center;gap:10px;background:#e0342b;color:#fff;border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:5}
-#cust span{flex:1;min-width:0}#cust button{background:#fff;color:#b3261e;border:0;font-weight:700;min-height:42px}
-.lv{font-weight:700;white-space:nowrap}.lv.dn{color:light-dark(#b3261e,#ff8a80)}.lv.ok{color:light-dark(#0b5c8a,#8fd0ff)}
+#cust{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:flex;align-items:center;gap:12px;background:#e0342b;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:5}
+#cust span{flex:1;min-width:0}#cust button{background:#fff;color:#b3261e;border:0;font-weight:600;min-height:42px}
+.lv{font-weight:600;white-space:nowrap}.lv.dn{color:light-dark(#b3261e,#ff8a80)}.lv.ok{color:light-dark(#0b5c8a,#8fd0ff)}
 #loc{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px)}
 /* Night mode: a dim, warm map for dark queues and evening walks. Red stays reserved for your route. */
 :root[data-night]{color-scheme:dark;--bg:#0c0907;--ink:#e6b993;--soft:#a37f64;--card:#17110d;--line:#33261d;--act:#5a3a22;--actink:#f0c49c;--gps:#3d6fb8}
 :root[data-night] #mapwrap{background:#0c0907}
 :root[data-night] #map{filter:brightness(.8)}
 :root[data-night] #gpsmsg,:root[data-night] #toast{background:#1d140f;color:#e6b993}
-.ctl #arB{font-size:14px;font-weight:700;letter-spacing:.02em}
+.ctl #arB{font-size:14px;font-weight:600;letter-spacing:.02em}
 .ctl #nightB.on{background:var(--act);color:#fff;border-color:var(--act)}
 .ctl svg{display:block;margin:auto}
 /* AR walking view */
@@ -100,116 +100,116 @@ button:active{transform:scale(.95)}
 #ar.live #arV{opacity:1}
 /* until the camera's first frame: a plain dark screen with a small spinner, never the browser's grey video placeholder */
 #ar:not(.live):not(.err) #arTop,#ar:not(.live):not(.err) #arMini,#ar:not(.live):not(.err) #arC{visibility:hidden}
-#arLoad{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:14px;background:#0b0d0c;color:#cfd8d3;font:600 15px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;pointer-events:none}
+#arLoad{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#0b0d0c;color:#cfd8d3;font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;pointer-events:none}
 #ar.live #arLoad,#ar.err #arLoad{display:none}
 #arLoad i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#fff;animation:arSpin .9s linear infinite}
 @keyframes arSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#arLoad i{animation:none;border-top-color:rgba(255,255,255,.18);border-right-color:#fff}}
-#arTop{position:absolute;left:0;right:0;padding:0 12px;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+#arTop{position:absolute;left:0;right:0;padding:0 12px;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 #arGuide{width:84px;height:84px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45);border:3px solid #fff}
 #arArrow{display:block;width:56px;height:56px;transform-origin:50% 50%;transition:transform .15s linear}
-#arWord{font:700 18px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 14px;text-shadow:0 1px 2px #000}
+#arWord{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 16px;text-shadow:0 1px 2px #000}
 #arMini{position:absolute;right:0;top:-132px;width:120px;height:120px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer}
-#arDest{font:700 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:rgba(0,0,0,.6);border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
+#arDest{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:rgba(0,0,0,.6);border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
 #arDest:empty{display:none}
-#arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 172px);text-align:center;font-size:15px;font-weight:700;display:none}
-#arHint span{background:rgba(0,0,0,.65);border-radius:12px;padding:6px 12px;display:inline-block}
+#arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 172px);text-align:center;font-size:16px;font-weight:600;display:none}
+#arHint span{background:rgba(0,0,0,.65);border-radius:12px;padding:8px 12px;display:inline-block}
 #arBot{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));background:rgba(12,14,13,.72);border-radius:16px;padding:8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #arMore{padding:4px 4px 8px}#arMore[hidden]{display:none}
-#arTo{font-weight:700;font-size:15px}
+#arTo{font-weight:600;font-size:16px}
 #arNote{font-size:12px;color:#d6dcd8;margin-top:4px}
 #arBot .row{display:flex;gap:8px}
 #arBot #arInfo{flex:none;width:46px;padding:0;display:grid;place-items:center}
 #arBot #arInfo[aria-expanded=true]{background:#fff;color:#14211c;border-color:#fff}
-#arBot button{flex:1;min-height:46px;font-weight:700;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
+#arBot button{flex:1;min-height:46px;font-weight:600;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.3)}
 #arBot #arX{background:#fff;color:#14211c;border-color:#fff}
 @media (prefers-reduced-motion:reduce){#arArrow{transition:none}}
 
-#pop{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:6;max-height:60%;overflow:auto}
-#pop .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -6px 0 8px}
-#pop h2{font-size:17px;margin:2px 0 4px;line-height:1.25}
-#pop p{margin:6px 0;font-size:14px;color:var(--soft)}
-#pop .lk{display:grid;gap:8px;margin-top:10px}
-#pop a,#pop .go{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:700;text-decoration:none;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
+#pop{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:6;max-height:60%;overflow:auto}
+#pop .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -8px 0 8px}
+#pop h2{font-size:16px;margin:2px 0 4px;line-height:1.25}
+#pop p{margin:8px 0;font-size:14px;color:var(--soft)}
+#pop .lk{display:grid;gap:8px;margin-top:12px}
+#pop a,#pop .go{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:600;text-decoration:none;font-size:16px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
 #pop a.ph{background:#1a73e8;color:#fff;border-color:#1a73e8}
 #pop .go{width:100%;background:var(--act);color:#fff;border-color:var(--act)}
 #pop small{display:block;color:var(--soft);font-size:12px;margin-top:8px}
 #toast span{flex:1;min-width:0}
-#toast button{background:#fff;color:#b3261e;border:0;font-weight:700;min-height:42px}
-#info li .unck{margin-left:auto;min-height:34px;height:34px;padding:0 10px;font-size:13px;color:light-dark(#b3261e,#ff8a80);border-color:light-dark(#f0c9c5,#6b2a26);flex:none}
+#toast button{background:#fff;color:#b3261e;border:0;font-weight:600;min-height:42px}
+#info li .unck{margin-left:auto;min-height:34px;height:34px;padding:0 12px;font-size:14px;color:light-dark(#b3261e,#ff8a80);border-color:light-dark(#f0c9c5,#6b2a26);flex:none}
 #now{flex:1;min-width:0;height:46px;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;padding:0 4px}
-#now .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+#now .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
 #now .tx{min-width:0;flex:1}
-#now .l1{display:flex;min-width:0;gap:6px;align-items:baseline;white-space:nowrap;overflow:hidden}
-#now .t{font-weight:700;font-size:15px;flex:none}
-#now .nm{font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis}
+#now .l1{display:flex;min-width:0;gap:8px;align-items:baseline;white-space:nowrap;overflow:hidden}
+#now .t{font-weight:600;font-size:16px;flex:none}
+#now .nm{font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis}
 #now .l2{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#info{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);max-height:55%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
+#info{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);max-height:55%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
 #info.open{display:block}
 #info.open.full{max-height:calc(100% - 150px - env(safe-area-inset-top))}
 #info{transition:transform .2s ease,max-height .2s ease}
-#info .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-4px auto 6px}
-#bar::before{content:'';position:absolute;top:3px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line);pointer-events:none}
-#info h2{font-size:17px;margin:2px 0 4px;line-height:1.25}
-#info p{margin:6px 0;font-size:14px;color:var(--soft)}
-#info .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -6px 0 8px}
+#info .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-4px auto 8px}
+#bar::before{content:'';position:absolute;top:3px;left:50%;width:36px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line);pointer-events:none}
+#info h2{font-size:16px;margin:2px 0 4px;line-height:1.25}
+#info p{margin:8px 0;font-size:14px;color:var(--soft)}
+#info .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -8px 0 8px}
 #info ol{list-style:none;margin:8px 0 0;padding:0;border-top:1px solid var(--line)}
-#info li{display:flex;gap:10px;align-items:center;padding:7px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
+#info li{display:flex;gap:12px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}
 #info li b{min-width:66px;white-space:nowrap}
-#info li.on{color:var(--actink);font-weight:700;background:light-dark(#e8f1ec,#21372f)}
+#info li.on{color:var(--actink);font-weight:600;background:light-dark(#e8f1ec,#21372f)}
 #setup{position:absolute;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
 #setup[hidden]{display:none}
 #setup .sbox{width:100%;max-width:560px;max-height:calc(100% - max(14px,env(safe-area-inset-top)));display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.3);animation:upIn .26s cubic-bezier(.2,.8,.2,1)}
-#setup .shead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px 4px}
-#setup h2{font:600 22px/1.15 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;margin:0;outline:none}
-#setup .close{min-height:40px;height:40px;width:40px;padding:0;font-size:20px}
-#setupBody{overflow:auto;padding:0 16px 10px;overscroll-behavior:contain;touch-action:pan-y}
-#setupBody h3{font-size:15px;margin:16px 0 8px}
-#setupBody .sintro,#setupBody .snote{font-size:13px;color:var(--soft);margin:4px 0 0}
-#setupBody .snote{margin:14px 0 4px}
-#setupBody .chips{display:flex;flex-wrap:wrap;gap:6px}
-#setupBody .chips button{min-height:38px;border-radius:999px;font-size:13px;padding:0 13px}
+#setup .shead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 16px 4px}
+#setup h2{font:600 28px/1.15 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;margin:0;outline:none}
+#setup .close{min-height:40px;height:40px;width:40px;padding:0;font-size:28px}
+#setupBody{overflow:auto;padding:0 16px 12px;overscroll-behavior:contain;touch-action:pan-y}
+#setupBody h3{font-size:16px;margin:16px 0 8px}
+#setupBody .sintro,#setupBody .snote{font-size:14px;color:var(--soft);margin:4px 0 0}
+#setupBody .snote{margin:16px 0 4px}
+#setupBody .chips{display:flex;flex-wrap:wrap;gap:8px}
+#setupBody .chips button{min-height:38px;border-radius:999px;font-size:14px;padding:0 12px}
 #setupBody .chips button[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
-#setupBody .slab{display:block;font-size:12px;color:var(--soft);margin:12px 0 5px}
-#setupBody .sgh{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:14px 0 0}
-#setupBody .sit{display:flex;align-items:center;gap:12px;min-height:54px;padding:6px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+#setupBody .slab{display:block;font-size:12px;color:var(--soft);margin:12px 0 4px}
+#setupBody .sgh{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:16px 0 0}
+#setupBody .sit{display:flex;align-items:center;gap:12px;min-height:54px;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 #setupBody .sit.off{opacity:.55;cursor:default}
 #setupBody input{width:22px;height:22px;flex:none;margin:0;accent-color:#1f8a4c}
-#setupBody .snm{flex:1}#setupBody .snm b{display:block;font-size:15px;font-weight:600;line-height:1.25}#setupBody .snm span{font-size:12px;color:var(--soft)}
-#setupBody .swhy{font-size:12px;font-weight:700;color:var(--soft);white-space:nowrap}
-#setupBody .sopt{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer}
+#setupBody .snm{flex:1}#setupBody .snm b{display:block;font-size:16px;font-weight:600;line-height:1.25}#setupBody .snm span{font-size:12px;color:var(--soft)}
+#setupBody .swhy{font-size:12px;font-weight:600;color:var(--soft);white-space:nowrap}
+#setupBody .sopt{display:flex;gap:12px;align-items:flex-start;padding:12px 12px;border:1px solid var(--line);border-radius:14px;margin-bottom:8px;cursor:pointer}
 #setupBody .sopt input{margin-top:2px}
 #setupBody .sopt:has(input:checked){border-color:var(--act);background:color-mix(in srgb,var(--act) 16%,transparent)}
-#setupBody .sopt b{display:block;font-size:15px;font-weight:600}#setupBody .sopt span span{display:block;font-size:12px;color:var(--soft);margin-top:1px}
-#setup .sfoot{display:flex;gap:10px;align-items:center;padding:10px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
-#setupSum{flex:1;font-size:13px;color:var(--soft)}
-#setupGo{flex:none;min-height:48px;padding:0 20px;background:var(--act);color:#fff;border-color:var(--act);font-weight:700;font-size:15px}
+#setupBody .sopt b{display:block;font-size:16px;font-weight:600}#setupBody .sopt span span{display:block;font-size:12px;color:var(--soft);margin-top:1px}
+#setup .sfoot{display:flex;gap:12px;align-items:center;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+#setupSum{flex:1;font-size:14px;color:var(--soft)}
+#setupGo{flex:none;min-height:48px;padding:0 20px;background:var(--act);color:#fff;border-color:var(--act);font-weight:600;font-size:16px}
 #setupGo:disabled{opacity:.5}
-#setupBody .fopt{display:flex;gap:12px;align-items:flex-start;padding:9px 2px;border-bottom:1px solid var(--line);cursor:pointer}
+#setupBody .fopt{display:flex;gap:12px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--line);cursor:pointer}
 #setupBody .fopt input{margin-top:2px}
-#setupBody .fopt b{display:block;font-size:15px;font-weight:600;line-height:1.25}#setupBody .fopt .fd{display:block;font-size:12px;color:var(--soft);margin-top:1px}
+#setupBody .fopt b{display:block;font-size:16px;font-weight:600;line-height:1.25}#setupBody .fopt .fd{display:block;font-size:12px;color:var(--soft);margin-top:1px}
 #setupBody .ftags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
-#setupBody .ftag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--soft) 16%,transparent);color:var(--ink)}
+#setupBody .ftag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--soft) 16%,transparent);color:var(--ink)}
 #setupBody .ftag.mo{background:#dff3e6;color:#145a2c}#setupBody .ftag.rs{background:#ece3fb;color:#4b2a8a}#setupBody .ftag.lv{background:#e3eef8;color:#0b4a7a}
-#setupBody .fbox{border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0 4px}
-#setupBody .fbox .sopt{margin-bottom:6px}
-#setupBody .frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin-top:6px}
-#setupBody input[type=time]{width:auto;height:40px;min-height:40px;font:inherit;font-size:15px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);accent-color:auto}
+#setupBody .fbox{border:1px solid var(--line);border-radius:14px;padding:12px 12px;margin:12px 0 4px}
+#setupBody .fbox .sopt{margin-bottom:8px}
+#setupBody .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:8px}
+#setupBody input[type=time]{width:auto;height:40px;min-height:40px;font:inherit;font-size:16px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);accent-color:auto}
 
-#setupBody .flink{font-size:13px;color:var(--act);text-decoration:underline}
-#infoBody .flinks{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;margin:6px 0}#infoBody .flinks a{color:var(--act)}
-#dayBan{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:6;animation:upIn .26s cubic-bezier(.2,.8,.2,1)}
+#setupBody .flink{font-size:14px;color:var(--act);text-decoration:underline}
+#infoBody .flinks{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin:8px 0}#infoBody .flinks a{color:var(--act)}
+#dayBan{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:flex;align-items:center;gap:8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:6;animation:upIn .26s cubic-bezier(.2,.8,.2,1)}
 #dayBan[hidden]{display:none}#dayBan span{flex:1}#dayBan button{flex:none;min-height:40px}
-#dayNew{background:var(--act);color:#fff;border-color:var(--act);font-weight:700}
+#dayNew{background:var(--act);color:#fff;border-color:var(--act);font-weight:600}
 #setupBody .sday{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#setupBody .sday input[type=date]{width:auto;height:44px;font:15px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 10px;accent-color:auto;color-scheme:inherit}
+#setupBody .sday input[type=date]{width:auto;height:44px;font:16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;accent-color:auto;color-scheme:inherit}
 #setupBody .sday button[aria-pressed=true]{background:var(--act);color:#fff;border-color:var(--act)}
-#setupBody .snew{margin:8px 0 0;padding:8px 10px;border-radius:12px;font-size:13px;background:color-mix(in srgb,var(--act) 16%,transparent)}
-#info .plantop{display:flex;align-items:center;gap:8px;font-size:13px;margin-bottom:4px}#info .plantop span{flex:1}
-#info .plantop button{min-height:36px;height:36px;font-size:13px;flex:none}
-#info details summary{cursor:pointer;font-size:13px;color:var(--soft);padding:8px 0}
-#info details p{font-size:13px}
-.badge{font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px;white-space:nowrap}
+#setupBody .snew{margin:8px 0 0;padding:8px 12px;border-radius:12px;font-size:14px;background:color-mix(in srgb,var(--act) 16%,transparent)}
+#info .plantop{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:4px}#info .plantop span{flex:1}
+#info .plantop button{min-height:36px;height:36px;font-size:14px;flex:none}
+#info details summary{cursor:pointer;font-size:14px;color:var(--soft);padding:8px 0}
+#info details p{font-size:14px}
+.badge{font-size:12px;font-weight:600;border-radius:999px;padding:1px 8px;white-space:nowrap}
 .b-no{background:#ffe6cc;color:#8a3c00}.b-ex{background:#dff3e6;color:#145a2c}.b-show{background:#ece3fb;color:#4b2a8a}.b-food{background:#fff0d6;color:#7a4a00}.b-go{background:#e3eef8;color:#0b4a7a}
 
 /* ================= Design system: modern, minimal, neutral (overrides the older styles above) ================= */
@@ -218,21 +218,21 @@ button:active{transform:scale(.95)}
   --act:light-dark(#007aff,#0a84ff);--actink:light-dark(#007aff,#409cff);--mat:light-dark(rgba(255,255,255,.82),rgba(36,36,38,.78));--matline:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));
   --shadow:0 6px 24px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);--ease:cubic-bezier(.2,.8,.2,1)}
 body{font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;letter-spacing:-.01em}
-button{font:600 15px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;letter-spacing:-.01em;background:var(--fill);border:0;border-radius:12px;color:var(--ink)}
+button{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;letter-spacing:-.01em;background:var(--fill);border:0;border-radius:12px;color:var(--ink)}
 button:active{transform:scale(.96)}
 /* floating controls on the map: translucent material, no borders */
 .layers button,.ctl button,#bar,#loc,#find,#pop,#info,#toast,#cust,#gpsmsg,#loadmsg{-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
 .layers{gap:8px;-webkit-mask-image:none;mask-image:none;width:calc(100% - 66px);left:0;padding:4px 8px 12px}
 .layers button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.layers button{background:light-dark(rgba(255,255,255,.95),rgba(44,44,46,.95));color:var(--ink);border:1px solid var(--matline);box-shadow:0 1px 3px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.06);min-height:38px;font-size:14px;font-weight:600;padding:0 14px}
+.layers button{background:light-dark(rgba(255,255,255,.95),rgba(44,44,46,.95));color:var(--ink);border:1px solid var(--matline);box-shadow:0 1px 3px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.06);min-height:38px;font-size:14px;font-weight:600;padding:0 16px}
 .layers button[aria-pressed=true]{background:var(--act);color:#fff;border-color:transparent}
 .layers #lyHome{width:38px;padding:0;background:light-dark(rgba(255,255,255,.95),rgba(44,44,46,.95));color:var(--act);border:1px solid var(--matline)}
 .ctl{gap:8px;right:10px}
-.ctl button{background:var(--mat);color:var(--ink);border:1px solid var(--matline);box-shadow:var(--shadow);width:42px;height:42px;border-radius:13px;font-size:15px;font-weight:600}
+.ctl button{background:var(--mat);color:var(--ink);border:1px solid var(--matline);box-shadow:var(--shadow);width:42px;height:42px;border-radius:13px;font-size:16px;font-weight:600}
 #compass.on,.ctl #nightB.on{background:var(--act);color:#fff;border-color:transparent}
 #loc{background:var(--mat);color:var(--act);border:1px solid var(--matline);box-shadow:var(--shadow);border-radius:999px;font-weight:600}
 #loc.on{background:var(--act);color:#fff}
-#bar{background:var(--mat);border:1px solid var(--matline);border-radius:22px;box-shadow:var(--shadow);height:62px;padding:7px}
+#bar{background:var(--mat);border:1px solid var(--matline);border-radius:22px;box-shadow:var(--shadow);height:62px;padding:8px}
 #bar>button:not(#now){background:var(--fill);border:0;border-radius:15px;width:46px;height:48px;min-height:48px}
 #bar #next{background:var(--act);color:#fff}
 #bar #done{background:var(--fill);color:var(--act);border:0}
@@ -253,18 +253,18 @@ button:active{transform:scale(.96)}
 /* sheets */
 #setup{background:rgba(0,0,0,.32)}
 #setup .sbox{background:var(--bg);border-radius:24px 24px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
-#setup .shead{padding:8px 18px 6px;position:relative}
-#setup .shead::before,.grabber{content:'';position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:var(--line)}
-#setup h2{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:12px}
+#setup .shead{padding:8px 20px 8px;position:relative}
+#setup .shead::before,.grabber{content:'';position:absolute;top:6px;left:50%;width:36px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+#setup h2{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:12px}
 #setup .close{background:var(--fill);border-radius:999px;color:var(--soft);margin-top:12px;width:32px;height:32px;min-height:32px;min-width:32px;font-size:16px}
-#setupBody{padding:0 18px 12px}
-#setupBody h3{font-size:13px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:var(--soft);margin:22px 4px 8px}
+#setupBody{padding:0 20px 12px}
+#setupBody h3{font-size:14px;font-weight:600;text-transform:uppercase;letter-spacing:.02em;color:var(--soft);margin:24px 4px 8px}
 #setupBody .chips button{background:var(--card);border:0;min-height:36px;font-weight:600;font-size:14px}
 #setupBody .chips button[aria-pressed=true]{background:var(--act);color:#fff}
-#setupBody .sit{background:var(--card);border-bottom:1px solid var(--line);padding:8px 14px;margin:0}
+#setupBody .sit{background:var(--card);border-bottom:1px solid var(--line);padding:8px 16px;margin:0}
 #setupBody .sgh+.sit,#setupBody .sgh+label.sit{border-radius:14px 14px 0 0}
 #setupBody .sit:has(+ .sgh),#setupBody .sit:last-child{border-radius:0 0 14px 14px;border-bottom:0}
-#setupBody .sgh{margin:18px 4px 6px;text-transform:none;letter-spacing:0;font-size:13px;font-weight:600}
+#setupBody .sgh{margin:20px 4px 8px;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600}
 #setupBody input{accent-color:var(--act)}
 #setupBody .sopt{background:var(--card);border:2px solid transparent;border-radius:14px}
 #setupBody .sopt:has(input:checked){border-color:var(--act);background:var(--card)}
@@ -294,14 +294,14 @@ body{background:var(--bg)}
 #infoX,#popX,#findX,#setupX{display:none!important}
 #info .grab{width:38px;height:5px;background:var(--line);border-radius:3px}
 /* top bar: fits without scrolling; side controls sit lower right, above the stop bar */
-.layers{width:auto;right:0;left:0;overflow:visible;justify-content:flex-start;padding:4px 10px 10px}
+.layers{width:auto;right:0;left:0;overflow:visible;justify-content:flex-start;padding:4px 12px 12px}
 .layers button{background:var(--mat)!important;-webkit-backdrop-filter:blur(20px) saturate(170%)!important;backdrop-filter:blur(20px) saturate(170%)!important;border:1px solid var(--matline);color:var(--ink);box-shadow:0 4px 18px rgba(10,15,40,.16)}
 .layers #lyHome,.layers #lyFind,.layers #lyLayers{width:42px;padding:0;display:grid;place-items:center}
 .layers #lyHome{color:var(--act)}
 .layers button[aria-pressed=true]{background:var(--grad)!important;color:#fff;border-color:transparent}
 #layersP{position:absolute;left:10px;right:10px;top:calc(max(8px,env(safe-area-inset-top)) + 56px);z-index:8;display:flex;gap:8px;padding:8px;border-radius:20px;background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--matline);box-shadow:0 10px 30px rgba(10,15,40,.2);animation:downIn .2s var(--ease)}
 #layersP[hidden]{display:none}
-#layersP button{flex:1 1 0;min-width:0;min-height:58px;padding:6px 2px;background:var(--fill);border:0;border-radius:14px;font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
+#layersP button{flex:1 1 0;min-width:0;min-height:58px;padding:8px 2px;background:var(--fill);border:0;border-radius:14px;font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
 #layersP button span{white-space:nowrap}
 #layersP button[aria-pressed=true]{background:var(--act);color:#fff}
 .ctl{top:auto;right:10px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 78px);gap:8px}
@@ -326,7 +326,7 @@ body{background:var(--bg)}
 #arBot{background:rgba(10,14,28,.62);border:1px solid rgba(255,255,255,.1)}
 #arMore{border-radius:14px;touch-action:none}
 #arLoad{background:#0a0f24;color:#c9d0ee}
-#arBot{background:rgba(14,19,42,.8)!important;border:1px solid rgba(175,190,255,.14)!important;border-radius:22px;padding:10px}
+#arBot{background:rgba(14,19,42,.8)!important;border:1px solid rgba(175,190,255,.14)!important;border-radius:22px;padding:12px}
 #arBot button{border:0;border-radius:14px;background:rgba(160,175,255,.14);color:#fff}
 #arBot #arX,#arBot #arInfo[aria-expanded=true]{background:#7c8cff;color:#fff}
 #arWord,#arDest,#arHint span{background:rgba(10,15,36,.72);text-shadow:none}
@@ -342,28 +342,28 @@ body{background:var(--bg)}
 .hvis{display:flex;flex-direction:column;gap:12px}
 .hvis:empty{display:none}
 .vc{position:relative;border-radius:24px;overflow:hidden;color:#fff;background:var(--c1);box-shadow:0 4px 12px rgba(0,0,0,.18)}
-.vc .vgo{width:100%;display:flex;align-items:center;gap:14px;padding:16px 60px 16px 16px;min-height:96px;background:transparent;color:inherit;text-align:left;border-radius:0}
+.vc .vgo{width:100%;display:flex;align-items:center;gap:16px;padding:16px 60px 16px 16px;min-height:96px;background:transparent;color:inherit;text-align:left;border-radius:0}
 .vc .vgo .pi{width:60px;height:60px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.22)}
 .vc .vt{flex:1;display:flex;flex-direction:column;min-width:0;gap:1px}
-.vc .vt small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;opacity:.82}
-.vc .vt b{font-size:19px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc .vt small{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.82}
+.vc .vt b{font-size:28px;letter-spacing:-.02em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vc .vt span{font-size:14px;opacity:.88}
 .vc .ved{position:absolute;top:50%;right:10px;transform:translateY(-50%);width:38px;height:38px;min-width:38px;min-height:38px;padding:0;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2);color:#fff}
-.vadd{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;min-height:84px;border-radius:24px;background:transparent;border:2px dashed var(--line);color:var(--actink);font-size:17px;font-weight:600}
+.vadd{flex:none;display:flex;align-items:center;justify-content:center;gap:12px;margin-top:12px;min-height:84px;border-radius:24px;background:transparent;border:2px dashed var(--line);color:var(--actink);font-size:16px;font-weight:600}
 .vadd .plus{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--act);color:#fff}
 .hvis:empty+.vadd{min-height:160px;flex-direction:column}
 .vadd:active{transform:scale(.98)}
 /* month: big glass days, the park icon sits inside its day */
-.hmon{flex:none;display:flex;align-items:center;gap:8px;padding:2px 2px 10px}
-.hmon h2{flex:1;margin:0;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
-.hmon h2 span{color:var(--soft);font-weight:500}
+.hmon{flex:none;display:flex;align-items:center;gap:8px;padding:2px 2px 12px}
+.hmon h2{flex:1;margin:0;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.hmon h2 span{color:var(--soft);font-weight:400}
 .hmon button{width:42px;height:42px;min-width:42px;min-height:42px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .hmon button:disabled{opacity:.3}
-.hwk{flex:none;display:grid;grid-template-columns:repeat(7,1fr);gap:6px;padding:0 0 6px}
+.hwk{flex:none;display:grid;grid-template-columns:repeat(7,1fr);gap:8px;padding:0 0 8px}
 .hwk span{text-align:center;font-size:12px;font-weight:600;color:var(--soft);letter-spacing:.04em}
-.hgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(var(--rows,6),minmax(0,1fr));gap:6px;min-height:0;touch-action:pan-y}
+.hgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(var(--rows,6),minmax(0,1fr));gap:8px;min-height:0;touch-action:pan-y}
 
-.hgrid .d{position:relative;min-width:0;min-height:0;height:auto;padding:6px 2px 5px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;
+.hgrid .d{position:relative;min-width:0;min-height:0;height:auto;padding:8px 2px 4px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;
   background:var(--card);border:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:600;line-height:1;transition:transform .15s var(--ease)}
 .hgrid .d.x{visibility:hidden}
 .hgrid .d:active{transform:scale(.93)}
@@ -384,18 +384,18 @@ body{background:var(--bg)}
 @keyframes piPop{0%{transform:scale(.1);opacity:0}100%{transform:scale(1);opacity:1}}
 .pi{display:inline-block;border-radius:50%;flex:none}
 .pi svg{display:block;width:100%;height:100%}
-#home .hfoot{flex:none;margin:auto 0 0;padding-top:16px;font-size:11px;color:var(--soft);text-align:center;opacity:.8}
+#home .hfoot{flex:none;margin:auto 0 0;padding-top:16px;font-size:12px;color:var(--soft);text-align:center;opacity:.8}
 /* full-screen pages over the calendar: add a visit, edit a visit (swipe right or the chevron to go back) */
 .hpage{position:fixed;inset:0;z-index:46;overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .32s var(--ease);box-shadow:-10px 0 30px rgba(0,0,0,.25)}
 .hpage.in{transform:none}
 .hpage[hidden]{display:none}
-.hpage .pin{max-width:560px;margin:0 auto;padding:max(10px,env(safe-area-inset-top)) 14px calc(max(20px,env(safe-area-inset-bottom)) + 10px)}
+.hpage .pin{max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(max(20px,env(safe-area-inset-bottom)) + 12px)}
 .hpage .pbar{display:flex;align-items:center;height:52px}
 .hpage .pback{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
-.hpage .pkick{margin:10px 4px 0;font-size:15px;font-weight:600;color:var(--actink)}
-.hpage h2{margin:2px 4px 20px;font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
-.hpage .group{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:14px}
-.hpage .row{position:relative;width:100%;display:flex;align-items:center;gap:14px;padding:12px 16px;min-height:60px;background:transparent;border-radius:0;text-align:left;font-weight:600;font-size:17px;color:var(--ink)}
+.hpage .pkick{margin:12px 4px 0;font-size:16px;font-weight:600;color:var(--actink)}
+.hpage h2{margin:2px 4px 20px;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
+.hpage .group{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:16px}
+.hpage .row{position:relative;width:100%;display:flex;align-items:center;gap:16px;padding:12px 16px;min-height:60px;background:transparent;border-radius:0;text-align:left;font-weight:600;font-size:16px;color:var(--ink)}
 .hpage .row+.row::before{content:'';position:absolute;top:0;right:0;left:16px;border-top:1px solid var(--line)}
 .hpage .row>svg:first-child{color:var(--actink);flex:none}
 .hpage .row .pi{width:52px;height:52px}
@@ -408,25 +408,25 @@ body{background:var(--bg)}
 .hpage .vhead{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 20px}
 .hpage .vhead .pi{width:88px;height:88px;margin-bottom:12px}
 .hpage .vhead h2{margin:0}
-.hpage .vhead p{margin:4px 0 0;color:var(--soft);font-size:17px}
-.hpage .mcal{padding:10px 10px 12px}
-.hpage .mcal .hmon{padding:0 0 8px 6px}.hpage .mcal .hmon h2{font-size:19px;letter-spacing:-.01em}
+.hpage .vhead p{margin:4px 0 0;color:var(--soft);font-size:16px}
+.hpage .mcal{padding:12px 12px 12px}
+.hpage .mcal .hmon{padding:0 0 8px 8px}.hpage .mcal .hmon h2{font-size:28px;letter-spacing:-.01em}
 .hpage .mcal .hmon button{width:36px;height:36px;min-width:36px;min-height:36px;background:var(--fill);border:0}
 .hpage .mcal .hgrid{gap:4px}
-.hpage .mcal .hgrid .d{aspect-ratio:1;padding:0;justify-content:center;border-radius:12px;font-size:15px}
+.hpage .mcal .hgrid .d{aspect-ratio:1;padding:0;justify-content:center;border-radius:12px;font-size:16px}
 .hpage .mcal .hgrid .d .pk{display:none}
 .hgrid .d .cr{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:2px}
 .cr i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.18}
 .cr.c1 i:nth-child(1),.cr.c2 i:nth-child(-n+2),.cr.c3 i{opacity:.75}
 .hgrid .d:not(.sel):not(.has) .cr{color:var(--act)}
-.crkey{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;font-size:12px;color:var(--soft)}
-.crkey .cr{display:inline-flex;gap:2px;color:var(--act);margin-left:6px}
+.crkey{display:flex;align-items:center;justify-content:center;gap:8px;margin:12px 0 0;font-size:12px;color:var(--soft)}
+.crkey .cr{display:inline-flex;gap:2px;color:var(--act);margin-left:8px}
 .vcr{display:inline-flex;align-items:center;gap:4px;vertical-align:-2px}
 .hpage .mcal .hgrid .d.has{border-radius:12px}
 .hpage .mcal .hgrid .d.today{border-width:2px}
-#hToast{position:fixed;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 6px);z-index:48;display:none;align-items:center;gap:10px;background:light-dark(rgba(20,24,44,.92),rgba(40,46,72,.94));color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:528px;margin:0 auto;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#hToast{position:fixed;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 6px);z-index:48;display:none;align-items:center;gap:12px;background:light-dark(rgba(20,24,44,.92),rgba(40,46,72,.94));color:#fff;border-radius:18px;padding:12px 12px 12px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:528px;margin:0 auto;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #hToast.show{display:flex;animation:upIn .3s var(--ease)}
-#hToast span{flex:1;font-size:15px}
+#hToast span{flex:1;font-size:16px}
 #hToast button{flex:none;min-height:38px;font-weight:600;background:rgba(255,255,255,.18);color:#fff;border-radius:12px}
 #hToast button[hidden]{display:none}
 #setup.over{position:fixed;z-index:60}
@@ -434,18 +434,18 @@ body{background:var(--bg)}
 /* search rows: tap to walk there, + adds the place to your day */
 #fres .fr{display:flex;align-items:center;border-bottom:1px solid var(--line)}
 #fres .fr .fgo{flex:1;min-width:0;border-bottom:0}
-#fres .fr .fadd{flex:none;width:40px;height:40px;min-width:40px;min-height:40px;margin-left:6px;padding:0;border-radius:50%;display:grid;place-items:center;border:0;background:var(--act);color:#fff}
+#fres .fr .fadd{flex:none;width:40px;height:40px;min-width:40px;min-height:40px;margin-left:8px;padding:0;border-radius:50%;display:grid;place-items:center;border:0;background:var(--act);color:#fff}
 #fres .fr .fadd.in{background:var(--fill);color:var(--actink)}
 #find.pick .fsub{color:var(--actink);font-weight:600}
 #find.pick #fres .fadd{pointer-events:none}
 /* My day: ride it again, your own stops */
-#setupBody .srep{flex:none;display:inline-flex;align-items:center;gap:3px;min-width:44px;min-height:36px;height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:13px}
+#setupBody .srep{flex:none;display:inline-flex;align-items:center;gap:4px;min-width:44px;min-height:36px;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:14px}
 #setupBody .srep.on{background:var(--act);border-color:var(--act);color:#fff}
-#setupBody .srep b{font-weight:700}
+#setupBody .srep b{font-weight:600}
 #setupBody .own{cursor:default}
-#setupBody .oic{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:700}
+#setupBody .oic{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600}
 #setupBody .srm{flex:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:transparent;color:#ff3b30}
-#setupBody .sadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:10px;border-radius:14px;border:0;background:var(--fill);color:var(--actink);font-size:15px;font-weight:600}
+#setupBody .sadd{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:12px;border-radius:14px;border:0;background:var(--fill);color:var(--actink);font-size:16px;font-weight:600}
 #setupBody .sit.flash{animation:flashRow 1.6s ease-out}
 @keyframes flashRow{0%,40%{background:color-mix(in srgb,var(--act) 18%,transparent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){#setupBody .sit.flash{animation:none;background:color-mix(in srgb,var(--act) 12%,transparent)}}
@@ -453,23 +453,68 @@ body{background:var(--bg)}
 #home{overflow:hidden}
 #home .hmid{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:4px 0}
 #home .hmid .hvis{margin:auto 0;flex:none}
-#home .hempty{margin:auto;display:none;flex-direction:column;align-items:center;gap:10px;color:var(--soft);font-size:15px;text-align:center}
+#home .hempty{margin:auto;display:none;flex-direction:column;align-items:center;gap:12px;color:var(--soft);font-size:16px;text-align:center}
 #home .hvis:empty+.hempty{display:flex}
 #home .hempty svg{opacity:.55}
 #home .vadd,#home .hvis:empty~.vadd{flex:none;min-height:72px;flex-direction:row;margin-top:12px}
-#home .hfoot{margin:0;padding-top:10px}
+#home .hfoot{margin:0;padding-top:12px}
+/* bottom dock (design pass, build 55+): one tab bar within thumb reach, the stop bar above it.
+   Type scale: 12 / 14 / 16 / 28 px, weights 400 and 600, spacing on a 4 px grid. */
+b,strong,h1,h2,h3,th{font-weight:600}
+:root{--sb:max(8px,env(safe-area-inset-bottom));--tab:64px;--dock:calc(var(--sb) + var(--tab) + 70px)}
+.layers{top:auto!important;bottom:var(--sb);left:12px!important;right:12px!important;width:auto!important;height:56px;padding:4px!important;gap:4px!important;justify-content:space-around;align-items:stretch;overflow:visible;
+  background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--matline);border-radius:28px;box-shadow:0 8px 28px rgba(10,15,40,.2);z-index:9}
+.layers button,.layers #lyHome,.layers #lyFind,.layers #lyLayers,.layers #lySetup{flex:1 1 0!important;width:auto!important;min-width:0;height:auto;min-height:0;padding:4px 0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:22px!important;color:var(--soft)!important;font-size:12px;font-weight:600;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.layers button svg{width:24px;height:24px;flex:none}
+.layers button[aria-pressed=true],.layers button[aria-expanded=true],.layers #lyFind[aria-pressed=true],.layers #lyLayers[aria-expanded=true]{color:var(--actink)!important;background:color-mix(in srgb,var(--act) 16%,transparent)!important}
+.layers button:active{transform:scale(.94)}
+#bar{bottom:calc(var(--sb) + var(--tab))}
+#gpsmsg,#toast,#cust,#pop,#info,#dayBan{bottom:calc(var(--dock) + 4px)}
+#gpsmsg{right:64px}
+.ctl{bottom:calc(var(--dock) + 8px)!important;top:auto!important}
+#layersP{top:auto!important;bottom:calc(var(--sb) + var(--tab));z-index:10}
+#find{top:auto!important;bottom:calc(var(--sb) + var(--tab));max-height:min(62%,calc(100% - var(--sb) - var(--tab) - max(16px,env(safe-area-inset-top))));z-index:10;animation:upIn .22s cubic-bezier(.2,.8,.2,1)}
+#info.open.full{max-height:calc(100% - var(--dock) - 16px - env(safe-area-inset-top))}
+/* a small cheer when a stop is ticked, and the day recap */
+#toastT{display:flex;align-items:center;gap:12px}
+#toastT span{display:flex;flex-direction:column;min-width:0}#toastT small{font-size:12px;opacity:.75}
+#toast .pring{flex:none;color:var(--act)}
+#bar #done.cheer{animation:cheer .6s cubic-bezier(.2,1.4,.4,1)}
+#bar #done.cheer::after{content:'';position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--act);animation:ringOut .7s ease-out forwards;pointer-events:none}
+#bar #done{position:relative}
+@keyframes cheer{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+@keyframes ringOut{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.6)}}
+#recap{position:absolute;inset:0;z-index:21;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,20,.35)}
+#recap[hidden]{display:none}
+#recap .rbox{width:100%;max-width:560px;max-height:calc(100% - max(16px,env(safe-area-inset-top)));overflow:auto;overscroll-behavior:contain;background:var(--sheet,var(--card));color:var(--ink);border-radius:28px 28px 0 0;padding:8px 20px calc(var(--sb) + 16px);box-shadow:0 -8px 30px rgba(0,0,0,.3);animation:upIn .3s cubic-bezier(.2,.8,.2,1)}
+#recap .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 16px}
+#recap h2{font-size:28px;margin:0;outline:none;letter-spacing:-.02em}
+#recap .rsub{margin:4px 0 16px;color:var(--soft);font-size:14px}
+#recap .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#recap .rst{background:var(--fill);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:4px}
+#recap .rst b{font-size:28px;line-height:1;font-variant-numeric:tabular-nums;color:var(--actink)}
+#recap .rst span{font-size:14px;color:var(--soft)}
+#recap .snote{font-size:12px;color:var(--soft);margin:12px 0}
+#recap .rlist{list-style:none;margin:0 0 16px;padding:0}
+#recap .rlist li{display:flex;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+#recap .rlist li b{min-width:72px;color:var(--soft);font-weight:400;font-variant-numeric:tabular-nums}
+#recap .rnext{width:100%;min-height:48px;border-radius:16px;border:0;background:var(--act);color:#fff;font-size:16px;font-weight:600}
+#info .rlink{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 8px;border-radius:16px;border:0;background:color-mix(in srgb,var(--act) 14%,transparent);color:var(--actink);font-size:16px;font-weight:600;padding:0 12px}
+#info .rlink .pring{color:var(--act)}
+@media (prefers-reduced-motion:reduce){#bar #done.cheer,#bar #done.cheer::after,#recap .rbox{animation:none}}
 </style>
 <div id="app">
 <div id="mapwrap">
   <canvas id="gl" aria-hidden="true"></canvas>
   <canvas id="map" aria-label="3D map of Universal Epic Universe with your walking route"></canvas>
   <div id="loadmsg" role="status">Loading 3D park…</div>
-  <div class="layers">
-    <button id="lyHome" type="button" aria-label="Home: your calendar of park days"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.2H9.6V20H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg></button>
-    <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: rides, food, arrival and line type">My day</button>
-    <button id="lyFind" aria-pressed="false" type="button" aria-label="Find a ride, food, shop or restroom"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-    <button id="lyLayers" aria-pressed="false" aria-expanded="false" aria-controls="layersP" type="button" aria-label="Show on the map: all stops, food, shops, restrooms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg></button>
-  </div>
+  <nav class="layers" aria-label="Map menu">
+    <button id="lyHome" type="button" aria-label="Home: your calendar of park days"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.2H9.6V20H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Home</span></button>
+    <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: rides, food, arrival and line type"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m9 14.6 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My day</span></button>
+    <button id="lyFind" aria-pressed="false" type="button" aria-label="Find a ride, food, shop or restroom"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button>
+    <button id="lyLayers" aria-pressed="false" aria-expanded="false" aria-controls="layersP" type="button" aria-label="Show on the map: all stops, food, shops, restrooms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Layers</span></button>
+  </nav>
   <div class="ctl">
     <button id="tilt" type="button" aria-label="Switch 2D or 3D">2D</button>
     <button id="compass" type="button" aria-label="Compass: rotate map with phone" aria-pressed="false"><span id="cn" style="display:inline-block;line-height:1"><span style="display:block;width:0;height:0;margin:0 auto 1px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid currentColor"></span>N</span></button>
@@ -494,7 +539,7 @@ body{background:var(--bg)}
       <p><b>3D model:</b> built in Blender from the same survey footprints; roofs, window bands and materials are an artistic rendering, not exact facades. <a href="lite.html">Switch to the lite map</a> to save battery.</p>
       <p><b>Live waits and show times:</b> from ThemeParks.wiki, which relays Universal's own posted times; refreshed every 2 minutes while the map is open. Posted waits are the park's estimates and can lag a few minutes.</p>
       <p><b>Weather and ride closures:</b> Smart standby reads the US National Weather Service hourly forecast for the park area. When thunderstorms or heavy rain are likely it plans outdoor rides, which close for lightning and sometimes heavy rain, before or after the storm, and indoor rides during it. A ride that goes down is planned again for after it is likely back: after the storm if weather is the likely cause, otherwise after a typical 30-minute breakdown. These are estimates; the park decides when rides reopen. When the live feed carries the park's own wait forecasts, they replace the typical-day crowd curve.</p>
-      <p><b>Your picks and arrival:</b> tap <b>My day</b> at the top to choose the rides, shows and lunch break in your plan and how you get there. Mid-visit changes re-plan the rest of the day from where you are and keep the stops you finished; <b>Skip this stop</b> on a stop card drops just that one. Saved on this phone only. Height minimums are from Universal's ride height page; thrill levels are this app's rough guide. Arrival details (shuttle bus loop, Ride Share area, Helios Grand entrance) come from guides checked in December 2026, so follow park signs on the day.</p>
+      <p><b>Your picks and arrival:</b> tap <b>My day</b> in the bottom bar to choose the rides, shows and lunch break in your plan and how you get there. Mid-visit changes re-plan the rest of the day from where you are and keep the stops you finished; <b>Skip this stop</b> on a stop card drops just that one. Saved on this phone only. Height minimums are from Universal's ride height page; thrill levels are this app's rough guide. Arrival details (shuttle bus loop, Ride Share area, Helios Grand entrance) come from guides checked in December 2026, so follow park signs on the day.</p>
       <p><b>Food stop:</b> under <b>My day</b>, tick the lunch break to pick a place (quick service, table service, snacks or bars), a time (lunch, early or late lunch, dinner), ordering ahead in the Universal app, or a reservation time that the plan keeps fixed. The restaurant list, mobile ordering and reservations come from Universal and park guides checked in December 2026; line times are this app's estimates unless a posted wait shows. Places are located from OpenStreetMap.</p>
       <p><b>Crowd level:</b> on the day of your visit it comes from live posted waits compared with this app's typical waits (5 of 10 means typical). For other days it is an estimate from the day of the week and the time of year (weights based on published Epic Universe wait-time analyses by TouringPlans and Disney Tourist Blog, 2026), US holidays and long weekends, Orlando school breaks (Orange County Public Schools calendar), the park's published hours for that date (ThemeParks.wiki) and the National Weather Service forecast when the date is within about a week. The plan scales its expected waits to match. It is a model, not a promise.</p>
       <p><b>Smart standby:</b> choose it under <b>My day</b> › Lines. The app then orders your remaining stops to finish soonest, using live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window of 11:30 AM to 2:30 PM. Later waits are forecast with a typical-day crowd curve (quiet at opening, busiest early afternoon), scaled to today's live waits. It is a model, not a promise. Down rides move to the end and come back when they reopen. The plan re-checks every 2 minutes and whenever you tap ✓, and it only changes your next ride if the new choice saves 8 minutes or more. Switch back the same way; rides you've marked done stay done in both.</p>
@@ -521,6 +566,7 @@ body{background:var(--bg)}
     <button id="next" type="button" aria-label="Next stop">&#8250;</button>
   </div>
 </div>
+<div id="recap" role="dialog" aria-modal="true" aria-labelledby="recapH" hidden><div class="rbox"><div class="grab" aria-hidden="true"></div><div id="recapB"></div></div></div>
 <div id="setup" role="dialog" aria-modal="true" aria-labelledby="setupH" hidden>
   <div class="sbox">
     <div class="shead"><h2 id="setupH" tabindex="-1">Plan your day</h2><button class="close" id="setupX" type="button" aria-label="Close without changes">&times;</button></div>
@@ -2380,7 +2426,7 @@ function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?
 let PB=[],BQ=[];
 const hitB=(b,list,skip)=>list.some(o=>o[4]!==skip&&!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));
 function badges(){const placed=[];BQ.sort((a,b)=>(b.on-a.on)||(a.lv.c==='dn'?-1:0));
-  for(const q of BQ){ctx.font='700 11px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const tw=ctx.measureText(q.lv.short).width+10;
+  for(const q of BQ){ctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const tw=ctx.measureText(q.lv.short).width+10;
     const opts=[[q.x+q.r+3,q.y-9],[q.x-q.r-3-tw,q.y-9],[q.x-tw/2,q.y-q.r-22]];let got=null;
     for(const o of opts){const b=[o[0],o[1],o[0]+tw,o[1]+18,q.i];if(!hitB(b,PB,q.i)&&!hitB(b,placed,-1)){got=b;break}}
     if(!got){if(!q.on)continue;got=[opts[0][0],opts[0][1],opts[0][0]+tw,opts[0][1]+18,q.i]}
@@ -2391,16 +2437,16 @@ function gpsDot(){const g=S.gps;const n=28;ctx.beginPath();for(let i=0;i<=n;i++)
   if(S.head!=null){const h=S.head*Math.PI/180,L=Math.max(24,70/cam.s),w=0.45;const c0=P(g.x,g.y,0),c1=P(g.x+Math.sin(h-w)*L,g.y-Math.cos(h-w)*L,0),c2=P(g.x+Math.sin(h+w)*L,g.y-Math.cos(h+w)*L,0);const gr=ctx.createLinearGradient(c0[0],c0[1],(c1[0]+c2[0])/2,(c1[1]+c2[1])/2);gr.addColorStop(0,'rgba(26,115,232,.75)');gr.addColorStop(1,'rgba(26,115,232,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.lineTo(c2[0],c2[1]);ctx.closePath();ctx.fill()}
   const s=P(g.x,g.y,0);if(ANIM.on){const ph=(ANIM.t%1.8)/1.8;ctx.strokeStyle=`rgba(26,115,232,${0.55*(1-ph)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(s[0],s[1],10+ph*20,0,7);ctx.stroke()}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],7,0,7);ctx.fill()}
 function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(12,9,7,.9)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#e6b993':col;ctx.fillText(t,x,y)};
-  if(S.gps){const s=P(S.gps.x,S.gps.y,0);put(s[0],S.head!=null?s[1]+30:s[1]-12,'You','700 13px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
-  STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'700 15px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif':'700 13px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',on?'#14211c':'#3b4a43')});
+  if(S.gps){const s=P(S.gps.x,S.gps.y,0);put(s[0],S.head!=null?s[1]+30:s[1]-12,'You','600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
+  STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif':'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',on?'#14211c':'#3b4a43')});
   const zt=st>0.05;
-  for(const l of LANDS){if(cam.s>2.2)continue;const c=cen(l.p);const s=P(c[0],c[1],0);put(s[0],s[1],l.n.replace('How To Train Your Dragon: ','').replace('The Wizarding World of Harry Potter: ',''),'700 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
-  if(cam.s<3.2)for(const L of LOTS){const c=cen(L.p);const s=P(c[0],c[1],0);put(s[0],s[1],L.n,'700 13px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
-  if(CAR){const s=P(CAR.x,CAR.y,0);put(s[0],s[1]-15,'My car','700 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
-  if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);put(s[0],s[1],'WC','700 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b4a7a')}
-  for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'500 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c')}
-  if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],b.n.replace(' Pan-Asian Restaurant',''),'500 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#7a4a00')}
-  if(cam.s>1.6)for(const b of BLD){if(!b.n||b.food||HT[b.n]===undefined)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],b.n.replace('Harry Potter and the ','').replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained').replace(': Bowser’s Challenge','').replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ',''),'500 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#3b4a43')}}
+  for(const l of LANDS){if(cam.s>2.2)continue;const c=cen(l.p);const s=P(c[0],c[1],0);put(s[0],s[1],l.n.replace('How To Train Your Dragon: ','').replace('The Wizarding World of Harry Potter: ',''),'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
+  if(cam.s<3.2)for(const L of LOTS){const c=cen(L.p);const s=P(c[0],c[1],0);put(s[0],s[1],L.n,'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
+  if(CAR){const s=P(CAR.x,CAR.y,0);put(s[0],s[1]-15,'My car','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
+  if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);put(s[0],s[1],'WC','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b4a7a')}
+  for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c')}
+  if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],b.n.replace(' Pan-Asian Restaurant',''),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#7a4a00')}
+  if(cam.s>1.6)for(const b of BLD){if(!b.n||b.food||HT[b.n]===undefined)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],b.n.replace('Harry Potter and the ','').replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained').replace(': Bowser’s Challenge','').replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ',''),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#3b4a43')}}
 
 
 // the route seen through buildings (3D only), then the moving arrows along it (2D and 3D)
@@ -2437,7 +2483,7 @@ function draw(){stepTween();if(!REDUCED){const now=performance.now()/1000;if(ANI
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();
   const order=STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);const BB=badges();
-  if(CAR){const s=P(CAR.x,CAR.y,0);if(s[0]!==-9999){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],13,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],10.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='700 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',s[0],s[1]+0.5)}}
+  if(CAR){const s=P(CAR.x,CAR.y,0);if(s[0]!==-9999){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],13,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],10.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',s[0],s[1]+0.5)}}
   if(S.gps)gpsDot();labels(PB.concat(BB))}
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();req()}
@@ -2644,7 +2690,7 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?Math.max(0,STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined)):ni}
 function replan(why){if(MODE!=='standby'){applyOrder(fixedOrder());return}const r=planStandby();applyOrder(r.order);
   if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);sayClear(6000)}}}
-function planLine(){const el=document.getElementById('plan');if(!el)return;const top=`<div class="plantop"><span><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${esc(hoursText(HOURS,true))}${HOURS.src==='typical'?' (usual)':''}</span>: ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds))} · ${esc(ARR?ARR.label:'')}</span></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Switch to Smart standby under <b>My day</b>. '+esc(hoursText(HOURS));return}
+function planLine(){const el=document.getElementById('plan');if(!el)return;const prg=dayProgress();const top=(prg.n&&prg.d>=prg.n?`<button type="button" class="rlink" data-recap="1">${ring(prg.d,prg.n)}Your day recap</button>`:'')+`<div class="plantop"><span><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${esc(hoursText(HOURS,true))}${HOURS.src==='typical'?' (usual)':''}</span>: ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds))} · ${esc(ARR?ARR.label:'')}</span></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Switch to Smart standby under <b>My day</b>. '+esc(hoursText(HOURS));return}
   const p=PLANINFO;el.innerHTML=top+`<b>Smart standby plan</b>, from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits${p.fc?', with the park\'s own wait forecasts':''}.`:`${liveDay()?'The park is not open yet.':`Planned ${arriveMin()>OPEN?'from your '+fmt(arriveMin())+' arrival':'from opening at '+fmt(OPEN)}.`} ${p.est?`Expected crowd <b>${p.est.level}/10</b>, ${esc(p.est.word.toLowerCase())}${p.est.reasons.length?` (${esc(p.est.reasons.join(', '))})`:''}: an estimate, waits scaled to match.`:'Typical waits (estimate).'} Live waits take over on the day.`} ${esc(hoursText(HOURS))}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}applyAdds();const b=document.getElementById('lyMode')||document.createElement('b');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
@@ -2656,8 +2702,8 @@ function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefine
   const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
-  {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">Now: <span class="lv ${lv.c}">${lv.t}</span>${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:13px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
-  body+=`</div><div class="meta" style="font-size:13px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}<div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
+  {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">Now: <span class="lv ${lv.c}">${lv.t}</span>${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:14px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
+  body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}<div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
   else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
@@ -2789,9 +2835,33 @@ document.getElementById('lyFind').onclick=e=>{if(FIND.pick){endPick();return}con
 document.getElementById('findX').onclick=()=>{if(FIND.pick){endPick();return}findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')};
 fq.addEventListener('input',showFind);
 let toastTimer=0;const toast=document.getElementById('toast');let lastDone=null;
-function showToast(i){lastDone=i;document.getElementById('toastT').textContent=`\u2713 ${STEPS[i].short} marked done at ${fmt(DONE[i])}`;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),9000)}
+/* the day's progress: stops after the arrival, how many are done */
+function dayProgress(){let n=0,d=0;STEPS.forEach((s,k)=>{if(k>0){n++;if(DONE[k]!==undefined)d++}});return {n,d}}
+function ring(d,n){const r=9,c=2*Math.PI*r,f=n?d/n:0;return `<svg class="pring" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><circle cx="12" cy="12" r="${r}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 12 12)"/></svg>`}
+function showToast(i){lastDone=i;const pr=dayProgress(),half=pr.n>3&&pr.d===Math.ceil(pr.n/2);
+  document.getElementById('toastT').innerHTML=`${ring(pr.d,pr.n)}<span><span class="tl"><b>${esc(STEPS[i].short)}</b> done${half?'. Halfway there!':''}</span><small>${pr.d} of ${pr.n} · ${fmt(DONE[i])}</small></span>`;
+  toast.classList.add('show');if(!REDUCED){doneB.classList.remove('cheer');void doneB.offsetWidth;doneB.classList.add('cheer')}
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),9000)}
+/* the end of the day: a recap once every stop is done (also from the plan card) */
+const recapEl=document.getElementById('recap');
+function recapStats(){const by={ride:0,show:0,food:0,own:0},list=[];let m=0,first=null,last=null;
+  STEPS.forEach((s,k)=>{if(DONE[k]===undefined)return;const t=DONE[k];if(first===null||t<first)first=t;if(last===null||t>last)last=t;if(k===0)return;
+    if(s.own)by.own++;else if(s.type==='show')by.show++;else if(s.type==='food')by.food++;else by.ride++;if(LEGS[k-1])m+=LEGS[k-1].m;list.push({t,n:s.short})});
+  list.sort((a,b)=>a.t-b.t);return {by,m,first,last,list}}
+function openRecap(){const r=recapStats(),pr=dayProgress(),stat=(v,l)=>`<div class="rst"><b>${v}</b><span>${l}</span></div>`;
+  let h=`<h2 id="recapH" tabindex="-1">${pr.d>=pr.n?'What a day!':'Your day so far'}</h2><p class="rsub">${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}${r.first!==null?` · ${fmt(r.first)} to ${fmt(r.last)}`:''}</p>`;
+  h+=`<div class="rgrid">${stat(r.by.ride,r.by.ride===1?'ride':'rides')}${stat(r.by.show,r.by.show===1?'show':'shows')}${stat((r.m/1000).toFixed(1),'km walked')}${stat(pr.d+'/'+pr.n,'stops')}</div>`;
+  h+=`<p class="snote">Walking is the mapped distance between your stops, an estimate. Saved on this phone only.</p>`;
+  if(r.list.length)h+=`<ol class="rlist">${r.list.map(x=>`<li><b>${fmt(x.t)}</b><span>${esc(x.n)}</span></li>`).join('')}</ol>`;
+  h+=`<button type="button" id="recapNext" class="rnext">Plan another visit</button>`;
+  document.getElementById('recapB').innerHTML=h;recapEl.hidden=false;info.classList.remove('open');toast.classList.remove('show');
+  document.getElementById('recapNext').onclick=()=>{recapEl.hidden=true;if(window.HOME&&HOME.goHome){HOME.goHome();setTimeout(()=>{const a=document.getElementById('hAddV');if(a)a.click()},450)}};
+  setTimeout(()=>{const x=document.getElementById('recapH');if(x)x.focus({preventScroll:true})},60)}
+recapEl.addEventListener('click',e=>{if(e.target===recapEl)recapEl.hidden=true});
+recapEl.addEventListener('keydown',e=>{if(e.key==='Escape')recapEl.hidden=true});
 document.getElementById('toastU').onclick=()=>{if(lastDone===null)return;delete DONE[lastDone];save();if(MODE==='standby'){const id=STOPS[lastDone].id;replan();lastDone=STOPS.findIndex(s=>s.id===id)}toast.classList.remove('show');pick(lastDone);lastDone=null};
-function markDone(i){DONE[i]=nowMin();save();if(MODE==='standby'){const id=STOPS[i].id;PLANINFO.next=undefined;replan();i=STOPS.findIndex(s=>s.id===id)}showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render()}
+function markDone(i){DONE[i]=nowMin();save();if(MODE==='standby'){const id=STOPS[i].id;PLANINFO.next=undefined;replan();i=STOPS.findIndex(s=>s.id===id)}showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render();
+  const pr=dayProgress();if(i>0&&pr.n&&pr.d>=pr.n)setTimeout(openRecap,REDUCED?0:700)}
 document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;const v=b.dataset.adj,i=S.step;
   if(v==='car'){saveCar();return}if(v==='nocar'){clearCar();return}
   if(v==='now'){markDone(i);return}if(v==='skip'){skipStop(i);return}if(v==='undo'){delete DONE[i];save();if(MODE==='standby')replan();render();return}DONE[i]+= +v;save();render()});
@@ -2806,7 +2876,7 @@ const tog=(id,key)=>{const b=document.getElementById(id);b.onclick=()=>{S[key]=!
 tog('lyFood','food');tog('lyShop','shop');tog('lyWc','wc');tog('lyAll','all');
 {const lb=document.getElementById('lyLayers'),lp=document.getElementById('layersP');const set=on=>{lp.hidden=!on;lb.setAttribute('aria-expanded',on);lb.setAttribute('aria-pressed',on||S.food||S.shop);
   if(on){findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none'}};closeLayers=()=>set(false);
-  lb.onclick=()=>set(lp.hidden);swipeAway(lp,{dir:'up',onClose:()=>set(false)});document.getElementById('mapwrap').addEventListener('pointerdown',e=>{if(!lp.hidden&&!e.target.closest('#layersP,#lyLayers'))set(false)},true)}
+  lb.onclick=()=>set(lp.hidden);swipeAway(lp,{dir:'down',onClose:()=>set(false)});document.getElementById('mapwrap').addEventListener('pointerdown',e=>{if(!lp.hidden&&!e.target.closest('#layersP,#lyLayers'))set(false)},true)}
 document.getElementById('tilt').onclick=e=>{cam.t=cam.t>0.05?0:0.85;e.currentTarget.textContent=cam.t>0.05?'2D':'3D';req()};
 const compB=document.getElementById('compass');function comp(){document.getElementById('cn').style.transform=`rotate(${cam.a}rad)`}comp();
 let headOn=false,head=null,lastEv=0,oriOn=false;
@@ -2948,7 +3018,7 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   // destination post
   const topY=document.getElementById('arTop').getBoundingClientRect().bottom+6;
   if(left<200){const b=pr(E(tg.xy[0],tg.xy[1])),t=pr(E(tg.xy[0],tg.xy[1],3.5-EYE));if(b&&t&&t[1]-34>topY){actx.strokeStyle='rgba(255,255,255,.9)';actx.lineWidth=3;actx.beginPath();actx.moveTo(b[0],b[1]);actx.lineTo(t[0],t[1]);actx.stroke();
-    actx.font='700 15px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle='rgba(20,33,28,.85)';actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
+    actx.font='600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle='rgba(20,33,28,.85)';actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
     actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,t[0],t[1]-19)}}
   const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
   const there=left<15;word.textContent=there?'You are there':ARVIEW.turnWord(ang);
@@ -2977,7 +3047,7 @@ function arMini(now,g,tg,hd,inside){if(now-MINI.last<100)return;MINI.last=now;co
   mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(MINI.R,MINI.R,6.5,0,7);mctx.fill();mctx.fillStyle='#1a73e8';mctx.beginPath();mctx.arc(MINI.R,MINI.R,4.8,0,7);mctx.fill();
   // north marker on the rim
   const n=ARVIEW.miniMapPoint(0,-1,hd,1,0,0),nl=Math.hypot(n[0],n[1])||1,nr=Math.hypot(MINI.R+n[0]/nl*(MINI.R-10)-d[0],MINI.R+n[1]/nl*(MINI.R-10)-d[1])<16?MINI.R-26:MINI.R-10,nx=MINI.R+n[0]/nl*nr,ny=MINI.R+n[1]/nl*nr;
-  mctx.font='700 11px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';mctx.fillText('N',nx,ny);
+  mctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';mctx.fillText('N',nx,ny);
   mctx.restore();mctx.strokeStyle='rgba(255,255,255,.85)';mctx.lineWidth=2;mctx.beginPath();mctx.arc(MINI.R,MINI.R,MINI.R-1,0,7);mctx.stroke()}
 arM.onclick=arClose;
 if(NIGHT)setNight(true);
@@ -3040,14 +3110,14 @@ function placeOpts(m){const D=DRAFT,f=D.food,p=m.place,Dn=PACK.dining;let h='';i
     h+=`<span class="slab">Reservation</span><div role="radiogroup" aria-label="Reservation"><label class="sopt"><input type="radio" name="fres" value="walk"${!D.fres?' checked':''}><span><b>Walk up</b><span>Try for a table when you get there. Waits vary (estimate ~${p.typicalWait} min).</span></span></label><label class="sopt"><input type="radio" name="fres" value="have"${D.fres?' checked':''}><span><b>I have a reservation</b><span>The plan keeps this time fixed and fits rides around it.</span></span></label></div>`;
     if(D.fres)h+=`<div class="frow"><label for="fat">Table at</label><input type="time" id="fat" step="300" min="${hhmm(OPEN)}" max="${hhmm(CLOSE-30)}" value="${hhmm(v)}"></div>`;
     h+=`<div class="frow"><a class="flink" href="${Dn.reservations.url}" target="_blank" rel="noopener">Book on Universal's site</a></div>`}
-  return h?`<div class="fbox" style="margin:6px 0 8px 34px">${h}</div>`:''}
+  return h?`<div class="fbox" style="margin:8px 0 8px 36px">${h}</div>`:''}
 function draftNewDay(){DRAFT.newDay=true;DRAFT.date=VDAY.date;DRAFT.rides=new Set(PLANSETUP.defaults(PACK).rides);DRAFT.food=PLANSETUP.defaultFood(PACK);DRAFT.fres=false;DRAFT.fat=null;DRAFT.arriveAt=null;DRAFT.adds=[]}
 function draftDone(){return DRAFT&&(DRAFT.newDay||DRAFT.date!==VDAY.date)?(DRAFT.newDay&&DRAFT.date===VDAY.date?{}:loadDone(DRAFT.date)):DONEID}
 function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.attractions.filter(a=>done.has(a.id)||(DRAFT.rides.has(a.id)&&PLANSETUP.fits(a,DRAFT.riderIn))).map(a=>a.id)}
 function drawSetup(keep){const D=DRAFT,done=new Set(Object.keys(draftDone())),y=setupBody.scrollTop;
   const preset=PLANSETUP.matchPreset(PACK,PACK.attractions.filter(a=>D.rides.has(a.id)&&PLANSETUP.fits(a,D.riderIn)).map(a=>a.id),D.riderIn);
   const today=TODAY(),dl=d=>PLANSETUP.dayLabel(d,today),nDone=Object.keys(DONEID).length;
-  let h=`<p class="sintro">${D.first?'Pick what you want to do. The plan orders only these, and you can change them any time from <b>My day</b> at the top.':D.newDay?'A fresh day: pick what you want to do today.':'Changes re-plan the rest of your day from where you are now. Stops you already finished stay in your plan.'}</p>`;
+  let h=`<p class="sintro">${D.first?'Pick what you want to do. The plan orders only these, and you can change them any time from <b>My day</b> in the bar at the bottom.':D.newDay?'A fresh day: pick what you want to do today.':'Changes re-plan the rest of your day from where you are now. Stops you already finished stay in your plan.'}</p>`;
   h+=`<h3>${esc(PLANSETUP.dayLabel(D.date,today))}</h3>`;
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
   {const hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.arriveTime(PACK,null,hd.open),later=D.arriveAt!==null;
@@ -3072,7 +3142,7 @@ function drawSetup(keep){const D=DRAFT,done=new Set(Object.keys(draftDone())),y=
     h+=`<button type="button" class="sadd" data-addstop="1">${IPLUS}Add a stop</button>`}
   h+=`<h3>Getting there</h3><div role="radiogroup" aria-label="How you arrive">${PACK.arrival.modes.map(m=>`<label class="sopt"><input type="radio" name="arr" value="${m.id}"${m.id===D.arrival?' checked':''}><span><b>${esc(m.label)}</b><span>${esc(m.hint)}</span></span></label>`).join('')}</div>`;
   if(PACK.lineSkip)h+=`<h3>Lines</h3><div role="radiogroup" aria-label="Line type"><label class="sopt"><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span><b>Standby</b><span>Smart order from live waits, ride status, show times and walking</span></span></label><label class="sopt"><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span><b>${esc(PACK.lineSkip.name)}</b><span>${esc(PACK.lineSkip.planHint)}. Stops you leave out are skipped.</span></span></label></div>`;
-  if(!D.first)h+=`<div class="sday" style="margin-top:22px"><button type="button" data-newday="1" aria-pressed="${D.newDay}">${D.newDay?'Keep my progress':'Start this day over'}</button></div>`;
+  if(!D.first)h+=`<div class="sday" style="margin-top:24px"><button type="button" data-newday="1" aria-pressed="${D.newDay}">${D.newDay?'Keep my progress':'Start this day over'}</button></div>`;
   h+=`<p class="snote">Version: Website. Saved on this phone only. Height minimums are from the park's ride height page; thrill levels are this app's rough guide.</p>`;
   setupBody.innerHTML=h;setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
   const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood(),D.adds);setupGo.disabled=!ids.length}
@@ -3140,7 +3210,7 @@ function addTo(d,adds,rides,riderIn){const k=addKind(d);if(!k)return {no:true,ms
 setupGo.onclick=commitSetup;document.getElementById('setupX').onclick=closeSetup;setupChip.onclick=()=>openSetup(false);
 setupEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSetup()}});
 setupEl.addEventListener('click',e=>{if(e.target===setupEl)closeSetup()});
-document.getElementById('plan').addEventListener('click',e=>{const b=e.target.closest('[data-setup]');if(b)openSetup(false,b.dataset.setup==='new')});
+document.getElementById('plan').addEventListener('click',e=>{if(e.target.closest('[data-recap]')){openRecap();return}const b=e.target.closest('[data-setup]');if(b)openSetup(false,b.dataset.setup==='new')});
 const dayBan=document.getElementById('dayBan');
 document.getElementById('dayNew').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay();openSetup(false,true)};
 document.getElementById('dayKeep').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay()};
@@ -3159,12 +3229,13 @@ applyAdds();
 replan();
 /* every pop-up can be swiped away */
 swipeAway(setupEl.querySelector('.sbox'),{dir:'down',scroll:()=>setupBody,onClose:closeSetup});
+swipeAway(recapEl.querySelector('.rbox'),{dir:'down',scroll:()=>recapEl.querySelector('.rbox'),onClose:()=>{recapEl.hidden=true}});
 swipeAway(document.getElementById('pop'),{dir:'down',scroll:()=>document.getElementById('pop'),onClose:()=>document.getElementById('popX').click()});
-swipeAway(document.getElementById('find'),{dir:'up',skip:'#fres',onClose:()=>document.getElementById('findX').click()});
+swipeAway(document.getElementById('find'),{dir:'down',skip:'#fres',onClose:()=>document.getElementById('findX').click()});
 swipeAway(toast,{dir:'down',onClose:()=>toast.classList.remove('show')});
 swipeAway(document.getElementById('cust'),{dir:'down',onClose:()=>document.getElementById('custX').click()});
 swipeAway(msg,{dir:'down',onClose:()=>say('')});
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,addStopFrom,endPick,get picking(){return FIND.pick},get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,openRecap,markDone,get recapOpen(){return !recapEl.hidden},addStopFrom,endPick,get picking(){return FIND.pick},get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -3390,7 +3461,7 @@ window.HOME={dayMoved(park,from,to){const old=PARKVISITS.on(V,from).find(v=>v.pa
   if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome};
 // Android app: Back closes what is open first, then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(App&&App.addListener)App.addListener('backButton',()=>{if(M&&M.arOn){M.arClose();return}if(M&&M.picking){M.endPick();return}if(M&&M.setupOpen){M.closeSetup();return}if(!page.hidden){closePage();return}
+  if(App&&App.addListener)App.addListener('backButton',()=>{if(M&&M.arOn){M.arClose();return}if(M&&M.recapOpen){document.getElementById('recap').hidden=true;return}if(M&&M.picking){M.endPick();return}if(M&&M.setupOpen){M.closeSetup();return}if(!page.hidden){closePage();return}
     if(home.hidden){goHome();return}if(App.exitApp)App.exitApp()})}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!page.hidden&&!(M&&M.setupOpen)){e.preventDefault();closePage()}});
 
