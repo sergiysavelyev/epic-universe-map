@@ -28,7 +28,7 @@ xs = [x for f in feats for x, y in f['p']]; ys = [y for f in feats for x, y in f
 s, w = ll(min(xs) - 60, max(ys) + 60); n, e = ll(max(xs) + 60, min(ys) - 60)
 q = f'[out:json][timeout:90];(way["building"]({s},{w},{n},{e});way["building:part"]({s},{w},{n},{e});relation["building"]({s},{w},{n},{e}););out geom;'
 # public Overpass instances, tried in turn (they share the same OSM data and history)
-SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
+SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 T_END = time.time() + 15 * 60  # stay well inside the job's time limit
 def overpass(qs, need=False):
     for attempt in range(6):

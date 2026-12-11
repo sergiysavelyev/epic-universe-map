@@ -21,7 +21,7 @@ feats, _ = load(os.path.join(ROOT, 'src', 'data.txt'))
 xs = [x for f in feats for x, y in f['p']]; ys = [y for f in feats for x, y in f['p']]
 s, w = ll(min(xs) - 60, max(ys) + 60); n, e = ll(max(xs) + 60, min(ys) - 60)
 B = f'{s},{w},{n},{e}'
-SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
+SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']
 T_END = time.time() + 12 * 60
 def overpass(qs):
     for attempt in range(6):

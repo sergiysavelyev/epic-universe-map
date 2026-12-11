@@ -5,6 +5,10 @@ name: OSM building check
 # findings go in the report, so it sends no failure emails.
 on:
   workflow_dispatch:
+    inputs:
+      task:
+        description: 'buildings, entrances or all'
+        default: all
 
 jobs:
   check:
@@ -19,8 +23,10 @@ jobs:
           python-version: '3.12'
       - run: pip install shapely==2.1.2
       - run: python tools/osm-check/check.py
+        if: inputs.task != 'entrances'
         continue-on-error: true
       - run: python tools/osm-check/entrances.py
+        if: inputs.task != 'buildings'
         continue-on-error: true
       - run: cat out/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report this time (Overpass did not answer)." >> "$GITHUB_STEP_SUMMARY"
         if: always()
@@ -40,5 +46,5 @@ jobs:
           if ! gh release view osm-check >/dev/null 2>&1; then
             gh release create osm-check --prerelease --target "${{ github.sha }}" --title "OSM building check" --notes "$NOTES"
           fi
-          gh release upload osm-check out/*.md out/*.json --clobber
+          ls out/* >/dev/null 2>&1 && gh release upload osm-check out/* --clobber
           gh release edit osm-check --notes "$NOTES"
