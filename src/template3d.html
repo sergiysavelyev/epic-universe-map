@@ -1887,11 +1887,14 @@ function moveVisit(v,d){if(!v||d===v.date)return;if(v.park===mapPark.id&&M)M.mov
   V=PARKVISITS.update(V,v.id,{date:d});saveV();PG.id=d+'/'+v.park;PG.mon=ymOf(d);draw();drawPage();buzz();say(`Moved to ${dLabel(d)}.`)}
 // My day for any visit: the plan sheet opens over home for that date
 const setupEl=$('setup');
-function openMyDay(v){if(!M||!v)return;M.openDay(v.date);setupEl.classList.add('over');M.openSetup(false)}
+function openMyDay(v,fresh){if(!M||!v)return;M.openDay(v.date);setupEl.classList.add('over');M.openSetup(!!fresh)}
+// a new visit goes straight into planning (Sergiy: otherwise people miss those steps); the note shows once the sheet closes
+let afterPlan='';new MutationObserver(()=>{if(setupEl.hidden&&afterPlan){const m=afterPlan;afterPlan='';if(!home.hidden)say(m)}}).observe(setupEl,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{if(setupEl.hidden)setupEl.classList.remove('over')}).observe(setupEl,{attributes:true,attributeFilter:['hidden']});
 page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG||b.id==='hBack')return;
   if(b.dataset.pick){const d=PG.date,park=b.dataset.pick;V=PARKVISITS.add(V,d,park);saveV();popId=d+'/'+park;draw();closePage();buzz();
-    say(`${parkOf(park).short} on ${dLabel(d)}. Tap it to open your plan.`)}
+    const msg=`${parkOf(park).short} on ${dLabel(d)}. Tap it to open your plan.`,v=PARKVISITS.on(V,d).find(x=>x.park===park);
+    if(v&&parkOf(park).map&&M){afterPlan=msg;setTimeout(()=>openMyDay(v,true),340)}else say(msg)}
   else if(b.dataset.del){const v=PARKVISITS.find(V,b.dataset.del);if(!v)return;const before=V;V=PARKVISITS.remove(V,v.id);saveV();draw();closePage();
     say(`Removed ${parkOf(v.park).short} on ${dLabel(v.date)}.`,'Undo',()=>{V=before;saveV();draw()})}
   else if(b.dataset.myday)openMyDay(PARKVISITS.find(V,PG.id));
