@@ -26,7 +26,7 @@ feats, _ = load(os.path.join(ROOT, 'src', 'data.txt'))
 ours = [f for f in feats if f['k'] in ('B', 'BR')]
 xs = [x for f in feats for x, y in f['p']]; ys = [y for f in feats for x, y in f['p']]
 s, w = ll(min(xs) - 60, max(ys) + 60); n, e = ll(max(xs) + 60, min(ys) - 60)
-q = f'[out:json][timeout:90];(way["building"]({s},{w},{n},{e});way["building:part"]({s},{w},{n},{e});relation["building"]({s},{w},{n},{e}););out geom tags;'
+q = f'[out:json][timeout:90];(way["building"]({s},{w},{n},{e});way["building:part"]({s},{w},{n},{e});relation["building"]({s},{w},{n},{e}););out geom;'
 # public Overpass instances, tried in turn (they share the same OSM data and history)
 SERVERS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter']
 T_END = time.time() + 15 * 60  # stay well inside the job's time limit
@@ -122,7 +122,7 @@ if gone:
         P = Polygon(r['ours']); x0, y0, x1, y1 = P.bounds; s2, w2 = ll(x0 - 5, y1 + 5); n2, e2 = ll(x1 + 5, y0 - 5); boxes.append(f'{s2},{w2},{n2},{e2}')
     dated = {}
     for d in ('2025-03-01', '2025-09-01', '2026-03-01', '2026-06-01', '2026-09-01', '2026-11-01'):
-        qs = f'[out:json][timeout:120][date:"{d}T00:00:00Z"];(' + ''.join(f'way["building"]({b});relation["building"]({b});' for b in boxes) + ');out geom tags;'
+        qs = f'[out:json][timeout:120][date:"{d}T00:00:00Z"];(' + ''.join(f'way["building"]({b});relation["building"]({b});' for b in boxes) + ');out geom;'
         dated[d] = outlines(overpass(qs)['elements'])
     for r in gone:
         P = poly(r['ours']); h = {'name': r['name'], 'at': r['ours'][0], 'area': r['area'], 'before': {}}
@@ -131,7 +131,7 @@ if gone:
             o, v = best_match(P, cands); h['before'][d] = {'id': o['id'], 'name': o['tags'].get('name') or o['tags'].get('ref', ''), 'building': o['tags'].get('building', ''), 'iou': v} if o else None
         hist.append(h)
     # what is mapped there now, whatever its tags (a building may have become a multipolygon, a roof or an area)
-    anyq = '[out:json][timeout:120];(' + ''.join(f'way({b});relation({b});' for b in boxes) + ');out geom tags;'
+    anyq = '[out:json][timeout:120];(' + ''.join(f'way({b});relation({b});' for b in boxes) + ');out geom;'
     here = [o for o in outlines(overpass(anyq)['elements']) if o['tags']]
     for r, h in zip(gone, hist):
         P = poly(r['ours']); o, v = best_match(P, here)
