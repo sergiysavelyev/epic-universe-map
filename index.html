@@ -503,6 +503,22 @@ b,strong,h1,h2,h3,th{font-weight:600}
 #info .rlink{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 8px;border-radius:16px;border:0;background:color-mix(in srgb,var(--act) 14%,transparent);color:var(--actink);font-size:16px;font-weight:600;padding:0 12px}
 #info .rlink .pring{color:var(--act)}
 @media (prefers-reduced-motion:reduce){#bar #done.cheer,#bar #done.cheer::after,#recap .rbox{animation:none}}
+/* + between two stops of the day's list: sits on the divider, right side, so rows keep their height */
+#info li{position:relative}
+#info li .ins{position:absolute;right:4px;bottom:-14px;z-index:2;width:28px;height:28px;min-height:28px;min-width:28px;padding:0;border-radius:50%!important;display:grid;place-items:center;
+  background:var(--card);border:1px solid var(--line);color:var(--act);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+#info li .ins::before{content:'';position:absolute;inset:-8px}
+#info li .ins:active{background:var(--act);color:#fff}
+/* one corner system (Sergiy, build 63: panels looked mismatched): every floating panel and sheet uses --rp,
+   everything inside a panel uses --rc (panel radius minus its 8 px inset, so corners stay concentric) */
+:root{--rp:24px;--rc:16px}
+#info,#pop,#find,#bar,nav.layers,#layersP,#toast,#gpsmsg,#loadmsg,#dayBan,.vc,.vadd{border-radius:var(--rp)!important}
+#setup .sbox,#recap .rbox{border-radius:var(--rp) var(--rp) 0 0!important}
+#bar button,nav.layers button,#layersP button,#infoBody button,#infoBody a.btn,#setupGo,.ctl button,#toast button,#info .rlink,#info li.on,#recap .rnext,#recap .rst,
+#setupBody .sopt,#setupBody .fbox,#fres .fr,#dayBan button,#arBot,#arBot button,#arMore{border-radius:var(--rc)!important}
+#setupBody .sgh+.sit,#setupBody .sgh+label.sit{border-radius:var(--rc) var(--rc) 0 0}
+#setupBody .sit:has(+ .sgh),#setupBody .sit:last-child{border-radius:0 0 var(--rc) var(--rc)}
+#setupBody .sgh+.sit:has(+ .sgh),#setupBody .sgh+.sit:last-child{border-radius:var(--rc)}
 </style>
 <div id="app">
 <div id="mapwrap">
@@ -833,7 +849,11 @@ const PLANNER = (function () {
    *   curve, beam, keepNext   crowd curve, beam width, current next stop to keep unless 8+ min better
    *   risk: T => 0..1         chance outdoor rides are closed for weather at minute T (optional)
    *   stormMin                expected minutes lost when an outdoor ride is closed on arrival (default 40)
+   *   startKey                where the visitor is now (the last done stop), for stops pinned right after it
+   *   prefix: [key]           optional order the plan must start with (the visitor arranged these)
    * }
+   * A stop whose state has `after: key` is pinned: it comes straight after that stop (the visitor put it
+   * there). If that stop is startKey it comes first; if that stop is not in the day any more, it is free.
    * Returns { seq: [key], det: [{ arr, wait, start, end, walk, wm, pen }] } aligned with seq.
    */
   function plan(o) {
@@ -876,10 +896,25 @@ const PLANNER = (function () {
       }
       return h;
     };
+    // pinned stops: anchor -> follower (only anchors that are still to do, or where the visitor is now)
+    const glue = new Map();
+    for (const k of todo) {
+      const a = st[k].after; if (a === undefined || a === k || glue.has(a) || !(todo.includes(a) || a === o.startKey)) continue;
+      let c = a, loop = false; for (let n = 0; n < todo.length && c !== undefined; n++) { if (c === k) { loop = true; break; } c = st[c] ? st[c].after : undefined; }
+      if (!loop) glue.set(a, k);
+    }
+    const pinned = new Set(glue.values());
+    const pre = (o.prefix || []).filter((k, i, a) => todo.includes(k) && !pinned.has(k) && a.indexOf(k) === i);
+    const allowed = (seq) => {
+      const last = seq.length ? seq[seq.length - 1] : o.startKey, f = glue.get(last);
+      if (f !== undefined && !seq.includes(f)) return [f];
+      const p = pre.find(k => !seq.includes(k)); if (p !== undefined) return [p];
+      return todo.filter(k => !seq.includes(k) && !pinned.has(k));
+    };
     let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, h: 0, det: [] }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {
       const nb = [];
-      for (const s of beam) for (const k of todo) {
+      for (const s of beam) for (const k of allowed(s.seq)) {
         if (s.seq.includes(k)) continue;
         const e = evalStep(s.pos, s.t, k, s.seq.length === 0); const seq = s.seq.concat(k);
         nb.push({ seq, t: e.end, pos: k, pen: s.pen + e.pen, h: rest(seq, e.end), det: s.det.concat(e) });
@@ -981,7 +1016,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [] };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [], keep: [] };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -1044,7 +1079,7 @@ const PLANSETUP = (function () {
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds) }, fresh: false };
+    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep) }, fresh: false };
   }
 
 
@@ -1061,13 +1096,14 @@ const PLANSETUP = (function () {
       if (x.again) {
         const m = x.id.match(/^again:(.+):(\d+)$/);
         if (!m || m[1] !== x.again || !isRide(pack, x.again) || +m[2] < 2 || +m[2] > MAX_RIDES) continue;
-        out.push({ id: x.id, again: x.again });
+        const e = { id: x.id, again: x.again }; if (typeof x.after === 'string' && x.after && x.after !== x.id) e.after = x.after.slice(0, 120); out.push(e);
       } else {
         const ok = /^place:/.test(x.id) && typeof x.name === 'string' && x.name.trim() && Array.isArray(x.xy) && x.xy.length === 2 && x.xy.every(Number.isFinite);
         if (!ok) continue;
         const min = Number.isFinite(x.min) ? Math.max(5, Math.min(180, Math.round(x.min))) : 10;
         const p = { id: x.id, name: x.name.trim().slice(0, 80), kind: typeof x.kind === 'string' ? x.kind.slice(0, 20) : '', xy: [x.xy[0], x.xy[1]], min };
         if (typeof x.dining === 'string' && place(pack, x.dining)) p.dining = x.dining;
+        if (typeof x.after === 'string' && x.after && x.after !== x.id) p.after = x.after.slice(0, 120);
         out.push(p);
       }
       seen.add(x.id);
@@ -1081,13 +1117,18 @@ const PLANSETUP = (function () {
   // Set how many times a ride is planned, 1 to MAX_RIDES. Other stops keep their order.
   function setRideTimes(adds, rideId, times) {
     const n = Math.max(1, Math.min(MAX_RIDES, Math.round(times) || 1));
+    const had = new Map((adds || []).filter(x => x.again === rideId).map(x => [x.id, x]));
     const out = (adds || []).filter(x => x.again !== rideId);
-    for (let k = 2; k <= n; k++) out.push({ id: 'again:' + rideId + ':' + k, again: rideId });
+    for (let k = 2; k <= n; k++) { const id = 'again:' + rideId + ':' + k; out.push(had.get(id) || { id, again: rideId }); }
     return out;
   }
 
   /* A mapped place as a stop: d = { n: name, k: kind, xy }. Dining places from the pack get
    * their meal length and typical line (estimates). */
+  /* Smart standby: stops the visitor arranged by putting a stop between two others keep that order at
+   * the start of the plan (ids, oldest first; ids no longer in the day are skipped by the planner). */
+  function normalizeKeep(list) { return Array.isArray(list) ? [...new Set(list.filter(x => typeof x === 'string' && x).map(x => x.slice(0, 120)))].slice(0, 60) : []; }
+
   function placeStop(pack, d) {
     const key = String(d.n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '@' + Math.round(d.xy[0]) + ',' + Math.round(d.xy[1]);
     const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -1099,7 +1140,23 @@ const PLANSETUP = (function () {
 
   // Add a stop (no-op if it is already there or the list is full); remove one by id.
   function addStop(adds, s) { const a = adds || []; return a.some(x => x.id === s.id) || a.length >= MAX_ADDS ? a.slice() : a.concat(s); }
-  function removeStop(adds, id) { return (adds || []).filter(x => x.id !== id); }
+  /* Put a place between two stops: it is pinned right after stop `after` (an id; the start stop's id for
+   * "first"). A stop already pinned there moves behind the new one, so the visitor's order is kept.
+   * A place already in the day just moves. */
+  function insertStop(adds, s, after) {
+    let a = removeStop(adds, s.id);
+    if (a.length >= MAX_ADDS) return a;
+    a = a.map(x => x.after === after ? Object.assign({}, x, { after: s.id }) : x);
+    return a.concat(Object.assign({}, s, { after }));
+  }
+  /* Removing a stop keeps the order around it: a stop pinned after it takes its place. */
+  function removeStop(adds, id) {
+    const gone = (adds || []).find(x => x.id === id);
+    return (adds || []).filter(x => x.id !== id).map(x => {
+      if (x.after !== id) return x;
+      const y = Object.assign({}, x); if (gone && gone.after) y.after = gone.after; else delete y.after; return y;
+    });
+  }
 
   /* Fit one extra stop into a fixed order where it adds the least walking.
    * order: keys with order[0] the start, which stays first; dist(a, b) = metres.
@@ -1312,7 +1369,7 @@ const PLANSETUP = (function () {
   }
 
   return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
-    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, addStop, removeStop, insertCheapest, MAX_RIDES };
+    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, normalizeKeep, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;
 
@@ -2619,10 +2676,10 @@ function foodMeta(d,stt){const m=MEAL;let t=`${m.label} ~${m.dur} min`;
 function applyAdds(){for(let k=CSTOPS.length-1;k>=BASEN;k--)delete CIDX[CSTOPS[k].id];CSTOPS.length=BASEN;CSTEPS.length=BASEN;CA.length=BASEN;
   for(const x of SETUP.adds||[]){
     if(x.again){const bi=CIDX[x.again];if(bi===undefined||bi>=BASEN)continue;const b=CSTEPS[bi],n=+x.id.split(':').pop();
-      CSTOPS.push({id:x.id,xy:CSTOPS[bi].xy.slice(),ref:x.again});
+      CSTOPS.push({id:x.id,xy:CSTOPS[bi].xy.slice(),ref:x.again,after:x.after});
       CSTEPS.push(Object.assign({},b,{short:`${b.short} · ride ${n}`,badge:'Ride again',again:n,desc:`Ride number ${n} of ${esc(b.title)} today.${MODE==='standby'||!PACK.lineSkip||!PACK.lineSkip.repeatNote?'':' '+esc(PACK.lineSkip.repeatNote)} ${b.desc}`}))}
     else{const din=x.dining?PLANSETUP.place(PACK,x.dining):null,k=(x.kind||'place').toLowerCase();
-      CSTOPS.push({id:x.id,xy:x.xy.slice(),place:x});
+      CSTOPS.push({id:x.id,xy:x.xy.slice(),place:x,after:x.after});
       CSTEPS.push({time:'',type:'go',badge:x.kind||'Stop',title:esc(x.name),short:esc(x.name),walk:1,meta:'',own:true,
         desc:`Your own stop${din?`: ${esc(din.food)}`:''}. The plan keeps about ${x.min} min here${din?` plus a ~${din.typicalWait} min line at busy times`:''} (estimate).`,
         cue:`The ${esc(k)} labelled ${esc(x.name)} on the map${din&&LANDN[din.land]?', in '+esc(LANDN[din.land]):''}.`})}
@@ -2668,13 +2725,13 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk
   if(liveDay()&&S.gps&&inPark(S.gps.x,S.gps.y)&&S.gps.y<700){from=walkFrom([S.gps.x,S.gps.y]);fromLabel='your location'}
   const todo=[],later=[],closed=[];const st={};
   for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const id=CSTOPS[ci].id;if(!chosen(id))continue;const bid=CSTOPS[ci].ref||id,a=ATTR[bid]||{};const ty=CSTEPS[ci].type;
-    if(CSTOPS[ci].place){const x=CSTOPS[ci].place,din=x.dining?PLANSETUP.place(PACK,x.dining):null;st[ci]={dur:x.min,typ:din?din.typicalWait:null,own:true};todo.push(ci);continue}
+    if(CSTOPS[ci].place){const x=CSTOPS[ci].place,din=x.dining?PLANSETUP.place(PACK,x.dining):null;st[ci]={dur:x.min,typ:din?din.typicalWait:null,own:true};if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)st[ci].after=CIDX[CSTOPS[ci].after];todo.push(ci);continue}
     if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};todo.push(ci);continue}if(ty==='food'){st[ci]=ci===MCI?foodState():{food:true,dur:a.mealMin||40};todo.push(ci);continue}
-    const s=rideState(ci,now);s.typ=TYPWAIT[bid];s.dur=RIDEMIN[bid]||6;s.outdoor=!!a.outdoor;st[ci]=s;if(s.closed){closed.push(ci);continue}
+    const s=rideState(ci,now);s.typ=TYPWAIT[bid];s.dur=RIDEMIN[bid]||6;s.outdoor=!!a.outdoor;if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)s.after=CIDX[CSTOPS[ci].after];st[ci]=s;if(s.closed){closed.push(ci);continue}
     const ee=(HOURS.used||[]).find(x=>x.when==='morning');if(ee&&ee.lands&&!ee.lands.includes(a.land)&&now<HOURS.regOpen){s.availFrom=Math.max(s.availFrom||0,HOURS.regOpen);s.notEarly=true}
     if(s.down){const back=PLANNER.expectBack({now:Math.max(now,OPEN),outdoor:s.outdoor,risk,typicalDownMin:PACK.typicalDownMin,close:CLOSE});if(back===null){later.push(ci);continue}s.availFrom=back;s.weather=s.outdoor&&!!risk&&risk(Math.max(now,OPEN))>=0.3}
     todo.push(ci)}
-  const best=PLANNER.plan({todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,close:CLOSE,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next,risk,stormMin:40});
+  const best=PLANNER.plan({todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,close:CLOSE,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next,risk,stormMin:40,startKey:last,prefix:(SETUP.keep||[]).map(id=>CIDX[id]).filter(ci=>ci!==undefined)});
   const order=[0,...doneIds.map(id=>CIDX[id]).filter(ci=>ci!==0),...best.seq,...later,...closed];
   const det={};best.seq.forEach((ci,k)=>det[ci]=best.det[k]);
   const notes=[];const back=best.seq.filter(ci=>st[ci].availFrom!==undefined&&!st[ci].notEarly);
@@ -2692,9 +2749,14 @@ function fixedOrder(){const doneIds=Object.keys(DONEID);let ids=PLANSETUP.keepId
   if(MEAL.custom&&MEALID&&DONEID[MEALID]===undefined){const tm={};CSTOPS.slice(0,BASEN).forEach((s,ci)=>tm[s.id]=CA[ci]);ids=PLANSETUP.moveByTime(ids,tm,MEALID,mealTarget())}
   let ord=ids.map(id=>CIDX[id]);
   // the visitor's own stops go where they add the least walking; a repeat ride comes after the ride before it
-  if(CSTOPS.length>BASEN){const W=walkMatrix();for(let ci=BASEN;ci<CSTOPS.length;ci++){const c=CSTOPS[ci];if(!chosen(c.id)&&DONEID[c.id]===undefined)continue;
+  if(CSTOPS.length>BASEN){const W=walkMatrix(),pins=[];for(let ci=BASEN;ci<CSTOPS.length;ci++){const c=CSTOPS[ci];if(!chosen(c.id)&&DONEID[c.id]===undefined)continue;
+    if(c.after&&CIDX[c.after]!==undefined){pins.push(ci);continue}
     let min=1;if(c.ref){const prev=ord.reduce((m,o,k)=>o===CIDX[c.ref]||(CSTOPS[o].ref===c.ref)?k:m,-1);if(prev<0)continue;min=prev+1}
-    ord=PLANSETUP.insertCheapest(ord,ci,(a,b)=>W[a][b],min)}}
+    ord=PLANSETUP.insertCheapest(ord,ci,(a,b)=>W[a][b],min)}
+    // stops the visitor put between two stops: straight after that stop (chains settle over a few passes)
+    for(let pass=0;pins.length&&pass<=pins.length;pass++)for(let j=0;j<pins.length;j++){const ci=pins[j],c=CSTOPS[ci],k=ord.indexOf(CIDX[c.after]);if(k<0)continue;
+      if(c.ref&&ord.indexOf(CIDX[c.ref])>k){ord=PLANSETUP.insertCheapest(ord,ci,(a,b)=>W[a][b],ord.indexOf(CIDX[c.ref])+1)}else ord.splice(k+1,0,ci);pins.splice(j--,1)}
+    for(const ci of pins){const c=CSTOPS[ci];ord=PLANSETUP.insertCheapest(ord,ci,(a,b)=>W[a][b],c.ref&&ord.indexOf(CIDX[c.ref])>=0?ord.indexOf(CIDX[c.ref])+1:1)}}
   return ord}
 function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   const leg=(a,b)=>{if(b===a+1&&b<BASEN)return CLEGS[a];if(a===b+1&&a<BASEN)return {path:CLEGS[b].path.slice().reverse(),m:CLEGS[b].m};const k=a+'>'+b;if(!applyOrder.c)applyOrder.c={};if(!applyOrder.c[k]){const r=walkRoute(CSTOPS[a].xy,CSTOPS[b].xy);applyOrder.c[k]={path:r.path,m:r.m}}return applyOrder.c[k]};
@@ -2744,7 +2806,9 @@ function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefine
   else body+=`<div class="adj"><button type="button" data-adj="now" style="background:var(--act);color:#fff">&#10003; Mark done now</button>${dn?'':'<button type="button" data-adj="skip">Skip this stop</button>'}</div>`;
   document.getElementById('infoBody').innerHTML=body;
   planLine();
-  list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('');
+  let insFrom=0;STEPS.forEach((x,k)=>{if(DONE[k]!==undefined)insFrom=k});
+  list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}${k>=insFrom?`<button type="button" class="ins" data-ins="${k}" aria-label="${STEPS[k+1]?`Add a stop between ${x.short} and ${STEPS[k+1].short}`:`Add a stop after ${x.short}`}"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`:''}</li>`}).join('');
+  list.querySelectorAll('[data-ins]').forEach(b=>{b.onclick=e=>{e.stopPropagation();openIns(+b.dataset.ins)}});
   list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();if(MODE==='standby')replan();render()}});
   list.querySelectorAll('li').forEach((el,k)=>{el.onclick=()=>{pick(k);info.classList.remove('open')};el.onkeydown=e=>{if(e.key==='Enter'){pick(k);info.classList.remove('open')}}});
   req()}
@@ -2837,27 +2901,34 @@ function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y]
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const FIND={pick:false};
 const IPLUS='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',ICHECK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-function showFind(){const o=origin();if(FIND.pick)document.getElementById('ffrom').textContent='Tap a place to add it to your day';else document.getElementById('ffrom').innerHTML='Walking from '+o.label.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+(o.gps?'':' · tap <svg class="iloc" width="14" height="14" viewBox="0 0 24 24" aria-label="locate button" role="img"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg> to start from where you are');
+function showFind(){const o=FIND.ins&&FIND.ins.xy?{xy:FIND.ins.xy,label:''}:origin();if(FIND.ins)document.getElementById('ffrom').innerHTML=FIND.ins.label;else if(FIND.pick)document.getElementById('ffrom').textContent='Tap a place to add it to your day';else document.getElementById('ffrom').innerHTML='Walking from '+o.label.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))+(o.gps?'':' · tap <svg class="iloc" width="14" height="14" viewBox="0 0 24 24" aria-label="locate button" role="img"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg> to start from where you are');
   const q=norm(fq.value);let list=DEST.map(d=>({d,dist:Math.hypot(d.xy[0]-o.xy[0],d.xy[1]-o.xy[1])}));
   if(q){list=list.filter(x=>norm(x.d.n+' '+x.d.k).includes(q))}
-  if(FIND.pick)list=list.filter(x=>addKind(x.d));
+  if(FIND.pick||FIND.ins)list=list.filter(x=>addKind(x.d));
   const rest=list.filter(x=>x.d.k==='Restroom').sort((a,b)=>a.dist-b.dist);list=list.filter(x=>x.d.k!=='Restroom');
-  list.sort((a,b)=>(q?0:(a.d.k==='Ride'||a.d.k==='Show'?-1e6:0)-(b.d.k==='Ride'||b.d.k==='Show'?-1e6:0))+a.dist-b.dist);
-  if(rest.length&&!FIND.pick)list.unshift({d:{...rest[0].d,n:'Nearest restroom'},dist:rest[0].dist});
-  if(CAR&&!FIND.pick&&(!q||norm('my car parking').includes(q)))list.unshift({d:{n:'My car',k:'Car',xy:[CAR.x,CAR.y]},dist:Math.hypot(CAR.x-o.xy[0],CAR.y-o.xy[1])});
+  list.sort((a,b)=>(q||FIND.ins?0:(a.d.k==='Ride'||a.d.k==='Show'?-1e6:0)-(b.d.k==='Ride'||b.d.k==='Show'?-1e6:0))+a.dist-b.dist);
+  if(rest.length&&!FIND.pick&&!FIND.ins)list.unshift({d:{...rest[0].d,n:'Nearest restroom'},dist:rest[0].dist});
+  if(CAR&&!FIND.pick&&!FIND.ins&&(!q||norm('my car parking').includes(q)))list.unshift({d:{n:'My car',k:'Car',xy:[CAR.x,CAR.y]},dist:Math.hypot(CAR.x-o.xy[0],CAR.y-o.xy[1])});
   const D0=FIND.pick&&DRAFT?DRAFT.adds:SETUP.adds;
   fres.innerHTML=list.slice(0,40).map((x,i)=>{const lv=x.d.sid?liveText(liveC(CIDX[x.d.sid])):null,ak=addKind(x.d),has=ak&&inDay(x.d,D0,FIND.pick&&DRAFT?[...DRAFT.rides]:SETUP.rides);return `<div class="fr"><button type="button" class="fgo" data-i="${i}"><span class="ic" style="background:${KC[x.d.k]||'#55665e'}">${esc(x.d.k[0])}</span><span class="nm"><b>${esc(x.d.n)}</b><span>${esc(x.d.k)}${lv?` · <span class="lv ${lv.c}">${esc(lv.t)}</span>`:''}</span></span><span class="rt">~${Math.max(1,Math.ceil(x.dist*1.3/65))} min</span></button>${ak?`<button type="button" class="fadd${has?' in':''}" data-add="${i}" aria-label="${has?esc(x.d.n)+' is in your day':'Add '+esc(x.d.n)+' to my day'}">${has?ICHECK:IPLUS}</button>`:''}</div>`}).join('')||'<div class="fsub">Nothing found.</div>';
   fres._list=list.slice(0,40)}
 fres.addEventListener('click',e=>{const a=e.target.closest('button[data-add]');if(a){const x=fres._list[+a.dataset.add];if(x)addStopFrom(x.d);return}
-  const b=e.target.closest('button[data-i]');if(!b)return;const x=fres._list[+b.dataset.i];if(!x)return;if(FIND.pick)addStopFrom(x.d);else startCustom(x.d)});
+  const b=e.target.closest('button[data-i]');if(!b)return;const x=fres._list[+b.dataset.i];if(!x)return;if(FIND.pick||FIND.ins)addStopFrom(x.d);else startCustom(x.d)});
 function addStopFrom(d){
   if(FIND.pick&&DRAFT){const r=addTo(d,DRAFT.adds,[...DRAFT.rides],DRAFT.riderIn);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
     DRAFT.adds=r.adds;DRAFT.rides=new Set(r.rides);DRAFT.flash=r.id;endPick();return}
-  const r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
-  SETUP=Object.assign({},SETUP,{adds:r.adds,rides:PACK.attractions.map(a=>a.id).filter(id=>r.rides.includes(id))});applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();showFind();
-  const k=STOPS.findIndex(s=>s.id===r.id);say(r.msg+(k>0?` It's stop ${k}, around ${STEPS[k].time}.`:''));sayClear(7000)}
+  const ins=FIND.ins,r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn,ins&&ins.after);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
+  let keep=SETUP.keep||[];if(ins&&MODE==='standby'){const ai=STOPS.findIndex(s=>s.id===ins.after),want=new Set(keep.concat(STOPS.slice(1,ai+1).map(s=>s.id)));
+    keep=STOPS.map(s=>s.id).filter(id=>want.has(id)&&DONEID[id]===undefined)}  // smart standby keeps what is before the new stop in the order the visitor saw
+  SETUP=Object.assign({},SETUP,{adds:r.adds,keep,rides:PACK.attractions.map(a=>a.id).filter(id=>r.rides.includes(id))});applyAdds();saveSetup();PLANINFO.next=undefined;replan();
+  if(ins)endIns();render();if(!ins)showFind();
+  const k=STOPS.findIndex(s=>s.id===r.id);if(ins&&k>0)pick(k);say(r.msg+(k>0?` It's stop ${k}, around ${STEPS[k].time}.`:'')+(ins&&r.free&&k>0?(MODE==='standby'?' Smart standby puts rides where the lines are shortest.':' Express keeps rides in the planned order.'):'')+(ins&&!r.free&&k>0&&MODE==='standby'&&ins.next&&STOPS[k+1]&&STOPS[k+1].id!==ins.next&&STOPS[k+1].id.indexOf('place:')!==0?' The stops after it were re-planned around the extra time.':''));sayClear(8000)}
+// from the day's list: the + between two stops searches for a place and puts it right there
+function openIns(k){const a=STEPS[k],b=STEPS[k+1];if(!a)return;FIND.pick=false;FIND.ins={after:STOPS[k].id,xy:STOPS[k].xy,next:STOPS[k+1]&&STOPS[k+1].id,label:b?`Add a stop between <b>${a.short}</b> and <b>${b.short}</b>`:`Add a stop after <b>${a.short}</b>`};
+  info.classList.remove('open');pop.style.display='none';closeLayers();findEl.classList.add('pick');findEl.style.display='flex';document.getElementById('lyFind').setAttribute('aria-pressed','true');fq.value='';fq.placeholder='Add a ride, food spot, shop…';showFind();setTimeout(()=>fq.focus(),50)}
+function endIns(){FIND.ins=null;findEl.classList.remove('pick');fq.placeholder='Ride, food, shop, restroom…';findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')}
 // from My day: search the map for a stop to add, then come back to My day
-function findForDay(){FIND.pick=true;setupEl.hidden=true;findEl.classList.add('pick');findEl.style.display='flex';fq.value='';fq.placeholder='Add a ride, food spot, shop…';showFind();setTimeout(()=>fq.focus(),50)}
+function findForDay(){if(setupEl.classList.contains('over')&&window.HOME&&HOME.toMap){setupEl.classList.remove('over');HOME.toMap()}FIND.ins=null;FIND.pick=true;setupEl.hidden=true;findEl.classList.add('pick');findEl.style.display='flex';fq.value='';fq.placeholder='Add a ride, food spot, shop…';showFind();setTimeout(()=>fq.focus(),50)}
 function endPick(){FIND.pick=false;findEl.classList.remove('pick');fq.placeholder='Ride, food, shop, restroom…';findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');
   if(DRAFT){setupEl.hidden=false;drawSetup();const f=DRAFT.flash&&setupBody.querySelector(`[data-own="${CSS.escape(DRAFT.flash)}"],[data-id="${CSS.escape(DRAFT.flash)}"]`);const el=f?f.closest('.sit')||f:setupBody.querySelector('#ownH');
     if(el){el.scrollIntoView({block:'center'});if(f){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}}DRAFT.flash=null}}
@@ -2865,8 +2936,8 @@ function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={
   findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none';custText();custEl.style.display='flex';focus(S.step)}
 function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${c.m} m${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}`}
 document.getElementById('custX').onclick=()=>{S.custom=null;custEl.style.display='none';focus(S.step)};
-document.getElementById('lyFind').onclick=e=>{if(FIND.pick){endPick();return}const on=findEl.style.display==='none';findEl.style.display=on?'flex':'none';e.currentTarget.setAttribute('aria-pressed',on);if(on){info.classList.remove('open');pop.style.display='none';closeLayers();fq.value='';showFind();setTimeout(()=>fq.focus(),50)}};
-document.getElementById('findX').onclick=()=>{if(FIND.pick){endPick();return}findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')};
+document.getElementById('lyFind').onclick=e=>{if(FIND.pick){endPick();return}if(FIND.ins){endIns();return}const on=findEl.style.display==='none';findEl.style.display=on?'flex':'none';e.currentTarget.setAttribute('aria-pressed',on);if(on){info.classList.remove('open');pop.style.display='none';closeLayers();fq.value='';showFind();setTimeout(()=>fq.focus(),50)}};
+document.getElementById('findX').onclick=()=>{if(FIND.pick){endPick();return}if(FIND.ins){endIns();return}findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')};
 fq.addEventListener('input',showFind);
 let toastTimer=0;const toast=document.getElementById('toast');let lastDone=null;
 /* the day's progress: stops after the arrival, how many are done */
@@ -3209,7 +3280,7 @@ function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.d
   const before=SETUP.rides.slice(),arrChanged=D.arrival!==SETUP.arrival,atChanged=D.arriveAt!==(Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null),modeChanged=D.mode!==MODE,first=D.first;
   const food=PLANSETUP.normalizeFood(PACK,draftFood()),foodChanged=JSON.stringify(food)!==JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food));
   const adds=PLANSETUP.normalizeAdds(PACK,(D.adds||[]).filter(x=>!x.again||rides.includes(x.again))),addsBefore=SETUP.adds||[],addsChanged=JSON.stringify(adds)!==JSON.stringify(addsBefore);
-  const exChanged=JSON.stringify(D.extra)!==JSON.stringify(SETUP.extra);SETUP=Object.assign({},SETUP,{rides,arrival:D.arrival,riderIn:D.riderIn,food,arriveAt:D.arriveAt,extra:PLANSETUP.normalizeExtra(PACK,D.extra),adds});SETUP_FRESH=false;saveSetup();if(exChanged){setHours();applyArrival()}
+  const exChanged=JSON.stringify(D.extra)!==JSON.stringify(SETUP.extra);SETUP=Object.assign({},SETUP,{rides,arrival:D.arrival,riderIn:D.riderIn,food,arriveAt:D.arriveAt,extra:PLANSETUP.normalizeExtra(PACK,D.extra),adds,keep:dayChanged?[]:(SETUP.keep||[])});SETUP_FRESH=false;saveSetup();if(exChanged){setHours();applyArrival()}
   if(addsChanged)applyAdds();
   if(arrChanged)applyArrival();if(foodChanged||arrChanged)applyFood();setupEl.hidden=true;DRAFT=null;PLANINFO.next=undefined;
   if(modeChanged)setMode(D.mode);else{replan();render();focus(S.step)}
@@ -3233,13 +3304,16 @@ const NOADD=new Set(['Car','Parking','Restroom','Gateway']);
 function addKind(d){if(!d||NOADD.has(d.k)||/^Nearest /.test(d.n))return null;if(d.sid)return ATTR[d.sid]?'attr':null;return 'place'}
 function inDay(d,adds,rides){if(d.sid){const a=ATTR[d.sid];return !!a&&a.kind!=='ride'&&(rides||[]).includes(a.id)}const id=PLANSETUP.placeStop(PACK,d).id;return (adds||[]).some(x=>x.id===id)}
 // returns {adds, rides, msg} or {msg, no:true}
-function addTo(d,adds,rides,riderIn){const k=addKind(d);if(!k)return {no:true,msg:''};
+function addTo(d,adds,rides,riderIn,after){const k=addKind(d);if(!k)return {no:true,msg:''};
+  if(k==='place'&&after){const s=PLANSETUP.placeStop(PACK,d),had=adds.some(x=>x.id===s.id);if(!had&&adds.length>=20)return {no:true,msg:'Your day is full of extra stops. Remove one under My day first.'};
+    return {adds:PLANSETUP.insertStop(adds,s,after),rides,id:s.id,msg:had?`Moved ${d.n}.`:`Added ${d.n}.`}}
   if(k==='place'){const s=PLANSETUP.placeStop(PACK,d);if(adds.some(x=>x.id===s.id))return {no:true,msg:`${d.n} is already in your day.`};
     if(adds.length>=20)return {no:true,msg:'Your day is full of extra stops. Remove one under My day first.'};return {adds:PLANSETUP.addStop(adds,s),rides,id:s.id,msg:`Added ${d.n} to your day.`}}
   const a=ATTR[d.sid];if(!PLANSETUP.fits(a,riderIn))return {no:true,msg:`${a.name} needs riders ${a.minHeightIn} in or taller, so it isn't added for your group.`};
-  if(!rides.includes(a.id))return {adds,rides:rides.concat(a.id),id:a.id,msg:`Added ${a.name} to your day.`};
+  if(!rides.includes(a.id))return {adds,rides:rides.concat(a.id),id:a.id,msg:`Added ${a.name} to your day.`,free:!!after};
   if(a.kind!=='ride')return {no:true,msg:`${a.name} is already in your day.`};
   const n=PLANSETUP.rideTimes(adds,a.id);if(n>=PLANSETUP.MAX_RIDES)return {no:true,msg:`${a.name} is already planned ${n} times.`};
+  if(after)return {adds:PLANSETUP.insertStop(adds,{id:'again:'+a.id+':'+(n+1),again:a.id},after),rides,id:'again:'+a.id+':'+(n+1),msg:`${a.name} added again: ride ${n+1}.`};
   return {adds:PLANSETUP.setRideTimes(adds,a.id,n+1),rides,id:'again:'+a.id+':'+(n+1),msg:`${a.name} added again: ride ${n+1}.`}}
 setupGo.onclick=commitSetup;document.getElementById('setupX').onclick=closeSetup;setupChip.onclick=()=>openSetup(false);
 setupEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSetup()}});
@@ -3493,7 +3567,7 @@ function goHome(){if(history.state&&history.state.v==='map'&&location.hash==='#m
 window.addEventListener('popstate',()=>{if(location.hash==='#map'){showMap();if(M)M.openDay(M.VDAY.date)}else{if(location.hash!=='#visit')hidePage();if(home.hidden)showHome()}});
 const homeB=$('lyHome');if(homeB)homeB.onclick=goHome;
 // a date changed from the plan's own sheet moves its visit too (old progress stays under the old date)
-window.HOME={dayMoved(park,from,to){const old=PARKVISITS.on(V,from).find(v=>v.park===park);V=PARKVISITS.add(V,to,park);
+window.HOME={toMap(){if(!home.hidden||location.hash!=='#map'){if(location.hash==='#visit')history.replaceState({v:'map'},'','#map');else if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap()}},dayMoved(park,from,to){const old=PARKVISITS.on(V,from).find(v=>v.park===park);V=PARKVISITS.add(V,to,park);
   if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome};
 // Android app: Back closes what is open first, then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;

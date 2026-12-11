@@ -56,7 +56,7 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [] });
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [], keep: [] });
   assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.length);
 });
 
@@ -256,4 +256,21 @@ test('seasonFor: the seasonal event on a date', () => {
   assert.equal(P.seasonFor(PACK, '2026-11-13'), null);
   assert.equal(P.seasonFor(PACK, 'soon'), null);
   assert.equal(P.seasonFor({}, '2026-12-19'), null);
+});
+
+test('insertStop: pin a place between two stops, keep the order when adding and removing', () => {
+  const sb = { id: 'place:starbucks@1,1', name: 'Starbucks', kind: 'Food', xy: [1, 1], min: 20 };
+  const shop = { id: 'place:shop@2,2', name: 'Shop', kind: 'Shop', xy: [2, 2], min: 15 };
+  let a = P.insertStop([], sb, 'ride-a');
+  assert.deepEqual(a.map(x => [x.id, x.after]), [[sb.id, 'ride-a']]);
+  a = P.insertStop(a, shop, 'ride-a');
+  assert.deepEqual(a.map(x => [x.id, x.after]), [[sb.id, shop.id], [shop.id, 'ride-a']]);
+  const b = P.removeStop(a, shop.id);
+  assert.deepEqual(b.map(x => [x.id, x.after]), [[sb.id, 'ride-a']]);
+  const c = P.removeStop(b, sb.id);
+  assert.equal(c.length, 0);
+  const d = P.insertStop(a, sb, 'ride-b');
+  assert.deepEqual(d.map(x => [x.id, x.after]), [[shop.id, 'ride-a'], [sb.id, 'ride-b']]);
+  const pack = { attractions: [], dining: { places: [] } };
+  assert.equal(P.normalizeAdds(pack, d)[1].after, 'ride-b');
 });

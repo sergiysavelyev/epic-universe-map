@@ -108,3 +108,27 @@ test('expectBack: weather closures wait out the storm, breakdowns a typical time
   assert.equal(P.expectBack({ now: 630, outdoor: false, risk, typicalDownMin: 30, close: 1320 }), 660);
   assert.equal(P.expectBack({ now: 1300, outdoor: false, typicalDownMin: 30, close: 1320 }), null);
 });
+
+test('plan: a pinned stop comes straight after its anchor, or first after startKey', () => {
+  const st = { a: { dur: 6, typ: 5 }, b: { dur: 6, typ: 5 }, c: { dur: 6, typ: 5 }, x: { dur: 20, typ: 0, own: true, after: 'b' } };
+  const pos = { a: 0, b: 1000, c: 100, x: 2000 };
+  const walk = (p, q) => Math.abs(pos[p] - pos[q]);
+  const base = { st, from: k => pos[k], walk, T0: 600, crowd: null, close: 1320, lunch: [690, 810], curve: null, beam: 50 };
+  const r = P.plan({ ...base, todo: ['a', 'b', 'c', 'x'] });
+  assert.equal(r.seq.length, 4);
+  assert.equal(r.seq[r.seq.indexOf('b') + 1], 'x');
+  const st2 = { ...st, x: { ...st.x, after: 'start' } };
+  const r2 = P.plan({ ...base, st: st2, todo: ['a', 'b', 'c', 'x'], startKey: 'start' });
+  assert.equal(r2.seq[0], 'x');
+  const st3 = { ...st, x: { ...st.x, after: 'gone' } };
+  assert.equal(P.plan({ ...base, st: st3, todo: ['a', 'b', 'c', 'x'] }).seq.length, 4);
+  const st4 = { ...st, a: { ...st.a, after: 'x' }, x: { ...st.x, after: 'a' } };
+  assert.equal(P.plan({ ...base, st: st4, todo: ['a', 'b', 'c', 'x'] }).seq.length, 4);
+});
+
+test('plan: a prefix the visitor arranged comes first, pinned stops still follow their anchors', () => {
+  const st = { a: { dur: 6, typ: 5 }, b: { dur: 6, typ: 5 }, c: { dur: 6, typ: 5 }, x: { dur: 20, typ: 0, own: true, after: 'c' } };
+  const pos = { a: 0, b: 1000, c: 100, x: 2000 };
+  const r = P.plan({ st, todo: ['a', 'b', 'c', 'x'], prefix: ['b', 'c', 'x', 'gone'], from: k => pos[k], walk: (p, q) => Math.abs(pos[p] - pos[q]), T0: 600, crowd: null, close: 1320, lunch: [690, 810], curve: null, beam: 50 });
+  assert.deepEqual(r.seq, ['b', 'c', 'x', 'a']);
+});

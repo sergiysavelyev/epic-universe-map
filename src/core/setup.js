@@ -56,7 +56,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [] };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [], keep: [] };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -119,7 +119,7 @@ const PLANSETUP = (function () {
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds) }, fresh: false };
+    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep) }, fresh: false };
   }
 
 
@@ -136,13 +136,14 @@ const PLANSETUP = (function () {
       if (x.again) {
         const m = x.id.match(/^again:(.+):(\d+)$/);
         if (!m || m[1] !== x.again || !isRide(pack, x.again) || +m[2] < 2 || +m[2] > MAX_RIDES) continue;
-        out.push({ id: x.id, again: x.again });
+        const e = { id: x.id, again: x.again }; if (typeof x.after === 'string' && x.after && x.after !== x.id) e.after = x.after.slice(0, 120); out.push(e);
       } else {
         const ok = /^place:/.test(x.id) && typeof x.name === 'string' && x.name.trim() && Array.isArray(x.xy) && x.xy.length === 2 && x.xy.every(Number.isFinite);
         if (!ok) continue;
         const min = Number.isFinite(x.min) ? Math.max(5, Math.min(180, Math.round(x.min))) : 10;
         const p = { id: x.id, name: x.name.trim().slice(0, 80), kind: typeof x.kind === 'string' ? x.kind.slice(0, 20) : '', xy: [x.xy[0], x.xy[1]], min };
         if (typeof x.dining === 'string' && place(pack, x.dining)) p.dining = x.dining;
+        if (typeof x.after === 'string' && x.after && x.after !== x.id) p.after = x.after.slice(0, 120);
         out.push(p);
       }
       seen.add(x.id);
@@ -156,13 +157,18 @@ const PLANSETUP = (function () {
   // Set how many times a ride is planned, 1 to MAX_RIDES. Other stops keep their order.
   function setRideTimes(adds, rideId, times) {
     const n = Math.max(1, Math.min(MAX_RIDES, Math.round(times) || 1));
+    const had = new Map((adds || []).filter(x => x.again === rideId).map(x => [x.id, x]));
     const out = (adds || []).filter(x => x.again !== rideId);
-    for (let k = 2; k <= n; k++) out.push({ id: 'again:' + rideId + ':' + k, again: rideId });
+    for (let k = 2; k <= n; k++) { const id = 'again:' + rideId + ':' + k; out.push(had.get(id) || { id, again: rideId }); }
     return out;
   }
 
   /* A mapped place as a stop: d = { n: name, k: kind, xy }. Dining places from the pack get
    * their meal length and typical line (estimates). */
+  /* Smart standby: stops the visitor arranged by putting a stop between two others keep that order at
+   * the start of the plan (ids, oldest first; ids no longer in the day are skipped by the planner). */
+  function normalizeKeep(list) { return Array.isArray(list) ? [...new Set(list.filter(x => typeof x === 'string' && x).map(x => x.slice(0, 120)))].slice(0, 60) : []; }
+
   function placeStop(pack, d) {
     const key = String(d.n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '@' + Math.round(d.xy[0]) + ',' + Math.round(d.xy[1]);
     const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
@@ -174,7 +180,23 @@ const PLANSETUP = (function () {
 
   // Add a stop (no-op if it is already there or the list is full); remove one by id.
   function addStop(adds, s) { const a = adds || []; return a.some(x => x.id === s.id) || a.length >= MAX_ADDS ? a.slice() : a.concat(s); }
-  function removeStop(adds, id) { return (adds || []).filter(x => x.id !== id); }
+  /* Put a place between two stops: it is pinned right after stop `after` (an id; the start stop's id for
+   * "first"). A stop already pinned there moves behind the new one, so the visitor's order is kept.
+   * A place already in the day just moves. */
+  function insertStop(adds, s, after) {
+    let a = removeStop(adds, s.id);
+    if (a.length >= MAX_ADDS) return a;
+    a = a.map(x => x.after === after ? Object.assign({}, x, { after: s.id }) : x);
+    return a.concat(Object.assign({}, s, { after }));
+  }
+  /* Removing a stop keeps the order around it: a stop pinned after it takes its place. */
+  function removeStop(adds, id) {
+    const gone = (adds || []).find(x => x.id === id);
+    return (adds || []).filter(x => x.id !== id).map(x => {
+      if (x.after !== id) return x;
+      const y = Object.assign({}, x); if (gone && gone.after) y.after = gone.after; else delete y.after; return y;
+    });
+  }
 
   /* Fit one extra stop into a fixed order where it adds the least walking.
    * order: keys with order[0] the start, which stays first; dist(a, b) = metres.
@@ -387,6 +409,6 @@ const PLANSETUP = (function () {
   }
 
   return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
-    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, addStop, removeStop, insertCheapest, MAX_RIDES };
+    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, normalizeKeep, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

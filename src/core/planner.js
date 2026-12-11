@@ -63,7 +63,11 @@ const PLANNER = (function () {
    *   curve, beam, keepNext   crowd curve, beam width, current next stop to keep unless 8+ min better
    *   risk: T => 0..1         chance outdoor rides are closed for weather at minute T (optional)
    *   stormMin                expected minutes lost when an outdoor ride is closed on arrival (default 40)
+   *   startKey                where the visitor is now (the last done stop), for stops pinned right after it
+   *   prefix: [key]           optional order the plan must start with (the visitor arranged these)
    * }
+   * A stop whose state has `after: key` is pinned: it comes straight after that stop (the visitor put it
+   * there). If that stop is startKey it comes first; if that stop is not in the day any more, it is free.
    * Returns { seq: [key], det: [{ arr, wait, start, end, walk, wm, pen }] } aligned with seq.
    */
   function plan(o) {
@@ -106,10 +110,25 @@ const PLANNER = (function () {
       }
       return h;
     };
+    // pinned stops: anchor -> follower (only anchors that are still to do, or where the visitor is now)
+    const glue = new Map();
+    for (const k of todo) {
+      const a = st[k].after; if (a === undefined || a === k || glue.has(a) || !(todo.includes(a) || a === o.startKey)) continue;
+      let c = a, loop = false; for (let n = 0; n < todo.length && c !== undefined; n++) { if (c === k) { loop = true; break; } c = st[c] ? st[c].after : undefined; }
+      if (!loop) glue.set(a, k);
+    }
+    const pinned = new Set(glue.values());
+    const pre = (o.prefix || []).filter((k, i, a) => todo.includes(k) && !pinned.has(k) && a.indexOf(k) === i);
+    const allowed = (seq) => {
+      const last = seq.length ? seq[seq.length - 1] : o.startKey, f = glue.get(last);
+      if (f !== undefined && !seq.includes(f)) return [f];
+      const p = pre.find(k => !seq.includes(k)); if (p !== undefined) return [p];
+      return todo.filter(k => !seq.includes(k) && !pinned.has(k));
+    };
     let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, h: 0, det: [] }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {
       const nb = [];
-      for (const s of beam) for (const k of todo) {
+      for (const s of beam) for (const k of allowed(s.seq)) {
         if (s.seq.includes(k)) continue;
         const e = evalStep(s.pos, s.t, k, s.seq.length === 0); const seq = s.seq.concat(k);
         nb.push({ seq, t: e.end, pos: k, pen: s.pen + e.pen, h: rest(seq, e.end), det: s.det.concat(e) });
