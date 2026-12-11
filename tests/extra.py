@@ -46,6 +46,19 @@ async def main():
         dark=[s for s in steps if s['id'] in ('monsters','werewolf')]
         check(all(mins(s['time'])>=600 for s in dark),f'Dark Universe waits for regular opening {dark}')
         check(await pg.evaluate("__map.SETUP.extra.early")==True,'the choice is saved')
+        # 2D: the route arrows move
+        await pg.evaluate("__map.cam.t=0;__map.req();0");await pg.mouse.click(200,400);await pg.wait_for_timeout(300)
+        f1=await pg.evaluate("document.getElementById('map').toDataURL().length+':'+document.getElementById('map').toDataURL().slice(-200)")
+        await pg.wait_for_timeout(700)
+        f2=await pg.evaluate("document.getElementById('map').toDataURL().length+':'+document.getElementById('map').toDataURL().slice(-200)")
+        check(f1!=f2,'in 2D the arrows on the red route move')
+        # walk time from where you are
+        await ctx.grant_permissions(['geolocation']);await ctx.set_geolocation({'latitude':28.438753857145443,'longitude':-81.44515765966317,'accuracy':6})
+        await pg.click('#loc');await pg.wait_for_timeout(1500);await pg.evaluate("__map.pick(2);0");await pg.wait_for_timeout(400)
+        gw=await pg.inner_text('#now');print('  bar:',gw.replace('\n',' '))
+        check('from you' in gw,'the next stop shows the walk from your position')
+        await pg.click('#lyFind');await pg.wait_for_timeout(500)
+        check('your location' in await pg.inner_text('#ffrom'),'search times are from your position')
         check(errs==[],f'no page errors {errs[:3]}')
         await b.close()
     print('ALL PASS' if ok else 'SOME FAILED');sys.exit(0 if ok else 1)

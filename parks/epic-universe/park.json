@@ -309,5 +309,94 @@
       "source": "Universal Nights after-hours event (separate ticket, 9 PM to midnight; no December 2026 dates announced as of Dec 2026).",
       "whoShort": "separate event ticket"
     }
-  ]
+  ],
+  "crowdModel": {
+    "_about": "Crowd estimate weights for any date (1-10, 5 = this pack's typical waits). Day-of-week and month weights are this app's reading of published Epic Universe wait-time analyses (TouringPlans, June 25, 2026: Monday busiest, Sunday lightest outside Halloween Horror Nights season; Disney Tourist Blog, Aug 1, 2026: Sunday lightest, Aug-Sep quietest, crowds rising Oct-Dec). School breaks: Orange County Public Schools 2026-27 calendar as listed by floridaschoolcalendar.com (compiled from ocps.net), checked 2026-12-10. All values are estimates; re-check yearly.",
+    "base": 5,
+    "dow": [
+      -1.0,
+      0.7,
+      0.5,
+      0.3,
+      0.1,
+      -0.3,
+      -0.5
+    ],
+    "month": [
+      0,
+      0.3,
+      0.8,
+      0.5,
+      -0.3,
+      0.3,
+      0.2,
+      -1.2,
+      -1.5,
+      -0.5,
+      0,
+      0.3
+    ],
+    "holidays": {
+      "thanksgivingWeek": 1.5,
+      "easterWeek": 1.5,
+      "longWeekend": 1.0,
+      "holiday": 0.3
+    },
+    "periods": [
+      {
+        "name": "Christmas and New Year holidays",
+        "from": "12-19",
+        "to": "01-03",
+        "add": 2.5
+      },
+      {
+        "name": "spring break season",
+        "from": "03-07",
+        "to": "04-12",
+        "add": 1.0
+      }
+    ],
+    "schoolBreaks": [
+      {
+        "name": "Orlando school break",
+        "add": 0.5,
+        "ranges": [
+          [
+            "2026-11-23",
+            "2026-11-27"
+          ],
+          [
+            "2026-12-21",
+            "2027-01-04"
+          ],
+          [
+            "2027-01-18",
+            "2027-01-18"
+          ],
+          [
+            "2027-02-15",
+            "2027-02-15"
+          ],
+          [
+            "2027-03-12",
+            "2027-03-19"
+          ],
+          [
+            "2027-04-23",
+            "2027-04-23"
+          ]
+        ]
+      }
+    ],
+    "hours": {
+      "typicalMin": 720,
+      "perHour": 0.5,
+      "max": 1.5
+    },
+    "weather": {
+      "rainPop": 60,
+      "rainAdd": -0.7,
+      "thunderAdd": -0.5
+    }
+  }
 }

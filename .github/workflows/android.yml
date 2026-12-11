@@ -48,7 +48,7 @@ jobs:
           git diff --exit-code index.html lite.html || { echo "::error::index.html or lite.html is out of date. Run ./build.sh and commit."; exit 1; }
 
       - name: Unit tests for the shared core
-        run: node --test tests/test_arview.mjs tests/test_planner.mjs tests/test_setup.mjs tests/test_visits.mjs
+        run: node --test tests/test_arview.mjs tests/test_planner.mjs tests/test_setup.mjs tests/test_visits.mjs tests/test_crowd.mjs
 
       - name: Install app dependencies
         working-directory: apps/mobile

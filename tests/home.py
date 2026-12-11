@@ -86,7 +86,7 @@ async def main():
             check(not any(s['badge'] in ('Closed','Down') for s in steps),'tonight\'s closed rides are not carried into next week')
             await pg.click('#now');await pg.wait_for_timeout(400)
             plan=await pg.inner_text('#plan');print('  ',plan[:330].replace('\n',' '))
-            check('from opening at 9:00 AM' in plan and 'typical waits' in plan,'plan card explains the start and the waits')
+            check('from opening at 9:00 AM' in plan and 'Expected crowd' in plan and 'estimate' in plan,'plan card explains the start and the waits')
             check('Crowd level' not in plan,'no live crowd level for a future day')
             await pg.screenshot(path=f'home_map_{w}.png')
             check(not any([await pg.is_visible(x) for x in ['#infoX','#popX','#findX','#setupX']]),'no close buttons: pop-ups swipe away')
@@ -96,7 +96,7 @@ async def main():
             check(ctl>vp['height']*0.4,f'side buttons sit lower right ({ctl})')
             await pg.evaluate("document.getElementById('infoX').click()")
             # search: scrolling the results up must not drag the search box away
-            await pg.click('#lyFind');await pg.wait_for_timeout(300)
+            await pg.click('#lyFind');await pg.wait_for_timeout(700)
             top0=await pg.evaluate("document.getElementById('find').getBoundingClientRect().top")
             await swipe(pg,'#fres button:nth-child(3)',0,-200);await pg.wait_for_timeout(500)
             top1=await pg.evaluate("document.getElementById('find').getBoundingClientRect().top")

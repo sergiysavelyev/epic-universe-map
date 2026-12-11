@@ -415,6 +415,13 @@ body{background:var(--bg)}
 .hpage .mcal .hgrid{gap:4px}
 .hpage .mcal .hgrid .d{aspect-ratio:1;padding:0;justify-content:center;border-radius:12px;font-size:15px}
 .hpage .mcal .hgrid .d .pk{display:none}
+.hgrid .d .cr{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:2px}
+.cr i{width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.18}
+.cr.c1 i:nth-child(1),.cr.c2 i:nth-child(-n+2),.cr.c3 i{opacity:.75}
+.hgrid .d:not(.sel):not(.has) .cr{color:var(--act)}
+.crkey{display:flex;align-items:center;justify-content:center;gap:6px;margin:10px 0 0;font-size:12px;color:var(--soft)}
+.crkey .cr{display:inline-flex;gap:2px;color:var(--act);margin-left:6px}
+.vcr{display:inline-flex;align-items:center;gap:4px;vertical-align:-2px}
 .hpage .mcal .hgrid .d.has{border-radius:12px}
 .hpage .mcal .hgrid .d.today{border-width:2px}
 #hToast{position:fixed;left:16px;right:16px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 6px);z-index:48;display:none;align-items:center;gap:10px;background:light-dark(rgba(20,24,44,.92),rgba(40,46,72,.94));color:#fff;border-radius:18px;padding:10px 10px 10px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:528px;margin:0 auto;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
@@ -462,6 +469,7 @@ body{background:var(--bg)}
       <p><b>Weather and ride closures:</b> Smart standby reads the US National Weather Service hourly forecast for the park area. When thunderstorms or heavy rain are likely it plans outdoor rides, which close for lightning and sometimes heavy rain, before or after the storm, and indoor rides during it. A ride that goes down is planned again for after it is likely back: after the storm if weather is the likely cause, otherwise after a typical 30-minute breakdown. These are estimates; the park decides when rides reopen. When the live feed carries the park's own wait forecasts, they replace the typical-day crowd curve.</p>
       <p><b>Your picks and arrival:</b> tap <b>My day</b> at the top to choose the rides, shows and lunch break in your plan and how you get there. Mid-visit changes re-plan the rest of the day from where you are and keep the stops you finished; <b>Skip this stop</b> on a stop card drops just that one. Saved on this phone only. Height minimums are from Universal's ride height page; thrill levels are this app's rough guide. Arrival details (shuttle bus loop, Ride Share area, Helios Grand entrance) come from guides checked in December 2026, so follow park signs on the day.</p>
       <p><b>Food stop:</b> under <b>My day</b>, tick the lunch break to pick a place (quick service, table service, snacks or bars), a time (lunch, early or late lunch, dinner), ordering ahead in the Universal app, or a reservation time that the plan keeps fixed. The restaurant list, mobile ordering and reservations come from Universal and park guides checked in December 2026; line times are this app's estimates unless a posted wait shows. Places are located from OpenStreetMap.</p>
+      <p><b>Crowd level:</b> on the day of your visit it comes from live posted waits compared with this app's typical waits (5 of 10 means typical). For other days it is an estimate from the day of the week and the time of year (weights based on published Epic Universe wait-time analyses by TouringPlans and Disney Tourist Blog, 2026), US holidays and long weekends, Orlando school breaks (Orange County Public Schools calendar), the park's published hours for that date (ThemeParks.wiki) and the National Weather Service forecast when the date is within about a week. The plan scales its expected waits to match. It is a model, not a promise.</p>
       <p><b>Smart standby:</b> choose it under <b>My day</b> › Lines. The app then orders your remaining stops to finish soonest, using live posted waits, rides that are down or closed, show times, walking time on the mapped paths and a lunch window of 11:30 AM to 2:30 PM. Later waits are forecast with a typical-day crowd curve (quiet at opening, busiest early afternoon), scaled to today's live waits. It is a model, not a promise. Down rides move to the end and come back when they reopen. The plan re-checks every 2 minutes and whenever you tap ✓, and it only changes your next ride if the new choice saves 8 minutes or more. Switch back the same way; rides you've marked done stay done in both.</p>
       <p><b>Details:</b> walls, raised planters, railings, shrub beds, the Berk pier and cave mouths, statue spots and the Astronomica splash pad come from the same survey data and sit where they are mapped. Statues are shown as simple figures on plinths, not likenesses. Shrub and flower placement inside a bed, and the coaster trains, are illustrative. Stardust Racers is drawn in its yellow-gold paint.</p>
       <p><b>Motion:</b> water, fountains, the route arrows and the coaster trains move for 45 seconds after you last touch the map, then pause to save battery. If your phone is set to reduce motion, the map stays still.</p>
@@ -538,6 +546,9 @@ function swipeAway(el,o){if(!el)return;let s=null;const ax=o.dir==='right'?'x':'
 /*__AR_CORE__*/
 /*__PLANNER_CORE__*/
 /*__SETUP_CORE__*/
+</script>
+<script>
+/*__CROWD_CORE__*/
 </script>
 <script>
 {
@@ -735,7 +746,7 @@ function arrFrom(){if(!ARR||!ARR.fromLot)return null;const L=LOTS.find(l=>l.n===
 function parkPath(){const af=arrFrom();if(af)return walkRoute(af,STOPS[0].xy).path;if(ARR&&!ARR.car)return [];if(CAR){const r=walkRoute([CAR.x,CAR.y],STOPS[0].xy);return r.path}const i=WALK.findIndex(q=>q[0]===1160);return WALK.slice(Math.max(0,i))}
 let _pp=null,_ppk='';function parkPathCached(){const k=(CAR?CAR.x+','+CAR.y:'')+(ARR?ARR.id:'');if(!_pp||k!==_ppk){_pp=parkPath();_ppk=k}return _pp}
 function pathLen(p){let m=0;for(let i=1;i<p.length;i++)m+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return Math.round(m)}
-function saveCar(){if(!S.gps){say('Tap the locate arrow at the lower right first, wait for the blue dot, then save your car.');setTimeout(()=>say(''),6000);return}CAR={x:S.gps.x,y:S.gps.y,t:Date.now()};try{localStorage.setItem('epicCar',JSON.stringify(CAR))}catch(e){}_pp=null;routeKey='';occKey='';render();req();say('Car spot saved. Find › My car walks you back to it.');setTimeout(()=>say(''),5000)}
+function saveCar(){if(!S.gps){say('Tap the locate arrow at the lower right first, wait for the blue dot, then save your car.');sayClear(6000);return}CAR={x:S.gps.x,y:S.gps.y,t:Date.now()};try{localStorage.setItem('epicCar',JSON.stringify(CAR))}catch(e){}_pp=null;routeKey='';occKey='';render();req();say('Car spot saved. Find › My car walks you back to it.');sayClear(5000)}
 function clearCar(){CAR=null;try{localStorage.removeItem('epicCar')}catch(e){}_pp=null;routeKey='';occKey='';render();req()}
 /* fade any building that hides the active walk */
 let occKey='';const OC=new THREE.Raycaster();
@@ -777,7 +788,8 @@ function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const box
   if(cam.s>1.6)for(const b of BLD){if(!b.n||b.food||HT[b.n]===undefined)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],b.n.replace('Harry Potter and the ','').replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained').replace(': Bowser’s Challenge','').replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ',''),'500 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#3b4a43')}}
 
 
-function xray(){if(cam.t<0.05)return;ctx.save();ctx.globalAlpha=0.5;for(const pp of activePaths()){path(pp,0.2);ctx.setLineDash([6,7]);ctx.strokeStyle='#e0342b';ctx.lineWidth=2.5;ctx.stroke()}ctx.restore();ctx.setLineDash([])
+// the route seen through buildings (3D only), then the moving arrows along it (2D and 3D)
+function xray(){if(cam.t>=0.05){ctx.save();ctx.globalAlpha=0.5;for(const pp of activePaths()){path(pp,0.2);ctx.setLineDash([6,7]);ctx.strokeStyle='#e0342b';ctx.lineWidth=2.5;ctx.stroke()}ctx.restore();ctx.setLineDash([])}
   for(const p of activePaths()){let acc=0;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const fl=ANIM.on?(ANIM.t*9)%30:0;let d=((15+fl-acc)%30+30)%30;
     while(d<L){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;const s0=P(x,y,0.3),s1=P(x+(b[0]-a[0])/L,y+(b[1]-a[1])/L,0.3);if(s0[0]!==-9999&&s1[0]!==-9999){const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);const k=5;ctx.save();ctx.translate(s0[0],s0[1]);ctx.rotate(ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(-k*.7,-k*.75);ctx.lineTo(-k*.3,0);ctx.lineTo(-k*.7,k*.75);ctx.closePath();ctx.fill();ctx.restore()}d+=30}acc+=L}}}
 const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -920,7 +932,13 @@ const PLANINFO={t:0,crowd:null,finish:null,notes:[],live:false};
 const det_=(best,ci)=>{const k=best.seq.indexOf(ci);return k<0?null:best.det[k]};
 function liveC(ci){return liveDay()&&LIVE.map[norm(CSTEPS[ci].title)]||null}
 function parkOpen(){return liveDay()&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')}
-function crowdLevel(){if(!parkOpen())return null;let s=0,ty=0;for(const id in TYPWAIT){const x=liveC(CIDX[id]);const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number'){s+=w;ty+=TYPWAIT[id]*crowdM(nowMin())}}return ty?Math.max(1,Math.min(10,Math.round(5*s/ty))):null}
+function liveCrowd(){if(!parkOpen())return null;const pairs=[];for(const id in TYPWAIT){const x=liveC(CIDX[id]);const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')pairs.push({posted:w,typical:TYPWAIT[id]*crowdM(nowMin())})}return PARKCROWD.live(pairs)}
+/* crowd estimate for any date (labelled an estimate): day, season, holidays, school breaks, that day's hours and forecast */
+function crowdEst(date){if(!PACK.crowdModel||!PLANSETUP.isDate(date))return null;const h=date===VDAY.date?HOURS:hoursFor(date);
+  return PARKCROWD.estimate(PACK.crowdModel,date,{hoursMin:h.src==='schedule'?h.regClose-h.regOpen:null,rain:wxFor(date,h)})}
+function wxFor(date,h){try{return PARKCROWD.rainFor(WX.all,date,h.regOpen,h.regClose)}catch(e){return null}}
+function crowdFor(date){const l=date===TODAY()?liveCrowd():null;if(l!==null)return {level:l,word:PARKCROWD.word(l),reasons:[],live:true};return crowdEst(date)}
+function crowdLevel(){const l=liveCrowd();if(l!==null)return l;const e=crowdEst(VDAY.date);return e?e.level:null}
 function rideState(ci,Tnow){const id=CSTOPS[ci].id,x=liveC(ci),open=parkOpen();
   if(open&&x){if(x.status==='CLOSED'||x.status==='REFURBISHMENT')return {closed:true};if(x.status==='DOWN')return {down:true}}
   let base=null;if(open&&x&&x.queue&&x.queue.STANDBY&&typeof x.queue.STANDBY.waitTime==='number')base={w:x.queue.STANDBY.waitTime,at:Tnow};
@@ -955,7 +973,7 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk
   if(closed.length)notes.push(closed.map(ci=>CSTEPS[ci].short).join(', ')+' '+(closed.length>1?'are':'is')+' closed today.');
   if(MEAL.place&&det_(best,MCI)){const x=liveFood(MEAL.place);if(x&&parkOpen()&&x.status==='CLOSED')notes.push(MEAL.place.name+' shows as closed in the live data right now. Check the Universal app.');
     const dm=det_(best,MCI);if(MEAL.at!==null&&dm.arr>MEAL.at+PLANNER.RES_GRACE)notes.push(`You would reach ${MEAL.place.short||MEAL.place.name} after your ${fmt(MEAL.at)} table. Drop a ride or change the reservation time.`)}
-  const prevNext=PLANINFO.next;Object.assign(PLANINFO,{t:Date.now(),crowd,finish:best.det.length?best.det[best.det.length-1].end:null,notes,live:parkOpen(),from:fromLabel,next:best.seq[0],det,st,later,closed,estShows:todo.some(ci=>st[ci].show&&st[ci].show.est),fc:todo.some(ci=>st[ci].fc)});
+  const prevNext=PLANINFO.next;Object.assign(PLANINFO,{t:Date.now(),crowd,est:parkOpen()?null:crowdEst(VDAY.date),finish:best.det.length?best.det[best.det.length-1].end:null,notes,live:parkOpen(),from:fromLabel,next:best.seq[0],det,st,later,closed,estShows:todo.some(ci=>st[ci].show&&st[ci].show.est),fc:todo.some(ci=>st[ci].fc)});
   return {order,changed:prevNext!==undefined&&prevNext!==best.seq[0]}}
 /* Express (fixed) plan: the hand-made order, minus stops the visitor left out, re-timed to close the gaps */
 function fixedOrder(){const doneIds=Object.keys(DONEID);let ids=PLANSETUP.keepIds(CSTOPS.map(s=>s.id),SETUP.rides,doneIds);
@@ -986,15 +1004,15 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   syncDone();for(const d of DEST)if(d.sid)d.step=STOPS.findIndex(s=>s.id===d.sid);
   routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?Math.max(0,STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined)):ni}
 function replan(why){if(MODE!=='standby'){applyOrder(fixedOrder());return}const r=planStandby();applyOrder(r.order);
-  if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);setTimeout(()=>say(''),6000)}}}
+  if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);sayClear(6000)}}}
 function planLine(){const el=document.getElementById('plan');if(!el)return;const top=`<div class="plantop"><span><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${esc(hoursText(HOURS,true))}${HOURS.src==='typical'?' (usual)':''}</span>: ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food))} · ${esc(ARR?ARR.label:'')}</span></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Switch to Smart standby under <b>My day</b>. '+esc(hoursText(HOURS));return}
-  const p=PLANINFO;el.innerHTML=top+`<b>Smart standby plan</b>, from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits${p.fc?', with the park\'s own wait forecasts':''}.`:liveDay()?'The park is not open right now, so this uses typical waits for a busy December Saturday.':`Planned ${arriveMin()>OPEN?'from your '+fmt(arriveMin())+' arrival':'from opening at '+fmt(OPEN)} with typical waits (estimate). Live waits take over on the day.`} ${esc(hoursText(HOURS))}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
+  const p=PLANINFO;el.innerHTML=top+`<b>Smart standby plan</b>, from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits${p.fc?', with the park\'s own wait forecasts':''}.`:`${liveDay()?'The park is not open yet.':`Planned ${arriveMin()>OPEN?'from your '+fmt(arriveMin())+' arrival':'from opening at '+fmt(OPEN)}.`} ${p.est?`Expected crowd <b>${p.est.level}/10</b>, ${esc(p.est.word.toLowerCase())}${p.est.reasons.length?` (${esc(p.est.reasons.join(', '))})`:''}: an estimate, waits scaled to match.`:'Typical waits (estimate).'} Live waits take over on the day.`} ${esc(hoursText(HOURS))}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 2 min with live data.`}
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}const b=document.getElementById('lyMode')||document.createElement('b');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
 function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
   const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
-  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?('walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}</span></span>`;
+  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?(gpsWalkM(i)!==null&&!dn?'':'walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}<span class="gw">${gwText(i,dn,P0.k>=0&&!dn)}</span></span></span>`;
   doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');
   const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
@@ -1040,7 +1058,7 @@ function statusNews(prev,next){if(!LIVE.t)return '';const up=[],down=[];
   for(const a of PACK.attractions){if(a.kind!=='ride'||!chosen(a.id)||DONEID[a.id]!==undefined)continue;const ci=CIDX[a.id];if(ci===undefined)continue;const k=norm(CSTEPS[ci].title),p=prev[k],n=next[k];if(!p||!n)continue;
     if(p.status==='DOWN'&&n.status==='OPERATING')up.push(CSTEPS[ci].short);else if(p.status==='OPERATING'&&n.status==='DOWN')down.push(CSTEPS[ci].short)}
   const t=[];if(up.length)t.push(`${up.join(', ')} ${up.length>1?'are':'is'} back up${MODE==='standby'?' and back in your plan':''}.`);if(down.length)t.push(`${down.join(', ')} just went down${MODE==='standby'?'; the plan moves it to after it is likely back':''}.`);return t.join(' ')}
-async function pullLive(){try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/live`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const m={};for(const x of j.liveData||[])m[norm(x.name)]=x;const news=statusNews(LIVE.map,m);LIVE.map=m;LIVE.t=Date.now();LIVE.err='';if(MODE==='standby')replan(news?'news':'live');render();req();if(news){say(news);setTimeout(()=>say(''),9000)}}
+async function pullLive(){try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/live`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const m={};for(const x of j.liveData||[])m[norm(x.name)]=x;const news=statusNews(LIVE.map,m);LIVE.map=m;LIVE.t=Date.now();LIVE.err='';if(MODE==='standby')replan(news?'news':'live');render();req();if(news){say(news);sayClear(9000)}}
   catch(e){LIVE.err=/github\.io$/.test(location.hostname)?'Live waits could not load. Check your data connection.':'Live waits appear on your GitHub link of this map.'}}
 /* the park's published opening hours for the visit's month (ThemeParks.wiki schedule); cached on this phone for 6 hours */
 async function pullSchedule(date){date=date||VDAY.date;if(!PLANSETUP.isDate(date))return;const ym=date.slice(0,7),key='parkSched:'+PACK.id+':'+ym;
@@ -1054,9 +1072,9 @@ pullSchedule();
 pullLive();setInterval(()=>{if(!document.hidden)pullLive()},120000);setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>90000)pullLive()});
 function liveAgo(){const w=WX.t?` · Weather: ${PACK.weather.name}`:'';if(!LIVE.t)return (LIVE.err||'')+w;const m=Math.round((Date.now()-LIVE.t)/60000);return `Live data ${m<1?'just now':m+' min ago'} · Powered by ThemeParks.wiki${w}`}
 /* ---------- weather: hourly forecast for the park area -> storm risk for outdoor rides (estimate) ---------- */
-const WX={t:0,periods:null,risk:null,summary:'',err:''};const WXKEY='wx:'+PACK.id;
+const WX={t:0,periods:null,all:[],risk:null,summary:'',err:''};const WXKEY='wx:'+PACK.id;
 function wxRisk(){return WX.risk&&VDAY.date===TODAY()?WX.risk:null}
-function wxApply(raw){const today=TODAY();const ps=[];for(const p of raw||[]){const a=Date.parse(p.startTime),b=Date.parse(p.endTime);if(isNaN(a)||isNaN(b))continue;const ta=parkTime(a),tb=parkTime(b);if(ta.date!==today)continue;
+function wxApply(raw){const today=TODAY();const ps=[];WX.all=[];for(const p of raw||[]){const a=Date.parse(p.startTime),b=Date.parse(p.endTime);if(isNaN(a)||isNaN(b))continue;const ta=parkTime(a),tb=parkTime(b);WX.all.push({date:ta.date,min:ta.min,pop:p.probabilityOfPrecipitation&&typeof p.probabilityOfPrecipitation.value==='number'?p.probabilityOfPrecipitation.value:0,thunder:/thunder|t-storm/i.test(p.shortForecast||'')});if(ta.date!==today)continue;
     ps.push({start:ta.min,end:tb.date===today?tb.min:1440,pop:p.probabilityOfPrecipitation&&typeof p.probabilityOfPrecipitation.value==='number'?p.probabilityOfPrecipitation.value:0,thunder:/thunder|t-storm/i.test(p.shortForecast||'')})}
   WX.periods=ps;WX.risk=ps.length?PLANNER.stormRisk(ps):null;
   const bad=ps.filter(p=>((p.thunder&&p.pop>=30)||p.pop>=60)&&p.end>OPEN&&p.start<CLOSE);WX.summary=bad.length?`${bad.some(p=>p.thunder)?'thunderstorms':'heavy rain'} possible ${fmt(Math.max(OPEN,bad[0].start))} to ${fmt(Math.min(CLOSE,bad[bad.length-1].end))}.`:''}
@@ -1142,10 +1160,10 @@ function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.web
   if(head===null)head=h;else{const d=((h-head+540)%360)-180;head=(head+d*0.25+360)%360}S.head=head;if(headOn){cam.a=-head*Math.PI/180;comp()}req()}
 function headMode(on){headOn=on;compB.classList.toggle('on',on);compB.setAttribute('aria-pressed',on);if(!on){cam.a=0;comp();req()}}
 compB.onclick=async()=>{if(headOn){headMode(false);return}
-  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);try{if(iOS&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){say('Compass permission was declined.');setTimeout(()=>say(''),5000);return}}}catch(e){}
+  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);try{if(iOS&&typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){say('Compass permission was declined.');sayClear(5000);return}}}catch(e){}
   if(!oriOn){window.addEventListener('deviceorientationabsolute',onOri,true);window.addEventListener('deviceorientation',onOri,true);oriOn=true}
   headMode(true);if(head!==null){cam.a=-head*Math.PI/180;comp();req()}
-  const t0=Date.now();setTimeout(()=>{if(headOn&&lastEv<t0){headMode(false);say(window.isSecureContext?'No compass reading from this phone. Try waving it in a figure 8 to calibrate, then tap the compass again.':'The compass needs the https link of this map in Chrome.');setTimeout(()=>say(''),6000)}},2500)};
+  const t0=Date.now();setTimeout(()=>{if(headOn&&lastEv<t0){headMode(false);say(window.isSecureContext?'No compass reading from this phone. Try waving it in a figure 8 to calibrate, then tap the compass again.':'The compass needs the https link of this map in Chrome.');sayClear(6000)}},2500)};
 const stopHead=()=>{if(headOn)headMode(false)};
 
 const ptrs=new Map();let last=null;
@@ -1159,8 +1177,15 @@ const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Ma
 cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
 const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');const locSet=s=>{locB.setAttribute('aria-label',s);locB.title=s};let watch=null,follow=false,followSaved=null,autoFollowDone=false;
-function say(t){msg.textContent=t;msg.style.display=t?'block':'none'}
-function distText(){if(!S.gps||S.step===0)return;const s=STOPS[S.step].xy;const l2=nowB.querySelector('.l2');if(!l2)return;let g=l2.querySelector('.gd');if(!g){g=document.createElement('span');g.className='gd';l2.appendChild(g)}g.textContent=` · ${Math.round(Math.hypot(S.gps.x-s[0],S.gps.y-s[1]))} m away`}
+let SAYK=0;function say(t){SAYK++;msg.textContent=t;msg.style.display=t?'block':'none'}
+// clear a notice later, unless a newer one has replaced it by then
+function sayClear(ms){const k=SAYK;setTimeout(()=>{if(k===SAYK)say('')},ms)}
+/* walking time from where you are now (GPS on the mapped paths); without a fix the plan's walk from the previous stop shows */
+const GW={key:'',m:null};
+function gpsWalkM(i){if(!S.gps||!i||!inPark(S.gps.x,S.gps.y)||!STOPS[i])return null;const key=i+':'+Math.round(S.gps.x/6)+':'+Math.round(S.gps.y/6);
+  if(GW.key!==key){GW.key=key;try{const r=walkRoute([S.gps.x,S.gps.y],STOPS[i].xy);GW.m=r&&Number.isFinite(r.m)?r.m:null}catch(e){GW.m=null}}return GW.m}
+function gwText(i,dn,after){const m=dn?null:gpsWalkM(i);if(m===null)return '';return `${after?' · ':''}${m<25?'you\'re here':'walk ~'+Math.max(1,Math.ceil(m/65))+' min from you'}`}
+function distText(){const g=nowB.querySelector('.gw');if(!g)return;const i=S.step,P0=proj(),dn=DONE[i]!==undefined;const t=gwText(i,dn,P0.k>=0&&!dn);if(g.textContent!==t)g.textContent=t}
 // INAPP: running inside the mobile app shell (Capacitor), not a browser tab.
 const INAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 // Follow me keeps the map on you; Unfollow puts the map back exactly where it was before.
@@ -1174,10 +1199,10 @@ locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no loc
   try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};
     const inside=inPark(x,y);say(inside?'':`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);
     if(!follow&&inside&&!autoFollowDone){autoFollowDone=true;setFollow(true)}else if(follow&&inside){cam.x=x;cam.y=y}
-    locSet(follow?'Unfollow':'Follow me');distText();if(S.custom&&S.custom.gps&&Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok});custText()}req()},
+    locSet(follow?'Unfollow':'Follow me');distText();if(S.custom&&inPark(x,y)&&(!S.custom.gps||Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25)){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok,gps:true});custText()}req()},
     err=>{say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):S.gps?'GPS signal is weak right now. The map shows your last position.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');
       // a lost signal or a slow fix is temporary: keep watching. Only a blocked permission stops it.
-      if(err.code===1){watch!==null&&navigator.geolocation.clearWatch(watch);watch=null;setFollow(false);locSet('Locate me')}else if(S.gps)setTimeout(()=>say(''),6000)},
+      if(err.code===1){watch!==null&&navigator.geolocation.clearWatch(watch);watch=null;setFollow(false);locSet('Locate me')}else if(S.gps)sayClear(6000)},
     {enableHighAccuracy:true,maximumAge:3000,timeout:20000})}catch(e){say('Location is not available in this view. Open the https link in Chrome.')}};
 
 /* ---------- night mode: dim warm light, dark sky; your red route stays the brightest thing ---------- */
@@ -1194,7 +1219,7 @@ function setNight(on){NIGHT=on;if(on)document.documentElement.dataset.night='1';
   document.querySelectorAll('meta[name=theme-color]').forEach((m,k)=>{m.content=on?'#0c0907':(k?'#0a0f24':'#eef1f8')});
   const b=document.getElementById('nightB');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
   try{localStorage.setItem('mapNight',on?'1':'0')}catch(e){}nightScene();req()}
-document.getElementById('nightB').onclick=()=>{setNight(!NIGHT);say(NIGHT?'Night mode: a dim map for dark queues. Your route stays red. ':'');if(NIGHT)setTimeout(()=>say(''),6000)};
+document.getElementById('nightB').onclick=()=>{setNight(!NIGHT);say(NIGHT?'Night mode: a dim map for dark queues. Your route stays red. ':'');if(NIGHT)sayClear(6000)};
 
 /* ---------- camera for the AR view; frames never leave the phone ---------- */
 const CAMM={stream:null,users:new Set()};
@@ -1215,14 +1240,14 @@ function arHint(t){const h=document.getElementById('arHint');h.firstChild.textCo
 function arOri(e){if(!(e.absolute||e.type==='deviceorientationabsolute')||e.alpha===null)return;const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
   AR.axes=ARVIEW.smoothAxes(AR.axes,ARVIEW.cameraAxes(e.alpha,e.beta,e.gamma,so),REDUCED?0.6:0.3);AR.lastOri=Date.now()}
 async function arOpen(){if(AR.on)return;
-  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){say('AR walking arrows work on Android for now. iPhone support comes with the iPhone app.');setTimeout(()=>say(''),6000);return}
+  if(/iPhone|iPad|iPod/.test(navigator.userAgent)){say('AR walking arrows work on Android for now. iPhone support comes with the iPhone app.');sayClear(6000);return}
   info.classList.remove('open');pop.style.display='none';findEl.style.display='none';
   AR.on=true;AR.axes=null;AR.path=null;arM.width=arM.width;AR.t0=Date.now();arEl.classList.remove('live','err');arEl.hidden=false;arHint('');
   if(watch===null)locB.click();
   window.addEventListener('deviceorientationabsolute',arOri,true);window.addEventListener('deviceorientation',arOri,true);
   try{const st=await camOpen('ar');if(!AR.on){camClose('ar');return}arV.srcObject=st;await arV.play().catch(()=>{});arHint('')}
   catch(e){arEl.classList.add('err');arHint(camMsg(e))}
-  clearTimeout(AR.timer);AR.timer=setTimeout(()=>{if(AR.on){arClose();say(`AR closed after ${AR_MAX_MIN} minutes to save battery. Tap AR to open it again.`);setTimeout(()=>say(''),7000)}},AR_MAX_MIN*60000);
+  clearTimeout(AR.timer);AR.timer=setTimeout(()=>{if(AR.on){arClose();say(`AR closed after ${AR_MAX_MIN} minutes to save battery. Tap AR to open it again.`);sayClear(7000)}},AR_MAX_MIN*60000);
   arLoop()}
 function arClose(){if(!AR.on)return;AR.on=false;arEl.hidden=true;arEl.classList.remove('live','err');clearTimeout(AR.timer);cancelAnimationFrame(AR.raf);AR.raf=0;
   window.removeEventListener('deviceorientationabsolute',arOri,true);window.removeEventListener('deviceorientation',arOri,true);
@@ -1425,9 +1450,9 @@ function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.d
   else if(D.newDay)m=`New day, ${PLANSETUP.dayLabel(VDAY.date,TODAY())}: ${PLANSETUP.summary(PACK,rides,SETUP.food)}.${Object.keys(DONEID).length?'':' Nothing done yet.'}`;
   else if(dayChanged)m=`Switched from ${oldLabel} to ${PLANSETUP.dayLabel(VDAY.date,TODAY())}.`;
   else{const bits=[];if(foodChanged&&rides.includes(MEALID))bits.push(PLANSETUP.summary(PACK,[MEALID],SETUP.food));if(df.added.length)bits.push('added '+df.added.map(nm).join(', '));if(df.removed.length)bits.push('removed '+df.removed.map(nm).join(', '));if(arrChanged)bits.push('arriving by '+ARR.label.toLowerCase());if(atChanged)bits.push(D.arriveAt===null?'arriving before opening':'arriving at '+fmt(D.arriveAt));m=bits.length?'Plan updated: '+bits.join('; ')+'.':'Plan unchanged.'}
-  say(m);setTimeout(()=>say(''),7000);setupChip.focus()}
+  say(m);sayClear(7000);setupChip.focus()}
 function skipStop(i){const id=STOPS[i].id,name=STEPS[i].short;SETUP.rides=SETUP.rides.filter(x=>x!==id);saveSetup();PLANINFO.next=undefined;replan();render();focus(S.step);
-  say(`Skipped ${name}. Add it back under My day.`);setTimeout(()=>say(''),7000)}
+  say(`Skipped ${name}. Add it back under My day.`);sayClear(7000)}
 setupGo.onclick=commitSetup;document.getElementById('setupX').onclick=closeSetup;setupChip.onclick=()=>openSetup(false);
 setupEl.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSetup()}});
 setupEl.addEventListener('click',e=>{if(e.target===setupEl)closeSetup()});
@@ -1454,7 +1479,7 @@ swipeAway(document.getElementById('find'),{dir:'up',skip:'#fres',onClose:()=>doc
 swipeAway(toast,{dir:'down',onClose:()=>toast.classList.remove('show')});
 swipeAway(document.getElementById('cust'),{dir:'down',onClose:()=>document.getElementById('custX').click()});
 swipeAway(msg,{dir:'down',onClose:()=>say('')});
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -1493,6 +1518,7 @@ const IC={
   bin:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
   check:'<svg class="chev" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   day:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  people:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><path d="M2.5 19c.4-3.6 3-5.6 6.5-5.6s6.1 2 6.5 5.6z" fill="currentColor"/><circle cx="16.8" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M15.6 13.6c3.3-.3 5.6 1.5 6 4.9h-4.4c-.2-2-.8-3.6-1.6-4.9z" fill="currentColor" opacity=".7"/></svg>',
   left:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   right:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   spark:'<svg class="spark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2 6.5L20.5 11 14 13l-2 7-2-7-6.5-2L10 8.5z" fill="#fff" opacity=".9"/><path d="M19 2.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff" opacity=".7"/></svg>'};
@@ -1513,15 +1539,16 @@ function gridHTML(o,opt){const t=today(),cells=PARKVISITS.monthGrid(o.y,o.m,WK0)
     const vs=PARKVISITS.on(V,c.date),sel=opt.sel===c.date,off=opt.min&&c.date<opt.min,has=vs.length&&!sel;
     const cls=['d',c.date<t?'past':'',c.date===t?'today':'',has?'has':'',sel?'sel':'',off?'off':''].filter(Boolean).join(' ');
     const lab=`${dLong(c.date)}${c.date===t?', today':''}${sel?', selected':''}${vs.length?': '+vs.map(v=>parkOf(v.park).short).join(' and '):''}`;
-    h+=`<button type="button" class="${cls}" data-d="${c.date}"${has?` style="--pc:${colOf(parkOf(vs[0].park)).bg}"`:''} aria-label="${esc(lab)}"${c.date===t?' aria-current="date"':''}${off?' disabled':''}><span class="n">${c.day}</span></button>`}
+    const cr=!off&&c.date>=t&&M&&M.crowdFor?M.crowdFor(c.date):null,cd=cr?(cr.level<=3?1:cr.level<=6?2:3):0;
+    h+=`<button type="button" class="${cls}" data-d="${c.date}"${has?` style="--pc:${colOf(parkOf(vs[0].park)).bg}"`:''} aria-label="${esc(lab+(cr?`. Expected crowd ${cr.level} of 10, ${cr.word.toLowerCase()} (estimate)`:''))}"${c.date===t?' aria-current="date"':''}${off?' disabled':''}><span class="n">${c.day}</span>${cd?`<span class="cr c${cd}" aria-hidden="true"><i></i><i></i><i></i></span>`:''}</button>`}
   return {h,rows}}
 function calHTML(mon,opt,label){const g=gridHTML(mon,opt),lo=opt.min?ymOf(opt.min):ymOf(today());
-  return `<div class="group mcal" role="group" aria-label="${esc(label)}"><div class="hmon"><h2>${monTitle(mon)}</h2><button type="button" data-mon="-1" aria-label="Previous month"${ymN(mon)<=ymN(lo)?' disabled':''}>${IC.left}</button><button type="button" data-mon="1" aria-label="Next month"${ymN(mon)>=ymN(monHi())?' disabled':''}>${IC.right}</button></div><div class="hwk" aria-hidden="true">${WKH}</div><div class="hgrid" style="--rows:${g.rows}">${g.h}</div></div>`}
+  return `<div class="group mcal" role="group" aria-label="${esc(label)}"><div class="hmon"><h2>${monTitle(mon)}</h2><button type="button" data-mon="-1" aria-label="Previous month"${ymN(mon)<=ymN(lo)?' disabled':''}>${IC.left}</button><button type="button" data-mon="1" aria-label="Next month"${ymN(mon)>=ymN(monHi())?' disabled':''}>${IC.right}</button></div><div class="hwk" aria-hidden="true">${WKH}</div><div class="hgrid" style="--rows:${g.rows}">${g.h}</div><p class="crkey" aria-hidden="true"><span class="cr c1"><i></i><i></i><i></i></span>quieter<span class="cr c3"><i></i><i></i><i></i></span>busier · estimate</p></div>`}
 // home: upcoming visits only; tap a card to open its plan, the pencil to edit it
 function drawVisits(){const t=today(),list=PARKVISITS.upcoming(V,t);
   vis.innerHTML=list.map(v=>{const p=parkOf(v.park),c=colOf(p),n=PARKVISITS.daysBetween(t,v.date);
     const kick=n===0?'Today':n===1?'Tomorrow':`In ${n} days`;
-    return `<div class="vc${v.id===popId?' pop':''}" role="listitem" style="--c1:${c.bg}"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the plan: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span class="vt"><small>${esc(kick)}</small><b>${esc(p.short)}</b><span>${esc(dLabel(v.date))}</span></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit ${esc(p.short)}, ${esc(dLong(v.date))}">${IC.pen}</button></div>`}).join('');popId=null}
+    return `<div class="vc${v.id===popId?' pop':''}" role="listitem" style="--c1:${c.bg}"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the plan: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span class="vt"><small>${esc(kick)}</small><b>${esc(p.short)}</b><span>${esc(dLabel(v.date))}${(()=>{const cr=M&&M.crowdFor?M.crowdFor(v.date):null;return cr?` · <span class="vcr" aria-label="Expected crowd ${cr.level} of 10${cr.live?' from live waits':', estimate'}">${IC.people}${esc(cr.word)}</span>`:''})()}</span></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit ${esc(p.short)}, ${esc(dLong(v.date))}">${IC.pen}</button></div>`}).join('');popId=null}
 function draw(){drawVisits()}
 
 /* full-screen pages over home: add a visit (day, then park), edit a visit */
