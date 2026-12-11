@@ -98,7 +98,7 @@ async def main():
             # search: scrolling the results up must not drag the search box away
             await pg.click('#lyFind');await pg.wait_for_timeout(700)
             top0=await pg.evaluate("document.getElementById('find').getBoundingClientRect().top")
-            await swipe(pg,'#fres button:nth-child(3)',0,-200);await pg.wait_for_timeout(500)
+            await swipe(pg,'#fres .fr:nth-child(3) .fgo',0,-200);await pg.wait_for_timeout(500)
             top1=await pg.evaluate("document.getElementById('find').getBoundingClientRect().top")
             check(await pg.is_visible('#find') and abs(top1-top0)<1,f'scrolling the search list leaves the box in place ({top0} -> {top1})')
             await swipe(pg,'#find .frow',0,-120);await pg.wait_for_timeout(600)

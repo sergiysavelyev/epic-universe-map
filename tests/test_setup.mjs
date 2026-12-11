@@ -56,7 +56,7 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false } });
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [] });
   assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.length);
 });
 
@@ -215,4 +215,36 @@ test('plan start: a future day starts at opening or arrival and never uses the l
   assert.deepEqual(P.planStart({ ...o, date: '2026-12-19', arrive: 750 }), { t0: 750, live: false }, 'a later arrival starts the plan then');
   assert.deepEqual(P.planStart({ ...o, date: '2026-12-09', now: 700, arrive: 540 }), { t0: 700, live: true }, 'today: from now');
   assert.deepEqual(P.planStart({ ...o, date: '2026-12-09', now: 560, arrive: 750 }), { t0: 750, live: true }, 'today, before a late arrival: from the arrival');
+});
+
+test('own stops: ride again, any mapped place, kept valid', () => {
+  let a = P.setRideTimes([], 'stardust', 3);
+  assert.deepEqual(a.map(x => x.id), ['again:stardust:2', 'again:stardust:3']);
+  assert.equal(P.rideTimes(a, 'stardust'), 3);
+  assert.equal(P.rideTimes(a, 'mine'), 1);
+  assert.equal(P.setRideTimes(a, 'stardust', 9).length, P.MAX_RIDES - 1, 'capped');
+  assert.deepEqual(P.setRideTimes(a, 'stardust', 1), [], 'back to once');
+  const sb = P.placeStop(PACK, { n: 'Starbucks', k: 'Food', xy: [379.6, 538.2] });
+  assert.equal(sb.dining, 'starbucks');
+  assert.equal(sb.min, PACK.dining.places.find(p => p.id === 'starbucks').mealMin);
+  assert.match(sb.id, /^place:starbucks@380,538$/);
+  const shop = P.placeStop(PACK, { n: 'Mario Motors', k: 'Shop', xy: [437, 698] });
+  assert.equal(shop.min, 15); assert.equal(shop.dining, undefined);
+  a = P.addStop(a, sb); a = P.addStop(a, sb); a = P.addStop(a, shop);
+  assert.equal(a.length, 4, 'no duplicates');
+  assert.deepEqual(P.removeStop(a, sb.id).map(x => x.id), ['again:stardust:2', 'again:stardust:3', shop.id]);
+  // saved lists are checked against the pack
+  const bad = [sb, { id: 'again:show1:2', again: 'show1' }, { id: 'again:nope:2', again: 'nope' }, { id: 'again:mine:7', again: 'mine' }, { id: 'place:x', name: '', xy: [1, 2] }, { id: 'place:y', name: 'Y', xy: [1, NaN] }, sb, { id: 'again:mine:2', again: 'mine' }];
+  assert.deepEqual(P.normalizeAdds(PACK, bad).map(x => x.id), [sb.id, 'again:mine:2']);
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], adds: [shop] }).setup.adds, [shop]);
+  assert.equal(P.summary(PACK, ['stardust', 'lunch'], null, P.addStop(P.setRideTimes([], 'stardust', 2), sb)), '2 rides, lunch, Starbucks');
+  assert.equal(P.summary(PACK, ['mine'], null, P.setRideTimes([], 'stardust', 2)), '1 ride', 'a repeat of a ride left out does not count');
+});
+
+test('insertCheapest puts a stop where it adds the least walking', () => {
+  const pos = { s: 0, a: 10, b: 20, c: 30, x: 21 };
+  const d = (p, q) => Math.abs(pos[p] - pos[q]);
+  assert.deepEqual(P.insertCheapest(['s', 'a', 'b', 'c'], 'x', d), ['s', 'a', 'b', 'x', 'c']);
+  assert.deepEqual(P.insertCheapest(['s', 'a', 'b', 'c'], 'x', d, 4), ['s', 'a', 'b', 'c', 'x'], 'not before min');
+  assert.deepEqual(P.insertCheapest(['s'], 'x', d), ['s', 'x']);
 });

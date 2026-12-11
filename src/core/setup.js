@@ -8,6 +8,10 @@
  * food describes the meal break: { place: diningId|null, slot: mealSlotId, at: minute|null, ahead: bool }
  *   place null = no preference (the plan's default spot), at = reservation time (table service only),
  *   ahead = order ahead in the park's app where the place offers it.
+ * adds = the visitor's own extra stops, in the order they were added:
+ *   { id: 'again:<rideId>:<n>', again: rideId }            ride number n (2, 3 or 4) of a chosen ride
+ *   { id: 'place:<key>', name, kind, xy: [x, y], min, dining? } any mapped place (a coffee shop, a store)
+ *     min = minutes planned there (an estimate), dining = the pack's dining id when the place is one of them
  */
 const PLANSETUP = (function () {
   const VERSION = 1;
@@ -52,7 +56,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null) };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [] };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -115,7 +119,74 @@ const PLANSETUP = (function () {
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra) }, fresh: false };
+    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds) }, fresh: false };
+  }
+
+
+  /* ---------- the visitor's own stops: rides again and any mapped place ---------- */
+  const MAX_ADDS = 20, MAX_RIDES = 4; // up to 4 rides of the same attraction in one day
+  const STAY = { Food: 20, Shop: 15 }; // default minutes at a place (estimate); anything else 10
+
+  const isRide = (pack, id) => pack.attractions.some(a => a.id === id && a.kind === 'ride');
+
+  function normalizeAdds(pack, list) {
+    const out = [], seen = new Set();
+    for (const x of Array.isArray(list) ? list : []) {
+      if (!x || typeof x !== 'object' || typeof x.id !== 'string' || seen.has(x.id) || out.length >= MAX_ADDS) continue;
+      if (x.again) {
+        const m = x.id.match(/^again:(.+):(\d+)$/);
+        if (!m || m[1] !== x.again || !isRide(pack, x.again) || +m[2] < 2 || +m[2] > MAX_RIDES) continue;
+        out.push({ id: x.id, again: x.again });
+      } else {
+        const ok = /^place:/.test(x.id) && typeof x.name === 'string' && x.name.trim() && Array.isArray(x.xy) && x.xy.length === 2 && x.xy.every(Number.isFinite);
+        if (!ok) continue;
+        const min = Number.isFinite(x.min) ? Math.max(5, Math.min(180, Math.round(x.min))) : 10;
+        const p = { id: x.id, name: x.name.trim().slice(0, 80), kind: typeof x.kind === 'string' ? x.kind.slice(0, 20) : '', xy: [x.xy[0], x.xy[1]], min };
+        if (typeof x.dining === 'string' && place(pack, x.dining)) p.dining = x.dining;
+        out.push(p);
+      }
+      seen.add(x.id);
+    }
+    return out;
+  }
+
+  // How many times a ride is planned (1 = once).
+  function rideTimes(adds, rideId) { return 1 + (adds || []).filter(x => x.again === rideId).length; }
+
+  // Set how many times a ride is planned, 1 to MAX_RIDES. Other stops keep their order.
+  function setRideTimes(adds, rideId, times) {
+    const n = Math.max(1, Math.min(MAX_RIDES, Math.round(times) || 1));
+    const out = (adds || []).filter(x => x.again !== rideId);
+    for (let k = 2; k <= n; k++) out.push({ id: 'again:' + rideId + ':' + k, again: rideId });
+    return out;
+  }
+
+  /* A mapped place as a stop: d = { n: name, k: kind, xy }. Dining places from the pack get
+   * their meal length and typical line (estimates). */
+  function placeStop(pack, d) {
+    const key = String(d.n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '@' + Math.round(d.xy[0]) + ',' + Math.round(d.xy[1]);
+    const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const din = places(pack).find(p => nm(p.osm || p.name) === nm(d.n) || nm(p.name) === nm(d.n));
+    const s = { id: 'place:' + key, name: String(d.n), kind: d.k || '', xy: [d.xy[0], d.xy[1]], min: din ? din.mealMin : (STAY[d.k] || 10) };
+    if (din) s.dining = din.id;
+    return s;
+  }
+
+  // Add a stop (no-op if it is already there or the list is full); remove one by id.
+  function addStop(adds, s) { const a = adds || []; return a.some(x => x.id === s.id) || a.length >= MAX_ADDS ? a.slice() : a.concat(s); }
+  function removeStop(adds, id) { return (adds || []).filter(x => x.id !== id); }
+
+  /* Fit one extra stop into a fixed order where it adds the least walking.
+   * order: keys with order[0] the start, which stays first; dist(a, b) = metres.
+   * min: earliest position allowed (e.g. after the ride it repeats). */
+  function insertCheapest(order, x, dist, min) {
+    let best = order.length, bc = Infinity;
+    for (let k = Math.max(1, min || 1); k <= order.length; k++) {
+      const a = order[k - 1], b = order[k];
+      const c = dist(a, x) + (b === undefined ? 0 : dist(x, b) - dist(a, b));
+      if (c < bc - 1e-9) { bc = c; best = k; }
+    }
+    return order.slice(0, best).concat(x, order.slice(best));
   }
 
   function arrivalMode(pack, id) {
@@ -160,10 +231,13 @@ const PLANSETUP = (function () {
   }
 
   // Short line for the plan card, e.g. "8 rides, 2 shows, lunch" or "..., dinner at Atlantic 6:00 PM".
-  function summary(pack, ids, food) {
+  function summary(pack, ids, food, adds) {
     const by = {}; for (const a of pack.attractions) by[a.id] = a;
     let r = 0, s = 0, m = false;
     for (const id of ids) { const a = by[id]; if (!a) continue; if (a.kind === 'ride') r++; else if (a.kind === 'show') s++; else if (a.kind === 'meal') m = true; }
+    const own = (adds || []).filter(x => !x.again || ids.includes(x.again));
+    r += own.filter(x => x.again).length;
+    const pl = own.filter(x => !x.again);
     const parts = [];
     if (r) parts.push(r + (r === 1 ? ' ride' : ' rides'));
     if (s) parts.push(s + (s === 1 ? ' show' : ' shows'));
@@ -173,6 +247,7 @@ const PLANSETUP = (function () {
       if (ml.at !== null) t += ' ' + fmt(ml.at);
       parts.push(t);
     }
+    if (pl.length) parts.push(pl.length <= 2 ? pl.map(x => x.name).join(', ') : pl.length + ' of your own stops');
     return parts.length ? parts.join(', ') : 'nothing chosen yet';
   }
 
@@ -305,6 +380,6 @@ const PLANSETUP = (function () {
   }
 
   return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
-    places, place, placeGroups, meal, moveByTime };
+    places, place, placeGroups, meal, moveByTime, normalizeAdds, rideTimes, setRideTimes, placeStop, addStop, removeStop, insertCheapest, MAX_RIDES };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

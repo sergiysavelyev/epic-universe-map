@@ -154,7 +154,9 @@
     "id": "express",
     "name": "Universal Express",
     "plan": "Express plan",
-    "planHint": "A fixed order built around an Express Pass"
+    "planHint": "A fixed order built around an Express Pass",
+    "repeatNote": "A one-time-per-ride Universal Express pass covers one ride on each attraction, so this plan counts the standby line for repeats (an Unlimited pass covers repeats too).",
+    "repeatSource": "Universal Express Unlimited vs one-time-per-ride products, attractiontickets.com and headout.com, checked 2026-12-11"
   },
   "riderHeights": [
     {
