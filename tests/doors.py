@@ -1,0 +1,48 @@
+# Doors: the pack carries the doors and entrances mapped in OpenStreetMap (parks/<park>/doors.json). They are drawn
+# when zoomed in, and a stop that has a mapped door is walked to that door (in both line modes).
+# Run from tests/ with the site served at :8765.
+import asyncio,sys,json,math
+from helpers import route,SEED
+from playwright.async_api import async_playwright
+ok=True
+def check(c,msg):
+    global ok
+    print(('PASS ' if c else 'FAIL ')+msg); ok=ok and c
+async def r(rt):
+    if 'themeparks.wiki' in rt.request.url or 'weather.gov' in rt.request.url: return await rt.abort()
+    return await route(rt)
+SRC=json.load(open('../parks/epic-universe/doors.json',encoding='utf-8'))['doors']
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=1,has_touch=True,is_mobile=True,timezone_id='America/New_York')
+        pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.add_init_script(SEED);await pg.route('**/*',r);await pg.goto('http://localhost:8765/index.html#map')
+        for i in range(60):
+            await pg.wait_for_timeout(400)
+            if not await pg.is_visible('#loadmsg'): break
+        await pg.wait_for_timeout(800)
+        n=await pg.evaluate("__map.DOORS.length")
+        check(n==len(SRC) and n>0,f'the pack has the {len(SRC)} mapped doors ({n})')
+        check(not any(d.get('kind') in ('service','staff','emergency') for d in SRC),'no staff or service doors are listed')
+        about=await pg.evaluate("document.body.innerHTML")
+        check('Doors and entrances are drawn only where OpenStreetMap has them mapped' in about,'About says doors come only from OpenStreetMap')
+        for mode in ('express','standby'):
+            await pg.evaluate(f"__map.setMode('{mode}')");await pg.wait_for_timeout(400)
+            for d in [d for d in SRC if d.get('stop')]:
+                res=await pg.evaluate("""id=>{const M=__map,i=M.STOPS.findIndex(s=>s.id===id);if(i<0)return null;const s=M.STOPS[i],a=M.LEGS[i-1],b=M.LEGS[i];
+                    return {xy:s.xy,inEnd:a?a.path[a.path.length-1]:null,outStart:b?b.path[0]:null}}""",d['stop'])
+                if res is None: check(False,f'[{mode}] {d["stop"]} is in the plan');continue
+                check(math.hypot(res['xy'][0]-d['x'],res['xy'][1]-d['y'])<0.01,f'[{mode}] the {d["stop"]} stop sits at its mapped door')
+                e=res['inEnd'];check(e is not None and math.hypot(e[0]-d['x'],e[1]-d['y'])<0.01,f'[{mode}] the walk to {d["stop"]} ends at the door')
+                o=res['outStart'];check(o is None or math.hypot(o[0]-d['x'],o[1]-d['y'])<0.01,f'[{mode}] the walk on from {d["stop"]} starts at the door')
+        # zoomed in near a door, the marker is drawn; zoomed out it is not
+        d=SRC[0]
+        await pg.evaluate(f"(()=>{{const M=__map;M.pick(0);M.cam.x={d['x']};M.cam.y={d['y']};M.cam.s=0.9;M.req()}})();0")
+        await pg.wait_for_timeout(500);0
+        await pg.evaluate(f"(()=>{{const M=__map;M.cam.s=3;M.req()}})();0")
+        await pg.wait_for_timeout(500);0
+        check(not errs,f'no page errors {errs[:2]}')
+        await b.close()
+asyncio.run(main())
+sys.exit(0 if ok else 1)

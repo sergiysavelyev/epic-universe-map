@@ -17,6 +17,8 @@ PARKDIR='../parks/epic-universe/'
 PACK=json.load(open(PARKDIR+'park.json',encoding='utf-8'))
 PACK['attractions']=json.load(open(PARKDIR+'attractions.json',encoding='utf-8'))['attractions']
 PACK.pop('_about',None)
+# doors and entrances from OpenStreetMap (tools/osm-check/entrances.py), when the park has them
+if os.path.exists(PARKDIR+'doors.json'):PACK['doors']=json.load(open(PARKDIR+'doors.json',encoding='utf-8'))['doors']
 # Park catalog for the home calendar: every park pack in parks/, with just what the calendar shows.
 # Only the pack loaded above has its map in this page; the others are listed as coming later.
 PARKS=[]

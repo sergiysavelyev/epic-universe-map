@@ -1,0 +1,57 @@
+{
+ "_about": "Doors and entrances mapped in OpenStreetMap (entrance=* nodes), projected to the map metres. Staff and service doors are left out. From tools/osm-check/entrances.py; © OpenStreetMap contributors, ODbL.",
+ "fetched": "2026-12-11 23:02 UTC",
+ "doors": [
+  {
+   "osm": "node/8631824071",
+   "x": 200.5,
+   "y": 519.6,
+   "kind": "main",
+   "name": "Monsters Unchained: The Frankenstein Experiment",
+   "stop": "monsters"
+  },
+  {
+   "osm": "node/11922801227",
+   "x": 392.5,
+   "y": 678.4,
+   "kind": "door",
+   "name": ""
+  },
+  {
+   "osm": "node/11922801228",
+   "x": 381.2,
+   "y": 694.2,
+   "kind": "door",
+   "name": ""
+  },
+  {
+   "osm": "node/11923946393",
+   "x": 461.0,
+   "y": 603.2,
+   "kind": "gate",
+   "name": "Super Nintendo World Portal"
+  },
+  {
+   "osm": "node/11998053242",
+   "x": 572.2,
+   "y": 512.8,
+   "kind": "gate",
+   "name": "How To Train Your Dragon: Isle of Berk Portal"
+  },
+  {
+   "osm": "node/11998054915",
+   "x": 316.9,
+   "y": 476.3,
+   "kind": "gate",
+   "name": "Dark Universe Portal"
+  },
+  {
+   "osm": "node/13827887494",
+   "x": 426.4,
+   "y": 241.8,
+   "kind": "main",
+   "name": "Harry Potter and the Battle at the Ministry",
+   "stop": "ministry"
+  }
+ ]
+}

@@ -586,7 +586,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
     <div id="plan"></div>
     <ol id="list"></ol>
     <details><summary>About this map, accuracy and extras</summary>
-      <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates.</p>
+      <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates. Doors and entrances are drawn only where OpenStreetMap has them mapped (zoom in to see them); a ride with a mapped door is walked to that door.</p>
       <p><b>Route:</b> follows mapped walkways. Inside Super Nintendo World's entry and its warp-pipe portal the line is approximate. Follow park signs for the exact queue door.</p>
       <p><b>Times:</b> walk times assume about 65 m a minute in crowds. Park hours for your date come from the park's published schedule (via ThemeParks.wiki) when it is available; otherwise the plan uses usual hours and says so. Check show times and hours in the Universal app that morning.</p>
       <p><b>Calendar and arrival:</b> the app opens on your calendar of park days. Home lists your upcoming visits. Tap one to open its plan; its pencil opens My day for that visit, moves it to another day on a small calendar, or removes it. Add a visit picks a day on the same calendar, then the park. The house button on the map goes back. A day that isn't today is planned from opening, or from the arrival time you set under <b>My day</b>, with typical waits; live waits and ride closures only apply on the day itself. Park icons are simple generic drawings, not park logos.</p>
@@ -972,9 +972,18 @@ function moveTrains(t){if(!TRAINS.length){STARC.sort((a,b)=>b.L-a.L);const cg=ne
   for(const tr of TRAINS){const L=tr.c.L,per=L/24+6;const u0=((t/per+tr.off)%1);const vis=u0<L/(L+150);const u=u0*(L+150)/L;
     tr.cars.forEach((m,j)=>{const u2=u-j*2.8/L;m.visible=vis&&u2>0&&u2<1;if(!m.visible)return;const p=tr.c.curve.getPointAt(u2),q=tr.c.curve.getPointAt(Math.min(1,u2+0.002));m.position.set(p.x,p.y+0.9,p.z);m.lookAt(q.x,q.y+0.9,q.z)})}}
 let shKey='';
+/* surveyed doors and entrances from OpenStreetMap (park pack), shown when zoomed in; never drawn in red */
+const DOORS=(PACK.doors||[]).filter(d=>isFinite(d.x)&&isFinite(d.y));
+function doorMarks(){if(cam.s<1.4||!DOORS.length)return;const k=Math.min(1,(cam.s-1.4)/0.4);ctx.save();ctx.globalAlpha=k;
+  for(const d of DOORS){const s=P(d.x,d.y,0);if(s[0]<-20||s[0]>W+20||s[1]<-20||s[1]>H+20)continue;const r=8;
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],r+1.5,0,7);ctx.fill();ctx.fillStyle='#3a3a3c';ctx.beginPath();ctx.arc(s[0],s[1],r,0,7);ctx.fill();
+    ctx.fillStyle='#fff';const w=d.kind==='gate'?7:5,h=8,x0=s[0]-w/2,y0=s[1]-h/2+0.5;ctx.beginPath();
+    if(d.kind==='gate'){ctx.moveTo(x0,y0+h);ctx.lineTo(x0,y0+w/2);ctx.arc(s[0],y0+w/2,w/2,Math.PI,0);ctx.lineTo(x0+w,y0+h);ctx.lineTo(x0+w-1.6,y0+h);ctx.lineTo(x0+w-1.6,y0+w/2);ctx.arc(s[0],y0+w/2,w/2-1.6,0,Math.PI,true);ctx.lineTo(x0+1.6,y0+h);ctx.closePath()}
+    else ctx.rect(x0,y0,w,h);ctx.fill();if(d.kind!=='gate'){ctx.fillStyle='#3a3a3c';ctx.fillRect(x0+w-1.8,y0+h/2,1,1)}}
+  ctx.restore()}
 function draw(){stepTween();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0)}camUpdate();
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();doorMarks();
   const order=STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);const BB=badges();
   if(CAR){const s=P(CAR.x,CAR.y,0);if(s[0]!==-9999){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],13,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],10.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',s[0],s[1]+0.5)}}
   if(S.gps)gpsDot();labels(PB.concat(BB))}
@@ -1774,6 +1783,13 @@ function moveDay(from,to){if(!PLANSETUP.isDate(from)||!PLANSETUP.isDate(to)||fro
   try{const a=localStorage.getItem(doneKey(from)),b=localStorage.getItem(doneKey(to));if(a&&(!b||b==='{}')){localStorage.setItem(doneKey(to),a);localStorage.removeItem(doneKey(from))}}catch(e){}
   if(VDAY.date===from){VDAY={v:1,date:to,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(to);syncDone();setHours();pullSchedule();replan();render()}}
 function hasProgress(date){return Object.keys(loadDone(date)).length>0}
+/* a stop with a surveyed door (pack doors[].stop) is walked to that door rather than to the middle of its building */
+(function snapDoors(){let n=0;for(const d of DOORS){const ci=d.stop!==undefined?CIDX[d.stop]:undefined;if(ci===undefined||ci>=BASEN)continue;
+    const old=CSTOPS[ci],s=Object.assign({},old,{xy:[d.x,d.y],door:d.osm});CSTOPS[ci]=s;const si=STOPS.indexOf(old);if(si>=0)STOPS[si]=s;n++;
+    if(ci>0){const r=walkRoute(CSTOPS[ci-1].xy,s.xy);CLEGS[ci-1]={path:r.path,m:r.m};if(si===ci)LEGS[ci-1]=CLEGS[ci-1];if(ci===1)START0.leg=CLEGS[0]}
+    if(ci+1<BASEN){const r=walkRoute(s.xy,CSTOPS[ci+1].xy);CLEGS[ci]={path:r.path,m:r.m};if(si===ci)LEGS[ci]=CLEGS[ci]}
+    if(MEAL0){if(ci===MCI-1)MEAL0.legIn=CLEGS[ci];if(ci===MCI+1)MEAL0.legOut=CLEGS[MCI]}}
+  if(n){WM=null;applyOrder.c={}}})();
 applyArrival();
 applyFood();
 applyAdds();
@@ -1787,7 +1803,7 @@ swipeAway(document.getElementById('find'),{dir:'down',skip:'#fres',onClose:()=>d
 swipeAway(toast,{dir:'down',onClose:()=>toast.classList.remove('show')});
 swipeAway(document.getElementById('cust'),{dir:'down',onClose:()=>document.getElementById('custX').click()});
 swipeAway(msg,{dir:'down',onClose:()=>say('')});
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
