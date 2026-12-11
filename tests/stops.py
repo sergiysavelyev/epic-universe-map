@@ -1,7 +1,7 @@
 # Your own stops: add any mapped place (a coffee shop) from search on the map or from My day,
 # plan a ride more than once, remove and skip them. Run from tests/ with the site served at :8765.
 import asyncio,datetime,sys
-from helpers import route,SEED
+from helpers import mday,route,SEED
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -48,19 +48,21 @@ async def main():
             check(all(a<=b for a,b in zip(mm,mm[1:])),f'[{mode}] stop times stay in order')
             await pg.evaluate("document.getElementById('findX').click();0");await pg.wait_for_timeout(300)
             # My day: ride Stardust Racers twice
-            await pg.click('#lySetup');await pg.wait_for_timeout(500)
+            await pg.click('#lySetup');await pg.wait_for_timeout(500);await mday(pg,'rides')
             rep=pg.locator('[data-rep="stardust"]')
             check(await rep.count()==1,f'[{mode}] My day has a ride-again button on chosen rides')
             await rep.click();await pg.wait_for_timeout(200)
             check('2×' in await pg.locator('[data-rep="stardust"]').inner_text() and await pg.locator('[data-id="stardust"]').is_checked(),f'[{mode}] it shows 2× and keeps the ride ticked')
-            check('Starbucks' in await pg.inner_text('#setupBody'),f'[{mode}] Your stops lists Starbucks')
+            await mday(pg,'stops');check('Starbucks' in await pg.inner_text('#setupBody'),f'[{mode}] Extra stops lists Starbucks')
             # Add a stop from My day: same search, tap a shop, back to My day
             await pg.click('[data-addstop]');await pg.wait_for_timeout(600)
-            check(await pg.is_visible('#find') and not await pg.evaluate("__map.setupOpen"),f'[{mode}] Add a stop opens the search')
-            await pg.fill('#fq','mario motors');await pg.wait_for_timeout(200)
-            check(await pg.locator('#fres .fr').count()>=1,f'[{mode}] search finds the shop')
-            await pg.locator('#fres .fgo').first.click();await pg.wait_for_timeout(600)
-            check(await pg.evaluate("__map.setupOpen") and 'Mario Motors' in await pg.inner_text('#setupBody'),f'[{mode}] tapping it goes back to My day with the shop listed')
+            check(await pg.evaluate("__map.setupOpen") and not await pg.is_visible('#find') and await pg.is_visible('#sq'),f'[{mode}] Add a stop searches inside My day, not on the map')
+            await pg.fill('#sq','mario motors');await pg.wait_for_timeout(200)
+            check(await pg.locator('#sres .sres').count()>=1,f'[{mode}] search finds the shop')
+            await pg.locator('#sres .sres').first.click();await pg.wait_for_timeout(400)
+            check(await pg.evaluate("document.getElementById('setup').dataset.page")=='where' and await pg.locator('.wopt').count()>3,f'[{mode}] then asks where in the day it goes')
+            await pg.locator('.wopt').first.click();await pg.wait_for_timeout(400)
+            check(await pg.evaluate("document.getElementById('setup').dataset.page")=='stops' and 'Mario Motors' in await pg.inner_text('#setupBody') and 'fits best' in await pg.inner_text('#setupBody'),f'[{mode}] Where it fits best puts it on the Extra stops list')
             await pg.click('#setupGo');await pg.wait_for_timeout(700)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check('again:stardust:2' in ids and any(x.startswith('place:mario-motors') for x in ids),f'[{mode}] the plan has Stardust Racers twice and Mario Motors')
@@ -83,7 +85,7 @@ async def main():
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check(sum(1 for x in ids if x.startswith('place:'))==2,f'[{mode}] after a reload both places are still planned')
             # remove one from My day
-            await pg.click('#lySetup');await pg.wait_for_timeout(500)
+            await pg.click('#lySetup');await pg.wait_for_timeout(500);await mday(pg,'stops')
             await pg.locator('#setupBody .srm').first.click();await pg.wait_for_timeout(200)
             await pg.click('#setupGo');await pg.wait_for_timeout(600)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")

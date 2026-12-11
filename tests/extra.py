@@ -2,7 +2,7 @@
 # and rides outside the early-entry lands wait for regular opening. Top menu panels close each other.
 # Run from tests/ with the site served at :8765.
 import asyncio,datetime,sys
-from helpers import route,SEED
+from helpers import mday,route,SEED
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -33,7 +33,7 @@ async def main():
         check(await pg.is_visible('#find') and not await pg.is_visible('#layersP'),'opening search closes layers')
         await pg.click('#lyFind');await pg.wait_for_timeout(200)
         t0=await pg.evaluate("__map.STEPS.map(s=>s.time)")
-        await pg.click('#lySetup');await pg.wait_for_timeout(400)
+        await pg.click('#lySetup');await pg.wait_for_timeout(400);await mday(pg,'arrive')
         check(await pg.locator('[data-extra="early"]').count()==1 and await pg.locator('[data-extra="late"]').count()==0,'My day offers early entry; no late hours without a scheduled event')
         txt=await pg.inner_text('#setupBody');check('Universal hotel guests' in txt and 'Dark Universe from 10:00 AM' in txt,'it says who can use it and what opens later')
         await pg.click('[data-extra="early"]');await pg.wait_for_timeout(200)

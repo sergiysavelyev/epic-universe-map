@@ -1,7 +1,7 @@
 # Visit day: old days become calendar visits, Start a new day, switching dates, legacy progress migration.
 # Run from tests/ with the site served at :8765.
 import asyncio,json
-from helpers import route2,SEED
+from helpers import mday,route2,SEED
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -42,7 +42,7 @@ async def main():
         await pg.click('[data-newday]');await pg.wait_for_timeout(300)
         check(await pg.get_attribute('[data-newday]','aria-pressed')=='true','Start this day over is armed')
         note=await pg.inner_text('.snew');print('note:',note);check('clears the 1 finished stop' in note and 'car spot' in note,'explains what starting over clears')
-        await pg.click('[data-preset="family"]');await pg.click('#setupGo');await pg.wait_for_timeout(1800)
+        await mday(pg,'rides');await pg.click('[data-preset="family"]');await pg.click('#setupGo');await pg.wait_for_timeout(1800)
         check(await done(pg)==0 and await pg.evaluate("__map.VDAY.date")==today,'starting over clears today and keeps the date')
         check(await pg.evaluate("localStorage.getItem('epicCar')") is None,'car spot cleared')
         check('stardust' not in await pg.evaluate("__map.STOPS.map(s=>s.id)"),'new picks applied')

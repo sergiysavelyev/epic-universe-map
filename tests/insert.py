@@ -1,7 +1,8 @@
-# Add a stop between two stops from the day's list (both modes), and Add a stop from My day opened on home.
+# Put a stop where you want it in the day: My day > Extra stops > Add a stop > search > Where in your day.
+# Also: the day list's Add a stop row, My day opened from Home (no map), food unselect, Home first at start.
 # Run from tests/ with the site served at :8765.
 import asyncio,datetime,sys
-from helpers import route,SEED
+from helpers import mday,route,SEED
 from playwright.async_api import async_playwright
 ok=True
 def check(c,msg):
@@ -24,68 +25,72 @@ async def page(b,mode,url):
     return ctx,pg,errs
 async def openList(pg):
     await pg.evaluate("document.getElementById('info').classList.add('open');0");await pg.wait_for_timeout(400)
+async def place(pg,q,k):
+    """search q in My day and put the first result after stop k (None = where it fits best)"""
+    await mday(pg,'stops');await pg.click('[data-addstop]');await pg.wait_for_timeout(300)
+    await pg.fill('#sq',q);await pg.wait_for_timeout(200);nm=await pg.evaluate("document.querySelector('#sres .sres b').textContent")
+    await pg.locator('#sres .sres').first.click();await pg.wait_for_timeout(300)
+    sel='.wopt[data-after=""]' if k is None else f'.wopt[data-after="{await pg.evaluate(f"__map.STOPS[{k}].id")}"]'
+    await pg.locator(sel).scroll_into_view_if_needed();await pg.click(sel);await pg.wait_for_timeout(300)
+    return nm
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         for mode in ('standby','express'):
             ctx,pg,errs=await page(b,mode,'http://localhost:8765/index.html#map')
-            await openList(pg)
-            n=await pg.locator('#list .ins').count();steps=await pg.evaluate("__map.STEPS.length")
-            check(n==steps,f'[{mode}] every stop in the list has a + after it ({n})')
             a3,a4=await pg.evaluate("[__map.STOPS[3].id,__map.STOPS[4].id]")
             n3,n4=await pg.evaluate("[__map.STEPS[3].short,__map.STEPS[4].short]")
-            await pg.locator('#list [data-ins="3"]').scroll_into_view_if_needed();await pg.tap('#list [data-ins="3"]');await pg.wait_for_timeout(600)
-            fr=await pg.inner_text('#ffrom')
-            check(await pg.is_visible('#find') and n3 in fr and n4 in fr,f'[{mode}] the + opens search: "{fr}"')
-            await pg.screenshot(path=f'insert_find_{mode}.png')
-            await pg.fill('#fq','starbucks');await pg.wait_for_timeout(300)
-            await pg.tap('#fres .fr .fgo');await pg.wait_for_timeout(900)
+            await pg.click('#lySetup');await pg.wait_for_timeout(400)
+            nm=await place(pg,'starbucks',3)
+            txt=await pg.inner_text('#setupBody')
+            check(await pg.evaluate("document.getElementById('setup').dataset.page")=='stops' and 'Starbucks' in txt and f'After {n3}' in txt,f'[{mode}] Extra stops lists Starbucks, after {n3}')
+            await pg.click('#setupGo');await pg.wait_for_timeout(1200)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
-            check(ids[3]==a3 and ids[4].startswith('place:starbucks') and (mode=='standby' or ids[5]==a4),f'[{mode}] Starbucks is now stop 4, between {n3} and {n4}')
-            check(not await pg.is_visible('#find'),f'[{mode}] search closes after adding')
-            msg=await pg.inner_text('#gpsmsg');check('Added Starbucks' in msg and 'stop 4' in msg,f'[{mode}] notice: {msg}')
-            # a second stop in the same gap goes before Starbucks
-            await openList(pg);await pg.locator('#list [data-ins="3"]').scroll_into_view_if_needed();await pg.tap('#list [data-ins="3"]');await pg.wait_for_timeout(500)
-            await pg.fill('#fq','shop');await pg.wait_for_timeout(300)
-            nm=await pg.evaluate("document.querySelector('#fres .fr .nm b').textContent")
-            await pg.tap('#fres .fr .fgo');await pg.wait_for_timeout(900)
+            check(ids[3]==a3 and ids[4].startswith('place:starbucks') and (mode=='standby' or ids[5]==a4),f'[{mode}] Starbucks is stop 4, right after {n3}')
+            # a second stop in the same spot goes before Starbucks
+            await pg.click('#lySetup');await pg.wait_for_timeout(400)
+            nm=await place(pg,'shop',3);await pg.click('#setupGo');await pg.wait_for_timeout(1200)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
-            check(ids[3]==a3 and ids[4].startswith('place:') and not ids[4].startswith('place:starbucks') and ids[5].startswith('place:starbucks') and (mode=='standby' or ids[6]==a4),f'[{mode}] {nm} goes in the same gap, before Starbucks')
+            check(ids[3]==a3 and ids[4].startswith('place:') and not ids[4].startswith('place:starbucks') and ids[5].startswith('place:starbucks'),f'[{mode}] {nm} goes in the same spot, before Starbucks')
+            # move Starbucks: tap it in Extra stops and pick another spot
+            await pg.click('#lySetup');await pg.wait_for_timeout(400);await mday(pg,'stops')
+            await pg.click('[data-where^="place:starbucks"]');await pg.wait_for_timeout(300)
+            check(await pg.get_attribute('.wopt[aria-pressed="true"]','data-after')==ids[4],f'[{mode}] its current spot is ticked')
+            a1=await pg.evaluate("__map.STOPS[1].id");await pg.click(f'.wopt[data-after="{a1}"]');await pg.wait_for_timeout(300)
+            await pg.click('#setupGo');await pg.wait_for_timeout(1200)
+            ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
+            check(ids[1]==a1 and ids[2].startswith('place:starbucks'),f'[{mode}] moved: Starbucks is now right after stop 1')
             # survives a reload
             await pg.reload()
             for i in range(60):
                 await pg.wait_for_timeout(400)
                 if not await pg.is_visible('#loadmsg'): break
             await pg.wait_for_timeout(800)
-            ids2=await pg.evaluate("__map.STOPS.map(s=>s.id)")
-            check(ids2[3:7]==ids[3:7],f'[{mode}] the order stays after reopening the app')
-            # removing the shop in My day keeps Starbucks where it was
-            await pg.tap('#lySetup');await pg.wait_for_timeout(700)
-            rm=pg.locator(f'#setupBody [data-own="{ids[4]}"]');await rm.scroll_into_view_if_needed();await rm.tap();await pg.wait_for_timeout(300)
-            await pg.tap('#setupGo');await pg.wait_for_timeout(1200)
-            ids3=await pg.evaluate("__map.STOPS.map(s=>s.id)")
-            check(ids3[4].startswith('place:starbucks') and ids3[3]==a3,f'[{mode}] removing it in My day leaves Starbucks after {n3}')
-            # a ride already in the day, put in the last gap: a second ride on it, at the end
-            await openList(pg);last=await pg.evaluate("__map.STOPS.length-1")
-            await pg.locator(f'#list [data-ins="{last}"]').scroll_into_view_if_needed();await pg.tap(f'#list [data-ins="{last}"]');await pg.wait_for_timeout(500)
-            await pg.fill('#fq','stardust');await pg.wait_for_timeout(300);await pg.tap('#fres .fr .fgo');await pg.wait_for_timeout(900)
-            ids4=await pg.evaluate("__map.STOPS.map(s=>s.id)")
-            check(ids4[-1]=='again:stardust:2',f'[{mode}] Stardust Racers again, added after the last stop, is the last stop ({ids4[-1]})')
-            # no + before what is already done
-            await pg.evaluate("__map.markDone&&__map.markDone(1);0");await pg.wait_for_timeout(500);await openList(pg)
-            fi=await pg.evaluate("Math.min(...[...document.querySelectorAll('#list .ins')].map(b=>+b.dataset.ins))")
-            check(fi>=1,f'[{mode}] after a stop is done the first + is after it ({fi})')
+            check(await pg.evaluate("__map.STOPS.map(s=>s.id)")==ids,f'[{mode}] the order stays after reopening the app')
+            # the day list ends with one Add a stop row that opens the same search
+            await pg.evaluate("document.getElementById('info').classList.add('open');0");await pg.wait_for_timeout(300)
+            check(await pg.locator('#list .ins').count()==0 and await pg.locator('#listAdd').count()==1,f'[{mode}] the day list has one Add a stop row, no + between rows')
+            await pg.evaluate("document.getElementById('listAdd').click();0");await pg.wait_for_timeout(400)
+            check(await pg.evaluate("__map.setupOpen") and await pg.is_visible('#sq'),f'[{mode}] it opens Add a stop in My day')
+            await pg.click('#setupBack');await pg.wait_for_timeout(200)
+            # food: a chosen place can be unselected by tapping it again; the meal can be switched off
+            await mday(pg,'meal');await pg.click('label.fopt:has(input[value="mead-hall"])');await pg.wait_for_timeout(200)
+            check(await pg.is_checked('input[name=fplace][value="mead-hall"]'),f'[{mode}] picking a food place ticks it')
+            await pg.click('label.fopt:has(input[value="mead-hall"])');await pg.wait_for_timeout(200)
+            check(await pg.is_checked('input[name=fplace][value=""]'),f'[{mode}] tapping it again goes back to Any food spot')
+            await pg.click('label.swrow');await pg.wait_for_timeout(200)
+            check(await pg.locator('#foodBox').count()==0 and 'No meal' in await pg.inner_text('#setupBody'),f'[{mode}] the meal switch turns the meal stop off')
+            await pg.click('#setupGo');await pg.wait_for_timeout(1200)
+            check('lunch' not in await pg.evaluate("__map.STOPS.map(s=>s.id)"),f'[{mode}] and the plan has no meal stop')
             check(not errs,f'[{mode}] no page errors {errs[:2]}')
             await ctx.close()
-        # home: pencil, My day, Add a stop opens the map search
+        # home: pencil, My day, Extra stops, Add a stop: all inside the sheet, the map stays hidden
         ctx,pg,errs=await page(b,'standby','http://localhost:8765/index.html')
+        check(await pg.evaluate("!document.documentElement.classList.contains('boot')") and await pg.is_visible('#home'),'the app opens on Home')
         await pg.tap('#hVis .ved');await pg.wait_for_timeout(700)
         await pg.tap('#hPage [data-myday]');await pg.wait_for_timeout(900)
-        ad=pg.locator('#setupBody [data-addstop]');await ad.scroll_into_view_if_needed();await ad.tap();await pg.wait_for_timeout(900)
-        check(await pg.evaluate("document.getElementById('home').hidden") and await pg.is_visible('#find') and await pg.evaluate("__map.picking"),'from home, My day > Add a stop opens the map search')
-        await pg.screenshot(path='insert_home_pick.png')
-        await pg.fill('#fq','starbucks');await pg.wait_for_timeout(300);await pg.tap('#fres .fr .fgo');await pg.wait_for_timeout(900)
-        check(await pg.is_visible('#setup') and await pg.locator('#setupBody .own').count()==1,'picking a place returns to My day with it listed')
+        await place(pg,'starbucks',None)
+        check(not await pg.evaluate("document.getElementById('home').hidden") and not await pg.is_visible('#find') and await pg.locator('#setupBody .own').count()==1,'from Home, Add a stop stays in My day and lists the place')
         check(not errs,f'[home] no page errors {errs[:2]}')
         await ctx.close();await b.close()
     sys.exit(0 if ok else 1)

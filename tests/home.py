@@ -3,7 +3,7 @@
 # arrival time) with typical waits, not from the clock. AR shows a dark loading screen until the camera runs.
 # Run from tests/ with the site served at :8765. Writes home_*.png.
 import asyncio,json,datetime
-from helpers import route,SEED
+from helpers import mday,route,SEED
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html'
 ok=True
@@ -114,7 +114,7 @@ async def main():
             await swipe(pg,'#setup .shead',0,200);await pg.wait_for_timeout(1000)
             check(not await pg.is_visible('#setup'),'My day swipes down to close')
             await pg.click('#lySetup');await pg.wait_for_timeout(400)
-            await pg.click('[data-arr-at="later"]');await pg.fill('#sArr','12:30');await pg.dispatch_event('#sArr','change');await pg.wait_for_timeout(200)
+            await mday(pg,'arrive');await pg.click('[data-arr-at="later"]');await pg.fill('#sArr','12:30');await pg.dispatch_event('#sArr','change');await pg.wait_for_timeout(200)
             await pg.screenshot(path=f'home_arrive_{w}.png')
             await pg.click('#setupGo');await pg.wait_for_timeout(1500)
             steps=await pg.evaluate("__map.STEPS.map(s=>s.time)")
