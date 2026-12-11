@@ -83,16 +83,25 @@ print('\n'.join(md))
 # Buildings with no OSM building under them today: what is mapped there now, and was a building
 # mapped there before (Overpass keeps history, so dated queries show when it changed)?
 gone = [r for r in rows if r['kind'] == 'B' and ('osm' not in r or r['iou'] < 0.05)]
-hist = []
+pts = []
 for r in gone:
-    c = Polygon(r['ours']).representative_point(); lat, lon = ll(c.x, c.y)
-    now = overpass(f'[out:json][timeout:60];(way(around:6,{lat},{lon});relation(around:6,{lat},{lon}););out tags;')
-    h = {'name': r['name'], 'at': r['ours'][0], 'area': r['area'], 'now': [{'id': f"{e['type']}/{e['id']}", 'tags': e.get('tags', {})} for e in now['elements']], 'before': {}}
+    c = Polygon(r['ours']).representative_point(); pts.append((r, c, ll(c.x, c.y)))
+def near(els, c):
+    out = []
+    for e in els:
+        g = e.get('center') or ({'lat': e['lat'], 'lon': e['lon']} if 'lat' in e else None)
+        if g and math.dist(xy(g['lat'], g['lon']), (c.x, c.y)) < 60: out.append({'id': f"{e['type']}/{e['id']}", 'tags': e.get('tags', {})})
+    return out
+def union(filt, date=None):
+    hdr = f'[out:json][timeout:120]' + (f'[date:"{date}T00:00:00Z"]' if date else '') + ';('
+    return hdr + ''.join(f'{filt}(around:6,{lat},{lon});' for _, _, (lat, lon) in pts) + ');out tags center;'
+hist = [{'name': r['name'], 'at': r['ours'][0], 'area': r['area'], 'now': [], 'before': {}} for r, _, _ in pts]
+if pts:
+    now = overpass(union('nwr'))['elements']
+    for h, (r, c, _) in zip(hist, pts): h['now'] = near(now, c)
     for d in ('2025-03-01', '2025-09-01', '2026-03-01', '2026-09-01'):
-        old = overpass(f'[out:json][timeout:60][date:"{d}T00:00:00Z"];(way["building"](around:6,{lat},{lon}););out tags;')
-        h['before'][d] = [{'id': f"way/{e['id']}", 'tags': e.get('tags', {})} for e in old['elements']]
-        time.sleep(2)
-    hist.append(h)
+        old = overpass(union('way["building"]', d))['elements']
+        for h, (r, c, _) in zip(hist, pts): h['before'][d] = near(old, c)
 json.dump(hist, open('out/missing.json', 'w'), indent=1)
 md = ['', '## Buildings with no OSM building today', '']
 for h in hist:
