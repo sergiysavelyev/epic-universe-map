@@ -12,7 +12,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -27,3 +27,15 @@ jobs:
         with:
           name: osm-check
           path: out/
+      - name: Publish the report on the osm-check pre-release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          NOTES="Building outlines vs OpenStreetMap, run ${{ github.run_number }} at commit ${{ github.sha }}. Map data © OpenStreetMap contributors, ODbL."
+          if ! gh release view osm-check >/dev/null 2>&1; then
+            gh release create osm-check --prerelease --target "${{ github.sha }}" --title "OSM building check" --notes "$NOTES"
+          fi
+          gh release upload osm-check out/report.md out/report.json out/osm_buildings.json --clobber
+          gh release edit osm-check --notes "$NOTES"
