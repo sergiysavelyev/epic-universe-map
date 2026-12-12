@@ -56,7 +56,7 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [], keep: [] });
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, needs: [], food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [], keep: [] });
   assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.length);
 });
 
@@ -273,4 +273,22 @@ test('insertStop: pin a place between two stops, keep the order when adding and 
   assert.deepEqual(d.map(x => [x.id, x.after]), [[shop.id, 'ride-a'], [sb.id, 'ride-b']]);
   const pack = { attractions: [], dining: { places: [] } };
   assert.equal(P.normalizeAdds(pack, d)[1].after, 'ride-b');
+});
+
+test('access needs leave out rides that clash, and survive a save', () => {
+  const chair = P.presetIds(PACK, 'all', null, ['chair']);
+  assert.ok(!chair.includes('stardust'), 'a transfer ride is left out for a wheelchair');
+  assert.ok(chair.includes('yoshi') && chair.includes('fyre'), 'rides you can stay in the wheelchair on stay');
+  assert.ok(chair.includes('carousel'), 'unclear rides stay in (the app tells you to ask)');
+  const calm = P.presetIds(PACK, 'all', null, ['calm']);
+  for (const id of ['stardust', 'ministry', 'werewolf', 'mine', 'mario']) assert.ok(!calm.includes(id), id + ' has drops or spins');
+  assert.ok(calm.includes('yoshi') && calm.includes('carousel'));
+  assert.ok(!P.presetIds(PACK, 'all', null, ['quiet']).includes('cirque'), 'loud shows are left out');
+  assert.ok(!P.presetIds(PACK, 'all', null, ['dry']).includes('fyre'));
+  assert.equal(P.unmet(PACK, PACK.attractions.find(a => a.id === 'stardust'), ['chair']).id, 'chair');
+  assert.equal(P.unmet(PACK, PACK.attractions.find(a => a.id === 'stardust'), []), null);
+  assert.equal(P.canDo(PACK, PACK.attractions.find(a => a.id === 'yoshi'), 0, []), false, 'height still counts');
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: null, needs: ['chair', 'bogus', 'chair'] }).setup.needs, ['chair']);
+  assert.deepEqual(P.defaults(PACK).needs, []);
+  assert.equal(P.matchPreset(PACK, chair, null, ['chair']), 'all');
 });
