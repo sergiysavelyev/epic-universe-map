@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'buildings, entrances or all'
+        description: 'buildings, entrances, parking or all'
         default: all
 
 jobs:
@@ -23,10 +23,13 @@ jobs:
           python-version: '3.12'
       - run: pip install shapely==2.1.2
       - run: python tools/osm-check/check.py
-        if: inputs.task != 'entrances'
+        if: inputs.task == 'buildings' || inputs.task == 'all'
         continue-on-error: true
       - run: python tools/osm-check/entrances.py
-        if: inputs.task != 'buildings'
+        if: inputs.task == 'entrances' || inputs.task == 'all'
+        continue-on-error: true
+      - run: python tools/osm-check/parking.py
+        if: inputs.task == 'parking' || inputs.task == 'all'
         continue-on-error: true
       - run: cat out/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report this time (Overpass did not answer)." >> "$GITHUB_STEP_SUMMARY"
         if: always()
