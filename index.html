@@ -586,7 +586,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
     <div id="plan"></div>
     <ol id="list"></ol>
     <details><summary>About this map, accuracy and extras</summary>
-      <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates. Facades, windows, roof shapes and colours are a generic illustrative style, not the real buildings, and walkway widths are estimated. Doors and entrances are drawn only where OpenStreetMap has them mapped (zoom in to see them); a ride with a mapped door is walked to that door. Ride entrances are drawn as simple illustrative shapes (not the real artwork); where OpenStreetMap has no door, their spot is estimated. Parking lanes, kerbs, light poles, bus bays, the taxi stand and EV chargers come from OpenStreetMap; lane widths are illustrative and an OSM spot marked approximate is labelled so.</p>
+      <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates. Facades, windows, roof shapes and colours are a generic illustrative style, not the real buildings, and walkway widths are estimated. Ride pins and walks end at the ride's entrance: the door mapped in OpenStreetMap where there is one, otherwise the estimated entrance spot. Ride entrances are drawn as simple illustrative shapes (not the real artwork); where OpenStreetMap has no door, their spot is estimated. Parking lanes, kerbs, light poles, bus bays, the taxi stand and EV chargers come from OpenStreetMap; lane widths are illustrative and an OSM spot marked approximate is labelled so.</p>
       <p><b>Route:</b> follows mapped walkways. Inside Super Nintendo World's entry and its warp-pipe portal the line is approximate. Follow park signs for the exact queue door.</p>
       <p><b>Times:</b> walk times assume about 65 m a minute in crowds. Park hours for your date come from the park's published schedule (via ThemeParks.wiki) when it is available; otherwise the plan uses usual hours and says so. Check show times and hours in the Universal app that morning.</p>
       <p><b>Calendar and arrival:</b> the app opens on your calendar of park days. Home lists your upcoming visits. Tap one to open its plan; its pencil opens My day for that visit, moves it to another day on a small calendar, or removes it. Add a visit picks a day on the same calendar, then the park. The house button on the map goes back. A day that isn't today is planned from opening, or from the arrival time you set under <b>My day</b>, with typical waits; live waits and ride closures only apply on the day itself. Park icons are simple generic drawings, not park logos.</p>
@@ -2153,13 +2153,16 @@ const WATER=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonO
   uniforms:{uT:UT,uDeep:{value:C(0x17587f)},uMid:{value:C(0x2f86b4)},uSky:{value:C(0xa8d3ec)},uSun:{value:SUNDIR.clone().normalize()}},
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:`uniform float uT;uniform vec3 uDeep,uMid,uSky,uSun;varying vec3 vW;
-float h(vec2 p){return sin(p.x*0.62+uT*1.1)*0.5+sin(p.y*0.71-uT*0.9)*0.5+sin((p.x+p.y)*0.37+uT*0.7)*0.7+sin((p.x-p.y)*1.13-uT*1.6)*0.25;}
-void main(){vec2 p=vW.xz;float px=length(fwidth(p));float amp=0.32*smoothstep(3.0,0.6,px);float e=0.2;
-  float hx=h(p+vec2(e,0.0))-h(p-vec2(e,0.0)),hz=h(p+vec2(0.0,e))-h(p-vec2(0.0,e));vec3 n=normalize(vec3(-hx*amp,1.0,-hz*amp));
+// ripples: each wave fades out before it gets smaller than a few screen pixels, so a phone screen never
+// shows aliasing speckles (the map is often seen from far away, at 1-3 m per pixel)
+float f(float lam,float px){return 1.0-smoothstep(lam*0.12,lam*0.3,px);}
+float h(vec2 p,float px){return sin(p.x*0.62+uT*1.1)*0.5*f(10.1,px)+sin(p.y*0.71-uT*0.9)*0.5*f(8.8,px)+sin((p.x+p.y)*0.37+uT*0.7)*0.7*f(12.0,px)+sin((p.x-p.y)*1.13-uT*1.6)*0.25*f(3.9,px);}
+void main(){vec2 p=vW.xz;float px=length(fwidth(p));float amp=0.32;float e=0.2;
+  float hx=h(p+vec2(e,0.0),px)-h(p-vec2(e,0.0),px),hz=h(p+vec2(0.0,e),px)-h(p-vec2(0.0,e),px);vec3 n=normalize(vec3(-hx*amp,1.0,-hz*amp));
   vec3 v=normalize(cameraPosition-vW);float fr=pow(1.0-max(dot(n,v),0.0),4.0);
   float k=0.5+0.5*sin(p.x*0.045+p.y*0.03+uT*0.15);vec3 col=mix(uDeep,uMid,0.45+0.3*k);
   col=mix(col,uSky,clamp(fr,0.0,0.45));
-  float sp=pow(max(dot(reflect(-uSun,n),v),0.0),140.0);col+=vec3(1.0,0.97,0.9)*sp*0.55*smoothstep(3.0,0.6,px);
+  float sp=pow(max(dot(reflect(-uSun,n),v),0.0),90.0);col+=vec3(1.0,0.97,0.9)*sp*0.4*f(8.0,px);
   gl_FragColor=linearToOutputTexel(vec4(col,0.96));}`});
 /* ---------- park model, trees, lamps, fountains, coasters ---------- */
 /* seasonal look: when the park runs a seasonal event on the visit date (pack.seasons, from the park's
@@ -2200,6 +2203,10 @@ new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=rende
       const top=o.parent&&o.parent.name&&o.parent.name.startsWith('G_')?o.parent.name:o.name;
       if(top.startsWith('G_')||o.name.startsWith('G_')){if(Array.isArray(o.material))o.material=o.material.map(m=>m.clone());else o.material=o.material.clone();mats.length=0;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));o.castShadow=top==='G_rock'||top==='G_bridge';o.receiveShadow=true;const off=LAYOFF[top];if(off){for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=off[0];m.polygonOffsetUnits=off[1]}}
         if(top==='G_base'){for(const m of mats){m.color=C(0xa7b892)}}{const sw=top==='G_base'||top==='G_grass'||top.startsWith('G_land')?1:top==='G_plaza'||top==='G_paths'?0.5:0;if(sw)for(const m of mats){if(!m.color)continue;m.userData.c0=m.color.clone();m.userData.e0=m.emissive?m.emissive.clone():null;m.userData.sw=sw;SEASONMATS.base.push(m)}}
+        // the endless ground plane wears the park ground's material (same tile phase, no vertex colours), so where
+        // the two overlap or z-fight far away on a phone's depth buffer nothing changes colour while the map moves
+        if(top==='G_base'&&!far.userData.base){const uv=far.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*750,uv.getY(i)*750);uv.needsUpdate=true;far.userData.base=1;
+          const fm=o.material.clone();fm.vertexColors=false;fm.userData={c0:fm.color.clone(),e0:fm.emissive?fm.emissive.clone():null,sw:1};SEASONMATS.base.push(fm);far.material=fm;far.receiveShadow=true}
         if(top==='G_water'){o.material=WATER;o.receiveShadow=false}}
       else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}}});
   scene.add(root);
@@ -2592,7 +2599,7 @@ function updateOcc(){const key=[cam.x,cam.y,cam.s,cam.a,cam.t,S.step,S.all,S.cus
       for(const h of OC.intersectObjects(BMESH,false)){hit.add(h.object.userData.root);break}}}}}
   for(const r of BROOT){const ghost=r.userData.ghost;const on=hit.has(r);for(const m of r.userData.ms){const mat=m.material;const op=ghost?0.45:on?0.25:1;if(mat.opacity!==op){mat.opacity=op;mat.transparent=op<1;mat.depthWrite=op===1;mat.needsUpdate=true}m.castShadow=!ghost}}}
 const TCOL={no:'#ff9500',ex:'#0a84ff',show:'#af52de',food:'#a2845e',go:'#636366'};
-function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0,q=s.pin||s.xy;const g=P(q[0],q[1],0),t=P(q[0],q[1],z);
+function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0,q=s.xy;const g=P(q[0],q[1],0),t=P(q[0],q[1],z);
   if(st>0.05){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
   const dn=typeof DONE!=='undefined'&&DONE[i]!==undefined;const r=on?17:12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=dn?'#8b958f':TCOL[stp.type];ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font=`700 ${on?15:12}px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dn?'\u2713':String(i),t[0],t[1]+1);s._pc=[t[0],t[1],r+6];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,i]);{const lv=liveText(liveFor(i));if(lv&&!dn)BQ.push({i,lv,x:t[0],y:t[1],r,on})}s._scr=[t[0],t[1]-r-4]}
@@ -2673,7 +2680,7 @@ function pkMarks(){for(const q of PKPTS)q._scr=null;if(cam.s<0.9||!PKPTS.length)
     else{ctx.fillRect(s[0]-5,s[1]-3.5,10,6);ctx.fillStyle='#1c1c1e';ctx.fillRect(s[0]-3.5,s[1]-2,7,2.2);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0]-2.8,s[1]+3.6,1.4,0,7);ctx.arc(s[0]+2.8,s[1]+3.6,1.4,0,7);ctx.fill()}
     q._scr=[s[0],s[1]+r+18];DB.push([s[0]-r-2,s[1]-r-2,s[0]+r+2,s[1]+r+2])}
   ctx.restore()}
-let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;if(cam.s<0.7||!DOORS.length)return;const k=Math.min(1,(cam.s-0.7)/0.25),cur=STOPS[S.step]&&STOPS[S.step].door;ctx.save();
+let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;return;/* door icons are not drawn (owner's choice, 2026-12-12): pins sit at the entrances instead */const k=Math.min(1,(cam.s-0.7)/0.25),cur=STOPS[S.step]&&STOPS[S.step].door;ctx.save();
   for(const d of DOORS){const s=P(d.x,d.y,0);if(s[0]<-30||s[0]>W+30||s[1]<-30||s[1]>H+30)continue;const on=cur&&cur===d.osm;const r=(on?12:Math.max(8,Math.min(11,7+cam.s*1.5)));
     ctx.globalAlpha=on?1:k;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.arc(s[0],s[1]+1.5,r+2.5,0,7);ctx.fill();
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],r+2,0,7);ctx.fill();ctx.fillStyle='#1c1c1e';ctx.beginPath();ctx.arc(s[0],s[1],r,0,7);ctx.fill();
@@ -3485,8 +3492,11 @@ function moveDay(from,to){if(!PLANSETUP.isDate(from)||!PLANSETUP.isDate(to)||fro
   if(VDAY.date===from){VDAY={v:1,date:to,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(to);syncDone();setHours();pullSchedule();replan();render()}}
 function hasProgress(date){return Object.keys(loadDone(date)).length>0}
 /* a stop with a surveyed door (pack doors[].stop) is walked to that door rather than to the middle of its building */
-(function snapDoors(){let n=0;for(const d of DOORS){const ci=d.stop!==undefined?CIDX[d.stop]:undefined;if(ci===undefined||ci>=BASEN)continue;
-    const old=CSTOPS[ci],s=Object.assign({},old,{xy:[d.x,d.y],pin:old.xy,door:d.osm});CSTOPS[ci]=s;const si=STOPS.indexOf(old);if(si>=0)STOPS[si]=s;n++;
+(function snapDoors(){let n=0;const T=[];for(const d of DOORS)if(d.stop!==undefined)T.push({stop:d.stop,x:d.x,y:d.y,door:d.osm});
+  // no mapped door: the estimated entrance spot of the ride's entrance look (pack looks[].xy)
+  for(const l of (PACK.looks||[]))if(l.stop&&l.xy&&!T.some(t=>t.stop===l.stop))T.push({stop:l.stop,x:l.xy[0],y:l.xy[1],est:true});
+  for(const d of T){const ci=CIDX[d.stop];if(ci===undefined||ci>=BASEN)continue;
+    const old=CSTOPS[ci],s=Object.assign({},old,{xy:[d.x,d.y]},d.door?{door:d.door}:{entEst:true});CSTOPS[ci]=s;const si=STOPS.indexOf(old);if(si>=0)STOPS[si]=s;n++;
     if(ci>0){const r=walkRoute(CSTOPS[ci-1].xy,s.xy);CLEGS[ci-1]={path:r.path,m:r.m};if(si===ci)LEGS[ci-1]=CLEGS[ci-1];if(ci===1)START0.leg=CLEGS[0]}
     if(ci+1<BASEN){const r=walkRoute(s.xy,CSTOPS[ci+1].xy);CLEGS[ci]={path:r.path,m:r.m};if(si===ci)LEGS[ci]=CLEGS[ci]}
     if(MEAL0){if(ci===MCI-1)MEAL0.legIn=CLEGS[ci];if(ci===MCI+1)MEAL0.legOut=CLEGS[MCI]}}
