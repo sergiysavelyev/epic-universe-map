@@ -5,7 +5,7 @@ from helpers import route2,SEED
 from playwright.async_api import async_playwright
 async def run(b,lat,lon,acc,tag):
     ctx=await b.new_context(viewport={'width':412,'height':915},has_touch=True,is_mobile=True,permissions=['geolocation','camera'],geolocation={'latitude':lat,'longitude':lon,'accuracy':acc})
-    pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));await pg.add_init_script(SEED);await pg.route('**/*',route2);await pg.goto('http://localhost:8765/index.html')
+    pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));await pg.add_init_script(SEED);await pg.route('**/*',route2);await pg.goto('http://localhost:8765/index.html#map')
     for _ in range(80):
       await pg.wait_for_timeout(500)
       if not await pg.is_visible('#loadmsg'):break

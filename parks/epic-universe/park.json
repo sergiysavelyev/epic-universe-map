@@ -2,6 +2,14 @@
   "_about": "Park pack metadata used by the planner and the setup sheet. Arrival details checked 2026-12-09 against https://theunofficialguides.com/2026/01/15/unofficial-guide-to-epic-universe-transportation/ and https://orlandoinformer.com/universal/universal-helios-grand-hotel-distance-from-the-parks/ . Re-check before relying on them.",
   "id": "epic-universe",
   "name": "Universal Epic Universe",
+  "shortName": "Epic Universe",
+  "place": "Orlando, Florida",
+  "icon": {
+    "glyph": "orbit",
+    "bg": "#26305f",
+    "fg": "#f2c75c",
+    "_note": "Generic glyph drawn by the app (no park logos or artwork). Colours are our own."
+  },
   "timeZone": "America/New_York",
   "live": {
     "provider": "themeparks.wiki",
@@ -11,7 +19,8 @@
   "hours": {
     "open": "10:00 AM",
     "close": "10:00 PM",
-    "note": "Posted hours for 12/19. Check the park's app that morning."
+    "note": "Posted hours for 2026-12-19, used as a stand-in for other dates when the live schedule is not available. Check the park app that morning.",
+    "date": "2026-12-19"
   },
   "lunchWindow": [
     "11:30 AM",
@@ -145,7 +154,9 @@
     "id": "express",
     "name": "Universal Express",
     "plan": "Express plan",
-    "planHint": "A fixed order built around an Express Pass"
+    "planHint": "A fixed order built around an Express Pass",
+    "repeatNote": "A one-time-per-ride Universal Express pass covers one ride on each attraction, so this plan counts the standby line for repeats (an Unlimited pass covers repeats too).",
+    "repeatSource": "Universal Express Unlimited vs one-time-per-ride products, attractiontickets.com and headout.com, checked 2026-12-11"
   },
   "riderHeights": [
     {
@@ -211,8 +222,8 @@
         "route": "lots",
         "title": "Parking to security",
         "short": "Security",
-        "desc": "From the regular paid lots (Parking North and South), walk to the walkway between the two lots and head west toward the gold Chronos tower, about 7 minutes from the middle of the lots. Tap Save my car spot when you park. At security keep to the left lanes, then wait by the Chronos gate. The park opens at 10:00.",
-        "meta": "Walk ~7 min, about 450 m from the middle of the lots · doors open 10:00 AM",
+        "desc": "From the regular paid lots (Parking North and South), walk to the walkway between the two lots and head west toward the gold Chronos tower, about 7 minutes from the middle of the lots. Tap Save my car spot when you park. At security keep to the left lanes, then wait by the Chronos gate. The park opens at {open}.",
+        "meta": "Walk ~7 min, about 450 m from the middle of the lots · doors open {open}",
         "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
         "walk": 7
       },
@@ -222,8 +233,8 @@
         "hint": "Free resort buses stop at the bus loop by the front of the park. No parking.",
         "title": "Shuttle bus to security",
         "short": "Security",
-        "desc": "Universal's resort shuttle buses stop at the bus loop beside the valet loop, at the front of the park. Follow the signs a short way to the security tents, then wait by the Chronos gate. The park opens at 10:00. The bus loop isn't in the map data, so that short walk isn't drawn.",
-        "meta": "Bus loop to security: a short walk, not drawn · doors open 10:00 AM",
+        "desc": "Universal's resort shuttle buses stop at the bus loop beside the valet loop, at the front of the park. Follow the signs a short way to the security tents, then wait by the Chronos gate. The park opens at {open}. The bus loop isn't in the map data, so that short walk isn't drawn.",
+        "meta": "Bus loop to security: a short walk, not drawn · doors open {open}",
         "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
         "walk": 5
       },
@@ -234,8 +245,8 @@
         "fromLot": "Ride Share",
         "title": "Ride Share drop-off to security",
         "short": "Security",
-        "desc": "Rideshare and drop-off cars use the Ride Share area at the front of the parking complex. It is mapped from OpenStreetMap, so follow the drop-off signs if the loop has moved. Follow the red route to the security tents, then wait by the Chronos gate. The park opens at 10:00.",
-        "meta": "Walk ~{min} min, about {m} m from the Ride Share area · doors open 10:00 AM",
+        "desc": "Rideshare and drop-off cars use the Ride Share area at the front of the parking complex. It is mapped from OpenStreetMap, so follow the drop-off signs if the loop has moved. Follow the red route to the security tents, then wait by the Chronos gate. The park opens at {open}.",
+        "meta": "Walk ~{min} min, about {m} m from the Ride Share area · doors open {open}",
         "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
         "walk": 7
       },
@@ -245,8 +256,8 @@
         "hint": "Such as Stella Nova, about 10 minutes on foot across the street. No parking.",
         "title": "Walk in to security",
         "short": "Security",
-        "desc": "From a nearby hotel such as Stella Nova (about 10 minutes across the street), follow the signs to the security tents, then wait by the Chronos gate. The park opens at 10:00. The walk from the hotels isn't in the map data, so it isn't drawn.",
-        "meta": "Walk to security: follow park signs, not drawn · doors open 10:00 AM",
+        "desc": "From a nearby hotel such as Stella Nova (about 10 minutes across the street), follow the signs to the security tents, then wait by the Chronos gate. The park opens at {open}. The walk from the hotels isn't in the map data, so it isn't drawn.",
+        "meta": "Walk to security: follow park signs, not drawn · doors open {open}",
         "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
         "walk": 10
       },
@@ -260,12 +271,153 @@
         ],
         "title": "Helios Grand hotel entrance",
         "short": "Hotel entrance",
-        "desc": "Use the hotel's own park entrance from the lobby. It brings you in at the back of the park, between Dark Universe and the Ministry of Magic, instead of the main Chronos gate. In the morning it is for Helios Grand guests only. Check entry times and any bag check with the hotel that morning. The park opens at 10:00.",
-        "meta": "Hotel lobby entrance, mapped from OpenStreetMap · doors open 10:00 AM",
+        "desc": "Use the hotel's own park entrance from the lobby. It brings you in at the back of the park, between Dark Universe and the Ministry of Magic, instead of the main Chronos gate. In the morning it is for Helios Grand guests only. Check entry times and any bag check with the hotel that morning. The park opens at {open}.",
+        "meta": "Hotel lobby entrance, mapped from OpenStreetMap · doors open {open}",
         "cue": "The hotel's park entrance off the lobby.",
         "firstLegNote": "You come in at the back of the park, not the Chronos gate, so follow the red route rather than the gate directions here.",
         "walk": 0
       }
-    ]
-  }
+    ],
+    "beforeOpenMin": 60
+  },
+  "extraHours": [
+    {
+      "id": "early",
+      "when": "morning",
+      "label": "Early entry",
+      "minutes": 60,
+      "until": "2026-12-31",
+      "who": "Universal Orlando hotel guests (room key and park ticket)",
+      "lands": [
+        "celestial",
+        "ministry",
+        "nintendo",
+        "berk"
+      ],
+      "note": "Up to an hour before opening. Open areas and rides change without notice: check the signs at the entrance.",
+      "checked": "2026-12-10",
+      "source": "Universal Orlando early park admission rules as reported by Undercover Tourist (Dec 5, 2026) and KennythePirate (Jan 2026); daily through Dec 31, 2026, after that only when the park's schedule lists it.",
+      "whoShort": "Universal hotel guests"
+    },
+    {
+      "id": "late",
+      "when": "evening",
+      "label": "Late hours",
+      "fromSchedule": true,
+      "ticketed": true,
+      "who": "Only with a separate after-hours ticket (such as Universal Nights)",
+      "note": "Shown only on dates when the park's schedule lists an after-hours event or extra evening hours.",
+      "checked": "2026-12-10",
+      "source": "Universal Nights after-hours event (separate ticket, 9 PM to midnight; no December 2026 dates announced as of Dec 2026).",
+      "whoShort": "separate event ticket"
+    }
+  ],
+  "crowdModel": {
+    "_about": "Crowd estimate weights for any date (1-10, 5 = this pack's typical waits). Day-of-week and month weights are this app's reading of published Epic Universe wait-time analyses (TouringPlans, June 25, 2026: Monday busiest, Sunday lightest outside Halloween Horror Nights season; Disney Tourist Blog, Aug 1, 2026: Sunday lightest, Aug-Sep quietest, crowds rising Oct-Dec). School breaks: Orange County Public Schools 2026-27 calendar as listed by floridaschoolcalendar.com (compiled from ocps.net), checked 2026-12-10. All values are estimates; re-check yearly.",
+    "base": 5,
+    "dow": [
+      -1.0,
+      0.7,
+      0.5,
+      0.3,
+      0.1,
+      -0.3,
+      -0.5
+    ],
+    "month": [
+      0,
+      0.3,
+      0.8,
+      0.5,
+      -0.3,
+      0.3,
+      0.2,
+      -1.2,
+      -1.5,
+      -0.5,
+      0,
+      0.3
+    ],
+    "holidays": {
+      "thanksgivingWeek": 1.5,
+      "easterWeek": 1.5,
+      "longWeekend": 1.0,
+      "holiday": 0.3
+    },
+    "periods": [
+      {
+        "name": "Christmas and New Year holidays",
+        "from": "12-19",
+        "to": "01-03",
+        "add": 2.5
+      },
+      {
+        "name": "spring break season",
+        "from": "03-07",
+        "to": "04-12",
+        "add": 1.0
+      }
+    ],
+    "schoolBreaks": [
+      {
+        "name": "Orlando school break",
+        "add": 0.5,
+        "ranges": [
+          [
+            "2026-11-23",
+            "2026-11-27"
+          ],
+          [
+            "2026-12-21",
+            "2027-01-04"
+          ],
+          [
+            "2027-01-18",
+            "2027-01-18"
+          ],
+          [
+            "2027-02-15",
+            "2027-02-15"
+          ],
+          [
+            "2027-03-12",
+            "2027-03-19"
+          ],
+          [
+            "2027-04-23",
+            "2027-04-23"
+          ]
+        ]
+      }
+    ],
+    "hours": {
+      "typicalMin": 720,
+      "perHour": 0.5,
+      "max": 1.5
+    },
+    "weather": {
+      "rainPop": 60,
+      "rainAdd": -0.7,
+      "thunderAdd": -0.5
+    }
+  },
+  "seasons": [
+    {
+      "id": "holidays-2026",
+      "name": "Universal Orlando Holidays",
+      "from": "2026-11-14",
+      "to": "2027-01-03",
+      "style": "winter",
+      "lands": [
+        "celestial",
+        "berk",
+        "ministry",
+        "nintendo"
+      ],
+      "note": "Holiday decor in Celestial Park, Isle of Berk (Snoggletog), Ministry of Magic and Super Nintendo World. Dark Universe isn't listed as decorated.",
+      "source": "Universal Orlando Holidays 2026 dates and Epic Universe decor: mainstmagic.com (Nov 2026), insidethemagic.net, laughingplace.com",
+      "checked": "2026-12-11"
+    }
+  ],
+  "lotGo": {"Parking North": [1150, 758], "Parking South": [1150, 777]}
 }

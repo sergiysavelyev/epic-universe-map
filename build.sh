@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Rebuild the site from src/. Run from the repo root.
 #   ./build.sh          -> rebuild index.html and lite.html from the templates and data
-#   ./build.sh model    -> also regenerate textures + the Blender park model (needs: pip install bpy pillow)
+#   ./build.sh model    -> also regenerate the Blender park model from the park pack (needs: pip install bpy pillow;
+#                          ground textures: python3 textures.py in src/blender)
 #   ./build.sh app      -> build the offline web bundle for the mobile app into apps/mobile/www
 #                          (needs: cd apps/mobile && npm ci, for the pinned three.js)
 set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT/src"
 if [ "$1" = "model" ]; then
-  (cd blender && python3 textures.py && python3 gen.py && python3 glb2json.py park.glb ../../park.json)
+  (cd blender && python3 windows.py && python3 gen.py && python3 glb2json.py park.glb ../../park.json)
 fi
 if [ "$1" = "app" ]; then
   WWW="$ROOT/apps/mobile/www"

@@ -56,7 +56,7 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true } });
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [], keep: [] });
   assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.length);
 });
 
@@ -163,4 +163,114 @@ test('day: today in the park time zone, labels, and what to do on open', () => {
   assert.deepEqual(P.normalizeDay(null, '2026-12-09'), { v: 1, date: '2026-12-09' });
   assert.equal(P.normalizeDay({ v: 1, date: '2026-13-45' }, '2026-12-09').date, '2026-12-09');
   assert.equal(P.normalizeDay({ v: 1, date: '2026-12-19', askedOn: '2026-12-20' }, '2026-12-09').askedOn, '2026-12-20');
+});
+
+test('hours: the published schedule for the date wins, else the pack hours, labelled', () => {
+  const sched = [
+    { date: '2026-12-20', type: 'OPERATING', openingTime: '2026-12-20T09:00:00-05:00', closingTime: '2026-12-20T21:00:00-05:00' },
+    { date: '2026-12-20', type: 'EXTRA_HOURS', openingTime: '2026-12-20T08:00:00-05:00', closingTime: '2026-12-20T09:00:00-05:00' },
+    { date: '2026-12-31', type: 'OPERATING', openingTime: '2026-12-31T09:00:00-05:00', closingTime: '2027-01-01T01:00:00-05:00' },
+  ];
+  const h20 = P.hoursFor(PACK, '2026-12-20', sched);
+  assert.deepEqual([h20.open, h20.close, h20.src, h20.early], [540, 1260, 'schedule', 480]);
+  assert.equal(P.hoursFor(PACK, '2026-12-31', sched).close, 1500, 'closing after midnight');
+  const posted = P.hoursFor(PACK, PACK.hours.date, null);
+  assert.equal(posted.src, 'posted'); assert.equal(posted.open, P.toMin(PACK.hours.open));
+  assert.equal(P.hoursFor(PACK, '2027-02-02', sched).src, 'typical', 'another date without a schedule is only an estimate');
+  assert.equal(P.hoursFor(PACK, '2027-02-02', [{ date: '2027-02-02', type: 'TICKETED_EVENT', openingTime: '2027-02-02T19:00:00-05:00', closingTime: '2027-02-02T23:00:00-05:00' }]).src, 'typical', 'events are not opening hours');
+});
+
+test('extra hours: early entry from the schedule or the pack, late hours only from the schedule', () => {
+  const sched = [
+    { date: '2026-12-20', type: 'OPERATING', openingTime: '2026-12-20T09:00:00-05:00', closingTime: '2026-12-20T21:00:00-05:00' },
+    { date: '2026-12-20', type: 'EXTRA_HOURS', openingTime: '2026-12-20T08:00:00-05:00', closingTime: '2026-12-20T09:00:00-05:00' },
+    { date: '2026-12-21', type: 'OPERATING', openingTime: '2026-12-21T10:00:00-05:00', closingTime: '2026-12-21T21:00:00-05:00' },
+    { date: '2026-12-21', type: 'TICKETED_EVENT', description: 'Universal Nights', openingTime: '2026-12-21T19:00:00-05:00', closingTime: '2026-12-22T00:00:00-05:00' },
+  ];
+  const a = P.hoursFor(PACK, '2026-12-20', sched);
+  assert.deepEqual(a.extras.map(x => [x.id, x.start, x.end, x.src]), [['early', 480, 540, 'schedule']], 'early entry from the schedule; no late hours that day');
+  assert.equal(a.open, 540, 'not used unless chosen');
+  const b = P.hoursFor(PACK, '2026-12-20', sched, { early: true });
+  assert.deepEqual([b.open, b.regOpen, b.used.length], [480, 540, 1], 'chosen: the plan starts at early entry');
+  const c = P.hoursFor(PACK, '2026-12-21', sched, { early: true, late: true });
+  assert.deepEqual([c.open, c.close, c.regClose], [540, 1440, 1260], 'usual early hour from the pack; the ticketed event runs to midnight');
+  const late = c.extras.find(x => x.id === 'late');
+  assert.equal(late.label, 'Universal Nights'); assert.equal(late.ticketed, true); assert.equal(c.extras.find(x => x.id === 'early').src, 'usual');
+  assert.equal(P.hoursFor(PACK, '2027-02-02', null).extras.length, 0, 'after the posted rules end, early entry needs the schedule');
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: null, arrival: 'drive', extra: { early: true, bogus: true } }).setup.extra, { early: true, late: false });
+  assert.deepEqual(P.defaults(PACK).extra, { early: false, late: false });
+});
+
+test('arrival time: before opening by default, or the visitor\'s own time', () => {
+  assert.equal(P.arriveTime(PACK, P.defaults(PACK), 600), 600 - PACK.arrival.beforeOpenMin);
+  assert.equal(P.arriveTime(PACK, { arriveAt: 750 }, 600), 750);
+  assert.equal(P.normalize(PACK, { v: 1, rides: null, arrival: 'drive', arriveAt: 750 }).setup.arriveAt, 750);
+  assert.equal(P.normalize(PACK, { v: 1, rides: null, arrival: 'drive', arriveAt: 'soon' }).setup.arriveAt, null);
+  assert.equal(P.normalize(PACK, { v: 1, rides: null, arrival: 'drive' }).setup.arriveAt, null, 'older saves keep working');
+});
+
+test('plan start: a future day starts at opening or arrival and never uses the live clock', () => {
+  const o = { today: '2026-12-09', now: 20 * 60 + 23, open: 600, close: 1320 };
+  assert.deepEqual(P.planStart({ ...o, date: '2026-12-19', arrive: 540 }), { t0: 600, live: false }, 'the evening clock is ignored for a future day');
+  assert.deepEqual(P.planStart({ ...o, date: '2026-12-19', arrive: 750 }), { t0: 750, live: false }, 'a later arrival starts the plan then');
+  assert.deepEqual(P.planStart({ ...o, date: '2026-12-09', now: 700, arrive: 540 }), { t0: 700, live: true }, 'today: from now');
+  assert.deepEqual(P.planStart({ ...o, date: '2026-12-09', now: 560, arrive: 750 }), { t0: 750, live: true }, 'today, before a late arrival: from the arrival');
+});
+
+test('own stops: ride again, any mapped place, kept valid', () => {
+  let a = P.setRideTimes([], 'stardust', 3);
+  assert.deepEqual(a.map(x => x.id), ['again:stardust:2', 'again:stardust:3']);
+  assert.equal(P.rideTimes(a, 'stardust'), 3);
+  assert.equal(P.rideTimes(a, 'mine'), 1);
+  assert.equal(P.setRideTimes(a, 'stardust', 9).length, P.MAX_RIDES - 1, 'capped');
+  assert.deepEqual(P.setRideTimes(a, 'stardust', 1), [], 'back to once');
+  const sb = P.placeStop(PACK, { n: 'Starbucks', k: 'Food', xy: [379.6, 538.2] });
+  assert.equal(sb.dining, 'starbucks');
+  assert.equal(sb.min, PACK.dining.places.find(p => p.id === 'starbucks').mealMin);
+  assert.match(sb.id, /^place:starbucks@380,538$/);
+  const shop = P.placeStop(PACK, { n: 'Mario Motors', k: 'Shop', xy: [437, 698] });
+  assert.equal(shop.min, 15); assert.equal(shop.dining, undefined);
+  a = P.addStop(a, sb); a = P.addStop(a, sb); a = P.addStop(a, shop);
+  assert.equal(a.length, 4, 'no duplicates');
+  assert.deepEqual(P.removeStop(a, sb.id).map(x => x.id), ['again:stardust:2', 'again:stardust:3', shop.id]);
+  // saved lists are checked against the pack
+  const bad = [sb, { id: 'again:show1:2', again: 'show1' }, { id: 'again:nope:2', again: 'nope' }, { id: 'again:mine:7', again: 'mine' }, { id: 'place:x', name: '', xy: [1, 2] }, { id: 'place:y', name: 'Y', xy: [1, NaN] }, sb, { id: 'again:mine:2', again: 'mine' }];
+  assert.deepEqual(P.normalizeAdds(PACK, bad).map(x => x.id), [sb.id, 'again:mine:2']);
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], adds: [shop] }).setup.adds, [shop]);
+  assert.equal(P.summary(PACK, ['stardust', 'lunch'], null, P.addStop(P.setRideTimes([], 'stardust', 2), sb)), '2 rides, lunch, Starbucks');
+  assert.equal(P.summary(PACK, ['mine'], null, P.setRideTimes([], 'stardust', 2)), '1 ride', 'a repeat of a ride left out does not count');
+});
+
+test('insertCheapest puts a stop where it adds the least walking', () => {
+  const pos = { s: 0, a: 10, b: 20, c: 30, x: 21 };
+  const d = (p, q) => Math.abs(pos[p] - pos[q]);
+  assert.deepEqual(P.insertCheapest(['s', 'a', 'b', 'c'], 'x', d), ['s', 'a', 'b', 'x', 'c']);
+  assert.deepEqual(P.insertCheapest(['s', 'a', 'b', 'c'], 'x', d, 4), ['s', 'a', 'b', 'c', 'x'], 'not before min');
+  assert.deepEqual(P.insertCheapest(['s'], 'x', d), ['s', 'x']);
+});
+
+test('seasonFor: the seasonal event on a date', () => {
+  assert.equal(P.seasonFor(PACK, '2026-12-19').style, 'winter');
+  assert.equal(P.seasonFor(PACK, '2027-01-03').id, 'holidays-2026', 'last day included');
+  assert.equal(P.seasonFor(PACK, '2027-01-04'), null);
+  assert.equal(P.seasonFor(PACK, '2026-11-13'), null);
+  assert.equal(P.seasonFor(PACK, 'soon'), null);
+  assert.equal(P.seasonFor({}, '2026-12-19'), null);
+});
+
+test('insertStop: pin a place between two stops, keep the order when adding and removing', () => {
+  const sb = { id: 'place:starbucks@1,1', name: 'Starbucks', kind: 'Food', xy: [1, 1], min: 20 };
+  const shop = { id: 'place:shop@2,2', name: 'Shop', kind: 'Shop', xy: [2, 2], min: 15 };
+  let a = P.insertStop([], sb, 'ride-a');
+  assert.deepEqual(a.map(x => [x.id, x.after]), [[sb.id, 'ride-a']]);
+  a = P.insertStop(a, shop, 'ride-a');
+  assert.deepEqual(a.map(x => [x.id, x.after]), [[sb.id, shop.id], [shop.id, 'ride-a']]);
+  const b = P.removeStop(a, shop.id);
+  assert.deepEqual(b.map(x => [x.id, x.after]), [[sb.id, 'ride-a']]);
+  const c = P.removeStop(b, sb.id);
+  assert.equal(c.length, 0);
+  const d = P.insertStop(a, sb, 'ride-b');
+  assert.deepEqual(d.map(x => [x.id, x.after]), [[shop.id, 'ride-a'], [sb.id, 'ride-b']]);
+  const pack = { attractions: [], dining: { places: [] } };
+  assert.equal(P.normalizeAdds(pack, d)[1].after, 'ride-b');
 });

@@ -10,11 +10,31 @@ t=open(TPL,encoding='utf-8').read()
 t=t.replace('/*__AR_CORE__*/',open('core/arview.js',encoding='utf-8').read())
 t=t.replace('/*__PLANNER_CORE__*/',open('core/planner.js',encoding='utf-8').read())
 t=t.replace('/*__SETUP_CORE__*/',open('core/setup.js',encoding='utf-8').read())
+t=t.replace('/*__VISITS_CORE__*/',open('core/visits.js',encoding='utf-8').read())
+t=t.replace('/*__CROWD_CORE__*/',open('core/crowd.js',encoding='utf-8').read())
 # Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
 PARKDIR='../parks/epic-universe/'
 PACK=json.load(open(PARKDIR+'park.json',encoding='utf-8'))
 PACK['attractions']=json.load(open(PARKDIR+'attractions.json',encoding='utf-8'))['attractions']
 PACK.pop('_about',None)
+# doors and entrances from OpenStreetMap (tools/osm-check/entrances.py), when the park has them
+if os.path.exists(PARKDIR+'doors.json'):PACK['doors']=json.load(open(PARKDIR+'doors.json',encoding='utf-8'))['doors']
+# simple illustrative entrance looks (generic shapes; spots estimated unless at an OSM door)
+if os.path.exists(PARKDIR+'looks.json'):PACK['looks']=json.load(open(PARKDIR+'looks.json',encoding='utf-8'))['looks']
+# parking detail from OpenStreetMap (tools/osm-check/make_parking.py), when the park has it
+if os.path.exists(PARKDIR+'parking.json'):PACK['parking']={k:v for k,v in json.load(open(PARKDIR+'parking.json',encoding='utf-8')).items() if k!='_about'}
+# Park catalog for the home calendar: every park pack in parks/, with just what the calendar shows.
+# Only the pack loaded above has its map in this page; the others are listed as coming later.
+PARKS=[]
+for d in sorted(os.listdir('../parks')):
+    f=os.path.join('../parks',d,'park.json')
+    if not os.path.isfile(f): continue
+    pk=json.load(open(f,encoding='utf-8'))
+    ic={k:v for k,v in (pk.get('icon') or {}).items() if not k.startswith('_')}
+    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),icon=ic,timeZone=pk['timeZone'],map=pk['id']==PACK['id']))
+# 3D model settings the app needs (estimated building heights, for labels on top of the model)
+if os.path.exists(PARKDIR+'model.json'):
+    MD=json.load(open(PARKDIR+'model.json',encoding='utf-8'));PACK['model']={k:MD[k] for k in ('heights','defaultHeights') if k in MD}
 # Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's
 # centre or a point), never by hand. The build stops if a name is missing from the map data.
 def map_xy(name):
@@ -37,6 +57,8 @@ PACK['dining']=DIN
 # Version stamp: the app bundle built on GitHub says which test build it is; the website says "Website".
 BUILD=('Test build %s, commit %s' % (os.environ['GITHUB_RUN_NUMBER'], os.environ.get('GITHUB_SHA','')[:7])) if '--local-libs' in sys.argv and os.environ.get('GITHUB_RUN_NUMBER') else ('App, local build' if '--local-libs' in sys.argv else 'Website')
 ARR0=next(m for m in PACK['arrival']['modes'] if m['id']==PACK['arrival']['default'])
+# arrival texts say when the doors open as {open}; the app fills in the visit date's hours, static pages the posted ones
+ARR0={k:(v.replace('{open}',PACK['hours']['open']) if isinstance(v,str) else v) for k,v in ARR0.items()}
 CDN_THREE='https://cdn.jsdelivr.net/npm/three@0.128.0/'
 if '--local-libs' in sys.argv and CDN_THREE in t:
     t=t.replace(CDN_THREE,'vendor/three/')
@@ -71,6 +93,6 @@ for i,(sid,tm,ty,badge,title,short,desc) in enumerate(S):
     steps.append(dict(time=tm,type=ty,badge=badge,title=title,short=short,desc=desc,meta=meta,walk=walk,cue=CUES[sid]))
 park=open('parking.txt',encoding='utf-8').read().strip()
 extra=open('extra.txt',encoding='utf-8').read().strip()
-out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__BUILD__',BUILD).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
+out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__BUILD__',BUILD).replace('__PARKS__',json.dumps(PARKS,ensure_ascii=False,separators=(',',':'))).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
 open(OUT,'w',encoding='utf-8').write(out)
 print('built',len(out))

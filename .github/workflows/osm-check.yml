@@ -1,0 +1,53 @@
+name: OSM building check
+
+# Compares the map's building outlines with OpenStreetMap (Overpass API) and uploads a report.
+# Runs only by hand (Actions tab > OSM building check > Run workflow). It never fails the run:
+# findings go in the report, so it sends no failure emails.
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'buildings, entrances, parking or all'
+        default: all
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - run: pip install shapely==2.1.2
+      - run: python tools/osm-check/check.py
+        if: inputs.task == 'buildings' || inputs.task == 'all'
+        continue-on-error: true
+      - run: python tools/osm-check/entrances.py
+        if: inputs.task == 'entrances' || inputs.task == 'all'
+        continue-on-error: true
+      - run: python tools/osm-check/parking.py
+        if: inputs.task == 'parking' || inputs.task == 'all'
+        continue-on-error: true
+      - run: cat out/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report this time (Overpass did not answer)." >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: osm-check
+          path: out/
+      - name: Publish the report on the osm-check pre-release
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          NOTES="Building outlines vs OpenStreetMap, run ${{ github.run_number }} at commit ${{ github.sha }}. Map data © OpenStreetMap contributors, ODbL."
+          if ! gh release view osm-check >/dev/null 2>&1; then
+            gh release create osm-check --prerelease --target "${{ github.sha }}" --title "OSM building check" --notes "$NOTES"
+          fi
+          ls out/* >/dev/null 2>&1 && gh release upload osm-check out/* --clobber
+          gh release edit osm-check --notes "$NOTES"

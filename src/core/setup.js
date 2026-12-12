@@ -2,11 +2,16 @@
  * Pure functions, no DOM. Park specifics (attractions, presets, arrival modes) come from the
  * park pack passed in. Unit-tested in tests/test_setup.mjs.
  *
- * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, food }.
+ * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, food, arriveAt: minute|null }.
+ * arriveAt = when the visitor plans to reach the entrance (park local minutes); null = before opening.
  * "rides" holds every chosen stop id: rides, shows and the meal break.
  * food describes the meal break: { place: diningId|null, slot: mealSlotId, at: minute|null, ahead: bool }
  *   place null = no preference (the plan's default spot), at = reservation time (table service only),
  *   ahead = order ahead in the park's app where the place offers it.
+ * adds = the visitor's own extra stops, in the order they were added:
+ *   { id: 'again:<rideId>:<n>', again: rideId }            ride number n (2, 3 or 4) of a chosen ride
+ *   { id: 'place:<key>', name, kind, xy: [x, y], min, dining? } any mapped place (a coffee shop, a store)
+ *     min = minutes planned there (an estimate), dining = the pack's dining id when the place is one of them
  */
 const PLANSETUP = (function () {
   const VERSION = 1;
@@ -51,7 +56,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack) };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [], keep: [] };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -113,7 +118,97 @@ const PLANSETUP = (function () {
     const arrival = pack.arrival.modes.some(m => m.id === saved.arrival) ? saved.arrival : d.arrival;
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food) }, fresh: false };
+    const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
+    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep) }, fresh: false };
+  }
+
+
+  /* ---------- the visitor's own stops: rides again and any mapped place ---------- */
+  const MAX_ADDS = 20, MAX_RIDES = 4; // up to 4 rides of the same attraction in one day
+  const STAY = { Food: 20, Shop: 15 }; // default minutes at a place (estimate); anything else 10
+
+  const isRide = (pack, id) => pack.attractions.some(a => a.id === id && a.kind === 'ride');
+
+  function normalizeAdds(pack, list) {
+    const out = [], seen = new Set();
+    for (const x of Array.isArray(list) ? list : []) {
+      if (!x || typeof x !== 'object' || typeof x.id !== 'string' || seen.has(x.id) || out.length >= MAX_ADDS) continue;
+      if (x.again) {
+        const m = x.id.match(/^again:(.+):(\d+)$/);
+        if (!m || m[1] !== x.again || !isRide(pack, x.again) || +m[2] < 2 || +m[2] > MAX_RIDES) continue;
+        const e = { id: x.id, again: x.again }; if (typeof x.after === 'string' && x.after && x.after !== x.id) e.after = x.after.slice(0, 120); out.push(e);
+      } else {
+        const ok = /^place:/.test(x.id) && typeof x.name === 'string' && x.name.trim() && Array.isArray(x.xy) && x.xy.length === 2 && x.xy.every(Number.isFinite);
+        if (!ok) continue;
+        const min = Number.isFinite(x.min) ? Math.max(5, Math.min(180, Math.round(x.min))) : 10;
+        const p = { id: x.id, name: x.name.trim().slice(0, 80), kind: typeof x.kind === 'string' ? x.kind.slice(0, 20) : '', xy: [x.xy[0], x.xy[1]], min };
+        if (typeof x.dining === 'string' && place(pack, x.dining)) p.dining = x.dining;
+        if (typeof x.after === 'string' && x.after && x.after !== x.id) p.after = x.after.slice(0, 120);
+        out.push(p);
+      }
+      seen.add(x.id);
+    }
+    return out;
+  }
+
+  // How many times a ride is planned (1 = once).
+  function rideTimes(adds, rideId) { return 1 + (adds || []).filter(x => x.again === rideId).length; }
+
+  // Set how many times a ride is planned, 1 to MAX_RIDES. Other stops keep their order.
+  function setRideTimes(adds, rideId, times) {
+    const n = Math.max(1, Math.min(MAX_RIDES, Math.round(times) || 1));
+    const had = new Map((adds || []).filter(x => x.again === rideId).map(x => [x.id, x]));
+    const out = (adds || []).filter(x => x.again !== rideId);
+    for (let k = 2; k <= n; k++) { const id = 'again:' + rideId + ':' + k; out.push(had.get(id) || { id, again: rideId }); }
+    return out;
+  }
+
+  /* A mapped place as a stop: d = { n: name, k: kind, xy }. Dining places from the pack get
+   * their meal length and typical line (estimates). */
+  /* Smart standby: stops the visitor arranged by putting a stop between two others keep that order at
+   * the start of the plan (ids, oldest first; ids no longer in the day are skipped by the planner). */
+  function normalizeKeep(list) { return Array.isArray(list) ? [...new Set(list.filter(x => typeof x === 'string' && x).map(x => x.slice(0, 120)))].slice(0, 60) : []; }
+
+  function placeStop(pack, d) {
+    const key = String(d.n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '@' + Math.round(d.xy[0]) + ',' + Math.round(d.xy[1]);
+    const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    const din = places(pack).find(p => nm(p.osm || p.name) === nm(d.n) || nm(p.name) === nm(d.n));
+    const s = { id: 'place:' + key, name: String(d.n), kind: d.k || '', xy: [d.xy[0], d.xy[1]], min: din ? din.mealMin : (STAY[d.k] || 10) };
+    if (din) s.dining = din.id;
+    return s;
+  }
+
+  // Add a stop (no-op if it is already there or the list is full); remove one by id.
+  function addStop(adds, s) { const a = adds || []; return a.some(x => x.id === s.id) || a.length >= MAX_ADDS ? a.slice() : a.concat(s); }
+  /* Put a place between two stops: it is pinned right after stop `after` (an id; the start stop's id for
+   * "first"). A stop already pinned there moves behind the new one, so the visitor's order is kept.
+   * A place already in the day just moves. */
+  function insertStop(adds, s, after) {
+    let a = removeStop(adds, s.id);
+    if (a.length >= MAX_ADDS) return a;
+    a = a.map(x => x.after === after ? Object.assign({}, x, { after: s.id }) : x);
+    return a.concat(Object.assign({}, s, { after }));
+  }
+  /* Removing a stop keeps the order around it: a stop pinned after it takes its place. */
+  function removeStop(adds, id) {
+    const gone = (adds || []).find(x => x.id === id);
+    return (adds || []).filter(x => x.id !== id).map(x => {
+      if (x.after !== id) return x;
+      const y = Object.assign({}, x); if (gone && gone.after) y.after = gone.after; else delete y.after; return y;
+    });
+  }
+
+  /* Fit one extra stop into a fixed order where it adds the least walking.
+   * order: keys with order[0] the start, which stays first; dist(a, b) = metres.
+   * min: earliest position allowed (e.g. after the ride it repeats). */
+  function insertCheapest(order, x, dist, min) {
+    let best = order.length, bc = Infinity;
+    for (let k = Math.max(1, min || 1); k <= order.length; k++) {
+      const a = order[k - 1], b = order[k];
+      const c = dist(a, x) + (b === undefined ? 0 : dist(x, b) - dist(a, b));
+      if (c < bc - 1e-9) { bc = c; best = k; }
+    }
+    return order.slice(0, best).concat(x, order.slice(best));
   }
 
   function arrivalMode(pack, id) {
@@ -158,10 +253,13 @@ const PLANSETUP = (function () {
   }
 
   // Short line for the plan card, e.g. "8 rides, 2 shows, lunch" or "..., dinner at Atlantic 6:00 PM".
-  function summary(pack, ids, food) {
+  function summary(pack, ids, food, adds) {
     const by = {}; for (const a of pack.attractions) by[a.id] = a;
     let r = 0, s = 0, m = false;
     for (const id of ids) { const a = by[id]; if (!a) continue; if (a.kind === 'ride') r++; else if (a.kind === 'show') s++; else if (a.kind === 'meal') m = true; }
+    const own = (adds || []).filter(x => !x.again || ids.includes(x.again));
+    r += own.filter(x => x.again).length;
+    const pl = own.filter(x => !x.again);
     const parts = [];
     if (r) parts.push(r + (r === 1 ? ' ride' : ' rides'));
     if (s) parts.push(s + (s === 1 ? ' show' : ' shows'));
@@ -171,6 +269,7 @@ const PLANSETUP = (function () {
       if (ml.at !== null) t += ' ' + fmt(ml.at);
       parts.push(t);
     }
+    if (pl.length) parts.push(pl.length <= 2 ? pl.map(x => x.name).join(', ') : pl.length + ' of your own stops');
     return parts.length ? parts.join(', ') : 'nothing chosen yet';
   }
 
@@ -211,7 +310,105 @@ const PLANSETUP = (function () {
     return { v: 1, date: today };
   }
 
-  return { VERSION, isDate, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
-    places, place, placeGroups, meal, moveByTime };
+  /* ---------- park hours and when the plan starts ---------- */
+
+  // "2026-12-19T09:00:00-05:00" -> minutes after midnight on `date` in the park's local time (the
+  // feed gives local times with their offset). A closing time after midnight counts past 1440.
+  function localMin(iso, date) {
+    const m = String(iso || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/); if (!m) return null;
+    let v = +m[2] * 60 + +m[3];
+    if (isDate(date) && m[1] > date) v += 1440;
+    return v;
+  }
+
+  /* Opening hours for one date.
+   * schedule: entries from the live provider ({ date, type, openingTime, closingTime }), or null.
+   * Returns { open, close, src, early } where src is
+   *   'schedule' - the park's published schedule for that date
+   *   'posted'   - the pack's posted hours, which were checked for exactly that date
+   *   'typical'  - the pack's hours used as a stand-in (label as an estimate in the app)
+   * and early = start of extra (early entry) hours for that date, or null. */
+  function hoursFor(pack, date, schedule, extra) {
+    const ph = pack.hours || {};
+    const day = (Array.isArray(schedule) ? schedule : []).filter(e => e && e.date === date);
+    const op = day.filter(e => e.type === 'OPERATING').map(e => ({ o: localMin(e.openingTime, date), c: localMin(e.closingTime, date) }))
+      .filter(x => x.o !== null && x.c !== null && x.c > x.o);
+    let h;
+    if (!op.length) h = { open: toMin(ph.open), close: toMin(ph.close), src: ph.date && ph.date === date ? 'posted' : 'typical', early: null };
+    else {
+      const ex = day.filter(e => e.type === 'EXTRA_HOURS').map(e => localMin(e.openingTime, date)).filter(v => v !== null);
+      const open = Math.min(...op.map(x => x.o)), close = Math.max(...op.map(x => x.c));
+      h = { open, close, src: 'schedule', early: ex.length && Math.min(...ex) < open ? Math.min(...ex) : null };
+    }
+    h.regOpen = h.open; h.regClose = h.close;
+    h.extras = extrasFor(pack, date, day, h);
+    h.used = [];
+    // the guest's own extra hours (early entry, late hours) move the planning window
+    for (const x of h.extras) {
+      if (!extra || !extra[x.id]) continue;
+      if (x.when === 'morning' && x.start < h.open) { h.open = x.start; h.used.push(x); }
+      if (x.when === 'evening' && x.end > h.close) { h.close = x.end; h.used.push(x); }
+    }
+    return h;
+  }
+
+  /* Extra hours a park offers on one date, from the pack's rules and the day's published schedule.
+   * pack.extraHours: [{ id, when: 'morning'|'evening', label, who, minutes?, until?, lands?, fromSchedule?, note? }]
+   *   morning: the schedule's EXTRA_HOURS before opening, else (unless fromSchedule) `minutes` before opening up to `until`
+   *   evening: only from the schedule: EXTRA_HOURS or TICKETED_EVENT running past closing
+   * Returns [{ id, when, label, who, lands, note, start, end, src: 'schedule'|'usual', ticketed }] */
+  function extrasFor(pack, date, day, h) {
+    const out = [], rows = (day || []).map(e => ({ t: e.type, d: e.description || '', o: localMin(e.openingTime, date), c: localMin(e.closingTime, date) }))
+      .filter(x => x.o !== null && x.c !== null && x.c > x.o);
+    for (const x of pack.extraHours || []) {
+      const base = { id: x.id, when: x.when, label: x.label || x.id, who: x.who || '', whoShort: x.whoShort || '', lands: Array.isArray(x.lands) ? x.lands : null, note: x.note || '', ticketed: !!x.ticketed };
+      if (x.when === 'morning') {
+        const ex = rows.filter(r => r.t === 'EXTRA_HOURS' && r.o < h.open);
+        if (ex.length) out.push(Object.assign(base, { start: Math.min(...ex.map(r => r.o)), end: h.open, src: 'schedule' }));
+        else if (!x.fromSchedule && Number.isFinite(x.minutes) && (!x.until || date <= x.until)) out.push(Object.assign(base, { start: h.open - x.minutes, end: h.open, src: 'usual' }));
+      } else if (x.when === 'evening') {
+        const ex = rows.filter(r => (r.t === 'EXTRA_HOURS' || r.t === 'TICKETED_EVENT') && r.c > h.close);
+        if (ex.length) {
+          const r = ex.reduce((a, b) => b.c > a.c ? b : a);
+          out.push(Object.assign(base, { start: Math.max(h.close, r.o), end: r.c, src: 'schedule', ticketed: base.ticketed || r.t === 'TICKETED_EVENT', label: r.d || base.label }));
+        }
+      }
+    }
+    return out;
+  }
+
+  function normalizeExtra(pack, e) {
+    const out = {};
+    for (const x of pack.extraHours || []) out[x.id] = !!(e && typeof e === 'object' && e[x.id] === true);
+    return out;
+  }
+
+  /* The park's seasonal event on a date, if any (pack.seasons: [{ id, name, from, to, style, lands }]).
+   * style is a generic look the app knows ('winter', 'halloween'); dates come from the park's announcements. */
+  function seasonFor(pack, date) {
+    if (!isDate(date)) return null;
+    return (pack.seasons || []).find(s => isDate(s.from) && isDate(s.to) && s.from <= date && date <= s.to) || null;
+  }
+
+  // Default arrival: a while before opening (pack.arrival.beforeOpenMin, 60 if not set).
+  function arriveTime(pack, setup, open) {
+    if (setup && Number.isFinite(setup.arriveAt)) return setup.arriveAt;
+    const b = pack.arrival && Number.isFinite(pack.arrival.beforeOpenMin) ? pack.arrival.beforeOpenMin : 60;
+    return open - b;
+  }
+
+  /* When the smart plan starts, and whether today's live data applies.
+   * o: { date, today, now (park minutes), open, close, arrive }
+   * Today: from now (or the arrival, if that is still ahead), using live waits.
+   * Another day: from the arrival time, never before opening, with typical waits only. */
+  function planStart(o) {
+    const live = o.date === o.today;
+    let t0 = Math.max(o.open, Number.isFinite(o.arrive) ? o.arrive : o.open);
+    if (live && o.now > t0 && o.now < o.close - 60) t0 = o.now;
+    return { t0, live };
+  }
+
+  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, normalizeKeep, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

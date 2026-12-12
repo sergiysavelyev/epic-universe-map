@@ -1,9 +1,9 @@
 # Food stop picker: place, time slot, ordering ahead and reservations feeding both plans.
 # Run from tests/ with the site served at :8765 (python3 -m http.server 8765 from the repo root).
 import asyncio,json,datetime
-from helpers import route,LIVEJ,SEED
+from helpers import mday,route,LIVEJ,SEED
 from playwright.async_api import async_playwright
-URL='http://localhost:8765/index.html'
+URL='http://localhost:8765/index.html#map'
 ok=True
 def check(c,msg):
     global ok
@@ -18,7 +18,7 @@ async def loaded(pg):
         if not await pg.is_visible('#loadmsg'): break
     await pg.wait_for_timeout(1200)
 step=lambda pg: pg.evaluate("(()=>{const k=__map.STOPS.findIndex(s=>s.id==='lunch');return k<0?null:Object.assign({k,xy:__map.STOPS[k].xy,ids:__map.STOPS.map(s=>s.id)},__map.STEPS[k])})()")
-async def setup(pg): await pg.click('#lySetup');await pg.wait_for_timeout(300);await pg.locator('#foodBox').scroll_into_view_if_needed()
+async def setup(pg): await pg.click('#lySetup');await pg.wait_for_timeout(300);await mday(pg,'meal');await pg.locator('#foodBox').scroll_into_view_if_needed()
 async def go(pg): await pg.click('#setupGo');await pg.wait_for_timeout(2000)
 async def main():
     async with async_playwright() as p:
@@ -61,15 +61,15 @@ async def main():
             await pg.evaluate("__map.pick(__map.STOPS.findIndex(s=>s.id==='lunch'))");await pg.click('#now');await pg.wait_for_timeout(300)
             body=await pg.inner_text('#infoBody');check("Reservations on Universal's site" in body,'stop card links to reservations')
             await pg.screenshot(path=f'food_{name}_card.png')
-            if await pg.is_visible('#infoX'): await pg.click('#infoX')
+            await pg.evaluate("document.getElementById('infoX').click()")
             # smart standby fits rides around the table
-            await setup(pg);await pg.click('label.sopt:has(input[value="standby"])');await go(pg);await pg.wait_for_timeout(1000)
+            await pg.click('#lySetup');await pg.wait_for_timeout(300);await pg.click('.seg label:has(input[value="standby"])');await go(pg);await pg.wait_for_timeout(1000)
             d=await step(pg);print('standby with reservation:',d['ids'],d['time'],d['meta'])
             check('table at 6:00 PM' in d['meta'],'Smart standby: meal fixed at the table time')
             t=d['time'];h,m=t.split(' ')[0].split(':');mins=(int(h)%12+(12 if 'PM' in t else 0))*60+int(m)
             check(1050<=mins<=1090,f'Smart standby: you get to the table on time ({t})')
             # dinner window, no particular place
-            await setup(pg);await pg.click('label.fopt:has(input[name=fplace][value=""])');await pg.click('[data-fslot="dinner"]');await pg.click('label.sopt:has(input[value="express"])');await go(pg)
+            await setup(pg);await pg.click('label.fopt:has(input[name=fplace][value=""])');await pg.click('[data-fslot="dinner"]');await mday(pg);await pg.click('.seg label:has(input[value="express"])');await go(pg)
             d=await step(pg);print('dinner slot:',d['title'],d['time'])
             check(d['title'].startswith('Dinner') and d['time'] in ('5:00 PM','5:05 PM','5:10 PM','5:15 PM'),'Dinner slot moves the break to dinner time')
             await pg.reload();await loaded(pg)

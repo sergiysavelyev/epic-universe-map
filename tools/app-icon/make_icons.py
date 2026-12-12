@@ -10,7 +10,7 @@ Needs Pillow (pip install pillow).
 import math, os, sys
 from PIL import Image, ImageDraw
 
-BG = (20, 50, 43)          # #14322b, the app's dark green theme colour
+BG = (10, 15, 36)          # #0a0f24, the app shell's deep night blue (matches the home screen)
 PIN = (246, 239, 222)      # warm off-white
 ROUTE = (224, 52, 43)      # #e0342b, the "your route" red used in the map
 SS = 4                     # supersampling for smooth edges
@@ -78,7 +78,7 @@ def foreground(px, with_bg=False, round_mask=False, scale=1.0):
 
 
 def splash(w, h):
-    img = Image.new('RGB', (w, h), BG)
+    img = Image.new('RGB', (w, h), BG)   # flat, like the home screen
     s = int(min(w, h) * 0.6)
     icon = foreground(s)
     img.paste(icon, ((w - s) // 2, (h - s) // 2), icon)

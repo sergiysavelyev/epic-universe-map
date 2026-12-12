@@ -9,11 +9,11 @@ async def main():
         async def r(rq):
             if 'themeparks' in rq.request.url: return await rq.abort()
             await route(rq)
-        await pg.add_init_script(SEED);await pg.route('**/*',r);await pg.goto('http://localhost:8765/index.html')
+        await pg.add_init_script(SEED);await pg.route('**/*',r);await pg.goto('http://localhost:8765/index.html#map')
         for i in range(80):
             await pg.wait_for_timeout(500)
             if not await pg.is_visible('#loadmsg'): break
-        await pg.wait_for_timeout(1500);await pg.click('#lyMode');await pg.wait_for_timeout(1500)
+        await pg.wait_for_timeout(1500);await pg.evaluate("__map.setMode('standby')");await pg.wait_for_timeout(1500)
         await pg.click('#now');await pg.wait_for_timeout(400)
         print('NO-LIVE plan:',await pg.inner_text('#plan'));print('list:',(await pg.inner_text('#list')).replace('\n',' | '))
         await b.close()
