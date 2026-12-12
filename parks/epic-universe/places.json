@@ -1,0 +1,21 @@
+{
+ "_about": "Corrections to the map's place points (src/data.txt comes from OpenStreetMap). names: OSM names with a typo, shown with the park's official spelling (checked 2026-12-12 on universalorlando.com). approx: places the park lists that OpenStreetMap has not mapped yet; their spot is estimated from the sources, so the app labels them approximate. Check yearly and drop an entry once OSM maps it.",
+ "names": {
+  "Les Galeries Mirifques": "Les Galeries Mirifiques",
+  "Other Worlds Merchantile": "Other Worlds Mercantile",
+  "Helios Grand Enterance": "Helios Grand Entrance"
+ },
+ "approx": [
+  {
+   "n": "Starbucks",
+   "k": "e",
+   "xy": [630, 611],
+   "where": "main store, next to North Star Wintry Wonders on the right after Chronos",
+   "sources": [
+    "https://orlandoinformer.com/universal/starbucks-coffee-epic-universe/",
+    "https://wdwnt.com/2025/10/full-tour-epic-universe-starbucks-exclusive-mugs/"
+   ],
+   "checked": "2026-12-12"
+  }
+ ]
+}

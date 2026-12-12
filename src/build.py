@@ -64,6 +64,16 @@ if '--local-libs' in sys.argv and CDN_THREE in t:
     t=t.replace(CDN_THREE,'vendor/three/')
 t=t.replace("if(!fitted){fitAll();fitted=true}","if(!fitted){focus(S.step);fitted=true}")
 data=open('data.txt',encoding='utf-8').read()
+# Place corrections from the park pack (places.json): official spellings for OSM typos (applied to the
+# map data text) and park-listed places OSM has not mapped yet (PACK.approx, labelled approximate).
+if os.path.exists(PARKDIR+'places.json'):
+    PL=json.load(open(PARKDIR+'places.json',encoding='utf-8'))
+    def _fix(line):
+        f=line.split('|')
+        if len(f)>1 and f[1] in PL.get('names',{}): f[1]=PL['names'][f[1]]
+        return '|'.join(f)
+    data='\n'.join(_fix(l) for l in data.split('\n'))
+    PACK['approx']=[{k:a[k] for k in ('n','k','xy','where') if k in a} for a in PL.get('approx',[])]
 stops=json.load(open('stops.json')); legs=json.load(open('legs.json'))
 for l in legs: l['path']=[[round(p[0],1),round(p[1],1)] for p in l['path']]
 W=lambda m: max(1,math.ceil(m/65))
