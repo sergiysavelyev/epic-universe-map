@@ -176,6 +176,46 @@
       "label": "Under 34 in"
     }
   ],
+  "needs": [
+    {
+      "id": "chair",
+      "label": "Stay in wheelchair",
+      "avoid": [
+        "transfer"
+      ],
+      "unclear": "chairUnclear",
+      "unclearNote": "Universal's guide is unclear for this one. Ask the ride attendant."
+    },
+    {
+      "id": "calm",
+      "label": "No drops or spins",
+      "avoid": [
+        "drop",
+        "spin",
+        "inversion",
+        "backward"
+      ]
+    },
+    {
+      "id": "dry",
+      "label": "Stay dry",
+      "avoid": [
+        "wet"
+      ]
+    },
+    {
+      "id": "quiet",
+      "label": "No loud effects",
+      "avoid": [
+        "loud"
+      ]
+    }
+  ],
+  "needsSource": {
+    "name": "Universal's Epic Universe Guide for Safety and Accessibility (effective September 2026)",
+    "url": "https://www.universalorlando.com/webdata/k2/en/us/files/Documents/epic-universe-guide-for-safety-and-accessibility.pdf",
+    "checked": "2026-12-12"
+  },
   "presets": [
     {
       "id": "all",
@@ -420,5 +460,14 @@
       "checked": "2026-12-11"
     }
   ],
-  "lotGo": {"Parking North": [1150, 758], "Parking South": [1150, 777]}
+  "lotGo": {
+    "Parking North": [
+      1150,
+      758
+    ],
+    "Parking South": [
+      1150,
+      777
+    ]
+  }
 }

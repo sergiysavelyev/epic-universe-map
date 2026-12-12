@@ -2,7 +2,9 @@
  * Pure functions, no DOM. Park specifics (attractions, presets, arrival modes) come from the
  * park pack passed in. Unit-tested in tests/test_setup.mjs.
  *
- * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, food, arriveAt: minute|null }.
+ * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, needs: [needId], food, arriveAt: minute|null }.
+ * needs = access needs the group picked (pack.needs ids, e.g. stay in a wheelchair); rides whose flags
+ *   clash with a need are left out, like rides the shortest rider is too short for.
  * arriveAt = when the visitor plans to reach the entrance (park local minutes); null = before opening.
  * "rides" holds every chosen stop id: rides, shows and the meal break.
  * food describes the meal break: { place: diningId|null, slot: mealSlotId, at: minute|null, ahead: bool }
@@ -28,23 +30,40 @@ const PLANSETUP = (function () {
     return !a.minHeightIn || riderIn >= a.minHeightIn;
   }
 
+  /* Access needs. pack.needs = [{ id, label, avoid: [flag] }]; an attraction's flags (from the park's own
+   * safety and accessibility guide) say what it involves, e.g. 'transfer', 'spin', 'wet', 'loud'.
+   * Returns the first picked need this attraction clashes with, or null. */
+  function unmet(pack, a, needs) {
+    if (!a || !needs || !needs.length) return null;
+    const fl = new Set(a.flags || []);
+    for (const n of pack.needs || []) if (needs.includes(n.id) && (n.avoid || []).some(f => fl.has(f))) return n;
+    return null;
+  }
+  // Height and access needs together: can the whole group do this one?
+  function canDo(pack, a, riderIn, needs) { return !!a && fits(a, riderIn) && !unmet(pack, a, needs); }
+  function normalizeNeeds(pack, list) {
+    const known = new Set((pack.needs || []).map(n => n.id));
+    return Array.isArray(list) ? [...new Set(list.filter(id => known.has(id)))] : [];
+  }
+
   // Ids a preset picks. rule: { none, intensity: [..], shows: bool, meal: bool }.
-  function presetIds(pack, presetId, riderIn) {
+  function presetIds(pack, presetId, riderIn, needs) {
     const p = (pack.presets || []).find(x => x.id === presetId); const rule = (p && p.rule) || {};
     if (rule.none) return [];
     return pack.attractions.filter(a => {
-      if (a.kind === 'show') return rule.shows !== false;
       if (a.kind === 'meal') return rule.meal !== false;
+      if (unmet(pack, a, needs)) return false;
+      if (a.kind === 'show') return rule.shows !== false;
       if (!fits(a, riderIn)) return false;
       return !rule.intensity || rule.intensity.includes(a.intensity);
     }).map(a => a.id);
   }
 
   // Which preset (if any) exactly matches a selection.
-  function matchPreset(pack, ids, riderIn) {
+  function matchPreset(pack, ids, riderIn, needs) {
     const want = new Set(ids);
     for (const p of pack.presets || []) {
-      const got = presetIds(pack, p.id, riderIn);
+      const got = presetIds(pack, p.id, riderIn, needs);
       if (got.length === want.size && got.every(id => want.has(id))) return p.id;
     }
     return null;
@@ -56,7 +75,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [], keep: [] };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, needs: [], food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [], keep: [] };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -119,7 +138,7 @@ const PLANSETUP = (function () {
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn, food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep) }, fresh: false };
+    return { setup: { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep) }, fresh: false };
   }
 
 
@@ -412,7 +431,7 @@ const PLANSETUP = (function () {
     return { t0, live };
   }
 
-  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, normalizeKeep, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

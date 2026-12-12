@@ -12,6 +12,8 @@ t=t.replace('/*__PLANNER_CORE__*/',open('core/planner.js',encoding='utf-8').read
 t=t.replace('/*__SETUP_CORE__*/',open('core/setup.js',encoding='utf-8').read())
 t=t.replace('/*__VISITS_CORE__*/',open('core/visits.js',encoding='utf-8').read())
 t=t.replace('/*__CROWD_CORE__*/',open('core/crowd.js',encoding='utf-8').read())
+t=t.replace('/*__LIVE_CORE__*/',open('core/live.js',encoding='utf-8').read())
+t=t.replace('/*__SHARE_CORE__*/',open('core/share.js',encoding='utf-8').read())
 # Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
 PARKDIR='../parks/epic-universe/'
 PACK=json.load(open(PARKDIR+'park.json',encoding='utf-8'))
