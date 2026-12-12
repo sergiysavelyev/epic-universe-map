@@ -1,4 +1,4 @@
-"""Draw the ChronoPark app icon ("Orbit pin") as SVG layers in tools/app-icon/src/.
+"""Draw the Parkloop app icon ("Orbit pin") as SVG layers in tools/app-icon/src/.
 
 Original, generic artwork: a glossy map pin circled by an orbit ring with one rider on it.
 No park logos, rides, characters or trademarks. Red is not used (it is the user's route in the app).
