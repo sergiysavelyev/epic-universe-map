@@ -1476,13 +1476,16 @@ compB.onclick=async()=>{if(headOn){headMode(false);return}
 const stopHead=()=>{if(headOn)headMode(false)};
 
 const ptrs=new Map();let last=null;
-let tap=null;cv.addEventListener('pointerdown',e=>{TW=null;kick();cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=null;tap=ptrs.size===1?{x:e.clientX,y:e.clientY,t:Date.now()}:null});
+// double tap: zoom in a little (x1.6), keeping the tapped spot under the finger; glide() is instant with reduced motion
+let dtap=null;function tapZoom(x,y){const s1=Math.min(9,cam.s*1.6);if(s1<=cam.s+1e-3)return;glide(()=>{camUpdate();const g0=ground(x,y);cam.s=s1;
+  for(let k=0;k<2&&g0;k++){camUpdate();const g1=ground(x,y);if(!g1)break;cam.x+=g0.x-g1.x;cam.y+=g0.z-g1.z}camUpdate()})}
+let tap=null;cv.addEventListener('pointerdown',e=>{TW=null;kick();try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=null;tap=ptrs.size===1?{x:e.clientX,y:e.clientY,t:Date.now()}:null});
 cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=10)tap=null;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect();
   if(ptrs.size===1){camUpdate();const g0=ground(prev[0]-r.left,prev[1]-r.top),g1=ground(e.clientX-r.left,e.clientY-r.top);if(g0&&g1){cam.x-=g1.x-g0.x;cam.y-=g1.z-g0.z;req()}}
   else if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),an=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),my=(p1[1]+p2[1])/2;
     if(last){const zr=d/last.d,ar=an-last.an,dy=my-last.my;if(Math.abs(zr-1)<0.012&&Math.abs(ar)<0.012&&Math.abs(dy)>0.5){cam.t=Math.max(0,Math.min(1.2,cam.t-dy*0.006));document.getElementById('tilt').textContent=cam.t>0.05?'2D':'3D'}
       else{cam.s=Math.max(0.35,Math.min(9,cam.s*zr));if(!headOn){cam.a+=ar;comp()}}}last={d,an,my};req()}});
-const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});if(best>0)openPop(best)}tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});if(best>0){openPop(best);dtap=null}else if(dtap&&Date.now()-dtap.t<400&&Math.hypot(x-dtap.x,y-dtap.y)<40){dtap=null;tapZoom(x,y)}else dtap={x,y,t:Date.now()}}else dtap=null;tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
 const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');const locSet=s=>{locB.setAttribute('aria-label',s);locB.title=s};let watch=null,follow=false,followSaved=null,autoFollowDone=false;
