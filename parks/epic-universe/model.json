@@ -1,5 +1,5 @@
 {
-  "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Footprints always come from OpenStreetMap (footprints.json, src/data.txt). Heights are estimates: OpenStreetMap has no height tags for these buildings. Colours and window rhythm are an illustrative, generic style, not the real facades; no logos, signs, characters or branded detail.",
+  "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Footprints always come from OpenStreetMap (footprints.json, src/data.txt). Heights are estimates: OpenStreetMap has no height tags for these buildings. Colours follow the general per-land palette of the park's published top-view map (picked by eye, nothing traced); windows are generic designs from src/blender/windows.py (atlas cells: 0-3 Paris tall with shutters/balcony/plain, 4 hotel, 5 glass bay, 6 arched, 7 shopfront, 8 timber, 9 pointed arch, 10 square, 11 modern band). It is an illustrative style, not the real facades; no logos, signs, characters or branded detail.",
   "heightsNote": "Estimated heights in metres. Buildings not listed get a height from their footprint area (defaultHeights: area up to N m2 -> height).",
   "heights": {
     "Harry Potter and the Battle at the Ministry": 30,
@@ -54,7 +54,7 @@
     "unnamedLayer": "2"
   },
   "style": {
-    "_about": "Generic modern look. Colours are sRGB hex. floor: storey height for window rows. show: footprint area (m2) from which a building is treated as a windowless show building with panel joints.",
+    "_about": "Colours are sRGB hex. floor: default storey height. show: footprint area (m2) from which a building is a windowless show building with panel joints, unless its land has facade.showFacade.",
     "floor": 4.5,
     "show": 3000,
     "plinth": 0.6,
@@ -64,58 +64,119 @@
   "lands": {
     "Park": {
       "name": "Celestial Park",
-      "wall": "#efe9de",
-      "roof": "#a7b4c2",
-      "trim": "#d9c49a",
+      "wall": "#eee5d0",
+      "roof": "#c2ab88",
+      "trim": "#d8c08e",
       "glass": "#3e4d5c",
-      "base": "#cfc6b6",
+      "base": "#cdbfa6",
       "roofStyle": "lowhip",
       "roofMax": 1800,
-      "windows": "ribbon"
+      "roofAlt": "#6fa39b",
+      "roofAltShare": 0.3,
+      "facade": {
+        "cells": [
+          6
+        ],
+        "w": 1.6,
+        "h": 2.8,
+        "bay": 3.6,
+        "floor": 4.5,
+        "sill": 0.7,
+        "courses": true,
+        "shop": true
+      }
     },
     "Berk": {
       "name": "Isle of Berk",
-      "wall": "#cfae86",
-      "roof": "#7d5d43",
-      "trim": "#e4d3b8",
+      "wall": "#a98159",
+      "roof": "#6e8f6c",
+      "trim": "#d8c4a2",
       "glass": "#3b332d",
-      "base": "#9c8a74",
+      "base": "#7f6a54",
       "roofStyle": "hip",
       "roofMax": 2500,
-      "windows": "punched"
+      "roofAlt": "#8a6a48",
+      "roofAltShare": 0.4,
+      "facade": {
+        "cells": [
+          8
+        ],
+        "w": 2.4,
+        "h": 2.0,
+        "bay": 3.8,
+        "floor": 4.0,
+        "sill": 1.0
+      }
     },
     "Universe": {
       "name": "Dark Universe",
-      "wall": "#938c95",
-      "roof": "#4b4654",
-      "trim": "#b9b2ba",
+      "wall": "#857b72",
+      "roof": "#3b4763",
+      "trim": "#a89e94",
       "glass": "#2d3340",
-      "base": "#6f6a73",
+      "base": "#625a54",
       "roofStyle": "hip",
       "roofMax": 2500,
-      "windows": "tall"
+      "facade": {
+        "cells": [
+          9
+        ],
+        "w": 1.2,
+        "h": 3.0,
+        "bay": 3.0,
+        "floor": 4.5,
+        "sill": 0.8,
+        "courses": true
+      }
     },
     "World": {
       "name": "Super Nintendo World",
-      "wall": "#f0d79a",
-      "roof": "#7fa9de",
+      "wall": "#efdcae",
+      "roof": "#56636e",
       "trim": "#fbf3df",
       "glass": "#3a4f6a",
-      "base": "#d6b46a",
+      "base": "#c9ad78",
       "roofStyle": "flat",
       "roofMax": 0,
-      "windows": "punched"
+      "roofAlt": "#7aa0c8",
+      "roofAltShare": 0.5,
+      "facade": {
+        "cells": [
+          10
+        ],
+        "w": 2.0,
+        "h": 2.0,
+        "bay": 3.6,
+        "floor": 4.0,
+        "sill": 1.0,
+        "shop": true
+      }
     },
     "Magic": {
       "name": "Ministry of Magic",
-      "wall": "#e6dece",
-      "roof": "#73839a",
-      "trim": "#f4efe5",
+      "wall": "#e2d8c4",
+      "roof": "#7f92ab",
+      "trim": "#f0e9dc",
       "glass": "#36424f",
-      "base": "#bfb4a0",
+      "base": "#b9ad98",
       "roofStyle": "mansard",
       "roofMax": 4000,
-      "windows": "tall"
+      "facade": {
+        "cells": [
+          0,
+          1,
+          3
+        ],
+        "floor1": 2,
+        "w": 2.4,
+        "h": 2.9,
+        "bay": 3.2,
+        "floor": 4.2,
+        "sill": 0.5,
+        "courses": true,
+        "shop": true,
+        "showFacade": true
+      }
     },
     "": {
       "name": "Outside the lands",
@@ -126,7 +187,16 @@
       "base": "#c4bfb6",
       "roofStyle": "flat",
       "roofMax": 0,
-      "windows": "ribbon"
+      "facade": {
+        "cells": [
+          4
+        ],
+        "w": 1.6,
+        "h": 2.3,
+        "bay": 3.0,
+        "floor": 3.6,
+        "sill": 0.8
+      }
     }
   },
   "special": {
@@ -139,12 +209,28 @@
         24
       ],
       "spire": 10,
-      "windows": "none"
+      "facade": {}
     },
     "Universal Helios Grand Hotel": {
-      "wall": "#ece6da",
-      "roof": "#c2ad86",
-      "windows": "ribbon"
+      "wall": "#ebdfc6",
+      "roof": "#5f9a92",
+      "trim": "#f3ead8",
+      "facade": {
+        "cells": [
+          4
+        ],
+        "w": 1.6,
+        "h": 2.3,
+        "bay": 2.7,
+        "floor": 3.5,
+        "sill": 0.8,
+        "courses": true,
+        "strip": {
+          "every": 6,
+          "cell": 5,
+          "w": 2.4
+        }
+      }
     }
   },
   "paths": {

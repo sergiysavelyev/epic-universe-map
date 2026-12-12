@@ -4,11 +4,13 @@ embedded as base64. The artifact viewer and some static hosts won't serve .glb, 
 It also slims the model for phones without changing what is drawn:
 - flat-shaded meshes (materials listed in FLAT) lose their NORMAL attribute; three.js then shades them
   flat from the face itself (GLTFLoader sets flatShading when a mesh has no normals);
+- untextured meshes (NOUV) lose their texture coordinates;
 - vertex colours are stored as normalized unsigned bytes instead of shorts;
 - the buffer is repacked with only the data that is still used.
 Usage: python3 glb2json.py park.glb ../../park.json"""
 import base64, json, struct, sys
-FLAT = {'MAT_building'}
+FLAT = {'MAT_building', 'MAT_window'}   # flat-shaded: no normals
+NOUV = {'MAT_building'}                 # vertex colours only: no texture coordinates
 src, dst = sys.argv[1], sys.argv[2]
 b = open(src, 'rb').read()
 magic, ver, total = struct.unpack_from('<III', b, 0); assert magic == 0x46546C67, 'not a GLB'
@@ -30,6 +32,7 @@ for m in gj['meshes']:
     for p in m['primitives']:
         mn = mats[p['material']]['name'] if 'material' in p else ''
         if mn in FLAT: p['attributes'].pop('NORMAL', None)
+        if mn in NOUV: p['attributes'].pop('TEXCOORD_0', None)
         ci = p['attributes'].get('COLOR_0')
         if ci is not None and acc[ci]['componentType'] == 5123 and ci not in new:
             d = raw(ci); n = len(d) // 2

@@ -9,7 +9,7 @@ set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT/src"
 if [ "$1" = "model" ]; then
-  (cd blender && python3 gen.py && python3 glb2json.py park.glb ../../park.json)
+  (cd blender && python3 windows.py && python3 gen.py && python3 glb2json.py park.glb ../../park.json)
 fi
 if [ "$1" = "app" ]; then
   WWW="$ROOT/apps/mobile/www"

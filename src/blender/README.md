@@ -15,3 +15,7 @@ The model before the December 2026 Blender rebuild is commit `9908451` (branch `
     ./build.sh && ./build.sh app
 
 A copy of that `park.json`, its `.blend` and sources is also in the project files under `map-backup/build80/`.
+
+## Windows
+
+`windows.py` draws `tex/windows.jpg`, a 4 x 4 atlas of generic window designs (Paris tall windows with shutters or an iron balcony, hotel grid, glass bay, arched, shopfront, timber, pointed arch, square, modern band). Each land's `facade` in `model.json` picks cells, sizes, bay spacing and storey height; each window is one textured quad 5 cm in front of the wall.

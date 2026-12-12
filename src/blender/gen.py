@@ -61,6 +61,8 @@ def mat(name, tex=None, color=(1, 1, 1, 1), rough=0.85, metal=0.0):
 # buildings, canopies and portals share one white material; their colours are vertex colours
 mat('MAT_building', None, (1, 1, 1, 1), rough=0.78)
 mat('MAT_dome', None, (1, 1, 1, 1), rough=0.45, metal=0.25)
+# windows: one shared atlas of generic designs (windows.py), mapped per window quad
+mat('MAT_window', 'windows', rough=0.45)
 for g in ['pave', 'grass', 'rock', 'ground']: mat(g, g, rough=0.95)
 mat('water', None, (0.25, 0.55, 0.78, 1), rough=0.1)
 mat('path', 'path', rough=0.9); mat('bridge', 'pave', rough=0.9); mat('play', None, (0.95, 0.62, 0.78, 1))
@@ -125,26 +127,32 @@ class Mesh:
     """bmesh with a per-face colour: faces are added with a colour, loop colours are filled at the end,
     darkened a little toward the ground (contact shading)."""
     def __init__(self):
-        self.bm = bmesh.new(); self.col = {}
-    def face(self, vs, c, want=None):
+        self.bm = bmesh.new(); self.col = {}; self.uv = {}
+    def face(self, vs, c, want=None, uv=None, mat=0):
         bm = self.bm
         if want is not None and len(vs) >= 3:
             ax, ay, az = (vs[1][i] - vs[0][i] for i in range(3)); bx, by, bz = (vs[2][i] - vs[0][i] for i in range(3))
             n = (ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)
-            if n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0: vs = vs[::-1]
+            if n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0:
+                vs = vs[::-1]; uv = uv[::-1] if uv else uv
         try: f = bm.faces.new([bm.verts.new(v) for v in vs])
         except ValueError: return None
-        f.smooth = False; self.col[f] = c; return f
+        f.smooth = False; f.material_index = mat; self.col[f] = c
+        if uv: self.uv[f] = uv
+        return f
     def finish(self, name, mats, props=None, col=None, ao=True, uvs=0):
         bm = self.bm
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
-        cl = bm.loops.layers.color.new('Col'); ul = bm.loops.layers.uv.new('UVMap') if uvs else None
+        cl = bm.loops.layers.color.new('Col'); ul = bm.loops.layers.uv.new('UVMap') if (uvs or self.uv) else None
         for f in bm.faces:
             c = self.col.get(f, (1, 1, 1))
             for lp in f.loops:
                 z = lp.vert.co.z; k = (0.74 + 0.26 * min(1.0, max(0.0, z) / 3.0)) if ao else 1.0
                 lp[cl] = (c[0] * k, c[1] * k, c[2] * k, 1.0)
-                if ul: lp[ul].uv = ((lp.vert.co.x + lp.vert.co.y * 0.3) / uvs, (lp.vert.co.z + lp.vert.co.y * 0.7) / uvs)
+            if f in self.uv:
+                for lp, t in zip(f.loops, self.uv[f]): lp[ul].uv = t
+            elif ul and uvs:
+                for lp in f.loops: lp[ul].uv = ((lp.vert.co.x + lp.vert.co.y * 0.3) / uvs, (lp.vert.co.z + lp.vert.co.y * 0.7) / uvs)
         me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
         if me.color_attributes:
             me.color_attributes.active_color = me.color_attributes[0]; me.color_attributes.render_color_index = 0
@@ -184,40 +192,86 @@ def wall(M, A, Bp, z0, z1, ops, rows):
         M.face([P(u0, za), P(u0, za, dp), P(u0, zb, dp), P(u0, zb)], mul(rv, 0.85), (dx, dy, 0))
         M.face([P(u1, za), P(u1, za, dp), P(u1, zb, dp), P(u1, zb)], mul(rv, 0.85), (-dx, -dy, 0))
 
-def openings(L, h, kind, pal, show):
-    """Window or panel openings for one wall edge of length L on a building of height h."""
-    ops = []; glass = hexc(pal['glass']); body = hexc(pal['wall'])
-    pl = ST['plinth']; cp = ST['coping']; top = h - cp - 0.5
-    if show:
-        # windowless show building: vertical panel joints every ~8 m and a reveal band under the top
-        n = int(L // 8)
-        for i in range(1, n + 1):
-            u = L * i / (n + 1)
-            if 1.0 < u < L - 1.0: ops.append((u - 0.14, u + 0.14, pl, h - 2.6, 0.14, mul(body, 0.72)))
-        if L > 2.5: ops.append((0.9, L - 0.9, h - 2.2, h - 1.8, 0.16, mul(body, 0.62)))
-        return ops
-    if kind == 'none' or h < 3.6: return ops
-    floors = []; z = 0.0; k = 0
+def cell_uv(k):
+    """UVs (bottom-left, bottom-right, top-right, top-left) of atlas cell k in the 4 x 4 window atlas."""
+    e = 0.004; cx, cy = k % 4, k // 4
+    u0, u1 = cx / 4 + e, (cx + 1) / 4 - e; v1, v0 = 1 - cy / 4 - e, 1 - (cy + 1) / 4 + e
+    return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
+
+def floors_for(h, fac):
+    """Window rows: [(floor index, floor z, storey height)] up to below the coping."""
+    out = []; z = 0.0; k = 0; top = h - ST['coping'] - 0.6
     while True:
-        fh = 5.0 if k == 0 else ST['floor']
-        sill = z + (pl + 0.35 if k == 0 else 0.95); head = z + min(fh - 0.6, 3.3 if k == 0 else 3.0)
-        if head > top:
-            if k == 0 and top - sill > 1.0: floors.append((sill, top))
-            break
-        floors.append((sill, head)); z += fh; k += 1
-    for (za, zb) in floors:
-        if kind == 'ribbon':
-            m = 0.7
-            if L > 2 * m + 1.2: ops.append((m, L - m, za, zb, 0.22, glass))
-        else:
-            bay, w = (3.6, 1.5) if kind == 'punched' else (3.0, 1.1)
-            if kind == 'tall': za = za - 0.2; zb = min(top, zb + 0.4)
-            n = int((L - 0.8) // bay)
-            if n < 1 and L >= w + 1.2: n = 1
-            for i in range(n):
-                c = L / 2 + (i - (n - 1) / 2) * bay
-                ops.append((c - w / 2, c + w / 2, za, zb, 0.24, glass))
+        fh = (5.0 if fac.get('shop') else fac['floor']) if k == 0 else fac['floor']
+        if z + 2.2 > top: break
+        out.append((k, z, fh)); z += fh; k += 1
+    return out
+
+def openings(L, h, pal, show):
+    """Recessed panel joints for windowless show buildings (wall edge of length L, building height h)."""
+    ops = []; body = hexc(pal['wall']); pl = ST['plinth']
+    if not show: return ops
+    n = int(L // 8)
+    for i in range(1, n + 1):
+        u = L * i / (n + 1)
+        if 1.0 < u < L - 1.0: ops.append((u - 0.14, u + 0.14, pl, h - 2.6, 0.14, mul(body, 0.72)))
+    if L > 2.5: ops.append((0.9, L - 0.9, h - 2.2, h - 1.8, 0.16, mul(body, 0.62)))
     return ops
+
+def windows_for(L, h, fac, floors, seed):
+    """Window quads for one wall edge: (u0, u1, z0, z1, atlas cell). Bays are centred on the wall,
+    the ground floor can be shopfronts, one floor can use its own design (a balcony row), and tall
+    buildings can have vertical glass bays every few bays."""
+    wins = []; r = random.Random(seed); cells = fac['cells']
+    top = h - ST['coping'] - 0.5
+    for (k, z, fh) in floors:
+        if k == 0 and fac.get('shop'):
+            w, wh, bay, cl, z0 = 3.2, 3.2, max(fac['bay'], 4.2), [7], ST['plinth'] + 0.05
+        else:
+            w, wh, bay = fac['w'], fac['h'], fac['bay']
+            cl = [fac['floor1']] if (k == 1 and 'floor1' in fac) else cells
+            z0 = z + (ST['plinth'] + 0.4 if k == 0 else fac.get('sill', 0.6))
+        z1 = min(z0 + wh, top)
+        if z1 - z0 < wh * 0.75: continue
+        n = int((L - 0.6) // bay)
+        if n < 1 and L >= w + 0.6: n = 1
+        strip = fac.get('strip')
+        for i in range(n):
+            c = L / 2 + (i - (n - 1) / 2) * bay
+            if strip and k >= 1 and n >= strip['every'] and i % strip['every'] == strip['every'] // 2:
+                if k == 1:   # one tall glass bay from the first floor up
+                    sw = strip['w']; wins.append((c - sw / 2, c + sw / 2, z0, top - 0.3, strip['cell']))
+                continue
+            wins.append((c - w / 2, c + w / 2, z0, z1, cl[r.randrange(len(cl))] if len(cl) > 1 else cl[0]))
+    return wins
+
+def add_windows(M, A, Bp, wins):
+    """Flat window quads 5 cm in front of the wall, textured from the atlas (frames, bars, shutters,
+    reveal shadow and glass reflection are painted, which costs one quad per window)."""
+    L = math.dist(A, Bp)
+    dx, dy = (Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L; o = (dy, -dx)
+    def P(u, z): return (A[0] + dx * u + o[0] * 0.05, A[1] + dy * u + o[1] * 0.05, z)
+    for (u0, u1, z0, z1, k) in wins:
+        M.face([P(u0, z0), P(u1, z0), P(u1, z1), P(u0, z1)], (1, 1, 1), (o[0], o[1], 0), cell_uv(k), 1)
+
+def prism_walls(M, ring, z0, z1, pal, show, bands=True, seed=0):
+    wc = hexc(pal['wall']); bc = hexc(pal['base']); tc = hexc(pal['trim'])
+    fac = pal.get('facade') or {}
+    floors = floors_for(z1, fac) if fac.get('cells') else []
+    rows = [(z0, z1, wc)]
+    if bands:
+        rows = [(z0, min(z1, ST['plinth']), bc), (max(ST['plinth'], z1 - ST['coping']), z1, tc)]
+        if fac.get('courses'):   # string courses: a trim band at each floor line
+            rows += [(z - 0.3, z, tc) for (k, z, fh) in floors if k >= 1]
+        rows.append((min(z1, ST['plinth']), max(ST['plinth'], z1 - ST['coping']), wc))
+    n = len(ring)
+    windowed = fac.get('cells') and (not show or fac.get('showFacade'))
+    for i in range(n):
+        A, Bp = ring[i], ring[(i + 1) % n]
+        L = math.dist(A, Bp)
+        ops = openings(L, z1, pal, show and not windowed) if L > 1.5 else []
+        wall(M, A, Bp, z0, z1, ops, rows)
+        if windowed and L > 1.5: add_windows(M, A, Bp, windows_for(L, z1, fac, floors, seed * 1000 + i))
 
 # ---------- buildings
 HT = MODEL['heights']; GH = MODEL['ghost']; LP = MODEL['lands']; SP = MODEL.get('special', {})
@@ -226,11 +280,12 @@ def height(name, a):
     for lim, h in MODEL['defaultHeights']:
         if a <= lim: return h
     return MODEL['defaultHeights'][-1][1]
-def palette(L, name, seed=0):
+def palette(L, name, seed=0, big=False):
     p = dict(LP.get(L) or LP['']); p.update(SP.get(name, {}))
     if seed:
         # small, repeatable tone shifts so neighbouring buildings of one land don't merge into one mass
         r = random.Random(seed); kw = 1 + r.uniform(-0.035, 0.035); kr = 1 + r.uniform(-0.06, 0.06)
+        if p.get('roofAlt') and r.random() < p.get('roofAltShare', 0) and not big: p['roof'] = p['roofAlt']
         for k, kk in (('wall', kw), ('roof', kr)):
             c = hexc(p[k]); p[k] = '#%02x%02x%02x' % tuple(max(0, min(255, round(v * 255 * kk))) for v in c)
     return p
@@ -279,18 +334,6 @@ def roof(M, ring, h, style, a, pal, conv):
     tmp.free()
     M.face([(x, y, h) for x, y in ring], rc, (0, 0, 1)); return h
 
-def prism_walls(M, ring, z0, z1, pal, kind, show, h_total, bands=True):
-    wc = hexc(pal['wall']); bc = hexc(pal['base']); tc = hexc(pal['trim'])
-    rows = [(z0, z1, wc)]
-    if bands:
-        rows = [(z0, min(z1, ST['plinth']), bc), (min(z1, ST['plinth']), max(ST['plinth'], z1 - ST['coping']), wc), (max(ST['plinth'], z1 - ST['coping']), z1, tc)]
-    n = len(ring)
-    for i in range(n):
-        A, Bp = ring[i], ring[(i + 1) % n]
-        L = math.dist(A, Bp)
-        ops = openings(L, z1, kind, pal, show) if L > 1.5 else []
-        wall(M, A, Bp, z0, z1, ops, rows)
-
 def ring_for(f):
     r = FOOT.get(tuple(f['p'][0]))
     return thin(r) if r else clean(f['p'])
@@ -299,19 +342,18 @@ def building(idx, f, ghost):
     p = ring_for(f)
     if len(p) < 3: return
     a = area(p); cx = sum(v[0] for v in f['p']) / len(f['p']); cy = sum(v[1] for v in f['p']) / len(f['p'])
-    L = landkey(cx, cy); name = f['n']; pal = palette(L, name, idx + 1)
+    L = landkey(cx, cy); name = f['n']; pal = palette(L, name, idx + 1, area(p) >= ST['show'])
     h = height(name, area(f['p']))
     ring = ccw([B(*v) for v in p])
     M = Mesh()
     conv = a / max(1e-6, area(hull([tuple(v) for v in p])))
-    show = a >= ST['show'] and 'windows' not in SP.get(name, {})
-    kind = pal.get('windows', 'ribbon')
+    show = a >= ST['show'] and 'facade' not in SP.get(name, {})
     tiers = SP.get(name, {}).get('tiers')
     if tiers:
         # stepped tower: each tier set back 1 m from the one below (footprint stays the OSM ring)
         levels = [0] + tiers + [h]; cur = ring
         for i in range(len(levels) - 1):
-            prism_walls(M, cur, levels[i], levels[i + 1], pal, 'none', i == 0, h, bands=(i == 0))
+            prism_walls(M, cur, levels[i], levels[i + 1], pal, i == 0, bands=(i == 0))
             tmp = bmesh.new(); top = tmp.faces.new([tmp.verts.new((x, y, levels[i + 1])) for x, y in cur]); tmp.normal_update()
             if i < len(levels) - 2:
                 r = bmesh.ops.inset_region(tmp, faces=[top], thickness=1.0, depth=0, use_even_offset=True, use_boundary=True)
@@ -328,11 +370,11 @@ def building(idx, f, ghost):
                 a0 = 2 * math.pi * k / seg; a1 = 2 * math.pi * (k + 1) / seg
                 M.face([(ccx + r1 * math.cos(a0), ccy + r1 * math.sin(a0), h), (ccx + r1 * math.cos(a1), ccy + r1 * math.sin(a1), h), (ccx, ccy, h + sp + 4)], mul(hexc(pal['trim']), 1.0 if k % 2 else 0.86), None)
     else:
-        prism_walls(M, ring, 0.0, h, pal, kind, show, h)
+        prism_walls(M, ring, 0.0, h, pal, show, seed=idx + 1)
         style = pal.get('roofStyle', 'flat')
         if a > pal.get('roofMax', 0) or (L in ('', 'World') and a > 2500): style = 'flat'
         roof(M, ring, h, style, a, pal, conv)
-    return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 1 if ghost else 0}, CB)
+    return M.finish(f'B{idx:03d}', [MATS['MAT_building'], MATS['MAT_window']], {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 1 if ghost else 0}, CB)
 
 def gate(idx, f):
     """Walk-through land gate: a lintel over the OSM footprint on two pillars (drawn see-through)."""
