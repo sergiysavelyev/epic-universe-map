@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       task:
-        description: 'buildings, entrances, parking or all'
+        description: 'buildings, entrances, parking, pois or all'
         default: all
 
 jobs:
@@ -30,6 +30,9 @@ jobs:
         continue-on-error: true
       - run: python tools/osm-check/parking.py
         if: inputs.task == 'parking' || inputs.task == 'all'
+        continue-on-error: true
+      - run: python tools/osm-check/pois.py
+        if: inputs.task == 'pois' || inputs.task == 'all'
         continue-on-error: true
       - run: cat out/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report this time (Overpass did not answer)." >> "$GITHUB_STEP_SUMMARY"
         if: always()
