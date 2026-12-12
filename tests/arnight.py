@@ -28,9 +28,11 @@ async def main():
               return {latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0,hd:Math.atan2(t[0]-x,-(t[1]-y))*180/Math.PI}}""")
             await ctx.set_geolocation({'latitude': geo['latitude'], 'longitude': geo['longitude'], 'accuracy': 6})
             await pg.evaluate("__map.pick(1)")
-            # night mode on, screenshot the map
+            # the map light follows the sun; the moon button flips to the other look (night at daytime), screenshot the map
+            was = await pg.evaluate("document.documentElement.dataset.night||''")
             await pg.click('#nightB'); await pg.wait_for_timeout(1500)
-            night = await pg.evaluate("document.documentElement.dataset.night")
+            night = await pg.evaluate("document.documentElement.dataset.night||''")
+            night = '1' if night != was else 'same'
             await pg.screenshot(path=f"arnight_night_{vp['width']}.png")
             # AR: open, then feed compass readings facing roughly toward the stop, phone tilted a bit down
             await pg.click('#arB'); await pg.wait_for_timeout(1500)
@@ -67,7 +69,7 @@ async def main():
             closed = await pg.evaluate("document.getElementById('ar').hidden")
             cam_off = await pg.evaluate("!document.getElementById('arV').srcObject")
             await pg.click('#nightB'); await pg.wait_for_timeout(300)
-            day = await pg.evaluate("document.documentElement.dataset.night===undefined")
+            day = await pg.evaluate("document.documentElement.dataset.night||''") == was
             print(vp['width'], {'night': night, **st, 'turned_away': back, 'closed': closed, 'camera_released': cam_off, 'day_again': day, 'info': [first_open, later_closed, info_opens], 'errors': errs[:3]})
             good = (not first_open) and later_closed and info_opens and night == '1' and st['dest'].startswith("Dragon Racer's Rally · ") and st['word'] == 'Straight ahead' and st['open'] and st['live'] and st['load'] == 'none' and st['video'] > 0 and st['red'] > 200 and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
             ok = ok and good

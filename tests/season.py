@@ -11,7 +11,7 @@ def check(c,msg):
 async def r(rt):
     if 'themeparks.wiki' in rt.request.url or 'weather.gov' in rt.request.url: return await rt.abort()
     return await route(rt)
-PTS="(()=>{let n=-1;__map.scene.traverse(o=>{if(o.isPoints)n=o.geometry.attributes.position.count});return n})()"
+PTS="(()=>{let n=-1;__map.scene.traverse(o=>{if(o.isPoints&&o.name!=='lampGlow')n=o.geometry.attributes.position.count});return n})()"
 TINT="(()=>{let c=null;__map.scene.traverse(o=>{if(o.isMesh&&o.name==='G_plaza')c=o.material.color.getHexString()});return c})()"
 async def main():
     async with async_playwright() as p:

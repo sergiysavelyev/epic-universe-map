@@ -11,6 +11,13 @@
     "_note": "Generic glyph drawn by the app (no park logos or artwork). Colours are our own."
   },
   "timeZone": "America/New_York",
+  "geo": {
+    "lat": 28.4435,
+    "lon": -81.4477,
+    "x0": -470,
+    "y0": -180,
+    "_note": "Origin of the map grid (local metres, x east, y south): x = (lon - lon0) * kx - x0. Also where the sun is computed for the map light."
+  },
   "live": {
     "provider": "themeparks.wiki",
     "name": "ThemeParks.wiki",
