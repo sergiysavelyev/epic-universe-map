@@ -15,7 +15,7 @@ The map, planner, routes and live waits are the web code in `src/`. This folder 
    (This link always holds the newest test build. Older builds are under the repo's **Actions** tab as `park-day-map-apk-…` artifacts, zipped.)
 2. Open the downloaded `park-day-map.apk`. Android asks to allow installs from Chrome (or Files): allow it for that app once.
 3. If Play Protect warns that the app is unknown, tap **More details › Install anyway**. It warns because the test build is not from the Play Store.
-4. Open **Park Day Map** and tap **Locate me**, then allow location **While using the app**.
+4. Open **Chrono Park** and tap **Locate me**, then allow location **While using the app**.
 
 Newer test builds install over the old one and keep your saved progress and car spot, because every test build is signed with the same test key (`android/app/sideload-debug.keystore`).
 That key uses the public Android debug passwords, so it is only for sideloading. A Play Store release needs its own private key, kept in GitHub secrets, never in the repo.
@@ -46,5 +46,5 @@ icons/                  iOS, Google Play and web icon sets (see icons/README.md)
 ../../tools/app-icon/   draws the launcher icon and splash (original "Orbit pin" artwork, no park branding)
 ```
 
-The app name and id are generic (`Park Day Map`, `io.github.sergiysavelyev.parkdaymap`) because the same app will hold more parks.
+The app is called **Chrono Park**; its id `io.github.sergiysavelyev.parkdaymap` stays generic (it becomes permanent at the first Play upload) because the same app will hold more parks.
 The id becomes permanent once the app is on Google Play, so settle it before the first store upload.
