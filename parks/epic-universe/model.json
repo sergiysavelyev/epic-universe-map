@@ -1,0 +1,157 @@
+{
+  "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Footprints always come from OpenStreetMap (footprints.json, src/data.txt). Heights are estimates: OpenStreetMap has no height tags for these buildings. Colours and window rhythm are an illustrative, generic style, not the real facades; no logos, signs, characters or branded detail.",
+  "heightsNote": "Estimated heights in metres. Buildings not listed get a height from their footprint area (defaultHeights: area up to N m2 -> height).",
+  "heights": {
+    "Harry Potter and the Battle at the Ministry": 30,
+    "Le Cirque Arcanus": 20,
+    "Le Cirque Arcanus Tent": 14,
+    "Mario Kart: Bowser’s Challenge": 26,
+    "Mine-Cart Madness": 12,
+    "Monsters Unchained: The Frankenstein Experiment": 24,
+    "The Untrainable Dragon": 18,
+    "Universal Helios Grand Hotel": 45,
+    "Mead Hall": 14,
+    "Chronos Portal": 36,
+    "How To Train Your Dragon: Isle of Berk Portal": 14,
+    "Dark Universe Portal": 14,
+    "Super Nintendo World Portal": 12,
+    "The Wizarding World of Harry Potter: Ministry of Magic Portal": 14,
+    "Stardust Racers": 10,
+    "Hiccup's Wing Gliders": 8,
+    "Fyre Drill": 6,
+    "Curse of the Werewolf": 8
+  },
+  "defaultHeights": [
+    [
+      40,
+      4
+    ],
+    [
+      300,
+      7
+    ],
+    [
+      1500,
+      10
+    ],
+    [
+      1000000000000.0,
+      14
+    ]
+  ],
+  "ghost": {
+    "_about": "Drawn see-through: walk-through land gates (names matching 'gate'), unnamed upper-level (layer 2) structures, and these footprints by their first data.txt point.",
+    "gate": "Portal",
+    "solidGates": [
+      "Chronos Portal"
+    ],
+    "firstPoints": [
+      [
+        467,
+        309
+      ]
+    ],
+    "unnamedLayer": "2"
+  },
+  "style": {
+    "_about": "Generic modern look. Colours are sRGB hex. floor: storey height for window rows. show: footprint area (m2) from which a building is treated as a windowless show building with panel joints.",
+    "floor": 4.5,
+    "show": 3000,
+    "plinth": 0.6,
+    "coping": 0.35,
+    "parapet": 0.9
+  },
+  "lands": {
+    "Park": {
+      "name": "Celestial Park",
+      "wall": "#efe9de",
+      "roof": "#a7b4c2",
+      "trim": "#d9c49a",
+      "glass": "#3e4d5c",
+      "base": "#cfc6b6",
+      "roofStyle": "lowhip",
+      "roofMax": 1800,
+      "windows": "ribbon"
+    },
+    "Berk": {
+      "name": "Isle of Berk",
+      "wall": "#cfae86",
+      "roof": "#7d5d43",
+      "trim": "#e4d3b8",
+      "glass": "#3b332d",
+      "base": "#9c8a74",
+      "roofStyle": "hip",
+      "roofMax": 2500,
+      "windows": "punched"
+    },
+    "Universe": {
+      "name": "Dark Universe",
+      "wall": "#938c95",
+      "roof": "#4b4654",
+      "trim": "#b9b2ba",
+      "glass": "#2d3340",
+      "base": "#6f6a73",
+      "roofStyle": "hip",
+      "roofMax": 2500,
+      "windows": "tall"
+    },
+    "World": {
+      "name": "Super Nintendo World",
+      "wall": "#f0d79a",
+      "roof": "#7fa9de",
+      "trim": "#fbf3df",
+      "glass": "#3a4f6a",
+      "base": "#d6b46a",
+      "roofStyle": "flat",
+      "roofMax": 0,
+      "windows": "punched"
+    },
+    "Magic": {
+      "name": "Ministry of Magic",
+      "wall": "#e6dece",
+      "roof": "#73839a",
+      "trim": "#f4efe5",
+      "glass": "#36424f",
+      "base": "#bfb4a0",
+      "roofStyle": "mansard",
+      "roofMax": 4000,
+      "windows": "tall"
+    },
+    "": {
+      "name": "Outside the lands",
+      "wall": "#e2ded6",
+      "roof": "#aeb2b6",
+      "trim": "#f2f0ec",
+      "glass": "#3e4a55",
+      "base": "#c4bfb6",
+      "roofStyle": "flat",
+      "roofMax": 0,
+      "windows": "ribbon"
+    }
+  },
+  "special": {
+    "Chronos Portal": {
+      "wall": "#d8c08a",
+      "roof": "#e9d6a6",
+      "trim": "#f6ecd2",
+      "tiers": [
+        12,
+        24
+      ],
+      "spire": 10,
+      "windows": "none"
+    },
+    "Universal Helios Grand Hotel": {
+      "wall": "#ece6da",
+      "roof": "#c2ad86",
+      "windows": "ribbon"
+    }
+  },
+  "paths": {
+    "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
+    "width": 3.6,
+    "edge": 0.45,
+    "core": "#f3efe7",
+    "border": "#d3c8b4"
+  }
+}

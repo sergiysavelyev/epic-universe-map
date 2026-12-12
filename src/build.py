@@ -32,6 +32,9 @@ for d in sorted(os.listdir('../parks')):
     pk=json.load(open(f,encoding='utf-8'))
     ic={k:v for k,v in (pk.get('icon') or {}).items() if not k.startswith('_')}
     PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),icon=ic,timeZone=pk['timeZone'],map=pk['id']==PACK['id']))
+# 3D model settings the app needs (estimated building heights, for labels on top of the model)
+if os.path.exists(PARKDIR+'model.json'):
+    MD=json.load(open(PARKDIR+'model.json',encoding='utf-8'));PACK['model']={k:MD[k] for k in ('heights','defaultHeights') if k in MD}
 # Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's
 # centre or a point), never by hand. The build stops if a name is missing from the map data.
 def map_xy(name):
