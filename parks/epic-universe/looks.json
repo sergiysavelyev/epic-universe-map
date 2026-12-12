@@ -1,5 +1,5 @@
 {
- "_about": "Simple illustrative entrance looks: generic low-poly shapes and colours (no logos, text, characters or photos), drawn by the shared code. Spots are estimated unless at = door (an OpenStreetMap entrance). Made from photos the owner shared as visual reference only; the photos are not in the repo.",
+ "_about": "Simple illustrative entrance looks: generic low-poly shapes and colours (no logos, text, characters or photos), drawn by the shared code. Spots are estimated unless at = door (an OpenStreetMap entrance). Made from photos the owner shared as visual reference only; the photos are not in the repo. xy is the entrance spot (pin and walks end there); mxy, if set, is where the shape is drawn when it stands beside the entrance.",
  "looks": [
   {
    "stop": "ministry",
@@ -147,13 +147,18 @@
     "#2a2f45"
    ],
    "xy": [
-    446.2,
-    515.8
+    455.4,
+    565.2
    ],
    "face": [
-    -0.574,
-    -0.819
-   ]
+    0,
+    1
+   ],
+   "mxy": [
+    446.5,
+    564.5
+   ],
+   "note": "Entrance at the south end of the round entry canopy (the lobe of the OSM outline, way 931026584), where the OSM walkway (way 932092149) meets it; sign tower to its left as seen from outside. Estimated: OSM has no entrance node."
   },
   {
    "stop": "stardust",
