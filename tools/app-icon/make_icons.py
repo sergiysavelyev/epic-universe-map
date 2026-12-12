@@ -1,7 +1,7 @@
 """Write the Android launcher icons and splash screens from the SVG layers in src/.
 
 The artwork (src/*.svg, drawn by make_svgs.py) is an original, generic design:
-a coaster track cresting a hill at sunset with a small train. No park branding.
+a glossy map pin circled by an orbit ring with one rider. No park branding.
 
 Usage, from the repo root:
     python3 tools/app-icon/make_icons.py apps/mobile/android/app/src/main/res
