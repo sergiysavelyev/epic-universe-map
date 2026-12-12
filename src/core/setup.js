@@ -144,7 +144,7 @@ const PLANSETUP = (function () {
 
   /* ---------- the visitor's own stops: rides again and any mapped place ---------- */
   const MAX_ADDS = 20, MAX_RIDES = 4; // up to 4 rides of the same attraction in one day
-  const STAY = { Food: 20, Shop: 15 }; // default minutes at a place (estimate); anything else 10
+  const STAY = { Food: 20, Shop: 15, Restroom: 5 }; // default minutes at a place (estimate); anything else 10
 
   const isRide = (pack, id) => pack.attractions.some(a => a.id === id && a.kind === 'ride');
 

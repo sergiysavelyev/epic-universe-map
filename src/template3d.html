@@ -1052,7 +1052,8 @@ function gpsDot(){const g=S.gps;const n=28;ctx.beginPath();for(let i=0;i<=n;i++)
   const s=P(g.x,g.y,0);if(ANIM.on){const ph=(ANIM.t%1.8)/1.8;ctx.strokeStyle=`rgba(26,115,232,${0.55*(1-ph)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(s[0],s[1],10+ph*20,0,7);ctx.stroke()}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],7,0,7);ctx.fill()}
 function lookNote(i){const st=STOPS[i];if(!st)return '';const lk=(PACK.looks||[]).find(l=>l.stop===st.id);if(!lk&&!st.door)return '';const t=lk?(st.door||lk.at==='door'?'The entrance on the map is a simple illustration, placed at the door mapped in OpenStreetMap.':'The entrance on the map is a simple illustration; its spot is estimated.'):'The walk ends at the entrance mapped in OpenStreetMap.';return `<div style="font-size:12px;color:var(--soft);margin:4px 0">${t}</div>`}
 function lotInfo(n){const l=PKLOT[n];if(!l)return '';if(l.use==='pickup')return 'Pick-up and drop-off';const a=[];if(l.accessible)a.push(l.accessible+' accessible spaces');else if(l.capacity)a.push(l.capacity+' spaces');if(l.access==='permit'&&!/permit/i.test(n))a.push('permit');return a.join(' · ')}
-function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(12,9,7,.9)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#e6b993':col;ctx.fillText(t,x,y);return true};
+const TAPS=[];
+function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(12,9,7,.9)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#e6b993':col;ctx.fillText(t,x,y);return b};TAPS.length=0;const tapAt=(b,n,k,xy)=>{if(b)TAPS.push({b,n,k,xy})};
   if(S.gps){const s=P(S.gps.x,S.gps.y,0);put(s[0],S.head!=null?s[1]+30:s[1]-12,'You','600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
   {const cd=STOPS[S.step]&&STOPS[S.step].door&&DOORS.find(d=>d.osm===STOPS[S.step].door);if(cd&&cd._scr){const f='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',[x,y]=cd._scr,o=cd._r+6;put(x,y,'Entrance',f,'#1c1c1e')||put(x+o+30,y-o-2,'Entrance',f,'#1c1c1e')||put(x-o-30,y-o-2,'Entrance',f,'#1c1c1e')}}
   STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif':'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',on?'#14211c':'#3b4a43')});
@@ -1063,9 +1064,9 @@ function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const box
   if(cam.s>=1.15){const bays=PKPTS.filter(q=>q.k==='bay');if(bays.length>1){const c=cen(bays.map(q=>q.xy)),s=P(c[0],c[1],0);put(s[0],s[1]-16,'Bus bays','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
     for(const q of PKPTS){if(q.k==='bay')continue;const t=q.k==='ev'?`EV charging${q.count?' · '+q.count:''}`:q.n.replace(/^Epic Universal /,'');let x,y;if(q._scr){[x,y]=q._scr}else{const s=P(q.xy[0],q.xy[1],0);x=s[0];y=s[1]}put(x,y,t,'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}}
   if(CAR){const s=P(CAR.x,CAR.y,0);put(s[0],s[1]-15,'My car','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
-  if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);put(s[0],s[1],'WC','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b4a7a')}
-  for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c')}
-  if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],b.n.replace(' Pan-Asian Restaurant',''),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#7a4a00')}
+  if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);tapAt(put(s[0],s[1],'WC','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b4a7a'),'Restroom','Restroom',[w.x,w.y])}
+  for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);tapAt(put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c'),p.n,null,[p.x,p.y])}
+  if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);tapAt(put(s[0],s[1],b.n.replace(' Pan-Asian Restaurant',''),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#7a4a00'),b.n,'Food',b.c)}
   if(cam.s>1.6){const onDay=new Set();STEPS.forEach((t,i)=>{if(i>0){onDay.add(t.short);onDay.add(t.title)}});
   for(const b of BLD){if(!b.n||b.food||HT[b.n]===undefined)continue;const bn=b.n.replace('Harry Potter and the ','').replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained').replace(': Bowser’s Challenge','').replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ','');if(onDay.has(bn)||onDay.has(b.n))continue;/* its stop pin already carries the name */const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],bn,'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#3b4a43')}}}
 
@@ -1506,6 +1507,27 @@ function addStopFrom(d){
   const r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
   SETUP=Object.assign({},SETUP,{adds:r.adds,rides:PACK.attractions.map(a=>a.id).filter(id=>r.rides.includes(id))});applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();showFind();
   const k=STOPS.findIndex(s=>s.id===r.id);say(r.msg+(k>0?` It's stop ${k}, around ${STEPS[k].time}.`:'')+(r.id.indexOf('place:')===0?' To move it, open My day, Extra stops.':''));sayClear(8000)}
+/* Tap a labelled place on the map (food, WC, shop, lockers...): one action, Go there. It puts the place in the plan right
+   after the last finished stop (before anything is done: right after arriving) and shows the route to it. A ride goes
+   next the same way. Places that can't be stops (parking, gateways) just get a walking route. */
+function destFor(t){let best=null,bd=1e9;for(const d of DEST){if(t.k?d.k!==t.k:d.n!==t.n)continue;const m=Math.hypot(d.xy[0]-t.xy[0],d.xy[1]-t.xy[1]);if(m<bd){bd=m;best=d}}
+  return best&&bd<40?best:{n:t.n,k:t.k||'Place',xy:t.xy.slice()}}
+function lastDoneIdx(){let k=0,bt=-1;STOPS.forEach((s,i)=>{if(DONE[i]!==undefined&&DONE[i]>=bt){bt=DONE[i];k=i}});return k}
+function goThere(d){const ak=addKind(d);pop.style.display='none';
+  if(!ak){startCustom(d);return}
+  let id;
+  if(ak==='attr'){if(!chosen(d.sid)){const r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
+      SETUP=Object.assign({},SETUP,{adds:r.adds,rides:PACK.attractions.map(a=>a.id).filter(x=>r.rides.includes(x))});applyAdds()}
+    id=d.sid;if(MODE==='standby')GOFIRST=id}
+  else{const k=lastDoneIdx(),r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn,STOPS[k].id);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
+    id=r.id;SETUP=Object.assign({},SETUP,{adds:r.adds,keep:MODE==='standby'?[]:(SETUP.keep||[])});applyAdds()}
+  saveSetup();PLANINFO.next=undefined;replan();render();
+  const j=STOPS.findIndex(s=>s.id===id);if(j>0){pick(j);focus(j);say(`${d.n} is next, around ${STEPS[j].time}. Change it under My day.`);sayClear(6000)}}
+function openPlacePop(t){const d=destFor(t);if(!d)return false;const o=origin(),r=walkRoute(o.xy,d.xy),mn=Math.max(1,Math.ceil(r.m/65)),ln=landAt(d.xy[0],d.xy[1]);
+  document.getElementById('popB').innerHTML=`<h2>${esc(d.n)}</h2><div>${d.k!==d.n?`<span class="badge">${esc(d.k)}</span> `:''}${ln?esc(ln)+' · ':''}${IWALK} ${mn} min from ${esc(o.label)}</div>
+   <div class="lk"><button class="go" type="button" id="popWalk">Go there</button></div>`;
+  info.classList.remove('open');toast.classList.remove('show');pop.style.display='block';
+  document.getElementById('popWalk').onclick=()=>goThere(d);return true}
 function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={id:Date.now(),name:d.n,dest:d,path:r.path,m:r.m,gps:o.gps,from:o.xy.slice(),ok:r.ok};
   findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none';custText();custEl.style.display='flex';focus(S.step)}
 function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${c.m} m${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}`}
@@ -1580,7 +1602,8 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&M
   else if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),an=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),my=(p1[1]+p2[1])/2;
     if(last){const zr=d/last.d,ar=an-last.an,dy=my-last.my;if(Math.abs(zr-1)<0.012&&Math.abs(ar)<0.012&&Math.abs(dy)>0.5){cam.t=Math.max(0,Math.min(1.2,cam.t-dy*0.006));document.getElementById('tilt').textContent=cam.t>0.05?'2D':'3D'}
       else{cam.s=Math.max(0.35,Math.min(9,cam.s*zr));if(!headOn){cam.a+=ar;comp()}}}last={d,an,my};req()}});
-const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});if(best>0){openPop(best);dtap=null}else if(dtap&&Date.now()-dtap.t<400&&Math.hypot(x-dtap.x,y-dtap.y)<40){dtap=null;tapZoom(x,y)}else dtap={x,y,t:Date.now()}}else dtap=null;tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});let tp=null;if(best<0){let td=1e9;for(const t of TAPS){const b=t.b;if(x>=b[0]-8&&x<=b[2]+8&&y>=b[1]-10&&y<=b[3]+8){const d=Math.hypot(x-(b[0]+b[2])/2,y-(b[1]+b[3])/2);if(d<td){td=d;tp=t}}}}
+  if(best>0){openPop(best);dtap=null}else if(tp&&openPlacePop(tp)){dtap=null}else if(dtap&&Date.now()-dtap.t<400&&Math.hypot(x-dtap.x,y-dtap.y)<40){dtap=null;tapZoom(x,y)}else dtap={x,y,t:Date.now()}}else dtap=null;tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
 const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');const locSet=s=>{locB.setAttribute('aria-label',s);locB.title=s};let watch=null,follow=false,followSaved=null,autoFollowDone=false;
@@ -1949,7 +1972,7 @@ function skipStop(i){const c=STOPS[i],id=c.id,name=STEPS[i].short;
   applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();focus(S.step);
   say(c.place?`Removed ${name} from your day.`:`Skipped ${name}. Add it back under My day.`);sayClear(7000)}
 /* add a stop to the day: any ride, show or mapped place from search. A ride already in the plan is planned once more. */
-const NOADD=new Set(['Car','Parking','Restroom','Gateway']);
+const NOADD=new Set(['Car','Parking','Gateway']);
 function addKind(d){if(!d||NOADD.has(d.k)||/^Nearest /.test(d.n))return null;if(d.sid)return ATTR[d.sid]?'attr':null;return 'place'}
 function inDay(d,adds,rides){if(d.sid){const a=ATTR[d.sid];return !!a&&a.kind!=='ride'&&(rides||[]).includes(a.id)}const id=PLANSETUP.placeStop(PACK,d).id;return (adds||[]).some(x=>x.id===id)}
 // returns {adds, rides, msg} or {msg, no:true}
@@ -2015,7 +2038,7 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(info.classList.contains('open')){info.classList.remove('open');return true}
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
