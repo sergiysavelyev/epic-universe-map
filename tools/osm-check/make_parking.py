@@ -75,6 +75,37 @@ for e in src['elements']:
             if t.get('fixme') and 'approx' in t['fixme'].lower(): pt['approx'] = True
             if pt.get('count') is None: pt.pop('count', None)
             out['points'].append(pt)
+# Join the drive network: a road kept above can end where the next OSM way of the same road begins, outside
+# the lots' reach (Epic Boulevard, the bus-bay loop), and on the map it then stops in the grass. Add every
+# public road way (not service, not private) joined to the kept network, and service ways only where they
+# link two kept roads. Only whole OSM ways, as mapped.
+PUBLIC = ('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'unclassified', 'residential', 'busway')
+def pub(t): return t.get('highway', '').replace('_link', '') in PUBLIC
+def drive(t): return t.get('highway', '').replace('_link', '') in PUBLIC + ('service',) and t.get('access') not in ('private', 'no') and t.get('area') != 'yes'
+WAYS = {e['id']: e for e in src['elements'] if e['kind'] == 'way' and e.get('p') and drive(e['tags'])}
+key = lambda q: (round(q[0], 1), round(q[1], 1))
+kept = {r['osm'] for r in out['roads']}
+reach = max(math.hypot(x - a, y - b) for L in lots for x, y in L['p'] for a, b in [cen({'kind': 'way', 'p': L['p']})]) + 400
+mid = cen({'kind': 'way', 'p': [q for L in lots for q in L['p']]})
+def knodes():
+    s = set()
+    for r in out['roads']: s.update(key(q) for q in r['p'])
+    return s
+added = 0
+while True:
+    K = knodes(); new = []
+    for i, e in WAYS.items():
+        if i in kept or any(inside(cen(e), L) for L in lands): continue
+        ends = [key(e['p'][0]), key(e['p'][-1])]; touch = [q in K for q in ends]; anyn = any(key(q) in K for q in e['p'])
+        far = min(math.hypot(q[0] - mid[0], q[1] - mid[1]) for q in e['p']) > reach
+        if far: continue
+        if pub(e['tags']) and anyn: new.append(e)
+        elif not pub(e['tags']) and all(touch): new.append(e)
+    if not new: break
+    for e in new:
+        kept.add(e['id']); added += 1; t = e['tags']
+        out['roads'].append({'k': 'road' if pub(t) else 'lane', 'osm': e['id'], 'p': r1(e['p'])})
+print('joined', added, 'road ways to the drive network')
 dst = os.path.join(ROOT, 'parks', park, 'parking.json')
 json.dump(out, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print({k: len(v) for k, v in out.items() if isinstance(v, list)}, os.path.getsize(dst), 'bytes')

@@ -55,7 +55,11 @@ async def main():
         # parking detail from OpenStreetMap
         PK=json.load(open('../parks/epic-universe/parking.json',encoding='utf-8'))
         check(await pg.evaluate("__map.PACK.parking.roads.length")==len(PK['roads']) and len(PK['roads'])>50,f"parking lanes from OSM are in the pack ({len(PK['roads'])})")
-        check(any(p.get('approx') for p in PK['points'] if p['k']=='ev'),'the EV charger keeps its approximate flag')
+        ev=[p for p in PK['points'] if p['k']=='ev']  # OSM dropped its approximate EV charger node on 2026-12-12
+        check(all(p.get('approx') for p in ev),'an EV charger from OSM keeps its approximate flag (if OSM has one)')
+        key=lambda q:(round(q[0],1),round(q[1],1));from collections import Counter;N=Counter(k for r in PK['roads'] for k in {key(q) for q in r['p']})
+        bay=[q for r in PK['roads'] if r['osm']=='way/930774705' for q in r['p']]
+        check(any(N[key(q)]>1 for q in bay),'the bus-bay loop joins the road network (as in OSM)')
         check('Parking lanes, kerbs, light poles' in about,'About credits the parking detail to OpenStreetMap')
         # door icons are not drawn (the owner found them confusing): pins sit at the entrances instead
         d=SRC[0]
