@@ -1878,7 +1878,18 @@ swipeAway(document.getElementById('find'),{dir:'down',skip:'#fres',onClose:()=>d
 swipeAway(toast,{dir:'down',onClose:()=>toast.classList.remove('show')});
 swipeAway(document.getElementById('cust'),{dir:'down',onClose:()=>document.getElementById('custX').click()});
 swipeAway(msg,{dir:'down',onClose:()=>say('')});
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+/* Back (phone button or gesture): close the top-most thing open on the map, one per press; false when nothing is open */
+function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=='none';
+  if(AR.on){if(!arMore.hidden)arInfo(false);else arClose();return true}
+  if(!recapEl.hidden){recapEl.hidden=true;return true}
+  if(!setupEl.hidden){if(!setupBack())closeSetup();return true}
+  if(shown(pop)){document.getElementById('popX').click();return true}
+  if(shown(findEl)){document.getElementById('findX').click();return true}
+  if(!document.getElementById('layersP').hidden){closeLayers();return true}
+  if(info.classList.contains('open')){info.classList.remove('open');return true}
+  if(shown(custEl)){document.getElementById('custX').click();return true}
+  return false}
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -2013,9 +2024,9 @@ const homeB=$('lyHome');if(homeB)homeB.onclick=goHome;
 // a date changed from the plan's own sheet moves its visit too (old progress stays under the old date)
 window.HOME={toMap(){if(!home.hidden||location.hash!=='#map'){if(location.hash==='#visit')history.replaceState({v:'map'},'','#map');else if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap()}},dayMoved(park,from,to){const old=PARKVISITS.on(V,from).find(v=>v.park===park);V=PARKVISITS.add(V,to,park);
   if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome};
-// Android app: Back closes what is open first, then goes back to the calendar, then leaves the app
+// Android app: Back closes what is open first (map pop-ups and sheets one at a time), then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(App&&App.addListener)App.addListener('backButton',()=>{if(M&&M.arOn){M.arClose();return}if(M&&M.recapOpen){document.getElementById('recap').hidden=true;return}if(M&&M.setupOpen){if(!M.setupBack())M.closeSetup();return}if(!page.hidden){closePage();return}
+  if(App&&App.addListener)App.addListener('backButton',()=>{if(M&&(home.hidden||M.arOn||M.recapOpen||M.setupOpen)&&M.closeTop())return;if(!page.hidden){closePage();return}
     if(home.hidden){goHome();return}if(App.exitApp)App.exitApp()})}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!page.hidden&&!(M&&M.setupOpen)){e.preventDefault();closePage()}});
 
