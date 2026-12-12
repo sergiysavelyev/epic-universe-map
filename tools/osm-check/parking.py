@@ -10,8 +10,10 @@ import json, math, os, sys, time, urllib.parse, urllib.request
 from collections import Counter
 
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
-LAT0, LON0 = 28.4435, -81.4477
-KX = math.cos(LAT0 * math.pi / 180) * 111320; KY = 110574; X0, Y0 = -470, -180
+PARK = sys.argv[1] if len(sys.argv) > 1 else 'epic-universe'
+G = json.load(open(os.path.join(ROOT, 'parks', PARK, 'park.json'), encoding='utf-8'))['geo']  # the app's map grid
+LAT0, LON0 = G['lat'], G['lon']
+KX = math.cos(LAT0 * math.pi / 180) * 111320; KY = 110574; X0, Y0 = G['x0'], G['y0']
 def xy(lat, lon): return [round((lon - LON0) * KX - X0, 2), round((LAT0 - lat) * KY - Y0, 2)]
 def ll(x, y): return (LAT0 - (y + Y0) / KY, LON0 + (x + X0) / KX)
 
@@ -36,6 +38,13 @@ def overpass(qs):
     sys.exit('Overpass did not answer')
 
 body = overpass(f'[out:json][timeout:150];(nwr({B}););out geom;')
+# drive roads in a wider box, so the roads leading to the lots and bus bays come in whole and connected
+# (make_parking.py keeps only the ones joined to the lots' network)
+R = 450
+s2, w2 = ll(min(xs) - R, max(ys) + R); n2, e2 = ll(max(xs) + R, min(ys) - R)
+roads = overpass(f'[out:json][timeout:150];way[highway~"^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|service|busway)(_link)?$"]({s2},{w2},{n2},{e2});out geom;')
+seen = {(e['type'], e['id']) for e in body['elements']}
+body['elements'] += [e for e in roads['elements'] if (e['type'], e['id']) not in seen]
 out = []
 for el in body['elements']:
     t = el.get('tags', {})
