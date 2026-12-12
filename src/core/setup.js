@@ -387,7 +387,11 @@ const PLANSETUP = (function () {
    * style is a generic look the app knows ('winter', 'halloween'); dates come from the park's announcements. */
   function seasonFor(pack, date) {
     if (!isDate(date)) return null;
-    return (pack.seasons || []).find(s => isDate(s.from) && isDate(s.to) && s.from <= date && date <= s.to) || null;
+    const s = (pack.seasons || []).find(s => isDate(s.from) && isDate(s.to) && s.from <= date && date <= s.to);
+    if (s) return s;
+    // a country holiday (pack.holidays, from holidays/<country>.json): a one-day touch on the day or its observed day
+    const h = (Array.isArray(pack.holidays) ? pack.holidays : []).find(h => h.date === date || h.observed === date);
+    return h ? { id: h.id, name: h.name, from: date, to: date, style: h.style, lands: [], holiday: true } : null;
   }
 
   // Default arrival: a while before opening (pack.arrival.beforeOpenMin, 60 if not set).

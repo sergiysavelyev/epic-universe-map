@@ -401,6 +401,7 @@
       "thunderAdd": -0.5
     }
   },
+  "holidays": "us",
   "seasons": [
     {
       "id": "holidays-2026",

@@ -212,6 +212,9 @@
       "facade": {}
     },
     "Universal Helios Grand Hotel": {
+      "domes": [[312, 350, 8, 5], [350, 322, 4, 2.5], [392, 311, 4, 2.5], [285, 388, 4, 2.5], [275, 414, 4, 2.5]],
+      "domeColor": "#c98b46",
+      "_domes": "Gold domes on the roof (x, y in map metres, radius, drum height) from the owner's photo: one large over the central tower, two smaller on each wing. Spots and sizes estimated; simple generic shapes.",
       "wall": "#ebdfc6",
       "roof": "#5f9a92",
       "trim": "#f3ead8",

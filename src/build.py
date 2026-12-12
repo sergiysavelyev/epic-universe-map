@@ -66,6 +66,10 @@ t=t.replace("if(!fitted){fitAll();fitted=true}","if(!fitted){focus(S.step);fitte
 data=open('data.txt',encoding='utf-8').read()
 # Place corrections from the park pack (places.json): official spellings for OSM typos (applied to the
 # map data text) and park-listed places OSM has not mapped yet (PACK.approx, labelled approximate).
+# country holidays (holidays/<code>.json, named by park.json "holidays"): one-day map touches, park seasons win
+if isinstance(PACK.get('holidays'),str):
+    HD=json.load(open('../holidays/%s.json'%PACK['holidays'],encoding='utf-8'))
+    PACK['holidays']=[{k:h[k] for k in ('id','name','date','observed','style') if k in h} for h in HD['holidays']]
 if os.path.exists(PARKDIR+'places.json'):
     PL=json.load(open(PARKDIR+'places.json',encoding='utf-8'))
     def _fix(line):

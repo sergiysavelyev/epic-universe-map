@@ -338,6 +338,25 @@ def ring_for(f):
     r = FOOT.get(tuple(f['p'][0]))
     return thin(r) if r else clean(f['p'])
 
+def dome(M, c, z0, r, drum, col, trim, seg=16, rings=6):
+    """Generic roof dome (pack special domes): a short drum, a ribbed hemisphere and a small finial."""
+    cx, cy = c
+    P = lambda a, rr, z: (cx + rr * math.cos(a), cy + rr * math.sin(a), z)
+    for k in range(seg):
+        a0 = 2 * math.pi * k / seg; a1 = 2 * math.pi * (k + 1) / seg
+        M.face([P(a0, r * 0.92, z0), P(a1, r * 0.92, z0), P(a1, r * 0.92, z0 + drum), P(a0, r * 0.92, z0 + drum)], trim, None)
+        M.face([P(a0, r * 0.92, z0 + drum), P(a1, r * 0.92, z0 + drum), P(a1, r, z0 + drum + 0.35), P(a0, r, z0 + drum + 0.35)], mul(trim, 0.9), None)
+        for j in range(rings):
+            e0 = math.pi / 2 * j / rings; e1 = math.pi / 2 * (j + 1) / rings; zb = z0 + drum + 0.35
+            q = [P(a0, r * math.cos(e0), zb + r * math.sin(e0)), P(a1, r * math.cos(e0), zb + r * math.sin(e0)), P(a1, r * math.cos(e1), zb + r * math.sin(e1)), P(a0, r * math.cos(e1), zb + r * math.sin(e1))]
+            if j == rings - 1: q = q[:3]
+            shade = (0.78 + 0.3 * math.sin(e1)) * (1.0 if k % 2 else 0.93)
+            M.face(q, mul(col, shade), None)
+    top = z0 + drum + 0.35 + r
+    for k in range(6):
+        a0 = 2 * math.pi * k / 6; a1 = 2 * math.pi * (k + 1) / 6
+        M.face([P(a0, 0.18 + r * 0.02, top - 0.1), P(a1, 0.18 + r * 0.02, top - 0.1), (cx, cy, top + r * 0.35)], mul(col, 1.08), None)
+
 def building(idx, f, ghost):
     p = ring_for(f)
     if len(p) < 3: return
@@ -374,6 +393,8 @@ def building(idx, f, ghost):
         style = pal.get('roofStyle', 'flat')
         if a > pal.get('roofMax', 0) or (L in ('', 'World') and a > 2500): style = 'flat'
         roof(M, ring, h, style, a, pal, conv)
+    for d in SP.get(name, {}).get('domes', []):
+        dome(M, B(d[0], d[1]), h, d[2], d[3], hexc(SP[name].get('domeColor', '#c98b46')), hexc(pal['trim']))
     return M.finish(f'B{idx:03d}', [MATS['MAT_building'], MATS['MAT_window']], {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 1 if ghost else 0}, CB)
 
 def gate(idx, f):
