@@ -1,0 +1,197 @@
+{
+ "_about": "Simple illustrative entrance looks: generic low-poly shapes and colours (no logos, text, characters or photos), drawn by the shared code. Spots are estimated unless at = door (an OpenStreetMap entrance). Made from photos the owner shared as visual reference only; the photos are not in the repo.",
+ "looks": [
+  {
+   "stop": "ministry",
+   "style": "canopy",
+   "w": 7,
+   "h": 7.5,
+   "d": 1.6,
+   "c": [
+    "#e8e0cf",
+    "#6b7c86"
+   ],
+   "xy": [
+    426.4,
+    241.8
+   ],
+   "face": [
+    0.117,
+    0.993
+   ],
+   "at": "door"
+  },
+  {
+   "stop": "mine",
+   "style": "arch",
+   "w": 9,
+   "h": 8,
+   "d": 1.6,
+   "c": [
+    "#e0a526",
+    "#7a4f22"
+   ],
+   "xy": [
+    388.5,
+    749.0
+   ],
+   "face": [
+    -1.0,
+    0.0
+   ]
+  },
+  {
+   "stop": "yoshi",
+   "style": "ring",
+   "w": 7.5,
+   "h": 7.5,
+   "d": 3,
+   "c": [
+    "#f39a1e",
+    "#f7cf3b"
+   ],
+   "xy": [
+    416.0,
+    703.5
+   ],
+   "face": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "stop": "mario",
+   "style": "keep",
+   "w": 9,
+   "h": 8,
+   "d": 3,
+   "c": [
+    "#8e9196",
+    "#6f7277"
+   ],
+   "xy": [
+    449.1,
+    697.5
+   ],
+   "face": [
+    0.0,
+    -1.0
+   ]
+  },
+  {
+   "stop": "wing",
+   "style": "aframe",
+   "w": 8,
+   "h": 8.5,
+   "d": 5,
+   "c": [
+    "#9a6b45",
+    "#6e4b30"
+   ],
+   "xy": [
+    716,
+    441
+   ],
+   "face": [
+    -0.809,
+    -0.588
+   ]
+  },
+  {
+   "stop": "drr",
+   "style": "totems",
+   "w": 7,
+   "h": 9,
+   "d": 1,
+   "c": [
+    "#3aa6a0",
+    "#f2c14e",
+    "#8d6540"
+   ],
+   "xy": [
+    701,
+    409
+   ],
+   "face": [
+    0.125,
+    0.992
+   ]
+  },
+  {
+   "stop": "fyre",
+   "style": "beams",
+   "w": 9,
+   "h": 5.5,
+   "d": 4,
+   "c": [
+    "#8d6540",
+    "#c98b3a"
+   ],
+   "xy": [
+    707,
+    507
+   ],
+   "face": [
+    0.124,
+    -0.992
+   ]
+  },
+  {
+   "stop": "carousel",
+   "style": "mast",
+   "w": 8,
+   "h": 16,
+   "d": 1,
+   "c": [
+    "#3b5bd9",
+    "#2a2f45"
+   ],
+   "xy": [
+    446.2,
+    515.8
+   ],
+   "face": [
+    -0.574,
+    -0.819
+   ]
+  },
+  {
+   "stop": "stardust",
+   "style": "hoop",
+   "w": 11,
+   "h": 6.5,
+   "d": 1,
+   "c": [
+    "#c9ccd2",
+    "#4a6fd1"
+   ],
+   "xy": [
+    528,
+    384
+   ],
+   "face": [
+    0.125,
+    0.992
+   ]
+  },
+  {
+   "stop": "werewolf",
+   "style": "tower",
+   "w": 5,
+   "h": 12,
+   "d": 5,
+   "c": [
+    "#7b5a3e",
+    "#8a5a3c"
+   ],
+   "xy": [
+    262.0,
+    571.0
+   ],
+   "face": [
+    -0.711,
+    -0.704
+   ]
+  }
+ ]
+}

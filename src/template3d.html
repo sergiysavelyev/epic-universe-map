@@ -586,7 +586,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
     <div id="plan"></div>
     <ol id="list"></ol>
     <details><summary>About this map, accuracy and extras</summary>
-      <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates. Doors and entrances are drawn only where OpenStreetMap has them mapped (zoom in to see them); a ride with a mapped door is walked to that door.</p>
+      <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates. Doors and entrances are drawn only where OpenStreetMap has them mapped (zoom in to see them); a ride with a mapped door is walked to that door. Ride entrances are drawn as simple illustrative shapes (not the real artwork); where OpenStreetMap has no door, their spot is estimated. Parking lanes, kerbs, light poles, bus bays, the taxi stand and EV chargers come from OpenStreetMap; lane widths are illustrative and an OSM spot marked approximate is labelled so.</p>
       <p><b>Route:</b> follows mapped walkways. Inside Super Nintendo World's entry and its warp-pipe portal the line is approximate. Follow park signs for the exact queue door.</p>
       <p><b>Times:</b> walk times assume about 65 m a minute in crowds. Park hours for your date come from the park's published schedule (via ThemeParks.wiki) when it is available; otherwise the plan uses usual hours and says so. Check show times and hours in the Universal app that morning.</p>
       <p><b>Calendar and arrival:</b> the app opens on your calendar of park days. Home lists your upcoming visits. Tap one to open its plan; its pencil opens My day for that visit, moves it to another day on a small calendar, or removes it. Add a visit picks a day on the same calendar, then the park. The house button on the map goes back. A day that isn't today is planned from opening, or from the arrival time you set under <b>My day</b>, with typical waits; live waits and ride closures only apply on the day itself. Park icons are simple generic drawings, not park logos.</p>
@@ -836,13 +836,57 @@ function buildRoute(){const w=Math.max(2.4,Math.min(14,6/cam.s));const key=S.ste
   else if((S.step===0||S.all)&&parkPathCached().length>1){const pp=parkPathCached();routeG.add(ribbon(pp,w+1.4,0.1,RM.case));routeG.add(ribbon(pp,w,0.14,RM.red))}}
 
 /* ---------- parking lots, center walkway, saved car ---------- */
-const PARKRAW=`__PARK__`;const LOTS=[],AISLES=[];let WALK=[];
+const PARKRAW=`__PARK__`;const LOTS=[],AISLES=[];let WALK=[];const PKD=PACK.parking||{},PKLOT={};for(const l of PKD.lots||[])PKLOT[l.n]=l;
+
 for(const ln of PARKRAW.trim().split('\n')){const parts=ln.split('|');const pts=parts[parts.length-1].trim().split(' ').map(s=>s.split(',').map(Number));
   if(parts[0]==='PK')LOTS.push({n:parts[1],p:pts});else if(parts[0]==='AI')AISLES.push(pts);else if(parts[0]==='WK')WALK=pts}
 {const mk=(pts,y,col)=>{const sh=new THREE.Shape(pts.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ShapeGeometry(sh);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(col),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m)};
-  for(const L of LOTS)mk(L.p,0.02,/North|South/.test(L.n)?0x6a6e70:0x7a7e80);
-  const am=new THREE.MeshBasicMaterial({color:C(0x9a9ea0),polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});for(const a of AISLES)scene.add(ribbon(a,7,0.04,am));
+  for(const L of LOTS)mk(L.p,0.02,area(L.p)>20000?0x6a6e70:0x7a7e80);
+  const am=new THREE.MeshBasicMaterial({color:C(0x9a9ea0),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+  /* surveyed parking detail from the pack (OpenStreetMap): drive lanes, kerbs, grass islands, light poles, small buildings */
+  if(PKD.roads&&PKD.roads.length){const rm=new THREE.MeshBasicMaterial({color:C(0x8c9092),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
+    for(const r of PKD.roads)scene.add(ribbon(r.p,r.k==='road'?10:r.k==='aisle'?6:7,0.06,r.k==='aisle'?am:rm))}
+  else for(const a of AISLES)scene.add(ribbon(a,7,0.04,am));
+  {const km=new THREE.MeshBasicMaterial({color:C(0xd9d7d0),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});for(const k of PKD.kerbs||[])scene.add(ribbon(k,0.6,0.09,km))}
+  for(const g of PKD.grass||[])mk(g,0.05,0x8fae78);
+  for(const l of PKD.lamps||[])LAMPS.push({k:'l',n:'',x:l[0],y:l[1]});
+  {const bm=new THREE.MeshLambertMaterial({color:C(0xc9c4ba)});for(const b of PKD.buildings||[]){const sh=new THREE.Shape(b.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:b.k==='roof'?0.6:4,bevelEnabled:false});const m=new THREE.Mesh(g,bm);m.rotation.x=-Math.PI/2;m.position.y=b.k==='roof'?3.6:0;m.castShadow=m.receiveShadow=true;scene.add(m)}}
   scene.add(ribbon(WALK,5,0.05,new THREE.MeshLambertMaterial({color:C(0xe9dcc0),polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})))}
+/* ---------- simple entrance looks (pack looks[]): generic low-poly shapes, no logos, text, characters or photos ---------- */
+const LOOKG=new THREE.Group();LOOKG.name='looks';scene.add(LOOKG);
+(function buildLooks(){const LK=PACK.looks||[];if(!LK.length)return;const mats={};const M=c=>mats[c]||(mats[c]=new THREE.MeshLambertMaterial({color:C(parseInt(String(c).slice(1),16))}));
+  const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(m,g);o.position.set(x||0,y||0,z||0);o.castShadow=true;o.receiveShadow=true;return o};
+  const box=(w,h,d,c,x,y,z)=>add(M(c),new THREE.BoxGeometry(w,h,d),x,y,z);
+  const cyl=(r1,r2,h,c,x,y,z,n)=>add(M(c),new THREE.CylinderGeometry(r1,r2,h,n||10),x,y,z);
+  const ext=(sh,d,c,z)=>{const g=new THREE.ExtrudeGeometry(sh,{depth:d,bevelEnabled:false,curveSegments:10});g.translate(0,0,-d/2);return add(M(c),g,0,0,z||0)};
+  // wall or gable with an arched opening, as one outline (no holes): opening ow wide, arch springs at hh
+  const arch=(w,h,ow,top)=>{const r=ow/2,hh=Math.max(0.6,Math.min(h-r-0.6,h*0.62-r*0.2));const s=new THREE.Shape();s.moveTo(-w/2,0);
+    if(top==='peak'){s.lineTo(0,h)}else{s.lineTo(-w/2,h);s.lineTo(w/2,h)}s.lineTo(w/2,0);s.lineTo(r,0);s.lineTo(r,hh);s.absarc(0,hh,r,0,Math.PI,false);s.lineTo(-r,0);s.lineTo(-w/2,0);return {s,hh,r}};
+  const dark='#2b2b2e';
+  const B={
+    arch(o,g){const a=arch(o.w,o.h,o.w*0.55);g.add(ext(a.s,o.d,o.c[0]));g.add(box(o.w+0.6,0.5,o.d+0.4,o.c[1],0,o.h+0.25,0));g.add(box(a.r*2,a.hh+a.r,0.2,dark,0,(a.hh+a.r)/2,-o.d/2-0.1))},
+    canopy(o,g){B.arch(Object.assign({},o,{c:[o.c[0],o.c[0]]}),g);for(let i=0;i<5;i++){const t=new THREE.TorusGeometry(o.w*0.62,0.12,6,18,Math.PI);const m=add(M(o.c[1]),t,0,o.h*0.55,o.d/2+0.4+i*0.55);m.scale.set(1,0.75,1);g.add(m)}
+      const sh=new THREE.Shape();sh.absarc(0,0,o.w*0.62,0,Math.PI,false);const cg=new THREE.ExtrudeGeometry(sh,{depth:2.4,bevelEnabled:false,curveSegments:12});const cm=add(new THREE.MeshLambertMaterial({color:C(parseInt(o.c[1].slice(1),16)),transparent:true,opacity:0.45,side:THREE.DoubleSide}),cg,0,o.h*0.55,o.d/2+0.3);cm.scale.set(1,0.75,1);cm.castShadow=false;g.add(cm)},
+    ring(o,g){const R=o.w/2,r1=R*0.8,r2=R*0.62;const ring=(a,b)=>{const s=new THREE.Shape();s.absarc(0,0,a,0,Math.PI*2,false);const h=new THREE.Path();h.absarc(0,0,b,0,Math.PI*2,true);s.holes.push(h);return s};
+      const m1=ext(ring(R,r1),o.d,o.c[0]);m1.position.y=R;g.add(m1);const m2=ext(ring(r1,r2),o.d+0.3,o.c[1]);m2.position.y=R;g.add(m2);g.add(box(r2*1.6,0.12,o.d+3,o.c[1],0,0.06,1.5))},
+    keep(o,g){const a=arch(o.w,o.h,o.w*0.32);g.add(ext(a.s,o.d,o.c[0]));g.add(box(a.r*2,a.hh+a.r,0.2,dark,0,(a.hh+a.r)/2,-o.d/2-0.1));
+      for(const sx of[-1,1]){g.add(cyl(1.5,1.6,o.h*1.3,o.c[1],sx*o.w/2,o.h*0.65,0.3,10));for(let k=0;k<6;k++){const an=k/6*Math.PI*2;g.add(box(0.6,0.7,0.6,o.c[1],sx*o.w/2+Math.cos(an)*1.35,o.h*1.3+0.35,0.3+Math.sin(an)*1.35))}}
+      for(let x=-o.w/2+1.2;x<o.w/2-0.6;x+=1.4)g.add(box(0.7,0.8,o.d,o.c[0],x,o.h+0.4,0));g.add(box(o.w*0.4,o.h*0.5,o.d*0.8,o.c[1],0,o.h+o.h*0.25,-o.d*0.6))},
+    aframe(o,g){const a=arch(o.w,o.h,o.w*0.36,'peak');g.add(ext(a.s,0.8,o.c[0],o.d/2));g.add(box(a.r*2,a.hh+a.r,0.2,dark,0,(a.hh+a.r)/2,o.d/2-0.5));
+      const t=new THREE.Shape();t.moveTo(-o.w/2-0.4,0);t.lineTo(0,o.h+0.4);t.lineTo(o.w/2+0.4,0);t.lineTo(-o.w/2-0.4,0);g.add(ext(t,o.d,o.c[1],-0.2));g.add(cyl(0.18,0.22,3,o.c[0],0,o.h+1.6,o.d/2))},
+    totems(o,g){const n=Math.round(o.h/1.2);for(const sx of[-1,1])for(let k=0;k<n;k++)g.add(cyl(0.5,0.55,1.2,o.c[k%2],sx*o.w/2,0.6+k*1.2,0,8));
+      g.add(box(o.w+1.6,0.5,0.6,o.c[2],0,o.h*0.72,0));const arm=cyl(0.25,0.3,o.w*1.1,o.c[2],0,o.h+0.8,0,6);arm.rotation.z=Math.PI/2-0.45;g.add(arm)},
+    beams(o,g){for(const sx of[-1,1])for(const sz of[-1,1])g.add(cyl(0.3,0.35,o.h,o.c[0],sx*o.w/2,o.h/2,sz*o.d/2,6));
+      g.add(box(o.w+1.2,0.6,o.d+1,o.c[0],0,o.h+0.3,0));g.add(box(o.w*0.7,1.2,0.25,o.c[1],0,o.h+1.2,o.d/2+0.2));for(const sx of[-1,1])g.add(cyl(0.22,0.26,2.2,o.c[0],sx*(o.w/2+0.2),o.h+1.4,o.d/2,6))},
+    dome(o,g){const R=o.w/2;const dm=add(M(o.c[0]),new THREE.SphereGeometry(R,18,8,0,Math.PI*2,0,Math.PI/2));dm.scale.set(1,o.h/R,1);dm.position.y=0.4;g.add(dm);
+      for(let k=0;k<8;k++){const an=k/8*Math.PI*2;g.add(cyl(0.18,0.18,1.2,o.c[1],Math.cos(an)*R*0.98,0.6,Math.sin(an)*R*0.98,6))}g.add(cyl(0.45,0.6,o.h*2.1,o.c[1],0,o.h*1.05,R*0.92,8))},
+    mast(o,g){g.add(cyl(0.35,0.6,o.h,o.c[1],0,o.h/2,0,8));g.add(add(M(o.c[0]),new THREE.SphereGeometry(0.9,12,8),0,o.h+0.6,0));for(let k=1;k<=3;k++){const t=add(M(o.c[0]),new THREE.TorusGeometry(1.2-k*0.2,0.12,6,16),0,o.h*(0.45+k*0.14),0);t.rotation.x=Math.PI/2;g.add(t)}
+      for(const sx of[-1,1]){const t=add(M(o.c[0]),new THREE.TorusGeometry(o.w/2,0.2,6,18,Math.PI/2),sx*0.2,0,0);t.rotation.y=sx<0?Math.PI:0;t.scale.set(1,o.h*0.35/(o.w/2),1);g.add(t)}},
+    hoop(o,g){const R=o.w/2;const t=add(M(o.c[0]),new THREE.TorusGeometry(R,0.32,8,28,Math.PI));t.scale.set(1,o.h/R,1);g.add(t);
+      const t2=add(M(o.c[1]),new THREE.TorusGeometry(R*0.7,0.2,6,22,Math.PI));t2.scale.set(1,o.h/R*0.8,1);t2.rotation.y=0.5;g.add(t2);for(const sx of[-1,1])g.add(box(1.2,0.6,1.6,o.c[1],sx*R,0.3,0))},
+    tower(o,g){const R=o.w/2;let y=0;for(let k=0;k<3;k++){const r=R*(1-k*0.16),h=o.h/3*0.78;g.add(cyl(r,r,h,o.c[0],0,y+h/2,0,8));y+=h;g.add(cyl(r+0.7,r+0.9,0.45,o.c[1],0,y+0.22,0,8));y+=0.45}
+      g.add(add(M(o.c[1]),new THREE.ConeGeometry(R*0.75,o.h*0.12,8),0,y+o.h*0.06,0));g.add(box(R*0.7,2.4,0.2,dark,0,1.2,R+0.02));for(const sx of[-1,1]){const wh=cyl(1,1,0.3,o.c[1],sx*(R+0.2),1,0,12);wh.rotation.z=Math.PI/2;g.add(wh)}}};
+  for(const o of LK){const f=B[o.style];if(!f||!o.xy)continue;const g=new THREE.Group();try{f(o,g)}catch(e){continue}g.position.set(o.xy[0]-CX,0,o.xy[1]-CY);const fc=o.face||[0,1];g.rotation.y=Math.atan2(fc[0],fc[1]);g.userData.look=o.stop;LOOKG.add(g)}})();
 let SHRUB=[],SPRAY=[];
 
 /* ---------- real-world detail from the survey: walls, planters, railings, shrubs, statues, pier ---------- */
@@ -911,7 +955,7 @@ function updateOcc(){const key=[cam.x,cam.y,cam.s,cam.a,cam.t,S.step,S.all,S.cus
       for(const h of OC.intersectObjects(BMESH,false)){hit.add(h.object.userData.root);break}}}}}
   for(const r of BROOT){const ghost=r.userData.ghost;const on=hit.has(r);for(const m of r.userData.ms){const mat=m.material;const op=ghost?0.45:on?0.25:1;if(mat.opacity!==op){mat.opacity=op;mat.transparent=op<1;mat.depthWrite=op===1;mat.needsUpdate=true}m.castShadow=!ghost}}}
 const TCOL={no:'#ff9500',ex:'#0a84ff',show:'#af52de',food:'#a2845e',go:'#636366'};
-function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0;const g=P(s.xy[0],s.xy[1],0),t=P(s.xy[0],s.xy[1],z);
+function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0,q=s.pin||s.xy;const g=P(q[0],q[1],0),t=P(q[0],q[1],z);
   if(st>0.05){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
   const dn=typeof DONE!=='undefined'&&DONE[i]!==undefined;const r=on?17:12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=dn?'#8b958f':TCOL[stp.type];ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font=`700 ${on?15:12}px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dn?'\u2713':String(i),t[0],t[1]+1);s._pc=[t[0],t[1],r+6];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,i]);{const lv=liveText(liveFor(i));if(lv&&!dn)BQ.push({i,lv,x:t[0],y:t[1],r,on})}s._scr=[t[0],t[1]-r-4]}
@@ -929,12 +973,18 @@ function badges(){const placed=[];BQ.sort((a,b)=>(b.on-a.on)||(a.lv.c==='dn'?-1:
 function gpsDot(){const g=S.gps;const n=28;ctx.beginPath();for(let i=0;i<=n;i++){const a=i/n*Math.PI*2;const s=P(g.x+Math.cos(a)*g.acc,g.y+Math.sin(a)*g.acc,0);i?ctx.lineTo(s[0],s[1]):ctx.moveTo(s[0],s[1])}ctx.fillStyle='rgba(26,115,232,.16)';ctx.fill();ctx.strokeStyle='rgba(26,115,232,.5)';ctx.lineWidth=1;ctx.stroke();
   if(S.head!=null){const h=S.head*Math.PI/180,L=Math.max(24,70/cam.s),w=0.45;const c0=P(g.x,g.y,0),c1=P(g.x+Math.sin(h-w)*L,g.y-Math.cos(h-w)*L,0),c2=P(g.x+Math.sin(h+w)*L,g.y-Math.cos(h+w)*L,0);const gr=ctx.createLinearGradient(c0[0],c0[1],(c1[0]+c2[0])/2,(c1[1]+c2[1])/2);gr.addColorStop(0,'rgba(26,115,232,.75)');gr.addColorStop(1,'rgba(26,115,232,0)');ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(c0[0],c0[1]);ctx.lineTo(c1[0],c1[1]);ctx.lineTo(c2[0],c2[1]);ctx.closePath();ctx.fill()}
   const s=P(g.x,g.y,0);if(ANIM.on){const ph=(ANIM.t%1.8)/1.8;ctx.strokeStyle=`rgba(26,115,232,${0.55*(1-ph)})`;ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(s[0],s[1],10+ph*20,0,7);ctx.stroke()}ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],10,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],7,0,7);ctx.fill()}
-function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(12,9,7,.9)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#e6b993':col;ctx.fillText(t,x,y)};
+function lookNote(i){const st=STOPS[i];if(!st)return '';const lk=(PACK.looks||[]).find(l=>l.stop===st.id);if(!lk&&!st.door)return '';const t=lk?(st.door||lk.at==='door'?'The entrance on the map is a simple illustration, placed at the door mapped in OpenStreetMap.':'The entrance on the map is a simple illustration; its spot is estimated.'):'The walk ends at the entrance mapped in OpenStreetMap.';return `<div style="font-size:12px;color:var(--soft);margin:4px 0">${t}</div>`}
+function lotInfo(n){const l=PKLOT[n];if(!l)return '';if(l.use==='pickup')return 'Pick-up and drop-off';const a=[];if(l.accessible)a.push(l.accessible+' accessible spaces');else if(l.capacity)a.push(l.capacity+' spaces');if(l.access==='permit'&&!/permit/i.test(n))a.push('permit');return a.join(' · ')}
+function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(12,9,7,.9)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#e6b993':col;ctx.fillText(t,x,y);return true};
   if(S.gps){const s=P(S.gps.x,S.gps.y,0);put(s[0],S.head!=null?s[1]+30:s[1]-12,'You','600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
+  {const cd=STOPS[S.step]&&STOPS[S.step].door&&DOORS.find(d=>d.osm===STOPS[S.step].door);if(cd&&cd._scr){const f='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',[x,y]=cd._scr,o=cd._r+6;put(x,y,'Entrance',f,'#1c1c1e')||put(x+o+30,y-o-2,'Entrance',f,'#1c1c1e')||put(x-o-30,y-o-2,'Entrance',f,'#1c1c1e')}}
   STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif':'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',on?'#14211c':'#3b4a43')});
+  if(cam.s>=1.1)for(const d of DOORS){if(!d.stop||!d._scr)continue;const on=STOPS[S.step]&&STOPS[S.step].door===d.osm;if(!on)put(d._scr[0],d._scr[1],'Entrance','400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1c1c1e')}
   const zt=st>0.05;
   for(const l of LANDS){if(cam.s>2.2)continue;const c=cen(l.p);const s=P(c[0],c[1],0);put(s[0],s[1],l.n.replace('How To Train Your Dragon: ','').replace('The Wizarding World of Harry Potter: ',''),'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
-  if(cam.s<3.2)for(const L of LOTS){const c=cen(L.p);const s=P(c[0],c[1],0);put(s[0],s[1],L.n,'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
+  if(cam.s<3.2)for(const L of LOTS){const c=cen(L.p);const s=P(c[0],c[1],0);const ok=put(s[0],s[1],L.n,'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34');const d=lotInfo(L.n);if(ok&&d&&cam.s>=0.9)put(s[0],s[1]+18,d,'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
+  if(cam.s>=1.15){const bays=PKPTS.filter(q=>q.k==='bay');if(bays.length>1){const c=cen(bays.map(q=>q.xy)),s=P(c[0],c[1],0);put(s[0],s[1]-16,'Bus bays','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
+    for(const q of PKPTS){if(q.k==='bay')continue;const t=q.k==='ev'?`EV charging${q.count?' · '+q.count:''}${q.approx?' (approx. spot)':''}`:q.n.replace(/^Epic Universal /,'');let x,y;if(q._scr){[x,y]=q._scr}else{const s=P(q.xy[0],q.xy[1],0);x=s[0];y=s[1]}put(x,y,t,'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}}
   if(CAR){const s=P(CAR.x,CAR.y,0);put(s[0],s[1]-15,'My car','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
   if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);put(s[0],s[1],'WC','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b4a7a')}
   for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c')}
@@ -974,19 +1024,33 @@ function moveTrains(t){if(!TRAINS.length){STARC.sort((a,b)=>b.L-a.L);const cg=ne
 let shKey='';
 /* surveyed doors and entrances from OpenStreetMap (park pack), shown when zoomed in; never drawn in red */
 const DOORS=(PACK.doors||[]).filter(d=>isFinite(d.x)&&isFinite(d.y));
-function doorMarks(){if(cam.s<1.4||!DOORS.length)return;const k=Math.min(1,(cam.s-1.4)/0.4);ctx.save();ctx.globalAlpha=k;
-  for(const d of DOORS){const s=P(d.x,d.y,0);if(s[0]<-20||s[0]>W+20||s[1]<-20||s[1]>H+20)continue;const r=8;
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],r+1.5,0,7);ctx.fill();ctx.fillStyle='#3a3a3c';ctx.beginPath();ctx.arc(s[0],s[1],r,0,7);ctx.fill();
-    ctx.fillStyle='#fff';const w=d.kind==='gate'?7:5,h=8,x0=s[0]-w/2,y0=s[1]-h/2+0.5;ctx.beginPath();
-    if(d.kind==='gate'){ctx.moveTo(x0,y0+h);ctx.lineTo(x0,y0+w/2);ctx.arc(s[0],y0+w/2,w/2,Math.PI,0);ctx.lineTo(x0+w,y0+h);ctx.lineTo(x0+w-1.6,y0+h);ctx.lineTo(x0+w-1.6,y0+w/2);ctx.arc(s[0],y0+w/2,w/2-1.6,0,Math.PI,true);ctx.lineTo(x0+1.6,y0+h);ctx.closePath()}
-    else ctx.rect(x0,y0,w,h);ctx.fill();if(d.kind!=='gate'){ctx.fillStyle='#3a3a3c';ctx.fillRect(x0+w-1.8,y0+h/2,1,1)}}
+/* parking points from OpenStreetMap (pack parking.points): bus bays, transfer center, taxi, EV chargers, toll plaza */
+const PKPTS=(PKD.points||[]).filter(q=>Array.isArray(q.xy));
+function pkMarks(){for(const q of PKPTS)q._scr=null;if(cam.s<0.9||!PKPTS.length)return;ctx.save();ctx.globalAlpha=Math.min(1,(cam.s-0.9)/0.25);
+  for(const q of PKPTS){if(q.k==='toll')continue;const s=P(q.xy[0],q.xy[1],0);if(s[0]<-30||s[0]>W+30||s[1]<-30||s[1]>H+30)continue;const r=q.k==='bay'?9:10;
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect?ctx.roundRect(s[0]-r-2,s[1]-r-2,2*r+4,2*r+4,q.k==='bay'?6:r+2):ctx.arc(s[0],s[1],r+2,0,7);ctx.fill();
+    ctx.fillStyle=q.k==='ev'?'#34c759':'#1c1c1e';ctx.beginPath();ctx.roundRect?ctx.roundRect(s[0]-r,s[1]-r,2*r,2*r,q.k==='bay'?4:r):ctx.arc(s[0],s[1],r,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
+    if(q.k==='bay'){ctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.fillText(q.n,s[0],s[1]+0.5)}
+    else if(q.k==='ev'){ctx.beginPath();ctx.moveTo(s[0]+1.5,s[1]-6);ctx.lineTo(s[0]-3.5,s[1]+1);ctx.lineTo(s[0]-0.2,s[1]+1);ctx.lineTo(s[0]-1.5,s[1]+6);ctx.lineTo(s[0]+3.5,s[1]-1);ctx.lineTo(s[0]+0.2,s[1]-1);ctx.closePath();ctx.fill()}
+    else{ctx.fillRect(s[0]-5,s[1]-3.5,10,6);ctx.fillStyle='#1c1c1e';ctx.fillRect(s[0]-3.5,s[1]-2,7,2.2);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0]-2.8,s[1]+3.6,1.4,0,7);ctx.arc(s[0]+2.8,s[1]+3.6,1.4,0,7);ctx.fill()}
+    q._scr=[s[0],s[1]+r+18];DB.push([s[0]-r-2,s[1]-r-2,s[0]+r+2,s[1]+r+2])}
+  ctx.restore()}
+let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;if(cam.s<0.7||!DOORS.length)return;const k=Math.min(1,(cam.s-0.7)/0.25),cur=STOPS[S.step]&&STOPS[S.step].door;ctx.save();
+  for(const d of DOORS){const s=P(d.x,d.y,0);if(s[0]<-30||s[0]>W+30||s[1]<-30||s[1]>H+30)continue;const on=cur&&cur===d.osm;const r=(on?12:Math.max(8,Math.min(11,7+cam.s*1.5)));
+    ctx.globalAlpha=on?1:k;ctx.fillStyle='rgba(0,0,0,.28)';ctx.beginPath();ctx.arc(s[0],s[1]+1.5,r+2.5,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],r+2,0,7);ctx.fill();ctx.fillStyle='#1c1c1e';ctx.beginPath();ctx.arc(s[0],s[1],r,0,7);ctx.fill();
+    const u=r/8;ctx.fillStyle='#fff';ctx.strokeStyle='#fff';
+    if(d.kind==='gate'){ctx.lineWidth=1.8*u;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(s[0]-3.6*u,s[1]+4*u);ctx.lineTo(s[0]-3.6*u,s[1]-0.4*u);ctx.arc(s[0],s[1]-0.4*u,3.6*u,Math.PI,0);ctx.lineTo(s[0]+3.6*u,s[1]+4*u);ctx.stroke()}
+    else{const w=5.4*u,h=8.4*u,x0=s[0]-w/2,y0=s[1]-h/2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x0,y0,w,h,1.2*u):ctx.rect(x0,y0,w,h);ctx.fill();ctx.fillStyle='#1c1c1e';ctx.beginPath();ctx.arc(x0+w-1.6*u,s[1]+0.4*u,0.8*u,0,7);ctx.fill()}
+    d._scr=[s[0],s[1]+r+18];d._r=r;DB.push([s[0]-r-2,s[1]-r-2,s[0]+r+2,s[1]+r+2])}
   ctx.restore()}
 function draw(){stepTween();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0)}camUpdate();
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();doorMarks();
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();doorMarks();pkMarks();
   const order=STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);const BB=badges();
   if(CAR){const s=P(CAR.x,CAR.y,0);if(s[0]!==-9999){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],13,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],10.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',s[0],s[1]+0.5)}}
-  if(S.gps)gpsDot();labels(PB.concat(BB))}
+  if(S.gps)gpsDot();labels(PB.concat(BB,DB))}
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();req()}
 const ro=new ResizeObserver(()=>{resize();if(!fitted){focusNow(S.step);fitted=true}});let fitted=false;ro.observe(wrap);
@@ -1211,7 +1275,7 @@ function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefine
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
   {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">Now: <span class="lv ${lv.c}">${lv.t}</span>${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:14px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
-  body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}<div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
+  body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}${lookNote(i)}<div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
   else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
@@ -1305,7 +1369,7 @@ const DEST=[];{const seen=new Set();const add=(n,k,xy,step)=>{const key=n+'|'+Ma
   for(const p of PTS){if(!p.n)continue;if(p.k==='r')add(p.n,'Play area',[p.x,p.y]);else if(p.k==='e')add(p.n,'Food',[p.x,p.y]);else if(p.k==='s')add(p.n,'Shop',[p.x,p.y]);else if(p.k==='k')add(p.n,'Lockers',[p.x,p.y]);else if(p.k==='h')add(p.n,'First aid',[p.x,p.y]);else if(p.k==='a')add(p.n+' statue','Landmark',[p.x,p.y])}
   for(const b of BLD){if(!b.n)continue;if(b.food)add(b.n,'Food',b.c);else if(/Portal/.test(b.n))add(b.n.replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ',''),'Gateway',b.c)}
   for(const f of F)if(f.k==='P'&&f.n)add(f.n,'Play area',cen(f.p));
-  WC.forEach((w,i)=>DEST.push({n:'Restroom',k:'Restroom',xy:[w.x,w.y]}));for(const L of LOTS)DEST.push({n:L.n,k:'Parking',xy:L.n==='Parking North'?[1150,758]:L.n==='Parking South'?[1150,777]:cen(L.p)})}
+  WC.forEach((w,i)=>DEST.push({n:'Restroom',k:'Restroom',xy:[w.x,w.y]}));for(const L of LOTS)DEST.push({n:L.n,k:'Parking',xy:(PACK.lotGo&&PACK.lotGo[L.n])||cen(L.p)})}
 const KC={Car:'#1a73e8',Parking:'#55665e',Ride:'#0a84ff',Show:'#6a3fc2',Food:'#8d5a2b',Shop:'#4b2a8a',Restroom:'#0b4a7a',Lockers:'#55665e',"First aid":'#b3261e','Play area':'#c2185b',Gateway:'#636366',Landmark:'#9a6b00'};
 const findEl=document.getElementById('find'),fq=document.getElementById('fq'),fres=document.getElementById('fres'),custEl=document.getElementById('cust');
 function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short.toLowerCase():'security'):'stop '+(S.step-1)+' ('+STEPS[S.step-1].short+')',gps:false}}
@@ -1785,7 +1849,7 @@ function moveDay(from,to){if(!PLANSETUP.isDate(from)||!PLANSETUP.isDate(to)||fro
 function hasProgress(date){return Object.keys(loadDone(date)).length>0}
 /* a stop with a surveyed door (pack doors[].stop) is walked to that door rather than to the middle of its building */
 (function snapDoors(){let n=0;for(const d of DOORS){const ci=d.stop!==undefined?CIDX[d.stop]:undefined;if(ci===undefined||ci>=BASEN)continue;
-    const old=CSTOPS[ci],s=Object.assign({},old,{xy:[d.x,d.y],door:d.osm});CSTOPS[ci]=s;const si=STOPS.indexOf(old);if(si>=0)STOPS[si]=s;n++;
+    const old=CSTOPS[ci],s=Object.assign({},old,{xy:[d.x,d.y],pin:old.xy,door:d.osm});CSTOPS[ci]=s;const si=STOPS.indexOf(old);if(si>=0)STOPS[si]=s;n++;
     if(ci>0){const r=walkRoute(CSTOPS[ci-1].xy,s.xy);CLEGS[ci-1]={path:r.path,m:r.m};if(si===ci)LEGS[ci-1]=CLEGS[ci-1];if(ci===1)START0.leg=CLEGS[0]}
     if(ci+1<BASEN){const r=walkRoute(s.xy,CSTOPS[ci+1].xy);CLEGS[ci]={path:r.path,m:r.m};if(si===ci)LEGS[ci]=CLEGS[ci]}
     if(MEAL0){if(ci===MCI-1)MEAL0.legIn=CLEGS[ci];if(ci===MCI+1)MEAL0.legOut=CLEGS[MCI]}}

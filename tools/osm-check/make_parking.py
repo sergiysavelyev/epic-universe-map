@@ -1,0 +1,83 @@
+"""Builds the park pack's parking detail (parks/<park>/parking.json) from out/parking.json of parking.py.
+
+Usage: python tools/osm-check/make_parking.py <parking.json from the osm-check release> [park id]
+Keeps only surveyed OpenStreetMap features outside the park's lands: drive lanes (service roads,
+parking aisles, the main road), kerbs, grass islands, tree rows, light poles, small buildings
+(toll plaza, shelters), bus bays, taxi stand, EV chargers, and the lots' tags (capacity, accessible,
+access, use). Nothing is guessed; OSM fixme notes are kept as approx:true so the app can say so.
+"""
+import json, math, os, sys
+ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
+sys.path.insert(0, os.path.join(ROOT, 'src'))
+from load import load  # noqa: E402
+src = json.load(open(sys.argv[1], encoding='utf-8'))
+park = sys.argv[2] if len(sys.argv) > 2 else 'epic-universe'
+feats, pts = load(os.path.join(ROOT, 'src', 'data.txt'))
+lands = [f['p'] for f in feats if f['k'] == 'LAND']
+oldB = [f for f in feats if f['k'] == 'B']
+oldL = [(x, y) for k, n, x, y in pts if k == 'l']
+lots = []
+for ln in open(os.path.join(ROOT, 'src', 'parking.txt'), encoding='utf-8'):
+    p = ln.split('|')
+    if p[0] == 'PK': lots.append({'n': p[1], 'p': [tuple(map(float, q.split(','))) for q in p[-1].split()]})
+def inside(pt, poly):
+    x, y = pt; c = False
+    for i in range(len(poly)):
+        x1, y1 = poly[i]; x2, y2 = poly[i - 1]
+        if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: c = not c
+    return c
+def cen(e):
+    q = e['xy'] if e['kind'] == 'node' else (e.get('p') or [a for r in e.get('rings', []) for a in r['p']])
+    if e['kind'] == 'node': return q
+    return [sum(a for a, b in q) / len(q), sum(b for a, b in q) / len(q)]
+r1 = lambda p: [[round(a, 1), round(b, 1)] for a, b in p]
+out = {'_about': 'Parking detail from OpenStreetMap (© OpenStreetMap contributors, ODbL), made by tools/osm-check/make_parking.py. Drawn as mapped; lane widths and building heights on the map are illustrative.',
+       'fetched': src['fetched'], 'lots': [], 'roads': [], 'kerbs': [], 'grass': [], 'rows': [], 'lamps': [], 'buildings': [], 'points': []}
+HUBS = [cen(e) for e in src['elements'] if e['kind'] == 'node' and (e['tags'].get('amenity') in ('taxi', 'bus_station') or (e['tags'].get('highway') == 'bus_stop' and e['tags'].get('name', '').isdigit()))]
+NAMES = {'Valet parking': 'Valet', 'Charter Bus Parking': 'Charter Bus', 'Explorer': 'Explorer (permit)'}
+for e in src['elements']:
+    t = e['tags']; c = cen(e)
+    if not c or any(inside(c, L) for L in lands): continue
+    near_lot = any(inside(c, L['p']) for L in lots) or min(math.hypot(c[0] - x, c[1] - y) for L in lots for x, y in L['p']) < 60
+    near_hub = min((math.hypot(c[0] - x, c[1] - y) for x, y in HUBS), default=999) < 45
+    if t.get('amenity') == 'parking' and t.get('name'):
+        n = NAMES.get(t['name'], t['name'])
+        if not any(L['n'] == n for L in lots): continue
+        lot = {'n': n, 'osm': e['id']}
+        for k, kk in (('capacity', 'capacity'), ('capacity:disabled', 'accessible')):
+            if t.get(k, '').isdigit(): lot[kk] = int(t[k])
+        if t.get('access') in ('permit', 'private', 'customers'): lot['access'] = t['access']
+        if t.get('maxstay') == 'load-unload': lot['use'] = 'pickup'
+        out['lots'].append(lot)
+    elif e['kind'] == 'way' and t.get('highway') in ('service', 'secondary', 'unclassified', 'tertiary') and (near_lot or near_hub or t.get('service') == 'busway' or t.get('name') == 'Taxi Loop'):
+        k = 'aisle' if t.get('service') == 'parking_aisle' else 'road' if t['highway'] != 'service' else 'bus' if t.get('service') == 'busway' else 'lane'
+        out['roads'].append({'k': k, 'osm': e['id'], 'p': r1(e['p'])})
+    elif e['kind'] == 'way' and t.get('barrier') == 'kerb' and (near_lot or near_hub):
+        out['kerbs'].append(r1(e['p']))
+    elif e['kind'] == 'way' and (t.get('landuse') == 'grass' or t.get('leisure') == 'garden') and near_lot and len(e['p']) > 3:
+        out['grass'].append(r1(e['p']))
+    elif e['kind'] == 'way' and t.get('natural') == 'tree_row' and near_lot:
+        out['rows'].append(r1(e['p']))
+    elif e['kind'] == 'node' and t.get('highway') == 'street_lamp' and near_lot:
+        if min((math.hypot(c[0] - x, c[1] - y) for x, y in oldL), default=99) > 2: out['lamps'].append([round(c[0], 1), round(c[1], 1)])
+    elif e['kind'] == 'way' and 'building' in t and near_lot and len(e['p']) > 3:
+        if min((math.hypot(c[0] - sum(a for a, b in f['p']) / len(f['p']), c[1] - sum(b for a, b in f['p']) / len(f['p'])) for f in oldB), default=99) > 4:
+            out['buildings'].append({'osm': e['id'], 'k': t['building'], 'p': r1(e['p'])})
+    elif e['kind'] == 'node':
+        pt = None
+        if t.get('highway') == 'bus_stop' and t.get('name', '').isdigit() and t.get('access') != 'private': pt = {'k': 'bay', 'n': t['name']}
+        elif t.get('amenity') == 'bus_station' and t.get('highway') == 'bus_stop': pt = {'k': 'bus', 'n': t.get('name', '')}
+        elif t.get('amenity') == 'taxi': pt = {'k': 'taxi', 'n': 'Taxi'}
+        elif t.get('amenity') == 'charging_station': pt = {'k': 'ev', 'n': 'EV charging', 'count': int(t['capacity']) if t.get('capacity', '').isdigit() else None}
+        elif t.get('barrier') == 'toll_booth': pt = {'k': 'toll', 'n': 'Toll plaza'}
+        if pt:
+            pt.update({'osm': e['id'], 'xy': [round(c[0], 1), round(c[1], 1)]})
+            if t.get('fixme') and 'approx' in t['fixme'].lower(): pt['approx'] = True
+            if pt.get('count') is None: pt.pop('count', None)
+            out['points'].append(pt)
+dst = os.path.join(ROOT, 'parks', park, 'parking.json')
+json.dump(out, open(dst, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+print({k: len(v) for k, v in out.items() if isinstance(v, list)}, os.path.getsize(dst), 'bytes')
+for L in out['lots']: print(L)
+for p in out['points']: print(p)
+from collections import Counter; print(Counter(r['k'] for r in out['roads'])); print([b['k'] for b in out['buildings']])

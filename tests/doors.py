@@ -36,6 +36,23 @@ async def main():
                 check(math.hypot(res['xy'][0]-d['x'],res['xy'][1]-d['y'])<0.01,f'[{mode}] the {d["stop"]} stop sits at its mapped door')
                 e=res['inEnd'];check(e is not None and math.hypot(e[0]-d['x'],e[1]-d['y'])<0.01,f'[{mode}] the walk to {d["stop"]} ends at the door')
                 o=res['outStart'];check(o is None or math.hypot(o[0]-d['x'],o[1]-d['y'])<0.01,f'[{mode}] the walk on from {d["stop"]} starts at the door')
+        # entrance looks: one simple model per pack entry, labelled as illustrative in About and on the stop card
+        LK=json.load(open('../parks/epic-universe/looks.json',encoding='utf-8'))['looks']
+        n=await pg.evaluate("__map.scene.getObjectByName('looks').children.length")
+        check(n==len(LK),f'{len(LK)} entrance looks are on the map ({n})')
+        check('drawn as simple illustrative shapes' in about,'About says the entrance looks are illustrative')
+        ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
+        if 'mario' in ids:
+            await pg.evaluate(f"__map.pick({ids.index('mario')})");await pg.wait_for_timeout(300)
+            check('simple illustration; its spot is estimated' in await pg.inner_text('#infoBody'),'the stop card says the entrance look and its spot are estimated')
+        if 'monsters' in ids:
+            await pg.evaluate(f"__map.pick({ids.index('monsters')})");await pg.wait_for_timeout(300)
+            check('mapped in OpenStreetMap' in await pg.inner_text('#infoBody'),'the stop card says the walk ends at the mapped door')
+        # parking detail from OpenStreetMap
+        PK=json.load(open('../parks/epic-universe/parking.json',encoding='utf-8'))
+        check(await pg.evaluate("__map.PACK.parking.roads.length")==len(PK['roads']) and len(PK['roads'])>50,f"parking lanes from OSM are in the pack ({len(PK['roads'])})")
+        check(any(p.get('approx') for p in PK['points'] if p['k']=='ev'),'the EV charger keeps its approximate flag')
+        check('Parking lanes, kerbs, light poles' in about,'About credits the parking detail to OpenStreetMap')
         # zoomed in near a door, the marker is drawn; zoomed out it is not
         d=SRC[0]
         await pg.evaluate(f"(()=>{{const M=__map;M.pick(0);M.cam.x={d['x']};M.cam.y={d['y']};M.cam.s=0.9;M.req()}})();0")

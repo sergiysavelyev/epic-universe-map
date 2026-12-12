@@ -19,6 +19,10 @@ PACK['attractions']=json.load(open(PARKDIR+'attractions.json',encoding='utf-8'))
 PACK.pop('_about',None)
 # doors and entrances from OpenStreetMap (tools/osm-check/entrances.py), when the park has them
 if os.path.exists(PARKDIR+'doors.json'):PACK['doors']=json.load(open(PARKDIR+'doors.json',encoding='utf-8'))['doors']
+# simple illustrative entrance looks (generic shapes; spots estimated unless at an OSM door)
+if os.path.exists(PARKDIR+'looks.json'):PACK['looks']=json.load(open(PARKDIR+'looks.json',encoding='utf-8'))['looks']
+# parking detail from OpenStreetMap (tools/osm-check/make_parking.py), when the park has it
+if os.path.exists(PARKDIR+'parking.json'):PACK['parking']={k:v for k,v in json.load(open(PARKDIR+'parking.json',encoding='utf-8')).items() if k!='_about'}
 # Park catalog for the home calendar: every park pack in parks/, with just what the calendar shows.
 # Only the pack loaded above has its map in this page; the others are listed as coming later.
 PARKS=[]
