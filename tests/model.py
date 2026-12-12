@@ -10,7 +10,13 @@ MODEL = json.load(open(os.path.join(PARK, 'model.json'), encoding='utf-8'))
 CX, CY = MODEL.get('origin', [520, 500])
 sys.path.insert(0, 'src'); from load import load
 F, _ = load('src/data.txt')
-FOOT = {tuple(b['first']): b['ring'] for b in json.load(open(os.path.join(PARK, 'footprints.json')))['buildings']}
+FOOT = {}
+for b in json.load(open(os.path.join(PARK, 'footprints.json')))['buildings']: FOOT.setdefault(tuple(b['first']), []).append(b['ring'])
+def cen(r): return (sum(q[0] for q in r) / len(r), sum(q[1] for q in r) / len(r))
+def pick(f):   # same rule as gen.py: rings sharing a first corner go to the outline whose centre is nearest
+    rs = FOOT.get(tuple(f['p'][0])); c = cen(f['p'])
+    return min(rs, key=lambda r: math.dist(c, cen(r))) if rs else None
+USED = {}
 raw = open('park.json').read(); g = json.loads(raw)
 buf = base64.b64decode(g['buffers'][0]['uri'].split(',', 1)[1])
 CT = {5120: 'b', 5121: 'B', 5122: 'h', 5123: 'H', 5125: 'I', 5126: 'f'}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
@@ -33,8 +39,10 @@ for idx, f in enumerate(blds):
     for k in ('bid', 'nm', 'land', 'h', 'ghost'):
         if k not in ex: fails.append('B%03d lacks extra %s' % (idx, k))
     if ex.get('nm') != f['n']: fails.append('B%03d name %r != %r' % (idx, ex.get('nm'), f['n']))
-    ring = FOOT.get(tuple(f['p'][0]))
+    ring = pick(f)
     if not ring: fails.append('B%03d has no OSM ring' % idx); continue
+    if id(ring) in USED: fails.append('B%03d %s uses the same OSM ring as %s' % (idx, f['n'], USED[id(ring)]))
+    USED[id(ring)] = f['n'] or 'B%03d' % idx
     gate = MODEL['ghost']['gate'] in f['n'] and f['n'] not in MODEL['ghost'].get('solidGates', [])
     if gate: continue   # walk-through gates are a lintel on pillars, not a ground footprint
     pts = []; segs = []

@@ -27,7 +27,9 @@ MODEL = json.load(open(os.path.join(PARK, 'model.json'), encoding='utf-8'))
 FOOT = {}
 fp = os.path.join(PARK, 'footprints.json')
 if os.path.exists(fp):
-    for b in json.load(open(fp, encoding='utf-8'))['buildings']: FOOT[tuple(b['first'])] = b['ring']
+    # keyed by data.txt first point; two buildings can share a first corner (Battle at the Ministry and Le Cirque
+    # Arcanus), so keep every ring and pick the one whose centre is nearest the data.txt outline's centre
+    for b in json.load(open(fp, encoding='utf-8'))['buildings']: FOOT.setdefault(tuple(b['first']), []).append(b['ring'])
 F, PTS = load('../data.txt')
 CX, CY = MODEL.get('origin', [520, 500])
 R = random.Random(3)
@@ -335,8 +337,13 @@ def roof(M, ring, h, style, a, pal, conv):
     M.face([(x, y, h) for x, y in ring], rc, (0, 0, 1)); return h
 
 def ring_for(f):
-    r = FOOT.get(tuple(f['p'][0]))
+    r = pick_ring(FOOT.get(tuple(f['p'][0])), f['p'])
     return thin(r) if r else clean(f['p'])
+
+def pick_ring(rings, p):
+    if not rings: return None
+    c = (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
+    return min(rings, key=lambda r: math.dist(c, (sum(q[0] for q in r) / len(r), sum(q[1] for q in r) / len(r))))
 
 def dome(M, c, z0, r, drum, col, trim, seg=16, rings=6):
     """Generic roof dome (pack special domes): a short drum, a ribbed hemisphere and a small finial."""
