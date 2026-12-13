@@ -5,7 +5,8 @@ The map, planner, routes and live waits are the web code in `src/`. This folder 
 
 - **Same code everywhere:** `./build.sh app` builds the web bundle into `apps/mobile/www` from `src/`, the same way `./build.sh` builds the website. Nothing in `www/` is edited by hand, and nothing park-specific lives in this folder.
 - **Works without signal:** the bundle includes the park model and three.js, so the map, routes, plan and done tracking work offline. Live waits and the web fonts need a connection, as on the website.
-- **Location stays on the phone:** the app asks for location only when you tap Locate me, and only while it is open.
+- **Location stays on the phone:** the app asks for location only when you tap Locate me, or when you turn on a day alert that needs it. It is never sent anywhere.
+- **Day alerts (opt-in, My day > Alerts):** *At your stop* (after about 5 minutes at the stop you are on now, a notification with **Mark done** that works without opening the app), *Shorter line nearby* (the ride-now and running-behind nudges, as notifications while the app is in the background) and *Time to go* (before a table booking or a show, with the walk time). They run on the visit day only, until an hour after closing. While the phone watches for your stop, Android shows a quiet "Following your day" notice with **Stop for today**. It is a location foreground service started while the app is open, so "While using the app" location is enough. Rules: `src/core/alerts.js`; Android side: `ParkAlertsPlugin`, `AlertService`, `AlertReceiver`, `AlertStore` in `android/app/src/main/java/...`.
 - **iOS later:** run `npx cap add ios` on a Mac. It reuses the same `www/` bundle.
 
 ## Install the test build on an Android phone
@@ -16,6 +17,7 @@ The map, planner, routes and live waits are the web code in `src/`. This folder 
 2. Open the downloaded `park-day-map.apk`. Android asks to allow installs from Chrome (or Files): allow it for that app once.
 3. If Play Protect warns that the app is unknown, tap **More details › Install anyway**. It warns because the test build is not from the Play Store.
 4. Open **Parkloop** and tap **Locate me**, then allow location **While using the app**.
+5. Optional: **My day › Alerts** to turn on lock-screen alerts. Android asks for notifications and, for the location ones, location **While using the app**.
 
 Newer test builds install over the old one and keep your saved progress and car spot, because every test build is signed with the same test key (`android/app/sideload-debug.keystore`).
 That key uses the public Android debug passwords, so it is only for sideloading. A Play Store release needs its own private key, kept in GitHub secrets, never in the repo.

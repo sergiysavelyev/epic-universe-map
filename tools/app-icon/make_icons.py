@@ -59,6 +59,29 @@ def splash(w, h):
     return img.convert('RGB')
 
 
+def status_icon(img, px):
+    """Status-bar / notification icon: the monochrome silhouette, cropped tight, white on clear, 24dp."""
+    a = img.split()[-1]
+    box = a.getbbox()
+    a = a.crop(box)
+    side = max(a.size)
+    sq = Image.new('L', (side, side), 0)
+    sq.paste(a, ((side - a.width) // 2, (side - a.height) // 2))
+    inner = round(px * 20 / 24)          # 2dp of air on each side, as Android's icon grid asks
+    al = Image.new('L', (px, px), 0)
+    al.paste(sq.resize((inner, inner), Image.LANCZOS), ((px - inner) // 2, (px - inner) // 2))
+    out = Image.new('RGBA', (px, px), (255, 255, 255, 255))
+    out.putalpha(al)
+    return out
+
+
+def write_status_icons(res, src):
+    for name, f in DENS.items():
+        d = os.path.join(res, f'drawable-{name}')
+        os.makedirs(d, exist_ok=True)
+        status_icon(src, round(24 * f)).save(os.path.join(d, 'ic_stat_parkloop.png'))
+
+
 def main(res):
     for name, f in DENS.items():
         d = os.path.join(res, f'mipmap-{name}')
@@ -93,6 +116,7 @@ def main(res):
             os.makedirs(d, exist_ok=True)
             splash(W, H).save(os.path.join(d, 'splash.png'))
     splash(480, 320).save(os.path.join(res, 'drawable', 'splash.png'))
+    write_status_icons(res, svg('monochrome.svg', 1024))
     print('icons and splash screens written to', res)
 
 

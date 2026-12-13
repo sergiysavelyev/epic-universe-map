@@ -24,6 +24,17 @@
 
         </activity>
 
+        <!-- Day alerts: watches location in the background on the visit day only, for the alerts
+             the visitor turned on (My day > Alerts). Shows an ongoing notice with Stop while it runs. -->
+        <service
+            android:name=".AlertService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <!-- Notification buttons (Mark done, Stop for today) and time-to-go reminders -->
+        <receiver
+            android:name=".AlertReceiver"
+            android:exported="false" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -39,9 +50,16 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- "Locate me", the walking routes and "Save my car spot" use the phone's location.
-         It is only read while the app is open and stays on the phone. -->
+         It is read while the app is open (and for day alerts, see below) and stays on the phone. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Day alerts (all off until turned on in My day > Alerts): notifications, and for "At your stop"
+         and "Shorter line nearby" a location foreground service that the app starts while it is open,
+         on the visit day only, with an ongoing notice and a Stop button. That needs only "While using
+         the app" location, not "All the time". Location stays on the phone. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- The AR walking view uses the back camera. Android asks only when you open AR;
          frames stay on the phone and are never saved or sent. -->
     <uses-permission android:name="android.permission.CAMERA" />

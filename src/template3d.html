@@ -682,6 +682,7 @@ function swipeAway(el,o){if(!el)return;let s=null;const ax=o.dir==='right'?'x':'
 </script>
 <script>
 /*__LIVE_CORE__*/
+/*__ALERTS_CORE__*/
 /*__SHARE_CORE__*/
 /*__SUN_CORE__*/
 </script>
@@ -1346,7 +1347,7 @@ function replan(why){if(MODE!=='standby'){applyOrder(fixedOrder());return}const 
   if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);sayClear(6000)}}}
 /* ---------- nudges: "ride now, the line just dropped" and "running behind" (shown in the bottom notice) ---------- */
 let NUDGE=null,BEHINDAT=-999;
-function nudge(html,btn,fn){NUDGE=fn;lastDone=null;document.getElementById('toastT').innerHTML=html;document.getElementById('toastU').textContent=btn;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.classList.remove('show');NUDGE=null},15000)}
+function nudge(html,btn,fn,plain){if(plain&&document.hidden&&PA&&ALERTS.tips){try{PA.notify(plain)}catch(e){}PENDNUDGE={html,btn,fn,t:Date.now()};return}NUDGE=fn;lastDone=null;document.getElementById('toastT').innerHTML=html;document.getElementById('toastU').textContent=btn;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.classList.remove('show');NUDGE=null},15000)}
 function nextUndone(){return STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined)}
 function lastDoneCi(){let b=0,bt=-1;for(const id in DONEID)if(CIDX[id]!==undefined&&DONEID[id]>bt){bt=DONEID[id];b=CIDX[id]}return b}
 function dropNudge(now){if(MODE!=='standby')return false;const W=walkMatrix(),gp=S.gps&&inPark(S.gps.x,S.gps.y)?walkFrom([S.gps.x,S.gps.y]):W[lastDoneCi()];
@@ -1355,14 +1356,16 @@ function dropNudge(now){if(MODE!=='standby')return false;const W=walkMatrix(),gp
     const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY?x.queue.STANDBY.waitTime:null;if(typeof w!=='number')continue;
     rides.push({id:a.id,name:CSTEPS[ci].short,wait:w,typical:Math.round((TYPWAIT[a.id]||0)*crowdM(now))||null,walk:gp[ci]/65})}
   const p=PARKLIVE.dropPick({t:now,rides,hist:LHIST,seen:LSEEN});if(!p)return false;LSEEN[p.id]=now;
-  nudge(`<span><span class="tl"><b>Ride now:</b> ${esc(p.name)} is at ${p.wait} min</span><small>${p.kind==='dropped'?`Down from ${p.from} min`:`Usually about ${p.from} min`}${p.walk!==null?` · ${p.walk} min walk`:''}</small></span>`,'Go next',()=>{GOFIRST=p.id;PLANINFO.next=undefined;replan();render();const k=STOPS.findIndex(s=>s.id===p.id);if(k>0){pick(k);focus(k)}say(`${p.name} is your next stop.`);sayClear(5000)});return true}
+  nudge(`<span><span class="tl"><b>Ride now:</b> ${esc(p.name)} is at ${p.wait} min</span><small>${p.kind==='dropped'?`Down from ${p.from} min`:`Usually about ${p.from} min`}${p.walk!==null?` · ${p.walk} min walk`:''}</small></span>`,'Go next',()=>{GOFIRST=p.id;PLANINFO.next=undefined;replan();render();const k=STOPS.findIndex(s=>s.id===p.id);if(k>0){pick(k);focus(k)}say(`${p.name} is your next stop.`);sayClear(5000)},
+    {title:`Ride now: ${p.name} is at ${p.wait} min`,body:`${p.kind==='dropped'?`Down from ${p.from} min`:`Usually about ${p.from} min`}${p.walk!==null?` · ${p.walk} min walk`:''}`});return true}
 function behindNudge(now){if(now-BEHINDAT<30||now<OPEN||now>CLOSE-20)return false;let over=0,list=[];
   if(MODE==='standby'){const p=PLANINFO;if(!p.finish||!p.det)return false;over=p.finish-CLOSE;
     for(const k in p.det){const ci=+k,d=p.det[k],st=p.st&&p.st[ci];if(ci===p.next)continue;list.push({id:CSTOPS[ci].id,name:CSTEPS[ci].short,cost:d.end-d.arr+d.walk,fixed:!!(st&&(st.food||st.after!==undefined))})}}
   else{const P0=proj();if(P0.k<0)return false;const last=A.length-1;over=(P0.t[last]+(RIDEMIN[STOPS[last].id]||10))-CLOSE;
     for(let j=Math.max(P0.k+2,1);j<STOPS.length;j++){if(DONE[j]!==undefined)continue;list.push({id:STOPS[j].id,name:STEPS[j].short,cost:A[j]-A[j-1],fixed:STEPS[j].type==='food'})}}
   if(over<10)return false;const sk=PARKLIVE.skipToFit(list,over);if(!sk)return false;BEHINDAT=now;
-  nudge(`<span><span class="tl"><b>Running behind:</b> skip ${esc(sk.name)}?</span><small>The day now ends ~${fmt(CLOSE+over)}, after the ${fmt(CLOSE)} close. Skipping saves ~${sk.cost} min (estimate).</small></span>`,'Skip',()=>{const k=STOPS.findIndex(s=>s.id===sk.id);if(k>0)skipStop(k)});return true}
+  nudge(`<span><span class="tl"><b>Running behind:</b> skip ${esc(sk.name)}?</span><small>The day now ends ~${fmt(CLOSE+over)}, after the ${fmt(CLOSE)} close. Skipping saves ~${sk.cost} min (estimate).</small></span>`,'Skip',()=>{const k=STOPS.findIndex(s=>s.id===sk.id);if(k>0)skipStop(k)},
+    {title:`Running behind: skip ${sk.name}?`,body:`The day now ends ~${fmt(CLOSE+over)}, after the ${fmt(CLOSE)} close. Skipping saves ~${sk.cost} min (estimate).`});return true}
 function checkNudges(){if(!liveDay()||(toast.classList.contains('show')))return;const now=nowMin();if(now<OPEN||now>CLOSE)return;
   try{if(!LIVE.off&&parkOpen()&&dropNudge(now))return;behindNudge(now)}catch(e){}}
 function seasonText(){const S=PLANSETUP.seasonFor(PACK,VDAY.date);if(S&&S.holiday)return ` ${esc(S.name)}: the map shows a festive touch for the day (illustrative, not the park's decor).`;return S?` ${esc(S.name)} (${esc(PLANSETUP.dayLabel(S.from,TODAY()))} to ${esc(PLANSETUP.dayLabel(S.to,TODAY()))}): ${esc(S.note||'')} The map shows a light seasonal touch.`:''}
@@ -1371,7 +1374,7 @@ function planLine(){const el=document.getElementById('plan');if(!el)return;const
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}applyAdds();const b=document.getElementById('lyMode')||document.createElement('b');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
-function render(){const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
+function render(){alertsSync();const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
   const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
   nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?(gpsWalkM(i)!==null&&!dn?'':'walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}<span class="gw">${gwText(i,dn,P0.k>=0&&!dn)}</span></span></span>`;
   doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');
@@ -1425,6 +1428,49 @@ function statusNews(prev,next){if(!LIVE.t)return '';const up=[],down=[];
    "line just dropped" nudge. Nothing leaves the phone. */
 const LIVEKEY='parkLive:'+PACK.id,LIVEMAX=60;let LHIST={},LSEEN={};
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+/* ---------- phone alerts (lock screen / status bar), in the app only. Rules: PARKALERTS (src/core/alerts.js);
+   phone side: ParkAlertsPlugin (apps/mobile/android). All off until the visitor turns them on in My day > Alerts.
+   At your stop: after a few minutes at the stop you are on now, a notification offers Mark done (no need to open the app).
+   Shorter line nearby: the ride-now and running-behind nudges, as notifications while the app is in the background.
+   Time to go: before a table booking or a show, with the walking time. Location stays on this phone. ---------- */
+const PA=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ParkAlerts||null;
+const AKEY='parkAlerts',AOPT=PARKALERTS.opts(PACK);let ALERTS=PARKALERTS.normalize(null);try{ALERTS=PARKALERTS.normalize(JSON.parse(localStorage.getItem(AKEY)||'null'))}catch(e){}
+let ASTAT=null,ASENT=null,ATIMER=0,ARESTART=false,ANOTE='',PENDNUDGE=null;
+const ATXT={following:'Following your day',next:'Next: %s',nextWalk:'Next: %s, about %d min walk',followBody:'Alerts on for your day. Location stays on this phone.',stop:'Stop for today',atTitle:'At %s?',atBody:"Tap Mark done when you're finished here.",done:'Mark done',doneTitle:'%s done',allDone:'That was your last stop.'};
+function saveAlerts(){try{localStorage.setItem(AKEY,JSON.stringify(ALERTS))}catch(e){}}
+const dayMs=m=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()+Math.round(m*60000)};   // the same clock as nowMin()
+const msMin=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+const alertsOn=()=>PARKALERTS.any(ALERTS)&&liveDay()&&nowMin()<=PARKALERTS.untilMin(CLOSE,AOPT);
+function alertPayload(){const left=[],items=[];
+  for(let i=1;i<STOPS.length;i++){if(DONE[i]!==undefined)continue;const st=STOPS[i],s=STEPS[i],[lat,lon]=ll(st.xy);left.push({id:st.id,name:s.short,lat,lon,walk:s.walk});
+    if(st.id===MEALID&&MEAL.at!==null)items.push({id:st.id,name:MEAL.place?(MEAL.place.short||MEAL.place.name):s.short,start:MEAL.at,walk:s.walk,kind:'table'});
+    else if(s.type==='show'&&MODE==='standby'){const ci=CIDX[st.id],d=PLANINFO.det&&PLANINFO.det[ci],tm=ci!==undefined?showTimes(ci):null;if(d&&Number.isFinite(d.start)&&tm&&!tm.est)items.push({id:st.id,name:s.short,start:d.start,walk:Number.isFinite(d.walk)?d.walk:s.walk,kind:'show'})}}
+  const need=PARKALERTS.needs(ALERTS);
+  return {park:PACK.id,date:VDAY.date,watch:need.watch,done:ALERTS.done,tips:ALERTS.tips,go:ALERTS.go,stops:PARKALERTS.watchList(left,DONEID,AOPT),until:dayMs(PARKALERTS.untilMin(CLOSE,AOPT)),
+    o:{dwellMin:AOPT.dwellMin,radiusM:AOPT.radiusM,maxAccM:AOPT.maxAccM,accSlackM:AOPT.accSlackM,graceSec:AOPT.graceSec},
+    reminders:ALERTS.go?PARKALERTS.reminders(items,nowMin(),AOPT,fmt).map(r=>Object.assign({},r,{at:dayMs(r.at)})):[],text:ATXT}}
+/* tell the phone what to watch; called (at most about once a second) whenever the day is redrawn, so it follows every re-plan */
+function alertsSync(now){if(!PA||(ATIMER&&!now))return;clearTimeout(ATIMER);ATIMER=setTimeout(async()=>{ATIMER=0;const on=alertsOn(),p=on?alertPayload():null,key=on?JSON.stringify(p):'off';
+  if(key===ASENT&&!ARESTART)return;const rs=ARESTART;ARESTART=false;
+  try{if(on){if(rs)p.restart=true;ASTAT=await PA.start(p)}else ASTAT=await PA.stop();ASENT=key}catch(e){}},now?0:1200)}
+/* stops marked done from a notification while the app was in the background */
+async function alertsTake(){if(!PA)return;let r;try{r=await PA.takeDone()}catch(e){return}const list=(r&&r.list)||[];if(!list.length)return;let last=-1;
+  for(const d of [...new Set(list.map(e=>e.date))]){if(d===VDAY.date){const m=PARKALERTS.mergeDone(DONEID,list,PACK.id,d,msMin);for(const id of m.added){const i=STOPS.findIndex(s=>s.id===id);if(i>0&&DONE[i]===undefined){DONE[i]=m.done[id];last=i}}}
+    else{const m=PARKALERTS.mergeDone(loadDone(d),list,PACK.id,d,msMin);if(m.added.length)try{localStorage.setItem(doneKey(d),JSON.stringify(m.done))}catch(e){}}}
+  if(last<0)return;save();if(MODE==='standby'){const id=STOPS[last].id;PLANINFO.next=undefined;replan();last=STOPS.findIndex(s=>s.id===id)}
+  if(!document.hidden)showToast(last);const n=nextUndone();if(n>0)pick(n);else render();const pr=dayProgress();if(pr.n&&pr.d>=pr.n&&!document.hidden)setTimeout(openRecap,REDUCED?0:700)}
+const alertsBg=()=>!!(PA&&ALERTS.tips&&ASTAT&&ASTAT.running&&liveDay());
+if(PA){try{
+  PA.addListener('done',()=>alertsTake());
+  // at your stop with the app on screen: the same question as a notice in the app
+  PA.addListener('at',e=>{const i=STOPS.findIndex(s=>s.id===e.id);if(i>0&&DONE[i]===undefined)nudge(`<span><span class="tl"><b>At ${esc(STEPS[i].short)}?</b></span><small>Mark it done when you're finished here.</small></span>`,'Mark done',()=>{const k=STOPS.findIndex(s=>s.id===e.id);if(k>0&&DONE[k]===undefined)markDone(k)})});
+  // in the background the phone passes its fixes along, so walks and "Shorter line nearby" use where you are
+  PA.addListener('tick',e=>{if(!document.hidden||!Number.isFinite(e.lat))return;S.gps={x:(e.lon-LON0)*KX-X0,y:-(e.lat-LAT0)*KY-Y0,acc:Math.max(3,e.acc||10)};if(alertsBg()&&Date.now()-LIVE.t>290000)pullLive()});
+  PA.addListener('stopped',()=>{if(ASTAT)ASTAT.running=false});
+  PA.status().then(s=>{ASTAT=s}).catch(()=>{});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;alertsTake();alertsSync(true);
+    if(PENDNUDGE){const n=PENDNUDGE;PENDNUDGE=null;if(Date.now()-n.t<15*60000)setTimeout(()=>nudge(n.html,n.btn,n.fn),600)}});
+  setTimeout(()=>{alertsTake();alertsSync(true)},2500)}catch(e){}}
 function liveIn(list,t,stale){const m={};for(const x of list||[])m[norm(x.name)]=x;const news=stale?'':statusNews(LIVE.map,m);LIVE.map=m;LIVE.t=t;LIVE.err='';LIVE.off=!!stale;
   if(!stale&&liveDay()){const tm=nowMin();for(const a of PACK.attractions){if(a.kind!=='ride')continue;const ci=CIDX[a.id];if(ci===undefined)continue;const x=LIVE.map[norm(CSTEPS[ci].title)];const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')LHIST=PARKLIVE.track(LHIST,a.id,tm,w)}}
   if(MODE==='standby')replan(news?'news':'live');render();req();if(news){say(news);sayClear(9000)}}
@@ -1444,7 +1490,7 @@ async function pullSchedule(date){date=date||VDAY.date;if(!PLANSETUP.isDate(date
     try{localStorage.setItem(key,JSON.stringify({t:Date.now(),list}))}catch(e){}use(list)}catch(e){}}
 pullSchedule();
 /* ThemeParks.wiki caches live data for about 5 minutes, so polling more often adds nothing (their terms) */
-pullLive();setInterval(()=>{if(!document.hidden)pullLive()},300000);window.addEventListener('online',()=>{if(Date.now()-LIVE.t>60000)pullLive()});setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>240000)pullLive()});
+pullLive();setInterval(()=>{if(!document.hidden||alertsBg())pullLive()},300000);window.addEventListener('online',()=>{if(Date.now()-LIVE.t>60000)pullLive()});setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>240000)pullLive()});
 const LCREDIT=`<a href="https://themeparks.wiki/" target="_blank" rel="noopener">Powered by ThemeParks.wiki</a>`;
 function liveAgo(){const w=WX.t?` · Weather: ${esc(PACK.weather.name)}`:'';if(!LIVE.t)return esc(LIVE.err||'')+w;const m=Math.round((Date.now()-LIVE.t)/60000);return `${LIVE.off?'Offline: waits from ':'Live data '}${m<1?'just now':m+' min ago'} · ${LCREDIT}${w}`}
 /* ---------- weather: hourly forecast for the park area -> storm risk for outdoor rides (estimate) ---------- */
@@ -1875,8 +1921,8 @@ function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.att
 /* My day is a short hub of rows (iOS settings style); each row opens its own page inside the sheet.
    One way to do each thing: rides on Rides, the meal on Meal, any other place on Extra stops (search
    and "where in your day" stay inside the sheet, also when My day is opened from Home). */
-const SPAGE={rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there'},SPARENT={add:'stops',where:'stops'};
-const SICO={rides:'<path d="M3 17c3-9 6-9 9 0s6 9 9 0M6 21v-4M18 21v-4M12 21v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+const SPAGE={alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there'},SPARENT={add:'stops',where:'stops'};
+const SICO={alerts:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',rides:'<path d="M3 17c3-9 6-9 9 0s6 9 9 0M6 21v-4M18 21v-4M12 21v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   meal:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   stops:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/>',
   arrive:'<path d="M5 16V11l2-5h10l2 5v5M5 16h14M7.5 16v2.5M16.5 16v2.5M4 11h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -1902,12 +1948,13 @@ function hubVal(){const D=DRAFT,ids=draftIds(),at=id=>ATTR[id]||{};const nr=ids.
   const own=D.adds.filter(x=>!x.again),stops=own.length?own.slice(0,2).map(x=>x.name).join(', ')+(own.length>2?` +${own.length-2}`:''):'None';
   const hd=hoursFor(D.date,D.extra),mode=(PACK.arrival.modes.find(m=>m.id===D.arrival)||{}).label||'';
   const arrive=`${mode} · ${D.arriveAt!==null?'arrive '+fmt(D.arriveAt):'before opening, '+fmt(PLANSETUP.arriveTime(PACK,null,hd.open))}`;
-  return {rides,meal,stops,arrive}}
+  const an={done:'At your stop',tips:'Shorter lines',go:'Time to go'},on=PARKALERTS.KINDS.filter(k=>ALERTS[k]).map(k=>an[k]);
+  return {rides,meal,stops,arrive,alerts:on.length?on.join(', '):'Off'}}
 function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let h=`<p class="sdate">${esc(PLANSETUP.dayLabel(D.date,TODAY()))}</p>`;
   if(D.first)h+=`<p class="sintro">Pick what you want to do. You can change it any time from My day.</p>`;
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
   const row=(p,t,val)=>`<button type="button" class="hrow" data-go="${p}"><span class="hic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${SICO[p]}</svg></span><span class="snm"><b>${t}</b><span>${esc(val)}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
-  h+=`<div class="hub">${row('rides','Rides and shows',v.rides)}${MEALID?row('meal','Meal',v.meal):''}${row('stops','Extra stops',v.stops)}${row('arrive','Getting there',v.arrive)}</div>`;
+  h+=`<div class="hub">${row('rides','Rides and shows',v.rides)}${MEALID?row('meal','Meal',v.meal):''}${row('stops','Extra stops',v.stops)}${row('arrive','Getting there',v.arrive)}${PA?row('alerts','Alerts',v.alerts):''}</div>`;
   if(!D.first&&!D.newDay&&D.date===VDAY.date)h+=`<div class="hub" style="margin-top:12px">${row('share','Share this day','Send the plan to your group').replace('data-go="share"','data-share="1"').replace(/<svg class="chev"[\s\S]*?<\/svg>/,'')}</div>`;
   if(PACK.lineSkip)h+=`<div class="sgh">Lines</div><div class="seg" role="radiogroup" aria-label="Line type"><label><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span>Standby</span></label><label><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span>${esc(PACK.lineSkip.name)}</span></label></div>
     <p class="snote" style="margin-top:8px">${D.mode==='standby'?'Smart order from live waits, ride status, show times and walking.':esc(PACK.lineSkip.planHint)+'. Stops you leave out are skipped.'}</p>`;
@@ -1947,6 +1994,22 @@ function whereHTML(){const D=DRAFT,x=D.pend;if(!x)return '';const cur=x.after||'
   STOPS.forEach((st,k)=>{if(st.id===x.id||k<lastDone||(today&&k>0&&DONE[k]!==undefined&&k!==lastDone))return;
     h+=opt(st.id,k===0?'First, right after arriving':`After ${k}. ${STEPS[k].short}`,k===0?'':(today?esc(STEPS[k].time):''))});
   return h+`</div>`}
+function alertsHTML(){const A=ALERTS,st=ASTAT||{},need=PARKALERTS.needs(A);
+  const row=(k,t,d)=>`<label class="sit swrow"><span class="snm"><b>${t}</b><span>${d}</span></span><input type="checkbox" class="sw" role="switch" data-alert="${k}"${A[k]?' checked':''}></label>`;
+  let h=`<div class="olist">${row('done','At your stop',`After about ${AOPT.dwellMin} min there, mark it done right from the notification.`)}${row('tips','Shorter line nearby','A ride near you drops its wait, or the day runs past closing.')}${row('go','Time to go','Before your table or a show, with the walk time.')}</div>`;
+  if(ANOTE)h+=`<p class="snew">${esc(ANOTE)}</p>`;
+  else if(need.watch&&st.stopped===VDAY.date&&!st.running&&liveDay())h+=`<p class="snew">Stopped for today from the notification. <button type="button" class="rlink" data-arestart="1">Start again</button></p>`;
+  h+=`<p class="snote">On your visit day, until an hour after closing.${need.watch?' While the phone watches for your stop, Android shows a quiet notice with Stop for today.':''} Your location stays on this phone.</p>`;
+  return h}
+/* turning an alert on asks Android for what it needs, one step at a time; nothing is asked until then */
+async function alertToggle(k,on){if(!PA||!DRAFT)return;ANOTE='';const redraw=()=>{if(DRAFT&&DRAFT.page==='alerts')drawSetup(`[data-alert="${k}"]`)};
+  if(!on){ALERTS[k]=false;saveAlerts();redraw();alertsSync(true);return}
+  const need=PARKALERTS.needs({[k]:true}),fail=m=>{ALERTS[k]=false;ANOTE=m;redraw()};let s;
+  try{s=await PA.status();if(!s.notify)s=await PA.requestNotify();if(!s.notify)return fail('Notifications are off for Parkloop. Turn them on in Android settings, then try again.');
+    if(need.location&&!s.location)s=await PA.requestLocation();if(need.location&&!s.location)return fail('This one needs your location while you use the app. Allow it in Android settings, then try again.')}
+  catch(e){return fail('Alerts are not available on this phone.')}
+  ALERTS[k]=true;saveAlerts();ASTAT=s;ARESTART=true;redraw();alertsSync(true);
+  if(!liveDay()){ANOTE='';say(`Alerts start on your visit day, ${PLANSETUP.dayLabel(VDAY.date,TODAY())}.`);sayClear(5000)}}
 function arriveHTML(){const D=DRAFT,hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.arriveTime(PACK,null,hd.open),later=D.arriveAt!==null;
   let h=`<span class="slab" id="aLab">When you get there</span><div class="chips" role="group" aria-labelledby="aLab"><button type="button" data-arr-at="open" aria-pressed="${!later}">Before opening · ${fmt(dflt)}</button><button type="button" data-arr-at="later" aria-pressed="${later}">Pick a time</button></div>`;
   if(later)h+=`<div class="sday"><input type="time" id="sArr" step="300" value="${hhmm(D.arriveAt)}" aria-label="Arrival time"><span class="slab" style="margin:0">The plan starts when you arrive${D.arriveAt<hd.open?', or at opening':''}.</span></div>`;
@@ -1956,7 +2019,7 @@ function arriveHTML(){const D=DRAFT,hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.a
   h+=`<div class="sgh">How you arrive</div><div role="radiogroup" aria-label="How you arrive">${PACK.arrival.modes.map(m=>`<label class="sopt"><input type="radio" name="arr" value="${m.id}"${m.id===D.arrival?' checked':''}><span><b>${esc(m.label)}</b><span>${esc(m.hint)}</span></span></label>`).join('')}</div>`;
   return h}
 function drawSetup(keep){const D=DRAFT,pg=D.page||'hub',y=setupBody.scrollTop;
-  const h=pg==='rides'?ridesHTML():pg==='meal'?mealHTML():pg==='stops'?stopsHTML():pg==='add'?addHTML():pg==='where'?whereHTML():pg==='arrive'?arriveHTML():hubHTML();
+  const h=pg==='rides'?ridesHTML():pg==='meal'?mealHTML():pg==='stops'?stopsHTML():pg==='add'?addHTML():pg==='where'?whereHTML():pg==='arrive'?arriveHTML():pg==='alerts'?alertsHTML():hubHTML();
   document.getElementById('setupH').textContent=pg==='hub'?(D.first?'Plan your day':'My day'):SPAGE[pg];document.getElementById('setupBack').hidden=pg==='hub';setupEl.dataset.page=pg;
   setupBody.innerHTML=h;setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
   const fl=setupBody.querySelector('.flash');if(fl){fl.scrollIntoView({block:'center'});setTimeout(()=>fl.classList.remove('flash'),1600)}
@@ -1967,6 +2030,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){goPage(b.dataset.go);return}
   if(b.dataset.share){shareDay();return}
+  if(b.dataset.arestart){ARESTART=true;ANOTE='';alertsSync(true);setTimeout(()=>{PA.status().then(s=>{ASTAT=s;if(DRAFT&&DRAFT.page==='alerts')drawSetup()})},800);return}
   if(b.dataset.where){const x=DRAFT.adds.find(y=>y.id===b.dataset.where);if(x){DRAFT.pend=Object.assign({},x);goPage('where')}return}
   if(b.dataset.padd!==undefined){const it=DRAFT._add&&DRAFT._add[+b.dataset.padd];if(!it)return;const s=PLANSETUP.placeStop(PACK,it.d),had=DRAFT.adds.find(y=>y.id===s.id);
     if(!had&&DRAFT.adds.filter(y=>!y.again).length>=20){say('Your day is full of extra stops. Remove one first.');sayClear(5000);return}DRAFT.pend=had?Object.assign({},had):s;goPage('where');return}
@@ -1984,6 +2048,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   else if(b.dataset.extra){DRAFT.extra[b.dataset.extra]=!DRAFT.extra[b.dataset.extra];drawSetup(`[data-extra="${b.dataset.extra}"]`)}
   else if(b.dataset.arrAt){const hd=hoursFor(DRAFT.date);DRAFT.arriveAt=b.dataset.arrAt==='open'?null:(DRAFT.arriveAt!==null?DRAFT.arriveAt:Math.min(hd.close-120,Math.max(hd.open,Math.ceil(nowMin()/15)*15>hd.open&&DRAFT.date===TODAY()?Math.ceil(nowMin()/15)*15:hd.open+60)));drawSetup(`[data-arr-at="${b.dataset.arrAt}"]`)}});
 setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
+  if(t.dataset.alert){alertToggle(t.dataset.alert,t.checked);return}
   if(t.dataset.id){if(t.checked)DRAFT.rides.add(t.dataset.id);else DRAFT.rides.delete(t.dataset.id);drawSetup(`[data-id="${t.dataset.id}"]`)}
   else if(t.id==='sDate'){if(PLANSETUP.isDate(t.value)){DRAFT.date=t.value;drawSetup('#sDate')}}
   else if(t.name==='arr')DRAFT.arrival=t.value;else if(t.name==='q'){DRAFT.mode=t.value;drawSetup(`[name="q"][value="${t.value}"]`)}
@@ -2091,7 +2156,7 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(info.classList.contains('open')){info.classList.remove('open');return true}
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
