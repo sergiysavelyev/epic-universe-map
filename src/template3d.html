@@ -1476,7 +1476,8 @@ function render(){alertsSync();const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[
   list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('')+`<li class="addrow"><button type="button" id="listAdd">${IPLUS}Add a stop</button></li>`;
   document.getElementById('listAdd').onclick=e=>{e.stopPropagation();openSetup(false);DRAFT.q='';goPage('add')};
   list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();if(MODE==='standby')replan();render()}});
-  list.querySelectorAll('li:not(.addrow)').forEach((el,k)=>{el.onclick=()=>{pick(k);info.classList.remove('open')};el.onkeydown=e=>{if(e.key==='Enter'){pick(k);info.classList.remove('open')}}});
+  // tapping a stop in the list shows that stop at the top of the same card (actions included); the card stays open
+  list.querySelectorAll('li:not(.addrow)').forEach((el,k)=>{const go=()=>{pick(k);info.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'})};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
   req()}
 function foodLinks(i){const p=STOPS[i]&&STOPS[i].id===MEALID?MEAL.place:null,D=PACK.dining||{};if(!p)return '';const l=[];
   if(p.reservations&&D.reservations)l.push(`<a href="${D.reservations.url}" target="_blank" rel="noopener">Reservations on Universal's site</a>`);

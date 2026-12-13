@@ -44,6 +44,13 @@ async def main():
         check('Powered by' not in card and 'Weather' not in card and 'Live data' not in card,'stop card has no credit or weather line')
         check(await pg.locator('#info #plan').count()==0,'stop card has no whole-day summary')
         check(await pg.locator('#done svg .dtick').count()==1 and '✓' not in await pg.inner_text('#done'),'Mark done is an SVG ring check, not a text tick')
+        # 1b) tapping a stop in the list keeps the card open on that stop, actions included
+        await pg.click('#now');await pg.wait_for_timeout(500)
+        await pg.click('#list li#l3');await pg.wait_for_timeout(700)
+        t3=await pg.evaluate("__map.STEPS[3].title")
+        check(await pg.evaluate("document.getElementById('info').classList.contains('open')") and t3 in await pg.inner_text('#infoBody h2'),'list tap keeps the card open and shows that stop')
+        check(await pg.evaluate("document.getElementById('info').scrollTop")<5 and await pg.is_visible('#infoBody [data-adj=now]'),'the card scrolls up to the stop and its buttons')
+        await pg.click('#infoX') if await pg.is_visible('#infoX') else await pg.evaluate("document.getElementById('info').classList.remove('open')")
         # 2) My day carries the summary, the linked credit and the weather source
         await pg.evaluate("__map.openSetup(false)");await pg.wait_for_timeout(400)
         s=await pg.inner_text('#setupBody #plan');print('My day summary:',s.replace('\n',' | ')[:400])
