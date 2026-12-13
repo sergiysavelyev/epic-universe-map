@@ -4284,7 +4284,9 @@ function drawSetup(keep){const D=DRAFT,pg=D.page||'hub',y=setupBody.scrollTop;
   document.getElementById('setupH').textContent=pg==='hub'?(D.first?'Plan your day':'My day'):SPAGE[pg];document.getElementById('setupBack').hidden=pg==='hub';setupEl.dataset.page=pg;
   setupBody.innerHTML=h;setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
   const fl=setupBody.querySelector('.flash');if(fl){fl.scrollIntoView({block:'center'});setTimeout(()=>fl.classList.remove('flash'),1600)}
-  const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood(),D.adds);setupGo.disabled=!ids.length}
+  const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood(),D.adds);setupGo.disabled=!ids.length&&!(pg==='where'&&D.pend);
+  if(pg==='where'&&D.pend){if(D.golab===undefined)D.golab=setupGo.textContent;setupGo.textContent=(D.adds||[]).some(y=>y.id===D.pend.id)?'Move':'Add'}
+  else if(D.golab!==undefined){setupGo.textContent=D.golab;D.golab=undefined}}
 // tapping the chosen food place again goes back to "Any food spot"
 let foWas=false;setupBody.addEventListener('pointerdown',e=>{const l=e.target.closest('label.fopt');foWas=!!(l&&l.querySelector('input:checked')&&l.querySelector('input').value)});
 setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closest('label.fopt');if(fo&&foWas){foWas=false;e.preventDefault();DRAFT.food.place=null;DRAFT.fres=false;drawSetup('[name="fplace"][value=""]');return}
@@ -4297,9 +4299,8 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   if(b.dataset.where){const x=DRAFT.adds.find(y=>y.id===b.dataset.where);if(x){DRAFT.pend=Object.assign({},x);goPage('where')}return}
   if(b.dataset.padd!==undefined){const it=DRAFT._add&&DRAFT._add[+b.dataset.padd];if(!it)return;const s=PLANSETUP.placeStop(PACK,it.d),had=DRAFT.adds.find(y=>y.id===s.id);
     if(!had&&DRAFT.adds.filter(y=>!y.again).length>=20){say('Your day is full of extra stops. Remove one first.');sayClear(5000);return}DRAFT.pend=had?Object.assign({},had):s;goPage('where');return}
-  if(b.dataset.after!==undefined){const x=DRAFT.pend;if(!x)return;const base=Object.assign({},x);delete base.after;
-    DRAFT.adds=b.dataset.after?PLANSETUP.insertStop(DRAFT.adds,base,b.dataset.after):PLANSETUP.addStop(PLANSETUP.removeStop(DRAFT.adds,x.id),base);DRAFT.flash=x.id;DRAFT.pend=null;DRAFT.q='';
-    if(DRAFT.quick){commitSetup();const k=STOPS.findIndex(st=>st.id===x.id);if(k>0){pick(k);info.scrollTo({top:0});say(`Added ${x.name}: stop ${k}, around ${STEPS[k].time}.`);sayClear(6000)}return}
+  if(b.dataset.after!==undefined){const x=pendPlace(b.dataset.after);if(!x)return;
+    if(DRAFT.quick){addNow(x);return}
     goPage('stops');return}
   if(b.dataset.newday){if(DRAFT.newDay){DRAFT.newDay=false;DRAFT.date=VDAY.date;DRAFT.rides=new Set(SETUP.rides)}else draftNewDay();setupGo.textContent=DRAFT.newDay?'Start over':'Update plan';drawSetup('[data-newday]')}
   else if(b.dataset.preset){DRAFT.rides=new Set(PLANSETUP.presetIds(PACK,b.dataset.preset,DRAFT.riderIn,DRAFT.needs));drawSetup(`[data-preset="${b.dataset.preset}"]`)}
@@ -4324,6 +4325,13 @@ setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
   else if(t.id==='fat'){const v=String(t.value).match(/^(\d+):(\d+)/);if(v){DRAFT.fat=+v[1]*60+ +v[2];drawSetup('#fat')}}});
 setupBody.addEventListener('input',e=>{if(e.target.id==='sq'&&DRAFT){DRAFT.q=e.target.value;document.getElementById('sres').innerHTML=addList()}});
 document.getElementById('setupBack').onclick=setupBack;
+// put the stop waiting on the "Where in your day?" page into the draft, after the stop chosen ('' = where it fits best)
+function pendPlace(after){const x=DRAFT&&DRAFT.pend;if(!x)return null;const base=Object.assign({},x);delete base.after;
+  DRAFT.adds=after?PLANSETUP.insertStop(DRAFT.adds,base,after):PLANSETUP.addStop(PLANSETUP.removeStop(DRAFT.adds,x.id),base);DRAFT.flash=x.id;DRAFT.pend=null;DRAFT.q='';return x}
+// save the plan with it and show it on the map
+function addNow(x){const had=(SETUP.adds||[]).some(y=>y.id===x.id);commitSetup();const k=STOPS.findIndex(st=>st.id===x.id);
+  if(k>0){pick(k);info.scrollTo({top:0});say(`${had?'Moved':'Added'} ${STEPS[k].short}: stop ${k}, around ${STEPS[k].time}.`);sayClear(6000)}}
+function setupGoTap(){if(DRAFT&&DRAFT.page==='where'&&DRAFT.pend){const x=DRAFT.pend;pendPlace(x.after||'');addNow(x);return}commitSetup()}
 function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.date!==VDAY.date,oldLabel=PLANSETUP.dayLabel(VDAY.date,TODAY());
   if(dayChanged){if(D.newDay&&D.date===VDAY.date){try{localStorage.removeItem(doneKey())}catch(e){}}
     const oldDate=VDAY.date;VDAY={v:1,date:D.date,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(D.date);syncDone();setHours();pullSchedule();if(window.HOME&&oldDate!==D.date)HOME.dayMoved(PACK.id,oldDate,D.date);
@@ -4373,7 +4381,7 @@ function addTo(d,adds,rides,riderIn,after){const k=addKind(d);if(!k)return {no:t
   const n=PLANSETUP.rideTimes(adds,a.id);if(n>=PLANSETUP.MAX_RIDES)return {no:true,msg:`${a.name} is already planned ${n} times.`};
   if(after)return {adds:PLANSETUP.insertStop(adds,{id:'again:'+a.id+':'+(n+1),again:a.id},after),rides,id:'again:'+a.id+':'+(n+1),msg:`${a.name} added again: ride ${n+1}.`};
   return {adds:PLANSETUP.setRideTimes(adds,a.id,n+1),rides,id:'again:'+a.id+':'+(n+1),msg:`${a.name} added again: ride ${n+1}.`}}
-setupGo.onclick=commitSetup;document.getElementById('setupX').onclick=closeSetup;setupChip.onclick=()=>openSetup(false);
+setupGo.onclick=setupGoTap;document.getElementById('setupX').onclick=closeSetup;setupChip.onclick=()=>openSetup(false);
 setupEl.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id!=='sq'){e.preventDefault();if(!setupBack())closeSetup()}});
 setupEl.addEventListener('click',e=>{if(e.target===setupEl)closeSetup()});
 
