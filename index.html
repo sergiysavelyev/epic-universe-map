@@ -3563,7 +3563,7 @@ function render(){alertsSync();const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
   else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
-  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:var(--act);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M6 12.6l3.8 3.8L18 8.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mark done now</button>${dn?'':'<button type="button" data-adj="skip">Skip this stop</button>'}</div>`;
+  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:var(--act);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M6 12.6l3.8 3.8L18 8.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mark done now</button>${dn?'':STOPS[i].place||STOPS[i].ref?'<button type="button" data-adj="rm" class="rm"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 12.5h9l1-12.5M10.3 11v5M13.7 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Remove this stop</button>':'<button type="button" data-adj="skip">Skip this stop</button>'}</div>`;
   document.getElementById('infoBody').innerHTML=body;
   planLine();
   list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('')+`<li class="addrow"><button type="button" id="listAdd">${IPLUS}Add a stop</button></li>`;
@@ -3791,7 +3791,7 @@ function markDone(i){DONE[i]=nowMin();save();lineDone(i);if(MODE==='standby'){co
   const pr=dayProgress();if(i>0&&pr.n&&pr.d>=pr.n)setTimeout(openRecap,REDUCED?0:700);else setTimeout(checkNudges,9500)}
 document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;const v=b.dataset.adj,i=S.step;
   if(v==='car'){saveCar();return}if(v==='nocar'){clearCar();return}
-  if(v==='now'){markDone(i);return}if(v==='skip'){skipStop(i);return}if(v==='undo'){delete DONE[i];save();if(MODE==='standby')replan();render();return}DONE[i]+= +v;save();render()});
+  if(v==='now'){markDone(i);return}if(v==='skip'||v==='rm'){skipStop(i);return}if(v==='undo'){delete DONE[i];save();if(MODE==='standby')replan();render();return}DONE[i]+= +v;save();render()});
 doneB.onclick=()=>{if(DONE[S.step]===undefined)markDone(S.step);else info.classList.add('open')};
 function pick(i){const prevStep=S.step;S.step=Math.max(0,Math.min(STEPS.length-1,i));if(prevStep!==S.step){nowB.classList.remove('sw');void nowB.offsetWidth;nowB.classList.add('sw')}if(S.custom){S.custom=null;custEl.style.display='none'}render();focus(S.step);distText()}
 nowB.onclick=()=>{toast.classList.remove('show');pop.style.display='none';closeLayers();findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.toggle('open')};
@@ -4282,12 +4282,14 @@ function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.d
     if(addsChanged){const pn=a=>a.filter(x=>!x.again).map(x=>x.name),pb=pn(addsBefore),pa=pn(adds);const pAdd=pa.filter(x=>!pb.includes(x)),pRm=pb.filter(x=>!pa.includes(x));if(pAdd.length)bits.push('added '+pAdd.join(', '));if(pRm.length)bits.push('removed '+pRm.join(', '));
       const rr=new Set([...adds,...addsBefore].filter(x=>x.again).map(x=>x.again));for(const id of rr){const n=PLANSETUP.rideTimes(adds,id);if(n!==PLANSETUP.rideTimes(addsBefore,id)&&rides.includes(id))bits.push(`${nm(id)} ${n===1?'once':n+' times'}`)}}if(arrChanged)bits.push('arriving by '+ARR.label.toLowerCase());if(atChanged)bits.push(D.arriveAt===null?'arriving before opening':'arriving at '+fmt(D.arriveAt));m=bits.length?'Plan updated: '+bits.join('; ')+'.':'Plan unchanged.'}
   say(m);sayClear(7000);setupChip.focus()}
-function skipStop(i){const c=STOPS[i],id=c.id,name=STEPS[i].short;
+function skipStop(i){const c=STOPS[i],id=c.id,name=STEPS[i].short,own=!!(c.place||c.ref),before={rides:SETUP.rides.slice(),adds:JSON.parse(JSON.stringify(SETUP.adds||[]))};
   if(c.ref)SETUP.adds=PLANSETUP.setRideTimes(SETUP.adds,c.ref,PLANSETUP.rideTimes(SETUP.adds,c.ref)-1);
   else if(c.place)SETUP.adds=PLANSETUP.removeStop(SETUP.adds,id);
   else{SETUP.rides=SETUP.rides.filter(x=>x!==id);SETUP.adds=PLANSETUP.setRideTimes(SETUP.adds,id,1)}
   applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();focus(S.step);
-  say(c.place?`Removed ${name} from your day.`:`Skipped ${name}. Add it back under My day.`);sayClear(7000)}
+  say(own?`Removed ${name} from your day.`:`Skipped ${name}. Add it back under My day.`);sayClear(7000);
+  // Undo puts the day back exactly as it was
+  nudge(`<span><span class="tl"><b>${own?'Removed':'Skipped'}</b> ${esc(name)}</span><small>${own?'The rest of your day is re-timed.':'Re-timed without it. It stays in My day to add back.'}</small></span>`,'Undo',()=>{SETUP.rides=before.rides;SETUP.adds=before.adds;applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();const k=STOPS.findIndex(s=>s.id===id);if(k>=0){pick(k)}say(`${name} is back in your day.`);sayClear(5000)})}
 /* add a stop to the day: any ride, show or mapped place from search. A ride already in the plan is planned once more. */
 const NOADD=new Set(['Car','Parking','Gateway']);
 function addKind(d){if(!d||NOADD.has(d.k)||/^Nearest /.test(d.n))return null;if(d.sid)return ATTR[d.sid]?'attr':null;return 'place'}
