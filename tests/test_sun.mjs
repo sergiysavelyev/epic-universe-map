@@ -36,3 +36,13 @@ test('light weights and phases move from day to night', () => {
   assert.ok(b.night > 0.2 && b.night < 0.9 && b.lit > 0.5);
   assert.equal(S.phase(30, 180), 'day'); assert.equal(S.phase(5, 110), 'morning'); assert.equal(S.phase(5, 250), 'evening'); assert.equal(S.phase(-10, 250), 'night');
 });
+
+test('sunrise, sunset and the night switch line up with the day (Dec 13 2026)', () => {
+  // sunrisesunset.io/us/florida/orlando/2026 (checked 2026-12-13): sunrise 7:08 AM, sunset 5:31 PM, dawn 6:42 AM, dusk 5:57 PM
+  const t = S.times('2026-12-13', LAT, LON, TZ);
+  assert.ok(Math.abs(t.sunrise - (7 * 60 + 8)) <= 3 && Math.abs(t.sunset - (17 * 60 + 31)) <= 3, `${hm(t.sunrise)} ${hm(t.sunset)}`);
+  // the map turns to its night look when the sun is 6 degrees down: civil dusk
+  const alt = m => S.position(S.epochAt('2026-12-13', m, TZ), LAT, LON).alt;
+  assert.ok(alt(17 * 60 + 54) > -6 && alt(18 * 60) < -6, 'night look starts at dusk, about 5:57 PM');
+  assert.ok(alt(6 * 60 + 40) < -6 && alt(6 * 60 + 46) > -6, 'and ends at dawn, about 6:42 AM');
+});
