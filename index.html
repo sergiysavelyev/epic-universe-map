@@ -322,15 +322,10 @@ body{background:var(--bg)}
 #layersP button{flex:1 1 0;min-width:0;min-height:58px;padding:8px 2px;background:var(--fill);border:0;border-radius:14px;font-weight:600;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ink)}
 #layersP button span{white-space:nowrap}
 #layersP button[aria-pressed=true]{background:var(--act);color:#fff}
-#layersP{flex-wrap:wrap}
-#lyMe{flex:1 0 100%;display:flex;gap:8px;min-width:0}
-#layersP #lySeason{flex:0 0 64px}
-#lyMarks{flex:1 1 auto;min-width:0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px;margin:-2px;border-radius:14px}
-#lyMarks::-webkit-scrollbar{display:none}
-#layersP #lyMarks button{flex:0 0 52px;padding:0;gap:0}
-#layersP #lyMarks button[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--gps)}
-#lyMarks canvas{width:46px;height:46px;pointer-events:none}
-#lyMarks i{flex:0 0 1px;background:var(--line);margin:10px 1px}
+#setupBody .mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+#setupBody .mgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;min-height:96px;border:0;border-radius:var(--rc);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;line-height:16px;text-align:center}
+#setupBody .mgrid button[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--gps)}
+#setupBody .mgrid canvas{width:56px;height:56px;pointer-events:none}
 .ctl{top:auto;right:10px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 78px);gap:8px}
 .ctl button{background:var(--mat);border:1px solid var(--matline);color:var(--ink);box-shadow:0 4px 18px rgba(10,15,40,.16);border-radius:14px}
 .ctl #loc{position:static;width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;color:var(--act);border-radius:14px;bottom:auto;right:auto}
@@ -613,7 +608,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
     <button id="lyHome" type="button" aria-label="Home: your calendar of park days"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.2H9.6V20H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Home</span></button>
     <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: rides, food, arrival and line type"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m9 14.6 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My day</span></button>
     <button id="lyFind" aria-pressed="false" type="button" aria-label="Find a ride, food, shop or restroom"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button>
-    <button id="lyLayers" aria-pressed="false" aria-expanded="false" aria-controls="layersP" type="button" aria-label="Show on the map: all stops, food, shops, restrooms, your location marker"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Layers</span></button>
+    <button id="lyLayers" aria-pressed="false" aria-expanded="false" aria-controls="layersP" type="button" aria-label="Show on the map: all stops, food, shops, restrooms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Layers</span></button>
   </nav>
   <div class="ctl">
     <button id="tilt" type="button" aria-label="Switch 2D or 3D">2D</button>
@@ -622,7 +617,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
     <button id="loc" type="button" aria-label="Locate me" title="Locate me"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg></button>
     <button id="nightB" type="button" aria-label="Day or night look (the map follows the sun)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg><span class="wxb" aria-hidden="true"></span></button>
   </div>
-  <div id="layersP" role="group" aria-label="Show on the map" hidden><button id="lyAll" aria-pressed="false" type="button" aria-label="Whole day: show every stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18.5h8.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5.5" cy="18.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18.5" cy="5.5" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>All stops</span></button><button id="lyFood" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M16.5 21V3c-2.2 1.2-3.5 3.6-3.5 7v3h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Food</span></button><button id="lyShop" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Shops</span></button><button id="lyWc" aria-pressed="true" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="4.5" r="1.9" fill="currentColor"/><circle cx="16.5" cy="4.5" r="1.9" fill="currentColor"/><path d="M5.5 8h4v6h-1v7h-2v-7h-1z" fill="currentColor"/><path d="M16.5 8c1.3 0 2 .6 2.3 1.6L20.5 15h-2v6h-4v-6h-2l1.7-5.4C14.5 8.6 15.2 8 16.5 8z" fill="currentColor"/><path d="M12 7v14" stroke="currentColor" stroke-width="1" opacity=".5"/></svg><span>Restrooms</span></button><div id="lyMe"><button id="lySeason" type="button" aria-pressed="true" aria-label="Seasonal marker on holidays"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z" fill="currentColor"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></svg><span>Seasonal</span></button><div id="lyMarks" role="radiogroup" aria-label="Your location marker"></div></div></div>
+  <div id="layersP" role="group" aria-label="Show on the map" hidden><button id="lyAll" aria-pressed="false" type="button" aria-label="Whole day: show every stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18.5h8.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5.5" cy="18.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18.5" cy="5.5" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>All stops</span></button><button id="lyFood" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M16.5 21V3c-2.2 1.2-3.5 3.6-3.5 7v3h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Food</span></button><button id="lyShop" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Shops</span></button><button id="lyWc" aria-pressed="true" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="4.5" r="1.9" fill="currentColor"/><circle cx="16.5" cy="4.5" r="1.9" fill="currentColor"/><path d="M5.5 8h4v6h-1v7h-2v-7h-1z" fill="currentColor"/><path d="M16.5 8c1.3 0 2 .6 2.3 1.6L20.5 15h-2v6h-4v-6h-2l1.7-5.4C14.5 8.6 15.2 8 16.5 8z" fill="currentColor"/><path d="M12 7v14" stroke="currentColor" stroke-width="1" opacity=".5"/></svg><span>Restrooms</span></button></div>
   <div id="gpsmsg" role="status"></div>
   <div id="info" role="dialog" aria-label="Stop details">
     <div class="grab" aria-hidden="true"></div>
@@ -4231,17 +4226,7 @@ const tog=(id,key)=>{const b=document.getElementById(id);b.onclick=()=>{S[key]=!
 tog('lyFood','food');tog('lyShop','shop');tog('lyWc','wc');tog('lyAll','all');
 {const lb=document.getElementById('lyLayers'),lp=document.getElementById('layersP');const set=on=>{lp.hidden=!on;lb.setAttribute('aria-expanded',on);lb.setAttribute('aria-pressed',on||S.food||S.shop);
   if(on){findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none'}};closeLayers=()=>set(false);
-  lb.onclick=()=>{if(lp.hidden){delete document.getElementById('lyMarks').dataset.seen;markTiles()}set(lp.hidden)};swipeAway(lp,{dir:'down',onClose:()=>set(false)});document.getElementById('mapwrap').addEventListener('pointerdown',e=>{if(!lp.hidden&&!e.target.closest('#layersP,#lyLayers'))set(false)},true)}
-/* Your location marker: tiles drawn by the same PARKMARK code as the map; Seasonal swaps in the season's marker on holidays */
-function markTiles(){const box=document.getElementById('lyMarks'),now=markNow(),dpr=Math.min(2,window.devicePixelRatio||1);
-  if(!box.childElementCount){let seas=false;for(const m of PARKMARK.LIST){if(m.seasonal&&!seas){seas=true;box.appendChild(document.createElement('i'))}
-    const b=document.createElement('button');b.type='button';b.setAttribute('role','radio');b.dataset.mark=m.id;b.setAttribute('aria-label',m.name);b.title=m.name;const c=document.createElement('canvas');c.width=c.height=46*dpr;b.appendChild(c);box.appendChild(b);
-    b.onclick=()=>{MARK.id=m.id;if(markNow()!==m.id)MARK.seasonal=false;saveMark();if(!S.gps){say('Your marker shows on the map once location is on.');sayClear(3500)}}}}
-  for(const b of box.querySelectorAll('button')){const id=b.dataset.mark,on=id===now;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1;const c=b.firstChild,x=c.getContext('2d'),m=PARKMARK.LIST.find(q=>q.id===id);
-    const sc=m.dy>=12?0.6:0.82;x.setTransform(dpr,0,0,dpr,0,0);x.clearRect(0,0,46,46);PARKMARK.draw(x,id,{x:23,y:23+m.dy*1.3*sc,scale:sc,t:0.6,night:NIGHT});if(on&&!box.dataset.seen){box.dataset.seen=1;requestAnimationFrame(()=>{box.scrollLeft=b.offsetLeft-box.offsetLeft-box.clientWidth/2+26})}}
-  document.getElementById('lySeason').setAttribute('aria-pressed',MARK.seasonal)}
-function saveMark(){try{localStorage.setItem('mapMarker',JSON.stringify(MARK))}catch(e){}markTiles();req()}
-document.getElementById('lySeason').onclick=()=>{MARK.seasonal=!MARK.seasonal;saveMark();if(MARK.seasonal&&!SEASON){say('Your marker will change on holidays and park seasons.');sayClear(3500)}};
+  lb.onclick=()=>set(lp.hidden);swipeAway(lp,{dir:'down',onClose:()=>set(false)});document.getElementById('mapwrap').addEventListener('pointerdown',e=>{if(!lp.hidden&&!e.target.closest('#layersP,#lyLayers'))set(false)},true)}
 document.getElementById('tilt').onclick=e=>{cam.t=cam.t>0.05?0:0.85;e.currentTarget.textContent=cam.t>0.05?'2D':'3D';req()};
 const compB=document.getElementById('compass');function comp(){document.getElementById('cn').style.transform=`rotate(${cam.a}rad)`}comp();
 let headOn=false,head=null,lastEv=0,oriOn=false;
@@ -4576,8 +4561,8 @@ function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.att
 /* My day is a short hub of rows (iOS settings style); each row opens its own page inside the sheet.
    One way to do each thing: rides on Rides, the meal on Meal, any other place on Extra stops (search
    and "where in your day" stay inside the sheet, also when My day is opened from Home). */
-const SPAGE={alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there'},SPARENT={add:'stops',where:'stops'};
-const SICO={alerts:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',rides:'<path d="M3 17c3-9 6-9 9 0s6 9 9 0M6 21v-4M18 21v-4M12 21v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+const SPAGE={marker:'Your marker',alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there'},SPARENT={add:'stops',where:'stops'};
+const SICO={marker:'<path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',alerts:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',rides:'<path d="M3 17c3-9 6-9 9 0s6 9 9 0M6 21v-4M18 21v-4M12 21v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   meal:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   stops:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/>',
   arrive:'<path d="M5 16V11l2-5h10l2 5v5M5 16h14M7.5 16v2.5M16.5 16v2.5M4 11h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -4630,6 +4615,7 @@ function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
   const row=(p,t,val)=>`<button type="button" class="hrow" data-go="${p}"><span class="hic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${SICO[p]}</svg></span><span class="snm"><b>${t}</b><span>${esc(val)}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   h+=`<div class="hub">${row('rides','Rides and shows',v.rides)}${MEALID?row('meal','Meal',v.meal):''}${row('stops','Extra stops',v.stops)}${row('arrive','Getting there',v.arrive)}${PA?row('alerts','Alerts',v.alerts):''}</div>`;
+  h+=`<div class="hub" style="margin-top:12px">${row('marker','Your marker',markText())}</div>`;
   if(!D.first&&!D.newDay&&D.date===VDAY.date)h+=`<div class="hub" style="margin-top:12px">${row('share','Share this day','Send the plan to your group').replace('data-go="share"','data-share="1"').replace(/<svg class="chev"[\s\S]*?<\/svg>/,'')}</div>`;
   if(PACK.lineSkip)h+=`<div class="sgh">Lines</div><div class="seg" role="radiogroup" aria-label="Line type"><label><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span>Standby</span></label><label><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span>${esc(PACK.lineSkip.name)}</span></label></div>
     <p class="snote" style="margin-top:8px">${D.mode==='standby'?'Smart order from live waits, ride status, show times and walking.':esc(PACK.lineSkip.planHint)+'. Stops you leave out are skipped.'}</p>`;
@@ -4685,6 +4671,17 @@ async function alertToggle(k,on){if(!PA||!DRAFT)return;ANOTE='';const redraw=()=
   catch(e){return fail('Alerts are not available on this phone.')}
   ALERTS[k]=true;saveAlerts();ASTAT=s;ARESTART=true;redraw();alertsSync(true);
   if(!liveDay()){ANOTE='';say(`Alerts start on your visit day, ${PLANSETUP.dayLabel(VDAY.date,TODAY())}.`);sayClear(5000)}}
+/* Your marker: how your own spot looks on the map. Applies right away (not part of the plan), saved on this phone. */
+const markName=id=>(PARKMARK.LIST.find(m=>m.id===id)||{}).name||'';
+function markText(){const now=markNow();return markName(now)+(MARK.seasonal?(now!==MARK.id?' for the season':' · changes on holidays'):'')}
+function markerHTML(){const now=markNow(),tile=m=>`<button type="button" role="radio" data-mark="${m.id}" aria-checked="${m.id===now}"><canvas width="112" height="112"></canvas><span>${esc(m.name)}</span></button>`;
+  let h=`<label class="sit swrow"><span class="snm"><b>Seasonal</b><span>${SEASON&&MARK.seasonal&&now!==MARK.id?`${esc(markName(now))} for ${esc(SEASON.name)}, then back to ${esc(markName(MARK.id))}`:'Changes on park seasons and holidays: snowman, sleigh, star, leaf, pumpkin'}</span></span><input type="checkbox" class="sw" role="switch" data-mseason="1"${MARK.seasonal?' checked':''}></label>`;
+  h+=`<div class="sgh">Everyday</div><div class="mgrid" role="radiogroup" aria-label="Everyday markers">${PARKMARK.LIST.filter(m=>!m.seasonal).map(tile).join('')}</div>`;
+  h+=`<div class="sgh">Seasonal</div><div class="mgrid" role="radiogroup" aria-label="Seasonal markers">${PARKMARK.LIST.filter(m=>m.seasonal).map(tile).join('')}</div>`;
+  h+=`<p class="snote">Your spot on the map once location is on. It moves only while you use the map and stays still with reduced motion.</p>`;return h}
+function markTiles(root){for(const b of root.querySelectorAll('[data-mark]')){const c=b.querySelector('canvas'),x=c.getContext('2d'),m=PARKMARK.LIST.find(q=>q.id===b.dataset.mark),sc=m.dy>=12?0.75:1;
+  x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,56,56);PARKMARK.draw(x,m.id,{x:28,y:28+m.dy*1.3*sc,scale:sc,t:0.6,night:NIGHT,ring:()=>x.beginPath()});x.save();x.globalCompositeOperation='destination-in';const fd=x.createRadialGradient(28,28,18,28,28,28);fd.addColorStop(0,'#000');fd.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=fd;x.fillRect(0,0,56,56);x.restore()}}/* no ground glow or rings in a tile, and glows fade out before the tile's square edge */
+function setMark(next,keep){MARK=Object.assign({},MARK,next);try{localStorage.setItem('mapMarker',JSON.stringify(MARK))}catch(e){}if(DRAFT&&DRAFT.page==='marker')drawSetup(keep);req()}
 function arriveHTML(){const D=DRAFT,hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.arriveTime(PACK,null,hd.open),later=D.arriveAt!==null;
   let h=`<span class="slab" id="aLab">When you get there</span><div class="chips" role="group" aria-labelledby="aLab"><button type="button" data-arr-at="open" aria-pressed="${!later}">Before opening · ${fmt(dflt)}</button><button type="button" data-arr-at="later" aria-pressed="${later}">Pick a time</button></div>`;
   if(later)h+=`<div class="sday"><input type="time" id="sArr" step="300" value="${hhmm(D.arriveAt)}" aria-label="Arrival time"><span class="slab" style="margin:0">The plan starts when you arrive${D.arriveAt<hd.open?', or at opening':''}.</span></div>`;
@@ -4694,9 +4691,9 @@ function arriveHTML(){const D=DRAFT,hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.a
   h+=`<div class="sgh">How you arrive</div><div role="radiogroup" aria-label="How you arrive">${PACK.arrival.modes.map(m=>`<label class="sopt"><input type="radio" name="arr" value="${m.id}"${m.id===D.arrival?' checked':''}><span><b>${esc(m.label)}</b><span>${esc(m.hint)}</span></span></label>`).join('')}</div>`;
   return h}
 function drawSetup(keep){const D=DRAFT,pg=D.page||'hub',y=setupBody.scrollTop;
-  const h=pg==='rides'?ridesHTML():pg==='meal'?mealHTML():pg==='stops'?stopsHTML():pg==='add'?addHTML():pg==='where'?whereHTML():pg==='arrive'?arriveHTML():pg==='alerts'?alertsHTML():hubHTML();
+  const h=pg==='rides'?ridesHTML():pg==='meal'?mealHTML():pg==='stops'?stopsHTML():pg==='add'?addHTML():pg==='where'?whereHTML():pg==='arrive'?arriveHTML():pg==='alerts'?alertsHTML():pg==='marker'?markerHTML():hubHTML();
   document.getElementById('setupH').textContent=pg==='hub'?(D.first?'Plan your day':'My day'):SPAGE[pg];document.getElementById('setupBack').hidden=pg==='hub';setupEl.dataset.page=pg;
-  setupBody.innerHTML=h;setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
+  setupBody.innerHTML=h;if(pg==='marker')markTiles(setupBody);setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
   const fl=setupBody.querySelector('.flash');if(fl){fl.scrollIntoView({block:'center'});setTimeout(()=>fl.classList.remove('flash'),1600)}
   const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood(),D.adds);setupGo.disabled=!ids.length&&!(pg==='where'&&D.pend);
   if(pg==='where'&&D.pend){if(D.golab===undefined)D.golab=setupGo.textContent;setupGo.textContent=(D.adds||[]).some(y=>y.id===D.pend.id)?'Move':'Add'}
@@ -4707,6 +4704,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){goPage(b.dataset.go);return}
   if(b.dataset.share){shareDay();return}
+  if(b.dataset.mark){const id=b.dataset.mark;setMark({id,seasonal:PARKMARK.pick({id,seasonal:MARK.seasonal},SEASON)===id&&MARK.seasonal},`[data-mark="${id}"]`);return}
   if(b.dataset.recap){closeSetup();openRecap();return}
   if(b.dataset.pace){setPace(null);drawSetup();return}
   if(b.dataset.arestart){ARESTART=true;ANOTE='';alertsSync(true);setTimeout(()=>{PA.status().then(s=>{ASTAT=s;if(DRAFT&&DRAFT.page==='alerts')drawSetup()})},800);return}
@@ -4729,6 +4727,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   else if(b.dataset.arrAt){const hd=hoursFor(DRAFT.date);DRAFT.arriveAt=b.dataset.arrAt==='open'?null:(DRAFT.arriveAt!==null?DRAFT.arriveAt:Math.min(hd.close-120,Math.max(hd.open,Math.ceil(nowMin()/15)*15>hd.open&&DRAFT.date===TODAY()?Math.ceil(nowMin()/15)*15:hd.open+60)));drawSetup(`[data-arr-at="${b.dataset.arrAt}"]`)}});
 setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
   if(t.dataset.alert){alertToggle(t.dataset.alert,t.checked);return}
+  if(t.dataset.mseason){setMark({seasonal:t.checked},'[data-mseason]');return}
   if(t.dataset.id){if(t.checked)DRAFT.rides.add(t.dataset.id);else DRAFT.rides.delete(t.dataset.id);drawSetup(`[data-id="${t.dataset.id}"]`)}
   else if(t.id==='sDate'){if(PLANSETUP.isDate(t.value)){DRAFT.date=t.value;drawSetup('#sDate')}}
   else if(t.name==='arr')DRAFT.arrival=t.value;else if(t.name==='q'){DRAFT.mode=t.value;drawSetup(`[name="q"][value="${t.value}"]`)}

@@ -1,9 +1,9 @@
-# Your location marker: pick one of 14 styles in Layers (same drawing as the map), Seasonal swaps in the
+# Your location marker: pick one of 14 styles in My day > Your marker (not in Layers) (same drawing as the map), Seasonal swaps in the
 # season's marker (Dec 19 is in the park's holiday season, so the snowman), the pick survives a reload,
 # no red, and nothing breaks at night or with reduced motion. Run from tests/ with the site served at :8765.
 # Writes marker_*.png.
 import asyncio,datetime,sys,os
-from helpers import route,SEED
+from helpers import route,SEED,mday
 from playwright.async_api import async_playwright
 ok=True
 def check(c,msg):
@@ -35,23 +35,29 @@ async def main():
         check(m['id']=='halo' and m['seasonal'] and m['now']=='snowman',f'default: Glass halo with Seasonal on, snowman in the holiday season {m}')
         await pg.screenshot(path='marker_day_map.png')
         await pg.click('#lyLayers');await pg.wait_for_timeout(300)
-        n=await pg.evaluate("document.querySelectorAll('#lyMarks button').length")
-        check(n==14,f'Layers shows 14 marker tiles ({n})')
-        sel=await pg.evaluate("[...document.querySelectorAll('#lyMarks button[aria-checked=true]')].map(b=>b.dataset.mark)")
+        check(await pg.evaluate("!document.querySelector('#layersP [data-mark]')"),'Layers has no marker picker (one way in: My day)')
+        await pg.click('#lyLayers');await pg.wait_for_timeout(200)
+        await pg.evaluate("__map.openSetup(false)");await pg.wait_for_timeout(400)
+        row=await pg.inner_text('[data-go="marker"]')
+        check('Your marker' in row and 'Snowman' in row,f'My day has a Your marker row showing the marker now ({row!r})')
+        await mday(pg,'marker')
+        n=await pg.evaluate("document.querySelectorAll('#setupBody [data-mark]').length")
+        check(n==14,f'Your marker page shows 14 tiles ({n})')
+        sel=await pg.evaluate("[...document.querySelectorAll('#setupBody [data-mark][aria-checked=true]')].map(b=>b.dataset.mark)")
         check(sel==['snowman'],f'the tile of the marker on the map is selected {sel}')
-        ink=await pg.evaluate("(()=>{const c=document.querySelector('#lyMarks [data-mark=balloon] canvas');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n})()")
+        ink=await pg.evaluate("(()=>{const c=document.querySelector('#setupBody [data-mark=balloon] canvas');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>40)n++;return n})()")
         check(ink>200,f'tiles are drawn ({ink} px)')
-        check(await pg.get_attribute('#lySeason','aria-pressed')=='true','Seasonal is on')
-        await pg.screenshot(path='marker_day_layers.png')
-        await pg.click('#lyMarks [data-mark=balloon]');await pg.wait_for_timeout(300)
+        check(await pg.is_checked('[data-mseason]'),'Seasonal is on')
+        await pg.screenshot(path='marker_day_page.png')
+        await pg.click('#setupBody [data-mark=balloon]');await pg.wait_for_timeout(300)
         m=await pg.evaluate(MK)
         check(m['now']=='balloon' and not m['seasonal'],f'tapping Balloon shows it and turns Seasonal off {m}')
-        check(await pg.get_attribute('#lySeason','aria-pressed')=='false','Seasonal switch shows off')
-        await pg.click('#lySeason');await pg.wait_for_timeout(200)
+        check(not await pg.is_checked('[data-mseason]'),'Seasonal switch shows off')
+        await pg.click('[data-mseason]');await pg.wait_for_timeout(200)
         m=await pg.evaluate(MK);check(m['now']=='snowman' and m['id']=='balloon',f'Seasonal on again: snowman for the season, balloon kept {m}')
-        await pg.click('#lySeason');await pg.click('#lyMarks [data-mark=ghost]');await pg.wait_for_timeout(200)
+        await pg.click('[data-mseason]');await pg.click('#setupBody [data-mark=ghost]');await pg.wait_for_timeout(200)
         m=await pg.evaluate(MK);check(m['now']=='ghost',f'a seasonal marker can be picked any day {m}')
-        await pg.click('#lyMarks [data-mark=comet]');await pg.wait_for_timeout(200)
+        await pg.click('#setupBody [data-mark=comet]');await pg.wait_for_timeout(200)
         await pg.reload()
         for k in range(60):
             await pg.wait_for_timeout(400)
@@ -63,7 +69,7 @@ async def main():
         ctx,pg,errs=await open_at(b,'21:00')
         check(await pg.evaluate("document.documentElement.dataset.night||''")=='1','9 PM is night')
         await pg.screenshot(path='marker_night_map.png')
-        await pg.click('#lyLayers');await pg.wait_for_timeout(300);await pg.screenshot(path='marker_night_layers.png')
+        await pg.evaluate("__map.openSetup(false)");await pg.wait_for_timeout(400);await mday(pg,'marker');await pg.screenshot(path='marker_night_page.png')
         check(not errs,f'night: no page errors {errs[:2]}')
         await ctx.close()
         # reduced motion: the marker is drawn still
