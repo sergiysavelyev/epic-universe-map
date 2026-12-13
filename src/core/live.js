@@ -3,6 +3,8 @@
  * - the "ride now, the line just dropped" pick
  * - which stop to skip when the day no longer fits before closing
  * - a trimmed copy of the live feed for short-term offline use
+ * - lines moving slower than usual: a posted wait that keeps climbing, or the visitor's own time in line
+ *   (timed on the phone from location) running well past the posted wait; and the day's pace from those timings
  * Park specifics (typical waits, walking minutes) are passed in by the caller.
  * Unit tests: tests/test_live.mjs. Inlined into the app by build.py (/*__LIVE_CORE__*\/).
  */
@@ -11,6 +13,9 @@ const PARKLIVE = (function () {
   const LOOKBACK = 45;      // a drop is measured against the highest wait in this window
   const COOLDOWN = 45;      // one nudge per ride in this many minutes
   const MAX_WALK = 15;      // only rides within this walk (minutes) are worth a detour
+  const RISE_MIN = 15, RISE_PCT = 0.4;     // a climb: at least 15 min and 40 % above the recent low
+  const SLOW_RATIO = 1.3, SLOW_EXTRA = 10; // slow line: in line longer than 1.3 x posted + 10 min
+  const PACE_MIN = 0.5, PACE_MAX = 2;      // the day's pace is kept in this range
 
   // Add one reading. hist = { id: [[minute, wait], ...] }. Returns a new object; old readings are pruned.
   function track(hist, id, t, wait) {
@@ -29,6 +34,47 @@ const PARKLIVE = (function () {
     let hi = null;
     for (const [m, w] of list) if (m < t && t - m <= LOOKBACK && (hi === null || w > hi)) hi = w;
     return hi;
+  }
+
+  // Lowest posted wait for a ride in the last LOOKBACK minutes before t (not counting t itself).
+  function recentLow(hist, id, t) {
+    const list = (hist && hist[id]) || [];
+    let lo = null;
+    for (const [m, w] of list) if (m < t && t - m <= LOOKBACK && (lo === null || w < lo)) lo = w;
+    return lo;
+  }
+
+  /* Is the posted wait for this ride climbing fast? (fewer riders an hour than usual, or a crowd arriving)
+   * Returns { from, to, up } when the wait now is at least max(RISE_MIN, RISE_PCT x low) above its recent low, else null. */
+  function rising(hist, id, t, wait) {
+    if (typeof wait !== 'number' || !Number.isFinite(wait)) return null;
+    const lo = recentLow(hist, id, t);
+    if (lo === null || wait - lo < Math.max(RISE_MIN, RISE_PCT * lo)) return null;
+    return { from: lo, to: wait, up: wait - lo };
+  }
+
+  const clampPace = x => Math.round(Math.min(PACE_MAX, Math.max(PACE_MIN, x)) * 10) / 10;
+
+  /* The visitor reached the ride's line at minute `joined` (from location on the phone) when the posted wait was `posted`,
+   * and it is not marked done yet. o = { joined, posted, now }.
+   * Returns { waited, posted, over, pace } when the line is moving clearly slower than posted, else null.
+   * pace = waited / posted so far (a lower bound: they are still in line). An estimate. */
+  function slowLine(o) {
+    if (!o || !Number.isFinite(o.joined) || !Number.isFinite(o.now) || typeof o.posted !== 'number' || !Number.isFinite(o.posted)) return null;
+    const waited = o.now - o.joined, posted = Math.max(5, o.posted);
+    if (waited < 20 || waited < posted * SLOW_RATIO + SLOW_EXTRA) return null;
+    return { waited: Math.round(waited), posted: o.posted, over: Math.round(waited - o.posted), pace: clampPace(waited / posted) };
+  }
+
+  /* How the day's real lines compare with the posted waits, from the visitor's own timed rides.
+   * samples = [{ posted, waited }] (minutes). Rides posted under 10 min say little and are left out.
+   * Returns the median ratio waited / posted, rounded to 0.1 and kept in [PACE_MIN, PACE_MAX], or null. */
+  function pace(samples) {
+    const r = (samples || []).filter(s => s && typeof s.posted === 'number' && s.posted >= 10 && Number.isFinite(s.waited) && s.waited >= 0)
+      .map(s => s.waited / s.posted).sort((a, b) => a - b);
+    if (!r.length) return null;
+    const m = r.length % 2 ? r[(r.length - 1) / 2] : (r[r.length / 2 - 1] + r[r.length / 2]) / 2;
+    return clampPace(m);
   }
 
   /* The ride most worth doing right now because its line is short.
@@ -86,6 +132,6 @@ const PARKLIVE = (function () {
     return age >= 0 && age <= (maxMin || 60);
   }
 
-  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, dropPick, skipToFit, trim, usable };
+  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, recentLow, rising, slowLine, pace, dropPick, skipToFit, trim, usable };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKLIVE;

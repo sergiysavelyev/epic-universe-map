@@ -46,7 +46,7 @@ async def main():
             check(d['title']=='Lunch at Mead Hall' and d['short']=='Mead Hall','Express: the stop is the chosen place')
             check(abs(d['xy'][0]-744)<30 and abs(d['xy'][1]-460)<30,f'stop moved to Mead Hall on the map {d["xy"]}')
             check('Universal Orlando Resort app' in d['desc'],'tells you to order ahead in the app')
-            check('lunch at Mead Hall' in await pg.inner_text('#plan'),'plan card names the place')
+            check('lunch at Mead Hall' in await pg.evaluate("__map.daySum()"),'day summary names the place')
             # reservation at 6 PM
             await setup(pg);await pg.click('label.fopt:has(input[value="atlantic"])');await pg.wait_for_timeout(200)
             await pg.click('label.sopt:has(input[name=fres][value=have])');await pg.wait_for_timeout(200)

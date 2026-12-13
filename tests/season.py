@@ -27,10 +27,10 @@ async def main():
                 await pg.wait_for_timeout(400)
                 if not await pg.is_visible('#loadmsg'): break
             await pg.wait_for_timeout(1000)
-            s=await pg.evaluate("__map.SEASON");plan=await pg.inner_text('#plan');n=await pg.evaluate(PTS);t=await pg.evaluate(TINT)
+            s=await pg.evaluate("__map.SEASON");plan=await pg.evaluate("__map.planText()");n=await pg.evaluate(PTS);t=await pg.evaluate(TINT)
             if d=='2026-12-19':
                 check(s and s['id']=='holidays-2026',f'[{d}] the visit date falls in the holiday season')
-                check('Universal Orlando Holidays' in plan and 'seasonal touch' in plan,f'[{d}] the plan card names the event and says the map has a seasonal touch: {plan[-160:]}')
+                check('Universal Orlando Holidays' in plan and 'festive touch is illustrative' in plan,f'[{d}] the plan card names the event and says the map has a seasonal touch: {plan[-160:]}')
                 check(n>100,f'[{d}] twinkling lights sit in the decorated lands\' trees ({n})')
                 await pg.evaluate("__map.openDay('2027-02-14')");await pg.wait_for_timeout(500)
                 check(await pg.evaluate(PTS)==-1 and await pg.evaluate("__map.SEASON")==None,f'[{d}] moving the day out of season removes the lights')

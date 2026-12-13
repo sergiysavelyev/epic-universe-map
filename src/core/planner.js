@@ -6,6 +6,7 @@
  *   ride: { typ, dur, base?, fc?, outdoor?, availFrom? }
  *         typ = typical wait, dur = ride minutes,
  *         base = { w, at }: posted wait w at minute at (live data)
+ *         pace = how the day's real lines compare with the posted ones (1 = as posted, 1.3 = 30 % slower), from the visitor's own timing
  *         fc = [[minute, wait], ...]: the park's own wait forecast for today, when the feed has one
  *         outdoor = closes for lightning, so storm risk counts against it
  *         availFrom = minute it is expected back (it is down now); the plan won't count on it earlier
@@ -42,6 +43,10 @@ const PLANNER = (function () {
   // Expected standby wait for a ride joined at minute T.
   // With the park's forecast: forecast at T, shifted by how far the posted wait is off the forecast now.
   function waitAt(st, T, crowd, curve) {
+    const w = waitRaw(st, T, crowd, curve);
+    return st.pace > 0 && st.pace !== 1 ? w * st.pace : w;
+  }
+  function waitRaw(st, T, crowd, curve) {
     if (st.fc && st.fc.length) {
       const f = interp(st.fc, T);
       if (st.base) { const f0 = interp(st.fc, st.base.at); return Math.max(0, f + (st.base.w - f0) * Math.max(0, 1 - Math.abs(T - st.base.at) / 180)); }

@@ -132,3 +132,10 @@ test('plan: a prefix the visitor arranged comes first, pinned stops still follow
   const r = P.plan({ st, todo: ['a', 'b', 'c', 'x'], prefix: ['b', 'c', 'x', 'gone'], from: k => pos[k], walk: (p, q) => Math.abs(pos[p] - pos[q]), T0: 600, crowd: null, close: 1320, lunch: [690, 810], curve: null, beam: 50 });
   assert.deepEqual(r.seq, ['b', 'c', 'x', 'a']);
 });
+
+test('waitAt: the day\'s pace scales expected waits', () => {
+  const st = { base: { w: 40, at: 600 }, typ: 30 };
+  const plain = P.waitAt(st, 600, null, null);
+  assert.equal(P.waitAt({ ...st, pace: 1.5 }, 600, null, null), plain * 1.5);
+  assert.equal(P.waitAt({ ...st, pace: 1 }, 600, null, null), plain);
+});

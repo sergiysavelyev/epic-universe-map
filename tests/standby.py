@@ -16,7 +16,7 @@ async def main():
         t0=time.time();await pg.evaluate("__map.setMode('standby')");await pg.wait_for_timeout(1500);print('switch took ~',round(time.time()-t0,1),'s')
         print('standby:',await order())
         await pg.click('#now');await pg.wait_for_timeout(500)
-        print('plan:',await pg.inner_text('#plan'))
+        print('plan:',await pg.evaluate("__map.planText()"))
         print('list:',(await pg.inner_text('#list')).replace('\n',' | ')[:900])
         print('body:',(await pg.inner_text('#infoBody'))[:300].replace('\n',' | '))
         await pg.evaluate("document.getElementById('infoX').click()")

@@ -39,7 +39,7 @@ async def main():
             check('Added Starbucks' in await pg.inner_text('#gpsmsg') and 'around' in await pg.inner_text('#gpsmsg'),f'[{mode}] a notice says it was added and when')
             check('in your day' in (await pg.locator('#fres .fadd').first.get_attribute('aria-label') or ''),f'[{mode}] the + turns into a check')
             # the plan card lists it
-            check('Starbucks' in await pg.evaluate("document.getElementById('plan').textContent"),f'[{mode}] plan summary names Starbucks')
+            check('Starbucks' in await pg.evaluate("__map.daySum()"),f'[{mode}] day summary names Starbucks')
             # times stay in order
             ts=await pg.evaluate("__map.STEPS.slice(1).map(s=>s.time)")
             def mn(t):

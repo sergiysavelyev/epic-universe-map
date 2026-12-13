@@ -488,6 +488,11 @@ b,strong,h1,h2,h3,th{font-weight:600}
 #bar #done.cheer{animation:cheer .6s cubic-bezier(.2,1.4,.4,1)}
 #bar #done.cheer::after{content:'';position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--act);animation:ringOut .7s ease-out forwards;pointer-events:none}
 #bar #done{position:relative}
+#bar>button svg{display:block;margin:auto}
+#bar #done .dring{opacity:.45;transition:opacity .2s}#bar #done .dtick{stroke-dasharray:16;stroke-dashoffset:0;transition:stroke-dashoffset .25s ease-out}
+#bar #done:not(.is) .dtick{opacity:.9}
+#bar #done.is .dring{opacity:1;fill:currentColor;fill-opacity:.18}
+@media (prefers-reduced-motion:reduce){#bar #done .dtick,#bar #done .dring{transition:none}}
 @keyframes cheer{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
 @keyframes ringOut{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.6)}}
 #recap{position:absolute;inset:0;z-index:21;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,20,.35)}
@@ -519,6 +524,13 @@ b,strong,h1,h2,h3,th{font-weight:600}
 #setup .shead{gap:4px}
 #setup .sback{flex:none;width:40px;height:40px;min-height:40px;min-width:40px;padding:0;margin:12px 0 0 -8px;border:0;background:transparent;color:var(--act);display:grid;place-items:center}
 #setup .shead h2{flex:1}
+#setupBody .dsum{margin:0 0 16px;padding:12px 16px;border-radius:var(--rc,16px);background:var(--fill);font-size:14px;color:var(--soft);line-height:1.45}
+#setupBody .dsum b{color:var(--ink)}#setupBody .dsum .plantop{display:flex;gap:8px;align-items:baseline;font-size:16px;margin-bottom:4px}
+#setupBody .dsum .hrs{color:var(--soft);font-size:14px}#setupBody .dsum p{margin:4px 0 0}
+#setupBody .dsum .dsrc,#setupBody .dsum .dsm{font-size:12px}#setupBody .dsum .dsm{margin:0 0 4px}#setupBody .dsum .dsrc{margin-top:8px}
+#setupBody .dsum .dtx{color:var(--ink);margin-top:4px}#setupBody .dsum .dnote{margin-top:8px;padding-left:12px;border-left:2px solid color-mix(in srgb,var(--act) 50%,transparent)}#setupBody .dsum a{color:var(--actink,var(--act))}
+#setupBody .dsum .dlink{background:none;border:0;padding:0;min-height:0;color:var(--actink,var(--act));font:inherit;font-weight:600;text-decoration:underline}
+#setupBody .rlink{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 8px;border-radius:16px;border:0;background:color-mix(in srgb,var(--act) 14%,transparent);color:var(--actink);font-size:16px;font-weight:600;padding:0 12px}
 #setupBody .sdate{margin:0 0 12px;font-size:16px;color:var(--soft)}
 #setupBody .hub,#setupBody .olist,#setupBody .wlist{display:flex;flex-direction:column;border-radius:var(--rc);overflow:hidden;background:var(--card2,var(--card))}
 #setupBody .hrow,#setupBody .wopt,#setupBody .sres{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 16px;border:0;border-bottom:1px solid var(--line);border-radius:0!important;background:transparent;color:var(--ink);text-align:left;font:inherit}
@@ -589,7 +601,6 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
     <div class="grab" aria-hidden="true"></div>
     <button class="close" id="infoX" type="button" aria-label="Close details">&times;</button>
     <div id="infoBody"></div>
-    <div id="plan"></div>
     <ol id="list"></ol>
     <details><summary>About this map, accuracy and extras</summary>
       <p><b>Map data:</b> buildings, gardens, trees, lamps, fountains, coaster tracks and walkways are surveyed OpenStreetMap data (© OpenStreetMap contributors, ODbL), typically accurate to about a meter. Building and coaster heights are estimates. Facades, windows, roof shapes and colours are a generic illustrative style, not the real buildings, and walkway widths are estimated. Ride pins and walks end at the ride's entrance: the door mapped in OpenStreetMap where there is one, otherwise the estimated entrance spot. Ride entrances are drawn as simple illustrative shapes (not the real artwork); where OpenStreetMap has no door, their spot is estimated. Parking lanes, kerbs, light poles, bus bays, the taxi stand and EV chargers come from OpenStreetMap; lane widths are illustrative, and EV charger spots are approximate in OpenStreetMap. Food, shop and restroom points are OpenStreetMap places; a place the park lists that OpenStreetMap has not mapped yet is shown at an estimated spot.</p>
@@ -599,7 +610,8 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
       <p><b>Not pinned:</b> the nighttime spectacular, the Bowser Jr. challenge, character meets (Mario and Luigi, Peach, Toad, Donkey Kong, Toothless and friends, Dark Universe monsters). Their exact spots aren't in the map data.</p>
       <p><b>3D model:</b> built in Blender from the same survey footprints; roofs, window bands and materials are an artistic rendering, not exact facades.</p>
       <p><b>Map light:</b> the light follows the real sun over the park (computed on your phone from the park's location): for today the clock now, for another day the time of the stop you have selected. Lit windows and street-light glows after dark are illustrative. The moon button switches between the day and night look until the next dusk or morning.</p>
-      <p><b>Live waits and show times:</b> from ThemeParks.wiki, which relays Universal's own posted times; refreshed every 5 minutes while the map is open (the provider updates about that often). Posted waits are the park's estimates and can lag a few minutes. With no signal the app keeps the last waits it saw for up to an hour, marked Offline, and the map, walking routes and GPS keep working because everything else is on the phone. In Smart standby, when a ride in your day near you drops well below its recent wait (or its usual wait), a <b>Ride now</b> notice offers to make it your next stop.</p>
+      <p><b>Live waits and show times:</b> <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Powered by ThemeParks.wiki</a>, which relays Universal's own posted times; refreshed every 5 minutes while the map is open (the provider updates about that often). Posted waits are the park's estimates and can lag a few minutes. With no signal the app keeps the last waits it saw for up to an hour, marked Offline, and the map, walking routes and GPS keep working because everything else is on the phone. In Smart standby, when a ride in your day near you drops well below its recent wait (or its usual wait), a <b>Ride now</b> notice offers to make it your next stop.</p>
+      <p><b>Slow lines:</b> two signs, both estimates. When your next ride's posted wait climbs fast (at least 15 min and 40% above its recent low), a <b>Line climbing</b> notice says so and offers another ride first when the plan would pick one, or to skip it. With location on, the app notes when you reach a ride's entrance and the wait posted then; if you're still there well past it (more than 1.3 times the posted wait plus 10 min), a <b>Slow line</b> notice offers to plan the rest of the day for slower lines. Each ride you finish after reaching it adds your real wait; once two or more ran clearly slower than posted, the app offers the same. The day summary in My day says when the plan uses your pace, with a button to go back to the posted waits. Only times are kept, never your position, and only on this phone for that day.</p>
       <p><b>Weather and ride closures:</b> Smart standby reads the US National Weather Service hourly forecast for the park area. When thunderstorms or heavy rain are likely it plans outdoor rides, which close for lightning and sometimes heavy rain, before or after the storm, and indoor rides during it. A ride that goes down is planned again for after it is likely back: after the storm if weather is the likely cause, otherwise after a typical 30-minute breakdown. These are estimates; the park decides when rides reopen. When the live feed carries the park's own wait forecasts, they replace the typical-day crowd curve.</p>
       <p><b>Your picks and arrival:</b> tap <b>My day</b> in the bottom bar to choose the rides, shows and lunch break in your plan and how you get there. Mid-visit changes re-plan the rest of the day from where you are and keep the stops you finished; <b>Skip this stop</b> on a stop card drops just that one. Saved on this phone only. Height minimums are from Universal's ride height page; thrill levels are this app's rough guide. Arrival details (shuttle bus loop, Ride Share area, Helios Grand entrance) come from guides checked in December 2026, so follow park signs on the day.</p>
       <p><b>Food stop:</b> under <b>My day</b>, tick the lunch break to pick a place (quick service, table service, snacks or bars), a time (lunch, early or late lunch, dinner), ordering ahead in the Universal app, or a reservation time that the plan keeps fixed. The restaurant list, mobile ordering and reservations come from Universal and park guides checked in December 2026; line times are this app's estimates unless a posted wait shows. Places are located from OpenStreetMap.</p>
@@ -623,10 +635,10 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
   <div id="dayBan" role="region" aria-label="New day" hidden><span id="dayBanT"></span><button id="dayNew" type="button">New day</button><button id="dayKeep" type="button">Keep</button></div>
   <div id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
   <div id="bar">
-    <button id="prev" type="button" aria-label="Previous stop">&#8249;</button>
+    <button id="prev" type="button" aria-label="Previous stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="now" type="button" aria-label="Show stop details"></button>
-    <button id="done" type="button" aria-label="Mark this stop done">&#10003;</button>
-    <button id="next" type="button" aria-label="Next stop">&#8250;</button>
+    <button id="done" type="button" aria-label="Mark this stop done"><svg class="dck" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle class="dring" cx="13" cy="13" r="10.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path class="dtick" d="M8.6 13.4l3 3 5.8-6.4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="next" type="button" aria-label="Next stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
 </div>
 <div id="recap" role="dialog" aria-modal="true" aria-labelledby="recapH" hidden><div class="rbox"><div class="grab" aria-hidden="true"></div><div id="recapB"></div></div></div>
@@ -838,6 +850,7 @@ if (typeof module === 'object' && module.exports) module.exports = ARVIEW;
  *   ride: { typ, dur, base?, fc?, outdoor?, availFrom? }
  *         typ = typical wait, dur = ride minutes,
  *         base = { w, at }: posted wait w at minute at (live data)
+ *         pace = how the day's real lines compare with the posted ones (1 = as posted, 1.3 = 30 % slower), from the visitor's own timing
  *         fc = [[minute, wait], ...]: the park's own wait forecast for today, when the feed has one
  *         outdoor = closes for lightning, so storm risk counts against it
  *         availFrom = minute it is expected back (it is down now); the plan won't count on it earlier
@@ -874,6 +887,10 @@ const PLANNER = (function () {
   // Expected standby wait for a ride joined at minute T.
   // With the park's forecast: forecast at T, shifted by how far the posted wait is off the forecast now.
   function waitAt(st, T, crowd, curve) {
+    const w = waitRaw(st, T, crowd, curve);
+    return st.pace > 0 && st.pace !== 1 ? w * st.pace : w;
+  }
+  function waitRaw(st, T, crowd, curve) {
     if (st.fc && st.fc.length) {
       const f = interp(st.fc, T);
       if (st.base) { const f0 = interp(st.fc, st.base.at); return Math.max(0, f + (st.base.w - f0) * Math.max(0, 1 - Math.abs(T - st.base.at) / 180)); }
@@ -1559,6 +1576,8 @@ if (typeof module === 'object' && module.exports) module.exports = PARKCROWD;
  * - the "ride now, the line just dropped" pick
  * - which stop to skip when the day no longer fits before closing
  * - a trimmed copy of the live feed for short-term offline use
+ * - lines moving slower than usual: a posted wait that keeps climbing, or the visitor's own time in line
+ *   (timed on the phone from location) running well past the posted wait; and the day's pace from those timings
  * Park specifics (typical waits, walking minutes) are passed in by the caller.
  * Unit tests: tests/test_live.mjs. Inlined into the app by build.py (/*__LIVE_CORE__*\/).
  */
@@ -1567,6 +1586,9 @@ const PARKLIVE = (function () {
   const LOOKBACK = 45;      // a drop is measured against the highest wait in this window
   const COOLDOWN = 45;      // one nudge per ride in this many minutes
   const MAX_WALK = 15;      // only rides within this walk (minutes) are worth a detour
+  const RISE_MIN = 15, RISE_PCT = 0.4;     // a climb: at least 15 min and 40 % above the recent low
+  const SLOW_RATIO = 1.3, SLOW_EXTRA = 10; // slow line: in line longer than 1.3 x posted + 10 min
+  const PACE_MIN = 0.5, PACE_MAX = 2;      // the day's pace is kept in this range
 
   // Add one reading. hist = { id: [[minute, wait], ...] }. Returns a new object; old readings are pruned.
   function track(hist, id, t, wait) {
@@ -1585,6 +1607,47 @@ const PARKLIVE = (function () {
     let hi = null;
     for (const [m, w] of list) if (m < t && t - m <= LOOKBACK && (hi === null || w > hi)) hi = w;
     return hi;
+  }
+
+  // Lowest posted wait for a ride in the last LOOKBACK minutes before t (not counting t itself).
+  function recentLow(hist, id, t) {
+    const list = (hist && hist[id]) || [];
+    let lo = null;
+    for (const [m, w] of list) if (m < t && t - m <= LOOKBACK && (lo === null || w < lo)) lo = w;
+    return lo;
+  }
+
+  /* Is the posted wait for this ride climbing fast? (fewer riders an hour than usual, or a crowd arriving)
+   * Returns { from, to, up } when the wait now is at least max(RISE_MIN, RISE_PCT x low) above its recent low, else null. */
+  function rising(hist, id, t, wait) {
+    if (typeof wait !== 'number' || !Number.isFinite(wait)) return null;
+    const lo = recentLow(hist, id, t);
+    if (lo === null || wait - lo < Math.max(RISE_MIN, RISE_PCT * lo)) return null;
+    return { from: lo, to: wait, up: wait - lo };
+  }
+
+  const clampPace = x => Math.round(Math.min(PACE_MAX, Math.max(PACE_MIN, x)) * 10) / 10;
+
+  /* The visitor reached the ride's line at minute `joined` (from location on the phone) when the posted wait was `posted`,
+   * and it is not marked done yet. o = { joined, posted, now }.
+   * Returns { waited, posted, over, pace } when the line is moving clearly slower than posted, else null.
+   * pace = waited / posted so far (a lower bound: they are still in line). An estimate. */
+  function slowLine(o) {
+    if (!o || !Number.isFinite(o.joined) || !Number.isFinite(o.now) || typeof o.posted !== 'number' || !Number.isFinite(o.posted)) return null;
+    const waited = o.now - o.joined, posted = Math.max(5, o.posted);
+    if (waited < 20 || waited < posted * SLOW_RATIO + SLOW_EXTRA) return null;
+    return { waited: Math.round(waited), posted: o.posted, over: Math.round(waited - o.posted), pace: clampPace(waited / posted) };
+  }
+
+  /* How the day's real lines compare with the posted waits, from the visitor's own timed rides.
+   * samples = [{ posted, waited }] (minutes). Rides posted under 10 min say little and are left out.
+   * Returns the median ratio waited / posted, rounded to 0.1 and kept in [PACE_MIN, PACE_MAX], or null. */
+  function pace(samples) {
+    const r = (samples || []).filter(s => s && typeof s.posted === 'number' && s.posted >= 10 && Number.isFinite(s.waited) && s.waited >= 0)
+      .map(s => s.waited / s.posted).sort((a, b) => a - b);
+    if (!r.length) return null;
+    const m = r.length % 2 ? r[(r.length - 1) / 2] : (r[r.length / 2 - 1] + r[r.length / 2]) / 2;
+    return clampPace(m);
   }
 
   /* The ride most worth doing right now because its line is short.
@@ -1642,7 +1705,7 @@ const PARKLIVE = (function () {
     return age >= 0 && age <= (maxMin || 60);
   }
 
-  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, dropPick, skipToFit, trim, usable };
+  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, recentLow, rising, slowLine, pace, dropPick, skipToFit, trim, usable };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKLIVE;
 
@@ -3334,7 +3397,7 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk
   for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const id=CSTOPS[ci].id;if(!chosen(id))continue;const bid=CSTOPS[ci].ref||id,a=ATTR[bid]||{};const ty=CSTEPS[ci].type;
     if(CSTOPS[ci].place){const x=CSTOPS[ci].place,din=x.dining?PLANSETUP.place(PACK,x.dining):null;st[ci]={dur:x.min,typ:din?din.typicalWait:null,own:true};if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)st[ci].after=CIDX[CSTOPS[ci].after];todo.push(ci);continue}
     if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};todo.push(ci);continue}if(ty==='food'){st[ci]=ci===MCI?foodState():{food:true,dur:a.mealMin||40};todo.push(ci);continue}
-    const s=rideState(ci,now);s.typ=TYPWAIT[bid];s.dur=RIDEMIN[bid]||6;s.outdoor=!!a.outdoor;if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)s.after=CIDX[CSTOPS[ci].after];st[ci]=s;if(s.closed){closed.push(ci);continue}
+    const s=rideState(ci,now);s.typ=TYPWAIT[bid];if(liveDay()&&lineCur().pace)s.pace=lineCur().pace;s.dur=RIDEMIN[bid]||6;s.outdoor=!!a.outdoor;if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)s.after=CIDX[CSTOPS[ci].after];st[ci]=s;if(s.closed){closed.push(ci);continue}
     const ee=(HOURS.used||[]).find(x=>x.when==='morning');if(ee&&ee.lands&&!ee.lands.includes(a.land)&&now<HOURS.regOpen){s.availFrom=Math.max(s.availFrom||0,HOURS.regOpen);s.notEarly=true}
     if(s.down){const back=PLANNER.expectBack({now:Math.max(now,OPEN),outdoor:s.outdoor,risk,typicalDownMin:PACK.typicalDownMin,close:CLOSE});if(back===null){later.push(ci);continue}s.availFrom=back;s.weather=s.outdoor&&!!risk&&risk(Math.max(now,OPEN))>=0.3}
     todo.push(ci)}
@@ -3396,6 +3459,8 @@ function replan(why){if(MODE!=='standby'){applyOrder(fixedOrder());return}const 
 /* ---------- nudges: "ride now, the line just dropped" and "running behind" (shown in the bottom notice) ---------- */
 let NUDGE=null,BEHINDAT=-999;
 function nudge(html,btn,fn,plain){if(plain&&document.hidden&&PA&&ALERTS.tips){try{PA.notify(plain)}catch(e){}PENDNUDGE={html,btn,fn,t:Date.now()};return}NUDGE=fn;lastDone=null;document.getElementById('toastT').innerHTML=html;document.getElementById('toastU').textContent=btn;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.classList.remove('show');NUDGE=null},15000)}
+function lineDone(i){const L=lineCur(),J=L.join;if(!J||!STOPS[i]||J.id!==STOPS[i].id)return;const w=DONE[i]-J.t-(RIDEMIN[baseId(i)]||6);
+  if(w>=0)L.samples.push({id:J.id,posted:J.posted,waited:Math.round(w)});L.join=null;if(L.pace){const pc=PARKLIVE.pace(L.samples);if(pc)L.pace=pc>1.05?pc:null}lineSave()}
 function nextUndone(){return STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined)}
 function lastDoneCi(){let b=0,bt=-1;for(const id in DONEID)if(CIDX[id]!==undefined&&DONEID[id]>bt){bt=DONEID[id];b=CIDX[id]}return b}
 function dropNudge(now){if(MODE!=='standby')return false;const W=walkMatrix(),gp=S.gps&&inPark(S.gps.x,S.gps.y)?walkFrom([S.gps.x,S.gps.y]):W[lastDoneCi()];
@@ -3415,10 +3480,74 @@ function behindNudge(now){if(now-BEHINDAT<30||now<OPEN||now>CLOSE-20)return fals
   nudge(`<span><span class="tl"><b>Running behind:</b> skip ${esc(sk.name)}?</span><small>The day now ends ~${fmt(CLOSE+over)}, after the ${fmt(CLOSE)} close. Skipping saves ~${sk.cost} min (estimate).</small></span>`,'Skip',()=>{const k=STOPS.findIndex(s=>s.id===sk.id);if(k>0)skipStop(k)},
     {title:`Running behind: skip ${sk.name}?`,body:`The day now ends ~${fmt(CLOSE+over)}, after the ${fmt(CLOSE)} close. Skipping saves ~${sk.cost} min (estimate).`});return true}
 function checkNudges(){if(!liveDay()||(toast.classList.contains('show')))return;const now=nowMin();if(now<OPEN||now>CLOSE)return;
-  try{if(!LIVE.off&&parkOpen()&&dropNudge(now))return;behindNudge(now)}catch(e){}}
-function seasonText(){const S=PLANSETUP.seasonFor(PACK,VDAY.date);if(S&&S.holiday)return ` ${esc(S.name)}: the map shows a festive touch for the day (illustrative, not the park's decor).`;return S?` ${esc(S.name)} (${esc(PLANSETUP.dayLabel(S.from,TODAY()))} to ${esc(PLANSETUP.dayLabel(S.to,TODAY()))}): ${esc(S.note||'')} The map shows a light seasonal touch.`:''}
-function planLine(){const el=document.getElementById('plan');if(!el)return;const prg=dayProgress();const top=(prg.n&&prg.d>=prg.n?`<button type="button" class="rlink" data-recap="1">${ring(prg.d,prg.n)}Your day recap</button>`:'')+`<div class="plantop"><span><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${esc(hoursText(HOURS,true))}${HOURS.src==='typical'?' (usual)':''}</span>: ${esc(PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds))} · ${esc(ARR?ARR.label:'')}</span></div>`;if(MODE!=='standby'){el.innerHTML=top+'Express plan: the fixed order built around your Express Pass. Switch to Smart standby under <b>My day</b>. '+esc(hoursText(HOURS))+seasonText();return}
-  const p=PLANINFO;el.innerHTML=top+`<b>Smart standby plan</b>, from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}. ${p.live?`Crowd level <b>${p.crowd||'?'}/10</b> from live waits${p.fc?', with the park\'s own wait forecasts':''}.`:`${liveDay()?'The park is not open yet.':`Planned ${arriveMin()>OPEN?'from your '+fmt(arriveMin())+' arrival':'from opening at '+fmt(OPEN)}.`} ${p.est?`Expected crowd <b>${p.est.level}/10</b>, ${esc(p.est.word.toLowerCase())}${p.est.reasons.length?` (${esc(p.est.reasons.join(', '))})`:''}: an estimate, waits scaled to match.`:'Typical waits (estimate).'} Live waits take over on the day.`} ${esc(hoursText(HOURS))}${p.finish?` Finish around <b>${fmt(p.finish)}</b>.`:''} ${p.notes.map(esc).join(' ')}${seasonText()}${p.estShows?' Show times are estimates until live times load.':''} Re-plans when you tap ✓, and every 5 min with live data.`}
+  try{if(slowNudge(now)||paceNudge(now))return;if(!LIVE.off&&parkOpen()&&(riseNudge(now)||dropNudge(now)))return;behindNudge(now)}catch(e){}}
+/* ---------- slow lines ----------
+   Two signals, both estimates: (1) the posted wait of your next ride climbs fast (fewer riders an hour than usual, or a crowd
+   arriving), and the plan would rather send you elsewhere; (2) your own time in line, timed on this phone from location
+   (you reached the ride's entrance and haven't marked it done), runs well past the wait posted when you got there.
+   Each finished ride you were timed on adds a sample; their median is the day's pace, and once you accept it the planner
+   scales every expected wait by it. Only times are kept (no positions), in this phone's storage for that day. */
+const LINEJOIN_M=40,LINELEAVE_M=250;let LINE=null;
+function lineCur(){const key='parkLine:'+PACK.id+':'+VDAY.date;if(!LINE||LINE.key!==key){let v=null;try{v=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}
+  LINE=Object.assign({join:null,samples:[],pace:null,asked:false},v||{},{key,rseen:{}})}return LINE}
+function lineSave(){const L=lineCur();try{localStorage.setItem(L.key,JSON.stringify({join:L.join,samples:L.samples.slice(-20),pace:L.pace,asked:L.asked}))}catch(e){}}
+function postedNow(i){const x=liveFor(i);return x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&typeof x.queue.STANDBY.waitTime==='number'?x.queue.STANDBY.waitTime:null}
+function baseId(i){return STOPS[i]&&(STOPS[i].ref||STOPS[i].id)}
+// a standby ride line: the posted wait says something about it (not a show, meal, own place or line-skip stop)
+function standbyLine(i){const a=ATTR[baseId(i)];return i>0&&!!a&&a.kind==='ride'&&STEPS[i]&&STEPS[i].type==='no'}
+// called on every location fix (app open, or the day-alerts service while the app is in the background)
+function lineWatch(){if(!liveDay()||!S.gps||!parkOpen())return;const L=lineCur(),g=S.gps,now=nowMin();if(g.acc>80)return;
+  const dist=k=>Math.hypot(g.x-STOPS[k].xy[0],g.y-STOPS[k].xy[1]);
+  if(L.join){const k=STOPS.findIndex(s=>s.id===L.join.id);if(k<0||DONE[k]!==undefined||dist(k)>LINELEAVE_M){L.join=null;lineSave()}
+    else{if(!toast.classList.contains('show'))slowNudge(now);return}}
+  for(const i of [nextUndone(),S.step]){if(i<=0||DONE[i]!==undefined||!standbyLine(i))continue;
+    if(dist(i)<=LINEJOIN_M+Math.min(g.acc,30)){const p=postedNow(i);if(p===null)return;L.join={id:STOPS[i].id,t:now,posted:p};lineSave();return}}}
+function slowNudge(now){const L=lineCur(),J=L.join;if(!J||J.nudged)return false;const k=STOPS.findIndex(s=>s.id===J.id);if(k<0||DONE[k]!==undefined)return false;
+  const r=PARKLIVE.slowLine({joined:J.t,posted:J.posted,now});if(!r)return false;J.nudged=true;lineSave();
+  const pc=PARKLIVE.pace(L.samples.concat([{posted:J.posted,waited:r.waited}]))||r.pace,nm=STEPS[k].short;
+  nudge(`<span><span class="tl"><b>Slow line:</b> ${esc(nm)}</span><small>About ${r.waited} min here so far, posted ${r.posted} (estimate). Plan the rest for slower lines?</small></span>`,'Re-plan',()=>setPace(Math.max(L.pace||1,pc)),
+    {title:`Slow line at ${nm}`,body:`About ${r.waited} min so far, posted ${r.posted} (estimate). Open Parkloop to plan the rest for slower lines.`});return true}
+// after two or more timed rides that ran clearly slower than posted, offer to plan for it (once a day)
+function paceNudge(){const L=lineCur();if(L.pace||L.asked||L.samples.length<2)return false;const pc=PARKLIVE.pace(L.samples);if(!pc||pc<1.3)return false;L.asked=true;lineSave();
+  nudge(`<span><span class="tl"><b>Lines are slow today</b></span><small>Your last ${L.samples.length} rides took about ${Math.round((pc-1)*100)}% longer than posted (estimate). Plan the rest for that?</small></span>`,'Re-plan',()=>setPace(pc),
+    {title:'Lines are slow today',body:`Your rides took about ${Math.round((pc-1)*100)}% longer than posted (estimate). Open Parkloop to plan the rest for that.`});return true}
+function setPace(p){const L=lineCur();L.pace=p&&p>1.05?p:null;lineSave();PLANINFO.next=undefined;replan();render();
+  say(L.pace?`Planning the rest with lines about ${Math.round((L.pace-1)*100)}% slower than posted (estimate). Undo in My day.`:'Planning with the posted waits again.');sayClear(6000);
+  if(L.pace)setTimeout(()=>{if(!toast.classList.contains('show')){try{behindNudge(nowMin())}catch(e){}}},1500)}
+// your next ride's posted wait is climbing and the plan, if it didn't hold on to it, would pick another ride first
+function riseNudge(now){if(MODE!=='standby')return false;const L=lineCur(),nx=nextUndone();if(nx<=0||!standbyLine(nx))return false;const id=STOPS[nx].id;
+  if(L.join&&L.join.id===id)return false;if(L.rseen[id]!==undefined&&now-L.rseen[id]<PARKLIVE.COOLDOWN)return false;
+  const r=PARKLIVE.rising(LHIST,baseId(nx),now,postedNow(nx));if(!r)return false;L.rseen[id]=now;
+  const keep=Object.assign({},PLANINFO);let alt;try{PLANINFO.next=undefined;planStandby();alt=PLANINFO.next}catch(e){}
+  for(const k of Object.keys(PLANINFO))delete PLANINFO[k];Object.assign(PLANINFO,keep);
+  const nm=STEPS[nx].short;
+  if(alt===undefined||CSTOPS[alt].id===id){nudge(`<span><span class="tl"><b>Line climbing:</b> ${esc(nm)}</span><small>Up from ${r.from} to ${r.to} min. Still your best next ride at these waits (estimate).</small></span>`,'Skip it',()=>{const k=STOPS.findIndex(s=>s.id===id);if(k>0)skipStop(k)},
+    {title:`${nm}: line climbing`,body:`Up from ${r.from} to ${r.to} min. Still your best next ride at these waits (estimate).`});return true}
+  const an=CSTEPS[alt].short,altId=CSTOPS[alt].id;
+  nudge(`<span><span class="tl"><b>Line climbing:</b> ${esc(STEPS[nx].short)}</span><small>Up from ${r.from} to ${r.to} min. ${esc(an)} first instead (estimate)?</small></span>`,'Switch',()=>{GOFIRST=altId;PLANINFO.next=undefined;replan();render();const n=nextUndone();if(n>0)pick(n)},
+    {title:`${nm}: line climbing`,body:`Up from ${r.from} to ${r.to} min. Open Parkloop to do ${an} first instead (estimate).`});return true}
+/* The whole-day summary (hours, crowd, finish, weather and ride notes, data credits). Shown at the top of My day for the open
+   visit, so the stop card keeps only the stop's own instructions and tips. */
+function planHTML(){const prg=dayProgress(),p=PLANINFO,H=HOURS,stand=MODE==='standby';
+  let h=prg.n&&prg.d>=prg.n?`<button type="button" class="rlink" data-recap="1">${ring(prg.d,prg.n)}Your day recap</button>`:'';
+  const src=H.src==='schedule'?'published hours':H.src==='posted'?'posted hours':'usual hours, estimate';
+  h+=`<div class="plantop"><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${esc(hoursText(H,true))}</span></div><p class="dsm">${src}${(H.used||[]).map(x=>` · ${x.when==='morning'?'Early entry':esc(x.label)} ${fmt(x.start)} to ${fmt(x.end)}${x.src==='usual'?' (estimate)':''}`).join('')}</p>`;
+  const bits=[];
+  if(!stand)bits.push(`<b>${esc(PACK.lineSkip?PACK.lineSkip.plan:'Fixed plan')}</b>, re-timed as you go`);
+  else{bits.push(`<b>Smart standby</b> from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}`);
+    if(p.live)bits.push(`crowd <b>${p.crowd||'?'}/10</b> from live waits${p.fc?' and park forecasts':''}`);
+    else if(p.est)bits.push(`crowd <b>${p.est.level}/10</b>, ${esc(p.est.word.toLowerCase())} (estimate)`);
+    else bits.push('typical waits (estimate)');
+    if(p.finish)bits.push(`finish ~<b>${fmt(p.finish)}</b> (estimate)`)}
+  h+=`<p class="dtx">${bits.join(' · ')}</p>`;
+  if(stand&&!p.live&&!liveDay())h+=`<p class="dsm">${arriveMin()>OPEN?'Planned from your '+fmt(arriveMin())+' arrival':'Planned from opening at '+fmt(OPEN)}. Live waits take over on the day.</p>`;
+  if(stand&&p.est&&!p.live&&p.est.reasons.length)h+=`<p class="dsm">Crowd: ${esc(p.est.reasons.join(', '))}</p>`;
+  const notes=(stand?p.notes||[]:[]).map(esc);if(stand&&p.estShows)notes.push('Show times are estimates until live times load.');
+  for(const n of notes)h+=`<p class="dnote">${n}</p>`;
+  const S=PLANSETUP.seasonFor(PACK,VDAY.date);if(S)h+=`<p class="dsm">${esc(S.name)}${S.holiday?'':' until '+esc(PLANSETUP.dayLabel(S.to,TODAY()))} · the map's festive touch is illustrative, not the park's decor</p>`;
+  const pc=lineCur().pace;if(liveDay()&&pc)h+=`<p class="dnote">Lines are moving about ${Math.round((pc-1)*100)}% slower than posted today, from your own time in line (estimate). The rest of the day is planned for that. <button type="button" class="dlink" data-pace="0">Use posted waits</button></p>`;
+  h+=`<p class="dsrc">${liveAgo()}</p>`;return h}
+function planLine(){const el=document.getElementById('plan');if(el)el.innerHTML=planHTML()}
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}applyAdds();const b=document.getElementById('lyMode')||document.createElement('b');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
@@ -3430,11 +3559,11 @@ function render(){alertsSync();const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
   {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">Now: <span class="lv ${lv.c}">${lv.t}</span>${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:14px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
-  body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}${lookNote(i)}<div style="font-size:12px;color:var(--soft)">${liveAgo()}</div>`;
+  body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}${lookNote(i)}`;
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
   else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
-  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:var(--act);color:#fff">&#10003; Mark done now</button>${dn?'':'<button type="button" data-adj="skip">Skip this stop</button>'}</div>`;
+  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:var(--act);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M6 12.6l3.8 3.8L18 8.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mark done now</button>${dn?'':'<button type="button" data-adj="skip">Skip this stop</button>'}</div>`;
   document.getElementById('infoBody').innerHTML=body;
   planLine();
   list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('')+`<li class="addrow"><button type="button" id="listAdd">${IPLUS}Add a stop</button></li>`;
@@ -3511,9 +3640,9 @@ const alertsBg=()=>!!(PA&&ALERTS.tips&&ASTAT&&ASTAT.running&&liveDay());
 if(PA){try{
   PA.addListener('done',()=>alertsTake());
   // at your stop with the app on screen: the same question as a notice in the app
-  PA.addListener('at',e=>{const i=STOPS.findIndex(s=>s.id===e.id);if(i>0&&DONE[i]===undefined)nudge(`<span><span class="tl"><b>At ${esc(STEPS[i].short)}?</b></span><small>Mark it done when you're finished here.</small></span>`,'Mark done',()=>{const k=STOPS.findIndex(s=>s.id===e.id);if(k>0&&DONE[k]===undefined)markDone(k)})});
+  PA.addListener('at',e=>{const i=STOPS.findIndex(s=>s.id===e.id);try{const L=lineCur();if(i>0&&!L.join&&standbyLine(i)&&postedNow(i)!==null){L.join={id:e.id,t:nowMin()-((PACK.alerts&&PACK.alerts.dwellMin)||5),posted:postedNow(i)};lineSave()}}catch(x){}if(i>0&&DONE[i]===undefined)nudge(`<span><span class="tl"><b>At ${esc(STEPS[i].short)}?</b></span><small>Mark it done when you're finished here.</small></span>`,'Mark done',()=>{const k=STOPS.findIndex(s=>s.id===e.id);if(k>0&&DONE[k]===undefined)markDone(k)})});
   // in the background the phone passes its fixes along, so walks and "Shorter line nearby" use where you are
-  PA.addListener('tick',e=>{if(!document.hidden||!Number.isFinite(e.lat))return;S.gps={x:(e.lon-LON0)*KX-X0,y:-(e.lat-LAT0)*KY-Y0,acc:Math.max(3,e.acc||10)};if(alertsBg()&&Date.now()-LIVE.t>290000)pullLive()});
+  PA.addListener('tick',e=>{if(!document.hidden||!Number.isFinite(e.lat))return;S.gps={x:(e.lon-LON0)*KX-X0,y:-(e.lat-LAT0)*KY-Y0,acc:Math.max(3,e.acc||10)};try{lineWatch()}catch(e){}if(alertsBg()&&Date.now()-LIVE.t>290000)pullLive()});
   PA.addListener('stopped',()=>{if(ASTAT)ASTAT.running=false});
   PA.status().then(s=>{ASTAT=s}).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;alertsTake();alertsSync(true);
@@ -3540,7 +3669,7 @@ pullSchedule();
 /* ThemeParks.wiki caches live data for about 5 minutes, so polling more often adds nothing (their terms) */
 pullLive();setInterval(()=>{if(!document.hidden||alertsBg())pullLive()},300000);window.addEventListener('online',()=>{if(Date.now()-LIVE.t>60000)pullLive()});setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>240000)pullLive()});
 const LCREDIT=`<a href="https://themeparks.wiki/" target="_blank" rel="noopener">Powered by ThemeParks.wiki</a>`;
-function liveAgo(){const w=WX.t?` · Weather: ${esc(PACK.weather.name)}`:'';if(!LIVE.t)return esc(LIVE.err||'')+w;const m=Math.round((Date.now()-LIVE.t)/60000);return `${LIVE.off?'Offline: waits from ':'Live data '}${m<1?'just now':m+' min ago'} · ${LCREDIT}${w}`}
+function liveAgo(){const w=WX.t&&PACK.weather?` · Weather: ${esc(PACK.weather.name)}`:'';const st=!LIVE.t?(LIVE.err?esc(LIVE.err)+' ':''):`${LIVE.off?'Offline: waits from ':'Live waits '}${Math.round((Date.now()-LIVE.t)/60000)<1?'just now':Math.round((Date.now()-LIVE.t)/60000)+' min ago'} · `;return `${st||'Live waits: '}${LCREDIT}${w}`}
 /* ---------- weather: hourly forecast for the park area -> storm risk for outdoor rides (estimate) ---------- */
 const WX={t:0,periods:null,all:[],risk:null,summary:'',err:''};const WXKEY='wx:'+PACK.id;
 function wxRisk(){return WX.risk&&VDAY.date===TODAY()?WX.risk:null}
@@ -3658,7 +3787,7 @@ function openRecap(){const r=recapStats(),pr=dayProgress(),stat=(v,l)=>`<div cla
 recapEl.addEventListener('click',e=>{if(e.target===recapEl)recapEl.hidden=true});
 recapEl.addEventListener('keydown',e=>{if(e.key==='Escape')recapEl.hidden=true});
 document.getElementById('toastU').onclick=()=>{if(NUDGE){const f=NUDGE;NUDGE=null;toast.classList.remove('show');f();return}if(lastDone===null)return;delete DONE[lastDone];save();if(MODE==='standby'){const id=STOPS[lastDone].id;replan();lastDone=STOPS.findIndex(s=>s.id===id)}toast.classList.remove('show');pick(lastDone);lastDone=null};
-function markDone(i){DONE[i]=nowMin();save();if(MODE==='standby'){const id=STOPS[i].id;PLANINFO.next=undefined;replan();i=STOPS.findIndex(s=>s.id===id)}showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render();
+function markDone(i){DONE[i]=nowMin();save();lineDone(i);if(MODE==='standby'){const id=STOPS[i].id;PLANINFO.next=undefined;replan();i=STOPS.findIndex(s=>s.id===id)}showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render();
   const pr=dayProgress();if(i>0&&pr.n&&pr.d>=pr.n)setTimeout(openRecap,REDUCED?0:700);else setTimeout(checkNudges,9500)}
 document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;const v=b.dataset.adj,i=S.step;
   if(v==='car'){saveCar();return}if(v==='nocar'){clearCar();return}
@@ -3723,7 +3852,7 @@ locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no loc
   if(!window.isSecureContext){say('Location needs the https link of this map. Open it in Chrome from that link.');return}
   if(watch!==null){setFollow(!follow);return}
   say('Finding you…');
-  try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};
+  try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};try{lineWatch()}catch(e){}
     const inside=inPark(x,y);say(inside?'':`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);
     if(!follow&&inside&&!autoFollowDone){autoFollowDone=true;setFollow(true)}else if(follow&&inside){cam.x=x;cam.y=y}
     locSet(follow?'Unfollow':'Follow me');distText();if(S.custom&&inPark(x,y)&&(!S.custom.gps||Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25)){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok,gps:true});custText()}req()},
@@ -4018,7 +4147,7 @@ function hubVal(){const D=DRAFT,ids=draftIds(),at=id=>ATTR[id]||{};const nr=ids.
   const arrive=`${mode} · ${D.arriveAt!==null?'arrive '+fmt(D.arriveAt):'before opening, '+fmt(PLANSETUP.arriveTime(PACK,null,hd.open))}`;
   const an={done:'At your stop',tips:'Shorter lines',go:'Time to go'},on=PARKALERTS.KINDS.filter(k=>ALERTS[k]).map(k=>an[k]);
   return {rides,meal,stops,arrive,alerts:on.length?on.join(', '):'Off'}}
-function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let h=`<p class="sdate">${esc(PLANSETUP.dayLabel(D.date,TODAY()))}</p>`;
+function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let h=!D.first&&!D.newDay&&D.date===VDAY.date?`<div id="plan" class="dsum">${planHTML()}</div>`:`<p class="sdate">${esc(PLANSETUP.dayLabel(D.date,TODAY()))}</p>`;
   if(D.first)h+=`<p class="sintro">Pick what you want to do. You can change it any time from My day.</p>`;
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
   const row=(p,t,val)=>`<button type="button" class="hrow" data-go="${p}"><span class="hic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${SICO[p]}</svg></span><span class="snm"><b>${t}</b><span>${esc(val)}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
@@ -4098,6 +4227,8 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){goPage(b.dataset.go);return}
   if(b.dataset.share){shareDay();return}
+  if(b.dataset.recap){closeSetup();openRecap();return}
+  if(b.dataset.pace){setPace(null);drawSetup();return}
   if(b.dataset.arestart){ARESTART=true;ANOTE='';alertsSync(true);setTimeout(()=>{PA.status().then(s=>{ASTAT=s;if(DRAFT&&DRAFT.page==='alerts')drawSetup()})},800);return}
   if(b.dataset.where){const x=DRAFT.adds.find(y=>y.id===b.dataset.where);if(x){DRAFT.pend=Object.assign({},x);goPage('where')}return}
   if(b.dataset.padd!==undefined){const it=DRAFT._add&&DRAFT._add[+b.dataset.padd];if(!it)return;const s=PLANSETUP.placeStop(PACK,it.d),had=DRAFT.adds.find(y=>y.id===s.id);
@@ -4177,7 +4308,7 @@ function addTo(d,adds,rides,riderIn,after){const k=addKind(d);if(!k)return {no:t
 setupGo.onclick=commitSetup;document.getElementById('setupX').onclick=closeSetup;setupChip.onclick=()=>openSetup(false);
 setupEl.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id!=='sq'){e.preventDefault();if(!setupBack())closeSetup()}});
 setupEl.addEventListener('click',e=>{if(e.target===setupEl)closeSetup()});
-document.getElementById('plan').addEventListener('click',e=>{if(e.target.closest('[data-recap]')){openRecap();return}const b=e.target.closest('[data-setup]');if(b)openSetup(false,b.dataset.setup==='new')});
+
 const dayBan=document.getElementById('dayBan');
 document.getElementById('dayNew').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay();openSetup(false,true)};
 document.getElementById('dayKeep').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay()};
@@ -4224,7 +4355,7 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(info.classList.contains('open')){info.classList.remove('open');return true}
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>

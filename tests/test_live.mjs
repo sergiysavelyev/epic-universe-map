@@ -57,3 +57,32 @@ test('trim keeps only what the app uses; usable checks age and date', () => {
   assert.equal(L.usable({ t: now - 5 * 60000, date: '2026-12-11', list: [] }, now, '2026-12-12', 60), false, 'another day');
   assert.equal(L.usable(null, now, '2026-12-12'), false);
 });
+
+test('rising: a posted wait climbing well above its recent low', () => {
+  let h = {};
+  for (const [t, w] of [[600, 40], [605, 45], [610, 50]]) h = L.track(h, 'mine', t, w);
+  assert.deepEqual(L.rising(h, 'mine', 615, 60), { from: 40, to: 60, up: 20 });
+  assert.equal(L.rising(h, 'mine', 615, 50), null, '10 min up is normal drift');
+  assert.equal(L.rising(h, 'yoshi', 615, 60), null, 'no history, no claim');
+  assert.equal(L.rising(h, 'mine', 700, 90), null, 'readings older than 45 min do not count');
+  h = L.track({}, 'k', 600, 100);
+  assert.equal(L.rising(h, 'k', 610, 125), null, 'long lines need 40 % to count');
+  assert.equal(L.rising(h, 'k', 610, 140).up, 40);
+});
+
+test('slowLine: time in line well past the posted wait', () => {
+  assert.equal(L.slowLine({ joined: 600, posted: 30, now: 640 }), null, '40 min for a posted 30 is within the margin');
+  assert.deepEqual(L.slowLine({ joined: 600, posted: 30, now: 650 }), { waited: 50, posted: 30, over: 20, pace: 1.7 });
+  assert.equal(L.slowLine({ joined: 600, posted: 0, now: 615 }), null, 'under 20 min never counts');
+  assert.equal(L.slowLine({ joined: 600, posted: 5, now: 622 }).pace, 2, 'pace is capped');
+  assert.equal(L.slowLine({ joined: 600, posted: null, now: 700 }), null, 'no posted wait, no comparison');
+});
+
+test('pace: median of the day\'s timed rides', () => {
+  assert.equal(L.pace([]), null);
+  assert.equal(L.pace([{ posted: 30, waited: 45 }]), 1.5);
+  assert.equal(L.pace([{ posted: 30, waited: 45 }, { posted: 40, waited: 40 }, { posted: 20, waited: 30 }]), 1.5);
+  assert.equal(L.pace([{ posted: 5, waited: 30 }]), null, 'tiny posted waits are left out');
+  assert.equal(L.pace([{ posted: 60, waited: 15 }]), 0.5, 'kept in range');
+  assert.equal(L.pace([{ posted: 40, waited: 44 }, { posted: 40, waited: 52 }]), 1.2);
+});
