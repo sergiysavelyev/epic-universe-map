@@ -1,5 +1,5 @@
 # Weather on the map: the hourly forecast for the light's moment gives an overcast, wet, rainy or stormy look.
-# Today uses the hour now; another day uses the selected stop's hour. A drop or bolt marks the moon button, and the
+# It is the weather now (like the light), whichever visit day is open. A drop or bolt marks the moon button, and the
 # rain freezes when the map rests. Run from tests/ with the site served at :8765. Writes rain_*.png.
 import asyncio,datetime,json,re,sys
 from helpers import route,SEED
@@ -16,7 +16,7 @@ def wx(h):
     if h==17: return ("Chance Rain Showers",40)
     if h in (18,19): return ("Rain Showers",85)
     return ("Mostly Sunny",5)
-PER=[{"startTime":T(d,h),"endTime":T(d,h+1) if h<23 else T(d,23).replace('23:00','23:59'),"probabilityOfPrecipitation":{"value":wx(h)[1]},"shortForecast":wx(h)[0]} for d in (D,'2026-12-20') for h in range(0,24)]
+PER=[{"startTime":T(d,h),"endTime":T(d,h+1) if h<23 else T(d,23).replace('23:00','23:59'),"probabilityOfPrecipitation":{"value":wx(h)[1]},"shortForecast":wx(h)[0]} for d in ('2026-12-18',D,'2026-12-20') for h in range(0,24)]
 async def r(rt):
     u=rt.request.url
     if 'themeparks.wiki' in u: return await rt.abort()
@@ -63,20 +63,14 @@ async def main():
         ctx,pg,errs=await open_at(b,D,'13:30',reduced=True);i=await pg.evaluate(INFO)
         vis=await pg.evaluate("getComputedStyle(document.querySelector('#rainfx i')).display")
         check(i['kind']=='rain' and not i['go'] and vis=='none','reduced motion: rain look without falling streaks');await ctx.close()
-        # another day: the selected stop's hour decides
-        ctx,pg,errs=await open_at(b,'2026-12-18','10:00')
-        await pg.clock.run_for(1000)
-        steps=await pg.evaluate("__map.STEPS.map(s=>s.time)")
-        def mins(t):
-            h,m=t.split(' ')[0].split(':');h=int(h)%12+(12 if 'PM' in t else 0);return h*60+int(m)
-        k=next((n for n,t in enumerate(steps) if t and 13*60+5<=mins(t)<14*60+55),None)
-        k2=next((n for n,t in enumerate(steps) if t and 9*60<=mins(t)<12*60),None)
-        print('  stops',steps[:3],'...',k,k2)
-        if k is not None and k2 is not None:
-            await pg.evaluate(f"__map.pick({k2})");await pg.wait_for_timeout(500);a=await pg.evaluate(INFO)
-            await pg.evaluate(f"__map.pick({k})");await pg.wait_for_timeout(500);z=await pg.evaluate(INFO)
-            check(a['kind']=='clear' and z['kind']=='rain',f'tomorrow: a morning stop is dry, an afternoon stop shows the forecast rain ({a["kind"]}, {z["kind"]})')
-        else: check(False,'found a morning and an afternoon stop')
+        # another visit day open: the map shows the weather now (like the light), whichever stop is selected
+        for hm,want in (('10:00','clear'),('13:30','rain')):
+            ctx,pg,errs=await open_at(b,'2026-12-18',hm)
+            n=await pg.evaluate("__map.STEPS.length")
+            await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(400);a=await pg.evaluate(INFO)
+            await pg.evaluate(f"__map.pick({n-1})");await pg.wait_for_timeout(400);z=await pg.evaluate(INFO)
+            check(a['kind']==want and z['kind']==want,f'Dec 19 visit open on Dec 18 at {hm}: {want} now, for any stop ({a["kind"]}, {z["kind"]})')
+            if hm=='10:00': await ctx.close()
         t=await pg.evaluate("__map.planText()");check(re.search(r'Sunrise 7:1[0-4] AM',t) and re.search(r'Sunset 5:3[1-5] PM',t),'My day shows sunrise and sunset for the visit day')
         await ctx.close()
         # beyond the forecast: no look at all

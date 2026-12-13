@@ -1,4 +1,4 @@
-# Map light follows the real sun over the park: morning, day, evening and night on the visit day (today: the clock),
+# Map light follows the real sun over the park right now: morning, day, evening and night from the clock, for any visit day,
 # a cool blue night with lit windows and street lights, and the moon button flips day/night until the light changes.
 # Run from tests/ with the site served at :8765. Writes daylight_*.png.
 import asyncio,datetime,sys
@@ -55,20 +55,23 @@ async def main():
                 j=await pg.evaluate(INFO);check(j['forced'] and j['night']=='','the choice survives a reload the same night')
             await ctx.close()
         check(res['17:25']['lit']>0.3,'at sunset the lights are coming on')
-        # another day (not today): the light follows the selected plan stop's time
-        ctx,pg,errs=await open_at(b,'10:00')
-        await pg.clock.set_fixed_time(datetime.datetime.fromisoformat('2026-12-10T10:00:00-05:00'))
-        await pg.reload()
-        for k in range(60):
-            await pg.wait_for_timeout(400)
-            if not await pg.is_visible('#loadmsg'): break
-        n=await pg.evaluate("__map.STEPS.length");t0=await pg.evaluate("__map.STEPS[0].time")
-        await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(300);a=await pg.evaluate(INFO)
-        await pg.evaluate(f"__map.pick({n-1})");await pg.wait_for_timeout(300);z=await pg.evaluate(INFO)
-        tl=await pg.evaluate(f"__map.STEPS[{n-1}].time")
-        print('  first stop',t0,a['phase'],'last stop',tl,z['phase'])
-        check(a['phase'] in ('morning','day') and a['alt']!=z['alt'],'planning ahead: the light follows the selected stop time')
-        await ctx.close()
+        # another visit day open (Dec 19) at 6:43 PM on Dec 13, after dusk (5:57 PM): the map is dark like outside,
+        # whichever stop is selected (Sergiy saw an evening-looking map then: it showed the 9 AM stop's low sun)
+        for hm,want in (('18:43','night'),('10:00','day')):
+            ctx,pg,errs=await open_at(b,'10:00')
+            await pg.clock.set_fixed_time(datetime.datetime.fromisoformat(f'2026-12-13T{hm}:00-05:00'))
+            await pg.reload()
+            for k in range(60):
+                await pg.wait_for_timeout(400)
+                if not await pg.is_visible('#loadmsg'): break
+            n=await pg.evaluate("__map.STEPS.length")
+            await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(300);a=await pg.evaluate(INFO)
+            await pg.evaluate(f"__map.pick({n-1})");await pg.wait_for_timeout(300);z=await pg.evaluate(INFO)
+            print('  Dec 13',hm,'first stop',a['phase'],round(a['alt'],1),'last stop',z['phase'])
+            check(a['phase']==want and z['phase']==want and abs(a['alt']-z['alt'])<0.5,f'visit on Dec 19 open at {hm} on Dec 13: {want} look from the clock, any stop')
+            if want=='night': check(a['night']=='1' and a['lit']==1,'after dusk: dark theme, lights on')
+            check(not errs,f'no page errors {errs[:2]}')
+            await ctx.close()
         # close-ups for the eye
         for hm in ('13:00','17:25','21:00'):
             ctx,pg,errs=await open_at(b,hm,f'daylight_zoom_{hm[:2]}.png',zoom=(470,300,2.4));await ctx.close()
