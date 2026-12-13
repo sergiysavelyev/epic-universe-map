@@ -56,7 +56,9 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, needs: [], food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [], keep: [] });
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, needs: [], food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [], keep: [], single: false });
+  assert.equal(P.normalize(PACK, { v: 1, rides: ['mine'], single: true }).setup.single, !!PACK.singleRider, 'single rider kept when the pack has it');
+  assert.equal(P.normalize(PACK, { v: 1, rides: ['mine'], single: 'yes' }).setup.single, false);
   assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.length);
 });
 
