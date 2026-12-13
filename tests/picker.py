@@ -54,8 +54,10 @@ async def main():
             check('Helios Grand hotel entrance' in body and 'Save my car' not in body,'arrival card: hotel entrance, no car button')
             check(await pg.evaluate("localStorage.getItem('epicMode')")=='standby' and 'Smart standby' in await pg.evaluate("__map.planText()"),'line type switched to standby')
             # mid-visit: finish the first ride, then swap rides
-            await pg.evaluate("__map.pick(1)");await pg.wait_for_timeout(300)
-            first=(await ids(pg))[1];await pg.click('#done');await pg.wait_for_timeout(1500)
+            # the first ride (the plan may start with lunch, depending on the time of day the test runs)
+            fk=await pg.evaluate("__map.STOPS.findIndex((s,k)=>k>0&&__map.PACK.attractions.some(a=>a.id===s.id&&a.kind==='ride'))")
+            await pg.evaluate(f"__map.pick({fk})");await pg.wait_for_timeout(300)
+            first=(await ids(pg))[fk];await pg.click('#done');await pg.wait_for_timeout(1500)
             await pg.click('#lySetup');await pg.wait_for_timeout(300);await mday(pg,'rides')
             check(await pg.is_disabled(f'[data-id="{first}"]'),f'finished stop {first} is locked in the picker')
             drop=[x for x in ['mine','mario','werewolf'] if x!=first][0]
@@ -68,7 +70,7 @@ async def main():
             # skip from the stop card
             n=await pg.evaluate("__map.STOPS.findIndex((s,k)=>k>0&&!document.querySelector('#l'+k).classList.contains('done'))")
             sid=(await ids(pg))[n];await pg.evaluate(f"__map.pick({n})");await pg.click('#now');await pg.wait_for_timeout(300)
-            await pg.click('[data-adj="skip"]');await pg.wait_for_timeout(1500)
+            await pg.click('[data-adj="rm"]');await pg.wait_for_timeout(1500)
             check(sid not in await ids(pg),f'Skip this stop removed {sid}')
             await pg.evaluate("document.getElementById('infoX').click()")
             # Express plan honours the picks and closes gaps

@@ -228,6 +228,8 @@ test('own stops: ride again, any mapped place, kept valid', () => {
   assert.equal(sb.dining, 'starbucks');
   assert.equal(sb.min, PACK.dining.places.find(p => p.id === 'starbucks').mealMin);
   assert.match(sb.id, /^place:starbucks@380,538$/);
+  const sb2 = P.placeStop(PACK, { n: 'Starbucks by The Oak & Star Tavern', base: 'Starbucks', k: 'Food', xy: [379.6, 538.2] });
+  assert.equal(sb2.id, sb.id, 'a told-apart label keeps the same id'); assert.equal(sb2.dining, 'starbucks'); assert.equal(sb2.name, 'Starbucks by The Oak & Star Tavern');
   const shop = P.placeStop(PACK, { n: 'Mario Motors', k: 'Shop', xy: [437, 698] });
   assert.equal(shop.min, 15); assert.equal(shop.dining, undefined);
   a = P.addStop(a, sb); a = P.addStop(a, sb); a = P.addStop(a, shop);

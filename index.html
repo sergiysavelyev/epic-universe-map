@@ -134,6 +134,7 @@ button:active{transform:scale(.95)}
 #pop a,#pop .go{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;font-weight:600;text-decoration:none;font-size:16px;border:1px solid var(--line);color:var(--ink);background:var(--bg)}
 #pop a.ph{background:#1a73e8;color:#fff;border-color:#1a73e8}
 #pop .go{width:100%;background:var(--act);color:#fff;border-color:var(--act)}
+#pop .rmv{display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;border-radius:12px;font-weight:600;font-size:16px;border:1px solid var(--line);background:transparent;color:var(--ink)}
 #pop small{display:block;color:var(--soft);font-size:12px;margin-top:8px}
 #toast span{flex:1;min-width:0}
 #toast button{background:#fff;color:#b3261e;border:0;font-weight:600;min-height:42px}
@@ -1212,9 +1213,11 @@ const PLANSETUP = (function () {
   function normalizeKeep(list) { return Array.isArray(list) ? [...new Set(list.filter(x => typeof x === 'string' && x).map(x => x.slice(0, 120)))].slice(0, 60) : []; }
 
   function placeStop(pack, d) {
-    const key = String(d.n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '@' + Math.round(d.xy[0]) + ',' + Math.round(d.xy[1]);
+    // d.base = the place's own name when d.n is a told-apart label ("Starbucks by ..."): ids and dining matches use it
+    const base = d.base || d.n;
+    const key = String(base).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '@' + Math.round(d.xy[0]) + ',' + Math.round(d.xy[1]);
     const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-    const din = places(pack).find(p => nm(p.osm || p.name) === nm(d.n) || nm(p.name) === nm(d.n));
+    const din = places(pack).find(p => nm(p.osm || p.name) === nm(base) || nm(p.name) === nm(base));
     const s = { id: 'place:' + key, name: String(d.n), kind: d.k || '', xy: [d.xy[0], d.xy[1]], min: din ? din.mealMin : (STAY[d.k] || 10) };
     if (din) s.dining = din.id;
     return s;
@@ -1924,6 +1927,56 @@ const PARKSHARE = (function () {
   return { dayText, planFile, readPlanFile, fileName, MAX_FILE };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKSHARE;
+
+/* Telling places with the same name apart (two Starbucks, several restrooms): pure functions, no DOM.
+ * Each place that shares its name gets "<name> by <nearest landmark>", using the nearest landmark that is closer to
+ * it than to any of its namesakes; if none works, "<name> (<compass side>)". A park pack may set its own labels.
+ * Unit tests: tests/test_names.mjs. Inlined into the app by build.py (/*__NAMES_CORE__*\/).
+ */
+const PARKNAMES = (function () {
+  const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const dist = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
+  const SIDES = ['east', 'north-east', 'north', 'north-west', 'west', 'south-west', 'south', 'south-east'];
+  // map y grows to the south
+  const side = (dx, dy) => SIDES[((Math.round(Math.atan2(-dy, dx) / (Math.PI / 4)) % 8) + 8) % 8];
+  const keyOf = (n, xy) => norm(n) + '@' + Math.round(xy[0]) + ',' + Math.round(xy[1]);
+
+  /* items: [{ n, xy }] places to label; anchors: [{ n, xy }] landmarks (rides, restaurants, statues...).
+   * o = { maxM: furthest landmark to use (map metres, default 150), overrides: { 'name@x,y' (rounded): label } }
+   * Returns labels in item order; names that are not shared come back unchanged. */
+  function distinct(items, anchors, o) {
+    o = o || {};
+    const maxM = o.maxM || 150, ov = o.overrides || {};
+    const out = (items || []).map(it => it.n);
+    const groups = {};
+    (items || []).forEach((it, i) => { const k = norm(it.n); if (k && Array.isArray(it.xy)) (groups[k] = groups[k] || []).push(i); });
+    const dup = new Set(Object.keys(groups).filter(k => groups[k].length > 1));
+    const ok = (anchors || []).filter(a => a && a.n && Array.isArray(a.xy) && !dup.has(norm(a.n)));
+    for (const k of dup) {
+      const g = groups[k];
+      for (const i of g) {
+        const it = items[i], own = ov[keyOf(it.n, it.xy)];
+        if (own) { out[i] = own; continue; }
+        const c = ok.filter(a => norm(a.n) !== k).map(a => ({ a, m: dist(a.xy, it.xy) })).filter(x => x.m <= maxM)
+          .sort((x, y) => x.m - y.m).find(x => g.every(j => j === i || dist(x.a.xy, items[j].xy) > x.m));
+        if (c) out[i] = `${it.n} by ${c.a.n}`;
+      }
+      // still the same label twice (or no landmark): the compass side from the middle of the group
+      const seen = {};
+      g.forEach(i => { const l = norm(out[i]); (seen[l] = seen[l] || []).push(i); });
+      for (const l in seen) {
+        const s = seen[l];
+        if (s.length < 2) continue;
+        const cx = s.reduce((a, i) => a + items[i].xy[0], 0) / s.length, cy = s.reduce((a, i) => a + items[i].xy[1], 0) / s.length;
+        const lab = s.map(i => `${out[i]} (${side(items[i].xy[0] - cx, items[i].xy[1] - cy)})`);
+        s.forEach((i, j) => { out[i] = new Set(lab.map(norm)).size === lab.length ? lab[j] : `${out[i]} (${j + 1})`; });
+      }
+    }
+    return out;
+  }
+  return { norm, keyOf, distinct };
+})();
+if (typeof module === 'object' && module.exports) module.exports = PARKNAMES;
 
 /* Where the sun is over a park at a given moment, and how much daylight that gives the map.
  * Pure functions, no DOM, no network. The park's latitude, longitude and time zone come from its pack.
@@ -3190,6 +3243,7 @@ function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const box
 function xray(){if(cam.t>=0.05){ctx.save();ctx.globalAlpha=0.5;for(const pp of activePaths()){path(pp,0.2);ctx.setLineDash([6,7]);ctx.strokeStyle='#e0342b';ctx.lineWidth=2.5;ctx.stroke()}ctx.restore();ctx.setLineDash([])}
   for(const p of activePaths()){let acc=0;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const fl=ANIM.on?(ANIM.t*9)%30:0;let d=((15+fl-acc)%30+30)%30;
     while(d<L){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;const s0=P(x,y,0.3),s1=P(x+(b[0]-a[0])/L,y+(b[1]-a[1])/L,0.3);if(s0[0]!==-9999&&s1[0]!==-9999){const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);const k=5;ctx.save();ctx.translate(s0[0],s0[1]);ctx.rotate(ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(-k*.7,-k*.75);ctx.lineTo(-k*.3,0);ctx.lineTo(-k*.7,k*.75);ctx.closePath();ctx.fill();ctx.restore()}d+=30}acc+=L}}}
+const ITRASH='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 12.5h9l1-12.5M10.3 11v5M13.7 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ANIM={on:false,t:0,last:performance.now(),timer:0};let TW=null;
 const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
@@ -3348,7 +3402,7 @@ function applyAdds(){for(let k=CSTOPS.length-1;k>=BASEN;k--)delete CIDX[CSTOPS[k
     if(x.again){const bi=CIDX[x.again];if(bi===undefined||bi>=BASEN)continue;const b=CSTEPS[bi],n=+x.id.split(':').pop();
       CSTOPS.push({id:x.id,xy:CSTOPS[bi].xy.slice(),ref:x.again,after:x.after});
       CSTEPS.push(Object.assign({},b,{short:`${b.short} · ride ${n}`,badge:'Ride again',again:n,desc:`Ride number ${n} of ${esc(b.title)} today.${MODE==='standby'||!PACK.lineSkip||!PACK.lineSkip.repeatNote?'':' '+esc(PACK.lineSkip.repeatNote)} ${b.desc}`}))}
-    else{const din=x.dining?PLANSETUP.place(PACK,x.dining):null,k=(x.kind||'place').toLowerCase();
+    else{const din=x.dining?PLANSETUP.place(PACK,x.dining):null,k=(x.kind||'place').toLowerCase();if(Array.isArray(x.xy))x.name=dispName(x.name,x.xy);
       CSTOPS.push({id:x.id,xy:x.xy.slice(),place:x,after:x.after});
       CSTEPS.push({time:'',type:'go',badge:x.kind||'Stop',title:esc(x.name),short:esc(x.name),walk:1,meta:'',own:true,
         desc:`Your own stop${din?`: ${esc(din.food)}`:''}. The plan keeps about ${x.min} min here${din?` plus a ~${din.typicalWait} min line at busy times`:''} (estimate).`,
@@ -3563,11 +3617,11 @@ function render(){alertsSync();const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
   else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
-  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:var(--act);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M6 12.6l3.8 3.8L18 8.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mark done now</button>${dn?'':STOPS[i].place||STOPS[i].ref?'<button type="button" data-adj="rm" class="rm"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 12.5h9l1-12.5M10.3 11v5M13.7 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Remove this stop</button>':'<button type="button" data-adj="skip">Skip this stop</button>'}</div>`;
+  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:var(--act);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M6 12.6l3.8 3.8L18 8.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mark done now</button>${dn?'':'<button type="button" data-adj="rm" class="rm">'+ITRASH+'Remove this stop</button>'}</div>`;
   document.getElementById('infoBody').innerHTML=body;
   planLine();
   list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('')+`<li class="addrow"><button type="button" id="listAdd">${IPLUS}Add a stop</button></li>`;
-  document.getElementById('listAdd').onclick=e=>{e.stopPropagation();openSetup(false);DRAFT.q='';goPage('add')};
+  document.getElementById('listAdd').onclick=e=>{e.stopPropagation();openSetup(false);DRAFT.q='';DRAFT.quick=true;goPage('add')};
   list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();if(MODE==='standby')replan();render()}});
   // tapping a stop in the list shows that stop at the top of the same card (actions included); the card stays open
   list.querySelectorAll('li:not(.addrow)').forEach((el,k)=>{const go=()=>{pick(k);info.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'})};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
@@ -3582,10 +3636,11 @@ function openPop(i){const s=STEPS[i],P0=proj(),dn=DONE[i]!==undefined;const [la,
   const q=encodeURIComponent('Epic Universe '+s.title+' entrance');
   const tm=dn?'Done '+fmt(DONE[i]):(P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
   document.getElementById('popB').innerHTML=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${tm}</b></div>${(()=>{const x=liveFor(i),lv=liveText(x);if(!lv)return '';const ns=nextShow(x);return `<p>Now: <span class="lv ${lv.c}">${lv.t}</span>${ns&&ns.length>1?' · later '+ns.slice(1,4).map(hm).join(', '):''}</p>`})()}<p><b>Look for:</b> ${s.cue}</p>
-   <div class="lk"><a class="ph" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Photos of the entrance</a><button class="go" type="button" id="popGo">Show my route here</button><button class="go" type="button" id="popWalk">Walk here now</button></div>
+   <div class="lk"><a class="ph" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Photos of the entrance</a><button class="go" type="button" id="popGo">Show my route here</button><button class="go" type="button" id="popWalk">Walk here now</button>${i>0&&!dn?`<button type="button" class="rmv" id="popRm">${ITRASH}Remove this stop</button>`:''}</div>
 `;
   info.classList.remove('open');toast.classList.remove('show');pop.style.display='block';
-  document.getElementById('popGo').onclick=()=>{pop.style.display='none';S.custom=null;custEl.style.display='none';pick(i)};document.getElementById('popWalk').onclick=()=>{pop.style.display='none';startCustom({n:s.title,k:'Ride',xy:STOPS[i].xy,step:i})}}
+  document.getElementById('popGo').onclick=()=>{pop.style.display='none';S.custom=null;custEl.style.display='none';pick(i)};document.getElementById('popWalk').onclick=()=>{pop.style.display='none';startCustom({n:s.title,k:'Ride',xy:STOPS[i].xy,step:i})};
+  const rm=document.getElementById('popRm');if(rm)rm.onclick=()=>{pop.style.display='none';const k=STOPS.findIndex(x=>x.id===STOPS[i].id);if(k>0)skipStop(k)}}
 document.getElementById('popX').onclick=()=>{pop.style.display='none'};
 
 /* ---------- live waits, ride status and show times (ThemeParks.wiki) ---------- */
@@ -3711,7 +3766,15 @@ const DEST=[];{const seen=new Set();const add=(n,k,xy,step)=>{const key=n+'|'+Ma
   for(const p of PTS){if(!p.n)continue;if(p.k==='r')add(p.n,'Play area',[p.x,p.y]);else if(p.k==='e')add(p.n,'Food',[p.x,p.y]);else if(p.k==='s')add(p.n,'Shop',[p.x,p.y]);else if(p.k==='k')add(p.n,'Lockers',[p.x,p.y]);else if(p.k==='h')add(p.n,'First aid',[p.x,p.y]);else if(p.k==='a')add(p.n+' statue','Landmark',[p.x,p.y])}
   for(const b of BLD){if(!b.n)continue;if(b.food)add(b.n,'Food',b.c);else if(/Portal/.test(b.n))add(b.n.replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ',''),'Gateway',b.c)}
   for(const f of F)if(f.k==='P'&&f.n)add(f.n,'Play area',cen(f.p));
-  WC.forEach((w,i)=>DEST.push({n:'Restroom',k:'Restroom',xy:[w.x,w.y]}));for(const L of LOTS)DEST.push({n:L.n,k:'Parking',xy:(PACK.lotGo&&PACK.lotGo[L.n])||cen(L.p)})}
+  WC.forEach((w,i)=>DEST.push({n:'Restroom',k:'Restroom',xy:[w.x,w.y]}));for(const L of LOTS)DEST.push({n:L.n,k:'Parking',xy:(PACK.lotGo&&PACK.lotGo[L.n])||cen(L.p)})
+  // the same place mapped twice (a building and a point) is one result
+  for(let i=DEST.length-1;i>0;i--){const d=DEST[i];if(DEST.some((e,j)=>j<i&&e.n===d.n&&e.k===d.k&&Math.hypot(e.xy[0]-d.xy[0],e.xy[1]-d.xy[1])<40))DEST.splice(i,1)}
+  // places that share a name (two Starbucks, the restrooms) are told apart by a landmark next to them, everywhere but the map labels
+  const IK=new Set(['Food','Shop','Play area','Lockers','First aid','Restroom']),items=DEST.filter(d=>IK.has(d.k));
+  const anchors=DEST.filter(d=>d.k!=='Restroom'&&d.k!=='Parking').map(d=>({n:d.step?STEPS[d.step].short:d.n,xy:d.xy}));
+  const lab=PARKNAMES.distinct(items,anchors,{overrides:PACK.placeLabels});items.forEach((d,i)=>{if(lab[i]!==d.n){d.base=d.n;d.n=lab[i]}})}
+// the shown name of a place: its told-apart label when it shares its name with another place
+function dispName(n,xy){try{const k=PARKNAMES.norm(n);let best=null,bd=40;for(const d of DEST){if(!d.base||(PARKNAMES.norm(d.base)!==k&&PARKNAMES.norm(d.n)!==k))continue;const m=Math.hypot(d.xy[0]-xy[0],d.xy[1]-xy[1]);if(m<bd){bd=m;best=d}}return best?best.n:n}catch(e){return n}}
 const KC={Car:'#1a73e8',Parking:'#55665e',Ride:'#0a84ff',Show:'#6a3fc2',Food:'#8d5a2b',Shop:'#4b2a8a',Restroom:'#0b4a7a',Lockers:'#55665e',"First aid":'#b3261e','Play area':'#c2185b',Gateway:'#636366',Landmark:'#9a6b00'};
 const findEl=document.getElementById('find'),fq=document.getElementById('fq'),fres=document.getElementById('fres'),custEl=document.getElementById('cust');
 function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short.toLowerCase():'security'):'stop '+(S.step-1)+' ('+STEPS[S.step-1].short+')',gps:false}}
@@ -3737,7 +3800,7 @@ function addStopFrom(d){
 /* Tap a labelled place on the map (food, WC, shop, lockers...): one action, Go there. It puts the place in the plan right
    after the last finished stop (before anything is done: right after arriving) and shows the route to it. A ride goes
    next the same way. Places that can't be stops (parking, gateways) just get a walking route. */
-function destFor(t){let best=null,bd=1e9;for(const d of DEST){if(t.k?d.k!==t.k:d.n!==t.n)continue;const m=Math.hypot(d.xy[0]-t.xy[0],d.xy[1]-t.xy[1]);if(m<bd){bd=m;best=d}}
+function destFor(t){let best=null,bd=1e9;for(const d of DEST){if(t.k?d.k!==t.k:(d.base||d.n)!==t.n)continue;const m=Math.hypot(d.xy[0]-t.xy[0],d.xy[1]-t.xy[1]);if(m<bd){bd=m;best=d}}
   return best&&bd<40?best:{n:t.n,k:t.k||'Place',xy:t.xy.slice()}}
 function lastDoneIdx(){let k=0,bt=-1;STOPS.forEach((s,i)=>{if(DONE[i]!==undefined&&DONE[i]>=bt){bt=DONE[i];k=i}});return k}
 function goThere(d){const ak=addKind(d);pop.style.display='none';
@@ -4235,7 +4298,9 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   if(b.dataset.padd!==undefined){const it=DRAFT._add&&DRAFT._add[+b.dataset.padd];if(!it)return;const s=PLANSETUP.placeStop(PACK,it.d),had=DRAFT.adds.find(y=>y.id===s.id);
     if(!had&&DRAFT.adds.filter(y=>!y.again).length>=20){say('Your day is full of extra stops. Remove one first.');sayClear(5000);return}DRAFT.pend=had?Object.assign({},had):s;goPage('where');return}
   if(b.dataset.after!==undefined){const x=DRAFT.pend;if(!x)return;const base=Object.assign({},x);delete base.after;
-    DRAFT.adds=b.dataset.after?PLANSETUP.insertStop(DRAFT.adds,base,b.dataset.after):PLANSETUP.addStop(PLANSETUP.removeStop(DRAFT.adds,x.id),base);DRAFT.flash=x.id;DRAFT.pend=null;DRAFT.q='';goPage('stops');return}
+    DRAFT.adds=b.dataset.after?PLANSETUP.insertStop(DRAFT.adds,base,b.dataset.after):PLANSETUP.addStop(PLANSETUP.removeStop(DRAFT.adds,x.id),base);DRAFT.flash=x.id;DRAFT.pend=null;DRAFT.q='';
+    if(DRAFT.quick){commitSetup();const k=STOPS.findIndex(st=>st.id===x.id);if(k>0){pick(k);info.scrollTo({top:0});say(`Added ${x.name}: stop ${k}, around ${STEPS[k].time}.`);sayClear(6000)}return}
+    goPage('stops');return}
   if(b.dataset.newday){if(DRAFT.newDay){DRAFT.newDay=false;DRAFT.date=VDAY.date;DRAFT.rides=new Set(SETUP.rides)}else draftNewDay();setupGo.textContent=DRAFT.newDay?'Start over':'Update plan';drawSetup('[data-newday]')}
   else if(b.dataset.preset){DRAFT.rides=new Set(PLANSETUP.presetIds(PACK,b.dataset.preset,DRAFT.riderIn,DRAFT.needs));drawSetup(`[data-preset="${b.dataset.preset}"]`)}
   else if(b.dataset.h!==undefined){DRAFT.riderIn=PACK.riderHeights[+b.dataset.h].in;drawSetup(`[data-h="${b.dataset.h}"]`)}
@@ -4288,9 +4353,9 @@ function skipStop(i){const c=STOPS[i],id=c.id,name=STEPS[i].short,own=!!(c.place
   else if(c.place)SETUP.adds=PLANSETUP.removeStop(SETUP.adds,id);
   else{SETUP.rides=SETUP.rides.filter(x=>x!==id);SETUP.adds=PLANSETUP.setRideTimes(SETUP.adds,id,1)}
   applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();focus(S.step);
-  say(own?`Removed ${name} from your day.`:`Skipped ${name}. Add it back under My day.`);sayClear(7000);
+  say(own?`Removed ${name} from your day.`:`Removed ${name}. Tick it back on under My day.`);sayClear(7000);
   // Undo puts the day back exactly as it was
-  nudge(`<span><span class="tl"><b>${own?'Removed':'Skipped'}</b> ${esc(name)}</span><small>${own?'The rest of your day is re-timed.':'Re-timed without it. It stays in My day to add back.'}</small></span>`,'Undo',()=>{SETUP.rides=before.rides;SETUP.adds=before.adds;applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();const k=STOPS.findIndex(s=>s.id===id);if(k>=0){pick(k)}say(`${name} is back in your day.`);sayClear(5000)})}
+  nudge(`<span><span class="tl"><b>Removed</b> ${esc(name)}</span><small>${own?'The rest of your day is re-timed.':'Re-timed without it. Tick it back on under My day.'}</small></span>`,'Undo',()=>{SETUP.rides=before.rides;SETUP.adds=before.adds;applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();const k=STOPS.findIndex(s=>s.id===id);if(k>=0){pick(k)}say(`${name} is back in your day.`);sayClear(5000)})}
 /* add a stop to the day: any ride, show or mapped place from search. A ride already in the plan is planned once more. */
 const NOADD=new Set(['Car','Parking','Gateway']);
 function addKind(d){if(!d||NOADD.has(d.k)||/^Nearest /.test(d.n))return null;if(d.sid)return ATTR[d.sid]?'attr':null;return 'place'}
@@ -4358,7 +4423,7 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(info.classList.contains('open')){info.classList.remove('open');return true}
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={openPop,daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>

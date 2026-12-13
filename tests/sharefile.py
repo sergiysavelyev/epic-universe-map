@@ -81,7 +81,7 @@ async def main():
         check('stardust' in st['s']['rides'] and 'mario' in st['s']['rides'] and 'cirque' not in st['s']['rides'] and 'carousel' not in st['s']['rides'], 'the picks come from the shared day, minus the one that clashes with your needs')
         check([a['id'] for a in st['s']['adds']][-1] == 'place:starbucks@376,538', 'own stops come along')
         check('Shared day added' in st['msg'], 'a note confirms it: ' + st['msg'])
-        check('Starbucks' in await pg.evaluate("__map.STEPS.map(s=>s.short)"), 'Starbucks is a stop on the map plan')
+        check(any(x.startswith('Starbucks') for x in await pg.evaluate("__map.STEPS.map(s=>s.short)")), 'Starbucks is a stop on the map plan')
         await pg.screenshot(path='/tmp/share-imported.png')
         # a file that isn't a plan, opened while the app runs
         await pg.evaluate("window.__pf.forEach(f=>f({text:'{\"hello\":1}'}));0"); await pg.wait_for_timeout(700)

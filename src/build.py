@@ -15,6 +15,7 @@ t=t.replace('/*__CROWD_CORE__*/',open('core/crowd.js',encoding='utf-8').read())
 t=t.replace('/*__LIVE_CORE__*/',open('core/live.js',encoding='utf-8').read())
 t=t.replace('/*__ALERTS_CORE__*/',open('core/alerts.js',encoding='utf-8').read())
 t=t.replace('/*__SHARE_CORE__*/',open('core/share.js',encoding='utf-8').read())
+t=t.replace('/*__NAMES_CORE__*/',open('core/names.js',encoding='utf-8').read())
 t=t.replace('/*__SUN_CORE__*/',open('core/sun.js',encoding='utf-8').read())
 # Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
 PARKDIR='../parks/epic-universe/'
@@ -82,6 +83,7 @@ if os.path.exists(PARKDIR+'places.json'):
         return '|'.join(f)
     data='\n'.join(_fix(l) for l in data.split('\n'))
     PACK['approx']=[{k:a[k] for k in ('n','k','xy','where') if k in a} for a in PL.get('approx',[])]
+    if PL.get('labels'): PACK['placeLabels']=PL['labels']
 stops=json.load(open('stops.json')); legs=json.load(open('legs.json'))
 for l in legs: l['path']=[[round(p[0],1),round(p[1],1)] for p in l['path']]
 W=lambda m: max(1,math.ceil(m/65))

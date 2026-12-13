@@ -189,9 +189,11 @@ const PLANSETUP = (function () {
   function normalizeKeep(list) { return Array.isArray(list) ? [...new Set(list.filter(x => typeof x === 'string' && x).map(x => x.slice(0, 120)))].slice(0, 60) : []; }
 
   function placeStop(pack, d) {
-    const key = String(d.n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '@' + Math.round(d.xy[0]) + ',' + Math.round(d.xy[1]);
+    // d.base = the place's own name when d.n is a told-apart label ("Starbucks by ..."): ids and dining matches use it
+    const base = d.base || d.n;
+    const key = String(base).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '@' + Math.round(d.xy[0]) + ',' + Math.round(d.xy[1]);
     const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-    const din = places(pack).find(p => nm(p.osm || p.name) === nm(d.n) || nm(p.name) === nm(d.n));
+    const din = places(pack).find(p => nm(p.osm || p.name) === nm(base) || nm(p.name) === nm(base));
     const s = { id: 'place:' + key, name: String(d.n), kind: d.k || '', xy: [d.xy[0], d.xy[1]], min: din ? din.mealMin : (STAY[d.k] || 10) };
     if (din) s.dining = din.id;
     return s;
