@@ -3706,6 +3706,7 @@ function planHTML(){const prg=dayProgress(),p=PLANINFO,H=HOURS,stand=MODE==='sta
   for(const n of notes)h+=`<p class="dnote">${n}</p>`;
   const S=PLANSETUP.seasonFor(PACK,VDAY.date);if(S)h+=`<p class="dsm">${esc(S.name)}${S.holiday?'':' until '+esc(PLANSETUP.dayLabel(S.to,TODAY()))} · the map's festive touch is illustrative, not the park's decor</p>`;
   const pc=lineCur().pace;if(liveDay()&&pc)h+=`<p class="dnote">Lines are moving about ${Math.round((pc-1)*100)}% slower than posted today, from your own time in line (estimate). The rest of the day is planned for that. <button type="button" class="dlink" data-pace="0">Use posted waits</button></p>`;
+  if(liveToday())h+=`<p class="dsm">Waits on the map are today's live waits; this day is planned with typical waits.</p>`;
   h+=`<p class="dsrc">${liveAgo()}</p>`;return h}
 function planLine(){const el=document.getElementById('plan');if(el)el.innerHTML=planHTML()}
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}applyAdds();const b=document.getElementById('lyMode')||document.createElement('b');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
@@ -3713,12 +3714,12 @@ function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}appl
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
 function render(){alertsSync();const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
   const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
-  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?(gpsWalkM(i)!==null&&!dn?'':'walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}<span class="gw">${gwText(i,dn,P0.k>=0&&!dn)}</span></span></span>`;
+  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}${liveToday()?' now':''}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?(gpsWalkM(i)!==null&&!dn?'':'walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}<span class="gw">${gwText(i,dn,P0.k>=0&&!dn)}</span></span></span>`;
   doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');
   const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
-  {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">Now: <span class="lv ${lv.c}">${lv.t}</span>${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:14px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
+  {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">${liveToday()?'Right now (today)':'Now'}: <span class="lv ${lv.c}">${lv.t}</span>${liveToday()?` <span style="color:var(--soft)">· your ${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))} plan uses typical waits</span>`:''}${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:14px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
   body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}${lookNote(i)}`;
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
@@ -3741,7 +3742,7 @@ function ll(xy){return [LAT0-(xy[1]+Y0)/KY,LON0+(xy[0]+X0)/KX]}
 function openPop(i){const s=STEPS[i],P0=proj(),dn=DONE[i]!==undefined;const [la,lo]=ll(STOPS[i].xy);
   const q=encodeURIComponent('Epic Universe '+s.title+' entrance');
   const tm=dn?'Done '+fmt(DONE[i]):(P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
-  document.getElementById('popB').innerHTML=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${tm}</b></div>${(()=>{const x=liveFor(i),lv=liveText(x);if(!lv)return '';const ns=nextShow(x);return `<p>Now: <span class="lv ${lv.c}">${lv.t}</span>${ns&&ns.length>1?' · later '+ns.slice(1,4).map(hm).join(', '):''}</p>`})()}<p><b>Look for:</b> ${s.cue}</p>
+  document.getElementById('popB').innerHTML=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${tm}</b></div>${(()=>{const x=liveFor(i),lv=liveText(x);if(!lv)return '';const ns=nextShow(x);return `<p>${liveToday()?'Right now (today)':'Now'}: <span class="lv ${lv.c}">${lv.t}</span>${ns&&ns.length>1?' · later '+ns.slice(1,4).map(hm).join(', '):''}</p>`})()}<p><b>Look for:</b> ${s.cue}</p>
    <div class="lk"><a class="ph" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Photos of the entrance</a><button class="go" type="button" id="popGo">Show my route here</button><button class="go" type="button" id="popWalk">Walk here now</button>${i>0&&!dn?`<button type="button" class="rmv" id="popRm">${ITRASH}Remove this stop</button>`:''}</div>
 `;
   info.classList.remove('open');toast.classList.remove('show');pop.style.display='block';
@@ -3752,7 +3753,10 @@ document.getElementById('popX').onclick=()=>{pop.style.display='none'};
 /* ---------- live waits, ride status and show times (ThemeParks.wiki) ---------- */
 const LID=PACK.live.entityId;const LIVE={t:0,map:{},err:''};
 const norm=s=>String(s||'').toLowerCase().replace(/[™®]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-function liveFor(i){return liveDay()&&LIVE.map[norm(STEPS[i].title)]||null}
+// waits and status to show for a stop. On the visit day they also drive the plan; for another day the plan uses typical
+// waits, but today's live waits are still shown while the park is open now, labelled as today's (liveToday()).
+function liveFor(i){const x=LIVE.map[norm(STEPS[i].title)]||null;if(!x)return null;return liveDay()||liveToday()?x:null}
+function liveToday(){return !liveDay()&&!!LIVE.t&&!LIVE.off&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')}
 function nextShow(x){if(!x||!x.showtimes)return null;const now=Date.now();const n=x.showtimes.map(s=>new Date(s.startTime).getTime()).filter(v=>v>now-60000).sort((a,b)=>a-b);return n.length?n:null}
 const hm=ms=>{const d=new Date(ms);return fmt(d.getHours()*60+d.getMinutes())};
 function liveText(x){if(!x)return null;const st=x.status;if(st==='DOWN')return {t:'Down now',c:'dn',short:'Down'};if(st==='CLOSED')return {t:'Closed now',c:'dn',short:'Closed'};if(st==='REFURBISHMENT')return {t:'Closed for refurbishment',c:'dn',short:'Refurb'};
