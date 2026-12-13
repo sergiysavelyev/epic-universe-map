@@ -25,6 +25,10 @@ if [ "$1" = "app" ]; then
   if grep -q "lite.html" "$WWW/index.html"; then
     echo "The app links to the old lite map. The app ships only the 3D map; remove the link from src/template3d.html." >&2; exit 1
   fi
+  SCHEME=$(python3 -c "import json;print(json.load(open('app.json'))['scheme'])")
+  if ! grep -q "android:scheme=\"$SCHEME\"" "$ROOT/apps/mobile/android/app/src/main/AndroidManifest.xml"; then
+    echo "The Android app doesn't open $SCHEME:// links. Add the intent filter in AndroidManifest.xml (see src/app.json)." >&2; exit 1
+  fi
   cp "$ROOT/park.json" "$WWW/park.json"
   cp "$THREE/build/three.min.js" "$WWW/vendor/three/build/"
   cp "$THREE/examples/js/loaders/GLTFLoader.js" "$WWW/vendor/three/examples/js/loaders/"
@@ -34,4 +38,5 @@ if [ "$1" = "app" ]; then
 fi
 python3 build.py template3d.html ../index.html
 python3 build.py template.html ../lite.html
+python3 build_day.py ../day.html
 echo "Done. Test locally: python3 -m http.server 8765  (from the repo root), then open http://localhost:8765/"

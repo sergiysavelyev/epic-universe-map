@@ -22,6 +22,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Shared day links: parkloop://day?p=... (the plan is inside the link; nothing is fetched).
+                 The web page a shared link opens (day.html) hands it over with an Android intent link.
+                 Scheme must match "scheme" in src/app.json (checked by ./build.sh app). -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="parkloop" android:host="day" />
+            </intent-filter>
+
         </activity>
 
         <!-- Day alerts: watches location in the background on the visit day only, for the alerts

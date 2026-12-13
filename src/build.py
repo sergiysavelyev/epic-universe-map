@@ -112,5 +112,8 @@ for i,(sid,tm,ty,badge,title,short,desc) in enumerate(S):
 park=open('parking.txt',encoding='utf-8').read().strip()
 extra=open('extra.txt',encoding='utf-8').read().strip()
 out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__BUILD__',BUILD).replace('__PARKS__',json.dumps(PARKS,ensure_ascii=False,separators=(',',':'))).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
+# app-wide settings for the page (share link page, link scheme); park data stays in the park pack
+APPCFG=json.load(open('app.json',encoding='utf-8'));APPCFG.pop('_about',None)
+out=out.replace('__APPCFG__',json.dumps(APPCFG,ensure_ascii=False,separators=(',',':')))
 open(OUT,'w',encoding='utf-8').write(out)
 print('built',len(out))
