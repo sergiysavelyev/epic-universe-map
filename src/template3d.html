@@ -412,6 +412,7 @@ body{background:var(--bg)}
 .hpage .vhead p{margin:4px 0 0;color:var(--soft);font-size:16px}
 .hpage .vhead .pkick{margin:0 0 4px;color:var(--actink)}
 .hpage .row.info{font-weight:500}
+.hpage label.row{cursor:pointer}
 .hpage [tabindex="-1"]:focus{outline:none}
 .hpage .snote{margin:0 6px 16px;color:var(--soft);font-size:14px;line-height:1.4}
 .hpage .cta{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--act);color:#fff;font-size:17px;font-weight:600}
@@ -697,7 +698,7 @@ const RAW=`__DATA__`;
 const STOPS=__STOPS__;
 const LEGS=__LEGS__;
 const STEPS=__STEPS__;
-const PACK=__PACK__,APP=__APPCFG__;
+const PACK=__PACK__;
 const LAT0=PACK.geo.lat,LON0=PACK.geo.lon,KX=Math.cos(LAT0*Math.PI/180)*111320,KY=110574,X0=PACK.geo.x0,Y0=PACK.geo.y0;
 
 const F=[],PTS=[];
@@ -1934,15 +1935,14 @@ const SICO={alerts:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 
   share:'<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'};
 /* Share the day with the group: plain text through the phone's share sheet (Capacitor Share in the app, Web Share in a
    browser, else the clipboard). Nothing is uploaded by this app and no account is needed; live posted waits stay out. */
-function dayShareText(){const stops=STEPS.map((s,k)=>({time:DONE[k]!==undefined?fmt(DONE[k]):s.time,name:k===0?(ARR?ARR.label:s.short):s.short,
+function dayShareText(withFile){const stops=STEPS.map((s,k)=>({time:DONE[k]!==undefined?fmt(DONE[k]):s.time,name:k===0?(ARR?ARR.label:s.short):s.short,
     kind:k===0?'start':s.own?'own':s.type==='show'?'show':s.type==='food'?'food':'ride',done:DONE[k]!==undefined}));
   return PARKSHARE.dayText({park:PACK.name,date:PLANSETUP.dayLabel(VDAY.date,TODAY())+(PLANSETUP.dayLabel(VDAY.date,TODAY())===VDAY.date?'':' ('+VDAY.date+')'),hours:hoursText(HOURS,true)+(HOURS.src==='typical'?' (usual hours)':''),stops,
-    mode:MODE==='standby'?'Smart standby plan':(PACK.lineSkip?PACK.lineSkip.name:'Fixed')+' plan',link:shareLink(),credit:'Planned with Parkloop, not affiliated with any theme park.'})}
-/* the plan itself, packed into a link a friend can open in their Parkloop (PARKSHARE.planToken). Your access needs, rider height,
-   finished stops, car spot and live waits stay on this phone; the link holds only what you picked and the planned times. */
+    mode:MODE==='standby'?'Smart standby plan':(PACK.lineSkip?PACK.lineSkip.name:'Fixed')+' plan',file:withFile?'The plan file is attached: open it with Parkloop to get this day on your phone.':'',credit:'Planned with Parkloop, not affiliated with any theme park.'})}
+/* the plan itself, as a small file a friend opens in their Parkloop (PARKSHARE.planFile). Your access needs, rider height,
+   finished stops, car spot and live waits stay on this phone; the file holds only what you picked and the planned times. */
 function sharedPlan(){return {park:PACK.id,date:VDAY.date,mode:MODE,setup:{rides:SETUP.rides,arrival:SETUP.arrival,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,food:SETUP.food,extra:SETUP.extra,adds:SETUP.adds||[],keep:SETUP.keep||[]},
   stops:STOPS.map((st,k)=>({ref:st.id,t:DONE[k]!==undefined?DONE[k]:pm(STEPS[k].time)}))}}
-function shareLink(){return APP.sharePage?PARKSHARE.planLink(APP.sharePage,PARKSHARE.planToken(sharedPlan())):''}
 /* opening a friend's shared day: their picks, meal, own stops, arrival and line type become this park's plan for that date.
    Your own access needs and rider height stay, so rides that don't suit your group are left out. */
 function sharedPreview(p){const st=p.setup,r=PLANSETUP.normalize(PACK,Object.assign({v:PLANSETUP.VERSION},st,{riderIn:SETUP.riderIn,needs:SETUP.needs})).setup;
@@ -1955,10 +1955,14 @@ function sharedPreview(p){const st=p.setup,r=PLANSETUP.normalize(PACK,Object.ass
 function importShared(p){const v=sharedPreview(p);SETUP=Object.assign({},v.setup,{v:PLANSETUP.VERSION});SETUP_FRESH=false;saveSetup();setHours();applyAdds();applyArrival();applyFood();PLANINFO.next=undefined;
   if(!setupEl.hidden){setupEl.hidden=true;DRAFT=null}openDay(p.date);if(v.mode!==MODE)setMode(v.mode);else{replan();render()}
   say(`Shared day added: ${v.summary}.${v.dropped?` Left out ${v.dropped} that ${v.dropped===1?"doesn't":"don't"} suit your group's access needs or height.`:''} Change it any time from My day.`);sayClear(9000);return v}
-async function shareDay(){const text=dayShareText(),P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
-  try{if(NATIVE&&P){await P.share({title:'Our park day',text,dialogTitle:'Share your day'});return}if(navigator.share){await navigator.share({title:'Our park day',text});return}}
+async function shareDay(){const plan=sharedPlan(),file=PARKSHARE.planFile(plan),name=PARKSHARE.fileName(plan),PF=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ParkFiles;
+  const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Share;
+  try{if(NATIVE&&PF&&file){await PF.share({name,text:file,message:dayShareText(true),title:'Our park day',dialogTitle:'Share your day'});return}
+    if(NATIVE&&P){await P.share({title:'Our park day',text:dayShareText(false),dialogTitle:'Share your day'});return}
+    if(file&&navigator.canShare&&typeof File==='function'){const f=new File([file],name,{type:'application/json'});if(navigator.canShare({files:[f]})){await navigator.share({title:'Our park day',text:dayShareText(true),files:[f]});return}}
+    if(navigator.share){await navigator.share({title:'Our park day',text:dayShareText(false)});return}}
   catch(e){if(e&&(e.name==='AbortError'||/cancel/i.test(String(e.message||e))))return}
-  try{await navigator.clipboard.writeText(text);say('Plan copied. Paste it into your group chat.')}catch(e){say('Sharing is not available on this device.')}sayClear(5000)}
+  try{await navigator.clipboard.writeText(dayShareText(false));say('Plan copied. Paste it into your group chat.')}catch(e){say('Sharing is not available on this device.')}sayClear(5000)}
 const IWALK='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M10 21l2-6 3 3v3M8 12l2-4h4l2 4 2 1M12 8l-1 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function goPage(p,keep){DRAFT.page=p;drawSetup(keep);setupBody.scrollTop=0}
 function setupBack(){if(!DRAFT||DRAFT.page==='hub')return false;goPage(SPARENT[DRAFT.page]||'hub',`[data-go="${DRAFT.page}"]`);return true}
@@ -2214,6 +2218,7 @@ const SHI={rides:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="t
   arrive:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M7.5 16v2.5M16.5 16v2.5M4 11h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   lines:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'};
 const IC={
+  file:'<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v7M9 14l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   share:'<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-2px"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   pen:'<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg>',
   chev:'<svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -2266,7 +2271,8 @@ function closePage(){if(location.hash==='#visit'&&history.state&&history.state.v
 function pageBack(){if(PG&&PG.kind==='add'&&PG.date){PG.date=null;drawPage();page.classList.add('in');page.scrollTop=0}else closePage()}
 function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
   if(s.kind==='add'&&!s.date){if(!s.mon)s.mon=ymOf(t);
-    h=`<h2 id="hPageH" tabindex="-1">Pick a day</h2>`+calHTML(s.mon,{min:t},'Pick the day of your visit')}
+    h=`<h2 id="hPageH" tabindex="-1">Pick a day</h2>`+calHTML(s.mon,{min:t},'Pick the day of your visit')+
+      `<div class="group"><label class="row" data-import="1">${IC.file}<span class="rt">Open a shared day<small>A plan file a friend sent you</small></span>${IC.chev}<input type="file" id="hImport" accept=".json,application/json" hidden></label></div>`}
   else if(s.kind==='add'){const on=PARKVISITS.on(V,s.date).map(v=>v.park);
     h=`<p class="pkick">${esc(WEEKDAY.format(U(s.date)))}</p><h2 id="hPageH" tabindex="-1">${esc(MDAY.format(U(s.date)))}</h2><div class="group">`;
     h+=PARKS.map(p=>{const dup=on.includes(p.id);return `<button type="button" class="row" data-pick="${esc(p.id)}"${p.map&&!dup?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${dup?' · already planned':p.map?'':' · coming later'}</small></span>${IC.chev}</button>`}).join('')+'</div>'}
@@ -2304,6 +2310,8 @@ page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG|
   else if(b.dataset.d){if(PG.kind==='add'){PG.date=b.dataset.d;drawPage();page.scrollTop=0}else moveVisit(PARKVISITS.find(V,PG.id),b.dataset.d)}
   else if(b.dataset.park){const v=PARKVISITS.find(V,PG.id);if(!v||v.park===b.dataset.park)return;V=PARKVISITS.update(V,v.id,{park:b.dataset.park});saveV();PG.id=v.date+'/'+b.dataset.park;drawPage();draw()}});
 $('hBack').onclick=pageBack;
+page.addEventListener('change',async e=>{if(e.target.id!=='hImport')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>PARKSHARE.MAX_FILE){say("That file is too big to be a Parkloop day plan.");return}let t='';try{t=await f.text()}catch(x){}openShared(t)});
 swipeAway(page,{dir:'right',onClose:()=>{if(PG&&PG.kind==='add'&&PG.date)pageBack();else{page.classList.remove('in');closePage()}}});
 $('hAddV').onclick=()=>openPage({kind:'add',date:null});
 
@@ -2323,19 +2331,24 @@ window.addEventListener('popstate',()=>{if(location.hash==='#map'){showMap();if(
 const homeB=$('lyHome');if(homeB)homeB.onclick=goHome;
 // a date changed from the plan's own sheet moves its visit too (old progress stays under the old date)
 window.HOME={toMap(){if(!home.hidden||location.hash!=='#map'){if(location.hash==='#visit')history.replaceState({v:'map'},'','#map');else if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap()}},dayMoved(park,from,to){const old=PARKVISITS.on(V,from).find(v=>v.park===park);V=PARKVISITS.add(V,to,park);
-  if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome,openShared(u){return openShared(u)}};
+  if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome,openShared(t){return openShared(t)}};
 // Android app: Back closes what is open first (map pop-ups and sheets one at a time), then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(App&&App.addListener)App.addListener('backButton',()=>{if(M&&(home.hidden||M.arOn||M.recapOpen||M.setupOpen)&&M.closeTop())return;if(!page.hidden){closePage();return}
     if(home.hidden){goHome();return}if(App.exitApp)App.exitApp()})}catch(e){}
-/* a shared day link (parkloop://day?p=..., from the link page on the web): show what it holds, then add it as a visit */
-function openShared(url){const p=PARKSHARE.readToken(PARKSHARE.tokenFrom(url));
-  if(!p){say("This shared day link is incomplete. Ask for the link again, or update Parkloop.");return false}
+/* a shared day file (made by Share this day): show what it holds, then add it as a visit. Opened with Parkloop from a chat app
+   or Files (ParkFiles plugin), or picked with "Open a shared day" on the add-a-visit page. The file is read on this phone only. */
+let lastShared='',lastSharedT=0;
+function openShared(text){if(text===lastShared&&Date.now()-lastSharedT<4000)return true;lastShared=text;lastSharedT=Date.now();
+  const p=PARKSHARE.readPlanFile(text);
+  if(!p){say("That file isn't a Parkloop day plan, or it's damaged. Ask for it again.");return false}
   const pk=parkOf(p.park);if(!pk.map||!M||M.PACK.id!==p.park){say(`That day is at ${pk.short===p.park?'a park':pk.short} that isn't in this version of Parkloop yet.`);return false}
-  if(M.setupOpen)M.closeSetup();const go=()=>openPage({kind:'share',plan:p});if(home.hidden){goHome();setTimeout(go,380)}else go();return true}
-try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;if(App){
-  if(App.addListener)App.addListener('appUrlOpen',e=>{if(e&&e.url)openShared(e.url)});
-  if(App.getLaunchUrl)Promise.resolve(App.getLaunchUrl()).then(r=>{if(r&&r.url&&PARKSHARE.tokenFrom(r.url))openShared(r.url)}).catch(()=>{})}}catch(e){}
+  if(M.setupOpen)M.closeSetup();const go=()=>openPage({kind:'share',plan:p});
+  if(!page.hidden){PG={kind:'share',plan:p};drawPage();page.scrollTop=0;return true}
+  if(home.hidden){goHome();setTimeout(go,380)}else go();return true}
+try{const PF=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ParkFiles;if(PF){
+  const got=r=>{if(r&&r.text)openShared(r.text);else if(r&&r.error)say("Parkloop couldn't read that file. Save it, then open it from Add a visit.")};
+  if(PF.addListener)PF.addListener('planFile',got);if(PF.takeIncoming)Promise.resolve(PF.takeIncoming()).then(got).catch(()=>{})}}catch(e){}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!page.hidden&&!(M&&M.setupOpen)){e.preventDefault();closePage()}});
 
 // start: on the map if the address says so (reload, or a link), else on the calendar

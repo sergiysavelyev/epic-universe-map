@@ -1,7 +1,0 @@
-{
-  "_about": "App-wide settings (not park data). sharePage = the small web page a shared day link opens (built by build_day.py into day.html on the website); scheme = the app's own link scheme (Android intent filter in apps/mobile/android/app/src/main/AndroidManifest.xml); androidTest = the current test APK. The app id comes from apps/mobile/capacitor.config.json.",
-  "name": "Parkloop",
-  "scheme": "parkloop",
-  "sharePage": "https://sergiysavelyev.github.io/epic-universe-map/day.html",
-  "androidTest": "https://github.com/sergiysavelyev/epic-universe-map/releases/download/android-test/park-day-map.apk"
-}

@@ -22,14 +22,20 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
-            <!-- Shared day links: parkloop://day?p=... (the plan is inside the link; nothing is fetched).
-                 The web page a shared link opens (day.html) hands it over with an Android intent link.
-                 Scheme must match "scheme" in src/app.json (checked by ./build.sh app). -->
+            <!-- Shared day plan files (.json, made by Share this day): "Open with Parkloop" from a chat
+                 app or Files, and "Share to Parkloop". The app checks the file and asks before it
+                 replaces a plan; the file is read once and never uploaded. See ParkFilesPlugin. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="parkloop" android:host="day" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
             </intent-filter>
 
         </activity>
