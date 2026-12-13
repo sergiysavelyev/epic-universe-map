@@ -43,6 +43,22 @@ button:active{transform:scale(.95)}
 #mapwrap{position:absolute;inset:0;overflow:hidden;background:#cdd8c3;touch-action:none}
 #map,#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
 #gl{pointer-events:none}
+/* rain on the map (forecast look): two layers of streaks that fall while the map animates and freeze when it rests */
+#rainfx{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .8s}
+#rainfx.on{opacity:var(--rain,.6)}
+#rainfx i{position:absolute;left:0;right:0;top:-256px;bottom:0;background-repeat:repeat;will-change:transform;animation:rainA .5s linear infinite paused}
+#rainfx i.b{top:-160px;animation:rainB .85s linear infinite paused;opacity:.7}
+#rainfx.go i{animation-play-state:running}
+@keyframes rainA{to{transform:translate3d(0,256px,0)}}
+@keyframes rainB{to{transform:translate3d(0,160px,0)}}
+#rainfx .fl{position:absolute;inset:0;background:#eef2ff;opacity:0}
+#rainfx.storm.go .fl{animation:flash 13s linear infinite}
+@keyframes flash{0%,88%{opacity:0}88.4%{opacity:.2}88.9%{opacity:.03}89.5%{opacity:.14}91%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){#rainfx i,#rainfx .fl{display:none}}
+.ctl #nightB{position:relative}
+#nightB .wxb{position:absolute;right:-5px;top:-5px;width:18px;height:18px;border-radius:50%;background:#2f6fd6;color:#fff;display:none;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+#nightB[data-wx] .wxb{display:grid}
+#nightB .wxb svg{width:12px;height:12px}
 #loadmsg{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);background:rgba(20,33,28,.9);color:#fff;border-radius:12px;padding:12px 16px;font-size:14px;pointer-events:auto}
 .ctl{position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));display:grid;gap:8px}
 .ctl button{width:42px;height:42px;min-height:42px;min-width:42px;padding:0;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
@@ -590,6 +606,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
 <div id="app">
 <div id="mapwrap">
   <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="rainfx" aria-hidden="true"><i></i><i class="b"></i><b class="fl"></b></div>
   <canvas id="map" aria-label="3D map of Universal Epic Universe with your walking route"></canvas>
   <div id="loadmsg" role="status">Loading 3D park…</div>
   <nav class="layers" aria-label="Map menu">
@@ -603,7 +620,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
     <button id="compass" type="button" aria-label="Compass: rotate map with phone" aria-pressed="false"><span id="cn" style="display:inline-block;line-height:1"><span style="display:block;width:0;height:0;margin:0 auto 1px;border-left:6px solid transparent;border-right:6px solid transparent;border-bottom:9px solid currentColor"></span>N</span></button>
     <button id="arB" type="button" aria-label="AR walking view: see your route through the camera">AR</button>
     <button id="loc" type="button" aria-label="Locate me" title="Locate me"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg></button>
-    <button id="nightB" type="button" aria-label="Day or night look (the map follows the sun)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg></button>
+    <button id="nightB" type="button" aria-label="Day or night look (the map follows the sun)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg><span class="wxb" aria-hidden="true"></span></button>
   </div>
   <div id="layersP" role="group" aria-label="Show on the map" hidden><button id="lyAll" aria-pressed="false" type="button" aria-label="Whole day: show every stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18.5h8.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5.5" cy="18.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18.5" cy="5.5" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>All stops</span></button><button id="lyFood" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M16.5 21V3c-2.2 1.2-3.5 3.6-3.5 7v3h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Food</span></button><button id="lyShop" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Shops</span></button><button id="lyWc" aria-pressed="true" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="4.5" r="1.9" fill="currentColor"/><circle cx="16.5" cy="4.5" r="1.9" fill="currentColor"/><path d="M5.5 8h4v6h-1v7h-2v-7h-1z" fill="currentColor"/><path d="M16.5 8c1.3 0 2 .6 2.3 1.6L20.5 15h-2v6h-4v-6h-2l1.7-5.4C14.5 8.6 15.2 8 16.5 8z" fill="currentColor"/><path d="M12 7v14" stroke="currentColor" stroke-width="1" opacity=".5"/></svg><span>Restrooms</span></button><div id="lyMe"><button id="lySeason" type="button" aria-pressed="true" aria-label="Seasonal marker on holidays"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l1.9 5.6 5.6 1.9-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.9z" fill="currentColor"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></svg><span>Seasonal</span></button><div id="lyMarks" role="radiogroup" aria-label="Your location marker"></div></div></div>
   <div id="gpsmsg" role="status"></div>
@@ -619,7 +636,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
       <p><b>Calendar and arrival:</b> the app opens on your calendar of park days. Home lists your upcoming visits. Tap one to open its plan; its pencil opens My day for that visit, moves it to another day on a small calendar, or removes it. Add a visit picks a day on the same calendar, then the park. The house button on the map goes back. A day that isn't today is planned from opening, or from the arrival time you set under <b>My day</b>, with typical waits; live waits and ride closures only apply on the day itself. Park icons are simple generic drawings, not park logos.</p>
       <p><b>Not pinned:</b> the nighttime spectacular, the Bowser Jr. challenge, character meets (Mario and Luigi, Peach, Toad, Donkey Kong, Toothless and friends, Dark Universe monsters). Their exact spots aren't in the map data.</p>
       <p><b>3D model:</b> built in Blender from the same survey footprints; roofs, window bands and materials are an artistic rendering, not exact facades.</p>
-      <p><b>Map light:</b> the light follows the real sun over the park (computed on your phone from the park's location): for today the clock now, for another day the time of the stop you have selected. Lit windows and street-light glows after dark are illustrative. The moon button switches between the day and night look until the next dusk or morning.</p>
+      <p><b>Map light:</b> the light follows the real sun over the park (computed on your phone from the park's location): for today the clock now, for another day the time of the stop you have selected. Morning, day, evening and night start at that date's real sunrise, sunset, dawn and dusk (My day shows sunrise and sunset). Lit windows and street-light glows after dark are illustrative. The moon button switches between the day and night look until the next dusk or morning.</p>
       <p><b>Live waits and show times:</b> <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Powered by ThemeParks.wiki</a>, which relays Universal's own posted times; refreshed every 5 minutes while the map is open (the provider updates about that often). Posted waits are the park's estimates and can lag a few minutes. With no signal the app keeps the last waits it saw for up to an hour, marked Offline, and the map, walking routes and GPS keep working because everything else is on the phone. In Smart standby, when a ride in your day near you drops well below its recent wait (or its usual wait), a <b>Ride now</b> notice offers to make it your next stop.</p>
       <p><b>Slow lines:</b> two signs, both estimates. When your next ride's posted wait climbs fast (at least 15 min and 40% above its recent low), a <b>Line climbing</b> notice says so and offers another ride first when the plan would pick one, or to skip it. With location on, the app notes when you reach a ride's entrance and the wait posted then; if you're still there well past it (more than 1.3 times the posted wait plus 10 min), a <b>Slow line</b> notice offers to plan the rest of the day for slower lines. Each ride you finish after reaching it adds your real wait; once two or more ran clearly slower than posted, the app offers the same. The day summary in My day says when the plan uses your pace, with a button to go back to the posted waits. Only times are kept, never your position, and only on this phone for that day.</p>
       <p><b>Weather and ride closures:</b> Smart standby reads the US National Weather Service hourly forecast for the park area. When thunderstorms or heavy rain are likely it plans outdoor rides, which close for lightning and sometimes heavy rain, before or after the storm, and indoor rides during it. A ride that goes down is planned again for after it is likely back: after the storm if weather is the likely cause, otherwise after a typical 30-minute breakdown. These are estimates; the park decides when rides reopen. When the live feed carries the park's own wait forecasts, they replace the typical-day crowd curve.</p>
@@ -632,7 +649,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
       <p><b>Parking:</b> lots and aisles are surveyed OpenStreetMap data; the walkway between Parking North and South is drawn where the lots leave a gap, so treat it as approximate. Save your car spot when you park; Find › My car walks you back.</p>
       <p><b>AR view:</b> tap <b>AR</b> and hold the phone up to see your route drawn on the ground through the camera, with an arrow to follow. It uses GPS and the compass, so it can be a few meters and 10 to 20 degrees off: follow the signs and watch where you walk. Camera images stay on your phone and are never saved or sent. AR closes after 5 minutes to save battery.</p>
       <p><b>Seasons:</b> when the park runs a seasonal event on your visit date (for Epic Universe: Universal Orlando Holidays, Nov 14, 2026 to Jan 3, 2027, from the park's announcement), the map gets a light seasonal touch: a frostier ground and small twinkling lights in the trees of the decorated lands. It is a mood, not a map of the real decorations. Dates live in the park pack and are checked against the park's announcements.</p>
-      <p><b>Night mode:</b> the moon button dims the map to warm tones for dark queues and evening walks; your route stays red.</p>
+      <p><b>Weather on the map:</b> when the hourly weather forecast for the park shows rain or thunderstorms likely, the map turns overcast, the paving looks wet with puddles, and rain falls; a thunderstorm darkens the sky with a rare soft flash. It uses the hour now for today and the selected stop's hour for another day, and only within the forecast range (about 7 days). A small drop or bolt on the moon button marks it. This is a forecast, an estimate, not the park's own call. Rain and flashes move only while the map moves, and not at all with reduced motion.</p>
       <p><b>Version:</b> __BUILD__</p>
       <p><b>GPS:</b> tap the locate button <svg class="iloc" width="14" height="14" viewBox="0 0 24 24" aria-label="locate button" role="img"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg> (lower right) and allow location; phone GPS is usually within 5 to 15 m.</p>
       <p><b>Moving the map:</b> drag to pan, pinch to zoom, twist two fingers to turn it, and drag two fingers up or down to tilt; the 2D button flattens it.</p>
@@ -715,6 +732,7 @@ function swipeAway(el,o){if(!el)return;let s=null;const ax=o.dir==='right'?'x':'
 /*__NAMES_CORE__*/
 /*__SUN_CORE__*/
 /*__MARK_CORE__*/
+/*__SKY_CORE__*/
 </script>
 <script>
 {
@@ -775,7 +793,7 @@ function path(p,z){ctx.beginPath();let pen=false;p.forEach(q=>{const s=P(q[0],q[
 function camUpdate(){const D=H/(2*Math.tan(FOV*Math.PI/360)*cam.s);const e=Math.min(Math.PI/2-0.012,Math.PI/2-cam.t);ct=Math.cos(cam.t);st=Math.sin(cam.t);
   const tx=cam.x-CX,tz=cam.y-CY,sa=Math.sin(cam.a),ca=Math.cos(cam.a);
   camera.position.set(tx+sa*D*Math.cos(e),Math.max(2,D*Math.sin(e)),tz+ca*D*Math.cos(e));camera.up.set(0,1,0);camera.lookAt(tx,0,tz);
-  camera.near=Math.max(0.5,D*0.015);camera.far=D*8+3000;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+  MPPU.value=2*D*Math.tan(FOV*Math.PI/360)/Math.max(1,H);camera.near=Math.max(0.5,D*0.015);camera.far=D*8+3000;camera.updateProjectionMatrix();camera.updateMatrixWorld();
   const half=Math.min(1100,Math.max(90,(Math.max(W,H)/cam.s)*0.75*(1+cam.t)));const sc=sun.shadow.camera;sc.left=-half;sc.right=half;sc.top=half;sc.bottom=-half;sc.near=1;sc.far=3000;sc.updateProjectionMatrix();
   sun.target.position.set(tx,0,tz);sun.position.set(tx+SUNDIR.x*1200,SUNDIR.y*1200,tz+SUNDIR.z*1200);sun.target.updateMatrixWorld()}
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),gplane=new THREE.Plane(new THREE.Vector3(0,1,0),0),hitp=new THREE.Vector3();
@@ -784,10 +802,19 @@ function ground(sx,sy){ndc.set(sx/W*2-1,-(sy/H)*2+1);ray.setFromCamera(ndc,camer
 
 /* ---------- water: animated ripples, depth colour and sky reflection ---------- */
 const UT={value:0};
+// weather on the map (see applySky): shared by the water and the wet ground
+const RAINU={value:0},CLOUDU={value:0},WETU={value:0},MPPU={value:1},WSKYU={value:C(0xa8b4c2)};
+const WETGLSL=`float wHash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float wNoise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.0-2.0*f);return mix(mix(wHash(i),wHash(i+vec2(1.0,0.0)),f.x),mix(wHash(i+vec2(0.0,1.0)),wHash(i+vec2(1.0,1.0)),f.x),f.y);}
+float puddle(vec2 p){float n=wNoise(p*0.085)*0.65+wNoise(p*0.29+7.3)*0.35;return smoothstep(0.56,0.7,n);}
+// rain rings: one drop per 1.6 m cell at a random spot and time, the ring grows and fades
+float ripple(vec2 p,float t){vec2 c=floor(p/1.6),q=fract(p/1.6)-0.5;float h=wHash(c);vec2 o=vec2(wHash(c+3.1),wHash(c+7.7))-0.5;float ph=fract(t*0.8+h);float d=length(q-o*0.5);return smoothstep(0.06,0.0,abs(d-ph*0.45))*(1.0-ph);}
+`;
 const WATER=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,extensions:{derivatives:true},
-  uniforms:{uT:UT,uDeep:{value:C(0x17587f)},uMid:{value:C(0x2f86b4)},uSky:{value:C(0xa8d3ec)},uSun:{value:SUNDIR.clone().normalize()}},
+  uniforms:{uT:UT,uRain:RAINU,uCloud:CLOUDU,uDeep:{value:C(0x17587f)},uMid:{value:C(0x2f86b4)},uSky:{value:C(0xa8d3ec)},uSun:{value:SUNDIR.clone().normalize()}},
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
-  fragmentShader:`uniform float uT;uniform vec3 uDeep,uMid,uSky,uSun;varying vec3 vW;
+  fragmentShader:`uniform float uT,uRain,uCloud;uniform vec3 uDeep,uMid,uSky,uSun;varying vec3 vW;
+${WETGLSL}
 // ripples: each wave fades out before it gets smaller than a few screen pixels, so a phone screen never
 // shows aliasing speckles (the map is often seen from far away, at 1-3 m per pixel)
 float f(float lam,float px){return 1.0-smoothstep(lam*0.12,lam*0.3,px);}
@@ -797,7 +824,8 @@ void main(){vec2 p=vW.xz;float px=length(fwidth(p));float amp=0.32;float e=0.2;
   vec3 v=normalize(cameraPosition-vW);float fr=pow(1.0-max(dot(n,v),0.0),4.0);
   float k=0.5+0.5*sin(p.x*0.045+p.y*0.03+uT*0.15);vec3 col=mix(uDeep,uMid,0.45+0.3*k);
   col=mix(col,uSky,clamp(fr,0.0,0.45));
-  float sp=pow(max(dot(reflect(-uSun,n),v),0.0),90.0);col+=vec3(1.0,0.97,0.9)*sp*0.4*f(8.0,px);
+  float sp=pow(max(dot(reflect(-uSun,n),v),0.0),90.0);col+=vec3(1.0,0.97,0.9)*sp*0.4*f(8.0,px)*(1.0-0.85*uCloud);
+  if(uRain>0.0)col=mix(col,uSky*1.15,ripple(p,uT)*uRain*0.55*f(1.6,px));
   gl_FragColor=linearToOutputTexel(vec4(col,0.96));}`});
 /* ---------- park model, trees, lamps, fountains, coasters ---------- */
 /* seasonal look: when the park runs a seasonal event on the visit date (pack.seasons, from the park's
@@ -902,11 +930,11 @@ new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=rende
     if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.map){m.map.anisotropy=aniso}}
       const top=o.parent&&o.parent.name&&o.parent.name.startsWith('G_')?o.parent.name:o.name;
       if(top.startsWith('G_')||o.name.startsWith('G_')){if(Array.isArray(o.material))o.material=o.material.map(m=>m.clone());else o.material=o.material.clone();mats.length=0;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));o.castShadow=top==='G_rock'||top==='G_bridge';o.receiveShadow=true;const off=LAYOFF[top];if(off){for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=off[0];m.polygonOffsetUnits=off[1]}}
-        if(top==='G_base'){for(const m of mats){m.color=C(0xa7b892)}}{const sw=top==='G_base'||top==='G_grass'||top.startsWith('G_land')?1:top==='G_plaza'||top==='G_paths'?0.5:0;if(sw)for(const m of mats){if(!m.color)continue;m.userData.c0=m.color.clone();m.userData.e0=m.emissive?m.emissive.clone():null;m.userData.sw=sw;SEASONMATS.base.push(m)}}
+        if(top==='G_base'){for(const m of mats){m.color=C(0xa7b892)}}{const sw=top==='G_base'||top==='G_grass'||top.startsWith('G_land')?1:top==='G_plaza'||top==='G_paths'?0.5:0;if(sw)for(const m of mats){if(!m.color)continue;m.userData.c0=m.color.clone();m.userData.e0=m.emissive?m.emissive.clone():null;m.userData.sw=sw;SEASONMATS.base.push(m);wetable(m,top==='G_plaza'||top==='G_paths'||top==='G_play'?1:0.4)}}
         // the endless ground plane wears the park ground's material (same tile phase, no vertex colours), so where
         // the two overlap or z-fight far away on a phone's depth buffer nothing changes colour while the map moves
         if(top==='G_base'&&!far.userData.base){const uv=far.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*750,uv.getY(i)*750);uv.needsUpdate=true;far.userData.base=1;
-          const fm=o.material.clone();fm.vertexColors=false;fm.userData={c0:fm.color.clone(),e0:fm.emissive?fm.emissive.clone():null,sw:1};SEASONMATS.base.push(fm);far.material=fm;far.receiveShadow=true}
+          const fm=o.material.clone();fm.vertexColors=false;fm.userData={c0:fm.color.clone(),e0:fm.emissive?fm.emissive.clone():null,sw:1};wetable(fm,0.4);SEASONMATS.base.push(fm);far.material=fm;far.receiveShadow=true}
         if(top==='G_water'){o.material=WATER;o.receiveShadow=false}}
       else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}}});
   scene.add(root);
@@ -1125,7 +1153,7 @@ function stepTween(){if(!TW)return;let k=(performance.now()-TW.t0)/TW.d;if(k>=1)
   cam.x=A.x+(B.x-A.x)*e;cam.y=A.y+(B.y-A.y)*e;cam.s=Math.exp(Math.log(A.s)+(Math.log(B.s)-Math.log(A.s))*e);cam.t=A.t+(B.t-A.t)*e;if(!headOn){cam.a=A.a+TW.da*e;comp()}
   if(k>=1)TW=null;else req()}
 function kick(){ANIM.last=performance.now();if(REDUCED){req();return}if(!ANIM.timer)tickAnim();req()}
-function tickAnim(){ANIM.timer=0;const now=performance.now();ANIM.on=!document.hidden&&parkLoaded&&now-ANIM.last<45000;if(!ANIM.on){req();return}ANIM.t=now/1000;req();ANIM.timer=setTimeout(tickAnim,40)}
+function tickAnim(){ANIM.timer=0;const now=performance.now();ANIM.on=!document.hidden&&parkLoaded&&now-ANIM.last<45000;rainGo();if(!ANIM.on){req();return}ANIM.t=now/1000;req();ANIM.timer=setTimeout(tickAnim,40)}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)kick()});
 
 const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fv=new THREE.Vector3(),_fs=new THREE.Vector3();
@@ -1456,7 +1484,7 @@ function riseNudge(now){if(MODE!=='standby')return false;const L=lineCur(),nx=ne
 function planHTML(){const prg=dayProgress(),p=PLANINFO,H=HOURS,stand=MODE==='standby';
   let h=prg.n&&prg.d>=prg.n?`<button type="button" class="rlink" data-recap="1">${ring(prg.d,prg.n)}Your day recap</button>`:'';
   const src=H.src==='schedule'?'published hours':H.src==='posted'?'posted hours':'usual hours, estimate';
-  h+=`<div class="plantop"><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${esc(hoursText(H,true))}</span></div><p class="dsm">${src}${(H.used||[]).map(x=>` · ${x.when==='morning'?'Early entry':esc(x.label)} ${fmt(x.start)} to ${fmt(x.end)}${x.src==='usual'?' (estimate)':''}`).join('')}</p>`;
+  h+=`<div class="plantop"><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${esc(hoursText(H,true))}</span></div><p class="dsm">${src}${(H.used||[]).map(x=>` · ${x.when==='morning'?'Early entry':esc(x.label)} ${fmt(x.start)} to ${fmt(x.end)}${x.src==='usual'?' (estimate)':''}`).join('')}${sunDay()}</p>`;
   const bits=[];
   if(!stand)bits.push(`<b>${esc(PACK.lineSkip?PACK.lineSkip.plan:'Fixed plan')}</b>, re-timed as you go`);
   else{bits.push(`<b>Smart standby</b> from ${esc(p.from||(ARR?ARR.short.toLowerCase():'the entrance'))}`);
@@ -1604,16 +1632,16 @@ function liveAgo(){const w=WX.t&&PACK.weather?` · Weather: ${esc(PACK.weather.n
 /* ---------- weather: hourly forecast for the park area -> storm risk for outdoor rides (estimate) ---------- */
 const WX={t:0,periods:null,all:[],risk:null,summary:'',err:''};const WXKEY='wx:'+PACK.id;
 function wxRisk(){return WX.risk&&VDAY.date===TODAY()?WX.risk:null}
-function wxApply(raw){const today=TODAY();const ps=[];WX.all=[];for(const p of raw||[]){const a=Date.parse(p.startTime),b=Date.parse(p.endTime);if(isNaN(a)||isNaN(b))continue;const ta=parkTime(a),tb=parkTime(b);WX.all.push({date:ta.date,min:ta.min,pop:p.probabilityOfPrecipitation&&typeof p.probabilityOfPrecipitation.value==='number'?p.probabilityOfPrecipitation.value:0,thunder:/thunder|t-storm/i.test(p.shortForecast||'')});if(ta.date!==today)continue;
+function wxApply(raw){const today=TODAY();const ps=[];WX.all=[];for(const p of raw||[]){const a=Date.parse(p.startTime),b=Date.parse(p.endTime);if(isNaN(a)||isNaN(b))continue;const ta=parkTime(a),tb=parkTime(b);WX.all.push({date:ta.date,min:ta.min,pop:p.probabilityOfPrecipitation&&typeof p.probabilityOfPrecipitation.value==='number'?p.probabilityOfPrecipitation.value:0,text:p.shortForecast||'',thunder:/thunder|t-storm/i.test(p.shortForecast||'')});if(ta.date!==today)continue;
     ps.push({start:ta.min,end:tb.date===today?tb.min:1440,pop:p.probabilityOfPrecipitation&&typeof p.probabilityOfPrecipitation.value==='number'?p.probabilityOfPrecipitation.value:0,thunder:/thunder|t-storm/i.test(p.shortForecast||'')})}
-  WX.periods=ps;WX.risk=ps.length?PLANNER.stormRisk(ps):null;
+  WX.periods=ps;WX.risk=ps.length?PLANNER.stormRisk(ps):null;try{LIGHT.key='';req()}catch(e){}
   const bad=ps.filter(p=>((p.thunder&&p.pop>=30)||p.pop>=60)&&p.end>OPEN&&p.start<CLOSE);WX.summary=bad.length?`${bad.some(p=>p.thunder)?'thunderstorms':'heavy rain'} possible ${fmt(Math.max(OPEN,bad[0].start))} to ${fmt(Math.min(CLOSE,bad[bad.length-1].end))}.`:''}
 async function pullWeather(){if(!PACK.weather||PACK.weather.provider!=='nws')return;
   try{const c=JSON.parse(localStorage.getItem(WXKEY)||'null');if(c&&Date.now()-c.t<45*60000&&Array.isArray(c.periods)){WX.t=c.t;wxApply(c.periods);return}}catch(e){}
   try{const pts=[];for(const l of LANDS)pts.push(...l.p);let x=0,y=0;for(const q of pts){x+=q[0];y+=q[1]}const [la,lo]=ll([x/pts.length,y/pts.length]);
     // plain GET with no custom headers, so browsers can call the service directly (no proxy)
     const r1=await fetch(`https://api.weather.gov/points/${la.toFixed(4)},${lo.toFixed(4)}`);if(!r1.ok)throw 0;const u=(await r1.json()).properties.forecastHourly;
-    const r2=await fetch(u);if(!r2.ok)throw 0;const periods=((await r2.json()).properties.periods||[]).slice(0,30).map(p=>({startTime:p.startTime,endTime:p.endTime,probabilityOfPrecipitation:p.probabilityOfPrecipitation,shortForecast:p.shortForecast}));
+    const r2=await fetch(u);if(!r2.ok)throw 0;const periods=((await r2.json()).properties.periods||[]).slice(0,168).map(p=>({startTime:p.startTime,endTime:p.endTime,probabilityOfPrecipitation:p.probabilityOfPrecipitation,shortForecast:p.shortForecast}));
     WX.t=Date.now();wxApply(periods);try{localStorage.setItem(WXKEY,JSON.stringify({t:WX.t,periods}))}catch(e){}
     if(MODE==='standby'){replan();render()}}catch(e){WX.err='Weather forecast unavailable.'}}
 
@@ -1828,6 +1856,13 @@ function lightMoment(){if(VDAY.date===LIGHT.today)return Date.now();const st=STE
 const sunAt=ms=>PARKSUN.position(ms,PACK.geo.lat,PACK.geo.lon);
 function lightKey(w){const k={},t1=1-w.night,t2=w.day;for(const n of Object.keys(LDAY)){const a=LNIGHT[n],b=LDUSK[n],c=LDAY[n];k[n]=typeof a==='number'?(a+(b-a)*t1)+(c-(a+(b-a)*t1))*t2:a.clone().lerp(b,t1).lerp(c,t2)}
   if(w.warm>0){k.si+=w.warm*0.35*(1-w.day);k.sky.lerp(LWARM.sky,w.warm*0.55);k.wsky.lerp(LWARM.wsky,w.warm*0.6);k.sc.lerp(LWARM.sc,w.warm*0.85);k.hc.lerp(LWARM.hc,w.warm*0.35)}return k}
+// wet ground after rain (forecast look): paving darkens and turns glossy, and puddles (k=1, paved surfaces only) mirror
+// the sky with rain rings while it rains. Grass and soil (k<1) only darken a little.
+function wetable(m,k){const pk=k>=1;m.customProgramCacheKey=()=>'wet'+k;m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uWet:WETU,uWsky:WSKYU,uRain:RAINU,uT:UT,uMpp:MPPU});
+  sh.vertexShader='varying vec3 vWw;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vWw=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  sh.fragmentShader='uniform float uWet,uRain,uT,uMpp;uniform vec3 uWsky;varying vec3 vWw;\n'+WETGLSL+sh.fragmentShader
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n  float pud=0.0;if(uWet>0.0){'+(pk?'pud=puddle(vWw.xz);':'')+'diffuseColor.rgb*=1.0-uWet*('+(0.3*k).toFixed(2)+'+0.2*pud);roughnessFactor=mix(roughnessFactor,0.2,uWet*max(pud,'+(0.5*k).toFixed(2)+'));}')
+    .replace('#include <tonemapping_fragment>','if(pud>0.0){float fr=0.45+0.55*pow(1.0-abs(normalize(vViewPosition).z),3.0);float rp=uRain>0.0?ripple(vWw.xz,uT)*uRain*(1.0-smoothstep(0.08,0.3,uMpp)):0.0;gl_FragColor.rgb=mix(gl_FragColor.rgb,uWsky*(1.0+0.6*rp),uWet*pud*min(1.0,fr*0.8+0.25));}\n#include <tonemapping_fragment>')}}
 // window panes glow warm at night: dark glass texels only, about 6 in 10 windows (hashed per window cell, so it never flickers)
 function winLit(m){m.onBeforeCompile=sh=>{sh.uniforms.uLit=LITU;
   sh.vertexShader='varying vec3 vWp;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vWp=(modelMatrix*vec4(transformed,1.0)).xyz;');
@@ -1852,7 +1887,7 @@ function uiNight(on){if(on)document.documentElement.dataset.night='1';else delet
 function applyLight(){const p=sunAt(lightMoment()),autoN=p.alt<-6;let F=LIGHT.force;
   if(F&&F.auto!==autoN){F=LIGHT.force=null;try{localStorage.removeItem('mapLook')}catch(e){}}
   let alt=p.alt,az=p.az;if(F){if(F.night)alt=Math.min(alt,-20);else if(alt<20){alt=45;az=200}}
-  const w=PARKSUN.light(alt),k=lightKey(w);
+  skySet(skyNow());const w=PARKSUN.light(alt);if(SKYW.cloud)w.warm*=1-0.8*SKYW.cloud;const k=lightKey(w);skyMix(k,w);
   HEMI.color.copy(k.hc);HEMI.groundColor.copy(k.hg);HEMI.intensity=k.hi;sun.color.copy(k.sc);sun.intensity=k.si;
   scene.background=k.sky;scene.fog.color.copy(k.sky);const U=WATER.uniforms;U.uDeep.value.copy(k.deep);U.uMid.value.copy(k.mid);U.uSky.value.copy(k.wsky);
   // shadows and the water glint come from the real sun direction; a low sun is held at 14 degrees so shadows stay
@@ -1865,17 +1900,50 @@ function applyLight(){const p=sunAt(lightMoment()),autoN=p.alt<-6;let F=LIGHT.fo
   if(GLOW){GLOW.uA.value=w.lit;GLOW.objs.forEach(o=>o.visible=w.lit>0.02)}
   Object.assign(LIGHT,{alt,az,lit:w.lit,phase:PARKSUN.phase(alt,az),forced:!!F});
   const n=alt<-6;if(n!==NIGHT){NIGHT=n;uiNight(n)}
-  if(parkLoaded)seasonTint();renderer.shadowMap.needsUpdate=true;shKey=''}
+  skyShow(w);if(parkLoaded)seasonTint();renderer.shadowMap.needsUpdate=true;shKey=''}
 function sunTick(){const mk=Math.floor(Date.now()/60000);if(mk!==LIGHT.mk){LIGHT.mk=mk;LIGHT.today=TODAY()}
   const st=STEPS[S.step],k=VDAY.date===LIGHT.today?VDAY.date+'|'+mk:VDAY.date+'|'+(st&&st.time)+'|'+parkLoaded;
   const key=k+'|'+(LIGHT.force?+LIGHT.force.night:'-');if(key!==LIGHT.key){LIGHT.key=key;applyLight()}}
 // today the sun keeps moving: once a minute, redraw only if the light visibly changed (never while hidden)
 setInterval(()=>{if(document.hidden||VDAY.date!==LIGHT.today||LIGHT.force)return;const p=sunAt(Date.now());
   if(p.alt<-13&&LIGHT.alt<-13)return;if(Math.abs(p.alt-LIGHT.alt)>0.4||Math.abs(p.az-LIGHT.az)>1.2)req()},60000);
+/* ---------- weather on the map, from the hourly forecast for the light's moment (estimate) ----------
+   today the hour now, another day the selected stop's hour; nothing when the forecast doesn't reach that day.
+   Overcast light and softer shadows, wet ground and puddles, rain streaks, and for thunderstorms a darker sky with a
+   rare soft flash. Streaks and flashes move only while the map animates; with reduced motion only the light changes. */
+const SKYW={cloud:0,rain:0,storm:0,fog:0,wet:0,kind:'',s:null,key:'',told:''};
+const OC_DAY=C(0xa2acb8),OC_NIGHT=C(0x111a2e);const RAINFX=document.getElementById('rainfx');
+function skyNow(){try{const t=parkTime(lightMoment());return PARKSKY.at(WX.all,t.date,t.min)}catch(e){return null}}
+function skySet(s){SKYW.s=s;for(const n of ['cloud','rain','storm','fog','wet'])SKYW[n]=s?s[n]||0:0;SKYW.kind=s?s.kind:''}
+function skyMix(k,w){const c=SKYW.cloud,st=SKYW.storm,fg=SKYW.fog;if(!c&&!fg)return;
+  const oc=OC_NIGHT.clone().lerp(OC_DAY,w.day);if(st)oc.lerp(C(0x4a5466),0.6*st*w.day).multiplyScalar(1-0.15*st);const m=Math.min(1,c*0.8+st*0.2+fg*0.5);
+  k.sky.lerp(oc,m);k.wsky.lerp(oc,m*0.9);k.deep.lerp(oc.clone().multiplyScalar(0.4),m*0.4);k.mid.lerp(oc.clone().multiplyScalar(0.6),m*0.4);
+  k.si*=1-0.7*c-0.2*st;k.hi*=1+0.15*c*w.day-0.35*st;k.hc.lerp(C(0xd8dee8),c*0.5*w.day);k.sc.lerp(C(0xe8edf4),c*0.6)}
+function rainTile(n,w,h,len,sw,sl,a,seed){let r=seed,p='';const R=()=>{r=(r*16807)%2147483647;return r/2147483647};
+  for(let i=0;i<n;i++){const x=R()*w,y=R()*h,l=len*(0.6+R()*0.8),d=`l${(-sl*l).toFixed(1)} ${l.toFixed(1)}`;
+    for(const [ox,oy] of [[0,0],[w,0],[0,-h],[w,-h]])p+=`M${(x+ox).toFixed(1)} ${(y+oy).toFixed(1)}${d}`}
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'><path d='${p}' stroke='#f2f6ff' stroke-opacity='${a}' stroke-width='${sw}' stroke-linecap='round' fill='none'/></svg>`)}")`}
+const WXICON={rain:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.5c3 3.6 5.5 6.9 5.5 10a5.5 5.5 0 0 1-11 0c0-3.1 2.5-6.4 5.5-10z"/></svg>',
+  storm:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 2 5 13.5h5.5L9 22l9.5-12.5H13z"/></svg>'};
+function rainGo(){if(RAINFX)RAINFX.classList.toggle('go',!!(ANIM.on&&SKYW.rain&&!REDUCED))}
+function skyShow(w){const r=SKYW.rain,st=SKYW.storm;
+  // the fog closes in a little in rain and fog; the wet ground mirrors the sky colour
+  const f=Math.max(r*0.7,SKYW.fog,st);scene.fog.near=2200*(1-0.5*f);scene.fog.far=6000*(1-0.4*f);
+  WETU.value=SKYW.wet;RAINU.value=r;CLOUDU.value=SKYW.cloud;WSKYU.value.copy(scene.background).lerp(C(0xe6eef8),0.3*w.day+0.08);
+  const key=r?(st?'storm':'rain')+(r>0.8?2:1):'';
+  if(RAINFX&&key!==SKYW.key){SKYW.key=key;RAINFX.classList.toggle('on',!!r);RAINFX.classList.toggle('storm',!!st);
+    if(r){const sl=st?0.32:0.14,L=RAINFX.querySelectorAll('i');L[0].style.backgroundImage=rainTile(st?70:40+Math.round(r*25),256,256,st?34:26,1.4,sl,0.55,11);L[1].style.backgroundImage=rainTile(st?90:60,160,160,14,1,sl,0.4,29)}}
+  if(RAINFX)RAINFX.style.setProperty('--rain',r?(0.4+0.5*r)*(NIGHT?0.7:1):0);rainGo();
+  const b=document.getElementById('nightB'),bk=r?(st?'storm':'rain'):'';if(b&&b.dataset.wx!==bk){if(bk)b.dataset.wx=bk;else delete b.dataset.wx;b.querySelector('.wxb').innerHTML=bk?WXICON[bk]:''}
+  // say it once when the look starts for a day and kind, so it's clear the rain is a forecast
+  const tk=bk&&VDAY.date+'|'+bk;if(tk&&tk!==SKYW.told&&parkLoaded){SKYW.told=tk;setTimeout(()=>{say(skyLine().trim());sayClear(6000)},50)}}
+function skyLine(){const s=SKYW.s;if(!s)return '';const at=VDAY.date===LIGHT.today?'now':'at '+PLANSETUP.fmt(s.start);
+  return s.kind==='rain'||s.kind==='storm'?` ${PARKSKY.words(s,at)} (${esc((PACK.weather&&PACK.weather.short)||'forecast')}, estimate), so the map shows it.`:''}
+function sunDay(){const t=PARKSUN.times(VDAY.date,PACK.geo.lat,PACK.geo.lon,PACK.timeZone);return t.sunrise==null?'':` · Sunrise ${PLANSETUP.fmt(t.sunrise)} · Sunset ${PLANSETUP.fmt(t.sunset)}`}
 function sunLine(){const t=PARKSUN.times(VDAY.date,PACK.geo.lat,PACK.geo.lon,PACK.timeZone);return t.sunrise==null?'':` Sunrise ${PLANSETUP.fmt(t.sunrise)}, sunset ${PLANSETUP.fmt(t.sunset)}.`}
 document.getElementById('nightB').onclick=()=>{const autoN=sunAt(lightMoment()).alt<-6,want=!NIGHT;
   LIGHT.force=want===autoN?null:{night:want,auto:autoN};try{LIGHT.force?localStorage.setItem('mapLook',JSON.stringify(LIGHT.force)):localStorage.removeItem('mapLook')}catch(e){}
-  LIGHT.key='';req();say(LIGHT.force?(want?'Night look until dusk. Your route stays red.':'Day look until morning.'):'The map light follows the sun.'+sunLine());sayClear(6000)};
+  LIGHT.key='';req();say((LIGHT.force?(want?'Night look until dusk. Your route stays red.':'Day look until morning.'):'The map light follows the sun.'+sunLine())+skyLine());sayClear(6000)};
 
 /* ---------- camera for the AR view; frames never leave the phone ---------- */
 const CAMM={stream:null,users:new Set()};
@@ -2316,7 +2384,7 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(info.classList.contains('open')){info.classList.remove('open');return true}
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={openPop,get MARK(){return Object.assign({now:markNow()},MARK)},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={openPop,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>

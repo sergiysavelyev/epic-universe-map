@@ -133,6 +133,7 @@
   "weather": {
     "provider": "nws",
     "name": "US National Weather Service",
+    "short": "NWS forecast",
     "note": "Hourly forecast for the park area. Thunderstorm and rain chances feed the planner's storm risk; this is an estimate, not the park's own call."
   },
   "lands": [
