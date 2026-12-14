@@ -123,11 +123,11 @@ button:active{transform:scale(.95)}
 @keyframes arSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#arLoad i{animation:none;border-top-color:rgba(255,255,255,.18);border-right-color:#fff}}
 #arTop{position:absolute;left:0;right:0;padding:0 12px;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-#arGuide{width:84px;height:84px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45);border:3px solid #fff}
+#arGuide{width:84px;height:84px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45),0 0 14px var(--arGlow,transparent);border:3px solid var(--arRing,#fff)}
 #arArrow{display:block;width:56px;height:56px;transform-origin:50% 50%;transition:transform .15s linear}
-#arWord{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:rgba(0,0,0,.55);border-radius:999px;padding:4px 16px;text-shadow:0 1px 2px #000}
+#arWord{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:var(--arChip,rgba(0,0,0,.55));border-radius:999px;padding:4px 16px;text-shadow:0 1px 2px #000}
 #arMini{position:absolute;right:0;top:-132px;width:120px;height:120px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer}
-#arDest{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:rgba(0,0,0,.6);border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
+#arDest{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:var(--arChip,rgba(0,0,0,.6));border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
 #arDest:empty{display:none}
 #arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 172px);text-align:center;font-size:16px;font-weight:600;display:none}
 #arHint span{background:rgba(0,0,0,.65);border-radius:12px;padding:8px 12px;display:inline-block}
@@ -326,6 +326,10 @@ body{background:var(--bg)}
 #setupBody .mgrid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;min-height:96px;border:0;border-radius:var(--rc);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;line-height:16px;text-align:center}
 #setupBody .mgrid button[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--gps)}
 #setupBody .mgrid canvas{width:56px;height:56px;pointer-events:none}
+#setupBody .agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#setupBody .agrid button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:4px 4px 8px;border:0;border-radius:var(--rc);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;line-height:16px;text-align:center}
+#setupBody .agrid button[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--gps)}
+#setupBody .agrid canvas{width:100%;aspect-ratio:1;border-radius:12px;pointer-events:none}
 .ctl{top:auto;right:10px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 78px);gap:8px}
 .ctl button{background:var(--mat);border:1px solid var(--matline);color:var(--ink);box-shadow:0 4px 18px rgba(10,15,40,.16);border-radius:14px}
 .ctl #loc{position:static;width:42px;height:42px;min-height:42px;padding:0;display:grid;place-items:center;color:var(--act);border-radius:14px;bottom:auto;right:auto}
@@ -351,7 +355,7 @@ body{background:var(--bg)}
 #arBot{background:rgba(14,19,42,.8)!important;border:1px solid rgba(175,190,255,.14)!important;border-radius:22px;padding:12px}
 #arBot button{border:0;border-radius:14px;background:rgba(160,175,255,.14);color:#fff}
 #arBot #arX,#arBot #arInfo[aria-expanded=true]{background:#7c8cff;color:#fff}
-#arWord,#arDest,#arHint span{background:rgba(10,15,36,.72);text-shadow:none}
+#arWord,#arDest{background:var(--arChip,rgba(10,15,36,.72));text-shadow:none}#arHint span{background:rgba(10,15,36,.72);text-shadow:none}
 #arNote{color:#c9d0ee}
 #arMore .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);margin:0 auto 8px}
 /* ---------- Home: one month of park days on glass, all visits in a row above ---------- */
@@ -639,7 +643,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
       <p><b>Details:</b> walls, raised planters, railings, shrub beds, the Berk pier and cave mouths, statue spots and the Astronomica splash pad come from the same survey data and sit where they are mapped. Statues are shown as simple figures on plinths, not likenesses. Shrub and flower placement inside a bed, and the coaster trains, are illustrative. Stardust Racers is drawn in its yellow-gold paint.</p>
       <p><b>Motion:</b> water, fountains, the route arrows and the coaster trains move for 45 seconds after you last touch the map, then pause to save battery. If your phone is set to reduce motion, the map stays still.</p>
       <p><b>Parking:</b> lots and aisles are surveyed OpenStreetMap data; the walkway between Parking North and South is drawn where the lots leave a gap, so treat it as approximate. Save your car spot when you park; Find › My car walks you back.</p>
-      <p><b>AR view:</b> tap <b>AR</b> and hold the phone up to see your route drawn on the ground through the camera, with an arrow to follow. It uses GPS and the compass, so it can be a few meters and 10 to 20 degrees off: follow the signs and watch where you walk. Camera images stay on your phone and are never saved or sent. AR closes after 5 minutes to save battery.</p>
+      <p><b>AR view:</b> tap <b>AR</b> and hold the phone up to see your route drawn on the ground through the camera, with an arrow to follow. It uses GPS and the compass, so it can be a few meters and 10 to 20 degrees off: follow the signs and watch where you walk. Camera images stay on your phone and are never saved or sent. AR closes after 5 minutes to save battery. Pick how the line looks in <b>My day › AR look</b>.</p>
       <p><b>Seasons:</b> when the park runs a seasonal event on your visit date (for Epic Universe: Universal Orlando Holidays, Nov 14, 2026 to Jan 3, 2027, from the park's announcement), the map gets a light seasonal touch: a frostier ground and small twinkling lights in the trees of the decorated lands. It is a mood, not a map of the real decorations. Dates live in the park pack and are checked against the park's announcements.</p>
       <p><b>Weather on the map:</b> when the hourly weather forecast for the park shows rain or thunderstorms likely, the map turns overcast, the paving looks wet with puddles, and rain falls; a thunderstorm darkens the sky with a rare soft flash. It shows the weather now, like the light. A small drop or bolt on the moon button marks it. This is a forecast, an estimate, not the park's own call. Rain and flashes move only while the map moves, and not at all with reduced motion.</p>
       <p><b>Version:</b> __BUILD__</p>
@@ -724,6 +728,7 @@ function swipeAway(el,o){if(!el)return;let s=null;const ax=o.dir==='right'?'x':'
 /*__NAMES_CORE__*/
 /*__SUN_CORE__*/
 /*__MARK_CORE__*/
+/*__ARLOOK_CORE__*/
 /*__SKY_CORE__*/
 </script>
 <script>
@@ -1951,8 +1956,13 @@ function camClose(user){CAMM.users.delete(user);if(!CAMM.users.size&&CAMM.stream
 
 /* ---------- AR walking view: your route drawn on the ground through the camera ---------- */
 const arEl=document.getElementById('ar'),arV=document.getElementById('arV'),arC=document.getElementById('arC'),actx=arC.getContext('2d');
-const AR={on:false,axes:null,lastOri:0,path:null,from:null,tkey:'',raf:0,last:0,timer:0,t0:0};
+const AR={on:false,axes:null,lastOri:0,path:null,from:null,tkey:'',raf:0,last:0,timer:0,t0:0,t:0,sig:null,ex:'',still:0,idle:false,drawnIdle:false};
 const EYE=1.5,AR_AHEAD=60,AR_FOV=68,AR_MAX_MIN=5;
+/* AR look: how the walking line is decorated (PARKARLOOK, src/core/arlooks.js), picked in My day > AR look; with Seasonal on
+   it follows the park's season or holiday like the location marker. The route itself stays red. Saved on this phone. */
+let ARLOOK={id:PARKARLOOK.DEFAULT,seasonal:true};try{const m=JSON.parse(localStorage.getItem('arLook')||'null');if(m&&PARKARLOOK.has(m.id))ARLOOK={id:m.id,seasonal:m.seasonal!==false}}catch(e){}
+const arLookNow=()=>PARKARLOOK.pick(ARLOOK,SEASON);
+function arChrome(id){const c=PARKARLOOK.chrome(id);arEl.style.setProperty('--arChip',c.chip);arEl.style.setProperty('--arRing',c.ring);arEl.style.setProperty('--arGlow',id==='classic'||id==='steps'?'transparent':c.ring+'99');return c}
 function arTarget(){if(S.custom)return {name:S.custom.name,xy:S.custom.dest.xy};return {name:STEPS[S.step].short,xy:STOPS[S.step].xy}}
 function arHint(t){const h=document.getElementById('arHint');h.firstChild.textContent=t||'';h.style.display=t?'block':'none'}
 function arOri(e){if(!(e.absolute||e.type==='deviceorientationabsolute')||e.alpha===null)return;const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;
@@ -1960,7 +1970,7 @@ function arOri(e){if(!(e.absolute||e.type==='deviceorientationabsolute')||e.alph
 async function arOpen(){if(AR.on)return;
   if(/iPhone|iPad|iPod/.test(navigator.userAgent)){say('AR walking arrows work on Android for now. iPhone support comes with the iPhone app.');sayClear(6000);return}
   info.classList.remove('open');pop.style.display='none';findEl.style.display='none';
-  AR.on=true;AR.axes=null;AR.path=null;arM.width=arM.width;AR.t0=Date.now();arEl.classList.remove('live','err');arEl.hidden=false;arHint('');
+  AR.on=true;AR.axes=null;AR.path=null;AR.lookId='';AR.sig=null;AR.still=0;AR.idle=false;AR.drawnIdle=false;AR.last=0;arM.width=arM.width;AR.t0=Date.now();arEl.classList.remove('live','err');arEl.hidden=false;arHint('');
   if(watch===null)locB.click();
   window.addEventListener('deviceorientationabsolute',arOri,true);window.addEventListener('deviceorientation',arOri,true);
   try{const st=await camOpen('ar');if(!AR.on){camClose('ar');return}arV.srcObject=st;await arV.play().catch(()=>{});arHint('')}
@@ -1976,7 +1986,18 @@ arInfoB.onclick=()=>arInfo(arMore.hidden);swipeAway(arMore,{dir:'down',onClose:(
 arV.addEventListener('playing',()=>{if(AR.on&&arV.videoWidth)arEl.classList.add('live')});arV.addEventListener('resize',()=>{if(AR.on&&arV.videoWidth&&!arV.paused)arEl.classList.add('live')});
 document.getElementById('arB').onclick=()=>{arInfo(false);arOpen()};document.getElementById('arX').onclick=arClose;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)arClose()});
-function arLoop(){AR.raf=0;if(!AR.on)return;const now=performance.now();if(now-AR.last>=32){AR.last=now;arDraw(now)}AR.raf=requestAnimationFrame(arLoop)}
+/* Redraw about 30 times a second while the phone moves. When the phone, the GPS fix and the plan have been still for 3 s the
+   last frame stays on screen and the look's animation clock stops, to save battery; reduced motion keeps the look still. */
+function arSig(){const a=AR.axes,g=S.gps;return a?[a.fwd[0],a.fwd[1],a.fwd[2],a.up[0],a.up[1],a.up[2]]:[g?1:0]}
+function arLoop(){AR.raf=0;if(!AR.on)return;const now=performance.now();
+  if(now-AR.last>=32){const sig=arSig(),g=S.gps,ex=[g?g.x:0,g?g.y:0,g?g.acc:0,S.step,arLookNow(),NIGHT,arV.videoWidth].join();
+    const moved=!AR.sig||sig.length!==AR.sig.length||sig.some((v,i)=>Math.abs(v-AR.sig[i])>0.0025)||ex!==AR.ex;
+    if(moved){AR.sig=sig;AR.ex=ex;AR.still=now}
+    const idle=!!(AR.axes&&S.gps)&&now-(AR.still||now)>3000;
+    if(!REDUCED&&!idle)AR.t+=Math.min(0.1,(now-(AR.last||now))/1000);
+    AR.last=now;if(!idle||!AR.drawnIdle){arDraw(now);AR.drawnIdle=idle}
+    AR.idle=idle}
+  AR.raf=requestAnimationFrame(arLoop)}
 function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clientWidth,h=arC.clientHeight;if(arC.width!==Math.round(w*dpr)||arC.height!==Math.round(h*dpr)){arC.width=Math.round(w*dpr);arC.height=Math.round(h*dpr)}
   actx.setTransform(dpr,0,0,dpr,0,0);actx.clearRect(0,0,w,h);
   const g=S.gps,tg=arTarget(),word=document.getElementById('arWord'),arrow=document.getElementById('arArrow'),guide=document.getElementById('arGuide');
@@ -1985,33 +2006,23 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   if(!g){dest.textContent=tg.name;document.getElementById('arTo').textContent='To '+tg.name;word.textContent='Finding you…';guide.style.visibility='hidden';return}
   if(!AR.axes){dest.textContent=tg.name;guide.style.visibility='hidden';word.textContent='Reading the compass…';if(Date.now()-AR.t0>3000)arHint('No compass reading. Wave the phone in a figure 8, then hold it up.');return}
   const inside=inPark(g.x,g.y),key=tg.xy.join();
-  if(inside&&(!AR.path||key!==AR.tkey||Math.hypot(g.x-AR.from[0],g.y-AR.from[1])>8)){AR.path=walkRoute([g.x,g.y],tg.xy).path;AR.from=[g.x,g.y];AR.tkey=key}
+  if(inside&&(!AR.path||key!==AR.tkey||Math.hypot(g.x-AR.from[0],g.y-AR.from[1])>8)){AR.path=ARVIEW.smoothPath(walkRoute([g.x,g.y],tg.xy).path);AR.from=[g.x,g.y];AR.tkey=key}
   if(!inside)AR.path=null;
   const ax=AR.axes,f=ARVIEW.focalPx(arV.videoWidth,arV.videoHeight,w,h,AR_FOV),E=(x,y,z)=>ARVIEW.mapToENU(x-g.x,y-g.y,z===undefined?-EYE:z);
   const pr=v=>ARVIEW.project(v,ax,f,w,h,1.2);
-  let left,look;
+  let left,look;const look0=arLookNow(),ch=PARKARLOOK.chrome(look0);if(AR.lookId!==look0){AR.lookId=look0;arChrome(look0)}
   if(AR.path){const ra=ARVIEW.routeAhead(AR.path,g.x,g.y,AR_AHEAD,1),P=ra.pts;left=Math.round(ra.left+ra.off);
-    // red ribbon on the ground, faded or hidden when the GPS fix is loose
-    const op=ARVIEW.pathOpacity(g.acc);actx.globalAlpha=op;
-    const L=[],R=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,nx=-dy/d*0.7,ny=dx/d*0.7;
-      L.push(pr(E(P[i][0]+nx,P[i][1]+ny)));R.push(pr(E(P[i][0]-nx,P[i][1]-ny)))}
-    actx.fillStyle='rgba(224,52,43,.8)';actx.strokeStyle='rgba(255,255,255,.75)';actx.lineWidth=2;
-    let run=[];const flush=()=>{if(run.length>1){actx.beginPath();run.forEach((k,j)=>j?actx.lineTo(L[k][0],L[k][1]):actx.moveTo(L[k][0],L[k][1]));for(let j=run.length-1;j>=0;j--)actx.lineTo(R[run[j]][0],R[run[j]][1]);actx.closePath();actx.fill();actx.stroke()}run=[]};
-    for(let i=0;i<P.length;i++){if(L[i]&&R[i])run.push(i);else flush()}flush();
-    // white chevrons along it; they drift forward unless reduced motion is on
-    const off=REDUCED?0:((now/1000)*1.4)%3;actx.strokeStyle='#fff';actx.lineCap='round';actx.lineJoin='round';
-    for(let s=1.5+off;s<Math.min(40,P.length-2);s+=3){const i=Math.floor(s),a=P[i],b=P[i+1];const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
-      const t=pr(E(a[0]+ux*0.45,a[1]+uy*0.45)),l=pr(E(a[0]-ux*0.25-uy*0.45,a[1]-uy*0.25+ux*0.45)),r=pr(E(a[0]-ux*0.25+uy*0.45,a[1]-uy*0.25-ux*0.45));
-      if(!t||!l||!r)continue;actx.lineWidth=Math.max(2,Math.min(9,40/t[2]));actx.beginPath();actx.moveTo(l[0],l[1]);actx.lineTo(t[0],t[1]);actx.lineTo(r[0],r[1]);actx.stroke()}
-    actx.globalAlpha=1;
+    // the red route on the ground in the chosen look, faded or hidden when the GPS fix is loose; decorations drift forward unless reduced motion is on
+    PARKARLOOK.draw(actx,look0,{pts:P,at:ra.at,pr:(x,y,z)=>pr(E(x,y,(z||0)-EYE)),t:AR.t,night:NIGHT,alpha:ARVIEW.pathOpacity(g.acc)});
     const k=P.findIndex(q=>q[2]>=8);const q=k>=0?P[k]:P[P.length-1]||[tg.xy[0],tg.xy[1]];look=E(q[0],q[1],0)}
   else{left=Math.round(Math.hypot(tg.xy[0]-g.x,tg.xy[1]-g.y));look=E(tg.xy[0],tg.xy[1],0);
     const ux=(tg.xy[0]-g.x)/(left||1),uy=(tg.xy[1]-g.y)/(left||1);actx.strokeStyle='rgba(255,255,255,.9)';actx.lineCap='round';actx.setLineDash([]);
     for(let s=2;s<Math.min(40,left);s+=2.5){const a=pr(E(g.x+ux*s,g.y+uy*s)),b=pr(E(g.x+ux*(s+1.2),g.y+uy*(s+1.2)));if(!a||!b)continue;actx.lineWidth=Math.max(2,Math.min(10,30/a[2]));actx.beginPath();actx.moveTo(a[0],a[1]);actx.lineTo(b[0],b[1]);actx.stroke()}}
+  PARKARLOOK.overlay(actx,look0,{w,h,t:AR.t});
   // destination post
   const topY=document.getElementById('arTop').getBoundingClientRect().bottom+6;
-  if(left<200){const b=pr(E(tg.xy[0],tg.xy[1])),t=pr(E(tg.xy[0],tg.xy[1],3.5-EYE));if(b&&t&&t[1]-34>topY){actx.strokeStyle='rgba(255,255,255,.9)';actx.lineWidth=3;actx.beginPath();actx.moveTo(b[0],b[1]);actx.lineTo(t[0],t[1]);actx.stroke();
-    actx.font='600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle='rgba(20,33,28,.85)';actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
+  if(left<200){const b=pr(E(tg.xy[0],tg.xy[1])),t=pr(E(tg.xy[0],tg.xy[1],3.5-EYE));if(b&&t&&t[1]-34>topY){actx.strokeStyle=ch.ring;actx.lineWidth=3;actx.beginPath();actx.moveTo(b[0],b[1]);actx.lineTo(t[0],t[1]);actx.stroke();
+    actx.font='600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle=ch.label;actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
     actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,t[0],t[1]-19)}}
   const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
   const there=left<15;word.textContent=there?'You are there':ARVIEW.turnWord(ang);
@@ -2043,7 +2054,7 @@ function arMini(now,g,tg,hd,inside){if(now-MINI.last<100)return;MINI.last=now;co
   mctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';mctx.fillText('N',nx,ny);
   mctx.restore();mctx.strokeStyle='rgba(255,255,255,.85)';mctx.lineWidth=2;mctx.beginPath();mctx.arc(MINI.R,MINI.R,MINI.R-1,0,7);mctx.stroke()}
 arM.onclick=arClose;
-window.__ar={AR,ARVIEW,arTarget};
+window.__ar={AR,ARVIEW,arTarget,PARKARLOOK,setArLook,get LOOK(){return Object.assign({now:arLookNow()},ARLOOK)}};
 /* ---------- bottom sheet gestures: swipe up on the stop bar to open details (again for full height), swipe down to hide ---------- */
 {const bar=document.getElementById('bar');const isOpen=()=>info.classList.contains('open'),isFull=()=>info.classList.contains('full');
   const openSheet=full=>{toast.classList.remove('show');pop.style.display='none';info.classList.add('open');info.classList.toggle('full',!!full)};
@@ -2109,8 +2120,8 @@ function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.att
 /* My day is a short hub of rows (iOS settings style); each row opens its own page inside the sheet.
    One way to do each thing: rides on Rides, the meal on Meal, any other place on Extra stops (search
    and "where in your day" stay inside the sheet, also when My day is opened from Home). */
-const SPAGE={marker:'Your marker',alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there'},SPARENT={add:'stops',where:'stops'};
-const SICO={marker:'<path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',alerts:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',rides:'<path d="M3 17c3-9 6-9 9 0s6 9 9 0M6 21v-4M18 21v-4M12 21v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
+const SPAGE={marker:'Your marker',arlook:'AR look',alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there'},SPARENT={add:'stops',where:'stops'};
+const SICO={marker:'<path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',arlook:'<path d="M4 21 10 3M20 21 14 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 16l3-3 3 3M10 10l2-2 2 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',alerts:'<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',rides:'<path d="M3 17c3-9 6-9 9 0s6 9 9 0M6 21v-4M18 21v-4M12 21v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
   meal:'<path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 1-3 4-3 7h3v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   stops:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9.5" r="2.5" fill="currentColor"/>',
   arrive:'<path d="M5 16V11l2-5h10l2 5v5M5 16h14M7.5 16v2.5M16.5 16v2.5M4 11h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -2163,7 +2174,7 @@ function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
   const row=(p,t,val)=>`<button type="button" class="hrow" data-go="${p}"><span class="hic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${SICO[p]}</svg></span><span class="snm"><b>${t}</b><span>${esc(val)}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   h+=`<div class="hub">${row('rides','Rides and shows',v.rides)}${MEALID?row('meal','Meal',v.meal):''}${row('stops','Extra stops',v.stops)}${row('arrive','Getting there',v.arrive)}${PA?row('alerts','Alerts',v.alerts):''}</div>`;
-  h+=`<div class="hub" style="margin-top:12px">${row('marker','Your marker',markText())}</div>`;
+  h+=`<div class="hub" style="margin-top:12px">${row('marker','Your marker',markText())}${row('arlook','AR look',arLookText())}</div>`;
   if(!D.first&&!D.newDay&&D.date===VDAY.date)h+=`<div class="hub" style="margin-top:12px">${row('share','Share this day','Send the plan to your group').replace('data-go="share"','data-share="1"').replace(/<svg class="chev"[\s\S]*?<\/svg>/,'')}</div>`;
   if(PACK.lineSkip)h+=`<div class="sgh">Lines</div><div class="seg" role="radiogroup" aria-label="Line type"><label><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span>Standby</span></label><label><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span>${esc(PACK.lineSkip.name)}</span></label></div>
     ${D.mode==='standby'&&PACK.singleRider?`<label class="sit swrow" style="margin-top:8px"><span class="snm"><b>${esc(PACK.singleRider.name)} lines</b><span>Shorter lines on ${PACK.attractions.filter(a=>a.singleRider).length} rides. Your group rides separately.</span></span><input type="checkbox" class="sw" role="switch" data-sr="1"${D.single?' checked':''}></label>`:''}
@@ -2230,6 +2241,16 @@ function markerHTML(){const now=markNow(),tile=m=>`<button type="button" role="r
   h+=`<p class="snote">Your spot on the map once location is on. It moves only while you use the map and stays still with reduced motion.</p>`;return h}
 function markTiles(root){for(const b of root.querySelectorAll('[data-mark]')){const c=b.querySelector('canvas'),x=c.getContext('2d'),m=PARKMARK.LIST.find(q=>q.id===b.dataset.mark),sc=m.dy>=12?0.75:1;
   x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,56,56);PARKMARK.draw(x,m.id,{x:28,y:28+m.dy*1.3*sc,scale:sc,t:0.6,night:NIGHT,ring:()=>x.beginPath()});x.save();x.globalCompositeOperation='destination-in';const fd=x.createRadialGradient(28,28,18,28,28,28);fd.addColorStop(0,'#000');fd.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=fd;x.fillRect(0,0,56,56);x.restore()}}/* no ground glow or rings in a tile, and glows fade out before the tile's square edge */
+/* AR look: how the walking line looks through the camera. Applies right away (not part of the plan), saved on this phone. */
+const arLookName=id=>(PARKARLOOK.LIST.find(m=>m.id===id)||{}).name||'';
+function arLookText(){const now=arLookNow();return arLookName(now)+(ARLOOK.seasonal?(now!==ARLOOK.id?' for the season':' · changes on holidays'):'')}
+function arlookHTML(){const now=arLookNow(),tile=m=>`<button type="button" role="radio" data-arlook="${m.id}" aria-checked="${m.id===now}"><canvas width="200" height="200"></canvas><span>${esc(m.name)}</span></button>`;
+  let h=`<label class="sit swrow"><span class="snm"><b>Seasonal</b><span>${SEASON&&ARLOOK.seasonal&&now!==ARLOOK.id?`${esc(arLookName(now))} for ${esc(SEASON.name)}, then back to ${esc(arLookName(ARLOOK.id))}`:'Changes on park seasons and holidays: snowfall, holiday lights, stars, leaves, pumpkins'}</span></span><input type="checkbox" class="sw" role="switch" data-aseason="1"${ARLOOK.seasonal?' checked':''}></label>`;
+  h+=`<div class="sgh">Everyday</div><div class="agrid" role="radiogroup" aria-label="Everyday AR looks">${PARKARLOOK.LIST.filter(m=>!m.seasonal).map(tile).join('')}</div>`;
+  h+=`<div class="sgh">Seasonal</div><div class="agrid" role="radiogroup" aria-label="Seasonal AR looks">${PARKARLOOK.LIST.filter(m=>m.seasonal).map(tile).join('')}</div>`;
+  return h+`<p class="snote" style="margin-top:12px">Your route stays red in every look.</p>`}
+function arLookTiles(root){for(const b of root.querySelectorAll('[data-arlook]')){const c=b.querySelector('canvas');PARKARLOOK.preview(c.getContext('2d'),b.dataset.arlook,c.width,c.height,1.3,NIGHT)}}
+function setArLook(next,keep){ARLOOK=Object.assign({},ARLOOK,next);try{localStorage.setItem('arLook',JSON.stringify(ARLOOK))}catch(e){}if(DRAFT&&DRAFT.page==='arlook')drawSetup(keep)}
 function setMark(next,keep){MARK=Object.assign({},MARK,next);try{localStorage.setItem('mapMarker',JSON.stringify(MARK))}catch(e){}if(DRAFT&&DRAFT.page==='marker')drawSetup(keep);req()}
 function arriveHTML(){const D=DRAFT,hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.arriveTime(PACK,null,hd.open),later=D.arriveAt!==null;
   let h=`<span class="slab" id="aLab">When you get there</span><div class="chips" role="group" aria-labelledby="aLab"><button type="button" data-arr-at="open" aria-pressed="${!later}">Before opening · ${fmt(dflt)}</button><button type="button" data-arr-at="later" aria-pressed="${later}">Pick a time</button></div>`;
@@ -2240,9 +2261,9 @@ function arriveHTML(){const D=DRAFT,hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.a
   h+=`<div class="sgh">How you arrive</div><div role="radiogroup" aria-label="How you arrive">${PACK.arrival.modes.map(m=>`<label class="sopt"><input type="radio" name="arr" value="${m.id}"${m.id===D.arrival?' checked':''}><span><b>${esc(m.label)}</b><span>${esc(m.hint)}</span></span></label>`).join('')}</div>`;
   return h}
 function drawSetup(keep){const D=DRAFT,pg=D.page||'hub',y=setupBody.scrollTop;
-  const h=pg==='rides'?ridesHTML():pg==='meal'?mealHTML():pg==='stops'?stopsHTML():pg==='add'?addHTML():pg==='where'?whereHTML():pg==='arrive'?arriveHTML():pg==='alerts'?alertsHTML():pg==='marker'?markerHTML():hubHTML();
+  const h=pg==='rides'?ridesHTML():pg==='meal'?mealHTML():pg==='stops'?stopsHTML():pg==='add'?addHTML():pg==='where'?whereHTML():pg==='arrive'?arriveHTML():pg==='alerts'?alertsHTML():pg==='marker'?markerHTML():pg==='arlook'?arlookHTML():hubHTML();
   document.getElementById('setupH').textContent=pg==='hub'?(D.first?'Plan your day':'My day'):SPAGE[pg];document.getElementById('setupBack').hidden=pg==='hub';setupEl.dataset.page=pg;
-  setupBody.innerHTML=h;if(pg==='marker')markTiles(setupBody);setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
+  setupBody.innerHTML=h;if(pg==='marker')markTiles(setupBody);if(pg==='arlook')arLookTiles(setupBody);setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
   const fl=setupBody.querySelector('.flash');if(fl){fl.scrollIntoView({block:'center'});setTimeout(()=>fl.classList.remove('flash'),1600)}
   const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood(),D.adds);setupGo.disabled=!ids.length&&!(pg==='where'&&D.pend);
   if(pg==='where'&&D.pend){if(D.golab===undefined)D.golab=setupGo.textContent;setupGo.textContent=(D.adds||[]).some(y=>y.id===D.pend.id)?'Move':'Add'}
@@ -2253,6 +2274,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){goPage(b.dataset.go);return}
   if(b.dataset.share){shareDay();return}
+  if(b.dataset.arlook){const id=b.dataset.arlook;setArLook({id,seasonal:PARKARLOOK.pick({id,seasonal:ARLOOK.seasonal},SEASON)===id&&ARLOOK.seasonal},`[data-arlook="${id}"]`);return}
   if(b.dataset.mark){const id=b.dataset.mark;setMark({id,seasonal:PARKMARK.pick({id,seasonal:MARK.seasonal},SEASON)===id&&MARK.seasonal},`[data-mark="${id}"]`);return}
   if(b.dataset.recap){closeSetup();openRecap();return}
   if(b.dataset.pace){setPace(null);drawSetup();return}
@@ -2277,6 +2299,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
 setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
   if(t.dataset.alert){alertToggle(t.dataset.alert,t.checked);return}
   if(t.dataset.sr){DRAFT.single=t.checked;drawSetup('[data-sr]');return}
+  if(t.dataset.aseason){setArLook({seasonal:t.checked},'[data-aseason]');return}
   if(t.dataset.mseason){setMark({seasonal:t.checked},'[data-mseason]');return}
   if(t.dataset.id){if(t.checked)DRAFT.rides.add(t.dataset.id);else DRAFT.rides.delete(t.dataset.id);drawSetup(`[data-id="${t.dataset.id}"]`)}
   else if(t.id==='sDate'){if(PLANSETUP.isDate(t.value)){DRAFT.date=t.value;drawSetup('#sDate')}}
