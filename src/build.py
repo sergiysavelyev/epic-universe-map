@@ -113,6 +113,11 @@ for i,(sid,tm,ty,badge,title,short,desc) in enumerate(S):
     if i==0: meta=ARR0['meta']; walk=ARR0['walk']
     else:
         m=legs[i-1]['m'];walk=W(m);meta=f'Walk about {walk} min · {m} m from stop {i-1}'
+    # line-skip coverage comes from the park pack, not from the hand-made order
+    a=next((x for x in PACK['attractions'] if x['id']==sid),None)
+    if a and a.get('kind')=='ride' and PACK.get('lineSkip') and ty in ('ex','no'):
+        ty='no' if a.get('lineSkip') is False else 'ex'
+        badge=PACK['lineSkip'].get('noneBadge','No line skip') if ty=='no' else PACK['lineSkip'].get('badge',PACK['lineSkip']['name'].split()[-1])
     steps.append(dict(time=tm,type=ty,badge=badge,title=title,short=short,desc=desc,meta=meta,walk=walk,cue=CUES[sid]))
 park=open('parking.txt',encoding='utf-8').read().strip()
 extra=open('extra.txt',encoding='utf-8').read().strip()
