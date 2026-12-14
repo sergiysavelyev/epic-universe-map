@@ -154,6 +154,8 @@ button:active{transform:scale(.95)}
 #pop small{display:block;color:var(--soft);font-size:12px;margin-top:8px}
 #toast span{flex:1;min-width:0}
 #toast button{background:#fff;color:#b3261e;border:0;font-weight:600;min-height:42px}
+#info li .lsr{margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:34px;min-height:34px;padding:0;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft)}
+#info li .lsr.on{background:var(--act);border-color:var(--act);color:#fff}
 #info li .unck{margin-left:auto;min-height:34px;height:34px;padding:0 12px;font-size:14px;color:light-dark(#b3261e,#ff8a80);border-color:light-dark(#f0c9c5,#6b2a26);flex:none}
 #now{flex:1;min-width:0;height:46px;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;padding:0 4px}
 #now .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
@@ -1134,6 +1136,7 @@ function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const box
 function xray(){if(cam.t>=0.05){ctx.save();ctx.globalAlpha=0.5;for(const pp of activePaths()){path(pp,0.2);ctx.setLineDash([6,7]);ctx.strokeStyle='#e0342b';ctx.lineWidth=2.5;ctx.stroke()}ctx.restore();ctx.setLineDash([])}
   for(const p of activePaths()){let acc=0;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const fl=ANIM.on?(ANIM.t*9)%30:0;let d=((15+fl-acc)%30+30)%30;
     while(d<L){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;const s0=P(x,y,0.3),s1=P(x+(b[0]-a[0])/L,y+(b[1]-a[1])/L,0.3);if(s0[0]!==-9999&&s1[0]!==-9999){const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);const k=5;ctx.save();ctx.translate(s0[0],s0[1]);ctx.rotate(ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(-k*.7,-k*.75);ctx.lineTo(-k*.3,0);ctx.lineTo(-k*.7,k*.75);ctx.closePath();ctx.fill();ctx.restore()}d+=30}acc+=L}}}
+const ISR='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 20.5c0-3.8 2.9-6.6 6.5-6.6s6.5 2.8 6.5 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ITRASH='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 12.5h9l1-12.5M10.3 11v5M13.7 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ANIM={on:false,t:0,last:performance.now(),timer:0};let TW=null;
@@ -1302,7 +1305,8 @@ function applyAdds(){for(let k=CSTOPS.length-1;k>=BASEN;k--)delete CIDX[CSTOPS[k
   WM=null;applyOrder.c={};routeKey='';occKey=''}
 // minutes at one of the visitor's own stops (estimates): a place's stay plus its usual line, a repeat ride's typical line plus the ride
 function ownDwell(ci){const c=CSTOPS[ci];if(c.place){const din=c.place.dining?PLANSETUP.place(PACK,c.place.dining):null;return c.place.min+(din?din.typicalWait:0)}
-  return Math.round((TYPWAIT[c.ref]||20)*crowdM(CA[CIDX[c.ref]]||720))+(RIDEMIN[c.ref]||6)}
+  let w=Math.round((TYPWAIT[c.ref]||20)*crowdM(CA[CIDX[c.ref]]||720));const sr=srOn(c.ref)?srFor(ci,c.ref):null;
+  if(sr)w=sr.w!==null?sr.w:Math.round(w*(PACK.singleRider.factor||0.33));return w+(RIDEMIN[c.ref]||6)}
 function mealTarget(){const m=MEAL;if(m.at!==null)return m.at;const t=CA[MCI]+(OPEN-OPEN0);return t>=m.win[0]&&t<=m.win[1]?t:m.win[0]}
 let WM=null,WNODE=null;
 function sssp(src){const N=GR.nodes.length,D=new Float64Array(N).fill(Infinity);D[src]=0;const H=[[0,src]];
@@ -1337,6 +1341,7 @@ function showTimes(ci){const x=liveC(ci);const ns=nextShow(x);if(ns&&ns.length)r
 /* Single rider (pack singleRider + attraction singleRider flags): on the visit day the live feed says whether the line is open
    (a SINGLE_RIDER queue) and its posted wait if any; another day uses the pack list. With no posted single rider wait the
    plan assumes pack singleRider.factor x standby (an estimate). Returns {w} (w = posted minutes or null) or null. */
+function srOn(bid){return !!PACK.singleRider&&!!(ATTR[bid]||{}).singleRider&&(SETUP.sr||[]).includes(bid)}
 function srFor(ci,bid){if(!PACK.singleRider||!(ATTR[bid]||{}).singleRider)return null;const x=liveC(ci);
   if(liveDay()&&LIVE.t&&x){const q=x.queue&&x.queue.SINGLE_RIDER;if(!q)return null;return {w:typeof q.waitTime==='number'?q.waitTime:null}}
   return {w:null}}
@@ -1351,7 +1356,7 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk
   for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const id=CSTOPS[ci].id;if(!chosen(id))continue;const bid=CSTOPS[ci].ref||id,a=ATTR[bid]||{};const ty=CSTEPS[ci].type;
     if(CSTOPS[ci].place){const x=CSTOPS[ci].place,din=x.dining?PLANSETUP.place(PACK,x.dining):null;st[ci]={dur:x.min,typ:din?din.typicalWait:null,own:true};if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)st[ci].after=CIDX[CSTOPS[ci].after];todo.push(ci);continue}
     if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};todo.push(ci);continue}if(ty==='food'){st[ci]=ci===MCI?foodState():{food:true,dur:a.mealMin||40};todo.push(ci);continue}
-    const s=rideState(ci,now);s.typ=TYPWAIT[bid];if(liveDay()&&lineCur().pace)s.pace=lineCur().pace;if(SETUP.single)singleState(s,ci,bid,now);s.dur=RIDEMIN[bid]||6;s.outdoor=!!a.outdoor;if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)s.after=CIDX[CSTOPS[ci].after];st[ci]=s;if(s.closed){closed.push(ci);continue}
+    const s=rideState(ci,now);s.typ=TYPWAIT[bid];if(liveDay()&&lineCur().pace)s.pace=lineCur().pace;if(srOn(bid))singleState(s,ci,bid,now);s.dur=RIDEMIN[bid]||6;s.outdoor=!!a.outdoor;if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)s.after=CIDX[CSTOPS[ci].after];st[ci]=s;if(s.closed){closed.push(ci);continue}
     const ee=(HOURS.used||[]).find(x=>x.when==='morning');if(ee&&ee.lands&&!ee.lands.includes(a.land)&&now<HOURS.regOpen){s.availFrom=Math.max(s.availFrom||0,HOURS.regOpen);s.notEarly=true}
     if(s.down){const back=PLANNER.expectBack({now:Math.max(now,OPEN),outdoor:s.outdoor,risk,typicalDownMin:PACK.typicalDownMin,close:CLOSE});if(back===null){later.push(ci);continue}s.availFrom=back;s.weather=s.outdoor&&!!risk&&risk(Math.max(now,OPEN))>=0.3}
     todo.push(ci)}
@@ -1387,7 +1392,7 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   const stand=MODE==='standby';
   const ns=order.map((ci,k)=>{const s=Object.assign({},CSTEPS[ci]);if(stand&&ci>0){const d=PLANINFO.det&&PLANINFO.det[ci],stt=PLANINFO.st&&PLANINFO.st[ci];
       if(s.type==='ex'||s.type==='no'){s.type='no';s.badge=stt&&stt.closed?'Closed':stt&&stt.down?'Down':stt&&stt.sr?PACK.singleRider.name:'Standby';
-        if(stt&&stt.sr){const a=ATTR[CSTOPS[ci].ref||CSTOPS[ci].id]||{};s.desc=`${esc(PACK.singleRider.split)}${a.singleRiderNote?' '+esc(a.singleRiderNote):''} ${s.desc}`}s.desc=s.desc.split(/(?<=\.)\s+/).filter(x=>!/Express/i.test(x)).join(' ')}
+        if(stt&&stt.sr){s.sr=1;const a=ATTR[CSTOPS[ci].ref||CSTOPS[ci].id]||{};s.desc=`${esc(PACK.singleRider.split)}${a.singleRiderNote?' '+esc(a.singleRiderNote):''} ${s.desc}`}s.desc=s.desc.split(/(?<=\.)\s+/).filter(x=>!/Express/i.test(x)).join(' ')}
       if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=stt&&stt.own?`Stay ~${stt.dur} min${d.wait>=1?` · line ~${Math.round(d.wait)} min`:''} (estimate) · walk ~${s.walk} min`:s.type==='show'?`Show at ${fmt(d.start)}${stt.show.est?' (estimated: no live show times)':''} · walk ~${s.walk} min`:s.type==='food'?(ci===MCI?foodMeta(d,stt):`Lunch ~40 min · walk ~${s.walk} min`):stt.availFrom!==undefined?`Down now${stt.weather?', likely weather':''}. Planned for ~${fmt(d.start)}, when it's likely back (estimate) · walk ~${s.walk} min`:stt.sr?`${esc(PACK.singleRider.name)} line ~${fmt(d.arr)} · expected wait ~${Math.round(d.wait)} min (${stt.sr.w!==null?'single rider posted '+stt.sr.w+' now':'estimate: about a third of standby'+(stt.base&&stt.base.st!==undefined?', standby posted '+stt.base.st+' now':'')}) · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · expected wait ~${Math.round(d.wait)} min${stt.fc?' (park forecast'+(stt.base?', posted '+stt.base.w+' now)':')'):stt.base?' (posted '+stt.base.w+' now)':' (typical, no live data)'}${stt.outdoor&&WX.risk&&WX.risk(d.arr)>=0.3?' · weather risk: outdoor ride':''} · walk ~${s.walk} min`}
       else{s.time='Later';s.meta=stt&&stt.closed?'Closed today. Kept here in case it reopens.':'Down right now. The plan puts it back in when it reopens.'}}
     if(k===0){s.time=fmt(arriveMin());s.meta=String(s.meta).split('{open}').join(fmt(OPEN));s.desc=String(s.desc).split('{open}').join(fmt(OPEN))}
@@ -1399,7 +1404,9 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
       return {t:CA[ci]+(OPEN-OPEN0),dwell,walkIn:wIn[k],fixed:CSTEPS[ci].type==='show'||CSTEPS[ci].type==='food'}});
     const tt=PLANSETUP.retimeFixed(items);
     ns.forEach((s,k)=>{s.time=fmt(tt[k]);if(k>0){s.walk=wIn[k];s.meta=`Walk about ${wIn[k]} min · ${legs[k].m} m from stop ${k-1}`;
-      if(order[k]>=BASEN){const c=CSTOPS[order[k]];s.meta=(c.place?`Stay ~${c.place.min} min (estimate)`:`Standby line ~${Math.round(ownDwell(order[k])-(RIDEMIN[c.ref]||6))} min (typical, estimate)`)+' · '+s.meta}
+      if(order[k]>=BASEN){const c=CSTOPS[order[k]],sr=c.ref&&srOn(c.ref)?srFor(order[k],c.ref):null,lw=c.place?0:Math.round(ownDwell(order[k])-(RIDEMIN[c.ref]||6));
+        if(sr){const a=ATTR[c.ref]||{};s.sr=1;s.badge=PACK.singleRider.name;s.desc=`${esc(PACK.singleRider.split)}${a.singleRiderNote?' '+esc(a.singleRiderNote):''} ${s.desc}`}
+        s.meta=(c.place?`Stay ~${c.place.min} min (estimate)`:sr?`${esc(PACK.singleRider.name)} line ~${lw} min (${sr.w!==null?'single rider posted '+sr.w+' now':'estimate: about a third of the typical standby wait'})`:`Standby line ~${lw} min (typical, estimate)`)+' · '+s.meta}
       if(order[k]===MCI&&MEAL.custom){const m=MEAL;s.meta=`${m.at!==null?'Table at '+fmt(m.at):m.label+' ~'+m.dur+' min'}${m.typ?` · ${m.ahead?'pickup':'line'} ~${m.typ} min (estimate)`:''} · `+s.meta;
         if(m.at!==null&&tt[k]>m.at+PLANNER.RES_GRACE)s.meta+=` · you would be ${Math.round(tt[k]-m.at)} min late for the table`}}})}
   STEPS.length=0;ns.forEach(s=>STEPS.push(s));STOPS.length=0;order.forEach(ci=>STOPS.push(CSTOPS[ci]));
@@ -1447,9 +1454,16 @@ function lineCur(){const key='parkLine:'+PACK.id+':'+VDAY.date;if(!LINE||LINE.ke
   LINE=Object.assign({join:null,samples:[],pace:null,asked:false},v||{},{key,rseen:{}})}return LINE}
 function lineSave(){const L=lineCur();try{localStorage.setItem(L.key,JSON.stringify({join:L.join,samples:L.samples.slice(-20),pace:L.pace,asked:L.asked}))}catch(e){}}
 function postedNow(i){const x=liveFor(i);return x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&typeof x.queue.STANDBY.waitTime==='number'?x.queue.STANDBY.waitTime:null}
+// single rider toggle in the stop list: rides with a single rider line, on stops that use the regular line (every ride in
+// Smart standby; repeat rides in the Express plan, since Express is used once per ride)
+function srBtn(k){const bid=baseId(k),a=ATTR[bid],x=STEPS[k];if(!k||!PACK.singleRider||!a||!a.singleRider||!x||x.type!=='no'||x.badge==='Closed'||x.badge==='Down')return '';
+  const on=srOn(bid);return `<button type="button" class="lsr${on?' on':''}" data-lsr="${bid}" data-k="${k}" aria-pressed="${on}" aria-label="${esc(PACK.singleRider.name)} line for ${x.short}: ${on?'on':'off'}">${ISR}</button>`}
+function srToggle(bid,k){const on=srOn(bid),id=STOPS[k]&&STOPS[k].id;const sr=(SETUP.sr||[]).filter(x=>x!==bid);if(!on)sr.push(bid);SETUP=Object.assign({},SETUP,{sr});saveSetup();
+  PLANINFO.next=undefined;replan();const n=STOPS.findIndex(s=>s.id===id);render();const nm=STEPS[n>0?n:k]?STEPS[n>0?n:k].short:'';
+  const live=!on&&n>0&&!STEPS[n].sr;say(on?`Regular line for ${nm}.`:live?`${nm} has no ${PACK.singleRider.name.toLowerCase()} line open right now; it stays in the regular line.`:`${PACK.singleRider.name} line for ${nm}. ${PACK.singleRider.split}`);sayClear(6000)}
 function baseId(i){return STOPS[i]&&(STOPS[i].ref||STOPS[i].id)}
 // a standby ride line: the posted wait says something about it (not a show, meal, own place or line-skip stop)
-function standbyLine(i){const a=ATTR[baseId(i)],ci=STOPS[i]&&CIDX[STOPS[i].id],st=PLANINFO.st&&PLANINFO.st[ci];return i>0&&!!a&&a.kind==='ride'&&STEPS[i]&&STEPS[i].type==='no'&&!(st&&st.sr)}
+function standbyLine(i){const a=ATTR[baseId(i)],ci=STOPS[i]&&CIDX[STOPS[i].id],st=PLANINFO.st&&PLANINFO.st[ci];return i>0&&!!a&&a.kind==='ride'&&STEPS[i]&&STEPS[i].type==='no'&&!STEPS[i].sr&&!(st&&st.sr)}
 // called on every location fix (app open, or the day-alerts service while the app is in the background)
 function lineWatch(){if(!liveDay()||!S.gps||!parkOpen())return;const L=lineCur(),g=S.gps,now=nowMin();if(g.acc>80)return;
   const dist=k=>Math.hypot(g.x-STOPS[k].xy[0],g.y-STOPS[k].xy[1]);
@@ -1522,8 +1536,9 @@ function render(){alertsSync();const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[
   else body+=`<div class="adj"><button type="button" data-adj="now" style="background:var(--act);color:#fff"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M6 12.6l3.8 3.8L18 8.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mark done now</button>${dn?'':'<button type="button" data-adj="rm" class="rm">'+ITRASH+'Remove this stop</button>'}</div>`;
   document.getElementById('infoBody').innerHTML=body;
   planLine();
-  list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:''}</li>`}).join('')+`<li class="addrow"><button type="button" id="listAdd">${IPLUS}Add a stop</button></li>`;
+  list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:srBtn(k)}</li>`}).join('')+`<li class="addrow"><button type="button" id="listAdd">${IPLUS}Add a stop</button></li>`;
   document.getElementById('listAdd').onclick=e=>{e.stopPropagation();openSetup(false);DRAFT.q='';DRAFT.quick=true;goPage('add')};
+  list.querySelectorAll('[data-lsr]').forEach(b=>{b.onclick=e=>{e.stopPropagation();srToggle(b.dataset.lsr,+b.dataset.k)}});
   list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();if(MODE==='standby')replan();render()}});
   // tapping a stop in the list shows that stop at the top of the same card (actions included); the card stays open
   list.querySelectorAll('li:not(.addrow)').forEach((el,k)=>{const go=()=>{pick(k);info.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'})};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
@@ -2070,7 +2085,7 @@ const setupEl=document.getElementById('setup'),setupBody=document.getElementById
 const INTENS={gentle:'Gentle',moderate:'Some thrills',thrill:'Big thrill'};
 const IREP='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h11M15 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H6M9 21l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';let DRAFT=null;
 const hhmm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v)%60).padStart(2,'0');
-function openSetup(first,newDay){DRAFT={single:!!SETUP.single,rides:new Set(SETUP.rides),arrival:SETUP.arrival,riderIn:SETUP.riderIn,needs:(SETUP.needs||[]).slice(),mode:MODE,first:!!first,date:VDAY.date,newDay:false,food:Object.assign({},SETUP.food),fsvc:'all',fres:SETUP.food.at!==null,fat:SETUP.food.at,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,extra:Object.assign({},SETUP.extra),adds:(SETUP.adds||[]).slice(),flash:null,page:'hub',q:'',pend:null};if(newDay)draftNewDay();dayBan.hidden=true;
+function openSetup(first,newDay){DRAFT={sr:new Set(SETUP.sr||[]),rides:new Set(SETUP.rides),arrival:SETUP.arrival,riderIn:SETUP.riderIn,needs:(SETUP.needs||[]).slice(),mode:MODE,first:!!first,date:VDAY.date,newDay:false,food:Object.assign({},SETUP.food),fsvc:'all',fres:SETUP.food.at!==null,fat:SETUP.food.at,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,extra:Object.assign({},SETUP.extra),adds:(SETUP.adds||[]).slice(),flash:null,page:'hub',q:'',pend:null};if(newDay)draftNewDay();dayBan.hidden=true;
   info.classList.remove('open');pop.style.display='none';findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');closeLayers();
   setupGo.textContent=first||DRAFT.newDay?'Plan my day':'Update plan';
   setupEl.hidden=false;drawSetup();setupBody.scrollTop=0;document.getElementById('setupH').focus()}
@@ -2166,7 +2181,6 @@ function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let
   h+=`<div class="hub" style="margin-top:12px">${row('marker','Your marker',markText())}</div>`;
   if(!D.first&&!D.newDay&&D.date===VDAY.date)h+=`<div class="hub" style="margin-top:12px">${row('share','Share this day','Send the plan to your group').replace('data-go="share"','data-share="1"').replace(/<svg class="chev"[\s\S]*?<\/svg>/,'')}</div>`;
   if(PACK.lineSkip)h+=`<div class="sgh">Lines</div><div class="seg" role="radiogroup" aria-label="Line type"><label><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span>Standby</span></label><label><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span>${esc(PACK.lineSkip.name)}</span></label></div>
-    ${D.mode==='standby'&&PACK.singleRider?`<label class="sit swrow" style="margin-top:8px"><span class="snm"><b>${esc(PACK.singleRider.name)} lines</b><span>Shorter lines on ${PACK.attractions.filter(a=>a.singleRider).length} rides. Your group rides separately.</span></span><input type="checkbox" class="sw" role="switch" data-sr="1"${D.single?' checked':''}></label>`:''}
     <p class="snote" style="margin-top:8px">${D.mode==='standby'?'Smart order from live waits, ride status, show times and walking.':esc(PACK.lineSkip.planHint)+'. Stops you leave out are skipped.'}</p>`;
   if(!D.first)h+=`<div class="sday" style="margin-top:24px"><button type="button" data-newday="1" aria-pressed="${D.newDay}">${D.newDay?'Keep my progress':'Start this day over'}</button></div>`;
   h+=`<p class="snote">Version: __BUILD__. Saved on this phone only.</p>`;return h}
@@ -2181,8 +2195,10 @@ function ridesHTML(){const D=DRAFT,done=new Set(Object.keys(draftDone()));
       const unc=(PACK.needs||[]).find(x=>D.needs.includes(x.id)&&x.unclear&&(a.flags||[]).includes(x.unclear));if(unc&&fit)bits.push(unc.unclearNote);
       const why=dn?'Done':!tall?'Too short':nd?'Not for your group':'',n=PLANSETUP.rideTimes(D.adds,a.id);
       const rep=a.kind==='ride'&&on?`<button type="button" class="srep${n>1?' on':''}" data-rep="${a.id}" aria-label="${n>1?`Planned ${n} times`:'Planned once'}. Tap to ride it ${n>=PLANSETUP.MAX_RIDES?'once':'once more'}">${IREP}${n>1?`<b>${n}×</b>`:''}</button>`:'';
-      h+=`<label class="sit${!fit&&!dn?' off':''}"><input type="checkbox" data-id="${a.id}"${on?' checked':''}${dn||!fit?' disabled':''}><span class="snm"><b>${esc(a.name)}</b><span>${esc(bits.join(' · '))}</span></span>${why?`<span class="swhy">${why}</span>`:''}${rep}</label>`}}
-  h+=`<p class="snote">Height minimums are from the park's ride height page${PACK.needsSource?`; access needs follow ${esc(PACK.needsSource.name)}. Always check the signs at each ride entrance`:''}; thrill levels are this app's rough guide. Tap ${IREP} to ride something more than once.</p>`;return h}
+      const srOk=a.kind==='ride'&&on&&!dn&&a.singleRider&&PACK.singleRider&&(D.mode==='standby'||n>1),sro=srOk&&D.sr.has(a.id);
+      const srb=srOk?`<button type="button" class="srep${sro?' on':''}" data-ssr="${a.id}" aria-pressed="${sro}" aria-label="${esc(PACK.singleRider.name)} line${D.mode==='standby'?'':' for repeat rides'}: ${sro?'on':'off'}">${ISR}</button>`:'';
+      h+=`<label class="sit${!fit&&!dn?' off':''}"><input type="checkbox" data-id="${a.id}"${on?' checked':''}${dn||!fit?' disabled':''}><span class="snm"><b>${esc(a.name)}</b><span>${esc(bits.join(' · '))}</span></span>${why?`<span class="swhy">${why}</span>`:''}${srb}${rep}</label>`}}
+  h+=`<p class="snote">Height minimums are from the park's ride height page${PACK.needsSource?`; access needs follow ${esc(PACK.needsSource.name)}. Always check the signs at each ride entrance`:''}; thrill levels are this app's rough guide. Tap ${IREP} to ride something more than once.${PACK.singleRider?` Tap ${ISR} for the ${esc(PACK.singleRider.name.toLowerCase())} line${D.mode==='standby'?'':' on repeat rides (Express is once per ride)'}: usually shorter, and your group rides separately.`:''}</p>`;return h}
 function mealHTML(){const D=DRAFT,done=new Set(Object.keys(draftDone())),dn=done.has(MEALID),on=dn||D.rides.has(MEALID);
   let h=`<label class="sit swrow"><span class="snm"><b>Plan a meal stop</b><span>${dn?'Done':on?'The plan keeps time to eat':'No meal break in the plan'}</span></span><input type="checkbox" class="sw" role="switch" data-id="${MEALID}"${on?' checked':''}${dn?' disabled':''}></label>`;
   if(on&&!dn){const k=STOPS.findIndex(x=>x.id===MEALID);if(k>0&&!D.newDay&&D.date===VDAY.date)h+=`<p class="snote" style="margin:8px 4px 0">In your plan now: stop ${k}, around ${esc(STEPS[k].time)}.</p>`;if(PACK.dining)h+=foodSection()}
@@ -2269,6 +2285,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   else if(b.dataset.need){const id=b.dataset.need;DRAFT.needs=DRAFT.needs.includes(id)?DRAFT.needs.filter(x=>x!==id):DRAFT.needs.concat(id);drawSetup(`[data-need="${id}"]`)}
   else if(b.dataset.fslot){DRAFT.food.slot=b.dataset.fslot;drawSetup(`[data-fslot="${b.dataset.fslot}"]`)}
   else if(b.dataset.fsvc){DRAFT.fsvc=b.dataset.fsvc;drawSetup(`[data-fsvc="${b.dataset.fsvc}"]`)}
+  else if(b.dataset.ssr){const id=b.dataset.ssr;if(DRAFT.sr.has(id))DRAFT.sr.delete(id);else DRAFT.sr.add(id);drawSetup(`[data-ssr="${id}"]`)}
   else if(b.dataset.rep){const id=b.dataset.rep,n=PLANSETUP.rideTimes(DRAFT.adds,id);DRAFT.adds=PLANSETUP.setRideTimes(DRAFT.adds,id,n>=PLANSETUP.MAX_RIDES?1:n+1);drawSetup(`[data-rep="${id}"]`)}
   else if(b.dataset.own){DRAFT.adds=PLANSETUP.removeStop(DRAFT.adds,b.dataset.own);drawSetup('[data-addstop]')}
   else if(b.dataset.addstop){DRAFT.q='';goPage('add');setTimeout(()=>{const q=document.getElementById('sq');if(q)q.focus()},60)}
@@ -2276,7 +2293,6 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   else if(b.dataset.arrAt){const hd=hoursFor(DRAFT.date);DRAFT.arriveAt=b.dataset.arrAt==='open'?null:(DRAFT.arriveAt!==null?DRAFT.arriveAt:Math.min(hd.close-120,Math.max(hd.open,Math.ceil(nowMin()/15)*15>hd.open&&DRAFT.date===TODAY()?Math.ceil(nowMin()/15)*15:hd.open+60)));drawSetup(`[data-arr-at="${b.dataset.arrAt}"]`)}});
 setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
   if(t.dataset.alert){alertToggle(t.dataset.alert,t.checked);return}
-  if(t.dataset.sr){DRAFT.single=t.checked;drawSetup('[data-sr]');return}
   if(t.dataset.mseason){setMark({seasonal:t.checked},'[data-mseason]');return}
   if(t.dataset.id){if(t.checked)DRAFT.rides.add(t.dataset.id);else DRAFT.rides.delete(t.dataset.id);drawSetup(`[data-id="${t.dataset.id}"]`)}
   else if(t.id==='sDate'){if(PLANSETUP.isDate(t.value)){DRAFT.date=t.value;drawSetup('#sDate')}}
@@ -2306,7 +2322,7 @@ function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.d
   const adds=PLANSETUP.normalizeAdds(PACK,(D.adds||[]).filter(x=>!x.again||rides.includes(x.again))),addsBefore=SETUP.adds||[],addsChanged=JSON.stringify(adds)!==JSON.stringify(addsBefore);
   let keep=dayChanged?[]:(SETUP.keep||[]);if(!dayChanged&&D.mode==='standby'){let ai=-1;for(const x of adds){const b=addsBefore.find(y=>y.id===x.id);if(x.after&&(!b||b.after!==x.after))ai=Math.max(ai,STOPS.findIndex(st=>st.id===x.after))}
     if(ai>=0){const want=new Set(keep.concat(STOPS.slice(1,ai+1).map(st=>st.id)));keep=STOPS.map(st=>st.id).filter(id=>want.has(id)&&DONEID[id]===undefined)}}  // smart standby keeps the order the visitor saw before a stop they placed
-  const exChanged=JSON.stringify(D.extra)!==JSON.stringify(SETUP.extra);SETUP=Object.assign({},SETUP,{single:!!D.single&&!!PACK.singleRider,rides,arrival:D.arrival,riderIn:D.riderIn,needs:PLANSETUP.normalizeNeeds(PACK,D.needs),food,arriveAt:D.arriveAt,extra:PLANSETUP.normalizeExtra(PACK,D.extra),adds,keep});SETUP_FRESH=false;saveSetup();if(exChanged){setHours();applyArrival()}
+  const exChanged=JSON.stringify(D.extra)!==JSON.stringify(SETUP.extra);SETUP=Object.assign({},SETUP,{sr:PACK.singleRider?[...D.sr].filter(id=>(ATTR[id]||{}).singleRider):[],rides,arrival:D.arrival,riderIn:D.riderIn,needs:PLANSETUP.normalizeNeeds(PACK,D.needs),food,arriveAt:D.arriveAt,extra:PLANSETUP.normalizeExtra(PACK,D.extra),adds,keep});SETUP_FRESH=false;saveSetup();if(exChanged){setHours();applyArrival()}
   if(addsChanged)applyAdds();
   if(arrChanged)applyArrival();if(foodChanged||arrChanged)applyFood();setupEl.hidden=true;DRAFT=null;PLANINFO.next=undefined;
   if(modeChanged)setMode(D.mode);else{replan();render();focus(S.step)}

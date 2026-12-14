@@ -75,7 +75,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, needs: [], food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [], keep: [], single: false };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, needs: [], food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [], keep: [], sr: [] };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -127,6 +127,15 @@ const PLANSETUP = (function () {
     return rest.slice(0, k).concat(id, rest.slice(k));
   }
 
+  // Rides the visitor wants to ride in the single rider line (only rides the pack says have one).
+  // An older saved setup with the all-rides switch (single: true) turns it on for every such ride.
+  function normalizeSr(pack, saved) {
+    if (!pack.singleRider) return [];
+    const ok = pack.attractions.filter(a => a.singleRider).map(a => a.id);
+    if (Array.isArray(saved.sr)) return saved.sr.filter((id, i, a) => ok.includes(id) && a.indexOf(id) === i);
+    return saved.single === true ? ok : [];
+  }
+
   // Validate a saved setup against the pack: drop unknown ids, fall back to defaults.
   // Returns { setup, fresh } where fresh means nothing usable was saved (show the picker).
   function normalize(pack, saved) {
@@ -138,7 +147,7 @@ const PLANSETUP = (function () {
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), single: saved.single === true && !!pack.singleRider }, fresh: false };
+    return { setup: { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), sr: normalizeSr(pack, saved) }, fresh: false };
   }
 
 
