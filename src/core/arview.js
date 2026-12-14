@@ -83,10 +83,60 @@ const ARVIEW = (function () {
     return best;
   }
 
+  /* Douglas-Peucker: drop points within `tol` metres of the line through their neighbours (keeps both ends). */
+  function simplify(path, tol) {
+    if (!path || path.length < 3) return path ? path.slice() : [];
+    const keep = new Uint8Array(path.length); keep[0] = keep[path.length - 1] = 1;
+    const st = [[0, path.length - 1]];
+    while (st.length) {
+      const [a, b] = st.pop(); const A = path[a], B = path[b], dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy;
+      let m = -1, md = tol;
+      for (let i = a + 1; i < b; i++) {
+        const P = path[i]; let d;
+        if (!L2) d = Math.hypot(P[0] - A[0], P[1] - A[1]);
+        else { const t = Math.max(0, Math.min(1, ((P[0] - A[0]) * dx + (P[1] - A[1]) * dy) / L2)); d = Math.hypot(P[0] - A[0] - dx * t, P[1] - A[1] - dy * t); }
+        if (d > md) { md = d; m = i; }
+      }
+      if (m > 0) { keep[m] = 1; st.push([a, m], [m, b]); }
+    }
+    return path.filter((_, i) => keep[i]);
+  }
+
+  /* A walking line that curves through turns the way people walk them, instead of a polyline with sharp corners.
+   * The route comes from surveyed walkway centre lines; each corner is replaced by a curve that stays within
+   * `dev` metres of the surveyed corner (default 1.5 m, inside any walkway wide enough to walk side by side) and
+   * never uses more than half of a straight piece, so straight walkways stay straight and real junctions still turn.
+   * Returns a new polyline sampled about every `step` metres along the curves. */
+  function smoothPath(path, o) {
+    o = o || {};
+    const dev = o.dev || 1.5, maxCut = o.maxCut || 9, step = o.step || 0.5;
+    const p = simplify((path || []).filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 0.05), o.tol || 0.35);
+    if (p.length < 3) return p;
+    const seg = []; for (let i = 1; i < p.length; i++) seg.push(Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    const out = [p[0]];
+    for (let i = 1; i < p.length - 1; i++) {
+      const V = p[i], L1 = seg[i - 1], L2 = seg[i];
+      const u1 = [(V[0] - p[i - 1][0]) / L1, (V[1] - p[i - 1][1]) / L1], u2 = [(p[i + 1][0] - V[0]) / L2, (p[i + 1][1] - V[1]) / L2];
+      const turn = Math.acos(Math.max(-1, Math.min(1, u1[0] * u2[0] + u1[1] * u2[1])));
+      if (turn < 0.05) { out.push(V); continue; }               // under 3 degrees: nothing to round
+      const s = Math.sin(turn / 2);
+      const d = Math.min(maxCut, L1 / 2, L2 / 2, dev / (0.5 * s)); // quadratic curve bulges 0.5*d*sin(turn/2) off the corner
+      const A = [V[0] - u1[0] * d, V[1] - u1[1] * d], B = [V[0] + u2[0] * d, V[1] + u2[1] * d];
+      const n = Math.max(2, Math.ceil(2 * d / step));
+      for (let k = 0; k <= n; k++) {
+        const t = k / n, a = (1 - t) * (1 - t), b = 2 * (1 - t) * t, c = t * t;
+        out.push([a * A[0] + b * V[0] + c * B[0], a * A[1] + b * V[1] + c * B[1]]);
+      }
+    }
+    out.push(p[p.length - 1]);
+    return out.filter((q, i, a) => !i || Math.hypot(q[0] - a[i - 1][0], q[1] - a[i - 1][1]) > 0.01);
+  }
+
   const pathLength = p => { let m = 0; for (let i = 1; i < p.length; i++) m += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return m; };
 
   /* The part of a route ahead of the viewer, resampled every `step` metres, up to `ahead` metres.
-   * Returns {pts: [[x, y, distAlong]], off: distance from viewer to the route, left: metres to the end}. */
+   * Returns {pts: [[x, y, distAlong]], off: distance from viewer to the route, left: metres to the end,
+   * at: how far along the whole path the viewer is (so decorations can stay put on the ground as you walk)}. */
   function routeAhead(path, x, y, ahead, step) {
     if (!path || path.length < 2) return { pts: [], off: Infinity, left: 0 };
     step = step || 1;
@@ -106,7 +156,7 @@ const ARVIEW = (function () {
       const t = Math.max(0, Math.min(1, (s - segStart) / L));
       pts.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, s - n.along]);
     }
-    return { pts, off: n.d, left: Math.max(0, total - n.along) };
+    return { pts, off: n.d, left: Math.max(0, total - n.along), at: n.along };
   }
 
   /* Compass bearing (degrees clockwise from north) of where the phone points: the camera's
@@ -145,6 +195,6 @@ const ARVIEW = (function () {
 
   const turnWord = a => { const b = Math.abs(a); return b < 20 ? 'Straight ahead' : b > 150 ? 'Turn around' : a > 0 ? (b < 60 ? 'Bear right' : 'Turn right') : (b < 60 ? 'Bear left' : 'Turn left'); };
 
-  return { deviceToWorld, cameraAxes, smoothAxes, focalPx, project, mapToENU, nearestOnPath, pathLength, routeAhead, headingDeg, turnAngle, turnWord, miniMapPoint, pathOpacity };
+  return { deviceToWorld, cameraAxes, smoothAxes, focalPx, project, mapToENU, nearestOnPath, pathLength, routeAhead, simplify, smoothPath, headingDeg, turnAngle, turnWord, miniMapPoint, pathOpacity };
 })();
 if (typeof module === 'object' && module.exports) module.exports = ARVIEW;

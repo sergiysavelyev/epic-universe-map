@@ -79,3 +79,38 @@ test('pathOpacity fades with GPS accuracy and hides a loose fix', () => {
   assert.equal(A.pathOpacity(5), 1); assert.equal(A.pathOpacity(40), 0); assert.equal(A.pathOpacity(undefined), 0);
   const m = A.pathOpacity(20); assert.ok(m > 0.3 && m < 1);
 });
+
+// distance from point q to polyline p
+const distTo = (p, q) => A.nearestOnPath(p, q[0], q[1]).d;
+const maxTurnDeg = p => { let m = 0; for (let i = 1; i < p.length - 1; i++) { const a = Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]), b = Math.atan2(p[i + 1][1] - p[i][1], p[i + 1][0] - p[i][0]); let d = Math.abs(b - a) * 180 / Math.PI; if (d > 180) d = 360 - d; m = Math.max(m, d); } return m; };
+test('smoothPath: a right-angle corner becomes a curve that stays within 1.5 m of the surveyed corner', () => {
+  const p = [[0, 0], [0, -6], [0, -12], [0, -20], [20, -20]];
+  const s = A.smoothPath(p);
+  assert.ok(maxTurnDeg(s) < 20, `no sharp kink left (${maxTurnDeg(s).toFixed(1)} deg)`);
+  for (const q of s) assert.ok(distTo(p, q) <= 1.5 + 1e-6, `point ${q} is ${distTo(p, q)} m off the walkway line`);
+  nearV(s[0], [0, 0]); nearV(s[s.length - 1], [20, -20]);
+  assert.ok(distTo(s, [0, -20]) > 1, 'the curve cuts the corner a little');
+  assert.ok(Math.abs(A.pathLength(s) - A.pathLength(p)) < 3, 'length stays about the same');
+});
+test('smoothPath: straight walkways stay straight, densified points on them are dropped', () => {
+  const p = [[0, 0], [0, 6], [0, 12], [0, 18], [0, 24]];
+  const s = A.smoothPath(p);
+  assert.equal(s.length, 2); nearV(s[1], [0, 24]);
+});
+test('smoothPath: gentle survey curves keep their shape, and short legs limit the curve', () => {
+  const arc = []; for (let a = 0; a <= 90; a += 5) arc.push([30 * Math.cos(a * Math.PI / 180), 30 * Math.sin(a * Math.PI / 180)]);
+  const s = A.smoothPath(arc);
+  for (const q of s) assert.ok(Math.abs(Math.hypot(q[0], q[1]) - 30) < 0.5, 'stays on the 30 m arc');
+  const zig = [[0, 0], [0, 10], [3, 10], [3, 20]];                 // a 3 m jog between two parallel walkways
+  const z = A.smoothPath(zig);
+  for (const q of z) assert.ok(distTo(zig, q) <= 1.5 + 1e-6);
+  assert.ok(maxTurnDeg(z) < 30, `the jog is an S-curve (${maxTurnDeg(z).toFixed(1)} deg)`);
+});
+test('smoothPath: short or empty input is passed through', () => {
+  assert.deepEqual(A.smoothPath([]), []);
+  assert.deepEqual(A.smoothPath([[1, 2], [3, 4]]), [[1, 2], [3, 4]]);
+});
+test('routeAhead reports how far along the path the viewer is', () => {
+  const r = A.routeAhead([[0, 0], [0, -50]], 0.5, -10, 20, 1);
+  near(r.at, 10, 1e-9);
+});
