@@ -56,9 +56,11 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, needs: [], food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [], keep: [], single: false });
-  assert.equal(P.normalize(PACK, { v: 1, rides: ['mine'], single: true }).setup.single, !!PACK.singleRider, 'single rider kept when the pack has it');
-  assert.equal(P.normalize(PACK, { v: 1, rides: ['mine'], single: 'yes' }).setup.single, false);
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, needs: [], food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [], keep: [], sr: [] });
+  const SR = PACK.singleRider ? PACK.attractions.filter(a => a.singleRider).map(a => a.id) : [];
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], single: true }).setup.sr, SR, 'old all-rides switch turns single rider on for every ride that has it');
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], single: 'yes' }).setup.sr, []);
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], sr: ['mine', 'drr', 'nope', 'mine'] }).setup.sr, SR.includes('mine') ? ['mine'] : [], 'per-ride single rider keeps only rides with a single rider line');
   assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.length);
 });
 
