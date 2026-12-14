@@ -1292,7 +1292,7 @@ function applyAdds(){for(let k=CSTOPS.length-1;k>=BASEN;k--)delete CIDX[CSTOPS[k
   for(const x of SETUP.adds||[]){
     if(x.again){const bi=CIDX[x.again];if(bi===undefined||bi>=BASEN)continue;const b=CSTEPS[bi],n=+x.id.split(':').pop();
       CSTOPS.push({id:x.id,xy:CSTOPS[bi].xy.slice(),ref:x.again,after:x.after});
-      CSTEPS.push(Object.assign({},b,{short:`${b.short} · ride ${n}`,badge:'Ride again',again:n,desc:`Ride number ${n} of ${esc(b.title)} today.${MODE==='standby'||!PACK.lineSkip||!PACK.lineSkip.repeatNote?'':' '+esc(PACK.lineSkip.repeatNote)} ${b.desc}`}))}
+      CSTEPS.push(Object.assign({},b,{short:`${b.short} · ride ${n}`,badge:'Ride again',again:n,type:b.type==='ex'&&PACK.lineSkip&&PACK.lineSkip.uses!=='unlimited'?'no':b.type,desc:`Ride number ${n} of ${esc(b.title)} today.${MODE==='standby'||b.type!=='ex'||!PACK.lineSkip||!PACK.lineSkip.repeatNote?'':' '+esc(PACK.lineSkip.repeatNote)} ${b.desc}`}))}
     else{const din=x.dining?PLANSETUP.place(PACK,x.dining):null,k=(x.kind||'place').toLowerCase();if(Array.isArray(x.xy))x.name=dispName(x.name,x.xy);
       CSTOPS.push({id:x.id,xy:x.xy.slice(),place:x,after:x.after});
       CSTEPS.push({time:'',type:'go',badge:x.kind||'Stop',title:esc(x.name),short:esc(x.name),walk:1,meta:'',own:true,
