@@ -47,10 +47,10 @@ button:active{transform:scale(.95)}
 #rainfx{position:absolute;inset:0;pointer-events:none;overflow:hidden;opacity:0;transition:opacity .8s}
 #rainfx.on{opacity:var(--rain,.6)}
 #rainfx i{position:absolute;left:0;right:0;top:-256px;bottom:0;background-repeat:repeat;will-change:transform;animation:rainA .5s linear infinite paused}
-#rainfx i.b{top:-160px;animation:rainB .85s linear infinite paused;opacity:.7}
+#rainfx i.b{top:-200px;animation:rainB .95s linear infinite paused;opacity:.6}
 #rainfx.go i{animation-play-state:running}
 @keyframes rainA{to{transform:translate3d(0,256px,0)}}
-@keyframes rainB{to{transform:translate3d(0,160px,0)}}
+@keyframes rainB{to{transform:translate3d(0,200px,0)}}
 #rainfx .fl{position:absolute;inset:0;background:#eef2ff;opacity:0}
 #rainfx.storm.go .fl{animation:flash 13s linear infinite}
 @keyframes flash{0%,88%{opacity:0}88.4%{opacity:.2}88.9%{opacity:.03}89.5%{opacity:.14}91%,100%{opacity:0}}
@@ -4725,9 +4725,9 @@ const OC_DAY=C(0xa2acb8),OC_NIGHT=C(0x111a2e);const RAINFX=document.getElementBy
 function skyNow(){try{const t=parkTime(lightMoment());return PARKSKY.at(WX.all,t.date,t.min)}catch(e){return null}}
 function skySet(s){SKYW.s=s;for(const n of ['cloud','rain','storm','fog','wet'])SKYW[n]=s?s[n]||0:0;SKYW.kind=s?s.kind:''}
 function skyMix(k,w){const c=SKYW.cloud,st=SKYW.storm,fg=SKYW.fog;if(!c&&!fg)return;
-  const oc=OC_NIGHT.clone().lerp(OC_DAY,w.day);if(st)oc.lerp(C(0x4a5466),0.6*st*w.day).multiplyScalar(1-0.15*st);const m=Math.min(1,c*0.8+st*0.2+fg*0.5);
+  const oc=OC_NIGHT.clone().lerp(OC_DAY,w.day);if(st)oc.lerp(C(0x5a6476),0.4*st*w.day).multiplyScalar(1-0.08*st);const m=Math.min(1,c*0.5+st*0.12+fg*0.35);
   k.sky.lerp(oc,m);k.wsky.lerp(oc,m*0.9);k.deep.lerp(oc.clone().multiplyScalar(0.4),m*0.4);k.mid.lerp(oc.clone().multiplyScalar(0.6),m*0.4);
-  k.si*=1-0.7*c-0.2*st;k.hi*=1+0.15*c*w.day-0.35*st;k.hc.lerp(C(0xd8dee8),c*0.5*w.day);k.sc.lerp(C(0xe8edf4),c*0.6)}
+  k.si*=1-0.45*c-0.1*st;k.hi*=1+0.1*c*w.day-0.15*st;k.hc.lerp(C(0xd8dee8),c*0.3*w.day);k.sc.lerp(C(0xe8edf4),c*0.4)}
 function rainTile(n,w,h,len,sw,sl,a,seed){let r=seed,p='';const R=()=>{r=(r*16807)%2147483647;return r/2147483647};
   for(let i=0;i<n;i++){const x=R()*w,y=R()*h,l=len*(0.6+R()*0.8),d=`l${(-sl*l).toFixed(1)} ${l.toFixed(1)}`;
     for(const [ox,oy] of [[0,0],[w,0],[0,-h],[w,-h]])p+=`M${(x+ox).toFixed(1)} ${(y+oy).toFixed(1)}${d}`}
@@ -4737,12 +4737,12 @@ const WXICON={rain:'<svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 3.
 function rainGo(){if(RAINFX)RAINFX.classList.toggle('go',!!(ANIM.on&&SKYW.rain&&!REDUCED))}
 function skyShow(w){const r=SKYW.rain,st=SKYW.storm;
   // the fog closes in a little in rain and fog; the wet ground mirrors the sky colour
-  const f=Math.max(r*0.7,SKYW.fog,st);scene.fog.near=2200*(1-0.5*f);scene.fog.far=6000*(1-0.4*f);
-  WETU.value=SKYW.wet;RAINU.value=r;CLOUDU.value=SKYW.cloud;WSKYU.value.copy(scene.background).lerp(C(0xe6eef8),0.3*w.day+0.08);
+  const f=Math.max(r*0.5,SKYW.fog*0.7,st*0.6);scene.fog.near=2200*(1-0.35*f);scene.fog.far=6000*(1-0.25*f);
+  WETU.value=SKYW.wet*0.65;RAINU.value=r;CLOUDU.value=SKYW.cloud;WSKYU.value.copy(scene.background).lerp(C(0xe6eef8),0.3*w.day+0.08);
   const key=r?(st?'storm':'rain')+(r>0.8?2:1):'';
   if(RAINFX&&key!==SKYW.key){SKYW.key=key;RAINFX.classList.toggle('on',!!r);RAINFX.classList.toggle('storm',!!st);
-    if(r){const sl=st?0.32:0.14,L=RAINFX.querySelectorAll('i');L[0].style.backgroundImage=rainTile(st?70:40+Math.round(r*25),256,256,st?34:26,1.4,sl,0.55,11);L[1].style.backgroundImage=rainTile(st?90:60,160,160,14,1,sl,0.4,29)}}
-  if(RAINFX)RAINFX.style.setProperty('--rain',r?(0.4+0.5*r)*(NIGHT?0.7:1):0);rainGo();
+    if(r){const sl=st?0.2:0.1,L=RAINFX.querySelectorAll('i');L[0].style.backgroundImage=rainTile(st?18:10+Math.round(r*6),256,256,st?26:22,1.2,sl,0.65,11);L[1].style.backgroundImage=rainTile(st?20:14,200,200,11,0.9,sl,0.4,29)}}
+  if(RAINFX)RAINFX.style.setProperty('--rain',r?(0.35+0.35*r)*(NIGHT?0.75:1):0);rainGo();
   const b=document.getElementById('nightB'),bk=r?(st?'storm':'rain'):'';if(b&&b.dataset.wx!==bk){if(bk)b.dataset.wx=bk;else delete b.dataset.wx;b.querySelector('.wxb').innerHTML=bk?WXICON[bk]:''}
   // say it once when the look starts for a day and kind, so it's clear the rain is a forecast
   const tk=bk&&LIGHT.today+'|'+bk;if(tk&&tk!==SKYW.told&&parkLoaded){SKYW.told=tk;setTimeout(()=>{say(skyLine().trim());sayClear(6000)},50)}}
