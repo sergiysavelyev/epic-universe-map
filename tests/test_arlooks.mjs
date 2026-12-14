@@ -72,10 +72,13 @@ test('Seasonal picks the same season as the location marker', () => {
 test('decorations stay put on the ground as you walk (anchored to the whole path)', () => {
   // a straight walkway north; the viewer stands `at` metres along it and the route ahead is resampled from there
   const seen = at => { const out = new Set(), c = fakeCtx(), ahead = Array.from({ length: 41 }, (_, i) => [0, -(at + i), i]);
-    L.draw(c, 'leaves', { pts: ahead, at, pr: (x, y, h) => { if (-y > at + 2 && Math.abs(Math.abs(x) - 0.7) > 1e-6) out.add(x.toFixed(2) + ',' + y.toFixed(2)); return pr(x, y + at, h); }, t: 0, alpha: 1 }); return out; };
+    L.draw(c, 'leaves', { pts: ahead, at, pr: (x, y, h) => { if (-y > at + 2 && Math.abs(Math.abs(x) - L.HALF) > 1e-6) out.add(x.toFixed(2) + ',' + y.toFixed(2)); return pr(x, y + at, h); }, t: 0, alpha: 1 }); return out; };
   const a = seen(10), b = [...seen(12.6)].filter(k => -Number(k.split(',')[1]) < 45);
   assert.ok(b.length > 20 && b.every(k => a.has(k)), 'the same leaves and arrows at the same spots after walking 2.6 m (the ribbon edge itself is excluded)');
 });
 test('preview draws a tile without throwing', () => {
   for (const m of L.LIST) { const c = fakeCtx(); L.preview(c, m.id, 200, 200, 1.3, false); assert.ok(c.cols.includes(L.ROUTE)); }
+});
+test('the AR line is slim: under 40 cm wide on the ground', () => {
+  assert.ok(L.HALF * 2 <= 0.4, `ribbon is ${L.HALF * 2} m wide`);
 });

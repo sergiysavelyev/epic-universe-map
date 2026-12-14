@@ -102,7 +102,7 @@ button:active{transform:scale(.95)}
 .lv{font-weight:600;white-space:nowrap}.lv.dn{color:light-dark(#b3261e,#ff8a80)}.lv.ok{color:light-dark(#0b5c8a,#8fd0ff)}
 #loc{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px)}
 /* Night mode: a dim, warm map for dark queues and evening walks. Red stays reserved for your route. */
-:root[data-night]{color-scheme:dark;--bg:#0b1328;--ink:#e3e9f6;--soft:#93a0bf;--card:#121b33;--line:#26324f;--act:#2c3f73;--actink:#d6e2ff;--gps:#5b8de0}
+:root[data-night]{color-scheme:dark;--bg:#0b1328;--ink:#e3e9f6;--soft:#93a0bf;--card:#121b33;--line:#26324f;--act:#1b7f93;--actink:#8fe3f2;--onact:#fff;--gps:#5b8de0}
 :root[data-night] #mapwrap{background:#0b1328}
 :root[data-night] #map{filter:brightness(.8)}
 :root[data-night] #gpsmsg,:root[data-night] #toast{background:#16203a;color:#e3e9f6}
@@ -305,7 +305,7 @@ button:active{transform:scale(.96)}
 :root{--bg:light-dark(#eef1f8,#0a0f24);--ink:light-dark(#121528,#eef1ff);--soft:light-dark(#5f6680,#8d94b3);
   --card:light-dark(rgba(255,255,255,.72),rgba(160,175,255,.075));--card2:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.09));
   --fill:light-dark(rgba(80,90,140,.10),rgba(255,255,255,.08));--line:light-dark(rgba(60,70,120,.12),rgba(175,190,255,.13));
-  --act:#4a5dff;--actink:light-dark(#3346f0,#a5b0ff);--onact:#fff;--grad:var(--act);
+  --act:#22c3e6;--actink:light-dark(#00728a,#6fdcf2);--onact:#04161f;--grad:var(--act);
   --mat:light-dark(rgba(255,255,255,.82),rgba(16,22,50,.84));--matline:light-dark(rgba(255,255,255,.9),rgba(255,255,255,.09));
   --sheet:light-dark(rgba(246,248,255,.94),rgba(12,15,28,.94));
   --aurora:radial-gradient(70% 45% at 10% -5%,light-dark(rgba(110,120,255,.22),rgba(99,102,241,.5)),transparent 70%),radial-gradient(55% 40% at 105% 35%,light-dark(rgba(34,190,220,.16),rgba(6,182,212,.26)),transparent 70%),radial-gradient(80% 50% at 40% 110%,light-dark(rgba(170,110,255,.16),rgba(168,85,247,.36)),transparent 70%)}
@@ -356,7 +356,7 @@ body{background:var(--bg)}
 #arLoad{background:#0a0f24;color:#c9d0ee}
 #arBot{background:rgba(14,19,42,.8)!important;border:1px solid rgba(175,190,255,.14)!important;border-radius:22px;padding:12px}
 #arBot button{border:0;border-radius:14px;background:rgba(160,175,255,.14);color:#fff}
-#arBot #arX,#arBot #arInfo[aria-expanded=true]{background:#7c8cff;color:#fff}
+#arBot #arX,#arBot #arInfo[aria-expanded=true]{background:#22c3e6;color:#04161f}
 #arWord,#arDest{background:var(--arChip,rgba(10,15,36,.72));text-shadow:none}#arHint span{background:rgba(10,15,36,.72);text-shadow:none}
 #arNote{color:#c9d0ee}
 #arMore .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.35);margin:0 auto 8px}
@@ -603,7 +603,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
 #setupBody .sit:has(+ .sgh),#setupBody .sit:last-child{border-radius:0 0 var(--rc) var(--rc)}
 #setupBody .sgh+.sit:has(+ .sgh),#setupBody .sgh+.sit:last-child{border-radius:var(--rc)}
 /* ===== Polish pass (build 132+): audited against Anthropic's frontend-design guide and the unslop-ui tells list =====
-   One accent fill (#4a5dff, white text passes AA in both themes), sentence case labels, no letter avatars, quiet chrome. */
+   One accent: Orbit cyan #22c3e6 with dark text on fills (Sergiy's pick, 2026-12-14); --actink for accent text, sentence case labels, no letter avatars, quiet chrome. */
 /* map buttons: one grouped column like a native maps app, one shadow instead of five */
 .ctl{gap:0!important;padding:0;background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--matline);border-radius:var(--rc);box-shadow:0 6px 20px rgba(10,15,40,.18)}
 .ctl>button{width:44px!important;height:44px!important;min-height:44px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;color:var(--ink)}

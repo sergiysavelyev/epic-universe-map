@@ -56,7 +56,7 @@ async def main():
         sel=await pg.evaluate("[...document.querySelectorAll('#setupBody [data-arlook][aria-checked=true]')].map(b=>b.dataset.arlook)")
         check(sel==['snow'],f'the tile of the look in use is selected {sel}')
         ink=await pg.evaluate("(()=>{const c=document.querySelector('#setupBody [data-arlook=neon] canvas');const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=4)if(d[i]>180&&d[i+1]<90)n++;return n})()")
-        check(ink>500,f'tiles are drawn with the red route ({ink} px)')
+        check(ink>200,f'tiles are drawn with the red route ({ink} px)')
         check(await pg.is_checked('[data-aseason]'),'Seasonal is on')
         await pg.screenshot(path='arlook_page.png')
         await pg.click('#setupBody [data-arlook=neon]');await pg.wait_for_timeout(300)

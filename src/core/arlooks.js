@@ -8,7 +8,7 @@
 const PARKARLOOK = (() => {
 const TAU = Math.PI * 2;
 const ROUTE = 'rgba(224,52,43,.8)';   // the route colour, shared with the map
-const HALF = 0.7;                     // ribbon half width, metres
+const HALF = 0.18;                    // ribbon half width, metres: a slim line (36 cm), not a carpet across the view (Sergiy, 2026-12-14)
 const hash = (k, s) => { const v = Math.sin(k * 127.1 + (s || 0) * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 // Point and direction at distance s (metres from the viewer) along the resampled route pts [[x, y, s]]
@@ -63,11 +63,11 @@ function ribbon(ctx, g, L) {
 }
 
 // Decorations ----------------------------------------------------------------------------------------------------
-const CHEV = [[0.45, 0], [-0.25, 0.45], [-0.25, -0.45]];
+const CHEV = [[0.18, 0], [-0.1, 0.17], [-0.1, -0.17]];
 function chevrons(ctx, g, col, glow) {
   ctx.save(); ctx.strokeStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
   if (glow) { ctx.shadowColor = glow; ctx.shadowBlur = 8 * (g.px || 1); }
-  each(g, 3, (g.t * 1.4) % 3, 1.5, 40, p => { const q = flat(g, p, CHEV); if (!q) return; ctx.lineWidth = px(g, q[0][2], 40); ctx.beginPath(); ctx.moveTo(q[1][0], q[1][1]); ctx.lineTo(q[0][0], q[0][1]); ctx.lineTo(q[2][0], q[2][1]); ctx.stroke(); });
+  each(g, 3, (g.t * 1.4) % 3, 1.5, 40, p => { const q = flat(g, p, CHEV); if (!q) return; ctx.lineWidth = px(g, q[0][2], 16); ctx.beginPath(); ctx.moveTo(q[1][0], q[1][1]); ctx.lineTo(q[0][0], q[0][1]); ctx.lineTo(q[2][0], q[2][1]); ctx.stroke(); });
   ctx.restore();
 }
 function classic(ctx, g) { chevrons(ctx, g, '#fff'); }
@@ -76,7 +76,7 @@ function classic(ctx, g) { chevrons(ctx, g, '#fff'); }
 function glow(ctx, g) {
   ctx.save(); if (g.night) ctx.globalCompositeOperation = 'lighter';
   ctx.shadowColor = 'rgba(90,240,255,1)'; ctx.shadowBlur = 14 * (g.px || 1);
-  each(g, 3.5, (g.t * 3.2) % 3.5, 1, 45, p => { const q = flat(g, p, [[1.1, 0], [0, 0.2], [-1.1, 0], [0, -0.2]]); if (!q) return; path(ctx, q, true); ctx.fillStyle = 'rgba(235,253,255,.95)'; ctx.fill(); });
+  each(g, 3.5, (g.t * 3.2) % 3.5, 1, 45, p => { const q = flat(g, p, [[0.6, 0], [0, 0.08], [-0.6, 0], [0, -0.08]]); if (!q) return; path(ctx, q, true); ctx.fillStyle = 'rgba(235,253,255,.95)'; ctx.fill(); });
   ctx.restore();
 }
 
@@ -85,10 +85,10 @@ const SOLE = ring(12, 0.12, 0.075, 0.13, a => (Math.cos(a) > 0 ? 0.12 * Math.cos
 function steps(ctx, g) {
   ctx.save();
   each(g, 1, 0, 1, 30, (p, s, k) => {
-    const side = k % 2 ? 0.22 : -0.22, tilt = k % 2 ? 0.12 : -0.12, c = Math.cos(tilt), sn = Math.sin(tilt);
+    const side = k % 2 ? 0.08 : -0.08, tilt = k % 2 ? 0.12 : -0.12, c = Math.cos(tilt), sn = Math.sin(tilt);
     const ph = (((s - g.t * 1.3) % 6) + 6) % 6, wave = g.t ? Math.max(0, 1 - ph / 1.6) : 0;
     ctx.fillStyle = `rgba(255,255,255,${0.62 + 0.33 * wave})`;
-    for (const sh of [SOLE, HEEL]) { const q = flat(g, p, sh.map(([f, l]) => [f * c - l * sn, f * sn + l * c + side])); if (q) { path(ctx, q, true); ctx.fill(); } }
+    for (const sh of [SOLE, HEEL]) { const q = flat(g, p, sh.map(([f, l]) => [(f * c - l * sn) * 0.6, (f * sn + l * c) * 0.6 + side])); if (q) { path(ctx, q, true); ctx.fill(); } }
   });
   ctx.restore();
 }
@@ -100,7 +100,7 @@ function stardust(ctx, g) {
   chevrons(ctx, g, '#ffe08a', 'rgba(255,205,90,.9)');
   ctx.save(); if (g.night) ctx.globalCompositeOperation = 'lighter';
   each(g, 1.1, 0, 1, 30, (p, s, k) => {
-    const l = (hash(k) - 0.5) * 1.6, q = g.pr(p.x + p.uy * l, p.y - p.ux * l, 0.05 + hash(k, 2) * 0.5); if (!q) return;
+    const l = (hash(k) - 0.5) * 0.7, q = g.pr(p.x + p.uy * l, p.y - p.ux * l, 0.05 + hash(k, 2) * 0.5); if (!q) return;
     const tw = 0.5 + 0.5 * Math.sin(g.t * (2 + hash(k, 3) * 3) + k), r = Math.max(2, Math.min(11, 26 / q[2])) * (g.px || 1) * (0.6 + 0.6 * tw);
     twinkle(ctx, q[0], q[1], r, k % 3 ? `rgba(255,236,170,${0.5 + 0.5 * tw})` : `rgba(214,200,255,${0.5 + 0.5 * tw})`);
   });
@@ -111,7 +111,7 @@ function stardust(ctx, g) {
 function flakeAt(ctx, q, r, a) { ctx.beginPath(); for (let i = 0; i < 3; i++) { const t = a + i * Math.PI / 3, c = Math.cos(t) * r, s = Math.sin(t) * r * 0.55; ctx.moveTo(q[0] - c, q[1] - s); ctx.lineTo(q[0] + c, q[1] + s); } ctx.stroke(); }
 function snow(ctx, g) {
   ctx.save(); ctx.strokeStyle = '#f4fbff'; ctx.lineCap = 'round'; ctx.shadowColor = 'rgba(170,215,255,.9)'; ctx.shadowBlur = 6 * (g.px || 1);
-  each(g, 3, (g.t * 1.4) % 3, 1.5, 40, (p, s, k) => { const q = g.pr(p.x, p.y, 0); if (!q) return; const r = Math.max(4, Math.min(46, 110 / q[2])) * (g.px || 1); ctx.lineWidth = Math.max(1.2, r / 7); flakeAt(ctx, q, r, k * 0.4); });
+  each(g, 3, (g.t * 1.4) % 3, 1.5, 40, (p, s, k) => { const q = g.pr(p.x, p.y, 0); if (!q) return; const r = Math.max(3, Math.min(24, 55 / q[2])) * (g.px || 1); ctx.lineWidth = Math.max(1.2, r / 7); flakeAt(ctx, q, r, k * 0.4); });
   ctx.restore();
 }
 function fallSnow(ctx, o) {
@@ -127,7 +127,7 @@ function lights(ctx, g) {
   chevrons(ctx, g, '#fff');
   ctx.save(); if (g.night) ctx.globalCompositeOperation = 'lighter';
   for (const side of [1, -1]) each(g, 1, 0, 0.8, 35, (p, s, k) => {
-    const l = side * (HALF + 0.08), q = g.pr(p.x + p.uy * l, p.y - p.ux * l, 0.06); if (!q) return;
+    const l = side * (HALF + 0.05), q = g.pr(p.x + p.uy * l, p.y - p.ux * l, 0.06); if (!q) return;
     const c = BULBS[((k % 4) + 4 + (side > 0 ? 0 : 2)) % 4], on = g.t ? 0.55 + 0.45 * Math.sin(g.t * 3 - k * 0.9) : 1, r = Math.max(2, Math.min(9, 22 / q[2])) * (g.px || 1);
     const gl = ctx.createRadialGradient(q[0], q[1], 0, q[0], q[1], r * 3); gl.addColorStop(0, `rgba(${c},${0.55 * on})`); gl.addColorStop(1, `rgba(${c},0)`);
     ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(q[0], q[1], r * 3, 0, TAU); ctx.fill();
@@ -137,12 +137,12 @@ function lights(ctx, g) {
 }
 
 // Sparkler stars: white stars with a blue rim along the line, little sparkles beside them
-const STAR = Array.from({ length: 10 }, (_, i) => { const a = i / 10 * TAU, r = i % 2 ? 0.2 : 0.5; return [Math.cos(a) * r, Math.sin(a) * r]; });
+const STAR = Array.from({ length: 10 }, (_, i) => { const a = i / 10 * TAU, r = i % 2 ? 0.08 : 0.2; return [Math.cos(a) * r, Math.sin(a) * r]; });
 function stars(ctx, g) {
   ctx.save(); ctx.lineJoin = 'round';
   each(g, 3, (g.t * 1.4) % 3, 1.5, 40, (p, s, k) => {
     const q = flat(g, p, STAR); if (!q) return; path(ctx, q, true); ctx.fillStyle = '#fff'; ctx.fill(); ctx.strokeStyle = '#3d6bff'; ctx.lineWidth = px(g, q[0][2], 10); ctx.stroke();
-    const tw = g.t ? 0.5 + 0.5 * Math.sin(g.t * 5 + k * 1.7) : 1, sp = g.pr(p.x + p.uy * 0.95, p.y - p.ux * 0.95, 0.15); if (sp) twinkle(ctx, sp[0], sp[1], Math.max(2, Math.min(10, 22 / sp[2])) * (g.px || 1) * tw, `rgba(200,220,255,${tw})`);
+    const tw = g.t ? 0.5 + 0.5 * Math.sin(g.t * 5 + k * 1.7) : 1, sp = g.pr(p.x + p.uy * 0.4, p.y - p.ux * 0.4, 0.15); if (sp) twinkle(ctx, sp[0], sp[1], Math.max(2, Math.min(10, 22 / sp[2])) * (g.px || 1) * tw, `rgba(200,220,255,${tw})`);
   });
   ctx.restore();
 }
@@ -155,8 +155,8 @@ function leaves(ctx, g) {
   chevrons(ctx, g, '#fff4dc');
   ctx.save();
   each(g, 1.3, 0, 1, 35, (p, s, k) => {
-    if (hash(k, 7) < 0.25) return; const l = (hash(k) - 0.5) * 1.2, a = hash(k, 5) * TAU, ca = Math.cos(a), sa = Math.sin(a);
-    const q = flat(g, { x: p.x + p.uy * l, y: p.y - p.ux * l, ux: p.ux, uy: p.uy }, LEAF.map(([f, w]) => [f * ca - w * sa, f * sa + w * ca])); if (!q) return;
+    if (hash(k, 7) < 0.25) return; const l = (hash(k) - 0.5) * 0.4, a = hash(k, 5) * TAU, ca = Math.cos(a), sa = Math.sin(a);
+    const q = flat(g, { x: p.x + p.uy * l, y: p.y - p.ux * l, ux: p.ux, uy: p.uy }, LEAF.map(([f, w]) => [(f * ca - w * sa) * 0.6, (f * sa + w * ca) * 0.6])); if (!q) return;
     path(ctx, q, true); ctx.fillStyle = `rgba(${LEAFC[k % 4]},.92)`; ctx.fill();
   });
   ctx.restore();
@@ -172,7 +172,7 @@ function fallLeaves(ctx, o) {
 function pumpkins(ctx, g) {
   ctx.save();
   each(g, 3, (g.t * 1.4) % 3, 1.5, 40, (p, s, k) => {
-    const q = g.pr(p.x, p.y, 0.25); if (!q) return; const r = Math.max(4, Math.min(34, 90 / q[2])) * (g.px || 1), fl = g.t ? 0.75 + 0.25 * Math.sin(g.t * 11 + k * 3) * Math.sin(g.t * 7 + k) : 1, x = q[0], y = q[1];
+    const q = g.pr(p.x, p.y, 0.12); if (!q) return; const r = Math.max(3, Math.min(18, 45 / q[2])) * (g.px || 1), fl = g.t ? 0.75 + 0.25 * Math.sin(g.t * 11 + k * 3) * Math.sin(g.t * 7 + k) : 1, x = q[0], y = q[1];
     ctx.save(); if (g.night) ctx.globalCompositeOperation = 'lighter';
     const gl = ctx.createRadialGradient(x, y, 0, x, y, r * 2.4); gl.addColorStop(0, `rgba(255,170,40,${0.5 * fl})`); gl.addColorStop(1, 'rgba(255,150,30,0)'); ctx.fillStyle = gl; ctx.beginPath(); ctx.arc(x, y, r * 2.4, 0, TAU); ctx.fill(); ctx.restore();
     const b = ctx.createRadialGradient(x - r * 0.3, y - r * 0.3, r * 0.1, x, y, r); b.addColorStop(0, '#ffb347'); b.addColorStop(1, '#e07a10');
@@ -191,7 +191,7 @@ function minimal() {}
 function bubbles(ctx, g) {
   ctx.save(); if (g.night) ctx.globalCompositeOperation = 'lighter';
   each(g, 1.4, 0, 1, 30, (p, s, k) => {
-    const side = (hash(k) - 0.5) * 2.4, rise = ((g.t * (0.25 + 0.2 * hash(k, 2)) + hash(k, 3)) % 1), hgt = 0.1 + rise * 1.4;
+    const side = (hash(k) - 0.5) * 1.2, rise = ((g.t * (0.25 + 0.2 * hash(k, 2)) + hash(k, 3)) % 1), hgt = 0.1 + rise * 1.4;
     const q = g.pr(p.x + p.uy * side, p.y - p.ux * side, hgt); if (!q) return;
     const r = Math.max(3, Math.min(30, (40 + 30 * hash(k, 4)) / q[2])) * (g.px || 1), a = g.t ? Math.min(1, (1 - rise) * 3) : 1, c = k % 2 ? '120,235,255' : '200,170,255';
     const gr = ctx.createRadialGradient(q[0] - r * 0.35, q[1] - r * 0.35, r * 0.1, q[0], q[1], r); gr.addColorStop(0, `rgba(255,255,255,${0.5 * a})`); gr.addColorStop(0.7, `rgba(${c},${0.12 * a})`); gr.addColorStop(1, `rgba(${c},${0.55 * a})`);
@@ -270,6 +270,6 @@ function preview(ctx, id, W, H, t, night) {
   overlay(ctx, id, { w: W, h: H, t: t || 0, px: W / 220 });
 }
 
-return { LIST: LIST.map(({ id, name, season }) => ({ id, name, seasonal: !!season, season: season || null })), DEFAULT, ROUTE, pick, draw, overlay, chrome, preview, has: id => !!BY[id] };
+return { LIST: LIST.map(({ id, name, season }) => ({ id, name, seasonal: !!season, season: season || null })), DEFAULT, ROUTE, HALF, pick, draw, overlay, chrome, preview, has: id => !!BY[id] };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKARLOOK;
