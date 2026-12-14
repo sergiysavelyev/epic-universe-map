@@ -3,7 +3,8 @@
  *   { date: 'YYYY-MM-DD', min: minutes after local midnight at the park, pop: 0-100 chance of rain, text: short forecast }
  * For the US parks the text is the National Weather Service hourly "shortForecast" ("Mostly Cloudy",
  * "Chance Rain Showers", "Showers And Thunderstorms Likely", ...). Another provider only needs to give similar words.
- * Everything here is an estimate from a forecast; the app labels it so.
+ * Rain now comes from radar when the park's pack names a radar service (radarScan, blend); the forecast fills in.
+ * Everything here is an estimate; the app labels it so.
  * Unit tests: tests/test_sky.mjs. Inlined into the app by build.py.
  */
 const PARKSKY = (function () {
@@ -73,6 +74,57 @@ const PARKSKY = (function () {
     return 'Clear';
   }
 
-  return { classify, hourAt, at, words };
+  // ---- radar: is it raining at the park right now? ----
+  // Radar image pixels -> rain level 0-5. Palette of the NOAA/NWS MRMS base reflectivity map service (opengeo.ncep.noaa.gov,
+  // the same colours as radar.weather.gov): teal = very light, greens = light to moderate, olive/yellow = moderate to heavy,
+  // orange/red = heavy, magenta/purple = very heavy or hail. The service gives colours, not dBZ, so levels are approximate.
+  function radarLevel(r, g, b, a) {
+    if (!a || a < 40) return 0;
+    if (r > 180 && b > 150 && g < 140) return 5;                 // magenta / purple
+    if (b > 150 && r > 110 && g < 120) return 5;
+    if (r > 200 && g < 190) return 4;                            // orange, red
+    if (r >= 95 && g >= 95 && b < 80) return 3;                  // olive, yellow
+    if (g > r && g > b && b < 80) return 2;                      // greens
+    if (b > 120 && g > 120) return 1;                            // teal / cyan
+    return 1;
+  }
+
+  // Scan an RGBA image centred on the park (w x h pixels, kmPx kilometres per pixel).
+  // here = strongest level within hereKm of the centre, near = within nearKm.
+  function radarScan(px, w, h, kmPx, hereKm = 1.5, nearKm = 8) {
+    let here = 0, near = 0; const cx = (w - 1) / 2, cy = (h - 1) / 2;
+    for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+      const k = (j * w + i) * 4, lv = radarLevel(px[k], px[k + 1], px[k + 2], px[k + 3]);
+      if (!lv) continue;
+      const d = Math.hypot(i - cx, j - cy) * kmPx;
+      if (d <= hereKm && lv > here) here = lv;
+      if (d <= nearKm && lv > near) near = lv;
+    }
+    return { here, near };
+  }
+
+  // The look now from the forecast hour (fc, from at()) and a fresh radar scan (rad {here, near, ago}: minutes since rain
+  // was last seen at the park, or null). Radar decides whether rain is falling at the park; the forecast adds clouds and
+  // whether storms are expected. Without radar the forecast alone decides, as before.
+  function blend(fc, rad) {
+    if (!rad) return fc ? Object.assign({}, fc, { src: 'forecast' }) : null;
+    const f = fc || classify(null), thunderWords = !!(fc && fc.storm) || (fc && /thunder|t-storm/i.test(fc.text || ''));
+    const out = Object.assign({}, f, { src: 'radar', here: rad.here, near: rad.near, pop: f.pop || 0, start: f.start, text: f.text || '' });
+    if (rad.here >= 2 || (rad.here === 1 && (f.pop || 0) >= 40)) {
+      out.rain = [0, 0.3, 0.5, 0.75, 1, 1][rad.here];
+      out.storm = rad.here >= 5 || (rad.here >= 4 && thunderWords) ? 1 : 0;
+      out.cloud = Math.max(f.cloud, out.storm ? 1 : 0.9); out.wet = 1; out.damp = 0;
+      out.kind = out.storm ? 'storm' : 'rain';
+      return out;
+    }
+    out.rain = 0; out.storm = 0;
+    if (rad.near >= 2) out.cloud = Math.max(f.cloud, 0.75);
+    const after = rad.ago != null && rad.ago < 60 ? 0.7 * (1 - rad.ago / 60) : 0;   // ground dries over about an hour
+    out.wet = Math.max(after, f.rain ? 0.25 : f.damp || 0);
+    out.kind = out.cloud >= 0.6 || f.fog >= 0.6 ? 'cloudy' : 'clear';
+    return out;
+  }
+
+  return { classify, hourAt, at, words, radarLevel, radarScan, blend };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKSKY;

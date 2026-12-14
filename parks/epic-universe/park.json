@@ -134,6 +134,14 @@
     "provider": "nws",
     "name": "US National Weather Service",
     "short": "NWS forecast",
+    "radar": {
+      "provider": "mrms-wms",
+      "url": "https://opengeo.ncep.noaa.gov/geoserver/conus/conus_bref_qcd/ows",
+      "layer": "conus_bref_qcd",
+      "name": "NOAA/NWS MRMS radar",
+      "short": "NOAA radar",
+      "note": "Quality-controlled base reflectivity, 1 km, updated about every 2 minutes; US government data (public domain). Checked 2026-12-14: CORS open, default time is the latest scan."
+    },
     "note": "Hourly forecast for the park area. Thunderstorm and rain chances feed the planner's storm risk; this is an estimate, not the park's own call."
   },
   "lands": [

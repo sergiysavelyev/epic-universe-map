@@ -19,7 +19,7 @@ def wx(h):
 PER=[{"startTime":T(d,h),"endTime":T(d,h+1) if h<23 else T(d,23).replace('23:00','23:59'),"probabilityOfPrecipitation":{"value":wx(h)[1]},"shortForecast":wx(h)[0]} for d in ('2026-12-18',D,'2026-12-20') for h in range(0,24)]
 async def r(rt):
     u=rt.request.url
-    if 'themeparks.wiki' in u: return await rt.abort()
+    if 'themeparks.wiki' in u or 'opengeo.ncep.noaa.gov' in u: return await rt.abort()  # no radar here: the forecast decides (tests/rainnow.py covers radar)
     if 'api.weather.gov/points' in u: return await rt.fulfill(status=200,content_type='application/geo+json',body=json.dumps({"properties":{"forecastHourly":"https://api.weather.gov/gridpoints/MLB/1,1/forecast/hourly"}}),headers={'access-control-allow-origin':'*'})
     if 'api.weather.gov/gridpoints' in u: return await rt.fulfill(status=200,content_type='application/geo+json',body=json.dumps({"properties":{"periods":PER}}),headers={'access-control-allow-origin':'*'})
     return await route(rt)

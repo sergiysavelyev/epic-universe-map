@@ -44,3 +44,45 @@ test('short words for notices', () => {
   assert.equal(K.words(K.classify({ text: 'Rain', pop: 90 })), 'Rain likely, 90% chance');
   assert.equal(K.words(null), '');
 });
+
+test('radar colours map to rain levels (NOAA MRMS palette)', () => {
+  const L = (c) => K.radarLevel(...c);
+  assert.equal(L([0, 0, 0, 0]), 0);
+  assert.equal(L([88, 194, 185, 255]), 1, 'teal: very light');
+  assert.equal(L([13, 175, 18, 255]), 2, 'green: light');
+  assert.equal(L([9, 94, 9, 255]), 2, 'dark green: moderate');
+  assert.equal(L([157, 173, 4, 255]), 3, 'olive');
+  assert.equal(L([255, 226, 0, 255]), 3, 'yellow');
+  assert.equal(L([253, 149, 0, 255]), 4, 'orange');
+  assert.equal(L([212, 0, 0, 255]), 4, 'red');
+  assert.equal(L([248, 0, 253, 255]), 5, 'magenta');
+});
+
+test('radar scan: rain at the park vs showers nearby', () => {
+  const w = 21, h = 21, px = new Uint8ClampedArray(w * h * 4);
+  const put = (i, j, c) => px.set([...c, 255], (j * w + i) * 4);
+  put(3, 10, [13, 175, 18]);                       // 7 px west of the centre at 0.5 km/px = 3.5 km
+  let s = K.radarScan(px, w, h, 0.5);
+  assert.deepEqual(s, { here: 0, near: 2 });
+  put(10, 11, [255, 226, 0]);                      // 0.5 km from the centre
+  s = K.radarScan(px, w, h, 0.5);
+  assert.deepEqual(s, { here: 3, near: 3 });
+});
+
+test('blend: radar decides if rain falls now; the forecast fills in', () => {
+  const fc = Object.assign(K.classify({ text: 'Showers And Thunderstorms Likely', pop: 73 }), { start: 840, text: 'Showers And Thunderstorms Likely' });
+  // Sergiy, Dec 14 2:11 PM: forecast 73% storms, radar showers a few km away, none at the park -> no rain falling
+  const dry = K.blend(fc, { here: 0, near: 2, ago: null });
+  assert.equal(dry.rain, 0); assert.equal(dry.storm, 0); assert.equal(dry.kind, 'cloudy'); assert.equal(dry.src, 'radar');
+  assert.ok(dry.wet < 0.5, 'ground only a little damp');
+  const wet = K.blend(fc, { here: 2, near: 3, ago: 0 });
+  assert.equal(wet.kind, 'rain'); assert.equal(wet.wet, 1);
+  assert.equal(K.blend(fc, { here: 4, near: 4, ago: 0 }).kind, 'storm', 'heavy echo + thunder in the forecast');
+  const clearFc = K.classify({ text: 'Sunny', pop: 0 });
+  assert.equal(K.blend(clearFc, { here: 3, near: 3, ago: 0 }).kind, 'rain', 'radar rain beats a sunny forecast');
+  assert.equal(K.blend(clearFc, { here: 1, near: 1, ago: 0 }).rain, 0, 'a faint echo with a dry forecast is not rain');
+  const after = K.blend(clearFc, { here: 0, near: 0, ago: 15 });
+  assert.ok(after.wet > 0.4 && after.rain === 0, 'wet for a while after rain stops');
+  assert.equal(K.blend(fc, null).src, 'forecast', 'no radar: forecast as before');
+  assert.equal(K.blend(null, null), null);
+});

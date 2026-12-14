@@ -671,7 +671,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
       <p><b>Parking:</b> lots and aisles are surveyed OpenStreetMap data; the walkway between Parking North and South is drawn where the lots leave a gap, so treat it as approximate. Save your car spot when you park; Find › My car walks you back.</p>
       <p><b>AR view:</b> tap <b>AR</b> and hold the phone up to see your route drawn on the ground through the camera, with an arrow to follow. It uses GPS and the compass, so it can be a few meters and 10 to 20 degrees off: follow the signs and watch where you walk. Camera images stay on your phone and are never saved or sent. AR closes after 5 minutes to save battery. Pick how the line looks in <b>My day › AR look</b>.</p>
       <p><b>Seasons:</b> when the park runs a seasonal event on your visit date (for Epic Universe: Universal Orlando Holidays, Nov 14, 2026 to Jan 3, 2027, from the park's announcement), the map gets a light seasonal touch: a frostier ground and small twinkling lights in the trees of the decorated lands. It is a mood, not a map of the real decorations. Dates live in the park pack and are checked against the park's announcements.</p>
-      <p><b>Weather on the map:</b> when the hourly weather forecast for the park shows rain or thunderstorms likely, the map turns overcast, the paving looks wet with puddles, and rain falls; a thunderstorm darkens the sky with a rare soft flash. It shows the weather now, like the light. A small drop or bolt on the moon button marks it. This is a forecast, an estimate, not the park's own call. Rain and flashes move only while the map moves, and not at all with reduced motion.</p>
+      <p><b>Weather on the map:</b> when weather radar shows rain at the park right now (NOAA/NWS MRMS radar, checked every 5 minutes while the app is open and when you come back to it), the map turns overcast, the paving looks wet with puddles, and rain falls; a thunderstorm darkens the sky with a rare soft flash. Thunderstorms need heavy rain on radar plus storms in the hourly forecast (US National Weather Service). Showers a few kilometres away only add clouds. If radar can't be reached, the hourly forecast decides (rain likely, 60% or more). It shows the weather now, like the light. A small drop or bolt on the moon button marks it. Radar colours give only a rough rain strength, so this is an estimate, not the park's own call. Rain and flashes move only while the map moves, and not at all with reduced motion.</p>
       <p><b>Version:</b> __BUILD__</p>
       <p><b>Icons:</b> place-type icons in Search come from <a href="https://lucide.dev/" target="_blank" rel="noopener">Lucide</a> (ISC licence).</p>
       <p><b>GPS:</b> tap the locate button <svg class="iloc" width="14" height="14" viewBox="0 0 24 24" aria-label="locate button" role="img"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg> (lower right) and allow location; phone GPS is usually within 5 to 15 m.</p>
@@ -1674,9 +1674,9 @@ async function pullSchedule(date){date=date||VDAY.date;if(!PLANSETUP.isDate(date
     try{localStorage.setItem(key,JSON.stringify({t:Date.now(),list}))}catch(e){}use(list)}catch(e){}}
 pullSchedule();
 /* ThemeParks.wiki caches live data for about 5 minutes, so polling more often adds nothing (their terms) */
-pullLive();setInterval(()=>{if(!document.hidden||alertsBg())pullLive()},300000);window.addEventListener('online',()=>{if(Date.now()-LIVE.t>60000)pullLive()});setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>240000)pullLive()});
+pullLive();setInterval(()=>{if(!document.hidden||alertsBg())pullLive()},300000);window.addEventListener('online',()=>{if(Date.now()-LIVE.t>60000)pullLive()});setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);setTimeout(pullRadar,2000);setInterval(pullRadar,5*60000);document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(Date.now()-RADAR.t>3*60000)pullRadar();if(Date.now()-WX.t>30*60000)pullWeather()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>240000)pullLive()});
 const LCREDIT=`<a href="https://themeparks.wiki/" target="_blank" rel="noopener">Powered by ThemeParks.wiki</a>`;
-function liveAgo(){const w=WX.t&&PACK.weather?` · Weather: ${esc(PACK.weather.name)}`:'';const st=!LIVE.t?(LIVE.err?esc(LIVE.err)+' ':''):`${LIVE.off?'Offline: waits from ':'Live waits '}${Math.round((Date.now()-LIVE.t)/60000)<1?'just now':Math.round((Date.now()-LIVE.t)/60000)+' min ago'} · `;return `${st||'Live waits: '}${LCREDIT}${w}`}
+function liveAgo(){const w=(WX.t&&PACK.weather?` · Weather: ${esc(PACK.weather.name)}`:'')+(RADAR.t&&PACK.weather&&PACK.weather.radar?` · Radar: ${esc(PACK.weather.radar.name)}`:'');const st=!LIVE.t?(LIVE.err?esc(LIVE.err)+' ':''):`${LIVE.off?'Offline: waits from ':'Live waits '}${Math.round((Date.now()-LIVE.t)/60000)<1?'just now':Math.round((Date.now()-LIVE.t)/60000)+' min ago'} · `;return `${st||'Live waits: '}${LCREDIT}${w}`}
 /* ---------- weather: hourly forecast for the park area -> storm risk for outdoor rides (estimate) ---------- */
 const WX={t:0,periods:null,all:[],risk:null,summary:'',err:''};const WXKEY='wx:'+PACK.id;
 function wxRisk(){return WX.risk&&VDAY.date===TODAY()?WX.risk:null}
@@ -1684,9 +1684,30 @@ function wxApply(raw){const today=TODAY();const ps=[];WX.all=[];for(const p of r
     ps.push({start:ta.min,end:tb.date===today?tb.min:1440,pop:p.probabilityOfPrecipitation&&typeof p.probabilityOfPrecipitation.value==='number'?p.probabilityOfPrecipitation.value:0,thunder:/thunder|t-storm/i.test(p.shortForecast||'')})}
   WX.periods=ps;WX.risk=ps.length?PLANNER.stormRisk(ps):null;try{LIGHT.key='';req()}catch(e){}
   const bad=ps.filter(p=>((p.thunder&&p.pop>=30)||p.pop>=60)&&p.end>OPEN&&p.start<CLOSE);WX.summary=bad.length?`${bad.some(p=>p.thunder)?'thunderstorms':'heavy rain'} possible ${fmt(Math.max(OPEN,bad[0].start))} to ${fmt(Math.min(CLOSE,bad[bad.length-1].end))}.`:''}
+function parkLL(){const pts=[];for(const l of LANDS)pts.push(...l.p);let x=0,y=0;for(const q of pts){x+=q[0];y+=q[1]}return ll([x/pts.length,y/pts.length])}
+/* ---------- radar: is it raining at the park right now? (pack weather.radar; estimate) ----------
+   The hourly forecast says how likely rain is in the hour, not whether it is falling. A small radar image around the park
+   (about 22 km across, 1 km data) every 5 minutes while the app is open tells: rain at the park, showers nearby, or dry. */
+const RADAR={t:0,scan:null,wet:0,err:''};const RWKEY='radarWet:'+PACK.id;try{RADAR.wet=+localStorage.getItem(RWKEY)||0}catch(e){}
+function blobPixels(b,w,h){return new Promise((ok,no)=>{const u=URL.createObjectURL(b),im=new Image();
+  im.onload=()=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);try{ok(x.getImageData(0,0,w,h).data)}catch(e){no(e)}};
+  im.onerror=()=>{URL.revokeObjectURL(u);no(0)};im.src=u})}
+async function pullRadar(){const R=PACK.weather&&PACK.weather.radar;if(!R||R.provider!=='mrms-wms'||document.hidden)return;
+  try{const [la,lo]=parkLL(),d=0.1,dl=d/Math.cos(la*Math.PI/180),n=41;
+    const u=`${R.url}?service=WMS&version=1.3.0&request=GetMap&layers=${encodeURIComponent(R.layer)}&styles=&crs=EPSG:4326&bbox=${(la-d).toFixed(4)},${(lo-dl).toFixed(4)},${(la+d).toFixed(4)},${(lo+dl).toFixed(4)}&width=${n}&height=${n}&format=image/png&transparent=true`;
+    const r=await fetch(u,{cache:'no-store'});if(!r.ok)throw 0;const b=await r.blob();if(!/png/.test(b.type))throw 0;
+    const s=PARKSKY.radarScan(await blobPixels(b,n,n),n,n,2*d*111.2/n);RADAR.t=Date.now();RADAR.scan=s;RADAR.err='';
+    if(s.here>=2){RADAR.wet=RADAR.t;try{localStorage.setItem(RWKEY,String(RADAR.t))}catch(e){}}
+    LIGHT.key='';req()}catch(e){RADAR.err='Radar unavailable.';LIGHT.key='';req()}}
+const RBOOT=Date.now();
+function radarNow(){const ago=RADAR.wet?(Date.now()-RADAR.wet)/60000:null;
+  if(RADAR.scan&&Date.now()-RADAR.t<=15*60000)return Object.assign({ago},RADAR.scan);
+  // radar not answered yet (first seconds after opening): don't let the forecast alone start rain, wait for radar
+  const R=PACK.weather&&PACK.weather.radar;if(R&&!RADAR.t&&!RADAR.err&&Date.now()-RBOOT<20000)return {here:0,near:0,ago,pending:1};
+  return null}
 async function pullWeather(){if(!PACK.weather||PACK.weather.provider!=='nws')return;
-  try{const c=JSON.parse(localStorage.getItem(WXKEY)||'null');if(c&&Date.now()-c.t<45*60000&&Array.isArray(c.periods)){WX.t=c.t;wxApply(c.periods);return}}catch(e){}
-  try{const pts=[];for(const l of LANDS)pts.push(...l.p);let x=0,y=0;for(const q of pts){x+=q[0];y+=q[1]}const [la,lo]=ll([x/pts.length,y/pts.length]);
+  try{const c=JSON.parse(localStorage.getItem(WXKEY)||'null');if(c&&Date.now()-c.t<25*60000&&Array.isArray(c.periods)){WX.t=c.t;wxApply(c.periods);return}}catch(e){}
+  try{const pts=[];for(const l of LANDS)pts.push(...l.p);let x=0,y=0;for(const q of pts){x+=q[0];y+=q[1]}const [la,lo]=parkLL();
     // plain GET with no custom headers, so browsers can call the service directly (no proxy)
     const r1=await fetch(`https://api.weather.gov/points/${la.toFixed(4)},${lo.toFixed(4)}`);if(!r1.ok)throw 0;const u=(await r1.json()).properties.forecastHourly;
     const r2=await fetch(u);if(!r2.ok)throw 0;const periods=((await r2.json()).properties.periods||[]).slice(0,168).map(p=>({startTime:p.startTime,endTime:p.endTime,probabilityOfPrecipitation:p.probabilityOfPrecipitation,shortForecast:p.shortForecast}));
@@ -1957,7 +1978,7 @@ setInterval(()=>{if(document.hidden||LIGHT.force)return;const p=sunAt(Date.now()
    rare soft flash. Streaks and flashes move only while the map animates; with reduced motion only the light changes. */
 const SKYW={cloud:0,rain:0,storm:0,fog:0,wet:0,kind:'',s:null,key:'',told:''};
 const OC_DAY=C(0xa2acb8),OC_NIGHT=C(0x111a2e);const RAINFX=document.getElementById('rainfx');
-function skyNow(){try{const t=parkTime(lightMoment());return PARKSKY.at(WX.all,t.date,t.min)}catch(e){return null}}
+function skyNow(){try{const t=parkTime(lightMoment());return PARKSKY.blend(PARKSKY.at(WX.all,t.date,t.min),radarNow())}catch(e){return null}}
 function skySet(s){SKYW.s=s;for(const n of ['cloud','rain','storm','fog','wet'])SKYW[n]=s?s[n]||0:0;SKYW.kind=s?s.kind:''}
 function skyMix(k,w){const c=SKYW.cloud,st=SKYW.storm,fg=SKYW.fog;if(!c&&!fg)return;
   const oc=OC_NIGHT.clone().lerp(OC_DAY,w.day);if(st)oc.lerp(C(0x5a6476),0.4*st*w.day).multiplyScalar(1-0.08*st);const m=Math.min(1,c*0.5+st*0.12+fg*0.35);
@@ -1981,8 +2002,11 @@ function skyShow(w){const r=SKYW.rain,st=SKYW.storm;
   const b=document.getElementById('nightB'),bk=r?(st?'storm':'rain'):'';if(b&&b.dataset.wx!==bk){if(bk)b.dataset.wx=bk;else delete b.dataset.wx;b.querySelector('.wxb').innerHTML=bk?WXICON[bk]:''}
   // say it once when the look starts for a day and kind, so it's clear the rain is a forecast
   const tk=bk&&LIGHT.today+'|'+bk;if(tk&&tk!==SKYW.told&&parkLoaded){SKYW.told=tk;setTimeout(()=>{say(skyLine().trim());sayClear(6000)},50)}}
-function skyLine(){const s=SKYW.s;if(!s)return '';const at='now';
-  return s.kind==='rain'||s.kind==='storm'?` ${PARKSKY.words(s,at)} (${esc((PACK.weather&&PACK.weather.short)||'forecast')}, estimate), so the map shows it.`:''}
+function skyLine(){const s=SKYW.s;if(!s)return '';const W=PACK.weather||{},rn=esc((W.radar&&W.radar.short)||'radar'),fn=esc(W.short||'forecast');
+  if(s.src==='radar'){if(s.kind==='storm')return ` Heavy rain at the park now and storms forecast (${rn}, estimate), so the map shows it.`;
+    if(s.kind==='rain')return ` Rain at the park now (${rn}, estimate), so the map shows it.`;
+    if(s.near>=2)return ` Showers nearby but not at the park right now (${rn}).`;return ''}
+  return s.kind==='rain'||s.kind==='storm'?` ${PARKSKY.words(s,'now')} (${fn}, estimate), so the map shows it.`:''}
 function sunDay(){const t=PARKSUN.times(VDAY.date,PACK.geo.lat,PACK.geo.lon,PACK.timeZone);return t.sunrise==null?'':` · Sunrise ${PLANSETUP.fmt(t.sunrise)} · Sunset ${PLANSETUP.fmt(t.sunset)}`}
 function sunLine(){const t=PARKSUN.times(VDAY.date,PACK.geo.lat,PACK.geo.lon,PACK.timeZone);return t.sunrise==null?'':` Sunrise ${PLANSETUP.fmt(t.sunrise)}, sunset ${PLANSETUP.fmt(t.sunset)}.`}
 document.getElementById('nightB').onclick=()=>{const autoN=sunAt(lightMoment()).alt<-6,want=!NIGHT;
@@ -2463,7 +2487,7 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(info.classList.contains('open')){info.classList.remove('open');return true}
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={openPop,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={openPop,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,RADAR,pullRadar,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
