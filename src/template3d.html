@@ -7,7 +7,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0f24">
 <title>Parkloop: Epic Universe Day Map</title>
 <script>if(location.hash!=='#map')document.documentElement.classList.add('boot')</script>
-<style>
+<style>/*__FONTS__*/
 /* VOICE everyday field tool, used one-handed in a crowded park
    IDEA the park's fold-out guide map, rebuilt from survey data and made live
    PICTURE the 3D map itself, edge to edge, with the day's route as a red ribbon
@@ -19,11 +19,29 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden}
-body{background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
-h1{font:600 28px/1.1 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;margin:0;letter-spacing:-.01em}
-button{font:14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+h1{font:600 28px/1.1 Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;margin:0;letter-spacing:-.01em}
+button{font:14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
 button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Day strip (Structured-style): the bar shows the selected stop on top and the whole day as a row of capsules,
+   coloured by kind like the map pins (rides orange, shows purple, food brown). Tap a capsule to go to it. */
+#bar{height:auto!important;flex-wrap:wrap;row-gap:8px;padding:10px 10px 10px 12px!important;border-radius:var(--rp,24px)!important}
+#bar #prev,#bar #next{display:none}
+#now .n{display:none!important}
+#now{height:44px}
+#strip{flex-basis:100%;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 2px;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+#strip::-webkit-scrollbar{display:none}
+#strip .cap{flex:none;height:40px;min-width:40px;border-radius:20px;border:0;padding:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;scroll-snap-align:center;font:600 14px Bricolage,-apple-system,system-ui,Roboto,sans-serif;transition:opacity .2s}
+#strip .cap svg{flex:none}
+#strip .cap.dn{opacity:.35}
+#strip .cap.on{padding:0 16px 0 5px;box-shadow:0 0 0 2px var(--mat,#fff),0 0 0 4px currentColor}
+#strip .cap.on .ci{width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.24);display:grid;place-items:center}
+#strip .cap .nm{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root{--dock:calc(var(--sb) + var(--tab) + 122px)!important}
+@media (prefers-reduced-motion:reduce){#strip .cap{transition:none}}
+@media (max-height:700px){#now{height:36px}#strip .cap{height:36px;min-width:36px}#strip .cap.on .ci{width:28px;height:28px}#bar{padding:8px 8px 8px 10px!important}:root{--dock:calc(var(--sb) + var(--tab) + 106px)!important}}
 </style>
 </head>
 <body>
@@ -89,7 +107,7 @@ button:active{transform:scale(.95)}
 #toast.show{display:flex}
 #find{position:absolute;left:8px;right:8px;top:max(52px,calc(env(safe-area-inset-top) + 48px));max-height:62%;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 12px;box-shadow:0 6px 20px rgba(0,0,0,.28);z-index:7}
 #find .frow{display:flex;gap:8px;align-items:center}
-#fq{flex:1;font:16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink)}
+#fq{flex:1;font:16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;min-height:44px;border-radius:12px;border:1px solid var(--line);padding:0 12px;background:var(--bg);color:var(--ink)}
 #find .close{min-height:44px;width:44px;padding:0}
 .fsub{font-size:12px;color:var(--soft);margin:8px 2px}
 #fres{overflow:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
@@ -117,7 +135,7 @@ button:active{transform:scale(.95)}
 #ar.live #arV{opacity:1}
 /* until the camera's first frame: a plain dark screen with a small spinner, never the browser's grey video placeholder */
 #ar:not(.live):not(.err) #arTop,#ar:not(.live):not(.err) #arMini,#ar:not(.live):not(.err) #arC{visibility:hidden}
-#arLoad{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#0b0d0c;color:#cfd8d3;font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;pointer-events:none}
+#arLoad{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:16px;background:#0b0d0c;color:#cfd8d3;font:600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;pointer-events:none}
 #ar.live #arLoad,#ar.err #arLoad{display:none}
 #arLoad i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.18);border-top-color:#fff;animation:arSpin .9s linear infinite}
 @keyframes arSpin{to{transform:rotate(360deg)}}
@@ -125,9 +143,9 @@ button:active{transform:scale(.95)}
 #arTop{position:absolute;left:0;right:0;padding:0 12px;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
 #arGuide{width:84px;height:84px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45),0 0 14px var(--arGlow,transparent);border:3px solid var(--arRing,#fff)}
 #arArrow{display:block;width:56px;height:56px;transform-origin:50% 50%;transition:transform .15s linear}
-#arWord{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:var(--arChip,rgba(0,0,0,.55));border-radius:999px;padding:4px 16px;text-shadow:0 1px 2px #000}
+#arWord{font:600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:var(--arChip,rgba(0,0,0,.55));border-radius:999px;padding:4px 16px;text-shadow:0 1px 2px #000}
 #arMini{position:absolute;right:0;top:-132px;width:120px;height:120px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer}
-#arDest{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:var(--arChip,rgba(0,0,0,.6));border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
+#arDest{font:600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:var(--arChip,rgba(0,0,0,.6));border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
 #arDest:empty{display:none}
 #arHint{position:absolute;left:12px;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 172px);text-align:center;font-size:16px;font-weight:600;display:none}
 #arHint span{background:rgba(0,0,0,.65);border-radius:12px;padding:8px 12px;display:inline-block}
@@ -181,7 +199,7 @@ button:active{transform:scale(.95)}
 #setup[hidden]{display:none}
 #setup .sbox{width:100%;max-width:560px;max-height:calc(100% - max(14px,env(safe-area-inset-top)));display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:20px 20px 0 0;box-shadow:0 -6px 24px rgba(0,0,0,.3);animation:upIn .26s cubic-bezier(.2,.8,.2,1)}
 #setup .shead{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 16px 4px}
-#setup h2{font:600 28px/1.15 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;margin:0;outline:none}
+#setup h2{font:600 28px/1.15 Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;margin:0;outline:none}
 #setup .close{min-height:40px;height:40px;width:40px;padding:0;font-size:28px}
 #setupBody{overflow:auto;padding:0 16px 12px;overscroll-behavior:contain;touch-action:pan-y}
 #setupBody h3{font-size:16px;margin:16px 0 8px}
@@ -230,7 +248,7 @@ button:active{transform:scale(.95)}
 #dayBan[hidden]{display:none}#dayBan span{flex:1}#dayBan button{flex:none;min-height:40px}
 #dayNew{background:var(--act);color:var(--onact);border-color:var(--act);font-weight:600}
 #setupBody .sday{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#setupBody .sday input[type=date]{width:auto;height:44px;font:16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;accent-color:auto;color-scheme:inherit}
+#setupBody .sday input[type=date]{width:auto;height:44px;font:16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 12px;accent-color:auto;color-scheme:inherit}
 #setupBody .sday button[aria-pressed=true]{background:var(--act);color:var(--onact);border-color:var(--act)}
 #setupBody .snew{margin:8px 0 0;padding:8px 12px;border-radius:12px;font-size:14px;background:color-mix(in srgb,var(--act) 16%,transparent)}
 #info .plantop{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:4px}#info .plantop span{flex:1}
@@ -245,8 +263,8 @@ button:active{transform:scale(.95)}
   --fill:light-dark(rgba(118,118,128,.12),rgba(118,118,128,.24));--line:light-dark(rgba(60,60,67,.13),rgba(84,84,88,.45));
   --act:light-dark(#007aff,#0a84ff);--actink:light-dark(#007aff,#409cff);--mat:light-dark(rgba(255,255,255,.82),rgba(36,36,38,.78));--matline:light-dark(rgba(0,0,0,.06),rgba(255,255,255,.08));
   --shadow:0 6px 24px rgba(0,0,0,.14),0 1px 3px rgba(0,0,0,.08);--ease:cubic-bezier(.2,.8,.2,1)}
-body{font:16px/1.4 -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;letter-spacing:-.01em}
-button{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;letter-spacing:-.01em;background:var(--fill);border:0;border-radius:12px;color:var(--ink)}
+body{font:16px/1.4 Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;letter-spacing:-.01em}
+button{font:600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;letter-spacing:-.01em;background:var(--fill);border:0;border-radius:12px;color:var(--ink)}
 button:active{transform:scale(.96)}
 /* floating controls on the map: translucent material, no borders */
 .layers button,.ctl button,#bar,#loc,#find,#pop,#info,#toast,#cust,#gpsmsg,#loadmsg{-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%)}
@@ -592,7 +610,7 @@ b,strong,h1,h2,h3,th{font-weight:600}
 #setupBody .seg input{position:absolute;opacity:0;pointer-events:none}
 #setupBody .seg label:has(input:checked){background:var(--act);color:var(--onact)}
 #setupBody .ssearch{position:sticky;top:0;z-index:1;padding:0 0 8px;background:inherit}
-#setupBody #sq{width:100%;height:44px;padding:0 16px;border-radius:var(--rc);border:1px solid var(--line);background:var(--card2,var(--card));color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif}
+#setupBody #sq{width:100%;height:44px;padding:0 16px;border-radius:var(--rc);border:1px solid var(--line);background:var(--card2,var(--card));color:var(--ink);font:16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif}
 #setupBody #sres{border-radius:var(--rc);overflow:hidden;background:var(--card2,var(--card))}
 #setupBody .sres .sin{flex:none;color:var(--actink)}
 #setupBody .oic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600}
@@ -677,6 +695,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
     <button id="now" type="button" aria-label="Show stop details"></button>
     <button id="done" type="button" aria-label="Mark this stop done"><svg class="dck" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="dtick" d="M5.5 12.5l4.5 4.5L18.5 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="next" type="button" aria-label="Next stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div id="strip" role="list" aria-label="Your stops"></div>
   </div>
 </div>
 <div id="recap" role="dialog" aria-modal="true" aria-labelledby="recapH" hidden><div class="rbox"><div class="grab" aria-hidden="true"></div><div id="recapB"></div></div></div>
@@ -1110,12 +1129,12 @@ const TCOL={no:'#ff9500',ex:'#0a84ff',show:'#af52de',food:'#a2845e',go:'#636366'
 function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0,q=s.xy;const g=P(q[0],q[1],0),t=P(q[0],q[1],z);
   if(st>0.05){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
   const dn=typeof DONE!=='undefined'&&DONE[i]!==undefined;const r=on?17:12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=dn?'#8b958f':TCOL[stp.type];ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font=`700 ${on?15:12}px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dn?'\u2713':String(i),t[0],t[1]+1);s._pc=[t[0],t[1],r+6];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,i]);{const lv=liveText(liveFor(i));if(lv&&!dn)BQ.push({i,lv,x:t[0],y:t[1],r,on})}s._scr=[t[0],t[1]-r-4]}
+  ctx.fillStyle='#fff';ctx.font=`700 ${on?15:12}px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dn?'\u2713':String(i),t[0],t[1]+1);s._pc=[t[0],t[1],r+6];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,i]);{const lv=liveText(liveFor(i));if(lv&&!dn)BQ.push({i,lv,x:t[0],y:t[1],r,on})}s._scr=[t[0],t[1]-r-4]}
 
 let PB=[],BQ=[];
 const hitB=(b,list,skip)=>list.some(o=>o[4]!==skip&&!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));
 function badges(){const placed=[];BQ.sort((a,b)=>(b.on-a.on)||(a.lv.c==='dn'?-1:0));
-  for(const q of BQ){ctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const tw=ctx.measureText(q.lv.short).width+10;
+  for(const q of BQ){ctx.font='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const tw=ctx.measureText(q.lv.short).width+10;
     const opts=[[q.x+q.r+3,q.y-9],[q.x-q.r-3-tw,q.y-9],[q.x-tw/2,q.y-q.r-22]];let got=null;
     for(const o of opts){const b=[o[0],o[1],o[0]+tw,o[1]+18,q.i];if(!hitB(b,PB,q.i)&&!hitB(b,placed,-1)){got=b;break}}
     if(!got){if(!q.on)continue;got=[opts[0][0],opts[0][1],opts[0][0]+tw,opts[0][1]+18,q.i]}
@@ -1134,20 +1153,20 @@ function gpsDot(){const g=S.gps,s=P(g.x,g.y,0);if(s[0]===-9999)return null;const
 function lotInfo(n){const l=PKLOT[n];if(!l)return '';if(l.use==='pickup')return 'Pick-up and drop-off';const a=[];if(l.accessible)a.push(l.accessible+' accessible spaces');else if(l.capacity)a.push(l.capacity+' spaces');if(l.access==='permit'&&!/permit/i.test(n))a.push('permit');return a.join(' · ')}
 const TAPS=[];
 function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(8,13,30,.88)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#dfe7f7':col;ctx.fillText(t,x,y);return b};TAPS.length=0;const tapAt=(b,n,k,xy)=>{if(b)TAPS.push({b,n,k,xy})};
-  {const cd=STOPS[S.step]&&STOPS[S.step].door&&DOORS.find(d=>d.osm===STOPS[S.step].door);if(cd&&cd._scr){const f='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',[x,y]=cd._scr,o=cd._r+6;put(x,y,'Entrance',f,'#1c1c1e')||put(x+o+30,y-o-2,'Entrance',f,'#1c1c1e')||put(x-o-30,y-o-2,'Entrance',f,'#1c1c1e')}}
-  STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif':'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',on?'#14211c':'#3b4a43')});
-  if(cam.s>=1.1)for(const d of DOORS){if(!d.stop||!d._scr)continue;const on=STOPS[S.step]&&STOPS[S.step].door===d.osm;if(!on)put(d._scr[0],d._scr[1],'Entrance','400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1c1c1e')}
+  {const cd=STOPS[S.step]&&STOPS[S.step].door&&DOORS.find(d=>d.osm===STOPS[S.step].door);if(cd&&cd._scr){const f='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',[x,y]=cd._scr,o=cd._r+6;put(x,y,'Entrance',f,'#1c1c1e')||put(x+o+30,y-o-2,'Entrance',f,'#1c1c1e')||put(x-o-30,y-o-2,'Entrance',f,'#1c1c1e')}}
+  STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif':'600 14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',on?'#14211c':'#3b4a43')});
+  if(cam.s>=1.1)for(const d of DOORS){if(!d.stop||!d._scr)continue;const on=STOPS[S.step]&&STOPS[S.step].door===d.osm;if(!on)put(d._scr[0],d._scr[1],'Entrance','400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1c1c1e')}
   const zt=st>0.05;
-  for(const l of LANDS){if(cam.s>2.2)continue;const c=cen(l.p);const s=P(c[0],c[1],0);put(s[0],s[1],l.n.replace('How To Train Your Dragon: ','').replace('The Wizarding World of Harry Potter: ',''),'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
-  if(cam.s<3.2)for(const L of LOTS){const c=cen(L.p);const s=P(c[0],c[1],0);const ok=put(s[0],s[1],L.n,'600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34');const d=lotInfo(L.n);if(ok&&d&&cam.s>=0.9)put(s[0],s[1]+18,d,'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
-  if(cam.s>=1.15){const bays=PKPTS.filter(q=>q.k==='bay');if(bays.length>1){const c=cen(bays.map(q=>q.xy)),s=P(c[0],c[1],0);put(s[0],s[1]-16,'Bus bays','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
-    for(const q of PKPTS){if(q.k==='bay')continue;const t=q.k==='ev'?`EV charging${q.count?' · '+q.count:''}`:q.n.replace(/^Epic Universal /,'');let x,y;if(q._scr){[x,y]=q._scr}else{const s=P(q.xy[0],q.xy[1],0);x=s[0];y=s[1]}put(x,y,t,'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}}
-  if(CAR){const s=P(CAR.x,CAR.y,0);put(s[0],s[1]-15,'My car','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
-  if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);tapAt(put(s[0],s[1],'WC','600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b4a7a'),'Restroom','Restroom',[w.x,w.y])}
-  for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);tapAt(put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c'),p.n,null,[p.x,p.y])}
-  if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);tapAt(put(s[0],s[1],b.n.replace(' Pan-Asian Restaurant',''),'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#7a4a00'),b.n,'Food',b.c)}
+  for(const l of LANDS){if(cam.s>2.2)continue;const c=cen(l.p);const s=P(c[0],c[1],0);put(s[0],s[1],l.n.replace('How To Train Your Dragon: ','').replace('The Wizarding World of Harry Potter: ',''),'600 14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
+  if(cam.s<3.2)for(const L of LOTS){const c=cen(L.p);const s=P(c[0],c[1],0);const ok=put(s[0],s[1],L.n,'600 14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34');const d=lotInfo(L.n);if(ok&&d&&cam.s>=0.9)put(s[0],s[1]+18,d,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
+  if(cam.s>=1.15){const bays=PKPTS.filter(q=>q.k==='bay');if(bays.length>1){const c=cen(bays.map(q=>q.xy)),s=P(c[0],c[1],0);put(s[0],s[1]-16,'Bus bays','600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
+    for(const q of PKPTS){if(q.k==='bay')continue;const t=q.k==='ev'?`EV charging${q.count?' · '+q.count:''}`:q.n.replace(/^Epic Universal /,'');let x,y;if(q._scr){[x,y]=q._scr}else{const s=P(q.xy[0],q.xy[1],0);x=s[0];y=s[1]}put(x,y,t,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}}
+  if(CAR){const s=P(CAR.x,CAR.y,0);put(s[0],s[1]-15,'My car','600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
+  if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);tapAt(put(s[0],s[1],'WC','600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b4a7a'),'Restroom','Restroom',[w.x,w.y])}
+  for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);tapAt(put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c'),p.n,null,[p.x,p.y])}
+  if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);tapAt(put(s[0],s[1],b.n.replace(' Pan-Asian Restaurant',''),'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#7a4a00'),b.n,'Food',b.c)}
   if(cam.s>1.6){const onDay=new Set();STEPS.forEach((t,i)=>{if(i>0){onDay.add(t.short);onDay.add(t.title)}});
-  for(const b of BLD){if(!b.n||b.food||HT[b.n]===undefined)continue;const bn=b.n.replace('Harry Potter and the ','').replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained').replace(': Bowser’s Challenge','').replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ','');if(onDay.has(bn)||onDay.has(b.n))continue;/* its stop pin already carries the name */const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],bn,'400 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#3b4a43')}}}
+  for(const b of BLD){if(!b.n||b.food||HT[b.n]===undefined)continue;const bn=b.n.replace('Harry Potter and the ','').replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained').replace(': Bowser’s Challenge','').replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ','');if(onDay.has(bn)||onDay.has(b.n))continue;/* its stop pin already carries the name */const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],bn,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#3b4a43')}}}
 
 
 // the route seen through buildings (3D only), then the moving arrows along it (2D and 3D)
@@ -1191,7 +1210,7 @@ function pkMarks(){for(const q of PKPTS)q._scr=null;if(cam.s<0.9||!PKPTS.length)
     ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect?ctx.roundRect(s[0]-r-2,s[1]-r-2,2*r+4,2*r+4,q.k==='bay'?6:r+2):ctx.arc(s[0],s[1],r+2,0,7);ctx.fill();
     ctx.fillStyle=q.k==='ev'?'#34c759':'#1c1c1e';ctx.beginPath();ctx.roundRect?ctx.roundRect(s[0]-r,s[1]-r,2*r,2*r,q.k==='bay'?4:r):ctx.arc(s[0],s[1],r,0,7);ctx.fill();
     ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';
-    if(q.k==='bay'){ctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.fillText(q.n,s[0],s[1]+0.5)}
+    if(q.k==='bay'){ctx.font='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.fillText(q.n,s[0],s[1]+0.5)}
     else if(q.k==='ev'){ctx.beginPath();ctx.moveTo(s[0]+1.5,s[1]-6);ctx.lineTo(s[0]-3.5,s[1]+1);ctx.lineTo(s[0]-0.2,s[1]+1);ctx.lineTo(s[0]-1.5,s[1]+6);ctx.lineTo(s[0]+3.5,s[1]-1);ctx.lineTo(s[0]+0.2,s[1]-1);ctx.closePath();ctx.fill()}
     else{ctx.fillRect(s[0]-5,s[1]-3.5,10,6);ctx.fillStyle='#1c1c1e';ctx.fillRect(s[0]-3.5,s[1]-2,7,2.2);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0]-2.8,s[1]+3.6,1.4,0,7);ctx.arc(s[0]+2.8,s[1]+3.6,1.4,0,7);ctx.fill()}
     q._scr=[s[0],s[1]+r+18];DB.push([s[0]-r-2,s[1]-r-2,s[0]+r+2,s[1]+r+2])}
@@ -1209,7 +1228,7 @@ function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();doorMarks();pkMarks();
   const order=STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);const BB=badges();
-  if(CAR){const s=P(CAR.x,CAR.y,0);if(s[0]!==-9999){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],13,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],10.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',s[0],s[1]+0.5)}}
+  if(CAR){const s=P(CAR.x,CAR.y,0);if(s[0]!==-9999){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],13,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],10.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',s[0],s[1]+0.5)}}
   const MB=S.gps?gpsDot():null;labels(PB.concat(BB,DB,MB?[MB]:[]))}
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();req()}
@@ -1531,10 +1550,23 @@ function planLine(){const el=document.getElementById('plan');if(!el)return;el.in
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}applyAdds();const b=document.getElementById('lyMode')||document.createElement('b');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
+const CAPI={ride:'<circle cx="12" cy="12" r="2"/><path d="M12 2v4M6.8 15l-3.5 2M20.7 7l-3.5 2M6.8 9 3.3 7M20.7 17l-3.5-2M9 22l3-8 3 8M8 22h8M18 18.7a9 9 0 1 0-12 0"/>',
+  show:'<path d="M10 11h.01M14 6h.01M18 6h.01M6.5 13.1h.01M22 5c0 9-4 12-6 12s-6-3-6-12q0-3 6-3c6 0 6 1 6 3M17.4 9.9c-.8.8-2 .8-2.8 0M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4"/>',
+  food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/>',
+  place:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  start:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2"/>'};
+/* Lucide 1.91 (ISC): ferris-wheel, drama, utensils, map-pin, ticket */
+const stripEl=document.getElementById('strip');let stripKey='';
+function capKind(k){const x=STEPS[k],id=STOPS[k]&&STOPS[k].id;if(k===0)return 'start';if(id&&id.indexOf('place:')===0)return 'place';return x.type==='show'?'show':x.type==='food'?'food':x.type==='go'?'place':'ride'}
+function drawStrip(){const key=S.step+'|'+STEPS.map((x,k)=>x.short+x.type+(DONE[k]!==undefined?1:0)).join(',');if(key===stripKey)return;stripKey=key;
+  stripEl.innerHTML=STEPS.map((x,k)=>{const kd=capKind(k),on=k===S.step,dn=DONE[k]!==undefined,col=dn?'#8b8b90':kd==='place'||kd==='start'?TC.go:TC[x.type]||TC.no,ic=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAPI[kd]}</g></svg>`;
+    return `<button type="button" role="listitem" class="cap${on?' on':''}${dn?' dn':''}" data-k="${k}" style="background:${col};color:#fff" aria-label="${k}. ${esc(String(x.short).replace(/<[^>]*>/g,''))}${dn?', done':''}"${on?' aria-current="step"':''}>${on?`<span class="ci">${ic}</span><span class="nm">${x.short}</span>`:ic}</button>`}).join('');
+  const c=stripEl.querySelector('.cap.on');if(c){const L=c.offsetLeft-(stripEl.clientWidth-c.offsetWidth)/2;stripEl.scrollTo({left:Math.max(0,L),behavior:'auto'})}}
+stripEl.addEventListener('click',e=>{const b=e.target.closest('.cap');if(b){e.stopPropagation();pick(+b.dataset.k);focus(S.step)}});
 function render(){alertsSync();const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
   const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
   nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}${liveToday()?' now':''}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?(gpsWalkM(i)!==null&&!dn?'':'walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}<span class="gw">${gwText(i,dn,P0.k>=0&&!dn)}</span></span></span>`;
-  doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');
+  doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');drawStrip();
   const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
@@ -2047,7 +2079,7 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   // destination post
   const topY=document.getElementById('arTop').getBoundingClientRect().bottom+6;
   if(left<200){const b=pr(E(tg.xy[0],tg.xy[1])),t=pr(E(tg.xy[0],tg.xy[1],3.5-EYE));if(b&&t&&t[1]-34>topY){actx.strokeStyle=ch.ring;actx.lineWidth=3;actx.beginPath();actx.moveTo(b[0],b[1]);actx.lineTo(t[0],t[1]);actx.stroke();
-    actx.font='600 16px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle=ch.label;actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
+    actx.font='600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle=ch.label;actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
     actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,t[0],t[1]-19)}}
   const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
   const there=left<15;word.textContent=there?'You are there':ARVIEW.turnWord(ang);
@@ -2076,7 +2108,7 @@ function arMini(now,g,tg,hd,inside){if(now-MINI.last<100)return;MINI.last=now;co
   mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(MINI.R,MINI.R,6.5,0,7);mctx.fill();mctx.fillStyle='#1a73e8';mctx.beginPath();mctx.arc(MINI.R,MINI.R,4.8,0,7);mctx.fill();
   // north marker on the rim
   const n=ARVIEW.miniMapPoint(0,-1,hd,1,0,0),nl=Math.hypot(n[0],n[1])||1,nr=Math.hypot(MINI.R+n[0]/nl*(MINI.R-10)-d[0],MINI.R+n[1]/nl*(MINI.R-10)-d[1])<16?MINI.R-26:MINI.R-10,nx=MINI.R+n[0]/nl*nr,ny=MINI.R+n[1]/nl*nr;
-  mctx.font='600 12px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';mctx.fillText('N',nx,ny);
+  mctx.font='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';mctx.fillText('N',nx,ny);
   mctx.restore();mctx.strokeStyle='rgba(255,255,255,.85)';mctx.lineWidth=2;mctx.beginPath();mctx.arc(MINI.R,MINI.R,MINI.R-1,0,7);mctx.stroke()}
 arM.onclick=arClose;
 window.__ar={AR,ARVIEW,arTarget,PARKARLOOK,setArLook,get LOOK(){return Object.assign({now:arLookNow()},ARLOOK)}};
@@ -2447,7 +2479,7 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(info.classList.contains('open')){info.classList.remove('open');return true}
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}window.__map={openPop,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}if(document.fonts&&document.fonts.load)document.fonts.load('600 12px Bricolage').then(()=>{stripKey='';req()}).catch(()=>{});window.__map={openPop,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -2462,6 +2494,7 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
     if(P&&P.live)c.push(`Live times: <a href="https://themeparks.wiki/" target="_blank" rel="noopener">${e(P.live.name)}</a>`);
     if(P&&P.weather)c.push('Weather: '+e(P.weather.name));
     c.push('Icons: <a href="https://lucide.dev/" target="_blank" rel="noopener">Lucide</a> (ISC)');
+    c.push('Typeface: <a href="https://github.com/ateliertriay/bricolage" target="_blank" rel="noopener">Bricolage Grotesque</a> (SIL Open Font License)');
     b.innerHTML=`<h2 id="aboutH" tabindex="-1">Parkloop</h2><p class="rsub">__BUILD__</p><ul>
 <li>Not affiliated with or endorsed by any theme park.</li>
 <li>Your plans, location and progress stay on this phone.</li>

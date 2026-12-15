@@ -122,5 +122,9 @@ for i,(sid,tm,ty,badge,title,short,desc) in enumerate(S):
 park=open('parking.txt',encoding='utf-8').read().strip()
 extra=open('extra.txt',encoding='utf-8').read().strip()
 out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__BUILD__',BUILD).replace('__PARKS__',json.dumps(PARKS,ensure_ascii=False,separators=(',',':'))).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
+# the interface typeface (Bricolage Grotesque, SIL OFL 1.1, src/fonts/), inlined so the app works offline
+import base64
+FONTS=''.join("@font-face{font-family:Bricolage;font-style:normal;font-display:swap;font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}"%(w,base64.b64encode(open('fonts/bricolage-grotesque-latin-%s-normal.woff2'%w,'rb').read()).decode()) for w in (400,600))
+out=out.replace('/*__FONTS__*/',FONTS)
 open(OUT,'w',encoding='utf-8').write(out)
 print('built',len(out))

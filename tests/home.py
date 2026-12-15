@@ -97,7 +97,7 @@ async def main():
             last=await pg.evaluate("(()=>{const r=document.getElementById('lyLayers').getBoundingClientRect();return r.right})()")
             check(last<=vp['width']-4,f'the top buttons fit on screen ({last} of {vp["width"]})')
             ctl=await pg.evaluate("(()=>{const r=document.querySelector('.ctl').getBoundingClientRect();return r.top})()")
-            check(ctl>vp['height']*0.4,f'side buttons sit lower right ({ctl})')
+            check(ctl>vp['height']*0.35,f'side buttons sit lower right, above the day strip ({ctl})')
             await pg.evaluate("document.getElementById('infoX').click()")
             # search: scrolling the results up must not drag the search box away
             await pg.click('#lyFind');await pg.wait_for_timeout(700)
