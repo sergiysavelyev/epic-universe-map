@@ -42,6 +42,39 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 :root{--dock:calc(var(--sb) + var(--tab) + 122px)!important}
 @media (prefers-reduced-motion:reduce){#strip .cap{transition:none}}
 @media (max-height:700px){#now{height:36px}#strip .cap{height:36px;min-width:36px}#strip .cap.on .ci{width:28px;height:28px}#bar{padding:8px 8px 8px 10px!important}:root{--dock:calc(var(--sb) + var(--tab) + 106px)!important}}
+
+/* Home (Structured-style): a week strip on top, then the picked day as a timeline of capsules */
+#home .hmid{justify-content:flex-start!important}
+#home .hmid .hvis{margin:0!important}
+.hweek{flex:none;padding:4px 0 12px}
+.hweek .wh{display:flex;align-items:center;gap:4px;padding:0 4px}
+.hweek .wh h2{flex:1;font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0}.hweek .wh h2 span{color:var(--actink)}
+.hweek .wh button{width:44px;height:44px;border-radius:22px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center}
+.hweek .wd{display:grid;grid-template-columns:repeat(7,1fr);margin-top:8px}
+.hweek .wd button{border:0;background:transparent;color:var(--soft);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;min-height:64px}
+.hweek .wd b{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;font-size:16px;font-weight:600;color:var(--ink)}
+.hweek .wd .td b{color:var(--actink)}
+.hweek .wd .sel b{background:var(--ink);color:var(--bg)}
+.hweek .wd .past{opacity:.45}
+.hweek .wd i{display:flex;gap:3px;height:6px}.hweek .wd i span{width:6px;height:6px;border-radius:3px}
+.tlh{display:flex;align-items:center;gap:12px;padding:4px 4px 12px}
+.tlh .vgo{flex:1;min-width:0;display:flex;align-items:center;gap:12px;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit;padding:0}
+.tlh .vgo b{display:block;font-size:20px;font-weight:600}.tlh .vgo small{display:block;font-size:14px;color:var(--soft)}
+.tlh .ved{width:44px;height:44px;border-radius:22px;border:0;background:var(--fill);color:var(--ink);display:grid;place-items:center;flex:none}
+.tl{position:relative;list-style:none;margin:0;padding:0 0 16px}
+.tl:before{content:'';position:absolute;left:79px;top:8px;bottom:24px;width:2px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 10px)}
+.tl li button{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit;padding:0 4px 8px}
+.tl .tm{width:44px;flex:none;text-align:right;font-size:12px;font-weight:600;color:var(--soft);padding-top:8px;font-variant-numeric:tabular-nums}
+.tl .pill{width:48px;flex:none;border-radius:24px;display:flex;justify-content:center;padding-top:12px;color:#fff;position:relative;z-index:1}
+.tl .tx{min-width:0;padding-top:6px}.tl .tx b{display:block;font-size:16px;font-weight:600}.tl .tx span{display:block;font-size:12px;color:var(--soft);margin-top:2px}
+.tl li.dn .pill{opacity:.4}.tl li.dn .tx b{text-decoration:line-through;color:var(--soft)}
+.tl .nowl{display:flex;align-items:center;gap:8px;margin:-2px 0 6px 52px;position:relative;z-index:2;font-size:12px;font-weight:600}
+.tl .nowl span{padding:0 8px;border-radius:12px;border:1.5px solid var(--ink);background:var(--bg)}.tl .nowl i{flex:1;height:1.5px;background:var(--ink)}
+.tlh .pi{width:48px!important;height:48px!important;flex:none;border-radius:24px}.tlh .pi svg{width:100%;height:100%}
+.hweek .wh{padding-right:44px}
+.tl .tm{width:60px!important;white-space:nowrap}
+.tl:before{left:95px!important}
+.tlopen{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:var(--rc,16px);background:var(--fill);color:var(--ink);font:inherit;font-weight:600}
 </style>
 </head>
 <body>
@@ -721,7 +754,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
 </div>
 <section id="home" aria-label="Your park days" hidden>
   <div class="hwrap">
-    <div class="hmid"><div class="hvis" id="hVis" role="list" aria-label="Upcoming visits"></div><div class="hempty">No visits yet</div></div>
+    <div class="hmid"><div class="hweek" id="hWeek"></div><div class="hvis" id="hVis" role="list" aria-label="Your day"></div><div class="hempty">Nothing planned this day</div></div>
     <button id="hAddV" class="vadd" type="button"><span class="plus" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>Add a visit</button>
     <button id="hAbout" class="hinfo" type="button" aria-label="About Parkloop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg></button>
   </div>
@@ -5292,7 +5325,8 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(info.classList.contains('open')){info.classList.remove('open');return true}
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
-resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}if(document.fonts&&document.fonts.load)document.fonts.load('600 12px Bricolage').then(()=>{stripKey='';req()}).catch(()=>{});window.__map={openPop,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}if(document.fonts&&document.fonts.load)document.fonts.load('600 12px Bricolage').then(()=>{stripKey='';req()}).catch(()=>{});function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE[k]):x.time,short:String(x.short).replace(/<[^>]*>/g,''),kind:capKind(k),col:capKind(k)==='place'||capKind(k)==='start'?TC.go:TC[x.type]||TC.no,done:DONE[k]!==undefined,meta:String(x.meta||'').replace(/<[^>]*>/g,'').split(' · ').filter(t=>!/^(Join the line|Line) ~|planned$/.test(t)).slice(0,2).join(' · ')}))}
+window.__map={dayList,CAPI,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -5481,12 +5515,30 @@ function gridHTML(o,opt){const t=today(),cells=PARKVISITS.monthGrid(o.y,o.m,WK0)
   return {h,rows}}
 function calHTML(mon,opt,label){const g=gridHTML(mon,opt),lo=opt.min?ymOf(opt.min):ymOf(today());
   return `<div class="group mcal" role="group" aria-label="${esc(label)}"><div class="hmon"><h2>${monTitle(mon)}</h2><button type="button" data-mon="-1" aria-label="Previous month"${ymN(mon)<=ymN(lo)?' disabled':''}>${IC.left}</button><button type="button" data-mon="1" aria-label="Next month"${ymN(mon)>=ymN(monHi())?' disabled':''}>${IC.right}</button></div><div class="hwk" aria-hidden="true">${WKH}</div><div class="hgrid" style="--rows:${g.rows}">${g.h}</div><p class="crkey" aria-hidden="true"><span class="cr c1"><i></i><i></i><i></i></span>quieter<span class="cr c3"><i></i><i></i><i></i></span>busier · estimate</p></div>`}
-// home: upcoming visits only; tap a card to open its plan, the pencil to edit it
-function drawVisits(){const t=today(),list=PARKVISITS.upcoming(V,t);
-  vis.innerHTML=list.map(v=>{const p=parkOf(v.park),c=colOf(p),n=PARKVISITS.daysBetween(t,v.date);
-    const kick=n===0?'Today':n===1?'Tomorrow':`In ${n} days`;
-    return `<div class="vc${v.id===popId?' pop':''}" role="listitem" style="--c1:${c.bg}"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the plan: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span class="vt"><small>${esc(kick)}</small><b>${esc(p.short)}</b><span>${esc(dLabel(v.date))}${(()=>{const cr=M&&M.crowdFor?M.crowdFor(v.date):null;return cr?` · <span class="vcr" aria-label="Expected crowd ${cr.level} of 10${cr.live?' from live waits':', estimate'}">${IC.people}${esc(cr.word)}</span>`:''})()}${(()=>{const s=M&&M.seasonFor&&M.PACK&&v.park===M.PACK.id?M.seasonFor(v.date):null;return s?` <span class="vcr vse" role="img" aria-label="${esc(s.name)}">${s.style==='halloween'?IC.pumpkin:s.style==='autumn'?IC.leaf:s.style==='patriotic'||s.style==='civic'?IC.star:IC.snow}</span>`:''})()}</span></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit ${esc(p.short)}, ${esc(dLong(v.date))}">${IC.pen}</button></div>`}).join('');popId=null}
-function draw(){drawVisits()}
+// home: a week strip (dots on visit days) and the picked day as a timeline; tap the park to open the map,
+// a stop to open the map at it, the pencil to edit the visit
+let SEL=null,WK=null;
+// home follows the visit you just added, moved or brought back
+function focusDay(d){SEL=d;WK=wkStart(d)}
+const wkStart=d=>{const n=U(d).getUTCDay();return addDay(d,-((n-WK0+7)%7))};
+function selDay(){const t=today();if(SEL&&SEL>=t)return SEL;const up=PARKVISITS.upcoming(V,t);return up.length?up[0].date:t}
+const TIC={start:1,ride:1,show:1,food:1,place:1};
+function drawWeek(){const t=today(),sel=selDay();if(!WK)WK=wkStart(sel);const days=Array.from({length:7},(_,i)=>addDay(WK,i)),mid=ymOf(days[3]);
+  let h=`<div class="wh"><h2>${monTitle(mid)}</h2><button type="button" data-wk="-1" aria-label="Previous week"${WK<=wkStart(t)?' disabled':''}>${IC.left}</button><button type="button" data-wk="1" aria-label="Next week">${IC.right}</button></div><div class="wd" role="group" aria-label="Pick a day">`;
+  for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}${d<t?' past':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}>${'SMTWTFS'[U(d).getUTCDay()]}<b>${+d.slice(8)}</b><i>${vs.slice(0,3).map(v=>`<span style="background:${colOf(parkOf(v.park)).bg}"></span>`).join('')}</i></button>`}
+  $('hWeek').innerHTML=h+'</div>'}
+const hhm=s=>{const m=String(s).match(/(\d+):(\d+)\s*(AM|PM)/);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+ +m[2]:null};
+function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
+  vis.innerHTML=list.map(v=>{const p=parkOf(v.park),n=PARKVISITS.daysBetween(t,v.date),kick=n===0?'Today':n===1?'Tomorrow':n>1?`In ${n} days`:'';
+    let h=`<div class="tlv" role="listitem"><div class="tlh"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the map: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span><b>${esc(p.short)}</b><small>${esc(kick)}${(()=>{if(!M||!M.hoursFor)return '';try{const hr=M.hoursFor(v.date);return hr&&hr.text?(kick?' · ':'')+esc(hr.text):''}catch(e){return ''}})()}</small></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit this visit">${IC.pen}</button></div>`;
+    if(p.map&&M&&M.dayList){if(M.VDAY.date!==v.date)M.openDay(v.date);const L=M.dayList(),tm=L.map(x=>hhm(x.time)),nowM=n===0?(()=>{const z=new Date(new Date().toLocaleString('en-US',{timeZone:mapPark.timeZone}));return z.getHours()*60+z.getMinutes()})():null;
+      h+=`<ol class="tl">`;let nowDone=false;
+      L.forEach((x,k)=>{if(nowM!==null&&!nowDone&&tm[k]!==null&&tm[k]>nowM&&k>0){h+=`<li class="nowl" aria-hidden="true"><span>Now</span><i></i></li>`;nowDone=true}
+        const nx=tm[k+1],dur=tm[k]!==null&&nx!=null?nx-tm[k]:30,ht=Math.max(44,Math.min(96,Math.round(dur*0.9)));
+        h+=`<li class="${x.done?'dn':''}"><button type="button" data-open="${esc(v.id)}" data-stop="${k}"><span class="tm">${esc(x.time)}</span><span class="pill" style="height:${ht}px;background:${x.col}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b><span>${esc(x.meta)}</span></span></button></li>`});
+      h+=`</ol>`}
+    return h+`</div>`}).join('')}
+function draw(){drawWeek();drawVisits()}
 
 /* full-screen pages over home: add a visit (day, then park), edit a visit */
 let PG=null;
@@ -5517,7 +5569,7 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     h+=`<div class="group"><button type="button" class="row del" data-del="${esc(v.id)}">${IC.bin}<span class="rt">Remove visit</span></button></div>`}
   pageB.innerHTML=h}
 function moveVisit(v,d){if(!v||d===v.date)return;if(v.park===mapPark.id&&M)M.moveDay(v.date,d);
-  V=PARKVISITS.update(V,v.id,{date:d});saveV();PG.id=d+'/'+v.park;PG.mon=ymOf(d);draw();drawPage();buzz();say(`Moved to ${dLabel(d)}.`)}
+  V=PARKVISITS.update(V,v.id,{date:d});saveV();focusDay(d);PG.id=d+'/'+v.park;PG.mon=ymOf(d);draw();drawPage();buzz();say(`Moved to ${dLabel(d)}.`)}
 // My day for any visit: the plan sheet opens over home for that date
 const setupEl=$('setup');
 function openMyDay(v,fresh){if(!M||!v)return;M.openDay(v.date);setupEl.classList.add('over');M.openSetup(!!fresh)}
@@ -5525,12 +5577,12 @@ function openMyDay(v,fresh){if(!M||!v)return;M.openDay(v.date);setupEl.classList
 let afterPlan='';new MutationObserver(()=>{if(setupEl.hidden&&afterPlan){const m=afterPlan;afterPlan='';if(!home.hidden)say(m)}}).observe(setupEl,{attributes:true,attributeFilter:['hidden']});
 new MutationObserver(()=>{if(setupEl.hidden)setupEl.classList.remove('over')}).observe(setupEl,{attributes:true,attributeFilter:['hidden']});
 page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG||b.id==='hBack')return;
-  if(b.dataset.pick){const d=PG.date,park=b.dataset.pick;V=PARKVISITS.add(V,d,park);saveV();popId=d+'/'+park;draw();closePage();buzz();
+  if(b.dataset.pick){const d=PG.date,park=b.dataset.pick;V=PARKVISITS.add(V,d,park);saveV();focusDay(d);popId=d+'/'+park;draw();closePage();buzz();
     const msg=`${parkOf(park).short} on ${dLabel(d)}. Tap it to open your plan.`,v=PARKVISITS.on(V,d).find(x=>x.park===park);
     if(v&&parkOf(park).map&&M){afterPlan=msg;setTimeout(()=>openMyDay(v,true),340)}else say(msg)}
   else if(b.dataset.del){const v=PARKVISITS.find(V,b.dataset.del);if(!v)return;const before=V;V=PARKVISITS.remove(V,v.id);saveV();draw();closePage();
-    say(`Removed ${parkOf(v.park).short} on ${dLabel(v.date)}.`,'Undo',()=>{V=before;saveV();draw()})}
-  else if(b.dataset.take&&PG.kind==='share'){const p=PG.plan;V=PARKVISITS.add(V,p.date,p.park);saveV();popId=p.date+'/'+p.park;draw();hidePage();buzz();
+    say(`Removed ${parkOf(v.park).short} on ${dLabel(v.date)}.`,'Undo',()=>{V=before;saveV();focusDay(v.date);draw()})}
+  else if(b.dataset.take&&PG.kind==='share'){const p=PG.plan;V=PARKVISITS.add(V,p.date,p.park);saveV();focusDay(p.date);popId=p.date+'/'+p.park;draw();hidePage();buzz();
     history.replaceState({v:'map'},'','#map');showMap();M.importShared(p)}
   else if(b.dataset.myday)openMyDay(PARKVISITS.find(V,PG.id));
   else if(b.dataset.mon){PG.mon=ymAdd(PG.mon,+b.dataset.mon);drawPage()}
@@ -5540,13 +5592,14 @@ $('hBack').onclick=pageBack;
 page.addEventListener('change',async e=>{if(e.target.id!=='hImport')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>PARKSHARE.MAX_FILE){say("That file is too big to be a Parkloop day plan.");return}let t='';try{t=await f.text()}catch(x){}openShared(t)});
 swipeAway(page,{dir:'right',onClose:()=>{if(PG&&PG.kind==='add'&&PG.date)pageBack();else{page.classList.remove('in');closePage()}}});
-$('hAddV').onclick=()=>openPage({kind:'add',date:null});
+$('hAddV').onclick=()=>{const d=SEL&&SEL>=today()&&!PARKVISITS.on(V,SEL).length?SEL:null;openPage({kind:'add',date:d})};
 
 let toastT=0,toastFn=null;
 function say(t,btn,fn){$('hToastT').textContent=t;const b=$('hToastB');b.textContent=btn||'';b.hidden=!btn;toastFn=fn||null;hToast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>hToast.classList.remove('show'),6000)}
 $('hToastB').onclick=()=>{hToast.classList.remove('show');const f=toastFn;toastFn=null;if(f)f()};
 swipeAway(hToast,{dir:'down',onClose:()=>hToast.classList.remove('show')});
-vis.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open)openVisit(PARKVISITS.find(V,b.dataset.open));else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
+vis.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
+$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){WK=addDay(WK,7*b.dataset.wk);drawWeek()}else if(b.dataset.day){SEL=b.dataset.day;draw()}});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
 function showHome(){document.documentElement.classList.remove('boot');home.hidden=false;draw();if(M&&M.arOn)M.arClose();document.title='Park Days'}
