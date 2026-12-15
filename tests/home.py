@@ -43,7 +43,7 @@ async def main():
             w=vp['width']
             check(await pg.is_visible('#home'),f'{w}: the app starts on the calendar')
             check(await pg.locator('#hCal,#hMon,#hAdd,#hList,#lyMode,#zin,#hHero,#hToday').count()==0,'home has no month grid, date header or duplicate ways in')
-            check(await pg.locator('#hVis .vc').count()==0 and await pg.is_visible('#hAddV'),'empty home shows just Add a visit')
+            check(await pg.locator('#hVis .tlh').count()==0 and await pg.is_visible('#hAddV'),'empty home shows just Add a visit')
             await pg.screenshot(path=f'home_empty_{w}.png')
             await pg.click('#hAddV');await pg.wait_for_timeout(1000)
             box=await pg.evaluate("(()=>{const r=document.getElementById('hPage').getBoundingClientRect();return [r.left,r.top,r.width,r.height]})()")
@@ -127,7 +127,7 @@ async def main():
             # home button, then Back from the map
             await pg.click('#lyHome');await pg.wait_for_timeout(500)
             check(await pg.is_visible('#home') and await pg.evaluate('location.hash')=='','the home button returns to the calendar')
-            await pg.click('#hVis [data-open="2026-12-19/epic-universe"]');await pg.wait_for_timeout(1200)
+            await pg.click('#hVis .tlh [data-open="2026-12-19/epic-universe"]');await pg.wait_for_timeout(1200)
             check(not await pg.is_visible('#home'),'the visit card opens the map')
             await pg.go_back();await pg.wait_for_timeout(600)
             check(await pg.is_visible('#home'),'the phone\'s Back returns to the calendar')
@@ -142,22 +142,28 @@ async def main():
             await swipe(pg,'#setup .shead',0,200);await pg.wait_for_timeout(500)
             check(not await pg.is_visible('#setup') and await pg.is_visible('#hPage'),'swiping My day away returns to the edit page')
             await pg.click('#hPage .hgrid [data-d="2026-12-22"]');await pg.wait_for_timeout(300)
-            check(await pg.locator('#hVis [data-open="2026-12-22/epic-universe"]').count()==1 and await pg.locator('#hVis [data-open="2026-12-19/epic-universe"]').count()==0 and await pg.locator('#hPage .hgrid .d.sel[data-d="2026-12-22"]').count()==1,'changing the date moves the visit')
+            check(await pg.locator('#hVis .tlh [data-open="2026-12-22/epic-universe"]').count()==1 and await pg.locator('#hVis [data-open="2026-12-19/epic-universe"]').count()==0 and await pg.locator('#hPage .hgrid .d.sel[data-d="2026-12-22"]').count()==1,'changing the date moves the visit')
             check(await pg.evaluate('__map.VDAY.date')=='2026-12-22','and the plan follows it')
             await pg.click('#hPage [data-del]');await pg.wait_for_timeout(600)
-            check(await pg.locator('#hVis .vc').count()==0 and not await pg.is_visible('#hPage'),'remove takes the visit off home')
+            check(await pg.locator('#hVis .tlh').count()==0 and await pg.locator('#hWeek [data-day="2026-12-22"] i span').count()==0 and not await pg.is_visible('#hPage'),'remove takes the visit off home')
             await pg.click('#hToastB');await pg.wait_for_timeout(300)
-            check(await pg.locator('#hVis [data-open="2026-12-22/epic-universe"]').count()==1,'undo brings it back')
+            check(await pg.locator('#hVis .tlh [data-open="2026-12-22/epic-universe"]').count()==1,'undo brings it back')
             # every visit can be edited: add one next month, edit it from its card
             await pg.click('#hAddV');await pg.wait_for_timeout(700);await pg.click('#hPage [data-mon="1"]');await pg.click('#hPage [data-d="2027-01-05"]');await pg.wait_for_timeout(300)
             await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000)
             await pg.click('#setupGo');await pg.wait_for_timeout(800)
-            check(await pg.locator('#hVis .vc').count()==2,'every upcoming visit has a card')
+            check(await pg.locator('#hVis .tlh [data-open="2027-01-05/epic-universe"]').count()==1 and await pg.locator('#hWeek [data-day="2027-01-05"] i span').count()==1,'home jumps to the new visit, with a dot on its day')
             await pg.click('#hVis [data-edit="2027-01-05/epic-universe"]');await pg.wait_for_timeout(600)
             check('January 5' in await pg.inner_text('#hPageB') and await pg.locator('#hPage [data-myday]').count()==1,'any visit opens its own edit page with My day')
             await pg.click('#hBack');await pg.wait_for_timeout(600)
+            # the week strip walks back to the other visit
+            for _ in range(4):
+                if await pg.locator('#hWeek [data-day="2026-12-22"]').count():break
+                await pg.click('#hWeek [data-wk="-1"]');await pg.wait_for_timeout(150)
+            await pg.click('#hWeek [data-day="2026-12-22"]');await pg.wait_for_timeout(300)
+            check(await pg.locator('#hWeek [data-day="2026-12-22"] i span').count()==1 and await pg.locator('#hVis .tlh [data-open="2026-12-22/epic-universe"]').count()==1,'every upcoming visit is on its day in the week strip')
             # reload while on the map stays on the map
-            await pg.click('#hVis [data-open="2026-12-22/epic-universe"]');await pg.wait_for_timeout(800);await pg.reload()
+            await pg.click('#hVis .tlh [data-open="2026-12-22/epic-universe"]');await pg.wait_for_timeout(800);await pg.reload()
             await pg.wait_for_timeout(3000)
             check(not await pg.is_visible('#home') and await pg.evaluate('__map.VDAY.date')=='2026-12-22','reloading the map keeps the map and the visit')
             # AR: a camera that is slow to start shows a dark loading screen, never the video placeholder
