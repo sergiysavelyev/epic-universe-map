@@ -35,7 +35,7 @@ async def main():
             k=next((i for i,x in enumerate(ids) if x.startswith('place:starbucks')),-1)
             check(len(ids)==n0+1 and k>0,f'[{mode}] Starbucks is now stop {k} of the plan')
             st=await pg.evaluate(f"__map.STEPS[{k}]")
-            check(st['short'].startswith('Starbucks by ') and 'Stay ~' in st['meta'] and 'estimate' in st['meta'],f'[{mode}] its stop says how long and that it is an estimate: {st["meta"]}')
+            check(st['short'].startswith('Starbucks by ') and 'Stay ~' in st['meta'],f'[{mode}] its stop says how long, marked ~ as an estimate: {st["meta"]}')
             check('Added Starbucks' in await pg.inner_text('#gpsmsg') and 'around' in await pg.inner_text('#gpsmsg'),f'[{mode}] a notice says it was added and when')
             check('in your day' in (await pg.locator('#fres .fadd').first.get_attribute('aria-label') or ''),f'[{mode}] the + turns into a check')
             # the plan card lists it

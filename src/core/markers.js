@@ -192,23 +192,26 @@ function ghost(o,t,N){const {ctx,x,y}=o;const bob=Math.sin(t*1.7)*2.6,gx=x+Math.
 // id, name, colour of the accuracy ring, when it is seasonal: the pack season/holiday styles it stands for,
 // and dy: how far its middle sits above the GPS spot (tall ones such as the balloon float higher), used to centre picker tiles and keep labels clear
 const LIST = [
-  { id: 'halo', name: 'Glass halo', draw: halo, acc: '91,124,255', dy: 0 },
-  { id: 'comet', name: 'Comet', draw: comet, acc: '52,200,255', dy: 0 },
-  { id: 'balloon', name: 'Balloon', draw: balloon, acc: '255,201,64', dy: 24 },
-  { id: 'beacon', name: 'Beacon', draw: beacon, acc: '34,211,238', dy: 0 },
-  { id: 'clover', name: 'Lucky clover', draw: clover, acc: '60,200,110', dy: 0 },
-  { id: 'jelly', name: 'Jellyfish', draw: jelly, acc: '140,120,255', dy: 14 },
-  { id: 'snail', name: 'Snail', draw: snail, acc: '245,158,11', dy: 5 },
-  { id: 'flake', name: 'Snowflake', draw: flake, acc: '127,176,255', dy: 0, season: ['winter'] },
-  { id: 'snowman', name: 'Snowman', draw: snowman, acc: '127,176,255', dy: 15, season: ['winter'] },
-  { id: 'sleigh', name: 'Sleigh', draw: sleigh, acc: '79,124,255', dy: 12, season: ['winter'] },
-  { id: 'star', name: 'Sparkler star', draw: star, acc: '61,107,255', dy: 0, season: ['patriotic', 'civic'] },
-  { id: 'leaf', name: 'Maple leaf', draw: leaf, acc: '240,150,40', dy: 0, season: ['autumn'] },
-  { id: 'pumpkin', name: 'Pumpkin lantern', draw: pumpkin, acc: '240,125,20', dy: 5, season: ['halloween'] },
-  { id: 'ghost', name: 'Ghost', draw: ghost, acc: '150,110,240', dy: 14, season: ['halloween'] },
+  { id: 'halo', name: 'Glass halo', draw: halo, acc: '91,124,255', k: 1.27, dy: 0 },
+  { id: 'comet', name: 'Comet', draw: comet, acc: '52,200,255', k: 0.85, dy: 0 },
+  { id: 'balloon', name: 'Balloon', draw: balloon, acc: '255,201,64', k: 0.81, dy: 24 },
+  { id: 'beacon', name: 'Beacon', draw: beacon, acc: '34,211,238', k: 0.89, dy: 0 },
+  { id: 'clover', name: 'Lucky clover', draw: clover, acc: '60,200,110', k: 1.14, dy: 0 },
+  { id: 'jelly', name: 'Jellyfish', draw: jelly, acc: '140,120,255', k: 0.97, dy: 14 },
+  { id: 'snail', name: 'Snail', draw: snail, acc: '245,158,11', k: 1.26, dy: 5 },
+  { id: 'flake', name: 'Snowflake', draw: flake, acc: '127,176,255', k: 0.65, dy: 0, season: ['winter'] },
+  { id: 'snowman', name: 'Snowman', draw: snowman, acc: '127,176,255', k: 0.82, dy: 15, season: ['winter'] },
+  { id: 'sleigh', name: 'Sleigh', draw: sleigh, acc: '79,124,255', k: 0.75, dy: 12, season: ['winter'] },
+  { id: 'star', name: 'Sparkler star', draw: star, acc: '61,107,255', k: 1.04, dy: 0, season: ['patriotic', 'civic'] },
+  { id: 'leaf', name: 'Maple leaf', draw: leaf, acc: '240,150,40', k: 1.14, dy: 0, season: ['autumn'] },
+  { id: 'pumpkin', name: 'Pumpkin lantern', draw: pumpkin, acc: '240,125,20', k: 1.19, dy: 5, season: ['halloween'] },
+  { id: 'ghost', name: 'Ghost', draw: ghost, acc: '150,110,240', k: 1.31, dy: 14, season: ['halloween'] },
 ];
 const BY = Object.fromEntries(LIST.map(m => [m.id, m]));
 const DEFAULT = 'halo', SIZE = 1.3;
+// k evens out the sizes: every marker's drawn body (no beam or glow) fills about the same 28 px box at scale 1
+// (geometric mean of its width and height), so switching styles never makes you look bigger or smaller.
+// Measured with tests/markersize.py; rerun it after changing a drawing.
 
 // Which marker to show: the person's pick, or with Seasonal on, a marker for the active season or holiday
 // (season = PLANSETUP.seasonFor result {id, style, holiday}). Christmas Eve/Day bring the sleigh, other winter days the snowman.
@@ -223,7 +226,7 @@ function pick(pref, season) {
 
 // Draw marker id at (x, y). o: {x, y, dir:[dx,dy]|null, ring(rpx), acc(): traces the GPS accuracy circle or null, t, night, scale}
 function draw(ctx, id, o) {
-  const m = BY[id] || BY[DEFAULT], N = !!o.night, t = o.t || 0, Z = (o.scale || 1) * SIZE;
+  const m = BY[id] || BY[DEFAULT], N = !!o.night, t = o.t || 0, Z = (o.scale || 1) * SIZE * (m.k || 1);
   const q = { ctx, x: o.x, y: o.y, dir: o.dir || null, ring: o.ring || (r => { ctx.beginPath(); ctx.ellipse(o.x, o.y, r, r * 0.6, 0, 0, TAU); }) };
   ctx.save();
   if (o.acc) { o.acc(); ctx.fillStyle = `rgba(${m.acc},.12)`; ctx.fill(); ctx.strokeStyle = `rgba(${m.acc},.4)`; ctx.lineWidth = 1; ctx.stroke(); }
@@ -232,8 +235,8 @@ function draw(ctx, id, o) {
   ctx.restore();
 }
 // screen box [x0, y0, x1, y1] a marker covers at scale 1, so map labels can keep clear of it
-function box(id, x, y) { const m = BY[id] || BY[DEFAULT], h = (m.dy * 2 + 16) * SIZE, w = 18 * SIZE; return [x - w, y - h, x + w, y + 14 * SIZE]; }
+function box(id, x, y) { const m = BY[id] || BY[DEFAULT], k = SIZE * (m.k || 1), h = (m.dy * 2 + 16) * k, w = 18 * k; return [x - w, y - h, x + w, y + 14 * k]; }
 
-return { LIST: LIST.map(({ id, name, season, dy }) => ({ id, name, seasonal: !!season, season: season || null, dy })), DEFAULT, pick, draw, box, has: id => !!BY[id] };
+return { LIST: LIST.map(({ id, name, season, dy, k }) => ({ id, name, seasonal: !!season, season: season || null, dy, k })), DEFAULT, pick, draw, box, has: id => !!BY[id] };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKMARK;

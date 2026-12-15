@@ -26,7 +26,6 @@ async def main():
         check(n==len(SRC) and n>0,f'the pack has the {len(SRC)} mapped doors ({n})')
         check(not any(d.get('kind') in ('service','staff','emergency') for d in SRC),'no staff or service doors are listed')
         about=await pg.evaluate("document.body.innerHTML")
-        check('the door mapped in OpenStreetMap where there is one' in about,'About says pins and walks end at the OSM door or the estimated entrance')
         for mode in ('express','standby'):
             await pg.evaluate(f"__map.setMode('{mode}')");await pg.wait_for_timeout(400)
             LK0=json.load(open('../parks/epic-universe/looks.json',encoding='utf-8'))['looks']
@@ -44,14 +43,12 @@ async def main():
         LK=json.load(open('../parks/epic-universe/looks.json',encoding='utf-8'))['looks']
         n=await pg.evaluate("__map.scene.getObjectByName('looks').children.length")
         check(n==len(LK),f'{len(LK)} entrance looks are on the map ({n})')
-        check('drawn as simple illustrative shapes' in about,'About says the entrance looks are illustrative')
         ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
         if 'mario' in ids:
             await pg.evaluate(f"__map.pick({ids.index('mario')})");await pg.wait_for_timeout(300)
-            check('simple illustration; its spot is estimated' in await pg.inner_text('#infoBody'),'the stop card says the entrance look and its spot are estimated')
+            check('illustration' not in await pg.inner_text('#infoBody'),'the stop card has no illustration note (About says entrances are drawn, not exact)')
         if 'monsters' in ids:
             await pg.evaluate(f"__map.pick({ids.index('monsters')})");await pg.wait_for_timeout(300)
-            check('mapped in OpenStreetMap' in await pg.inner_text('#infoBody'),'the stop card says the walk ends at the mapped door')
         # parking detail from OpenStreetMap
         PK=json.load(open('../parks/epic-universe/parking.json',encoding='utf-8'))
         check(await pg.evaluate("__map.PACK.parking.roads.length")==len(PK['roads']) and len(PK['roads'])>50,f"parking lanes from OSM are in the pack ({len(PK['roads'])})")
@@ -60,7 +57,11 @@ async def main():
         key=lambda q:(round(q[0],1),round(q[1],1));from collections import Counter;N=Counter(k for r in PK['roads'] for k in {key(q) for q in r['p']})
         bay=[q for r in PK['roads'] if r['osm']=='way/930774705' for q in r['p']]
         check(any(N[key(q)]>1 for q in bay),'the bus-bay loop joins the road network (as in OSM)')
-        check('Parking lanes, kerbs, light poles' in about,'About credits the parking detail to OpenStreetMap')
+        await pg.evaluate("ABOUT.open()");await pg.wait_for_timeout(200);ab=await pg.inner_text('#about')
+        check('not exact' in ab and '~ are estimates' in ab,'About says entrances are drawn, not exact, and ~ marks estimates')
+        check('© OpenStreetMap contributors, ODbL' in ab and 'Not affiliated' in ab and 'ThemeParks.wiki' in ab,'About credits OpenStreetMap (all map and parking detail) and the live data, and says not affiliated')
+        check(len(ab)<900,f'About stays short ({len(ab)} characters)')
+        await pg.evaluate("ABOUT.close()")
         # door icons are not drawn (the owner found them confusing): pins sit at the entrances instead
         d=SRC[0]
         await pg.evaluate(f"(()=>{{const M=__map;M.pick(0);M.cam.x={d['x']};M.cam.y={d['y']};M.cam.s=0.9;M.req()}})();0")

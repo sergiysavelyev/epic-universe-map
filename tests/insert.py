@@ -79,7 +79,7 @@ async def main():
             await pg.click('label.fopt:has(input[value="mead-hall"])');await pg.wait_for_timeout(200)
             check(await pg.is_checked('input[name=fplace][value=""]'),f'[{mode}] tapping it again goes back to Any food spot')
             await pg.click('label.swrow');await pg.wait_for_timeout(200)
-            check(await pg.locator('#foodBox').count()==0 and 'No meal' in await pg.inner_text('#setupBody'),f'[{mode}] the meal switch turns the meal stop off')
+            check(await pg.locator('#foodBox').count()==0 and not await pg.is_checked('label.swrow input[data-id="lunch"]'),f'[{mode}] the meal switch turns the meal stop off')
             await pg.click('#setupGo');await pg.wait_for_timeout(1200)
             check('lunch' not in await pg.evaluate("__map.STOPS.map(s=>s.id)"),f'[{mode}] and the plan has no meal stop')
             check(not errs,f'[{mode}] no page errors {errs[:2]}')

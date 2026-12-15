@@ -298,3 +298,23 @@ test('access needs leave out rides that clash, and survive a save', () => {
   assert.deepEqual(P.defaults(PACK).needs, []);
   assert.equal(P.matchPreset(PACK, chair, null, ['chair']), 'all');
 });
+
+test('a restaurant saved as an extra stop becomes the meal when the meal has no place', () => {
+  const meal = PACK.attractions.find(a => a.kind === 'meal').id;
+  const adds = [{ id: 'place:pizza-moon@1,2', name: 'Pizza Moon', kind: 'Food', xy: [1, 2], min: 30, dining: 'pizza-moon' },
+    { id: 'place:shop@3,4', name: 'Shop', kind: 'Shop', xy: [3, 4], min: 10, after: 'place:pizza-moon@1,2' }];
+  const s = P.normalize(PACK, { v: 1, rides: PACK.attractions.map(a => a.id).filter(id => id !== meal), adds }).setup;
+  assert.equal(s.food.place, 'pizza-moon');
+  assert.ok(s.rides.includes(meal), 'the meal is switched on');
+  assert.deepEqual(s.adds.map(x => x.id), ['place:shop@3,4'], 'the restaurant leaves the extra stops');
+  assert.equal(s.adds[0].after, undefined, 'a stop pinned after it is not left pointing at it');
+  const kept = P.normalize(PACK, { v: 1, rides: null, adds, food: { place: 'comet-dogs', slot: 'lunch' } }).setup;
+  assert.equal(kept.food.place, 'comet-dogs', 'a chosen meal place is kept');
+  assert.equal(kept.adds.length, 2);
+  const coffee = [{ id: 'place:starbucks@1,2', name: 'Starbucks', kind: 'Food', xy: [1, 2], min: 20, dining: 'starbucks' }];
+  const c = P.normalize(PACK, { v: 1, rides: null, adds: coffee }).setup;
+  assert.equal(c.food.place, null, 'a coffee stop is not a meal');
+  assert.equal(c.adds.length, 1);
+  assert.equal(P.isMeal(P.place(PACK, 'star-sui-bao')), false, 'snack carts are not meals');
+  assert.equal(P.isMeal(P.place(PACK, 'atlantic')), true);
+});

@@ -39,8 +39,15 @@ async def run(p,mode):
         await pg.click('#popWalk');await pg.wait_for_timeout(1200)
         ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
         k=ids.index(last)
-        check(len(ids)==n0+1 and ids[k+1].startswith('place:'),f'[{mode}] {kind} goes right after the last finished stop ({ids[k+1]})')
-        check(await pg.evaluate('__map.S.step')==k+1,f'[{mode}] the map now routes to it')
+        meal=await pg.evaluate("__map.SETUP.food.place")
+        if kind=='food' and meal:
+            # a restaurant becomes the day's meal (My day > Meal), not an extra stop; the map routes to the meal
+            j=ids.index('lunch');check(len(ids)==n0 and not any(i.startswith('place:') and meal in i for i in ids),f'[{mode}] the restaurant became the meal ({meal}), not an extra stop')
+            check(mode!='standby' or j in (k+1,k+2),f'[{mode}] smart standby makes the meal next, after a stop pinned there ({ids[k+1:k+3]})')
+            check(await pg.evaluate('__map.S.step')==j,f'[{mode}] the map now routes to it')
+        else:
+            check(len(ids)==n0+1 and ids[k+1].startswith('place:'),f'[{mode}] {kind} goes right after the last finished stop ({ids[k+1]})')
+            check(await pg.evaluate('__map.S.step')==k+1,f'[{mode}] the map now routes to it')
     check(not errs,f'[{mode}] no page errors {errs[:3]}')
     await b.close()
 async def main():

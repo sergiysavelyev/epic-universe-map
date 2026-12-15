@@ -80,6 +80,9 @@ const PLANSETUP = (function () {
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
   function place(pack, id) { return places(pack).find(p => p.id === id) || null; }
+  // Is this dining place a meal (lunch, dinner) rather than a coffee or snack stop? Quick and table service
+  // places are, unless the pack marks them meal: false. Restaurants that are meals live under My day > Meal.
+  function isMeal(p) { return !!p && (p.service === 'quick' || p.service === 'table') && p.meal !== false; }
 
   // Validate a saved food choice: unknown places and slots fall back, a reservation needs a place that takes them.
   function normalizeFood(pack, f) {
@@ -147,7 +150,19 @@ const PLANSETUP = (function () {
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
-    return { setup: { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), sr: normalizeSr(pack, saved) }, fresh: false };
+    return { setup: mealFromAdds(pack, { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), sr: normalizeSr(pack, saved) }), fresh: false };
+  }
+  // Restaurants live under Meal, not extra stops. Older saves (and shared plans) could hold a restaurant as an
+  // extra stop next to an open meal break: when the meal has no place yet, the first such restaurant becomes the
+  // meal and leaves the extra stops (the meal is switched on). Anything else is left as it is.
+  function mealFromAdds(pack, setup) {
+    const m = pack.attractions.find(a => a.kind === 'meal');
+    if (!m || setup.food.place) return setup;
+    const x = (setup.adds || []).find(y => !y.again && y.dining && isMeal(place(pack, y.dining)));
+    if (!x) return setup;
+    const rides = setup.rides.includes(m.id) ? setup.rides : pack.attractions.map(a => a.id).filter(id => id === m.id || setup.rides.includes(id));
+    const adds = removeStop(setup.adds, x.id);
+    return Object.assign({}, setup, { rides, adds, food: Object.assign({}, setup.food, { place: x.dining, at: null }) });
   }
 
 
@@ -442,7 +457,7 @@ const PLANSETUP = (function () {
     return { t0, live };
   }
 
-  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, normalizeKeep, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

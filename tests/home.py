@@ -90,7 +90,7 @@ async def main():
             check(not any(s['badge'] in ('Closed','Down') for s in steps),'tonight\'s closed rides are not carried into next week')
             await pg.click('#now');await pg.wait_for_timeout(400)
             plan=await pg.evaluate("__map.planText()");print('  ',plan[:330].replace('\n',' '))
-            check('from opening at 9:00 AM' in plan and 'crowd' in plan and 'estimate' in plan,'plan card explains the start and the waits')
+            check('crowd ~' in plan and 'done ~' in plan,'plan card shows the crowd and finish, marked ~ as estimates')
             check('from live waits' not in plan,'no live crowd level for a future day')
             await pg.screenshot(path=f'home_map_{w}.png')
             check(not any([await pg.is_visible(x) for x in ['#infoX','#popX','#findX','#setupX']]),'no close buttons: pop-ups swipe away')
@@ -123,7 +123,7 @@ async def main():
             await pg.click('#setupGo');await pg.wait_for_timeout(1500)
             steps=await pg.evaluate("__map.STEPS.map(s=>s.time)")
             check(steps[0]=='12:30 PM' and all(mins(t)>=750 for t in steps[1:]),f'a 12:30 PM arrival starts the plan then ({steps[:3]})')
-            check('12:30 PM arrival' in await pg.evaluate("__map.planText()"),'My day summary names the arrival time')
+            check(await pg.evaluate("__map.SETUP.arriveAt")==750,'the 12:30 PM arrival is saved')
             # home button, then Back from the map
             await pg.click('#lyHome');await pg.wait_for_timeout(500)
             check(await pg.is_visible('#home') and await pg.evaluate('location.hash')=='','the home button returns to the calendar')
