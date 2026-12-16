@@ -57,6 +57,7 @@ async def main():
         dark=[s for s in steps if s['id'] in ('monsters','werewolf')]
         check(all(mins(s['time'])>=600 for s in dark),f'Dark Universe waits for regular opening {dark}')
         check(await pg.evaluate("__map.SETUP.extra.early")==True,'the choice is saved')
+        check(await pg.evaluate("__map.SETUP.stay")=='universal','where you stay is saved')
         # 2D: the route arrows move
         await pg.evaluate("__map.cam.t=0;__map.req();0");await pg.mouse.click(200,400);await pg.wait_for_timeout(300)
         f1=await pg.evaluate("document.getElementById('map').toDataURL().length+':'+document.getElementById('map').toDataURL().slice(-200)")

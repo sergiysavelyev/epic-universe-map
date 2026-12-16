@@ -2256,7 +2256,7 @@ function openSetup(first,newDay){DRAFT={sr:new Set(SETUP.sr||[]),rides:new Set(S
   setupEl.hidden=false;drawSetup();DRAFT._k=draftKey(DRAFT);DRAFT._snap=planSnap();setupBody.scrollTop=0;document.getElementById('setupH').focus()}
 /* My day saves as you go (Sergiy 2026-12-16: no Update button): each change is applied a moment after it is made.
    The first plan of a visit and Start over still wait for their button. */
-const draftKey=D=>JSON.stringify([[...D.rides].sort(),[...D.sr].sort(),D.arrival,D.riderIn,D.needs,D.mode,draftFood(),D.arriveAt,D.extra,D.adds,D.date]);
+const draftKey=D=>JSON.stringify([[...D.rides].sort(),[...D.sr].sort(),D.arrival,D.riderIn,D.needs,D.mode,draftFood(),D.arriveAt,D.extra,D.stay,D.adds,D.date]);
 let LIVET=0;function liveSave(now){clearTimeout(LIVET);LIVET=0;const D=DRAFT;if(!D||D.first||D.newDay)return;
   if(!now){LIVET=setTimeout(()=>liveSave(true),350);return}const k=draftKey(D);if(k===D._k)return;commitSetup(true);D._k=draftKey(D);D._live=true;
   if(window.HOME&&HOME.redraw)HOME.redraw()}
