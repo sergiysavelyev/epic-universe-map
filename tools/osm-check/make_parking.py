@@ -3,8 +3,8 @@
 Usage: python tools/osm-check/make_parking.py <parking.json from the osm-check release> [park id]
 Keeps only surveyed OpenStreetMap features outside the park's lands: drive lanes (service roads,
 parking aisles, the main road), kerbs, grass islands, tree rows, light poles, small buildings
-(toll plaza, shelters), bus bays, taxi stand, EV chargers, and the lots' tags (capacity, accessible,
-access, use). Nothing is guessed; OSM fixme notes are kept as approx:true so the app can say so.
+(toll plaza, shelters), bus bays, taxi stand, EV chargers, footways and pedestrian areas between the
+lots and the gates (walks, plazas), and the lots' tags (capacity, accessible, access, use). Nothing is guessed; OSM fixme notes are kept as approx:true so the app can say so.
 """
 import json, math, os, sys
 ROOT = os.path.join(os.path.dirname(__file__), '..', '..')
@@ -32,12 +32,16 @@ def cen(e):
     return [sum(a for a, b in q) / len(q), sum(b for a, b in q) / len(q)]
 r1 = lambda p: [[round(a, 1), round(b, 1)] for a, b in p]
 out = {'_about': 'Parking detail from OpenStreetMap (© OpenStreetMap contributors, ODbL), made by tools/osm-check/make_parking.py. Drawn as mapped; lane widths and building heights on the map are illustrative.',
-       'fetched': src['fetched'], 'lots': [], 'roads': [], 'kerbs': [], 'grass': [], 'rows': [], 'lamps': [], 'buildings': [], 'points': []}
+       'fetched': src['fetched'], 'lots': [], 'roads': [], 'kerbs': [], 'grass': [], 'rows': [], 'lamps': [], 'buildings': [], 'points': [], 'walks': [], 'plazas': []}
 HUBS = [cen(e) for e in src['elements'] if e['kind'] == 'node' and (e['tags'].get('amenity') in ('taxi', 'bus_station') or (e['tags'].get('highway') == 'bus_stop' and e['tags'].get('name', '').isdigit()))]
 NAMES = {'Valet parking': 'Valet', 'Charter Bus Parking': 'Charter Bus', 'Explorer': 'Explorer (permit)'}
 for e in src['elements']:
     t = e['tags']; c = cen(e)
-    if not c or any(inside(c, L) for L in lands): continue
+    if not c: continue
+    # footways that run from the lots into the park are kept when most of their points are outside the lands
+    if t.get('highway') in ('footway', 'pedestrian', 'path', 'steps') and e['kind'] == 'way' and t.get('area') != 'yes':
+        if sum(any(inside(q, L) for L in lands) for q in e['p']) > 0.6 * len(e['p']): continue
+    elif any(inside(c, L) for L in lands): continue
     near_lot = any(inside(c, L['p']) for L in lots) or min(math.hypot(c[0] - x, c[1] - y) for L in lots for x, y in L['p']) < 60
     near_hub = min((math.hypot(c[0] - x, c[1] - y) for x, y in HUBS), default=999) < 45
     if t.get('amenity') == 'parking' and t.get('name'):
@@ -52,6 +56,11 @@ for e in src['elements']:
     elif e['kind'] == 'way' and t.get('highway') in ('service', 'secondary', 'unclassified', 'tertiary') and (near_lot or near_hub or t.get('service') == 'busway' or t.get('name') == 'Taxi Loop'):
         k = 'aisle' if t.get('service') == 'parking_aisle' else 'road' if t['highway'] != 'service' else 'bus' if t.get('service') == 'busway' else 'lane'
         out['roads'].append({'k': k, 'osm': e['id'], 'p': r1(e['p'])})
+    elif e['kind'] == 'way' and t.get('highway') in ('footway', 'pedestrian', 'path', 'steps') and t.get('area') != 'yes' and t.get('access') not in ('private', 'no') and len(e['p']) > 1:
+        out['walks'].append({'k': 'steps' if t['highway'] == 'steps' else 'wide' if t['highway'] == 'pedestrian' else 'foot', 'osm': e['id'], 'p': r1(e['p'])})
+    elif (t.get('highway') == 'pedestrian' or t.get('area:highway') in ('pedestrian', 'footway')) and (e['kind'] == 'relation' or (e['kind'] == 'way' and t.get('area') == 'yes')):
+        for r in (e.get('rings') or [{'role': 'outer', 'p': e.get('p') or []}]):
+            if r['role'] in ('outer', '') and len(r['p']) > 3: out['plazas'].append({'osm': e['id'], 'p': r1(r['p'])})
     elif e['kind'] == 'way' and t.get('barrier') == 'kerb' and (near_lot or near_hub):
         out['kerbs'].append(r1(e['p']))
     elif e['kind'] == 'way' and (t.get('landuse') == 'grass' or t.get('leisure') == 'garden') and near_lot and len(e['p']) > 3:

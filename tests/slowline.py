@@ -44,18 +44,15 @@ async def main():
         check('Powered by' not in card and 'Weather' not in card and 'Live data' not in card,'stop card has no credit or weather line')
         check(await pg.locator('#info #plan').count()==0,'stop card has no whole-day summary')
         check(await pg.locator('#done svg .dtick').count()==1 and '✓' not in await pg.inner_text('#done'),'Mark done is an SVG ring check, not a text tick')
-        # 1b) tapping a stop in the list keeps the card open on that stop, actions included
+        # 1b) one stop card: no second stop list, and Mark done lives only on the bar's tick
         await pg.click('#now');await pg.wait_for_timeout(500)
-        await pg.click('#list li#l3');await pg.wait_for_timeout(700)
-        t3=await pg.evaluate("__map.STEPS[3].title")
-        check(await pg.evaluate("document.getElementById('info').classList.contains('open')") and t3 in await pg.inner_text('#infoBody h2'),'list tap keeps the card open and shows that stop')
-        check(await pg.evaluate("document.getElementById('info').scrollTop")<5 and await pg.is_visible('#infoBody [data-adj=now]'),'the card scrolls up to the stop and its buttons')
+        check(await pg.locator('#info ol, #info li').count()==0 and await pg.locator('#infoBody [data-adj=now]').count()==0,'the card has no stop list and no second Mark done')
         await pg.click('#infoX') if await pg.is_visible('#infoX') else await pg.evaluate("document.getElementById('info').classList.remove('open')")
         # 2) My day carries the summary, the linked credit and the weather source
         await pg.evaluate("__map.openSetup(false)");await pg.wait_for_timeout(400)
         s=await pg.inner_text('#setupBody #plan');print('My day summary:',s.replace('\n',' | ')[:400])
         check('Sat, Dec 19' in s or 'Today' in s,'My day summary shows the date')
-        check(await pg.locator('#setupBody #plan a[href="https://themeparks.wiki/"]').count()==1,'My day shows the linked Powered by ThemeParks.wiki credit')
+        check(await pg.locator('#setupBody #plan a[href="https://themeparks.wiki/"]').count()==0 and 'Powered by' not in s,'My day has no data credit (About has it)')
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(300)
         # 3) the next ride's posted wait climbs: offer another ride first
         n=await pg.evaluate(NEXT);nid=await pg.evaluate(f"__map.STOPS[{n}].id");name=await pg.evaluate(f"__map.STEPS[{n}].title")

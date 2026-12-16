@@ -38,6 +38,9 @@ async def main():
             await shot(pg,'04-plan-your-day',scheme,w)
             await pg.click('#setupGo');await pg.wait_for_timeout(900)
             await shot(pg,'05-home-visit',scheme,w)
+            await pg.click('#hVis [data-edit="2026-12-19/epic-universe"]');await pg.wait_for_timeout(700)
+            await shot(pg,'05b-edit-visit',scheme,w)
+            await pg.click('#hBack');await pg.wait_for_timeout(600)
             await pg.click('#hVis [data-open="2026-12-19/epic-universe"]')
             for i in range(60):
                 await pg.wait_for_timeout(400)
@@ -50,10 +53,13 @@ async def main():
             await pg.evaluate("document.getElementById('infoX').click()");await pg.wait_for_timeout(300)
             await pg.click('#lySetup');await pg.wait_for_timeout(700)
             await shot(pg,'08-my-day',scheme,w)
-            for page in ('rides','marker','arlook'):
+            for page in ('rides','meal','stops','marker','arlook'):
                 if await pg.locator(f'[data-go="{page}"]').count():
                     await pg.click(f'[data-go="{page}"]');await pg.wait_for_timeout(500)
                     await shot(pg,f'09-my-day-{page}',scheme,w)
+                    if page=='stops':
+                        await pg.click('[data-addstop]');await pg.wait_for_timeout(500);await pg.evaluate("document.getElementById('setupBody').scrollTop=260");await pg.wait_for_timeout(200)
+                        await shot(pg,'09-my-day-add',scheme,w);await pg.click('#setupBack');await pg.wait_for_timeout(300)
                     await pg.click('#setupBack');await pg.wait_for_timeout(300)
             await pg.evaluate("__map.closeSetup&&__map.closeSetup()");await pg.wait_for_timeout(400)
             await pg.click('#lyFind');await pg.wait_for_timeout(700)

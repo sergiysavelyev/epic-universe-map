@@ -19,6 +19,8 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden}
+/* an app, not a page: no text selection or long-press callout, except where you type (Sergiy 2026-12-16) */
+body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
 h1{font:600 28px/1.1 Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;margin:0;letter-spacing:-.01em}
 button{font:14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:44px;padding:0 12px;cursor:pointer}
@@ -31,17 +33,18 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 #bar #prev,#bar #next{display:none}
 #now .n{display:none!important}
 #now{height:44px}
-#strip{flex-basis:100%;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 0 2px;overscroll-behavior-x:contain;scroll-snap-type:x proximity}
+#strip{flex-basis:100%;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 10px 4px 12px;margin:-4px -10px -4px -12px;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 12px;
+  /* the ends fade instead of cutting a capsule in half (Sergiy 2026-12-16) */-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
 #strip::-webkit-scrollbar{display:none}
 #strip .cap{flex:none;height:40px;min-width:40px;border-radius:20px;border:0;padding:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;scroll-snap-align:center;font:600 14px Bricolage,-apple-system,system-ui,Roboto,sans-serif;transition:opacity .2s}
 #strip .cap svg{flex:none}
 #strip .cap.dn{opacity:.35}
-#strip .cap.on{padding:0 16px 0 5px;box-shadow:0 0 0 2px var(--mat,#fff),0 0 0 4px currentColor}
+#strip .cap.on{padding:0 16px 0 5px}
 #strip .cap.on .ci{width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.24);display:grid;place-items:center}
 #strip .cap .nm{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-:root{--dock:calc(var(--sb) + var(--tab) + 122px)!important}
+:root{--dock:calc(var(--sb) + var(--tab) + 122px + var(--lyH,0px))!important}
 @media (prefers-reduced-motion:reduce){#strip .cap{transition:none}}
-@media (max-height:700px){#now{height:36px}#strip .cap{height:36px;min-width:36px}#strip .cap.on .ci{width:28px;height:28px}#bar{padding:8px 8px 8px 10px!important}:root{--dock:calc(var(--sb) + var(--tab) + 106px)!important}}
+@media (max-height:700px){#now{height:36px}#strip .cap{height:36px;min-width:36px}#strip .cap.on .ci{width:28px;height:28px}#bar{padding:8px 8px 8px 10px!important}:root{--dock:calc(var(--sb) + var(--tab) + 106px + var(--lyH,0px))!important}}
 
 /* Home (Structured-style): a week strip on top, then the picked day as a timeline of capsules */
 #home .hmid{justify-content:flex-start!important}
@@ -62,7 +65,13 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 .tlh .vgo b{display:block;font-size:20px;font-weight:600}.tlh .vgo small{display:block;font-size:14px;color:var(--soft)}
 .tlh .ved{width:44px;height:44px;border-radius:22px;border:0;background:var(--fill);color:var(--ink);display:grid;place-items:center;flex:none}
 .tl{position:relative;list-style:none;margin:0;padding:0 0 16px}
-.tl:before{content:'';position:absolute;left:79px;top:8px;bottom:24px;width:2px;background:repeating-linear-gradient(var(--line) 0 6px,transparent 6px 10px)}
+.tl li.gap{display:flex;align-items:center;padding-left:76px;position:relative}
+.tl li.gap i{position:absolute;left:98.5px;top:0;bottom:0;width:3px;border-radius:2px;background:light-dark(rgba(20,30,60,.22),rgba(255,255,255,.28))}
+.tl li.gap span{margin-left:44px;display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--soft)}
+.tl li button{padding-bottom:0!important}
+.hweek .wd i{height:20px!important;gap:0!important}.hweek .wd i .pi{width:20px!important;height:20px!important;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.hweek .wd i .pi+.pi{margin-left:-6px}
+.hweek .wd .sel i .pi{animation:piPop .6s cubic-bezier(.2,1.6,.4,1)}
+@media (prefers-reduced-motion:reduce){.hweek .wd .sel i .pi{animation:none}}
 .tl li button{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit;padding:0 4px 8px}
 .tl .tm{width:44px;flex:none;text-align:right;font-size:12px;font-weight:600;color:var(--soft);padding-top:8px;font-variant-numeric:tabular-nums}
 .tl .pill{width:48px;flex:none;border-radius:24px;display:flex;justify-content:center;padding-top:12px;color:#fff;position:relative;z-index:1}
@@ -73,7 +82,6 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 .tlh .pi{width:48px!important;height:48px!important;flex:none;border-radius:24px}.tlh .pi svg{width:100%;height:100%}
 .hweek .wh{padding-right:44px}
 .tl .tm{width:60px!important;white-space:nowrap}
-.tl:before{left:95px!important}
 .tlopen{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:var(--rc,16px);background:var(--fill);color:var(--ink);font:inherit;font-weight:600}
 </style>
 </head>
@@ -135,6 +143,8 @@ button:active{transform:scale(.95)}
 #info li.done{color:var(--soft)}#info li.done span:not(.ck){text-decoration:line-through}
 #info li .ck{margin-left:auto;color:light-dark(#1f8a4c,#6fdc9c);font-weight:600;white-space:nowrap}
 .adj{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.adj button{min-height:40px;height:40px;font-size:14px}
+.adj .pri{background:var(--act)!important;color:var(--onact)!important;display:inline-flex;align-items:center;gap:6px;padding:0 16px}.adj .ph{align-self:center;padding:0 8px;font-size:14px;color:var(--actink);font-weight:600;text-decoration:none}.adj .rm{margin-left:auto}
+#infoBody .lsr{width:44px;padding:0!important;display:inline-grid;place-items:center;background:var(--fill);color:var(--soft)}#infoBody .lsr.on{background:var(--act)!important;color:var(--onact)!important}#info .cue{margin-top:4px}#info .cue b{color:var(--ink)}
 .adj .u{color:light-dark(#b3261e,#ff8a80)}
 #toast{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:none;align-items:center;gap:12px;background:#14211c;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:5}
 #toast.show{display:flex}
@@ -148,7 +158,7 @@ button:active{transform:scale(.95)}
 #fres .ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600;flex:none}
 #fres .nm{flex:1;min-width:0}#fres .nm b{display:block;font-size:16px}#fres .nm span{font-size:12px;color:var(--soft)}
 #fres .rt{font-size:12px;color:var(--soft);white-space:nowrap;text-align:right}
-#cust{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:flex;align-items:center;gap:12px;background:#e0342b;color:#fff;border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:5}
+#cust{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);display:flex;align-items:center;gap:12px;background:var(--route);color:var(--routeInk,#fff);border-radius:14px;padding:8px 8px 8px 16px;box-shadow:0 6px 18px rgba(0,0,0,.3);font-size:14px;z-index:5}
 #cust span{flex:1;min-width:0}#cust button{background:#fff;color:#b3261e;border:0;font-weight:600;min-height:42px}
 .lv{font-weight:600;white-space:nowrap}.lv.dn{color:light-dark(#b3261e,#ff8a80)}.lv.ok{color:light-dark(#0b5c8a,#8fd0ff)}
 #loc{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px)}
@@ -174,8 +184,22 @@ button:active{transform:scale(.95)}
 @keyframes arSpin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#arLoad i{animation:none;border-top-color:rgba(255,255,255,.18);border-right-color:#fff}}
 #arTop{position:absolute;left:0;right:0;padding:0 12px;top:max(14px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none}
-#arGuide{width:84px;height:84px;border-radius:50%;background:#e0342b;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.45),0 0 14px var(--arGlow,transparent);border:3px solid var(--arRing,#fff)}
-#arArrow{display:block;width:56px;height:56px;transform-origin:50% 50%;transition:transform .15s linear}
+/* AR guide (Sergiy 2026-12-16: no red arrow disc): three chevrons in your route colour that light up in a run toward the turn,
+   on a see-through disc; near the stop it turns into a flag with pulsing rings. Pauses with the AR view when idle; still with reduced motion. */
+#arGuide{width:88px;height:88px;border-radius:50%;background:rgba(10,15,36,.32);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.35),0 0 18px var(--arGlow,transparent);border:2px solid var(--arRing,rgba(255,255,255,.8))}
+#arGuide svg{grid-area:1/1}
+#arArrow .ul path{fill:none;stroke:#fff;stroke-width:10.5;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+#arArrow .ch path{fill:none;stroke:var(--route);stroke-width:6.5;stroke-linecap:round;stroke-linejoin:round;animation:chevRun 1.2s ease-in-out infinite}
+#arArrow .ch .c2{animation-delay:.2s}#arArrow .ch .c3{animation-delay:.4s}
+@keyframes chevRun{0%,100%{opacity:.35}45%{opacity:1}}
+#arFlag{display:none;width:60px;height:60px;overflow:visible}
+#arFlag path{fill:var(--route);stroke:#fff;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+#arFlag circle{fill:none;stroke:var(--arRing,#fff);stroke-width:2.5;transform-origin:24px 24px;animation:flagPing 1.6s ease-out infinite}#arFlag .p2{animation-delay:.8s}
+@keyframes flagPing{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(2.2)}}
+#arGuide.there #arArrow{display:none}#arGuide.there #arFlag{display:block}
+#arGuide.idle *{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){#arArrow .ch path,#arFlag circle{animation:none}#arArrow .ch path{opacity:1}}
+#arArrow{display:block;width:60px;height:60px;transform-origin:50% 50%;transition:transform .15s linear}
 #arWord{font:600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:var(--arChip,rgba(0,0,0,.55));border-radius:999px;padding:4px 16px;text-shadow:0 1px 2px #000}
 #arMini{position:absolute;right:0;top:-132px;width:120px;height:120px;border-radius:50%;box-shadow:0 3px 12px rgba(0,0,0,.45);cursor:pointer}
 #arDest{font:600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;background:var(--arChip,rgba(0,0,0,.6));border-radius:12px;padding:4px 12px;max-width:calc(100% - 32px);text-align:center;text-shadow:0 1px 2px #000}
@@ -388,6 +412,11 @@ body{background:var(--bg)}
 #setupBody .mgrid button[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--gps)}
 #setupBody .mgrid canvas{width:56px;height:56px;pointer-events:none}
 #setupBody .agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#setupBody .rcol{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}
+#setupBody .rcol button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 8px;border:0;border-radius:16px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:600}
+#setupBody .rcol i{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(127,127,127,.35)}
+#setupBody .rcol button[aria-checked="true"]{box-shadow:inset 0 0 0 2.5px var(--act)}
+#setupBody .rcol button[aria-checked="true"] i{outline:3px solid var(--card);outline-offset:-6px}
 #setupBody .agrid button{display:flex;flex-direction:column;align-items:stretch;gap:4px;padding:4px 4px 8px;border:0;border-radius:var(--rc);background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:600;line-height:16px;text-align:center}
 #setupBody .agrid button[aria-checked=true]{box-shadow:inset 0 0 0 2px var(--gps)}
 #setupBody .agrid canvas{width:100%;aspect-ratio:1;border-radius:12px;pointer-events:none}
@@ -497,6 +526,9 @@ body{background:var(--bg)}
 .hpage .vhead h2{margin:0}
 .hpage .vhead p{margin:4px 0 0;color:var(--soft);font-size:16px}
 .hpage .vhead .pkick{margin:0 0 4px;color:var(--actink)}
+/* edit page: one compact row so the whole page fits without scrolling (Sergiy 2026-12-16) */
+.hpage .vhead.vrow{flex-direction:row;align-items:center;text-align:left;gap:14px;margin:0 0 12px}.hpage .vhead.vrow .pi{width:56px;height:56px;margin:0;flex:none}
+.hpage .vrow~.mcal .hgrid .d{aspect-ratio:1.25}
 .hpage .row.info{font-weight:500}
 .hpage label.row{cursor:pointer}
 .hpage [tabindex="-1"]:focus{outline:none}
@@ -562,7 +594,10 @@ b,strong,h1,h2,h3,th{font-weight:600}
 .layers button svg{width:24px;height:24px;flex:none}
 .layers button[aria-pressed=true],.layers button[aria-expanded=true],.layers #lyFind[aria-pressed=true],.layers #lyLayers[aria-expanded=true]{color:var(--actink)!important;background:color-mix(in srgb,var(--act) 16%,transparent)!important}
 .layers button:active{transform:scale(.94)}
-#bar{bottom:calc(var(--sb) + var(--tab))}
+#bar{bottom:calc(var(--sb) + var(--tab) + var(--lyH,0px))}
+/* Layers opens under the stop bar: the bar and any open card slide up instead of being covered (Sergiy 2026-12-16) */
+#bar,#gpsmsg,#toast,#cust,#pop,#info,#dayBan,.ctl{transition:bottom .28s cubic-bezier(.2,.8,.2,1)}
+@media (prefers-reduced-motion:reduce){#bar,#gpsmsg,#toast,#cust,#pop,#info,#dayBan,.ctl{transition:none}}
 #gpsmsg,#toast,#cust,#pop,#info,#dayBan{bottom:calc(var(--dock) + 4px)}
 #gpsmsg{right:64px}
 .ctl{bottom:calc(var(--dock) + 8px)!important;top:auto!important}
@@ -642,9 +677,11 @@ b,strong,h1,h2,h3,th{font-weight:600}
 #setupBody .seg label{flex:1;position:relative;display:grid;place-items:center;min-height:40px;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;color:var(--soft)}
 #setupBody .seg input{position:absolute;opacity:0;pointer-events:none}
 #setupBody .seg label:has(input:checked){background:var(--act);color:var(--onact)}
-#setupBody .ssearch{position:sticky;top:0;z-index:1;padding:0 0 8px;background:inherit}
+/* the search box stays on top with a solid backing, so the list never shows through it (Sergiy 2026-12-16) */
+#setupBody .ssearch{position:sticky;top:0;z-index:3;margin:0 -20px;padding:2px 20px 10px;background:light-dark(#f6f8ff,#0c0f1c)}
+#setupBody #sres .sgh:first-child{margin-top:4px}#setupBody #sres .olist{margin-bottom:8px}
 #setupBody #sq{width:100%;height:44px;padding:0 16px;border-radius:var(--rc);border:1px solid var(--line);background:var(--card2,var(--card));color:var(--ink);font:16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif}
-#setupBody #sres{border-radius:var(--rc);overflow:hidden;background:var(--card2,var(--card))}
+#setupBody #sres .olist{border-radius:var(--rc);overflow:hidden;background:var(--card2,var(--card))}
 #setupBody .sres .sin{flex:none;color:var(--actink)}
 #setupBody .oic{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:12px;font-weight:600}
 #setupBody .own .ogo{flex:1;border:0;background:transparent;color:var(--ink);text-align:left;padding:0;min-height:44px;font:inherit}
@@ -716,7 +753,6 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
     <div class="grab" aria-hidden="true"></div>
     <button class="close" id="infoX" type="button" aria-label="Close details">&times;</button>
     <div id="infoBody"></div>
-    <ol id="list"></ol>
   </div>
   <div id="pop" role="dialog" aria-label="Stop" style="display:none"><button class="close" id="popX" type="button" aria-label="Close">&times;</button><div id="popB"></div></div>
   <div id="find" role="dialog" aria-label="Find a place" style="display:none"><div class="frow"><input id="fq" type="search" placeholder="Ride, food, shop, restroom…" autocomplete="off" aria-label="Search"><button class="close" id="findX" type="button" aria-label="Close">&times;</button></div><div class="fsub" id="ffrom"></div><div id="fres"></div></div>
@@ -744,7 +780,7 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
   <video id="arV" playsinline muted autoplay disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
   <div id="arLoad" aria-hidden="true"><i></i><span>Starting the camera…</span></div>
   <canvas id="arC" aria-hidden="true"></canvas>
-  <div id="arTop"><div id="arGuide"><svg id="arArrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 L42 23 L31 23 L31 45 L17 45 L17 23 L6 23 Z" fill="#fff" stroke="#7a1712" stroke-width="1.5" stroke-linejoin="round"/></svg></div><div id="arWord" role="status" aria-live="polite"></div><div id="arDest"></div></div>
+  <div id="arTop"><div id="arGuide"><svg id="arArrow" viewBox="0 0 48 48" aria-hidden="true"><g class="ul"><path d="M13 41 24 32 35 41"/><path d="M13 30.5 24 21.5 35 30.5"/><path d="M13 20 24 11 35 20"/></g><g class="ch"><path class="c1" d="M13 41 24 32 35 41"/><path class="c2" d="M13 30.5 24 21.5 35 30.5"/><path class="c3" d="M13 20 24 11 35 20"/></g></svg><svg id="arFlag" viewBox="0 0 48 48" aria-hidden="true"><circle class="p1" cx="24" cy="24" r="10"/><circle class="p2" cx="24" cy="24" r="10"/><path d="M19 33V13l13 5-13 5" /></svg></div><div id="arWord" role="status" aria-live="polite"></div><div id="arDest"></div></div>
   <div id="arHint" role="status"><span></span></div>
   <div id="arBot">
     <canvas id="arMini" role="button" aria-label="Mini map of the area around you. Tap to go back to the full map."></canvas>
@@ -795,6 +831,7 @@ function swipeAway(el,o){if(!el)return;let s=null;const ax=o.dir==='right'?'x':'
 /*__SHARE_CORE__*/
 /*__NAMES_CORE__*/
 /*__SUN_CORE__*/
+/*__ICON_CORE__*/
 /*__MARK_CORE__*/
 /*__ARLOOK_CORE__*/
 /*__SKY_CORE__*/
@@ -1015,11 +1052,22 @@ let FOUNTIM=null;const STARC=[],TRAINS=[];
   const im=new THREE.InstancedMesh(g,m,FOUNT.length+40);const M=new THREE.Matrix4();FOUNT.forEach((f,i)=>{M.makeTranslation(f.x-CX,0,f.y-CY);im.setMatrixAt(i,M)});im.count=FOUNT.length;scene.add(im);FOUNTIM=im}
 { // coaster tracks: tubes on steel supports
   const sup=[],supS=[];const tg=new THREE.Group();
-  for(const f of F){if(f.k!=='C'||f.p.length<2)continue;const c=cen(f.p);const star=c[0]>520&&c[0]<760&&c[1]>290&&c[1]<480&&f.ly===null;const z=star?18:f.ly===null?4:[2,9,15,21][Math.max(0,Math.min(3,f.ly))];
-    const pts=f.p.map(q=>new THREE.Vector3(q[0]-CX,z,q[1]-CY));let L=0;for(let i=1;i<pts.length;i++)L+=pts[i].distanceTo(pts[i-1]);if(L<2)continue;
+  /* OSM splits a coaster into many short ways, each on its own layer, so the pieces met with gaps and height steps
+     (Sergiy 2026-12-16, Wing Gliders). Ends that meet within 2.5 m now share one point and one height, and each piece
+     ramps between its two end heights. Same surveyed lines; only the joins are closed. */
+  const TR=F.filter(f=>f.k==='C'&&f.p.length>=2).map(f=>{const c=cen(f.p);const star=c[0]>520&&c[0]<760&&c[1]>290&&c[1]<480&&f.ly===null;return {f,star,z:star?18:f.ly===null?4:[2,9,15,21][Math.max(0,Math.min(3,f.ly))]}});
+  const ends=[];TR.forEach((t,i)=>{const p=t.f.p;ends.push({i,e:0,x:p[0][0],y:p[0][1],z:t.z},{i,e:1,x:p[p.length-1][0],y:p[p.length-1][1],z:t.z})});
+  const grp=ends.map((_,k)=>k),root=k=>{while(grp[k]!==k)k=grp[k]=grp[grp[k]];return k};
+  for(let a=0;a<ends.length;a++)for(let b=a+1;b<ends.length;b++)if(ends[a].i!==ends[b].i&&TR[ends[a].i].star===TR[ends[b].i].star&&Math.hypot(ends[a].x-ends[b].x,ends[a].y-ends[b].y)<2.5)grp[root(a)]=root(b);
+  const J={};ends.forEach((e,k)=>{const r=root(k);(J[r]=J[r]||[]).push(e)});
+  const jn=ends.map((e,k)=>{const g=J[root(k)],n=g.length;return {x:g.reduce((s,q)=>s+q.x,0)/n,y:g.reduce((s,q)=>s+q.y,0)/n,z:g.reduce((s,q)=>s+q.z,0)/n,n}});
+  for(const [ti,t] of TR.entries()){const f=t.f,star=t.star,z=t.z,A=jn[ti*2],B=jn[ti*2+1];
+    const xy=f.p.map(q=>[q[0],q[1]]);if(A.n>1)xy[0]=[A.x,A.y];if(B.n>1)xy[xy.length-1]=[B.x,B.y];
+    const cum=[0];for(let i=1;i<xy.length;i++)cum.push(cum[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));const Lt=cum[cum.length-1]||1;
+    const pts=xy.map((q,i)=>new THREE.Vector3(q[0]-CX,A.z+(B.z-A.z)*cum[i]/Lt,q[1]-CY));let L=0;for(let i=1;i<pts.length;i++)L+=pts[i].distanceTo(pts[i-1]);if(L<2)continue;
     const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');if(star)STARC.push({curve,L});const geo=new THREE.TubeGeometry(curve,Math.max(4,Math.round(L/2)),0.45,6,false);
     const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:C(star?0xe0b830:0x6a747c),metalness:star?0.35:0.5,roughness:star?0.45:0.38}));mesh.castShadow=true;tg.add(mesh);
-    if(z>3)for(let d=4;d<L;d+=10){const q=curve.getPointAt(d/L);(star?supS:sup).push([q.x,q.z,z])}}
+    for(let d=4;d<L;d+=10){const q=curve.getPointAt(d/L);if(q.y>3)(star?supS:sup).push([q.x,q.z,q.y])}}
   scene.add(tg);
   const cg=new THREE.CylinderGeometry(0.22,0.3,1,6);cg.translate(0,0.5,0);const im=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(0x7b8185),metalness:0.4,roughness:0.5}),Math.max(1,sup.length));const M=new THREE.Matrix4();
   sup.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(1,s[2],1));im.setMatrixAt(i,M)});im.castShadow=true;scene.add(im);
@@ -1053,6 +1101,9 @@ for(const ln of PARKRAW.trim().split('\n')){const parts=ln.split('|');const pts=
   else for(const a of AISLES)scene.add(ribbon(a,7,0.04,am));
   {const km=new THREE.MeshBasicMaterial({color:C(0xd9d7d0),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});for(const k of PKD.kerbs||[])scene.add(ribbon(k,0.6,0.09,km))}
   for(const g of PKD.grass||[])mk(g,0.05,0x8fae78);
+  // walkways from the lots to the gates (OSM footways and pedestrian ways; Sergiy 2026-12-16: none showed): pale paving with a kerb edge
+  {const wm=new THREE.MeshBasicMaterial({color:C(0xe4ddcf),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),we=new THREE.MeshBasicMaterial({color:C(0xb9b2a4),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+    for(const w of PKD.walks||[]){const wd=w.k==='wide'?6:w.k==='steps'?3:2.6;scene.add(ribbon(w.p,wd+0.8,0.1,we));scene.add(ribbon(w.p,wd,0.12,wm))}}
   for(const l of PKD.lamps||[])LAMPS.push({k:'l',n:'',x:l[0],y:l[1]});
   {const bm=new THREE.MeshLambertMaterial({color:C(0xc9c4ba)});for(const b of PKD.buildings||[]){const sh=new THREE.Shape(b.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:b.k==='roof'?0.6:4,bevelEnabled:false});const m=new THREE.Mesh(g,bm);m.rotation.x=-Math.PI/2;m.position.y=b.k==='roof'?3.6:0;m.castShadow=m.receiveShadow=true;scene.add(m)}}
   scene.add(ribbon(WALK,5,0.05,new THREE.MeshLambertMaterial({color:C(0xe9dcc0),polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})))}
@@ -1161,7 +1212,7 @@ function updateOcc(){const key=[cam.x,cam.y,cam.s,cam.a,cam.t,S.step,S.all,S.cus
 const TCOL={no:'#ff9500',ex:'#0a84ff',show:'#af52de',food:'#a2845e',go:'#636366'};
 function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0,q=s.xy;const g=P(q[0],q[1],0),t=P(q[0],q[1],z);
   if(st>0.05){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
-  const dn=typeof DONE!=='undefined'&&DONE[i]!==undefined;const r=on?17:12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=dn?'#8b958f':TCOL[stp.type];ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
+  const dn=typeof DONE!=='undefined'&&DONE[i]!==undefined;const r=on?17:12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=dn?'#8b958f':stp.cat==='food'?TCOL.food:TCOL[stp.type];ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font=`700 ${on?15:12}px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dn?'\u2713':String(i),t[0],t[1]+1);s._pc=[t[0],t[1],r+6];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,i]);{const lv=liveText(liveFor(i));if(lv&&!dn)BQ.push({i,lv,x:t[0],y:t[1],r,on})}s._scr=[t[0],t[1]-r-4]}
 
 let PB=[],BQ=[];
@@ -1185,7 +1236,13 @@ function gpsDot(){const g=S.gps,s=P(g.x,g.y,0);if(s[0]===-9999)return null;const
   const id=markNow();PARKMARK.draw(ctx,id,{x:s[0],y:s[1],dir,ring:rp=>circ(rp/k),acc:()=>circ(g.acc),t:!REDUCED&&ANIM.on?ANIM.t:0.6,night:NIGHT});return PARKMARK.box(id,s[0],s[1])}
 function lotInfo(n){const l=PKLOT[n];if(!l)return '';if(l.use==='pickup')return 'Pick-up and drop-off';const a=[];if(l.accessible)a.push(l.accessible+' accessible spaces');else if(l.capacity)a.push(l.capacity+' spaces');if(l.access==='permit'&&!/permit/i.test(n))a.push('permit');return a.join(' · ')}
 const TAPS=[];
+const ICPC={};function ICP(n){if(!ICPC[n])ICPC[n]=[...PARKICON.inner(n).matchAll(/ d="([^"]+)"/g)].map(m=>new Path2D(m[1])).concat([...PARKICON.inner(n).matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map(m=>{const q=new Path2D();q.rect(+m[1],+m[2],+m[3],+m[4]);return q}));return ICPC[n]}
 function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(8,13,30,.88)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#dfe7f7':col;ctx.fillText(t,x,y);return b};TAPS.length=0;const tapAt=(b,n,k,xy)=>{if(b)TAPS.push({b,n,k,xy})};
+  // Food and Shops layers: every place gets a small icon dot that always shows (names join in when there is room),
+  // so turning a layer on shows all of them at any zoom (Sergiy 2026-12-16: shops only showed when zoomed in a lot)
+  const dot=(x,y,col,kind,n,k,xy)=>{if(x<-12||y<-12||x>W+12||y>H+12)return;ctx.save();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,9.5,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();
+    ctx.translate(x-5.6,y-5.6);ctx.scale(.47,.47);ctx.strokeStyle='#fff';ctx.lineWidth=2.8;ctx.lineCap='round';ctx.lineJoin='round';for(const q of ICP(kind))ctx.stroke(q);ctx.restore();
+    const b=[x-10,y-10,x+10,y+10];boxes.push(b);tapAt(b,n,k,xy)};
   {const cd=STOPS[S.step]&&STOPS[S.step].door&&DOORS.find(d=>d.osm===STOPS[S.step].door);if(cd&&cd._scr){const f='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',[x,y]=cd._scr,o=cd._r+6;put(x,y,'Entrance',f,'#1c1c1e')||put(x+o+30,y-o-2,'Entrance',f,'#1c1c1e')||put(x-o-30,y-o-2,'Entrance',f,'#1c1c1e')}}
   STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif':'600 14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',on?'#14211c':'#3b4a43')});
   if(cam.s>=1.1)for(const d of DOORS){if(!d.stop||!d._scr)continue;const on=STOPS[S.step]&&STOPS[S.step].door===d.osm;if(!on)put(d._scr[0],d._scr[1],'Entrance','400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1c1c1e')}
@@ -1196,14 +1253,14 @@ function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const box
     for(const q of PKPTS){if(q.k==='bay')continue;const t=q.k==='ev'?`EV charging${q.count?' · '+q.count:''}`:q.n.replace(/^Epic Universal /,'');let x,y;if(q._scr){[x,y]=q._scr}else{const s=P(q.xy[0],q.xy[1],0);x=s[0];y=s[1]}put(x,y,t,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}}
   if(CAR){const s=P(CAR.x,CAR.y,0);put(s[0],s[1]-15,'My car','600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
   if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);tapAt(put(s[0],s[1],'WC','600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b4a7a'),'Restroom','Restroom',[w.x,w.y])}
-  for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);tapAt(put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c'),p.n,null,[p.x,p.y])}
-  if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);tapAt(put(s[0],s[1],b.n.replace(' Pan-Asian Restaurant',''),'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#7a4a00'),b.n,'Food',b.c)}
+  for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);if(food||shop){dot(s[0],s[1],food?TCOL.food:'#4b2a8a',food?'food':'shop',p.n,null,[p.x,p.y]);s[1]-=11}tapAt(put(s[0],s[1],p.n.replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained'),'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c'),p.n,null,[p.x,p.y])}
+  if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);dot(s[0],s[1],TCOL.food,'food',b.n,'Food',b.c);s[1]-=11;tapAt(put(s[0],s[1],b.n.replace(' Pan-Asian Restaurant',''),'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#7a4a00'),b.n,'Food',b.c)}
   if(cam.s>1.6){const onDay=new Set();STEPS.forEach((t,i)=>{if(i>0){onDay.add(t.short);onDay.add(t.title)}});
   for(const b of BLD){if(!b.n||b.food||HT[b.n]===undefined)continue;const bn=b.n.replace('Harry Potter and the ','').replace('Monsters Unchained: The Frankenstein Experiment','Monsters Unchained').replace(': Bowser’s Challenge','').replace('The Wizarding World of Harry Potter: ','').replace('How To Train Your Dragon: ','');if(onDay.has(bn)||onDay.has(b.n))continue;/* its stop pin already carries the name */const s=P(b.c[0],b.c[1],zt?b.h:0);put(s[0],s[1],bn,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#3b4a43')}}}
 
 
 // the route seen through buildings (3D only), then the moving arrows along it (2D and 3D)
-function xray(){if(cam.t>=0.05){ctx.save();ctx.globalAlpha=0.5;for(const pp of activePaths()){path(pp,0.2);ctx.setLineDash([6,7]);ctx.strokeStyle='#e0342b';ctx.lineWidth=2.5;ctx.stroke()}ctx.restore();ctx.setLineDash([])}
+function xray(){if(cam.t>=0.05){ctx.save();ctx.globalAlpha=0.5;for(const pp of activePaths()){path(pp,0.2);ctx.setLineDash([6,7]);ctx.strokeStyle=routeHex();ctx.lineWidth=2.5;ctx.stroke()}ctx.restore();ctx.setLineDash([])}
   for(const p of activePaths()){let acc=0;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const fl=ANIM.on?(ANIM.t*9)%30:0;let d=((15+fl-acc)%30+30)%30;
     while(d<L){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;const s0=P(x,y,0.3),s1=P(x+(b[0]-a[0])/L,y+(b[1]-a[1])/L,0.3);if(s0[0]!==-9999&&s1[0]!==-9999){const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);const k=5;ctx.save();ctx.translate(s0[0],s0[1]);ctx.rotate(ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(-k*.7,-k*.75);ctx.lineTo(-k*.3,0);ctx.lineTo(-k*.7,k*.75);ctx.closePath();ctx.fill();ctx.restore()}d+=30}acc+=L}}}
 const ISR='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 20.5c0-3.8 2.9-6.6 6.5-6.6s6.5 2.8 6.5 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
@@ -1276,7 +1333,7 @@ function fitAll(){const p=[];for(const l of LANDS)p.push(...l.p);fit(p,10)}
 function focus(i){glide(()=>focusNow(i))}
 function focusNow(i){if(S.custom){fit(S.custom.path,110);cam.s=Math.min(cam.s,4.2);req();return}if(S.all){fitAll();return}const pp0=i===0?parkPathCached():null;const pts=i===0?(pp0.length>1?[...pp0,[660,700]]:LEGS[0]?LEGS[0].path:[STOPS[0].xy,[STOPS[0].xy[0]+60,STOPS[0].xy[1]+60]]):LEGS[i-1].path;fit(pts,110);cam.s=Math.min(cam.s,4.2);req()}
 const TC={no:'#ff9500',ex:'#0a84ff',show:'#af52de',food:'#a2845e',go:'#636366'};
-const info=document.getElementById('info'),nowB=document.getElementById('now'),list=document.getElementById('list'),doneB=document.getElementById('done');
+const info=document.getElementById('info'),nowB=document.getElementById('now'),doneB=document.getElementById('done');
 const pm=s=>{const m=s.match(/(\d+):(\d+)\s*(AM|PM)/);let h=+m[1]%12;if(m[3]==='PM')h+=12;return h*60+ +m[2]};
 const fmt=v=>{v=Math.round(v);let h=Math.floor(v/60)%24,m=((v%60)+60)%60;const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
 const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
@@ -1366,7 +1423,7 @@ function applyAdds(){for(let k=CSTOPS.length-1;k>=BASEN;k--)delete CIDX[CSTOPS[k
       CSTEPS.push(Object.assign({},b,{short:`${b.short} · ride ${n}`,badge:'Ride again',again:n,type:b.type==='ex'&&PACK.lineSkip&&PACK.lineSkip.uses!=='unlimited'?'no':b.type,desc:`Ride number ${n} of ${esc(b.title)} today.${MODE==='standby'||b.type!=='ex'||!PACK.lineSkip||!PACK.lineSkip.repeatNote?'':' '+esc(PACK.lineSkip.repeatNote)} ${b.desc}`}))}
     else{const din=x.dining?PLANSETUP.place(PACK,x.dining):null,k=(x.kind||'place').toLowerCase();if(Array.isArray(x.xy))x.name=dispName(x.name,x.xy);
       CSTOPS.push({id:x.id,xy:x.xy.slice(),place:x,after:x.after});
-      CSTEPS.push({time:'',type:'go',badge:x.kind||'Stop',title:esc(x.name),short:esc(x.name),walk:1,meta:'',own:true,
+      CSTEPS.push({time:'',type:'go',cat:din||k==='food'?'food':k==='shop'?'shop':'',badge:x.kind||'Stop',title:esc(x.name),short:esc(x.name),walk:1,meta:'',own:true,
         desc:`Your own stop${din?`: ${esc(din.food)}`:''}. The plan keeps about ${x.min} min here${din?` plus a ~${din.typicalWait} min line at busy times`:''} (estimate).`,
         cue:`The ${esc(k)} labelled ${esc(x.name)} on the map${din&&LANDN[din.land]?', in '+esc(LANDN[din.land]):''}.`})}
     CA.push(CA[BASEN-1]);CIDX[x.id]=CSTOPS.length-1}
@@ -1471,7 +1528,7 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
       if(ci===MCI&&MEAL.custom)return {t:mealTarget(),dwell:MEAL.dur+(MEAL.typ||0),walkIn:wIn[k],fixed:true};
       return {t:CA[ci]+(OPEN-OPEN0),dwell,walkIn:wIn[k],fixed:CSTEPS[ci].type==='show'||CSTEPS[ci].type==='food'}});
     const tt=PLANSETUP.retimeFixed(items);
-    ns.forEach((s,k)=>{s.time=fmt(tt[k]);if(k>0){s.walk=wIn[k];s.meta=`Walk about ${wIn[k]} min · ${legs[k].m} m from stop ${k-1}`;
+    ns.forEach((s,k)=>{s.time=fmt(tt[k]);if(k>0){s.walk=wIn[k];s.meta=`walk ~${wIn[k]} min`;
       if(order[k]>=BASEN){const c=CSTOPS[order[k]],sr=c.ref&&srOn(c.ref)?srFor(order[k],c.ref):null,lw=c.place?0:Math.round(ownDwell(order[k])-(RIDEMIN[c.ref]||6));
         if(sr){const a=ATTR[c.ref]||{};s.sr=1;s.badge=PACK.singleRider.name;s.desc=`${esc(PACK.singleRider.split)}${a.singleRiderNote?' '+esc(a.singleRiderNote):''} ${s.desc}`}
         s.meta=(c.place?`Stay ~${c.place.min} min (estimate)`:sr?`${esc(PACK.singleRider.name)} line ~${lw} min (${sr.w!==null?'single rider posted '+sr.w+' now':'estimate: about a third of the typical standby wait'})`:`Standby line ~${lw} min (typical, estimate)`)+' · '+s.meta}
@@ -1578,60 +1635,48 @@ function planHTML(){const prg=dayProgress(),p=PLANINFO,H=HOURS,stand=MODE==='sta
   h+=`<p class="dtx">${bits.join(' · ')}</p>`;
   for(const n of (stand?p.notes||[]:[]).map(esc))h+=`<p class="dnote">${n}</p>`;
   const pc=lineCur().pace;if(liveDay()&&pc)h+=`<p class="dnote">Lines are moving about ${Math.round((pc-1)*100)}% slower than posted today. The rest of your day is planned for that. <button type="button" class="dlink" data-pace="0">Use posted waits</button></p>`;
-  h+=`<p class="dsrc">${liveAgo()}</p>`;return h}
+  {const a=liveAgo();if(a)h+=`<p class="dsrc">${a}</p>`}return h}
 function planLine(){const el=document.getElementById('plan');if(!el)return;el.innerHTML=planHTML()}
 function setMode(m){MODE=m;try{localStorage.setItem('epicMode',m)}catch(e){}applyAdds();const b=document.getElementById('lyMode')||document.createElement('b');b.textContent=m==='standby'?'Smart standby':'Express plan';b.classList.toggle('sm',m==='standby');b.setAttribute('aria-pressed',m==='standby');
   PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
-const CAPI={ride:'<circle cx="12" cy="12" r="2"/><path d="M12 2v4M6.8 15l-3.5 2M20.7 7l-3.5 2M6.8 9 3.3 7M20.7 17l-3.5-2M9 22l3-8 3 8M8 22h8M18 18.7a9 9 0 1 0-12 0"/>',
-  show:'<path d="M10 11h.01M14 6h.01M18 6h.01M6.5 13.1h.01M22 5c0 9-4 12-6 12s-6-3-6-12q0-3 6-3c6 0 6 1 6 3M17.4 9.9c-.8.8-2 .8-2.8 0M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4"/>',
-  food:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7"/>',
-  place:'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
-  start:'<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2ZM13 5v2M13 17v2M13 11v2"/>'};
-/* Lucide 1.91 (ISC): ferris-wheel, drama, utensils, map-pin, ticket */
+// stop strip icons: Parkloop's own set (src/core/icons.js)
+const CAPI={ride:PARKICON.inner('ride'),show:PARKICON.inner('show'),food:PARKICON.inner('food'),shop:PARKICON.inner('shop'),place:PARKICON.inner('place'),start:PARKICON.inner('start')};
 const stripEl=document.getElementById('strip');let stripKey='';
-function capKind(k){const x=STEPS[k],id=STOPS[k]&&STOPS[k].id;if(k===0)return 'start';if(id&&id.indexOf('place:')===0)return 'place';return x.type==='show'?'show':x.type==='food'?'food':x.type==='go'?'place':'ride'}
+// own stops show what they are: a coffee or a bar is food, a store is a shop (Sergiy 2026-12-16)
+function capKind(k){const x=STEPS[k],id=STOPS[k]&&STOPS[k].id;if(k===0)return 'start';if(id&&id.indexOf('place:')===0)return x.cat||'place';return x.type==='show'?'show':x.type==='food'?'food':x.type==='go'?'place':'ride'}
+function capCol(k){const kd=capKind(k);return kd==='food'?TC.food:kd==='place'||kd==='start'||kd==='shop'?TC.go:TC[STEPS[k].type]||TC.no}
 function drawStrip(){const key=S.step+'|'+STEPS.map((x,k)=>x.short+x.type+(DONE[k]!==undefined?1:0)).join(',');if(key===stripKey)return;stripKey=key;
-  stripEl.innerHTML=STEPS.map((x,k)=>{const kd=capKind(k),on=k===S.step,dn=DONE[k]!==undefined,col=dn?'#8b8b90':kd==='place'||kd==='start'?TC.go:TC[x.type]||TC.no,ic=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAPI[kd]}</g></svg>`;
+  stripEl.innerHTML=STEPS.map((x,k)=>{const kd=capKind(k),on=k===S.step,dn=DONE[k]!==undefined,col=dn?'#8b8b90':capCol(k),ic=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAPI[kd]}</g></svg>`;
     return `<button type="button" role="listitem" class="cap${on?' on':''}${dn?' dn':''}" data-k="${k}" style="background:${col};color:#fff" aria-label="${k}. ${esc(String(x.short).replace(/<[^>]*>/g,''))}${dn?', done':''}"${on?' aria-current="step"':''}>${on?`<span class="ci">${ic}</span><span class="nm">${x.short}</span>`:ic}</button>`}).join('');
   const c=stripEl.querySelector('.cap.on');if(c){const L=c.offsetLeft-(stripEl.clientWidth-c.offsetWidth)/2;stripEl.scrollTo({left:Math.max(0,L),behavior:'auto'})}}
 stripEl.addEventListener('click',e=>{const b=e.target.closest('.cap');if(b){e.stopPropagation();pick(+b.dataset.k);focus(S.step)}});
 function render(){alertsSync();const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
   const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
-  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':TC[s.type]}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}${liveToday()?' now':''}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?(gpsWalkM(i)!==null&&!dn?'':'walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}<span class="gw">${gwText(i,dn,P0.k>=0&&!dn)}</span></span></span>`;
+  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':capCol(i)}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}${liveToday()?' now':''}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?(gpsWalkM(i)!==null&&!dn?'':'walk ~'+s.walk+' min'):'doors open '+fmt(OPEN))}<span class="gw">${gwText(i,dn,P0.k>=0&&!dn)}</span></span></span>`;
   doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');drawStrip();
   const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
-  {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px">${liveToday()?'Right now (today)':'Now'}: <span class="lv ${lv.c}">${lv.t}</span>${liveToday()?` <span style="color:var(--soft)">· your ${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))} plan uses typical waits</span>`:''}${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:14px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
-  body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${foodLinks(i)}`;
+  {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px"><span class="lv ${lv.c}">${lv.t}</span> ${liveToday()?'today':'now'}${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?' (standby; your Express line is usually much shorter)':''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:14px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
+  body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${i&&s.cue?`<p class="cue"><b>Look for</b> ${s.cue}</p>`:''}${foodLinks(i)}`;
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
   else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
-  else body+=`<div class="adj"><button type="button" data-adj="now" style="background:var(--act);color:var(--onact)"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M6 12.6l3.8 3.8L18 8.2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Mark done now</button>${dn?'':'<button type="button" data-adj="rm" class="rm">'+ITRASH+'Remove this stop</button>'}</div>`;
+  else if(!dn){const g=S.gps&&inPark(S.gps.x,S.gps.y);
+    // one card per stop: what to look for, one Walk here (from where you are), photos; Mark done is the tick in the bar (Sergiy 2026-12-16)
+    body+=`<div class="adj">${g?`<button type="button" data-adj="walk" class="pri">${IWALK} Walk here</button>`:''}${srBtn(i).replace('class="lsr','data-adj="sr" class="lsr')}<a class="ph" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(PACK.name+' '+String(s.title).replace(/<[^>]*>/g,'')+' entrance')}" target="_blank" rel="noopener">Photos</a><button type="button" data-adj="rm" class="rm">${ITRASH}Remove</button></div>`}
   document.getElementById('infoBody').innerHTML=body;
   planLine();
-  list.innerHTML=STEPS.map((x,k)=>{const d=DONE[k]!==undefined;const tt=d?fmt(DONE[k]):(k>P0.k&&P0.k>=0?fmt(P0.t[k]):x.time);return `<li id="l${k}" tabindex="0" class="${k===i?'on ':''}${d?'done':''}"><b>${d?'':(k>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~':'')}${tt}</b><span>${k}. ${x.short}${(()=>{const lv=k?liveText(liveFor(k)):null;return lv&&!d?` <span class="lv ${lv.c}" style="font-size:12px">${lv.short}</span>`:''})()}</span>${d?`<span class="ck">&#10003;</span><button type="button" class="unck" data-unck="${k}" aria-label="Uncheck ${x.short}">Uncheck</button>`:srBtn(k)}</li>`}).join('')+`<li class="addrow"><button type="button" id="listAdd">${IPLUS}Add a stop</button></li>`;
-  document.getElementById('listAdd').onclick=e=>{e.stopPropagation();openSetup(false);DRAFT.q='';DRAFT.quick=true;goPage('add')};
-  list.querySelectorAll('[data-lsr]').forEach(b=>{b.onclick=e=>{e.stopPropagation();srToggle(b.dataset.lsr,+b.dataset.k)}});
-  list.querySelectorAll('[data-unck]').forEach(b=>{b.onclick=e=>{e.stopPropagation();const k=+b.dataset.unck;delete DONE[k];save();if(MODE==='standby')replan();render()}});
-  // tapping a stop in the list shows that stop at the top of the same card (actions included); the card stays open
-  list.querySelectorAll('li:not(.addrow)').forEach((el,k)=>{const go=()=>{pick(k);info.scrollTo({top:0,behavior:REDUCED?'auto':'smooth'})};el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter')go()}});
+  // no stop list in the card: the strip above the tabs is the list (Sergiy 2026-12-16: no duplicates)
   req()}
 function foodLinks(i){const p=STOPS[i]&&STOPS[i].id===MEALID?MEAL.place:null,D=PACK.dining||{};if(!p)return '';const l=[];
   if(p.reservations&&D.reservations)l.push(`<a href="${D.reservations.url}" target="_blank" rel="noopener">Book a table</a>`);
   return l.length?`<div class="flinks">${l.join('')}</div>`:''}
 const pop=document.getElementById('pop');
 function ll(xy){return [LAT0-(xy[1]+Y0)/KY,LON0+(xy[0]+X0)/KX]}
-function openPop(i){const s=STEPS[i],P0=proj(),dn=DONE[i]!==undefined;const [la,lo]=ll(STOPS[i].xy);
-  const q=encodeURIComponent('Epic Universe '+s.title+' entrance');
-  const tm=dn?'Done '+fmt(DONE[i]):(P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
-  document.getElementById('popB').innerHTML=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${tm}</b></div>${(()=>{const x=liveFor(i),lv=liveText(x);if(!lv)return '';const ns=nextShow(x);return `<p>${liveToday()?'Right now (today)':'Now'}: <span class="lv ${lv.c}">${lv.t}</span>${ns&&ns.length>1?' · later '+ns.slice(1,4).map(hm).join(', '):''}</p>`})()}<p><b>Look for:</b> ${s.cue}</p>
-   <div class="lk"><a class="ph" href="https://www.google.com/search?tbm=isch&q=${q}" target="_blank" rel="noopener">Photos of the entrance</a><button class="go" type="button" id="popGo">Show my route here</button><button class="go" type="button" id="popWalk">Walk here now</button>${i>0&&!dn?`<button type="button" class="rmv" id="popRm">${ITRASH}Remove this stop</button>`:''}</div>
-`;
-  info.classList.remove('open');toast.classList.remove('show');pop.style.display='block';
-  document.getElementById('popGo').onclick=()=>{pop.style.display='none';S.custom=null;custEl.style.display='none';pick(i)};document.getElementById('popWalk').onclick=()=>{pop.style.display='none';startCustom({n:s.title,k:'Ride',xy:STOPS[i].xy,step:i})};
-  const rm=document.getElementById('popRm');if(rm)rm.onclick=()=>{pop.style.display='none';const k=STOPS.findIndex(x=>x.id===STOPS[i].id);if(k>0)skipStop(k)}}
+// a planned stop's pin opens the same stop card as the strip, not a second pop-up (Sergiy 2026-12-16)
+function openPop(i){pop.style.display='none';toast.classList.remove('show');pick(i);info.classList.add('open')}
 document.getElementById('popX').onclick=()=>{pop.style.display='none'};
 
 /* ---------- live waits, ride status and show times (ThemeParks.wiki) ---------- */
@@ -1718,8 +1763,8 @@ async function pullSchedule(date){date=date||VDAY.date;if(!PLANSETUP.isDate(date
 pullSchedule();
 /* ThemeParks.wiki caches live data for about 5 minutes, so polling more often adds nothing (their terms) */
 pullLive();setInterval(()=>{if(!document.hidden||alertsBg())pullLive()},300000);window.addEventListener('online',()=>{if(Date.now()-LIVE.t>60000)pullLive()});setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>240000)pullLive()});
-const LCREDIT=`<a href="https://themeparks.wiki/" target="_blank" rel="noopener">Powered by ThemeParks.wiki</a>`;
-function liveAgo(){const w=WX.t&&PACK.weather?` · Weather: ${esc(PACK.weather.name)}`:'';const st=!LIVE.t?(LIVE.err?esc(LIVE.err)+' ':''):`${LIVE.off?'Offline: waits from ':'Live waits '}${Math.round((Date.now()-LIVE.t)/60000)<1?'just now':Math.round((Date.now()-LIVE.t)/60000)+' min ago'} · `;return `${st||'Live waits: '}${LCREDIT}${w}`}
+// freshness only: data credits live in About (Sergiy 2026-12-16: never duplicate them in the plan)
+function liveAgo(){if(!LIVE.t)return LIVE.err?esc(LIVE.err):'';const m=Math.round((Date.now()-LIVE.t)/60000);return `${LIVE.off?'Offline: waits from':'Live waits'} ${m<1?'just now':m+' min ago'}`}
 /* ---------- weather: hourly forecast for the park area -> storm risk for outdoor rides (estimate) ---------- */
 const WX={t:0,periods:null,all:[],risk:null,summary:'',err:''};const WXKEY='wx:'+PACK.id;
 function wxRisk(){return WX.risk&&VDAY.date===TODAY()?WX.risk:null}
@@ -1770,10 +1815,8 @@ const DEST=[];{const seen=new Set();const add=(n,k,xy,step)=>{const key=n+'|'+Ma
 // the shown name of a place: its told-apart label when it shares its name with another place
 function dispName(n,xy){try{const k=PARKNAMES.norm(n);let best=null,bd=40;for(const d of DEST){if(!d.base||(PARKNAMES.norm(d.base)!==k&&PARKNAMES.norm(d.n)!==k))continue;const m=Math.hypot(d.xy[0]-xy[0],d.xy[1]-xy[1]);if(m<bd){bd=m;best=d}}return best?best.n:n}catch(e){return n}}
 const KC={Car:'#1a73e8',Parking:'#55665e',Ride:'#0a84ff',Show:'#6a3fc2',Food:'#8d5a2b',Shop:'#4b2a8a',Restroom:'#0b4a7a',Lockers:'#55665e',"First aid":'#2f8f83','Play area':'#c2185b',Gateway:'#636366',Landmark:'#9a6b00'};
-/* Search place icons: Lucide v1.91.0 (lucide.dev). ISC License. Copyright (c) 2026 Lucide Icons and Contributors. Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee is hereby granted, provided that the above copyright notice and this permission notice appear in all copies. THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE. Parts of Lucide come from Feather (MIT, Copyright (c) 2013-2023 Cole Bemis). */
-// Restroom keeps the map's own figure glyph (as in Layers), so one place type has one icon
-const KI={"Ride": "<path d=\"M6 19V5\" /><path d=\"M10 19V6.8\" /><path d=\"M14 19v-7.8\" /><path d=\"M18 5v4\" /><path d=\"M18 19v-6\" /><path d=\"M22 19V9\" /><path d=\"M2 19V9a4 4 0 0 1 4-4c2 0 4 1.33 6 4s4 4 6 4a4 4 0 1 0-3-6.65\" />", "Show": "<path d=\"M10 11h.01\" /><path d=\"M14 6h.01\" /><path d=\"M18 6h.01\" /><path d=\"M6.5 13.1h.01\" /><path d=\"M22 5c0 9-4 12-6 12s-6-3-6-12q0-3 6-3c6 0 6 1 6 3\" /><path d=\"M17.4 9.9c-.8.8-2 .8-2.8 0\" /><path d=\"M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7\" /><path d=\"M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4\" />", "Food": "<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /><path d=\"M7 2v20\" /><path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7\" />", "Shop": "<path d=\"M16 10a4 4 0 0 1-8 0\" /><path d=\"M3.103 6.034h17.794\" /><path d=\"M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z\" />", "Restroom": "<circle cx=\"7.5\" cy=\"4.5\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"16.5\" cy=\"4.5\" r=\"1.9\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M5.5 8h4v6h-1v7h-2v-7h-1z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M16.5 8c1.3 0 2 .6 2.3 1.6L20.5 15h-2v6h-4v-6h-2l1.7-5.4C14.5 8.6 15.2 8 16.5 8z\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M12 7v14\" stroke-width=\"1\" opacity=\".5\"/>", "Parking": "<path d=\"M9 12h4a2 2 0 0 0 0-4H9.5a.5.5 0 0 0-.5.5V16\" /><rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" />", "Car": "<path d=\"m21 8-2 2-1.5-3.7A2 2 0 0 0 15.646 5H8.4a2 2 0 0 0-1.903 1.257L5 10 3 8\" /><path d=\"M7 14h.01\" /><path d=\"M17 14h.01\" /><rect width=\"18\" height=\"8\" x=\"3\" y=\"10\" rx=\"2\" /><path d=\"M5 18v2\" /><path d=\"M19 18v2\" />", "Lockers": "<circle cx=\"12\" cy=\"16\" r=\"1\" /><rect x=\"3\" y=\"10\" width=\"18\" height=\"12\" rx=\"2\" /><path d=\"M7 10V7a5 5 0 0 1 10 0v3\" />", "First aid": "<path d=\"M12 11v4\" /><path d=\"M14 13h-4\" /><path d=\"M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\" /><path d=\"M18 6v14\" /><path d=\"M6 6v14\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />", "Play area": "<path d=\"M10 22V7a1 1 0 0 0-1-1H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5a1 1 0 0 0-1-1H2\" /><rect x=\"14\" y=\"2\" width=\"8\" height=\"8\" rx=\"1\" />", "Gateway": "<path d=\"M10 21H2\" /><path d=\"M10 3H7a2 2 0 0 0-2 2v16\" /><path d=\"M14 12h.01\" /><path d=\"M19 21V5a2 2 0 0 0-1.675-1.974l-6.163-1.013A1 1 0 0 0 10 3v18a1 1 0 0 0 1.124.992z\" /><path d=\"M22 21h-3\" />", "Landmark": "<path d=\"M10 18v-7\" /><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /><path d=\"M14 18v-7\" /><path d=\"M18 18v-7\" /><path d=\"M3 22h18\" /><path d=\"M6 18v-7\" />"};
-const kIcon=k=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${KI[k]||KI.Landmark}</svg>`;
+// Search place icons: Parkloop's own set (src/core/icons.js); Restroom is the map's figure glyph
+const kIcon=k=>PARKICON.svg(k,16,2.2);
 const findEl=document.getElementById('find'),fq=document.getElementById('fq'),fres=document.getElementById('fres'),custEl=document.getElementById('cust');
 function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short:'Security'):STEPS[S.step-1].short,gps:false}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -1851,10 +1894,12 @@ function openRecap(){const r=recapStats(),pr=dayProgress(),stat=(v,l)=>`<div cla
 recapEl.addEventListener('click',e=>{if(e.target===recapEl)recapEl.hidden=true});
 recapEl.addEventListener('keydown',e=>{if(e.key==='Escape')recapEl.hidden=true});
 document.getElementById('toastU').onclick=()=>{if(NUDGE){const f=NUDGE;NUDGE=null;toast.classList.remove('show');f();return}if(lastDone===null)return;delete DONE[lastDone];save();if(MODE==='standby'){const id=STOPS[lastDone].id;replan();lastDone=STOPS.findIndex(s=>s.id===id)}toast.classList.remove('show');pick(lastDone);lastDone=null};
-function markDone(i){DONE[i]=nowMin();save();lineDone(i);if(MODE==='standby'){const id=STOPS[i].id;PLANINFO.next=undefined;replan();i=STOPS.findIndex(s=>s.id===id)}showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render();
+function markDone(i){DONE[i]=nowMin();save();info.classList.remove('open');pop.style.display='none';lineDone(i);if(MODE==='standby'){const id=STOPS[i].id;PLANINFO.next=undefined;replan();i=STOPS.findIndex(s=>s.id===id)}showToast(i);let n=i+1;while(n<STEPS.length&&DONE[n]!==undefined)n++;if(n<STEPS.length)pick(n);else render();
   const pr=dayProgress();if(i>0&&pr.n&&pr.d>=pr.n)setTimeout(openRecap,REDUCED?0:700);else setTimeout(checkNudges,9500)}
 document.getElementById('infoBody').addEventListener('click',e=>{const b=e.target.closest('[data-adj]');if(!b)return;const v=b.dataset.adj,i=S.step;
   if(v==='car'){saveCar();return}if(v==='nocar'){clearCar();return}
+  if(v==='sr'){srToggle(b.dataset.lsr,+b.dataset.k);return}
+  if(v==='walk'){const s=STEPS[i];startCustom({n:String(s.title).replace(/<[^>]*>/g,''),k:'Ride',xy:STOPS[i].xy,step:i});return}
   if(v==='now'){markDone(i);return}if(v==='skip'||v==='rm'){skipStop(i);return}if(v==='undo'){delete DONE[i];save();if(MODE==='standby')replan();render();return}DONE[i]+= +v;save();render()});
 doneB.onclick=()=>{if(DONE[S.step]===undefined)markDone(S.step);else info.classList.add('open')};
 function pick(i){const prevStep=S.step;S.step=Math.max(0,Math.min(STEPS.length-1,i));if(prevStep!==S.step){nowB.classList.remove('sw');void nowB.offsetWidth;nowB.classList.add('sw')}if(S.custom){S.custom=null;custEl.style.display='none'}render();focus(S.step);distText()}
@@ -1866,7 +1911,8 @@ let closeLayers=()=>{};
 const tog=(id,key)=>{const b=document.getElementById(id);b.onclick=()=>{S[key]=!S[key];b.setAttribute('aria-pressed',S[key]);if(key==='all')focus(S.step);req()}};
 tog('lyFood','food');tog('lyShop','shop');tog('lyWc','wc');tog('lyAll','all');
 {const lb=document.getElementById('lyLayers'),lp=document.getElementById('layersP');const set=on=>{lp.hidden=!on;lb.setAttribute('aria-expanded',on);lb.setAttribute('aria-pressed',on||S.food||S.shop);
-  if(on){findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none'}};closeLayers=()=>set(false);
+  if(on){findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')}
+  document.documentElement.style.setProperty('--lyH',on?lp.offsetHeight+8+'px':'0px')};closeLayers=()=>set(false);
   lb.onclick=()=>set(lp.hidden);swipeAway(lp,{dir:'down',onClose:()=>set(false)});document.getElementById('mapwrap').addEventListener('pointerdown',e=>{if(!lp.hidden&&!e.target.closest('#layersP,#lyLayers'))set(false)},true)}
 document.getElementById('tilt').onclick=e=>{cam.t=cam.t>0.05?0:0.85;e.currentTarget.textContent=cam.t>0.05?'2D':'3D';req()};
 const compB=document.getElementById('compass');function comp(){document.getElementById('cn').style.transform=`rotate(${cam.a}rad)`}comp();
@@ -1897,7 +1943,7 @@ const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Ma
 cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
 const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');const locSet=s=>{locB.setAttribute('aria-label',s);locB.title=s};let watch=null,follow=false,followSaved=null,autoFollowDone=false;
-let SAYK=0;function say(t){SAYK++;msg.textContent=t;msg.style.display=t?'block':'none'}
+let SAYK=0,FARSAID=0;function say(t){SAYK++;msg.textContent=t;msg.style.display=t?'block':'none'}
 // clear a notice later, unless a newer one has replaced it by then
 function sayClear(ms){const k=SAYK;setTimeout(()=>{if(k===SAYK)say('')},ms)}
 /* walking time from where you are now (GPS on the mapped paths); without a fix the plan's walk from the previous stop shows */
@@ -1917,7 +1963,9 @@ locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no loc
   if(watch!==null){setFollow(!follow);return}
   say('Finding you…');
   try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};try{lineWatch()}catch(e){}
-    const inside=inPark(x,y);say(inside?'':`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);
+    const inside=inPark(x,y);
+    // far away: say it once, for a few seconds; it never comes back after that (Sergiy 2026-12-16: it kept returning)
+    if(!inside&&!FARSAID){FARSAID=SAYK+1;say(`You're about ${Math.round(Math.hypot(x-640,y-700)/100)/10} km from the park entrance.`);sayClear(5000)}else if(inside&&FARSAID===SAYK)say('');
     if(!follow&&inside&&!autoFollowDone){autoFollowDone=true;setFollow(true)}else if(follow&&inside){cam.x=x;cam.y=y}
     locSet(follow?'Unfollow':'Follow me');distText();if(S.custom&&inPark(x,y)&&(!S.custom.gps||Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25)){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok,gps:true});custText()}req()},
     err=>{say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):S.gps?'GPS signal is weak right now. The map shows your last position.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');
@@ -2050,7 +2098,11 @@ const AR={on:false,axes:null,lastOri:0,path:null,from:null,tkey:'',raf:0,last:0,
 const EYE=1.5,AR_AHEAD=60,AR_FOV=68,AR_MAX_MIN=5;
 /* AR look: how the walking line is decorated (PARKARLOOK, src/core/arlooks.js), picked in My day > AR look; with Seasonal on
    it follows the park's season or holiday like the location marker. The route itself stays red. Saved on this phone. */
-let ARLOOK={id:PARKARLOOK.DEFAULT,seasonal:true};try{const m=JSON.parse(localStorage.getItem('arLook')||'null');if(m&&PARKARLOOK.has(m.id))ARLOOK={id:m.id,seasonal:m.seasonal!==false}}catch(e){}
+let ARLOOK={id:PARKARLOOK.DEFAULT,seasonal:true,route:'red'};try{const m=JSON.parse(localStorage.getItem('arLook')||'null');if(m&&PARKARLOOK.has(m.id))ARLOOK={id:m.id,seasonal:m.seasonal!==false,route:PARKARLOOK.ROUTES.some(r=>r.id===m.route)?m.route:'red'}}catch(e){}
+/* route colour (Sergiy 2026-12-16: let people pick it): the map line, AR ribbon, AR guide and walk bar all follow it */
+function routeHex(){return PARKARLOOK.routeOf(ARLOOK.route).hex}
+function applyRoute(){const r=PARKARLOOK.routeOf(ARLOOK.route),st=document.documentElement.style;st.setProperty('--route',r.hex);st.setProperty('--routeInk',r.ink);RM.red.color.copy(C(r.hex));req()}
+applyRoute();
 const arLookNow=()=>PARKARLOOK.pick(ARLOOK,SEASON);
 function arChrome(id){const c=PARKARLOOK.chrome(id);arEl.style.setProperty('--arChip',c.chip);arEl.style.setProperty('--arRing',c.ring);arEl.style.setProperty('--arGlow',id==='classic'||id==='steps'?'transparent':c.ring+'99');return c}
 function arTarget(){if(S.custom)return {name:S.custom.name,xy:S.custom.dest.xy};return {name:STEPS[S.step].short,xy:STOPS[S.step].xy}}
@@ -2103,7 +2155,7 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   let left,look;const look0=arLookNow(),ch=PARKARLOOK.chrome(look0);if(AR.lookId!==look0){AR.lookId=look0;arChrome(look0)}
   if(AR.path){const ra=ARVIEW.routeAhead(AR.path,g.x,g.y,AR_AHEAD,1),P=ra.pts;left=Math.round(ra.left+ra.off);
     // the red route on the ground in the chosen look, faded or hidden when the GPS fix is loose; decorations drift forward unless reduced motion is on
-    PARKARLOOK.draw(actx,look0,{pts:P,at:ra.at,pr:(x,y,z)=>pr(E(x,y,(z||0)-EYE)),t:AR.t,night:NIGHT,alpha:ARVIEW.pathOpacity(g.acc)});
+    PARKARLOOK.draw(actx,look0,{pts:P,at:ra.at,pr:(x,y,z)=>pr(E(x,y,(z||0)-EYE)),t:AR.t,night:NIGHT,alpha:ARVIEW.pathOpacity(g.acc),route:ARLOOK.route});
     const k=P.findIndex(q=>q[2]>=8);const q=k>=0?P[k]:P[P.length-1]||[tg.xy[0],tg.xy[1]];look=E(q[0],q[1],0)}
   else{left=Math.round(Math.hypot(tg.xy[0]-g.x,tg.xy[1]-g.y));look=E(tg.xy[0],tg.xy[1],0);
     const ux=(tg.xy[0]-g.x)/(left||1),uy=(tg.xy[1]-g.y)/(left||1);actx.strokeStyle='rgba(255,255,255,.9)';actx.lineCap='round';actx.setLineDash([]);
@@ -2115,7 +2167,10 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
     actx.font='600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle=ch.label;actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
     actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,t[0],t[1]-19)}}
   const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
-  const there=left<15;word.textContent=there?'You are there':ARVIEW.turnWord(ang);
+  const there=left<15;word.textContent=there?'You are there':left<40?'Entrance ahead':ARVIEW.turnWord(ang);guide.classList.toggle('there',there);guide.classList.toggle('idle',!!AR.idle);
+  // close to the stop: rings on the ground at its entrance, in the look's ring colour (still when idle or with reduced motion)
+  if(left<40){const c=tg.xy;for(let r=0;r<2;r++){const ph=REDUCED?0.5:((AR.t*0.6+r*0.5)%1),rad=0.6+ph*2.4;actx.globalAlpha=(1-ph)*0.9;actx.strokeStyle=ch.ring;actx.lineWidth=3;actx.beginPath();let st=false;
+    for(let a=0;a<=24;a++){const q=pr(E(c[0]+Math.cos(a/24*6.283)*rad,c[1]+Math.sin(a/24*6.283)*rad));if(!q){st=false;continue}if(!st){actx.moveTo(q[0],q[1]);st=true}else actx.lineTo(q[0],q[1])}actx.stroke()}actx.globalAlpha=1}
   const dist=left>=1000?(left/1000).toFixed(1)+' km':left+' m';
   dest.textContent=there?tg.name:inside?`${tg.name} · ${dist} · ${Math.max(1,Math.ceil(left/65))} min`:`${tg.name} · ${dist}`;
   document.getElementById('arTo').textContent=there?`You're at ${tg.name}`:inside?`To ${tg.name}: ${dist} · about ${Math.max(1,Math.ceil(left/65))} min walk`:`${tg.name} is ${dist} away. Outside the park the dashed line only shows the direction; the path on the ground starts once you're inside.`;
@@ -2132,10 +2187,10 @@ function arMini(now,g,tg,hd,inside){if(now-MINI.last<100)return;MINI.last=now;co
   const poly=(p,close)=>{mctx.beginPath();p.forEach((q,i)=>{const s=T(q[0],q[1]);i?mctx.lineTo(s[0],s[1]):mctx.moveTo(s[0],s[1])});if(close)mctx.closePath()};
   if(inside){const r=MINI.M*1.5;for(const {f,bb} of miniFeats()){if(bb[2]<g.x-r||bb[0]>g.x+r||bb[3]<g.y-r||bb[1]>g.y+r)continue;
       if(f.k==='W'){poly(f.p,true);mctx.fillStyle='#24536e';mctx.fill()}else if(f.k==='B'){poly(f.p,true);mctx.fillStyle='#59615d';mctx.fill()}else{poly(f.p,false);mctx.strokeStyle='rgba(200,206,202,.55)';mctx.lineWidth=1.2;mctx.stroke()}}
-    if(AR.path){poly(AR.path,false);mctx.strokeStyle='#fff';mctx.lineWidth=6;mctx.lineJoin='round';mctx.lineCap='round';mctx.stroke();mctx.strokeStyle='#e0342b';mctx.lineWidth=3.5;mctx.stroke()}}
+    if(AR.path){poly(AR.path,false);mctx.strokeStyle='#fff';mctx.lineWidth=6;mctx.lineJoin='round';mctx.lineCap='round';mctx.stroke();mctx.strokeStyle=routeHex();mctx.lineWidth=3.5;mctx.stroke()}}
   // destination: a pin when it is on the mini map, otherwise a marker on the rim pointing at it
   let d=T(tg.xy[0],tg.xy[1]);const dx=d[0]-MINI.R,dy=d[1]-MINI.R,dl=Math.hypot(dx,dy);if(dl>MINI.R-9)d=[MINI.R+dx/dl*(MINI.R-9),MINI.R+dy/dl*(MINI.R-9)];
-  mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(d[0],d[1],6.5,0,7);mctx.fill();mctx.fillStyle='#e0342b';mctx.beginPath();mctx.arc(d[0],d[1],4.5,0,7);mctx.fill();
+  mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(d[0],d[1],6.5,0,7);mctx.fill();mctx.fillStyle=routeHex();mctx.beginPath();mctx.arc(d[0],d[1],4.5,0,7);mctx.fill();
   // you: blue dot with a view wedge pointing up
   mctx.fillStyle='rgba(26,115,232,.35)';mctx.beginPath();mctx.moveTo(MINI.R,MINI.R);mctx.arc(MINI.R,MINI.R,26,-Math.PI/2-0.5,-Math.PI/2+0.5);mctx.closePath();mctx.fill();
   mctx.fillStyle='#fff';mctx.beginPath();mctx.arc(MINI.R,MINI.R,6.5,0,7);mctx.fill();mctx.fillStyle='#1a73e8';mctx.beginPath();mctx.arc(MINI.R,MINI.R,4.8,0,7);mctx.fill();
@@ -2182,8 +2237,8 @@ function waitTag(p){const x=liveFood(p),w=x&&x.queue&&x.queue.STANDBY&&x.queue.S
   if(typeof w==='number'&&parkOpen())return `<span class="ftag lv">${w} min posted wait</span>`;
   if(p.reservations)return `<span class="ftag">Walk-up ~${p.typicalWait} min (est.)</span>`;
   return `<span class="ftag">Line ~${p.typicalWait} min at busy times (est.)</span>`}
-const IMOB='<svg class="fic" width="16" height="16" viewBox="0 0 24 24" aria-label="Mobile order" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><path d="M12 18h.01"/></g></svg>',
-  IRES='<svg class="fic" width="16" height="16" viewBox="0 0 24 24" aria-label="Takes reservations" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="m9 15 2 2 4-4"/></g></svg>';
+const IMOB=`<svg class="fic" width="16" height="16" viewBox="0 0 24 24" aria-label="Mobile order" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PARKICON.inner('phone')}</g></svg>`,
+  IRES=`<svg class="fic" width="16" height="16" viewBox="0 0 24 24" aria-label="Takes reservations" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PARKICON.inner('cal')}</g></svg>`;
 /* Meal page: when (one row of chips), then where (one plain list). Options only for the place you pick. */
 function foodSection(){const D=DRAFT,f=D.food,m=PLANSETUP.meal(PACK,draftFood(),MEALA),Dn=PACK.dining;
   let h=`<span class="slab" id="fwLab">When</span><div class="chips" role="group" aria-labelledby="fwLab">${(PACK.mealSlots||[]).map(x=>`<button type="button" data-fslot="${x.id}" aria-pressed="${!D.fres&&f.slot===x.id}"${D.fres?' disabled':''}>${esc(x.label)}</button>`).join('')}</div>`;
@@ -2208,9 +2263,9 @@ function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.att
 /* My day is a short hub of rows (iOS settings style); each row opens its own page inside the sheet.
    One way to do each thing: rides on Rides, the meal on Meal, any other place on Extra stops (search
    and "where in your day" stay inside the sheet, also when My day is opened from Home). */
-const SPAGE={marker:'Your marker',arlook:'AR look',alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there'},SPARENT={add:'stops',where:'stops'};
-/* My day row icons: Lucide 1.91 (ISC), the same set as the Search place icons */
-const SICO={marker:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.03 15.76a3 3 0 0 0-1.8-1.8l-5.71-2.08a1 1 0 0 1 .1-1.8l17-7a1 1 0 0 1 1.3 1.3l-7 17a1 1 0 0 1-1.86-.04z" /></g>',arlook:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2" /><path d="M17 3h2a2 2 0 0 1 2 2v2" /><path d="M21 17v2a2 2 0 0 1-2 2h-2" /><path d="M7 21H5a2 2 0 0 1-2-2v-2" /><circle cx="12" cy="12" r="1" /><path d="M18.944 12.33a1 1 0 0 0 0-.66 7.5 7.5 0 0 0-13.888 0 1 1 0 0 0 0 .66 7.5 7.5 0 0 0 13.888 0" /></g>',alerts:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0" /><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326" /></g>',rides:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2" /><path d="M12 2v4" /><path d="m6.8 15-3.5 2" /><path d="m20.7 7-3.5 2" /><path d="M6.8 9 3.3 7" /><path d="m20.7 17-3.5-2" /><path d="m9 22 3-8 3 8" /><path d="M8 22h8" /><path d="M18 18.7a9 9 0 1 0-12 0" /></g>',meal:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" /><path d="M7 2v20" /><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2zm0 0v7" /></g>',stops:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></g>',arrive:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></g>',share:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><line x1="8.59" x2="15.42" y1="13.51" y2="17.49" /><line x1="15.41" x2="8.59" y1="6.51" y2="10.49" /></g>',about:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></g>'};
+const SPAGE={marker:'Your marker',arlook:'Route and AR',alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there'},SPARENT={add:'stops',where:'stops'};
+/* My day row icons: Parkloop's own set (src/core/icons.js) */
+const SICO={marker:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('marker')+'</g>',arlook:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('ar')+'</g>',alerts:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('bell')+'</g>',rides:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('ride')+'</g>',meal:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('food')+'</g>',stops:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('place')+'</g>',arrive:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('car')+'</g>',share:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('share')+'</g>',about:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('info')+'</g>'};
 /* Share the day with the group: plain text through the phone's share sheet (Capacitor Share in the app, Web Share in a
    browser, else the clipboard). Nothing is uploaded by this app and no account is needed; live posted waits stay out. */
 function dayShareText(withFile){const stops=STEPS.map((s,k)=>({time:DONE[k]!==undefined?fmt(DONE[k]):s.time,name:k===0?(ARR?ARR.label:s.short):s.short,
@@ -2243,13 +2298,14 @@ async function shareDay(){const plan=sharedPlan(),file=PARKSHARE.planFile(plan),
   try{await navigator.clipboard.writeText(dayShareText(false));say('Plan copied. Paste it into your group chat.')}catch(e){say('Sharing is not available on this device.')}sayClear(5000)}
 const IWALK='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13" cy="4" r="2" fill="currentColor"/><path d="M10 21l2-6 3 3v3M8 12l2-4h4l2 4 2 1M12 8l-1 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function goPage(p,keep){DRAFT.page=p;drawSetup(keep);setupBody.scrollTop=0}
-function setupBack(){if(!DRAFT||DRAFT.page==='hub')return false;goPage(SPARENT[DRAFT.page]||'hub',`[data-go="${DRAFT.page}"]`);return true}
+function setupBack(){if(!DRAFT||DRAFT.page==='hub')return false;goPage((DRAFT.page==='add'||DRAFT.page==='where')&&DRAFT.addFood?'meal':SPARENT[DRAFT.page]||'hub',`[data-go="${DRAFT.page}"]`);return true}
 function stopName(id){if(!id)return '';if(id===CSTOPS[0].id)return 'arriving';const ci=CIDX[id];if(ci!==undefined)return CSTEPS[ci].short;const x=(DRAFT?DRAFT.adds:SETUP.adds||[]).find(y=>y.id===id);return x?esc(x.name):''}
 function whereText(x){const n=x.after&&stopName(x.after);return !x.after||!n?'Where it fits best':x.after===CSTOPS[0].id?'First, right after arriving':'After '+n}
 function hubVal(){const D=DRAFT,ids=draftIds(),at=id=>ATTR[id]||{};const nr=ids.filter(id=>at(id).kind==='ride').length,ns=ids.filter(id=>at(id).kind==='show').length;
   const rides=`${nr} ${nr===1?'ride':'rides'}${ns?`, ${ns} ${ns===1?'show':'shows'}`:''}`;
   let meal='No meal stop';if(MEALID&&ids.includes(MEALID)){const m=PLANSETUP.meal(PACK,draftFood(),MEALA);meal=(m.at!==null?`${m.label} · table at ${fmt(m.at)}`:(m.slot?m.slot.label:m.label))+(m.place?' · '+m.place.name:' · any food spot')}
-  const own=D.adds.filter(x=>!x.again),stops=own.length?own.slice(0,2).map(x=>x.name).join(', ')+(own.length>2?` +${own.length-2}`:''):'None';
+  const sn=D.adds.filter(x=>!x.again&&isFoodAdd(x));if(sn.length)meal+=` · +${sn.length} ${sn.length===1?'snack':'snacks'}`;
+  const own=D.adds.filter(x=>!x.again&&!isFoodAdd(x)),stops=own.length?own.slice(0,2).map(x=>x.name).join(', ')+(own.length>2?` +${own.length-2}`:''):'None';
   const hd=hoursFor(D.date,D.extra),mode=(PACK.arrival.modes.find(m=>m.id===D.arrival)||{}).label||'';
   const arrive=`${mode} · ${D.arriveAt!==null?'arrive '+fmt(D.arriveAt):'before opening, '+fmt(PLANSETUP.arriveTime(PACK,null,hd.open))}`;
   const an={done:'At your stop',tips:'Shorter lines',go:'Time to go'},on=PARKALERTS.KINDS.filter(k=>ALERTS[k]).map(k=>an[k]);
@@ -2258,7 +2314,7 @@ function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
   const row=(p,t,val)=>`<button type="button" class="hrow" data-go="${p}"><span class="hic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${SICO[p]}</svg></span><span class="snm"><b>${t}</b><span>${esc(val)}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   h+=`<div class="hub">${row('rides','Rides and shows',v.rides)}${MEALID?row('meal','Meal',v.meal):''}${row('stops','Extra stops',v.stops)}${row('arrive','Getting there',v.arrive)}${PA?row('alerts','Alerts',v.alerts):''}</div>`;
-  h+=`<div class="hub" style="margin-top:12px">${row('marker','Your marker',markText())}${row('arlook','AR look',arLookText())}</div>`;
+  h+=`<div class="hub" style="margin-top:12px">${row('marker','Your marker',markText())}${row('arlook','Route and AR',arLookText())}</div>`;
   if(!D.first&&!D.newDay&&D.date===VDAY.date)h+=`<div class="hub" style="margin-top:12px">${row('share','Share this day','Send the plan to your group').replace('data-go="share"','data-share="1"').replace(/<svg class="chev"[\s\S]*?<\/svg>/,'')}</div>`;
   if(PACK.lineSkip)h+=`<div class="sgh">Lines</div><div class="seg" role="radiogroup" aria-label="Line type"><label><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span>Standby</span></label><label><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span>${esc(PACK.lineSkip.name)}</span></label></div>
 `;
@@ -2278,22 +2334,35 @@ function ridesHTML(){const D=DRAFT,done=new Set(Object.keys(draftDone()));
       const srOk=a.kind==='ride'&&on&&!dn&&a.singleRider&&PACK.singleRider&&(D.mode==='standby'||n>1),sro=srOk&&D.sr.has(a.id);
       const srb=srOk?`<button type="button" class="srep${sro?' on':''}" data-ssr="${a.id}" aria-pressed="${sro}" aria-label="${esc(PACK.singleRider.name)} line${D.mode==='standby'?'':' for repeat rides'}: ${sro?'on':'off'}">${ISR}</button>`:'';
       h+=`<label class="sit${!fit&&!dn?' off':''}"><input type="checkbox" data-id="${a.id}"${on?' checked':''}${dn||!fit?' disabled':''}><span class="snm"><b>${esc(a.name)}</b><span>${esc(bits.join(' · '))}</span></span>${why?`<span class="swhy">${why}</span>`:''}${srb}${rep}</label>`}}
-  h+=`<p class="snote">Height minimums are from the park's ride height page${PACK.needsSource?`; access needs follow ${esc(PACK.needsSource.name)}. Always check the signs at each ride entrance`:''}; thrill levels are this app's rough guide. Tap ${IREP} to ride something more than once.${PACK.singleRider?` Tap ${ISR} for the ${esc(PACK.singleRider.name.toLowerCase())} line${D.mode==='standby'?'':' on repeat rides (Express is once per ride)'}: usually shorter, and your group rides separately.`:''}</p>`;return h}
+  // short, and only about icons that are on this page (Sergiy 2026-12-16)
+  h+=`<p class="snote">Check the height sign at each ride. Tap ${IREP} to ride again.${PACK.singleRider&&/data-ssr=/.test(h)?` Tap ${ISR} for the ${esc(PACK.singleRider.name.toLowerCase())} line: usually shorter, and your group rides apart.`:''}</p>`;return h}
 function mealHTML(){const D=DRAFT,done=new Set(Object.keys(draftDone())),dn=done.has(MEALID),on=dn||D.rides.has(MEALID);
   const k=on&&!dn&&!D.newDay&&D.date===VDAY.date?STOPS.findIndex(x=>x.id===MEALID):-1;
   let h=`<label class="sit swrow"><span class="snm"><b>Meal stop</b>${dn?'<span>Done</span>':k>0?`<span>Stop ${k} · ${esc(STEPS[k].time)}</span>`:''}</span><input type="checkbox" class="sw" role="switch" data-id="${MEALID}"${on?' checked':''}${dn?' disabled':''}></label>`;
   if(on&&!dn&&PACK.dining)h+=foodSection();
+  const sn=D.adds.filter(x=>!x.again&&isFoodAdd(x));
+  h+=`<div class="sgh">Snacks and drinks</div>`+(sn.length?ownRows(sn):'')+`<button type="button" class="sadd" data-addstop="food">${IPLUS}Add a snack or drink</button>`;D.flash=null;
   return h}
-function stopsHTML(){const D=DRAFT,own=D.adds.filter(x=>!x.again);let h='';
-  if(!own.length)h+=`<p class="sintro">Coffee, a shop, a photo spot: add any mapped place and choose where it goes in your day.</p>`;
-  else{h+=`<div class="olist">`;for(const x of own){const din=x.dining?PLANSETUP.place(PACK,x.dining):null;
-    h+=`<div class="sit own${D.flash===x.id?' flash':''}"><span class="oic" style="background:${KC[x.kind]||'#55665e'}" aria-hidden="true">${esc((x.kind||'S')[0])}</span><button type="button" class="ogo snm" data-where="${esc(x.id)}" aria-label="${esc(x.name)}: ${esc(whereText(x))}. Change where it goes"><b>${esc(x.name)}</b><span>${esc(whereText(x))} · about ${x.min} min${din?`, line ~${din.typicalWait} min`:''} (estimate)</span></button><button type="button" class="srm" data-own="${esc(x.id)}" aria-label="Remove ${esc(x.name)}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`}
-    h+=`</div><p class="snote" style="margin-top:8px">Tap a stop to change where it goes.</p>`}
-  h+=`<button type="button" class="sadd" data-addstop="1">${IPLUS}Add a stop</button>`;D.flash=null;return h}
-function addList(){const D=DRAFT,q=norm(D.q||'');let L=DEST.map((d,i)=>({d,i})).filter(x=>addKind(x.d)==='place'&&(!q||norm(x.d.n+' '+x.d.k).includes(q)));
-  L.sort((a,b)=>a.d.n.localeCompare(b.d.n));D._add=L.slice(0,80);
-  return D._add.map((x,i)=>{const has=inDay(x.d,D.adds,[...D.rides]),ln=landAt(x.d.xy[0],x.d.xy[1]);return `<button type="button" class="sres" data-padd="${i}"><span class="oic" style="background:${KC[x.d.k]||'#55665e'}" aria-hidden="true">${esc(x.d.k[0])}</span><span class="snm"><b>${esc(x.d.n)}</b><span>${esc(x.d.k)}${ln?' · '+esc(ln):''}</span></span>${has?`<span class="sin" aria-label="In your day">${ICHECK}</span>`:''}</button>`}).join('')||'<p class="snote">Nothing found.</p>'}
-function addHTML(){return `<div class="ssearch"><input id="sq" type="search" placeholder="Coffee, food, shop…" autocomplete="off" enterkeyhint="search" value="${esc(DRAFT.q||'')}" aria-label="Search places"></div><div id="sres">${addList()}</div>`}
+// food and drink stops (coffee, bars, snacks) live on Meal; Extra stops has everything else (Sergiy 2026-12-16)
+const isFoodAdd=x=>!!(x&&(x.dining||/^food$/i.test(x.kind||'')));
+const kindIc=k=>`<span class="oic" style="background:${KC[k]||'#55665e'}" aria-hidden="true">${kIcon(k||'Landmark').replace(/width="16" height="16"/,'width="18" height="18"')}</span>`;
+function ownRows(list){const D=DRAFT;let h=`<div class="olist">`;for(const x of list){const din=x.dining?PLANSETUP.place(PACK,x.dining):null;
+    h+=`<div class="sit own${D.flash===x.id?' flash':''}">${kindIc(x.kind)}<button type="button" class="ogo snm" data-where="${esc(x.id)}" aria-label="${esc(x.name)}: ${esc(whereText(x))}. Change where it goes"><b>${esc(x.name)}</b><span>${esc(whereText(x))} · ~${x.min} min${din?`, line ~${din.typicalWait} min`:''}</span></button><button type="button" class="srm" data-own="${esc(x.id)}" aria-label="Remove ${esc(x.name)}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`}
+  return h+`</div>`}
+function stopsHTML(){const D=DRAFT,own=D.adds.filter(x=>!x.again&&!isFoodAdd(x));let h='';
+  if(!own.length)h+=`<p class="sintro">A shop, a photo spot, a play area: add any place on the map and choose where it goes in your day.</p>`;
+  else h+=ownRows(own)+`<p class="snote" style="margin-top:8px">Tap a stop to change where it goes.</p>`;
+  h+=`<button type="button" class="sadd" data-addstop="place">${IPLUS}Add a stop</button>`;D.flash=null;return h}
+// Add a stop: grouped by type with the map's icons, like Rides and shows; from Meal it lists food and drink only
+const ADDORD=['Food','Shop','Play area','Lockers','First aid','Restroom','Gateway','Landmark'];
+function addList(){const D=DRAFT,q=norm(D.q||''),food=D.addFood;let L=DEST.map((d,i)=>({d,i})).filter(x=>addKind(x.d)==='place'&&(food?x.d.k==='Food':x.d.k!=='Food'||!!q)&&(!q||norm(x.d.n+' '+x.d.k).includes(q)));
+  L.sort((a,b)=>(ADDORD.indexOf(a.d.k)+1||99)-(ADDORD.indexOf(b.d.k)+1||99)||a.d.n.localeCompare(b.d.n));D._add=L.slice(0,120);
+  let h='',k0=null;D._add.forEach((x,i)=>{const has=inDay(x.d,D.adds,[...D.rides]),ln=landAt(x.d.xy[0],x.d.xy[1]);
+    if(x.d.k!==k0){if(k0!==null)h+='</div>';k0=x.d.k;h+=`<div class="sgh">${esc(ADDGRP[k0]||k0)}</div><div class="olist">`}
+    h+=`<button type="button" class="sres" data-padd="${i}">${kindIc(x.d.k)}<span class="snm"><b>${esc(x.d.n)}</b>${ln?`<span>${esc(ln)}</span>`:''}</span>${has?`<span class="sin" aria-label="In your day">${ICHECK}</span>`:''}</button>`});
+  return h?h+'</div>':'<p class="snote">Nothing found.</p>'}
+const ADDGRP={Food:'Food and drinks',Shop:'Shops','Play area':'Play areas',Lockers:'Lockers','First aid':'First aid',Restroom:'Restrooms',Gateway:'Gateways',Landmark:'Landmarks'};
+function addHTML(){return `<div class="ssearch"><input id="sq" type="search" placeholder="${DRAFT.addFood?'Coffee, snacks, bars…':'Search places'}" autocomplete="off" enterkeyhint="search" value="${esc(DRAFT.q||'')}" aria-label="Search places"></div><div id="sres">${addList()}</div>`}
 function whereHTML(){const D=DRAFT,x=D.pend;if(!x)return '';const cur=x.after||'';const today=!D.newDay&&D.date===VDAY.date;
   const opt=(id,t,sub)=>`<button type="button" class="wopt" data-after="${esc(id)}" aria-pressed="${cur===id}"><span class="snm"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</span>${cur===id?ICHECK:''}</button>`;
   let h=`<p class="sintro"><b>${esc(x.name)}</b> goes right after the stop you pick.</p><div class="wlist">`+opt('','Where it fits best','Least extra walking');
@@ -2329,14 +2398,15 @@ function markTiles(root){for(const b of root.querySelectorAll('[data-mark]')){co
   x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,56,56);PARKMARK.draw(x,m.id,{x:28,y:28+m.dy*1.3*sc,scale:sc,t:0.6,night:NIGHT,ring:()=>x.beginPath()});x.save();x.globalCompositeOperation='destination-in';const fd=x.createRadialGradient(28,28,18,28,28,28);fd.addColorStop(0,'#000');fd.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=fd;x.fillRect(0,0,56,56);x.restore()}}/* no ground glow or rings in a tile, and glows fade out before the tile's square edge */
 /* AR look: how the walking line looks through the camera. Applies right away (not part of the plan), saved on this phone. */
 const arLookName=id=>(PARKARLOOK.LIST.find(m=>m.id===id)||{}).name||'';
-function arLookText(){const now=arLookNow();return arLookName(now)+(ARLOOK.seasonal?(now!==ARLOOK.id?' for the season':' · changes on holidays'):'')}
+function arLookText(){const now=arLookNow();return PARKARLOOK.routeOf(ARLOOK.route).name+' route · '+arLookName(now)+(ARLOOK.seasonal?(now!==ARLOOK.id?' for the season':' · changes on holidays'):'')}
 function arlookHTML(){const now=arLookNow(),tile=m=>`<button type="button" role="radio" data-arlook="${m.id}" aria-checked="${m.id===now}"><canvas width="200" height="200"></canvas><span>${esc(m.name)}</span></button>`;
-  let h=`<label class="sit swrow"><span class="snm"><b>Seasonal</b><span>${SEASON&&ARLOOK.seasonal&&now!==ARLOOK.id?`${esc(arLookName(now))} for ${esc(SEASON.name)}, then back to ${esc(arLookName(ARLOOK.id))}`:'Changes on park seasons and holidays: snowfall, holiday lights, stars, leaves, pumpkins'}</span></span><input type="checkbox" class="sw" role="switch" data-aseason="1"${ARLOOK.seasonal?' checked':''}></label>`;
+  let h=`<div class="sgh">Route colour</div><div class="rcol" role="radiogroup" aria-label="Route colour">${PARKARLOOK.ROUTES.map(r=>`<button type="button" role="radio" data-route="${r.id}" aria-checked="${r.id===ARLOOK.route}" aria-label="${esc(r.name)}"><i style="background:${r.hex}"></i><span>${esc(r.name)}</span></button>`).join('')}</div>`;
+  h+=`<label class="sit swrow"><span class="snm"><b>Seasonal</b><span>${SEASON&&ARLOOK.seasonal&&now!==ARLOOK.id?`${esc(arLookName(now))} for ${esc(SEASON.name)}, then back to ${esc(arLookName(ARLOOK.id))}`:'Changes on park seasons and holidays: snowfall, holiday lights, stars, leaves, pumpkins'}</span></span><input type="checkbox" class="sw" role="switch" data-aseason="1"${ARLOOK.seasonal?' checked':''}></label>`;
   h+=`<div class="sgh">Everyday</div><div class="agrid" role="radiogroup" aria-label="Everyday AR looks">${PARKARLOOK.LIST.filter(m=>!m.seasonal).map(tile).join('')}</div>`;
   h+=`<div class="sgh">Seasonal</div><div class="agrid" role="radiogroup" aria-label="Seasonal AR looks">${PARKARLOOK.LIST.filter(m=>m.seasonal).map(tile).join('')}</div>`;
-  return h+`<p class="snote" style="margin-top:12px">Your route stays red in every look.</p>`}
-function arLookTiles(root){for(const b of root.querySelectorAll('[data-arlook]')){const c=b.querySelector('canvas');PARKARLOOK.preview(c.getContext('2d'),b.dataset.arlook,c.width,c.height,1.3,NIGHT)}}
-function setArLook(next,keep){ARLOOK=Object.assign({},ARLOOK,next);try{localStorage.setItem('arLook',JSON.stringify(ARLOOK))}catch(e){}if(DRAFT&&DRAFT.page==='arlook')drawSetup(keep)}
+  return h}
+function arLookTiles(root){for(const b of root.querySelectorAll('[data-arlook]')){const c=b.querySelector('canvas');PARKARLOOK.preview(c.getContext('2d'),b.dataset.arlook,c.width,c.height,1.3,NIGHT,ARLOOK.route)}}
+function setArLook(next,keep){ARLOOK=Object.assign({},ARLOOK,next);try{localStorage.setItem('arLook',JSON.stringify(ARLOOK))}catch(e){}applyRoute();if(DRAFT&&DRAFT.page==='arlook')drawSetup(keep)}
 function setMark(next,keep){MARK=Object.assign({},MARK,next);try{localStorage.setItem('mapMarker',JSON.stringify(MARK))}catch(e){}if(DRAFT&&DRAFT.page==='marker')drawSetup(keep);req()}
 function arriveHTML(){const D=DRAFT,hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.arriveTime(PACK,null,hd.open),later=D.arriveAt!==null;
   let h=`<span class="slab" id="aLab">When you get there</span><div class="chips" role="group" aria-labelledby="aLab"><button type="button" data-arr-at="open" aria-pressed="${!later}">Before opening · ${fmt(dflt)}</button><button type="button" data-arr-at="later" aria-pressed="${later}">Pick a time</button></div>`;
@@ -2348,7 +2418,7 @@ function arriveHTML(){const D=DRAFT,hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.a
   return h}
 function drawSetup(keep){const D=DRAFT,pg=D.page||'hub',y=setupBody.scrollTop;
   const h=pg==='rides'?ridesHTML():pg==='meal'?mealHTML():pg==='stops'?stopsHTML():pg==='add'?addHTML():pg==='where'?whereHTML():pg==='arrive'?arriveHTML():pg==='alerts'?alertsHTML():pg==='marker'?markerHTML():pg==='arlook'?arlookHTML():hubHTML();
-  document.getElementById('setupH').textContent=pg==='hub'?(D.first?'Plan your day':'My day'):SPAGE[pg];document.getElementById('setupBack').hidden=pg==='hub';setupEl.dataset.page=pg;
+  document.getElementById('setupH').textContent=pg==='hub'?(D.first?'Plan your day':'My day'):pg==='add'&&D.addFood?'Add a snack or drink':SPAGE[pg];document.getElementById('setupBack').hidden=pg==='hub';setupEl.dataset.page=pg;
   setupBody.innerHTML=h;if(pg==='marker')markTiles(setupBody);if(pg==='arlook')arLookTiles(setupBody);setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
   const fl=setupBody.querySelector('.flash');if(fl){fl.scrollIntoView({block:'center'});setTimeout(()=>fl.classList.remove('flash'),1600)}
   const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood(),D.adds);setupGo.disabled=!ids.length&&!(pg==='where'&&D.pend);
@@ -2361,19 +2431,20 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   if(b.dataset.go){goPage(b.dataset.go);return}
   if(b.dataset.share){shareDay();return}
   if(b.dataset.about){ABOUT.open();return}
+  if(b.dataset.route){setArLook({route:b.dataset.route},`[data-route="${b.dataset.route}"]`);return}
   if(b.dataset.arlook){const id=b.dataset.arlook;setArLook({id,seasonal:PARKARLOOK.pick({id,seasonal:ARLOOK.seasonal},SEASON)===id&&ARLOOK.seasonal},`[data-arlook="${id}"]`);return}
   if(b.dataset.mark){const id=b.dataset.mark;setMark({id,seasonal:PARKMARK.pick({id,seasonal:MARK.seasonal},SEASON)===id&&MARK.seasonal},`[data-mark="${id}"]`);return}
   if(b.dataset.recap){closeSetup();openRecap();return}
   if(b.dataset.pace){setPace(null);drawSetup();return}
   if(b.dataset.arestart){ARESTART=true;ANOTE='';alertsSync(true);setTimeout(()=>{PA.status().then(s=>{ASTAT=s;if(DRAFT&&DRAFT.page==='alerts')drawSetup()})},800);return}
-  if(b.dataset.where){const x=DRAFT.adds.find(y=>y.id===b.dataset.where);if(x){DRAFT.pend=Object.assign({},x);goPage('where')}return}
+  if(b.dataset.where){const x=DRAFT.adds.find(y=>y.id===b.dataset.where);if(x){DRAFT.addFood=isFoodAdd(x);DRAFT.pend=Object.assign({},x);goPage('where')}return}
   if(b.dataset.padd!==undefined){const it=DRAFT._add&&DRAFT._add[+b.dataset.padd];if(!it)return;const din=mealPick(it.d);
     if(din){DRAFT.food.place=din;const pd=PLANSETUP.place(PACK,din);if(!pd||!pd.reservations)DRAFT.fres=false;DRAFT.rides.add(MEALID);DRAFT.q='';goPage('meal');return}
     const s=PLANSETUP.placeStop(PACK,it.d),had=DRAFT.adds.find(y=>y.id===s.id);
     if(!had&&DRAFT.adds.filter(y=>!y.again).length>=20){say('Your day is full of extra stops. Remove one first.');sayClear(5000);return}DRAFT.pend=had?Object.assign({},had):s;goPage('where');return}
   if(b.dataset.after!==undefined){const x=pendPlace(b.dataset.after);if(!x)return;
     if(DRAFT.quick){addNow(x);return}
-    goPage('stops');return}
+    goPage(isFoodAdd(x)?'meal':'stops');return}
   if(b.dataset.newday){if(DRAFT.newDay){DRAFT.newDay=false;DRAFT.date=VDAY.date;DRAFT.rides=new Set(SETUP.rides)}else draftNewDay();setupGo.textContent=DRAFT.newDay?'Start over':'Update plan';drawSetup('[data-newday]')}
   else if(b.dataset.preset){DRAFT.rides=new Set(PLANSETUP.presetIds(PACK,b.dataset.preset,DRAFT.riderIn,DRAFT.needs));drawSetup(`[data-preset="${b.dataset.preset}"]`)}
   else if(b.dataset.h!==undefined){DRAFT.riderIn=PACK.riderHeights[+b.dataset.h].in;drawSetup(`[data-h="${b.dataset.h}"]`)}
@@ -2383,7 +2454,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   else if(b.dataset.ssr){const id=b.dataset.ssr;if(DRAFT.sr.has(id))DRAFT.sr.delete(id);else DRAFT.sr.add(id);drawSetup(`[data-ssr="${id}"]`)}
   else if(b.dataset.rep){const id=b.dataset.rep,n=PLANSETUP.rideTimes(DRAFT.adds,id);DRAFT.adds=PLANSETUP.setRideTimes(DRAFT.adds,id,n>=PLANSETUP.MAX_RIDES?1:n+1);drawSetup(`[data-rep="${id}"]`)}
   else if(b.dataset.own){DRAFT.adds=PLANSETUP.removeStop(DRAFT.adds,b.dataset.own);drawSetup('[data-addstop]')}
-  else if(b.dataset.addstop){DRAFT.q='';goPage('add');setTimeout(()=>{const q=document.getElementById('sq');if(q)q.focus()},60)}
+  else if(b.dataset.addstop){DRAFT.q='';DRAFT.addFood=b.dataset.addstop==='food';goPage('add');setTimeout(()=>{const q=document.getElementById('sq');if(q)q.focus()},60)}
   else if(b.dataset.extra){DRAFT.extra[b.dataset.extra]=!DRAFT.extra[b.dataset.extra];drawSetup(`[data-extra="${b.dataset.extra}"]`)}
   else if(b.dataset.arrAt){const hd=hoursFor(DRAFT.date);DRAFT.arriveAt=b.dataset.arrAt==='open'?null:(DRAFT.arriveAt!==null?DRAFT.arriveAt:Math.min(hd.close-120,Math.max(hd.open,Math.ceil(nowMin()/15)*15>hd.open&&DRAFT.date===TODAY()?Math.ceil(nowMin()/15)*15:hd.open+60)));drawSetup(`[data-arr-at="${b.dataset.arrAt}"]`)}});
 setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
@@ -2513,8 +2584,8 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
 resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}if(document.fonts&&document.fonts.load)document.fonts.load('600 12px Bricolage').then(()=>{stripKey='';req()}).catch(()=>{});// Home timeline lines: only the short part of each fact ("Walk ~7 min", not the distance from the lots)
-function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE[k]):x.time,short:String(x.short).replace(/<[^>]*>/g,''),kind:capKind(k),col:capKind(k)==='place'||capKind(k)==='start'?TC.go:TC[x.type]||TC.no,done:DONE[k]!==undefined,meta:String(x.meta||'').replace(/<[^>]*>/g,'').split(' · ').filter(t=>!/^(Join the line|Line) ~|planned$/.test(t)).map(t=>t.split(', ')[0]).slice(0,2).join(' · ')}))}
-window.__map={dayList,CAPI,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE[k]):x.time,short:String(x.short).replace(/<[^>]*>/g,''),kind:capKind(k),col:capCol(k),done:DONE[k]!==undefined,meta:String(x.meta||'').replace(/<[^>]*>/g,'').split(' · ').filter(t=>!/^(Join the line|Line) ~|planned$|^walk|m from stop/i.test(t)).map(t=>t.split(', ')[0]).slice(0,2).join(' · '),walk:x.walk||0}))}
+window.__map={dayList,CAPI,openPop,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -2526,14 +2597,13 @@ window.__map={dayList,CAPI,get MARK(){return Object.assign({now:markNow()},MARK)
 window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getElementById('aboutB');let back=null;
   const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function open(){const P=window.__map&&__map.PACK,c=['Map data <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors, ODbL</a>'];
-    if(P&&P.live)c.push(`Live times: <a href="https://themeparks.wiki/" target="_blank" rel="noopener">${e(P.live.name)}</a>`);
+    if(P&&P.live)c.push(`Live times: <a href="https://themeparks.wiki/" target="_blank" rel="noopener">Powered by ${e(P.live.name)}</a>`);
     if(P&&P.weather)c.push('Weather: '+e(P.weather.name));
-    c.push('Icons: <a href="https://lucide.dev/" target="_blank" rel="noopener">Lucide</a> (ISC)');
     c.push('Typeface: <a href="https://github.com/ateliertriay/bricolage" target="_blank" rel="noopener">Bricolage Grotesque</a> (SIL Open Font License)');
     b.innerHTML=`<h2 id="aboutH" tabindex="-1">Parkloop</h2><p class="rsub">__BUILD__</p><ul>
 <li>Not affiliated with or endorsed by any theme park.</li>
 <li>Your plans, location and progress stay on this phone.</li>
-<li>Times with ~ are estimates. Buildings and entrances are drawn to help you find your way, not exact. Follow park signs on the day.</li>
+<li>Times with ~ are estimates. Buildings and entrances are drawn to help you find your way, not exact, and a few places are shown at an estimated spot. Follow park signs on the day.</li>
 <li>GPS, the compass and AR can be a few metres off, so watch where you walk. Camera images are never saved.</li></ul>
 <p class="acred">${c.join('<br>')}</p>`;back=document.activeElement;el.hidden=false;document.getElementById('aboutH').focus()}
   function close(){if(el.hidden)return false;el.hidden=true;if(back&&back.focus)back.focus();return true}
@@ -2619,19 +2689,26 @@ function selDay(){const t=today();if(SEL&&SEL>=t)return SEL;const up=PARKVISITS.
 const TIC={start:1,ride:1,show:1,food:1,place:1};
 function drawWeek(){const t=today(),sel=selDay();if(!WK)WK=wkStart(sel);const days=Array.from({length:7},(_,i)=>addDay(WK,i)),mid=ymOf(days[3]);
   let h=`<div class="wh"><h2>${monTitle(mid)}</h2><button type="button" data-wk="-1" aria-label="Previous week"${WK<=wkStart(t)?' disabled':''}>${IC.left}</button><button type="button" data-wk="1" aria-label="Next week">${IC.right}</button></div><div class="wd" role="group" aria-label="Pick a day">`;
-  for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}${d<t?' past':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}>${'SMTWTFS'[U(d).getUTCDay()]}<b>${+d.slice(8)}</b><i>${vs.slice(0,3).map(v=>`<span style="background:${colOf(parkOf(v.park)).bg}"></span>`).join('')}</i></button>`}
+  for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}${d<t?' past':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}>${'SMTWTFS'[U(d).getUTCDay()]}<b>${+d.slice(8)}</b><i>${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</i></button>`}
   $('hWeek').innerHTML=h+'</div>'}
 const hhm=s=>{const m=String(s).match(/(\d+):(\d+)\s*(AM|PM)/);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+ +m[2]:null};
 function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
   vis.innerHTML=list.map(v=>{const p=parkOf(v.park),n=PARKVISITS.daysBetween(t,v.date),kick=n===0?'Today':n===1?'Tomorrow':n>1?`In ${n} days`:'';
     let h=`<div class="tlv" role="listitem"><div class="tlh"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the map: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span><b>${esc(p.short)}</b><small>${esc(kick)}${(()=>{if(!M||!M.hoursFor)return '';try{const hr=M.hoursFor(v.date);return hr&&hr.text?(kick?' · ':'')+esc(hr.text):''}catch(e){return ''}})()}</small></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit this visit">${IC.pen}</button></div>`;
     if(p.map&&M&&M.dayList){if(M.VDAY.date!==v.date)M.openDay(v.date);const L=M.dayList(),tm=L.map(x=>hhm(x.time)),nowM=n===0?(()=>{const z=new Date(new Date().toLocaleString('en-US',{timeZone:mapPark.timeZone}));return z.getHours()*60+z.getMinutes()})():null;
+      // Structured-style: each block is as tall as the time spent there (the wait for its line type plus the ride, the show,
+      // the meal); the gap below it is the walk to the next stop, with the line running through block centres (Sergiy 2026-12-16)
+      const PX=1.5,dur=k=>{const a=tm[k],b=tm[k+1],w=L[k+1]?L[k+1].walk||0:0;return a!==null&&b!=null?Math.max(5,b-a-w):30};
       h+=`<ol class="tl">`;let nowDone=false;
       L.forEach((x,k)=>{if(nowM!==null&&!nowDone&&tm[k]!==null&&tm[k]>nowM&&k>0){h+=`<li class="nowl" aria-hidden="true"><span>Now</span><i></i></li>`;nowDone=true}
-        const nx=tm[k+1],dur=tm[k]!==null&&nx!=null?nx-tm[k]:30,ht=Math.max(44,Math.min(96,Math.round(dur*0.9)));
-        h+=`<li class="${x.done?'dn':''}"><button type="button" data-open="${esc(v.id)}" data-stop="${k}"><span class="tm">${esc(x.time)}</span><span class="pill" style="height:${ht}px;background:${x.col}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b><span>${esc(x.meta)}</span></span></button></li>`});
+        const dm=dur(k),ht=Math.max(56,Math.min(240,Math.round(dm*PX))),nx=L[k+1],wk=nx?Math.max(1,nx.walk||1):0;
+        h+=`<li class="${x.done?'dn':''}"><button type="button" data-open="${esc(v.id)}" data-stop="${k}" style="min-height:${ht}px"><span class="tm">${esc(x.time)}</span><span class="pill" style="height:${ht}px;background:${x.col}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b><span>${esc(tlMeta(x.meta,k?dm:0))}</span></span></button></li>`;
+        if(nx)h+=`<li class="gap" aria-hidden="true" style="height:${Math.max(14,Math.min(48,wk*3+8))}px"><i></i>${wk>=2?`<span>${IWALKS} ${wk} min</span>`:''}</li>`});
       h+=`</ol>`}
     return h+`</div>`}).join('')}
+// "~31 min, ~27 in line": time at the stop first, then the line part of it
+const tlMeta=(m,dm)=>{if(!dm)return m;const w=/wait ~(\d+) min/.exec(m),rest=m.split(' · ').filter(t=>!/^wait ~/.test(t));return [`~${dm} min${w?`, ~${w[1]} in line`:''}`].concat(rest).join(' · ')};
+const IWALKS='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('walk')+'</g></svg>';
 function draw(){drawWeek();drawVisits()}
 
 /* full-screen pages over home: add a visit (day, then park), edit a visit */
@@ -2656,7 +2733,7 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     h+=`<button type="button" class="cta" data-take="1">${pv.replaces?'Replace my plan':had?'Use this plan':'Add to my days'}</button>`}
   else if(s.kind==='edit'){const v=PARKVISITS.find(V,s.id);if(!v){closePage();return}const p=parkOf(v.park);
     if(!s.mon)s.mon=ymOf(v.date);const min=v.date<t?v.date:t;
-    h=`<div class="vhead">${icon(p)}<h2 id="hPageH" tabindex="-1">${esc(p.short)}</h2><p>${esc(dLong(v.date))}</p></div>`;
+    h=`<div class="vhead vrow">${icon(p)}<div><h2 id="hPageH" tabindex="-1">${esc(p.short)}</h2><p>${esc(dLong(v.date))}</p></div></div>`;
     if(p.map&&M)h+=`<div class="group"><button type="button" class="row" data-myday="1">${IC.day}<span class="rt">My day<small>Rides, food, arrival and lines</small></span>${IC.chev}</button></div>`;
     h+=calHTML(s.mon,{sel:v.date,min},'Move this visit to another day');
     if(PARKS.length>1)h+=`<div class="group">`+PARKS.map(q=>`<button type="button" class="row" data-park="${esc(q.id)}" aria-pressed="${q.id===v.park}"${q.map?'':' disabled'}>${icon(q)}<span class="rt"><b>${esc(q.short)}</b><small>${esc(q.place)}</small></span>${q.id===v.park?IC.check:''}</button>`).join('')+'</div>';

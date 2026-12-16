@@ -53,7 +53,8 @@ async def main():
             check(await rep.count()==1,f'[{mode}] My day has a ride-again button on chosen rides')
             await rep.click();await pg.wait_for_timeout(200)
             check('2×' in await pg.locator('[data-rep="stardust"]').inner_text() and await pg.locator('[data-id="stardust"]').is_checked(),f'[{mode}] it shows 2× and keeps the ride ticked')
-            await mday(pg,'stops');check('Starbucks' in await pg.inner_text('#setupBody'),f'[{mode}] Extra stops lists Starbucks')
+            await mday(pg,'meal');check('Starbucks' in await pg.inner_text('#setupBody'),f'[{mode}] Meal lists Starbucks under snacks and drinks')
+            await pg.click('#setupBack');await pg.wait_for_timeout(300);await mday(pg,'stops');check('Starbucks' not in await pg.inner_text('#setupBody'),f'[{mode}] Extra stops leaves food to Meal')
             # Add a stop from My day: same search, tap a shop, back to My day
             await pg.click('[data-addstop]');await pg.wait_for_timeout(600)
             check(await pg.evaluate("__map.setupOpen") and not await pg.is_visible('#find') and await pg.is_visible('#sq'),f'[{mode}] Add a stop searches inside My day, not on the map')
@@ -73,7 +74,7 @@ async def main():
             check(len(sv)==3,f'[{mode}] saved on the phone: {sv}')
             # skip the repeat from its stop card
             await pg.evaluate(f"__map.pick({i2});0");await pg.wait_for_timeout(300)
-            check(await pg.locator('#infoBody [data-adj=skip]').count()==0 and 'Remove this stop' in await pg.inner_text('#infoBody'),f'[{mode}] your own stop says Remove this stop, not Skip')
+            check(await pg.locator('#infoBody [data-adj=skip]').count()==0 and 'Remove' in await pg.inner_text('#infoBody'),f'[{mode}] your own stop says Remove, not Skip')
             await pg.evaluate("document.querySelector('#infoBody [data-adj=rm]').click();0");await pg.wait_for_timeout(500)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check('again:stardust:2' not in ids and 'stardust' in ids,f'[{mode}] removing ride 2 keeps ride 1')

@@ -40,7 +40,8 @@ async def main():
         await pg.add_init_script(SEED);await pg.add_init_script("localStorage.setItem('epicMode','standby')")
         await pg.add_init_script("window.__shared=null;navigator.share=t=>{window.__shared=t.text;return Promise.resolve()}")
         await pg.route('**/*',r);await load(pg)
-        check('Powered by ThemeParks.wiki' in await pg.evaluate("__map.liveAgo()") and 'href="https://themeparks.wiki/"' in await pg.evaluate("__map.liveAgo()"),'live data credit links to ThemeParks.wiki')
+        ab=await pg.evaluate("ABOUT.open(),document.getElementById('aboutB').innerHTML");await pg.evaluate("ABOUT.close()")
+        check('Powered by ThemeParks.wiki' in ab and 'href="https://themeparks.wiki/"' in ab and 'ThemeParks' not in await pg.evaluate("__map.liveAgo()"),'live data credit links to ThemeParks.wiki in About, not in the plan')
         # 1) the line drops: 60 -> 20 min five minutes later
         await pg.evaluate("document.getElementById('toast').classList.remove('show')")
         await pg.clock.fast_forward(5*60000);STATE['mine']=20;await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(1200)

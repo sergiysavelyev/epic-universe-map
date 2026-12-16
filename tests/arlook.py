@@ -47,7 +47,7 @@ async def main():
         check(m['id']=='classic' and m['seasonal'] and m['now']=='snow',f'default: Classic with Seasonal on, Snowfall in the holiday season {m}')
         await pg.evaluate("__map.openSetup(false)");await pg.wait_for_timeout(400)
         row=await pg.inner_text('[data-go="arlook"]')
-        check('AR look' in row and 'Snowfall' in row,f'My day has an AR look row showing the look now ({row!r})')
+        check('Route and AR' in row and 'Snowfall' in row,f'My day has an AR look row showing the look now ({row!r})')
         same=await pg.evaluate("document.querySelector('[data-go=arlook]').parentElement===document.querySelector('[data-go=marker]').parentElement")
         check(same,'AR look sits next to Your marker')
         await mday(pg,'arlook')

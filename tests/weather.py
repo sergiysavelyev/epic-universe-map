@@ -55,7 +55,7 @@ async def main():
         sd=[s for s in steps if s['id']=='stardust'][0]
         check(mins(sd['time'])>=690 and 'Down now' in sd['meta'],'Stardust card says it is down and when it is planned')
         live_line=await pg.evaluate("__map.planText()")
-        check('Weather: US National Weather Service' in live_line,'weather provider credited')
+        check('National Weather Service' not in live_line,'the plan has no weather credit (it is in About)')
         STATE['stardust']='OPERATING';await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(1500)
         msg=await pg.inner_text('#gpsmsg');print('notice:',msg)
         check('Stardust Racers is back up' in msg,'tells you when a ride comes back')

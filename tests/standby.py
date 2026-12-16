@@ -17,7 +17,7 @@ async def main():
         print('standby:',await order())
         await pg.click('#now');await pg.wait_for_timeout(500)
         print('plan:',await pg.evaluate("__map.planText()"))
-        print('list:',(await pg.inner_text('#list')).replace('\n',' | ')[:900])
+        print('list:',(await pg.evaluate("__map.dayList().map(x=>x.time+' '+x.k+'. '+x.short+(x.live?' '+x.live:'')).join('\\n')")).replace('\n',' | ')[:900])
         print('body:',(await pg.inner_text('#infoBody'))[:300].replace('\n',' | '))
         await pg.evaluate("document.getElementById('infoX').click()")
         await pg.screenshot(path='sb1.png')

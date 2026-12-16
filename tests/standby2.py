@@ -15,6 +15,6 @@ async def main():
             if not await pg.is_visible('#loadmsg'): break
         await pg.wait_for_timeout(1500);await pg.evaluate("__map.setMode('standby')");await pg.wait_for_timeout(1500)
         await pg.click('#now');await pg.wait_for_timeout(400)
-        print('NO-LIVE plan:',await pg.evaluate("__map.planText()"));print('list:',(await pg.inner_text('#list')).replace('\n',' | '))
+        print('NO-LIVE plan:',await pg.evaluate("__map.planText()"));print('list:',(await pg.evaluate("__map.dayList().map(x=>x.time+' '+x.k+'. '+x.short+(x.live?' '+x.live:'')).join('\\n')")).replace('\n',' | '))
         await b.close()
 asyncio.run(main())

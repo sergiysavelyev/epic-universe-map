@@ -68,7 +68,7 @@ async def main():
             check('Plan updated' in msg,'tells you what changed')
             check(await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('parkDone:epic-universe:'+__map.VDAY.date))).length")==1,'done history kept')
             # skip from the stop card
-            n=await pg.evaluate("__map.STOPS.findIndex((s,k)=>k>0&&!document.querySelector('#l'+k).classList.contains('done'))")
+            n=await pg.evaluate("__map.dayList().findIndex(x=>x.k>0&&!x.done)")
             sid=(await ids(pg))[n];await pg.evaluate(f"__map.pick({n})");await pg.click('#now');await pg.wait_for_timeout(300)
             await pg.click('[data-adj="rm"]');await pg.wait_for_timeout(1500)
             check(sid not in await ids(pg),f'Skip this stop removed {sid}')

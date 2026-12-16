@@ -1,13 +1,25 @@
 /* AR looks: how the walking line is drawn over the camera in the AR view, with everyday and seasonal styles.
  * No DOM, no park data. The caller passes a CanvasRenderingContext2D and a projector pr(x, y, h) that turns a map point
  * (metres, x east, y south) at h metres above the ground into screen pixels [sx, sy, depth] or null when it is off camera.
- * The route body is always the person's red route; decorations and edges never use red (red is reserved for the route).
+ * The route body is the person's route colour (red unless they pick another); decorations and edges never use red.
  * Animations take t (seconds); the caller holds t still when the view is idle or reduced motion is on.
  * Same code for the AR view, the picker tiles in My day and the mobile apps. Unit tests: tests/test_arlooks.mjs.
  */
 const PARKARLOOK = (() => {
 const TAU = Math.PI * 2;
 const ROUTE = 'rgba(224,52,43,.8)';   // the route colour, shared with the map
+/* Route colours the person can pick (My day > Route and AR; Sergiy 2026-12-16). Red stays the default.
+ * hex is the map line; the AR ribbon uses it at 80% opacity; ink is text on it. */
+const ROUTES = [
+  { id: 'red', name: 'Red', hex: '#e0342b', ink: '#fff' },
+  { id: 'magenta', name: 'Magenta', hex: '#e8318f', ink: '#fff' },
+  { id: 'lime', name: 'Lime', hex: '#9be22d', ink: '#10200a' },
+  { id: 'sky', name: 'Sky', hex: '#2fb8f4', ink: '#04161f' },
+  { id: 'white', name: 'White', hex: '#f4f4f6', ink: '#111' }
+];
+const routeOf = id => ROUTES.find(r => r.id === id) || ROUTES[0];
+const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+const routeFill = id => !id || id === 'red' ? ROUTE : rgba(routeOf(id).hex, 0.8);
 const HALF = 0.18;                    // ribbon half width, metres: a slim line (36 cm), not a carpet across the view (Sergiy, 2026-12-14)
 const hash = (k, s) => { const v = Math.sin(k * 127.1 + (s || 0) * 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -50,7 +62,7 @@ function ribbon(ctx, g, L) {
   for (const r of runs) {
     ctx.beginPath(); r.forEach((k, j) => j ? ctx.lineTo(Ls[k][0], Ls[k][1]) : ctx.moveTo(Ls[k][0], Ls[k][1]));
     for (let j = r.length - 1; j >= 0; j--) ctx.lineTo(Rs[r[j]][0], Rs[r[j]][1]);
-    ctx.closePath(); ctx.fillStyle = ROUTE; ctx.fill();
+    ctx.closePath(); ctx.fillStyle = routeFill(g.route); ctx.fill();
   }
   const e = L.edge; ctx.save(); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
   if (e.glow) { ctx.shadowColor = e.glow; ctx.shadowBlur = (g.night ? 16 : 10) * (g.px || 1); }
@@ -245,7 +257,7 @@ function pick(pref, season) {
   return m ? m.id : own;
 }
 
-// Draw the route ribbon and its decorations. g: {pts: [[x, y, s]], at, pr(x, y, h), t, night, alpha, px}
+// Draw the route ribbon and its decorations. g: {pts: [[x, y, s]], at, pr(x, y, h), t, night, alpha, px, route (a ROUTES id)}
 function draw(ctx, id, g) {
   const L = BY[id] || BY[DEFAULT]; if (!g.pts || g.pts.length < 2 || !(g.alpha > 0)) return;
   g = Object.assign({ t: 0, px: 1 }, g);
@@ -257,7 +269,7 @@ function overlay(ctx, id, o) { const L = BY[id] || BY[DEFAULT]; if (L.over) L.ov
 function chrome(id) { const L = BY[id] || BY[DEFAULT]; return { chip: L.chip, ring: L.ring, label: L.label }; }
 
 // A small still of a look for the picker: a curving walk seen from eye height. Same drawing as the AR view.
-function preview(ctx, id, W, H, t, night) {
+function preview(ctx, id, W, H, t, night, route) {
   const sky = ctx.createLinearGradient(0, 0, 0, H);
   if (night) { sky.addColorStop(0, '#0b1328'); sky.addColorStop(0.36, '#1b2540'); sky.addColorStop(0.37, '#252b38'); sky.addColorStop(1, '#3a404c'); }
   else { sky.addColorStop(0, '#9ec5ef'); sky.addColorStop(0.36, '#d7e6f5'); sky.addColorStop(0.37, '#b9b4aa'); sky.addColorStop(1, '#8f8a82'); }
@@ -266,10 +278,10 @@ function preview(ctx, id, W, H, t, night) {
   for (let i = 0; i <= 40; i++) { let x, y; if (i <= 4) { x = 0; y = -i; } else { const a = (i - 4) / R; x = R - R * Math.cos(a); y = -4 - R * Math.sin(a); if (a > Math.PI * 0.6) break; } if (pts.length) s += Math.hypot(x - pts[pts.length - 1][0], y - pts[pts.length - 1][1]); pts.push([x, y, s]); }
   const HZ = 0.36, pitch = 0.42, f = W * 0.9, cp = Math.cos(pitch), sp = Math.sin(pitch), cy = H * HZ + Math.tan(pitch) * f;
   const pr = (x, y, h) => { const e = x, n = -y + 1.2, u = h - 1.5, z = n * cp - u * sp, v = n * sp + u * cp; if (z < 0.5) return null; return [W / 2 + e / z * f, cy - v / z * f, z]; };
-  draw(ctx, id, { pts, at: 0, pr, t: t || 0, night, alpha: 1, px: W / 220 });
+  draw(ctx, id, { pts, at: 0, pr, t: t || 0, night, alpha: 1, px: W / 220, route });
   overlay(ctx, id, { w: W, h: H, t: t || 0, px: W / 220 });
 }
 
-return { LIST: LIST.map(({ id, name, season }) => ({ id, name, seasonal: !!season, season: season || null })), DEFAULT, ROUTE, HALF, pick, draw, overlay, chrome, preview, has: id => !!BY[id] };
+return { LIST: LIST.map(({ id, name, season }) => ({ id, name, seasonal: !!season, season: season || null })), DEFAULT, ROUTE, ROUTES, routeOf, routeFill, HALF, pick, draw, overlay, chrome, preview, has: id => !!BY[id] };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKARLOOK;
