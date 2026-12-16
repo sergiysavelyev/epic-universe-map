@@ -10,8 +10,8 @@ const near = (m, acc = 8) => ({ lat: T.lat + m / 111000, lon: T.lon, acc });   /
 const MIN = 60000;
 
 test('everything is off until the visitor opts in', () => {
-  assert.deepEqual(A.normalize(null), { v: 1, done: false, tips: false, go: false });
-  assert.deepEqual(A.normalize({ done: true, go: 'yes', junk: 1 }), { v: 1, done: true, tips: false, go: false });
+  assert.deepEqual(A.normalize(null), { v: 1, done: false, tips: false, go: false, live: false });
+  assert.deepEqual(A.normalize({ done: true, go: 'yes', junk: 1 }), { v: 1, done: true, tips: false, go: false, live: false });
   assert.equal(A.any(A.normalize({})), false);
 });
 
@@ -20,6 +20,7 @@ test('needs: only the watching alerts ask for location', () => {
   assert.deepEqual(A.needs({ done: true }), { notify: true, location: true, watch: true });
   assert.deepEqual(A.needs({ tips: true }).watch, true);
   assert.deepEqual(A.needs({}), { notify: false, location: false, watch: false });
+  assert.deepEqual(A.needs({ live: true }), { notify: true, location: false, watch: false });
 });
 
 test('distM is right to a metre or two at park scale', () => {
@@ -115,4 +116,23 @@ test('mergeDone folds notification taps into the right day and park', () => {
   ], 'p', '2026-12-19', toMin);
   assert.deepEqual(r.added, ['wing']);
   assert.deepEqual(r.done, { drr: 600, wing: 870 });
+});
+
+test('liveCard: leave time, line time and the three texts', () => {
+  const f = m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+  const r = A.liveCard({ at: 580, walk: 8, wait: 27, kind: 'ride' }, f);
+  assert.equal(r.go, 572);
+  assert.equal(r.t0, 'Leave ~9:32 · in line ~9:40');
+  assert.equal(r.t1, 'Walk ~8 min · in line ~9:40');
+  assert.match(r.t2, /about 27 min/);
+  const sh = A.liveCard({ at: 620, walk: 5, kind: 'show', start: 630 }, f);
+  assert.match(sh.t0, /there ~10:20/);
+  assert.match(sh.t2, /Show at 10:30/);
+  assert.equal(A.liveCard({ walk: 3 }, f), null);
+});
+
+test('watchList passes the live card through', () => {
+  const l = A.watchList([{ id: 'a', name: 'A', lat: 1, lon: 2, walk: 4, join: 2000, go: 1000, t0: 'x', t1: 'y', t2: 'z' }, { id: 'b', name: 'B', lat: 1, lon: 2, join: 5 }], {});
+  assert.deepEqual([l[0].go, l[0].join, l[0].t0, l[0].t2], [1000, 2000, 'x', 'z']);
+  assert.deepEqual([l[1].go, l[1].join], [5, 5]);
 });

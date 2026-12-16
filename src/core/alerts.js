@@ -3,6 +3,7 @@
  * - the stops the phone watches, in plan order (the first one not done is "your stop now")
  * - the "you have been at your stop for a while" rule (dwell), so the alert can offer Mark done
  * - "time to go" reminders before a table booking or a show
+ * - the lock-screen live card for your next stop (when to leave, when you reach the line)
  * - folding stops marked done from a notification back into the day's progress
  * The native shell (Android service, later iOS) runs the same dwell rule on its own, because the
  * web view may be asleep when the app is in the background. Keep the two in step:
@@ -22,7 +23,7 @@ const PARKALERTS = (function () {
     afterCloseMin: 60,    // alerts stop this long after closing
     maxStops: 40,
   };
-  const KINDS = ['done', 'tips', 'go'];
+  const KINDS = ['done', 'tips', 'go', 'live'];
 
   const opts = pack => Object.assign({}, DEFAULTS, (pack && pack.alerts) || {});
 
@@ -54,7 +55,26 @@ const PARKALERTS = (function () {
     const d = done || {};
     return (stops || []).filter(s => s && s.id && d[s.id] === undefined && Number.isFinite(s.lat) && Number.isFinite(s.lon))
       .slice(0, o.maxStops)
-      .map(s => ({ id: String(s.id), name: String(s.name || s.id), lat: +s.lat.toFixed(6), lon: +s.lon.toFixed(6), walk: Number.isFinite(s.walk) ? Math.max(1, Math.round(s.walk)) : null }));
+      .map(s => {
+        const r = { id: String(s.id), name: String(s.name || s.id), lat: +s.lat.toFixed(6), lon: +s.lon.toFixed(6), walk: Number.isFinite(s.walk) ? Math.max(1, Math.round(s.walk)) : null };
+        // the live card's times (ms) and texts, when the caller worked them out (liveCard)
+        if (Number.isFinite(s.join)) { r.join = Math.round(s.join); r.go = Math.round(Number.isFinite(s.go) ? Math.min(s.go, s.join) : s.join); }
+        for (const k of ['t0', 't1', 't2']) if (typeof s[k] === 'string') r[k] = s[k];
+        return r;
+      });
+  }
+
+  /* The lock-screen live card for one stop: when to leave, when you reach it, and the texts the phone
+   * shows before you leave (t0), while walking (t1) and once there (t2). Times are minutes of the day.
+   * s = { at (minute you reach the line or the door), walk (min), wait (min, rides), kind: 'ride'|'show'|other, start (show minute) } */
+  function liveCard(s, fmt) {
+    if (!s || !Number.isFinite(s.at)) return null;
+    const walk = Number.isFinite(s.walk) ? Math.max(1, Math.round(s.walk)) : 0, go = s.at - walk;
+    const ride = s.kind === 'ride', reach = ride ? 'in line' : 'there';
+    const w = Number.isFinite(s.wait) ? Math.round(s.wait) : null;
+    const t2 = ride ? (w >= 1 ? `In line, about ${w} min. Mark done after the ride.` : 'Mark done after the ride.')
+      : s.kind === 'show' && Number.isFinite(s.start) ? `Show at ${fmt(s.start)}. Mark done after.` : "Mark done when you're finished here.";
+    return { go, at: s.at, t0: `Leave ~${fmt(go)} · ${reach} ~${fmt(s.at)}`, t1: `Walk ~${walk} min · ${reach} ~${fmt(s.at)}`, t2 };
   }
 
   // Is this fix "at" the target? fix = { lat, lon, acc }, target = { lat, lon }
@@ -128,6 +148,6 @@ const PARKALERTS = (function () {
     return { done: out, added };
   }
 
-  return { DEFAULTS, KINDS, opts, normalize, any, needs, distM, watchList, inside, dwellStep, reminders, active, untilMin, mergeDone };
+  return { DEFAULTS, KINDS, opts, normalize, any, needs, distM, watchList, liveCard, inside, dwellStep, reminders, active, untilMin, mergeDone };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKALERTS;

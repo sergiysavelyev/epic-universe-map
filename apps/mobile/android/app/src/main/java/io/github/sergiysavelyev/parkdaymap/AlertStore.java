@@ -7,7 +7,9 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.graphics.drawable.Icon;
 import android.os.Build;
+import java.util.Collections;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -23,10 +25,11 @@ final class AlertStore {
     static final String PREFS = "parkAlerts";
     static final String CH_ALERT = "alerts";      // heads-up: at your stop, time to go, shorter line
     static final String CH_FOLLOW = "follow";     // quiet ongoing notice while the phone watches the day
-    static final int ID_FOLLOW = 1001, ID_AT = 1002, ID_TIP = 1003, ID_DONE = 1004, ID_GO = 2000;
+    static final int ID_FOLLOW = 1001, ID_AT = 1002, ID_TIP = 1003, ID_DONE = 1004, ID_LIVE = 1005, ID_GO = 2000;
     static final String ACT_DONE = "io.github.sergiysavelyev.parkdaymap.alerts.DONE";
     static final String ACT_STOP = "io.github.sergiysavelyev.parkdaymap.alerts.STOP";
     static final String ACT_GO = "io.github.sergiysavelyev.parkdaymap.alerts.GO";
+    static final String ACT_LIVE = "io.github.sergiysavelyev.parkdaymap.alerts.LIVE";
     static final int ACCENT = 0xFFFF9F43;          // the icon's orbit orange (red stays the route colour)
 
     private AlertStore() {}
@@ -128,7 +131,7 @@ final class AlertStore {
         NotificationChannel a = new NotificationChannel(CH_ALERT, "Day alerts", NotificationManager.IMPORTANCE_HIGH);
         a.setDescription("At your stop, time to go, and shorter lines nearby. Only the ones you turn on in My day.");
         NotificationChannel f = new NotificationChannel(CH_FOLLOW, "Following your day", NotificationManager.IMPORTANCE_LOW);
-        f.setDescription("Shown while the app checks your location for your alerts. Tap Stop to end it for the day.");
+        f.setDescription("Your next stop on the lock screen, and the notice while the app checks your location for your alerts. Tap Stop for today to end it.");
         f.setShowBadge(false);
         nm.createNotificationChannel(a);
         nm.createNotificationChannel(f);
@@ -152,8 +155,96 @@ final class AlertStore {
         return b.setSmallIcon(R.drawable.ic_stat_parkloop).setColor(ACCENT).setContentIntent(openApp(c));
     }
 
-    /** The quiet ongoing notice of the foreground service: your stop now, and Stop. */
+    static boolean stoppedToday(Context c, JSONObject cfg) {
+        return cfg != null && cfg.optString("date").equals(prefs(c).getString("stopped", ""));
+    }
+
+    /**
+     * The live card: your next stop, when to leave and when you join the line, with a walking progress bar
+     * and a countdown. On Android 16+ it asks to be a Live Update (lock screen, status bar chip, always-on).
+     * Each stop from the web app carries go / join (ms) and the three texts t0 (before you leave),
+     * t1 (walking) and t2 (at the stop), so nothing here is park-specific. Null when there is nothing to show.
+     */
+    static Notification live(Context c, JSONObject cfg) {
+        long now = System.currentTimeMillis();
+        if (cfg == null || !cfg.optBoolean("live") || now > cfg.optLong("until", Long.MAX_VALUE) || stoppedToday(c, cfg)) return null;
+        JSONObject s = current(c, cfg);
+        if (s == null || !s.has("join")) return null;
+        long join = s.optLong("join"), go = Math.min(s.optLong("go", join), join);
+        int phase = now < go ? 0 : now < join ? 1 : 2;
+        long target = phase == 0 ? go : join;
+        int prog = phase == 0 ? 0 : phase == 2 || join <= go ? 100 : (int) Math.max(0, Math.min(100, (now - go) * 100 / (join - go)));
+        String body = s.optString("t" + phase, "");
+        Notification.Builder b = builder(c, CH_FOLLOW).setContentTitle(s.optString("name")).setContentText(body)
+                .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_PROGRESS)
+                .addAction(new Notification.Action.Builder(null, text(cfg, "done", "Mark done"), action(c, ACT_DONE, s.optString("id"), 1)).build())
+                .addAction(new Notification.Action.Builder(null, text(cfg, "stop", "Stop for today"), action(c, ACT_STOP, null, 2)).build());
+        if (phase < 2) {
+            b.setWhen(target).setShowWhen(true).setUsesChronometer(true);
+            if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
+        } else b.setShowWhen(false);
+        if (Build.VERSION.SDK_INT >= 36) {
+            Notification.ProgressStyle ps = new Notification.ProgressStyle().setStyledByProgress(true).setProgress(prog)
+                    .setProgressSegments(Collections.singletonList(new Notification.ProgressStyle.Segment(100).setColor(ACCENT)))
+                    .setProgressTrackerIcon(Icon.createWithResource(c, R.drawable.ic_walk));
+            b.setStyle(ps);
+            long mins = Math.max(0, (target - now + 59999) / 60000);
+            promote(b, phase < 2 ? String.format(text(cfg, "min", "%d min"), mins) : text(cfg, "here", "Here"));
+        } else {
+            b.setProgress(100, prog, false);
+        }
+        return b.build();
+    }
+
+    /** Android 16+: ask for a Live Update with a short status bar chip (by reflection, so older SDKs never see the calls). */
+    private static void promote(Notification.Builder b, String chip) {
+        try {
+            Notification.Builder.class.getMethod("setRequestPromotedOngoing", boolean.class).invoke(b, true);
+        } catch (Exception ignored) {
+        }
+        try {
+            Notification.Builder.class.getMethod("setShortCriticalText", String.class).invoke(b, chip);
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** May this app show Live Updates? (Android 16+; the visitor can turn it off per app.) Null when the phone has none. */
+    static Boolean canPromote(Context c) {
+        if (Build.VERSION.SDK_INT < 36) return null;
+        try {
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            return (Boolean) NotificationManager.class.getMethod("canPostPromotedNotifications").invoke(nm);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Show, move on or take away the live card, and wake it again at its next step. While the location
+     *  watch runs, the card is the watch's own notice (one notification, not two). */
+    static void postLive(Context c) {
+        JSONObject cfg = cfg(c);
+        NotificationManager nm = c.getSystemService(NotificationManager.class);
+        Notification n = live(c, cfg);
+        if (n == null) {
+            nm.cancel(ID_LIVE);
+            AlertReceiver.liveAlarm(c, 0);
+            if (AlertService.instance != null) refreshFollowing(c);
+            return;
+        }
+        if (AlertService.instance != null) {
+            nm.cancel(ID_LIVE);
+            nm.notify(ID_FOLLOW, n);
+        } else nm.notify(ID_LIVE, n);
+        JSONObject s = current(c, cfg);
+        long now = System.currentTimeMillis(), join = s.optLong("join"), go = Math.min(s.optLong("go", join), join);
+        long next = now < go ? go : now < join ? Math.min(join, now + 120000) : cfg.optLong("until", 0);
+        AlertReceiver.liveAlarm(c, next);
+    }
+
+    /** The quiet ongoing notice of the foreground service: your stop now, and Stop. With the live card on, the card. */
     static Notification following(Context c, JSONObject cfg) {
+        Notification card = live(c, cfg);
+        if (card != null) return card;
         JSONObject cur = current(c, cfg);
         String title = cur == null ? text(cfg, "following", "Following your day")
                 : String.format(text(cfg, "next", "Next: %s"), cur.optString("name"));

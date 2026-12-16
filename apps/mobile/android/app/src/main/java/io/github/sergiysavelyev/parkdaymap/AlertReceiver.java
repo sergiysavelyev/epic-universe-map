@@ -14,6 +14,7 @@ import org.json.JSONObject;
  *   then shows a short "done, next: ..." note.
  * - Stop for today: ends the location watch for this visit day.
  * - Time to go: a reminder the app scheduled before a table booking or a show.
+ * - Live card: moves the lock-screen card on when it is time to go and when you reach the line.
  */
 public class AlertReceiver extends BroadcastReceiver {
     @Override
@@ -30,11 +31,15 @@ public class AlertReceiver extends BroadcastReceiver {
             ParkAlertsPlugin.done(id);
             AlertStore.refreshFollowing(c);
             if (AlertService.instance != null) AlertService.instance.refresh();
+            AlertStore.postLive(c);
         } else if (AlertStore.ACT_STOP.equals(act)) {
             if (cfg != null) AlertStore.prefs(c).edit().putString("stopped", cfg.optString("date")).apply();
             AlertService.stop(c);
             AlertStore.cancel(c, AlertStore.ID_AT);
+            AlertStore.postLive(c);
             ParkAlertsPlugin.stopped();
+        } else if (AlertStore.ACT_LIVE.equals(act)) {
+            AlertStore.postLive(c);
         } else if (AlertStore.ACT_GO.equals(act)) {
             // still wanted? (alerts may have been turned off or the day moved since it was scheduled)
             if (cfg == null || !cfg.optBoolean("go") || !cfg.optString("date").equals(in.getStringExtra("date"))) return;
@@ -42,6 +47,22 @@ public class AlertReceiver extends BroadcastReceiver {
             if (id != null && AlertStore.doneHere(c, id)) return;
             AlertStore.post(c, AlertStore.ID_GO + in.getIntExtra("n", 0), in.getStringExtra("title"), in.getStringExtra("body"));
         }
+    }
+
+    /** Wake the live card at `at` (ms) to move it on; 0 cancels. Inexact, so the card's own countdown carries it meanwhile. */
+    static void liveAlarm(Context c, long at) {
+        AlarmManager am = c.getSystemService(AlarmManager.class);
+        Intent i = new Intent(c, AlertReceiver.class).setAction(AlertStore.ACT_LIVE);
+        if (at <= 0) {
+            PendingIntent p = PendingIntent.getBroadcast(c, 90, i, PendingIntent.FLAG_NO_CREATE | PendingIntent.FLAG_IMMUTABLE);
+            if (p != null) {
+                am.cancel(p);
+                p.cancel();
+            }
+            return;
+        }
+        PendingIntent p = PendingIntent.getBroadcast(c, 90, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
     }
 
     /** Replace the scheduled time-to-go reminders with the ones in cfg.reminders ([{id, at (ms), title, body}]). */

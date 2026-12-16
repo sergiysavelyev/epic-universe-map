@@ -1917,6 +1917,7 @@ if (typeof module === 'object' && module.exports) module.exports = PARKLIVE;
  * - the stops the phone watches, in plan order (the first one not done is "your stop now")
  * - the "you have been at your stop for a while" rule (dwell), so the alert can offer Mark done
  * - "time to go" reminders before a table booking or a show
+ * - the lock-screen live card for your next stop (when to leave, when you reach the line)
  * - folding stops marked done from a notification back into the day's progress
  * The native shell (Android service, later iOS) runs the same dwell rule on its own, because the
  * web view may be asleep when the app is in the background. Keep the two in step:
@@ -1936,7 +1937,7 @@ const PARKALERTS = (function () {
     afterCloseMin: 60,    // alerts stop this long after closing
     maxStops: 40,
   };
-  const KINDS = ['done', 'tips', 'go'];
+  const KINDS = ['done', 'tips', 'go', 'live'];
 
   const opts = pack => Object.assign({}, DEFAULTS, (pack && pack.alerts) || {});
 
@@ -1968,7 +1969,26 @@ const PARKALERTS = (function () {
     const d = done || {};
     return (stops || []).filter(s => s && s.id && d[s.id] === undefined && Number.isFinite(s.lat) && Number.isFinite(s.lon))
       .slice(0, o.maxStops)
-      .map(s => ({ id: String(s.id), name: String(s.name || s.id), lat: +s.lat.toFixed(6), lon: +s.lon.toFixed(6), walk: Number.isFinite(s.walk) ? Math.max(1, Math.round(s.walk)) : null }));
+      .map(s => {
+        const r = { id: String(s.id), name: String(s.name || s.id), lat: +s.lat.toFixed(6), lon: +s.lon.toFixed(6), walk: Number.isFinite(s.walk) ? Math.max(1, Math.round(s.walk)) : null };
+        // the live card's times (ms) and texts, when the caller worked them out (liveCard)
+        if (Number.isFinite(s.join)) { r.join = Math.round(s.join); r.go = Math.round(Number.isFinite(s.go) ? Math.min(s.go, s.join) : s.join); }
+        for (const k of ['t0', 't1', 't2']) if (typeof s[k] === 'string') r[k] = s[k];
+        return r;
+      });
+  }
+
+  /* The lock-screen live card for one stop: when to leave, when you reach it, and the texts the phone
+   * shows before you leave (t0), while walking (t1) and once there (t2). Times are minutes of the day.
+   * s = { at (minute you reach the line or the door), walk (min), wait (min, rides), kind: 'ride'|'show'|other, start (show minute) } */
+  function liveCard(s, fmt) {
+    if (!s || !Number.isFinite(s.at)) return null;
+    const walk = Number.isFinite(s.walk) ? Math.max(1, Math.round(s.walk)) : 0, go = s.at - walk;
+    const ride = s.kind === 'ride', reach = ride ? 'in line' : 'there';
+    const w = Number.isFinite(s.wait) ? Math.round(s.wait) : null;
+    const t2 = ride ? (w >= 1 ? `In line, about ${w} min. Mark done after the ride.` : 'Mark done after the ride.')
+      : s.kind === 'show' && Number.isFinite(s.start) ? `Show at ${fmt(s.start)}. Mark done after.` : "Mark done when you're finished here.";
+    return { go, at: s.at, t0: `Leave ~${fmt(go)} · ${reach} ~${fmt(s.at)}`, t1: `Walk ~${walk} min · ${reach} ~${fmt(s.at)}`, t2 };
   }
 
   // Is this fix "at" the target? fix = { lat, lon, acc }, target = { lat, lon }
@@ -2042,7 +2062,7 @@ const PARKALERTS = (function () {
     return { done: out, added };
   }
 
-  return { DEFAULTS, KINDS, opts, normalize, any, needs, distM, watchList, inside, dwellStep, reminders, active, untilMin, mergeDone };
+  return { DEFAULTS, KINDS, opts, normalize, any, needs, distM, watchList, liveCard, inside, dwellStep, reminders, active, untilMin, mergeDone };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKALERTS;
 
@@ -4582,17 +4602,21 @@ const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 const PA=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ParkAlerts||null;
 const AKEY='parkAlerts',AOPT=PARKALERTS.opts(PACK);let ALERTS=PARKALERTS.normalize(null);try{ALERTS=PARKALERTS.normalize(JSON.parse(localStorage.getItem(AKEY)||'null'))}catch(e){}
 let ASTAT=null,ASENT=null,ATIMER=0,ARESTART=false,ANOTE='',PENDNUDGE=null;
-const ATXT={following:'Following your day',next:'Next: %s',nextWalk:'Next: %s, about %d min walk',followBody:'Alerts on for your day. Location stays on this phone.',stop:'Stop for today',atTitle:'At %s?',atBody:"Tap Mark done when you're finished here.",done:'Mark done',doneTitle:'%s done',allDone:'That was your last stop.'};
+const ATXT={following:'Following your day',next:'Next: %s',nextWalk:'Next: %s, about %d min walk',followBody:'Alerts on for your day. Location stays on this phone.',stop:'Stop for today',atTitle:'At %s?',atBody:"Tap Mark done when you're finished here.",done:'Mark done',doneTitle:'%s done',allDone:'That was your last stop.',min:'%d min',here:'Here'};
 function saveAlerts(){try{localStorage.setItem(AKEY,JSON.stringify(ALERTS))}catch(e){}}
 const dayMs=m=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()+Math.round(m*60000)};   // the same clock as nowMin()
 const msMin=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
 const alertsOn=()=>PARKALERTS.any(ALERTS)&&liveDay()&&nowMin()<=PARKALERTS.untilMin(CLOSE,AOPT);
-function alertPayload(){const left=[],items=[];
-  for(let i=1;i<STOPS.length;i++){if(DONE[i]!==undefined)continue;const st=STOPS[i],s=STEPS[i],[lat,lon]=ll(st.xy);left.push({id:st.id,name:s.short,lat,lon,walk:s.walk});
+function alertPayload(){const left=[],items=[],P0=proj();
+  for(let i=1;i<STOPS.length;i++){if(DONE[i]!==undefined)continue;const st=STOPS[i],s=STEPS[i],[lat,lon]=ll(st.xy),e={id:st.id,name:String(s.short).replace(/<[^>]*>/g,''),lat,lon,walk:s.walk};
+    if(ALERTS.live){const ci=CIDX[st.id],d=PLANINFO.det&&PLANINFO.det[ci],ride=s.type==='no'||s.type==='ex';
+      const c=PARKALERTS.liveCard({at:P0.t[i],walk:s.walk,wait:ride&&d?d.wait:undefined,kind:ride?'ride':s.type,start:d&&Number.isFinite(d.start)?d.start:undefined},fmt);
+      if(c)Object.assign(e,{go:dayMs(c.go),join:dayMs(c.at),t0:c.t0,t1:c.t1,t2:c.t2})}
+    left.push(e);
     if(st.id===MEALID&&MEAL.at!==null)items.push({id:st.id,name:MEAL.place?(MEAL.place.short||MEAL.place.name):s.short,start:MEAL.at,walk:s.walk,kind:'table'});
     else if(s.type==='show'&&MODE==='standby'){const ci=CIDX[st.id],d=PLANINFO.det&&PLANINFO.det[ci],tm=ci!==undefined?showTimes(ci):null;if(d&&Number.isFinite(d.start)&&tm&&!tm.est)items.push({id:st.id,name:s.short,start:d.start,walk:Number.isFinite(d.walk)?d.walk:s.walk,kind:'show'})}}
   const need=PARKALERTS.needs(ALERTS);
-  return {park:PACK.id,date:VDAY.date,watch:need.watch,done:ALERTS.done,tips:ALERTS.tips,go:ALERTS.go,stops:PARKALERTS.watchList(left,DONEID,AOPT),until:dayMs(PARKALERTS.untilMin(CLOSE,AOPT)),
+  return {park:PACK.id,date:VDAY.date,watch:need.watch,done:ALERTS.done,tips:ALERTS.tips,go:ALERTS.go,live:ALERTS.live,stops:PARKALERTS.watchList(left,DONEID,AOPT),until:dayMs(PARKALERTS.untilMin(CLOSE,AOPT)),
     o:{dwellMin:AOPT.dwellMin,radiusM:AOPT.radiusM,maxAccM:AOPT.maxAccM,accSlackM:AOPT.accSlackM,graceSec:AOPT.graceSec},
     reminders:ALERTS.go?PARKALERTS.reminders(items,nowMin(),AOPT,fmt).map(r=>Object.assign({},r,{at:dayMs(r.at)})):[],text:ATXT}}
 /* tell the phone what to watch; called (at most about once a second) whenever the day is redrawn, so it follows every re-plan */
@@ -5182,7 +5206,7 @@ function hubVal(){const D=DRAFT,ids=draftIds(),at=id=>ATTR[id]||{};const nr=ids.
   const own=D.adds.filter(x=>!x.again&&!isFoodAdd(x)),stops=own.length?own.slice(0,2).map(x=>x.name).join(', ')+(own.length>2?` +${own.length-2}`:''):'None';
   const hd=hoursFor(D.date,D.extra),mode=(PACK.arrival.modes.find(m=>m.id===D.arrival)||{}).label||'';
   const arrive=`${mode} · ${D.arriveAt!==null?'arrive '+fmt(D.arriveAt):'before opening, '+fmt(PLANSETUP.arriveTime(PACK,null,hd.open))}`;
-  const an={done:'At your stop',tips:'Shorter lines',go:'Time to go'},on=PARKALERTS.KINDS.filter(k=>ALERTS[k]).map(k=>an[k]);
+  const an={live:'Live card',done:'At your stop',tips:'Shorter lines',go:'Time to go'},on=PARKALERTS.KINDS.filter(k=>ALERTS[k]).map(k=>an[k]);
   return {rides,meal,stops,arrive,alerts:on.length?on.join(', '):'Off'}}
 function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let h=!D.first&&!D.newDay&&D.date===VDAY.date?`<div id="plan" class="dsum">${planHTML()}</div>`:`<p class="sdate">${esc(PLANSETUP.dayLabel(D.date,TODAY()))}</p>`;
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
@@ -5246,9 +5270,10 @@ function whereHTML(){const D=DRAFT,x=D.pend;if(!x)return '';const cur=x.after||'
   return h+`</div>`}
 function alertsHTML(){const A=ALERTS,st=ASTAT||{},need=PARKALERTS.needs(A);
   const row=(k,t,d)=>`<label class="sit swrow"><span class="snm"><b>${t}</b><span>${d}</span></span><input type="checkbox" class="sw" role="switch" data-alert="${k}"${A[k]?' checked':''}></label>`;
-  let h=`<div class="olist">${row('done','At your stop',`After about ${AOPT.dwellMin} min there, mark it done right from the notification.`)}${row('tips','Shorter line nearby','A ride near you drops its wait, or the day runs past closing.')}${row('go','Time to go','Before your table or a show, with the walk time.')}</div>`;
+  let h=`<div class="olist">${row('live','Live card','Your next stop on the lock screen: when to leave, a countdown to the line, Mark done.')}${row('done','At your stop',`After about ${AOPT.dwellMin} min there, mark it done right from the notification.`)}${row('tips','Shorter line nearby','A ride near you drops its wait, or the day runs past closing.')}${row('go','Time to go','Before your table or a show, with the walk time.')}</div>`;
   if(ANOTE)h+=`<p class="snew">${esc(ANOTE)}</p>`;
-  else if(need.watch&&st.stopped===VDAY.date&&!st.running&&liveDay())h+=`<p class="snew">Stopped for today from the notification. <button type="button" class="rlink" data-arestart="1">Start again</button></p>`;
+  else if(A.live&&st.promoted===false)h+=`<p class="snew">Live Updates are off for Parkloop in Android settings, so the card shows as a normal notification.</p>`;
+  else if((need.watch||A.live)&&st.stopped===VDAY.date&&!st.running&&liveDay())h+=`<p class="snew">Stopped for today from the notification. <button type="button" class="rlink" data-arestart="1">Start again</button></p>`;
   h+=`<p class="snote">On your visit day, until an hour after closing.${need.watch?' While the phone watches for your stop, Android shows a quiet notice with Stop for today.':''} Your location stays on this phone.</p>`;
   return h}
 /* turning an alert on asks Android for what it needs, one step at a time; nothing is asked until then */

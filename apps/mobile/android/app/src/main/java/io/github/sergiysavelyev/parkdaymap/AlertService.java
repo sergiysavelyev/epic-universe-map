@@ -80,6 +80,7 @@ public class AlertService extends Service implements LocationListener {
             return START_NOT_STICKY;
         }
         instance = this;
+        AlertStore.cancel(this, AlertStore.ID_LIVE);   // the live card now lives in this notice
         AlertStore.prefs(this).edit().putBoolean("running", true).apply();
         if (!check()) return START_NOT_STICKY;
         tier = -1;
@@ -198,6 +199,8 @@ public class AlertService extends Service implements LocationListener {
         instance = null;
         AlertStore.prefs(this).edit().putBoolean("running", false).apply();
         super.onDestroy();
+        // the live card was the service's notice; it carries on as its own notification
+        AlertStore.postLive(this);
     }
 
     @Override

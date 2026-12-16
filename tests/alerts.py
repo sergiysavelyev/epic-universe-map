@@ -54,7 +54,7 @@ async def main():
         check('Alerts' in row and 'Off' in row,'My day has an Alerts row, Off by default')
         await mday(pg,'alerts')
         txt=await pg.inner_text('#setupBody');print(txt.replace('\n',' | '))
-        check('At your stop' in txt and 'Shorter line nearby' in txt and 'Time to go' in txt,'three switches')
+        check('Live card' in txt and 'At your stop' in txt and 'Shorter line nearby' in txt and 'Time to go' in txt,'four switches')
         check(await pg.evaluate("[...document.querySelectorAll('[data-alert]')].every(x=>!x.checked)"),'all off')
         await pg.screenshot(path='/tmp/alerts-off.png')
         # turn on At your stop: asks for notifications, then location, then tells the phone what to watch
@@ -99,9 +99,16 @@ async def main():
         check(nt and 'Ride now' in nt[-1]['title'] and 'Mine-Cart' in nt[-1]['title'],'line drop goes out as a notification while in the background')
         await pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>false});document.dispatchEvent(new Event('visibilitychange'))");await pg.wait_for_timeout(1200)
         check('Ride now' in await pg.inner_text('#toast'),'back in the app, the same nudge is waiting with its button')
-        # turning everything off stops the phone
+        # Live card: the next stop with when to leave, when you join the line, and the texts for each step
         await pg.evaluate("__map.openSetup(false)");await pg.wait_for_timeout(300);await mday(pg,'alerts')
-        for k in ('done','tips'):
+        await pg.click('label:has([data-alert="live"])');await pg.wait_for_timeout(400);await pg.clock.fast_forward(300);await pg.wait_for_timeout(300)
+        last=await pg.evaluate("__pa.last");s0=last['stops'][0];print('live stop:',{k:s0.get(k) for k in ('name','go','join','t0','t1','t2')})
+        check(last['live'] and s0.get('join') and s0['go']<=s0['join'],'live card on: the stop has its leave and line times')
+        check(s0.get('t0','').startswith('Leave ~') and 'Walk ~' in s0.get('t1','') and 'Mark done' in s0.get('t2',''),'live card texts come from the app')
+        check(last['text']['min']=='%d min','status bar chip text from the app')
+        check('<' not in s0['name'],'plain stop name on the card')
+        # turning everything off stops the phone
+        for k in ('done','tips','live'):
             await pg.click(f'label:has([data-alert="{k}"])');await pg.wait_for_timeout(300)
         await pg.clock.fast_forward(300);await pg.wait_for_timeout(300)
         check(await pg.evaluate("__pa.calls[__pa.calls.length-1][0]")=='stop','all off: the phone stops watching')

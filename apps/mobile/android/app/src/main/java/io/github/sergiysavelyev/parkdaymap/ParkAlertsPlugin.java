@@ -25,7 +25,8 @@ import org.json.JSONObject;
  *   requestNotify / requestLocation / openSettings
  * The watch runs as a location foreground service started while the app is open, so "While using
  * the app" location is enough (no background-location permission).
- *   start(cfg)                     the day's stops, alert choices, reminders and texts (see AlertStore)
+ *   start(cfg)                     the day's stops, alert choices, reminders and texts (see AlertStore);
+ *                                  with cfg.live, the lock-screen live card for the next stop
  *   stop()                         turn everything off
  *   notify({title, body})          a tip the web app worked out (shorter line, running late)
  *   takeDone()                     stops marked done from a notification since the last call
@@ -79,6 +80,8 @@ public class ParkAlertsPlugin extends Plugin {
         o.put("running", AlertService.instance != null);
         o.put("stopped", AlertStore.prefs(c).getString("stopped", ""));
         o.put("sdk", Build.VERSION.SDK_INT);
+        Boolean pr = AlertStore.canPromote(c);
+        if (pr != null) o.put("promoted", pr.booleanValue());
         return o;
     }
 
@@ -128,6 +131,7 @@ public class ParkAlertsPlugin extends Plugin {
         String atId = AlertStore.prefs(c).getString("atId", null);
         if (atId != null && (AlertStore.stop(cfg, atId) == null || AlertStore.doneHere(c, atId))) AlertStore.cancel(c, AlertStore.ID_AT);
         AlertReceiver.schedule(c, cfg);
+        AlertStore.postLive(c);
         boolean located = has(Manifest.permission.ACCESS_FINE_LOCATION) || has(Manifest.permission.ACCESS_COARSE_LOCATION);
         boolean watch = cfg.optBoolean("watch") && located && !date.equals(AlertStore.prefs(c).getString("stopped", ""));
         JSObject r;
@@ -150,6 +154,7 @@ public class ParkAlertsPlugin extends Plugin {
         AlertReceiver.schedule(c, null);
         AlertService.stop(c);
         AlertStore.cancel(c, AlertStore.ID_AT);
+        AlertStore.postLive(c);
         call.resolve(state());
     }
 

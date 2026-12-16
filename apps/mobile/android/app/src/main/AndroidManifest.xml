@@ -74,6 +74,8 @@
          on the visit day only, with an ongoing notice and a Stop button. That needs only "While using
          the app" location, not "All the time". Location stays on the phone. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16+: the live card (My day > Alerts > Live card) may show as a Live Update on the lock screen and status bar -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- The AR walking view uses the back camera. Android asks only when you open AR;
