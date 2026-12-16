@@ -36,7 +36,7 @@ async def main():
             await shot(pg,'03-add-park',scheme,w)
             await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000)
             await shot(pg,'04-plan-your-day',scheme,w)
-            await pg.click('#setupGo');await pg.wait_for_timeout(900)
+            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(900)
             await shot(pg,'05-home-visit',scheme,w)
             await pg.click('#hVis [data-edit="2026-12-19/epic-universe"]');await pg.wait_for_timeout(700)
             await shot(pg,'05b-edit-visit',scheme,w)

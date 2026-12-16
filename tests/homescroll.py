@@ -14,7 +14,7 @@ async def main():
         await pg.clock.install(time=datetime.datetime.fromisoformat('2026-12-14T10:00:00-05:00'))
         await pg.add_init_script(SEED);await pg.route('**/*',route);await pg.goto(URL);await pg.wait_for_timeout(2500)
         await pg.click('#hAddV');await pg.wait_for_timeout(700);await pg.click('#hPage [data-d="2026-12-19"]');await pg.wait_for_timeout(300)
-        await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000);await pg.click('#setupGo');await pg.wait_for_timeout(1200)
+        await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000);await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1200)
         pos=lambda:pg.evaluate("[document.getElementById('hWeek').getBoundingClientRect().top,document.querySelector('.tlh').getBoundingClientRect().top,document.querySelector('.tl li').getBoundingClientRect().top]")
         a=await pos();await pg.evaluate("document.getElementById('hVis').scrollTop=400");await pg.wait_for_timeout(200);z=await pos()
         check(await pg.evaluate("document.getElementById('hVis').scrollTop")>300,'the stops scroll')

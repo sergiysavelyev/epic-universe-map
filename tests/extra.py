@@ -39,7 +39,7 @@ async def main():
         await pg.click('[data-extra="early"]');await pg.wait_for_timeout(200)
         check(await pg.get_attribute('[data-extra="early"]','aria-pressed')=='true' and 'Before opening · 8:00 AM' in await pg.inner_text('#setupBody'),'choosing it moves the arrival an hour earlier')
         await pg.screenshot(path='extra_setup.png')
-        await pg.click('#setupGo');await pg.wait_for_timeout(1500)
+        await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
         steps=await pg.evaluate("__map.STEPS.map((s,k)=>({id:__map.STOPS[k].id,time:s.time}))")
         print('  before:',t0[:4],' after:',[s['time']+' '+s['id'] for s in steps[:6]])
         check(mins(steps[1]['time'])<600,'the first ride is before regular opening')

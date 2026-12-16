@@ -405,7 +405,7 @@ button:active{transform:scale(.96)}
   --aurora:radial-gradient(70% 45% at 10% -5%,light-dark(rgba(110,120,255,.22),rgba(99,102,241,.5)),transparent 70%),radial-gradient(55% 40% at 105% 35%,light-dark(rgba(34,190,220,.16),rgba(6,182,212,.26)),transparent 70%),radial-gradient(80% 50% at 40% 110%,light-dark(rgba(170,110,255,.16),rgba(168,85,247,.36)),transparent 70%)}
 body{background:var(--bg)}
 /* no close buttons: every pop-up swipes away (they stay for keyboards and screen readers via Escape) */
-#infoX,#popX,#findX,#setupX{display:none!important}
+#infoX,#popX,#findX,#setupX{display:none!important}#setupGo[hidden]{display:none!important}
 #info .grab{width:38px;height:5px;background:var(--line);border-radius:3px}
 /* top bar: fits without scrolling; side controls sit lower right, above the stop bar */
 .layers{width:auto;right:0;left:0;overflow:visible;justify-content:flex-start;padding:4px 12px 12px}
@@ -5161,8 +5161,27 @@ const hhmm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v)%
 function openSetup(first,newDay){DRAFT={sr:new Set(SETUP.sr||[]),rides:new Set(SETUP.rides),arrival:SETUP.arrival,riderIn:SETUP.riderIn,needs:(SETUP.needs||[]).slice(),mode:MODE,first:!!first,date:VDAY.date,newDay:false,food:Object.assign({},SETUP.food),fsvc:'all',fres:SETUP.food.at!==null,fat:SETUP.food.at,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,extra:Object.assign({},SETUP.extra),adds:(SETUP.adds||[]).slice(),flash:null,page:'hub',q:'',pend:null};if(newDay)draftNewDay();dayBan.hidden=true;
   info.classList.remove('open');pop.style.display='none';findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');closeLayers();
   setupGo.textContent=first||DRAFT.newDay?'Plan my day':'Update plan';
-  setupEl.hidden=false;drawSetup();setupBody.scrollTop=0;document.getElementById('setupH').focus()}
-function closeSetup(){setupEl.hidden=true;DRAFT=null;if(SETUP_FRESH){SETUP_FRESH=false;saveSetup()}setupChip.focus()}
+  setupEl.hidden=false;drawSetup();DRAFT._k=draftKey(DRAFT);DRAFT._snap=planSnap();setupBody.scrollTop=0;document.getElementById('setupH').focus()}
+/* My day saves as you go (Sergiy 2026-12-16: no Update button): each change is applied a moment after it is made.
+   The first plan of a visit and Start over still wait for their button. */
+const draftKey=D=>JSON.stringify([[...D.rides].sort(),[...D.sr].sort(),D.arrival,D.riderIn,D.needs,D.mode,draftFood(),D.arriveAt,D.extra,D.adds,D.date]);
+let LIVET=0;function liveSave(now){clearTimeout(LIVET);LIVET=0;const D=DRAFT;if(!D||D.first||D.newDay)return;
+  if(!now){LIVET=setTimeout(()=>liveSave(true),350);return}const k=draftKey(D);if(k===D._k)return;commitSetup(true);D._k=draftKey(D);D._live=true;
+  if(window.HOME&&HOME.redraw)HOME.redraw()}
+// what changed while My day was open, said once when it closes ("Plan updated: added …")
+const planSnap=()=>({rides:SETUP.rides.slice(),food:JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food)),adds:(SETUP.adds||[]).slice(),arrival:SETUP.arrival,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,date:VDAY.date,label:PLANSETUP.dayLabel(VDAY.date,TODAY())});
+function planMsg(S0){const done=new Set(Object.keys(DONEID)),rides=SETUP.rides,adds=SETUP.adds||[],nm=id=>(CSTEPS[CIDX[id]]||{}).short||id;
+  if(S0.date!==VDAY.date)return `Switched from ${S0.label} to ${PLANSETUP.dayLabel(VDAY.date,TODAY())}.`;
+  const df=PLANSETUP.diff(S0.rides.filter(id=>!done.has(id)),rides.filter(id=>!done.has(id))),bits=[];
+  if(S0.food!==JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food))&&rides.includes(MEALID))bits.push(PLANSETUP.summary(PACK,[MEALID],SETUP.food));
+  if(df.added.length)bits.push('added '+df.added.map(nm).join(', '));if(df.removed.length)bits.push('removed '+df.removed.map(nm).join(', '));
+  const pn=a=>a.filter(x=>!x.again).map(x=>x.name),pb=pn(S0.adds),pa=pn(adds),pAdd=pa.filter(x=>!pb.includes(x)),pRm=pb.filter(x=>!pa.includes(x));
+  if(pAdd.length)bits.push('added '+pAdd.join(', '));if(pRm.length)bits.push('removed '+pRm.join(', '));
+  for(const id of new Set([...adds,...S0.adds].filter(x=>x.again).map(x=>x.again))){const n=PLANSETUP.rideTimes(adds,id);if(n!==PLANSETUP.rideTimes(S0.adds,id)&&rides.includes(id))bits.push(`${nm(id)} ${n===1?'once':n+' times'}`)}
+  if(S0.arrival!==SETUP.arrival)bits.push('arriving by '+ARR.label.toLowerCase());const at=Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null;
+  if(S0.arriveAt!==at)bits.push(at===null?'arriving before opening':'arriving at '+fmt(at));
+  return bits.length?'Plan updated: '+bits.join('; ')+'.':''}
+function closeSetup(){if(LIVET)liveSave(true);const D=DRAFT;if(D&&D._live&&D._snap){const m=planMsg(D._snap);if(m){say(m);sayClear(7000)}}setupEl.hidden=true;DRAFT=null;if(SETUP_FRESH){SETUP_FRESH=false;saveSetup()}setupChip.focus()}
 /* food stop picker inside the setup sheet */
 function draftFood(){const D=DRAFT;return D?Object.assign({},D.food,{at:D.fres?D.fat:null}):SETUP.food}
 function waitTag(p){const x=liveFood(p),w=x&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;
@@ -5356,7 +5375,8 @@ function drawSetup(keep){const D=DRAFT,pg=D.page||'hub',y=setupBody.scrollTop;
   const fl=setupBody.querySelector('.flash');if(fl){fl.scrollIntoView({block:'center'});setTimeout(()=>fl.classList.remove('flash'),1600)}
   const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood(),D.adds);setupGo.disabled=!ids.length&&!(pg==='where'&&D.pend);
   if(pg==='where'&&D.pend){if(D.golab===undefined)D.golab=setupGo.textContent;setupGo.textContent=(D.adds||[]).some(y=>y.id===D.pend.id)?'Move':'Add'}
-  else if(D.golab!==undefined){setupGo.textContent=D.golab;D.golab=undefined}}
+  else if(D.golab!==undefined){setupGo.textContent=D.golab;D.golab=undefined}
+  setupGo.hidden=!(D.first||D.newDay||(pg==='where'&&D.pend))}
 // tapping the chosen food place again goes back to "Any food spot"
 let foWas=false;setupBody.addEventListener('pointerdown',e=>{const l=e.target.closest('label.fopt');foWas=!!(l&&l.querySelector('input:checked')&&l.querySelector('input').value)});
 setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closest('label.fopt');if(fo&&foWas){foWas=false;e.preventDefault();DRAFT.food.place=null;DRAFT.fres=false;drawSetup('[name="fplace"][value=""]');return}
@@ -5412,7 +5432,7 @@ function pendPlace(after){const x=DRAFT&&DRAFT.pend;if(!x)return null;const base
 function addNow(x){const had=(SETUP.adds||[]).some(y=>y.id===x.id);commitSetup();const k=STOPS.findIndex(st=>st.id===x.id);
   if(k>0){pick(k);info.scrollTo({top:0});say(`${had?'Moved':'Added'} ${STEPS[k].short}: stop ${k}, around ${STEPS[k].time}.`);sayClear(6000)}}
 function setupGoTap(){if(DRAFT&&DRAFT.page==='where'&&DRAFT.pend){const x=DRAFT.pend;pendPlace(x.after||'');addNow(x);return}commitSetup()}
-function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.date!==VDAY.date,oldLabel=PLANSETUP.dayLabel(VDAY.date,TODAY());
+function commitSetup(live){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.date!==VDAY.date,oldLabel=PLANSETUP.dayLabel(VDAY.date,TODAY());
   if(dayChanged){if(D.newDay&&D.date===VDAY.date){try{localStorage.removeItem(doneKey())}catch(e){}}
     const oldDate=VDAY.date;VDAY={v:1,date:D.date,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(D.date);syncDone();setHours();pullSchedule();if(window.HOME&&oldDate!==D.date)HOME.dayMoved(PACK.id,oldDate,D.date);
     if(D.newDay&&CAR){CAR=null;try{localStorage.removeItem('epicCar')}catch(e){}_pp=null}lastDone=null;toast.classList.remove('show')}
@@ -5425,9 +5445,10 @@ function commitSetup(){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.d
     if(ai>=0){const want=new Set(keep.concat(STOPS.slice(1,ai+1).map(st=>st.id)));keep=STOPS.map(st=>st.id).filter(id=>want.has(id)&&DONEID[id]===undefined)}}  // smart standby keeps the order the visitor saw before a stop they placed
   const exChanged=JSON.stringify(D.extra)!==JSON.stringify(SETUP.extra);SETUP=Object.assign({},SETUP,{sr:PACK.singleRider?[...D.sr].filter(id=>(ATTR[id]||{}).singleRider):[],rides,arrival:D.arrival,riderIn:D.riderIn,needs:PLANSETUP.normalizeNeeds(PACK,D.needs),food,arriveAt:D.arriveAt,extra:PLANSETUP.normalizeExtra(PACK,D.extra),adds,keep});SETUP_FRESH=false;saveSetup();if(exChanged){setHours();applyArrival()}
   if(addsChanged)applyAdds();
-  if(arrChanged)applyArrival();if(foodChanged||arrChanged)applyFood();setupEl.hidden=true;DRAFT=null;PLANINFO.next=undefined;
+  if(arrChanged)applyArrival();if(foodChanged||arrChanged)applyFood();if(!live){setupEl.hidden=true;DRAFT=null}PLANINFO.next=undefined;
   if(modeChanged)setMode(D.mode);else{replan();render();focus(S.step)}
   if(dayChanged){let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}
+  if(live){const sum=document.getElementById('setupSum');if(sum)sum.textContent=PLANSETUP.summary(PACK,draftIds(),draftFood(),D.adds);return}
   const nm=id=>(CSTEPS[CIDX[id]]||{}).short||id;const df=PLANSETUP.diff(before.filter(id=>!done.has(id)),rides.filter(id=>!done.has(id)));let m;
   if(first)m=`Your plan: ${PLANSETUP.summary(PACK,rides,SETUP.food,adds)}. Change it any time from My day.`;
   else if(D.newDay)m=`New day, ${PLANSETUP.dayLabel(VDAY.date,TODAY())}: ${PLANSETUP.summary(PACK,rides,SETUP.food,adds)}.${Object.keys(DONEID).length?'':' Nothing done yet.'}`;
@@ -5465,6 +5486,7 @@ function addTo(d,adds,rides,riderIn,after){const k=addKind(d);if(!k)return {no:t
   const n=PLANSETUP.rideTimes(adds,a.id);if(n>=PLANSETUP.MAX_RIDES)return {no:true,msg:`${a.name} is already planned ${n} times.`};
   if(after)return {adds:PLANSETUP.insertStop(adds,{id:'again:'+a.id+':'+(n+1),again:a.id},after),rides,id:'again:'+a.id+':'+(n+1),msg:`${a.name} added again: ride ${n+1}.`};
   return {adds:PLANSETUP.setRideTimes(adds,a.id,n+1),rides,id:'again:'+a.id+':'+(n+1),msg:`${a.name} added again: ride ${n+1}.`}}
+setupBody.addEventListener('change',()=>liveSave());setupBody.addEventListener('click',()=>liveSave());
 setupGo.onclick=setupGoTap;document.getElementById('setupX').onclick=closeSetup;setupChip.onclick=()=>openSetup(false);
 setupEl.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.id!=='sq'){e.preventDefault();if(!setupBack())closeSetup()}});
 setupEl.addEventListener('click',e=>{if(e.target===setupEl)closeSetup()});
@@ -5780,7 +5802,7 @@ const setupEl=$('setup');
 function openMyDay(v,fresh){if(!M||!v)return;M.openDay(v.date);setupEl.classList.add('over');M.openSetup(!!fresh)}
 // a new visit goes straight into planning (Sergiy: otherwise people miss those steps); the note shows once the sheet closes
 let afterPlan='';new MutationObserver(()=>{if(setupEl.hidden&&afterPlan){const m=afterPlan;afterPlan='';if(!home.hidden)say(m)}}).observe(setupEl,{attributes:true,attributeFilter:['hidden']});
-new MutationObserver(()=>{if(setupEl.hidden)setupEl.classList.remove('over')}).observe(setupEl,{attributes:true,attributeFilter:['hidden']});
+new MutationObserver(()=>{if(setupEl.hidden){setupEl.classList.remove('over');if(!home.hidden)draw()}}).observe(setupEl,{attributes:true,attributeFilter:['hidden']});
 page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG||b.id==='hBack')return;
   if(b.dataset.pick){const d=PG.date,park=b.dataset.pick;V=PARKVISITS.add(V,d,park);saveV();focusDay(d);popId=d+'/'+park;draw();closePage();buzz();
     const msg=`${parkOf(park).short} on ${dLabel(d)}. Tap it to open your plan.`,v=PARKVISITS.on(V,d).find(x=>x.park===park);
@@ -5816,7 +5838,7 @@ window.addEventListener('popstate',()=>{if(location.hash==='#map'){showMap();if(
 const homeB=$('lyHome');if(homeB)homeB.onclick=goHome;
 // a date changed from the plan's own sheet moves its visit too (old progress stays under the old date)
 window.HOME={toMap(){if(!home.hidden||location.hash!=='#map'){if(location.hash==='#visit')history.replaceState({v:'map'},'','#map');else if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap()}},dayMoved(park,from,to){const old=PARKVISITS.on(V,from).find(v=>v.park===park);V=PARKVISITS.add(V,to,park);
-  if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome,openShared(t){return openShared(t)}};
+  if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome,redraw(){if(!home.hidden)drawVisits()},openShared(t){return openShared(t)}};
 // Android app: Back closes what is open first (map pop-ups and sheets one at a time), then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(App&&App.addListener)App.addListener('backButton',()=>{if(ABOUT.close())return;if(M&&(home.hidden||M.arOn||M.recapOpen||M.setupOpen)&&M.closeTop())return;if(!page.hidden){closePage();return}

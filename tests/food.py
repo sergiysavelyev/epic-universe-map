@@ -19,7 +19,7 @@ async def loaded(pg):
     await pg.wait_for_timeout(1200)
 step=lambda pg: pg.evaluate("(()=>{const k=__map.STOPS.findIndex(s=>s.id==='lunch');return k<0?null:Object.assign({k,xy:__map.STOPS[k].xy,ids:__map.STOPS.map(s=>s.id)},__map.STEPS[k])})()")
 async def setup(pg): await pg.click('#lySetup');await pg.wait_for_timeout(300);await mday(pg,'meal');await pg.locator('#foodBox').scroll_into_view_if_needed()
-async def go(pg): await pg.click('#setupGo');await pg.wait_for_timeout(2000)
+async def go(pg): await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(2000)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
