@@ -50,7 +50,7 @@ async def main():
         await pg.click('[name="stay"][value="universal"]',force=True);await pg.wait_for_timeout(200)
         await pg.click('[name="arr"][value="drive"]',force=True);await pg.wait_for_timeout(200)
         await pg.screenshot(path='extra_setup.png')
-        await pg.click('#setupGo');await pg.wait_for_timeout(1500)
+        await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
         steps=await pg.evaluate("__map.STEPS.map((s,k)=>({id:__map.STOPS[k].id,time:s.time}))")
         print('  before:',t0[:4],' after:',[s['time']+' '+s['id'] for s in steps[:6]])
         check(mins(steps[1]['time'])<600,'the first ride is before regular opening')

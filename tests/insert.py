@@ -44,12 +44,12 @@ async def main():
             nm=await place(pg,'starbucks',3)
             txt=await pg.inner_text('#setupBody')
             check(await pg.evaluate("document.getElementById('setup').dataset.page")=='meal' and 'Starbucks' in txt and f'After {n3}' in txt,f'[{mode}] Meal lists Starbucks under snacks, after {n3}')
-            await pg.click('#setupGo');await pg.wait_for_timeout(1200)
+            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1200)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check(ids[3]==a3 and ids[4].startswith('place:starbucks') and (mode=='standby' or ids[5]==a4),f'[{mode}] Starbucks is stop 4, right after {n3}')
             # a second stop in the same spot goes before Starbucks
             await pg.click('#lySetup');await pg.wait_for_timeout(400)
-            nm=await place(pg,'shop',3);await pg.click('#setupGo');await pg.wait_for_timeout(1200)
+            nm=await place(pg,'shop',3);await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1200)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check(ids[3]==a3 and ids[4].startswith('place:') and not ids[4].startswith('place:starbucks') and ids[5].startswith('place:starbucks'),f'[{mode}] {nm} goes in the same spot, before Starbucks')
             # move Starbucks: tap it under Meal's snacks and pick another spot
@@ -57,7 +57,7 @@ async def main():
             await pg.click('[data-where^="place:starbucks"]');await pg.wait_for_timeout(300)
             check(await pg.get_attribute('.wopt[aria-pressed="true"]','data-after')==ids[4],f'[{mode}] its current spot is ticked')
             a1=await pg.evaluate("__map.STOPS[1].id");await pg.click(f'.wopt[data-after="{a1}"]');await pg.wait_for_timeout(300)
-            await pg.click('#setupGo');await pg.wait_for_timeout(1200)
+            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1200)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check(ids[1]==a1 and ids[2].startswith('place:starbucks'),f'[{mode}] moved: Starbucks is now right after stop 1')
             # survives a reload
@@ -75,7 +75,7 @@ async def main():
             check(await pg.is_checked('input[name=fplace][value=""]'),f'[{mode}] tapping it again goes back to Any food spot')
             await pg.click('label.swrow');await pg.wait_for_timeout(200)
             check(await pg.locator('#foodBox').count()==0 and not await pg.is_checked('label.swrow input[data-id="lunch"]'),f'[{mode}] the meal switch turns the meal stop off')
-            await pg.click('#setupGo');await pg.wait_for_timeout(1200)
+            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1200)
             check('lunch' not in await pg.evaluate("__map.STOPS.map(s=>s.id)"),f'[{mode}] and the plan has no meal stop')
             check(not errs,f'[{mode}] no page errors {errs[:2]}')
             await ctx.close()

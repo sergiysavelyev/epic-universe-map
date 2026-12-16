@@ -71,7 +71,7 @@ async def main():
         check('Not for your group' in row,'wheelchair need marks a transfer ride')
         car=await pg.evaluate("document.querySelector('[data-id=\"carousel\"]').closest('label').innerText")
         check('Ask the ride attendant' in car,'unclear rides say to ask the attendant')
-        await pg.click('#setupGo');await pg.wait_for_timeout(1500)
+        await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
         ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
         check('stardust' not in ids and 'yoshi' in ids,'plan leaves out rides that need a transfer')
         check(await pg.evaluate("__map.SETUP.needs")==['chair'],'needs saved with the picks')

@@ -29,7 +29,7 @@ async def main():
                 await pg.reload();await loaded(pg)
                 check(not await pg.is_visible('#setup'),'picker does not nag after closing once')
                 check(len(await ids(pg))==15,'default plan has every stop')
-                await pg.click('#lySetup');await mday(pg,'arrive');await pg.click('label.sopt:has(input[name="arr"][value="rideshare"])');await pg.click('#setupGo');await pg.wait_for_timeout(1500)
+                await pg.click('#lySetup');await mday(pg,'arrive');await pg.click('label.sopt:has(input[name="arr"][value="rideshare"])');await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
                 meta=await pg.evaluate("__map.STEPS[0].meta");print('rideshare meta:',meta)
                 import re
                 check(bool(re.search(r'about \d+ m from the Ride Share area',meta)),'rideshare: walk measured from the mapped Ride Share area')
@@ -45,7 +45,7 @@ async def main():
             summ=await pg.inner_text('#setupSum');check(summ.startswith('5 rides'),f'height filter summary: {summ}')
             await mday(pg,'arrive');await pg.click('label.sopt:has(input[name="arr"][value="helios"])');await mday(pg);await pg.click('.seg label:has(input[value="standby"])');await mday(pg,'rides')
             await pg.screenshot(path=f'picker_{name}_chosen.png',full_page=False)
-            await pg.click('#setupGo');await pg.wait_for_timeout(2500)
+            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(2500)
             got=await ids(pg);print('plan:',got)
             check(set(got)=={'start','wing','ministry','mario','mine','werewolf','lunch'},'plan holds exactly the chosen stops')
             check(await pg.evaluate("__map.STOPS[0].xy.join()")=='293,394','starts at the Helios Grand entrance')
@@ -62,7 +62,7 @@ async def main():
             check(await pg.is_disabled(f'[data-id="{first}"]'),f'finished stop {first} is locked in the picker')
             drop=[x for x in ['mine','mario','werewolf'] if x!=first][0]
             await pg.click(f'label.sit:has([data-id="{drop}"])');await pg.click('label.sit:has([data-id="yoshi"])')
-            await pg.click('#setupGo');await pg.wait_for_timeout(2500)
+            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(2500)
             got=await ids(pg);msg=await pg.inner_text('#gpsmsg');print('after swap:',got,'|',msg)
             check(first in got and drop not in got and 'yoshi' in got,'re-planned: kept the finished ride, dropped one, added Yoshi')
             check('Plan updated' in msg,'tells you what changed')
@@ -77,7 +77,7 @@ async def main():
             await pg.click('#lySetup');await mday(pg,'rides');await pg.click('[data-h="0"]');await pg.click('[data-preset="all"]')
             for x in ['drr','wing']: await pg.click(f'label.sit:has([data-id="{x}"])')
             await mday(pg,'arrive');await pg.click('label.sopt:has(input[name="arr"][value="drive"])');await mday(pg);await pg.click('.seg label:has(input[value="express"])')
-            await pg.click('#setupGo');await pg.wait_for_timeout(2000)
+            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(2000)
             got=await ids(pg);check(got[0]=='start' and 'drr' not in got and 'wing' not in got and (first in got),'Express plan drops left-out stops, keeps finished')
             times=await pg.evaluate("__map.STEPS.map(s=>s.time)");print('express times:',list(zip(got,times)))
             k=got.index('fyre') if 'fyre' in got else -1

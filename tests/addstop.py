@@ -21,7 +21,7 @@ async def add_starbucks(pg,which):
     check(await pg.evaluate("document.getElementById('setup').dataset.page")=='where','the Where in your day page opens')
     check(await pg.locator('[data-after=""][aria-pressed="true"]').count()==1,'Where it fits best is the default')
     lab=await pg.inner_text('#setupGo');print('  footer:',lab)
-    await pg.click('#setupGo');await pg.wait_for_timeout(1500)
+    await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
     return lab
 async def main():
     async with async_playwright() as p:
@@ -46,9 +46,9 @@ async def main():
             lab=await add_starbucks(pg,0);own3=await pg.evaluate(OWN)
             check(lab=='Move' and sorted(own3)==sorted(own2),f'[{mode}] picking one already in the day says Move and keeps one of each')
             check(await pg.evaluate("JSON.parse(localStorage.getItem('parkSetup:epic-universe')).adds.length")==2,f'[{mode}] saved on the phone')
-            # the footer is Update plan again on other pages
+            # other pages have no button: My day saves as you go
             await pg.click('#lySetup');await pg.wait_for_timeout(400);await mday(pg,'stops')
-            check(await pg.inner_text('#setupGo')=='Update plan',f'[{mode}] footer is Update plan elsewhere')
+            check(not await pg.is_visible('#setupGo'),f'[{mode}] no Update button elsewhere (saves as you go)')
             await pg.keyboard.press('Escape');await pg.wait_for_timeout(300)
             check(not errs,f'[{mode}] no page errors '+str(errs[:3]))
             await ctx.close()

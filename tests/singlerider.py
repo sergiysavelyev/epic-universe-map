@@ -48,7 +48,7 @@ async def main():
         check(await pg.locator('[data-ssr="drr"]').count()==0,'no button on a ride without a single rider line')
         for id in ('ministry','mine','stardust'): await pg.click(f'[data-ssr="{id}"]');await pg.wait_for_timeout(120)
         check(await pg.get_attribute('[data-ssr="ministry"]','aria-pressed')=='true','tapping turns it on for that ride')
-        await pg.click('#setupGo');await pg.wait_for_timeout(1500)
+        await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
         check(sorted(await pg.evaluate("__map.SETUP.sr"))==['mine','ministry','stardust'],'per-ride choice saved')
         mi=await pg.evaluate(STEP+"('ministry')");mc=await pg.evaluate(STEP+"('mine')");sd=await pg.evaluate(STEP+"('stardust')");ww=await pg.evaluate(STEP+"('werewolf')");print('ministry:',mi['meta']);print('mine:',mc['meta']);print('stardust:',sd['meta'])
         check(mi['badge']=='Single rider' and 'estimate: about a third of standby' in mi['meta'] and 'standby posted 90' in mi['meta'],'no posted single rider wait: about a third of standby, labelled an estimate')
