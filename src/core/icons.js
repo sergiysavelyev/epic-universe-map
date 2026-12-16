@@ -1,49 +1,63 @@
 /* Parkloop's own icon set: drawn for this app (no third-party icon packs; Sergiy 2026-12-16).
- * 24 x 24 grid, 2 px round strokes in currentColor, so one set reads the same on the stop strip, the map Search,
- * My day and Home. No DOM: PARKICON.svg(name, size) returns markup; PARKICON.inner(name) returns just the shapes.
- * Same file for the web app and the mobile apps.
+ * Line art in the style Sergiy picked (2026-12-16, from his roller coaster sample): thin round strokes, a little detail.
+ * Drawn on a 48 x 48 grid; inner() scales it into the 24 x 24 boxes the app uses, so a wrapper stroke-width
+ * is in 48-grid units (2 = the standard line). currentColor throughout, so one set reads the same on the stop strip,
+ * the map Search, My day and Home. No DOM: PARKICON.svg(name, size) returns markup; PARKICON.inner(name) the shapes;
+ * PARKICON.art(name) the raw 48-grid shapes (the map canvas draws those). Same file for the web app and the mobile apps.
  */
 const PARKICON = (() => {
+const GRID = 48;
 const P = {
-  // a coaster: one smooth wave, low at both ends, with a small car just over the top
-  ride: '<path d="M1.5 20C8.3 20 5.2 10.5 12 10.5S15.7 20 22.5 20"/><g transform="translate(13.80 10.78) rotate(19.4)" fill="currentColor" stroke="none"><rect x="-3.7" y="-5.90" width="7.4" height="3.4" rx="1.1"/><circle cx="-2.3000000000000003" cy="-2.00" r="1"/><circle cx="2.3000000000000003" cy="-2.00" r="1"/></g>',
-  // a show: a star with two sparkles
-  show: '<path d="M11 3.8 13.3 9.4l6 .4-4.6 3.9 1.5 5.9L11 16.4l-5.2 3.2 1.5-5.9-4.6-3.9 6-.4z"/><path d="M20 2.5v3M18.5 4h3"/>',
-  // fork and knife
-  food: '<path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v5M8 11v10M18 21V3c-2.4 1.2-3.5 4-3.5 7.5V14H18"/>',
+  // a coaster: twin rails, a car with two riders on the first hill, a loop, a second hill, the frame on the ground
+  ride: '<g transform="translate(0 -3)"><path d="M2.90 27.22 L3.01 27.06 L3.14 26.87 L3.30 26.63 L3.48 26.35 L3.68 26.04 L3.90 25.71 L4.14 25.36 L4.39 25.00 L4.65 24.64 L4.92 24.28 L5.20 23.93 L5.49 23.59 L5.80 23.27 L6.11 22.98 L6.41 22.73 L6.72 22.50 L7.03 22.28 L7.34 22.07 L7.67 21.87 L8.00 21.68 L8.33 21.51 L8.67 21.34 L9.01 21.19 L9.36 21.06 L9.71 20.94 L10.06 20.83 L10.41 20.74 L10.77 20.67 L11.12 20.62 L11.47 20.58 L11.83 20.56 L12.18 20.56 L12.53 20.58 L12.88 20.61 L13.23 20.65 L13.58 20.71 L13.92 20.79 L14.26 20.88 L14.60 20.99 L14.93 21.10 L15.26 21.24 L15.58 21.38 L15.90 21.54 L16.21 21.72 L16.52 21.90 L16.82 22.10 L17.11 22.31 L17.40 22.54 L17.69 22.77 L17.97 23.02 L18.24 23.27 L18.52 23.54 L18.79 23.82 L19.06 24.10 L19.34 24.40 L19.63 24.72 L19.93 25.09 L20.23 25.50 L20.52 25.93 L20.80 26.37 L21.08 26.81 L21.35 27.26 L21.61 27.70 L21.88 28.12 L22.14 28.53 L22.39 28.91 L22.63 29.25 L22.87 29.55 L23.08 29.79 L23.29 29.99 L23.52 30.17 L23.76 30.36 L24.00 30.52 L24.24 30.66 L24.46 30.79 L24.69 30.89 L24.90 30.98 L25.11 31.05 L25.32 31.09 L25.52 31.13 L25.71 31.14 L25.91 31.14 L26.10 31.12 L26.30 31.08 L26.52 31.02 L26.78 30.93 L27.06 30.82 L27.35 30.67 L27.66 30.50 L27.97 30.30 L28.29 30.09 L28.59 29.86 L28.89 29.61 L29.17 29.36 L29.43 29.09 L29.67 28.83 L29.87 28.56 L30.05 28.29 L30.22 28.00 L30.38 27.67 L30.53 27.32 L30.68 26.94 L30.81 26.54 L30.93 26.12 L31.03 25.70 L31.12 25.26 L31.19 24.82 L31.24 24.38 L31.27 23.95 L31.29 23.53 L31.28 23.12 L31.26 22.73 L31.21 22.33 L31.13 21.90 L31.03 21.45 L30.91 20.98 L30.76 20.50 L30.60 20.02 L30.42 19.55 L30.23 19.10 L30.03 18.67 L29.82 18.27 L29.61 17.91 L29.41 17.60 L29.22 17.34 L29.05 17.16 L28.89 17.01 L28.71 16.88 L28.51 16.77 L28.29 16.67 L28.05 16.59 L27.80 16.52 L27.54 16.47 L27.28 16.45 L27.02 16.44 L26.77 16.45 L26.53 16.47 L26.31 16.52 L26.11 16.57 L25.94 16.64 L25.77 16.72 L25.58 16.84 L25.38 16.98 L25.16 17.16 L24.95 17.37 L24.73 17.60 L24.52 17.85 L24.32 18.11 L24.14 18.40 L23.97 18.69 L23.82 18.99 L23.70 19.29 L23.60 19.59 L23.52 19.89 L23.46 20.21 L23.42 20.57 L23.40 20.96 L23.39 21.39 L23.41 21.83 L23.44 22.30 L23.49 22.77 L23.56 23.26 L23.64 23.75 L23.74 24.25 L23.86 24.74 L23.98 25.22 L24.12 25.70 L24.27 26.15 L24.44 26.61 L24.64 27.08 L24.85 27.57 L25.09 28.06 L25.35 28.56 L25.62 29.06 L25.90 29.55 L26.19 30.03 L26.49 30.50 L26.80 30.96 L27.11 31.38 L27.41 31.79 L27.71 32.16 L28.00 32.50 L28.29 32.81 L28.60 33.10 L28.91 33.38 L29.23 33.65 L29.56 33.90 L29.89 34.14 L30.22 34.36 L30.55 34.55 L30.87 34.73 L31.19 34.89 L31.49 35.02 L31.78 35.13 L32.05 35.22 L32.29 35.28 L32.49 35.32 L32.68 35.33 L32.86 35.33 L33.05 35.31 L33.24 35.28 L33.43 35.23 L33.64 35.16 L33.85 35.07 L34.07 34.97 L34.29 34.86 L34.53 34.73 L34.77 34.58 L35.01 34.43 L35.24 34.29 L35.42 34.15 L35.61 33.99 L35.81 33.79 L36.03 33.55 L36.26 33.29 L36.49 33.00 L36.73 32.70 L36.97 32.39 L37.22 32.08 L37.48 31.77 L37.74 31.47 L38.02 31.18 L38.33 30.91 L38.66 30.67 L38.96 30.49 L39.26 30.34 L39.55 30.22 L39.85 30.13 L40.15 30.06 L40.44 30.02 L40.73 30.00 L41.02 30.01 L41.29 30.03 L41.55 30.07 L41.79 30.12 L42.02 30.19 L42.24 30.26 L42.49 30.34 L42.79 30.47 L43.08 30.64 L43.35 30.82 L43.61 31.01 L43.85 31.21 L44.07 31.41 L44.29 31.60 L44.49 31.80 L44.68 31.99 L44.85 32.16 L45.00 32.31 L45.13 32.44 L45.22 32.52 L45.30 32.59"/><path d="M5.10 28.78 L5.23 28.60 L5.39 28.37 L5.56 28.11 L5.74 27.83 L5.94 27.53 L6.15 27.21 L6.36 26.89 L6.59 26.56 L6.82 26.25 L7.05 25.94 L7.27 25.66 L7.49 25.41 L7.70 25.19 L7.89 25.02 L8.10 24.85 L8.32 24.67 L8.56 24.50 L8.80 24.34 L9.04 24.19 L9.29 24.05 L9.54 23.92 L9.80 23.80 L10.05 23.69 L10.30 23.59 L10.54 23.50 L10.78 23.43 L11.01 23.37 L11.23 23.33 L11.45 23.30 L11.68 23.27 L11.90 23.26 L12.13 23.26 L12.36 23.27 L12.59 23.29 L12.82 23.32 L13.05 23.36 L13.28 23.41 L13.51 23.48 L13.74 23.55 L13.97 23.63 L14.20 23.72 L14.42 23.82 L14.64 23.93 L14.85 24.05 L15.07 24.18 L15.28 24.32 L15.50 24.48 L15.72 24.65 L15.94 24.83 L16.16 25.02 L16.39 25.23 L16.62 25.46 L16.85 25.69 L17.09 25.95 L17.34 26.21 L17.57 26.48 L17.80 26.75 L18.03 27.06 L18.27 27.41 L18.52 27.80 L18.77 28.22 L19.04 28.66 L19.31 29.10 L19.59 29.56 L19.87 30.00 L20.17 30.45 L20.48 30.88 L20.80 31.29 L21.15 31.67 L21.51 32.01 L21.85 32.30 L22.19 32.55 L22.53 32.78 L22.88 33.00 L23.24 33.20 L23.61 33.37 L24.00 33.52 L24.39 33.65 L24.79 33.74 L25.20 33.81 L25.62 33.84 L26.05 33.84 L26.47 33.79 L26.90 33.72 L27.33 33.60 L27.75 33.45 L28.18 33.27 L28.60 33.06 L29.03 32.83 L29.45 32.57 L29.86 32.28 L30.27 31.98 L30.66 31.65 L31.04 31.30 L31.41 30.93 L31.75 30.54 L32.07 30.13 L32.35 29.71 L32.60 29.27 L32.83 28.81 L33.03 28.34 L33.22 27.84 L33.39 27.33 L33.54 26.81 L33.67 26.28 L33.78 25.74 L33.86 25.19 L33.93 24.65 L33.97 24.10 L33.99 23.55 L33.98 23.01 L33.94 22.47 L33.88 21.93 L33.78 21.37 L33.66 20.81 L33.51 20.24 L33.33 19.67 L33.14 19.10 L32.93 18.55 L32.70 18.00 L32.45 17.48 L32.19 16.97 L31.91 16.49 L31.61 16.04 L31.30 15.63 L30.95 15.24 L30.57 14.90 L30.16 14.61 L29.74 14.37 L29.30 14.17 L28.85 14.01 L28.39 13.89 L27.93 13.80 L27.47 13.75 L27.02 13.74 L26.57 13.75 L26.13 13.81 L25.69 13.89 L25.27 14.01 L24.86 14.16 L24.46 14.36 L24.09 14.59 L23.72 14.85 L23.37 15.14 L23.03 15.46 L22.71 15.81 L22.40 16.18 L22.11 16.57 L21.84 16.98 L21.59 17.41 L21.37 17.86 L21.17 18.33 L21.01 18.82 L20.88 19.31 L20.79 19.82 L20.73 20.34 L20.70 20.87 L20.69 21.42 L20.71 21.97 L20.75 22.53 L20.81 23.10 L20.89 23.67 L20.99 24.25 L21.10 24.82 L21.23 25.39 L21.38 25.95 L21.55 26.50 L21.73 27.05 L21.93 27.59 L22.15 28.14 L22.40 28.70 L22.67 29.26 L22.96 29.82 L23.26 30.38 L23.58 30.92 L23.90 31.46 L24.24 31.99 L24.58 32.50 L24.93 32.98 L25.28 33.45 L25.64 33.89 L26.00 34.30 L26.36 34.69 L26.75 35.07 L27.14 35.42 L27.54 35.76 L27.95 36.07 L28.36 36.37 L28.78 36.64 L29.20 36.90 L29.62 37.13 L30.04 37.33 L30.46 37.52 L30.88 37.68 L31.29 37.81 L31.71 37.92 L32.15 37.99 L32.58 38.03 L33.01 38.03 L33.42 37.98 L33.82 37.91 L34.20 37.81 L34.56 37.69 L34.91 37.55 L35.25 37.40 L35.57 37.24 L35.87 37.07 L36.17 36.89 L36.46 36.71 L36.76 36.51 L37.10 36.26 L37.44 35.97 L37.76 35.66 L38.05 35.34 L38.33 35.02 L38.59 34.69 L38.84 34.38 L39.09 34.07 L39.31 33.79 L39.53 33.53 L39.73 33.31 L39.90 33.13 L40.04 33.01 L40.14 32.93 L40.26 32.86 L40.37 32.80 L40.48 32.76 L40.56 32.73 L40.64 32.71 L40.72 32.70 L40.79 32.70 L40.87 32.70 L40.95 32.71 L41.04 32.72 L41.15 32.75 L41.27 32.78 L41.40 32.82 L41.51 32.86 L41.58 32.89 L41.67 32.94 L41.79 33.02 L41.93 33.13 L42.10 33.26 L42.26 33.41 L42.44 33.57 L42.61 33.74 L42.78 33.90 L42.94 34.06 L43.09 34.22 L43.24 34.36 L43.38 34.50 L43.50 34.61"/><path stroke-width="1.3" d="M6.2 26.2V42M9.4 23.9V42M12.6 23.3V42M15.8 24.4V42M19 27.5V42M31 37.7V42M35 37.4V42M39.4 33.2V42M42.6 33.3V42"/><path d="M3 42H45"/><g transform="translate(12.6 19.4)" stroke-width="1.6"><path d="M-5.6 -1.4V-7a1.2 1.2 0 0 1 2.4 0V-4.4H3.4a2.4 2.4 0 0 1 2.2 1.5l.4 1a.8.8 0 0 1-.7 1.1H-4.8a.8.8 0 0 1-.8-.6z"/><circle cx="-3.2" cy="0.1" r="1" fill="currentColor" stroke="none"/><circle cx="3.2" cy="0.1" r="1" fill="currentColor" stroke="none"/><circle cx="-0.6" cy="-6.6" r="1.3"/><circle cx="2.8" cy="-6.6" r="1.3"/></g></g>',
+  // a stage with its curtains and a star
+  show: '<path d="M6 41H42"/><path d="M8 41V10.5Q24 4.5 40 10.5V41"/><path d="M8 10.5Q10.5 22 9.5 34Q13 30 16 33Q15.5 20 13 11.6"/><path d="M40 10.5Q37.5 22 38.5 34Q35 30 32 33Q32.5 20 35 11.6"/><path d="M24 17.5l2.3 4.7 5.2.8-3.8 3.7.9 5.2-4.6-2.4-4.6 2.4.9-5.2-3.8-3.7 5.2-.8z"/><path d="M14 37H34"/>',
+  // a plate with a fork and a knife
+  food: '<circle cx="24" cy="25" r="11"/><circle cx="24" cy="25" r="7"/><path d="M7 8v8a3 3 0 0 0 6 0V8M10 8v8M10 19v21"/><path d="M38 40V9c-3.2 2-4.6 6.4-4.6 11.5V26H38"/>',
   // a shopping bag
-  shop: '<path d="M5 8h14l-1.2 12.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 11V6.5a3 3 0 0 1 6 0V11"/>',
-  // a map pin
-  place: '<path d="M12 21.5s-7-6.3-7-11.8a7 7 0 0 1 14 0c0 5.5-7 11.8-7 11.8z"/><circle cx="12" cy="9.7" r="2.4"/>',
-  // a park ticket with a tear line
-  start: '<path d="M3 6.5h18V10a2 2 0 0 0 0 4v3.5H3V14a2 2 0 0 0 0-4z"/><path d="M15 8v1.5M15 11.25v1.5M15 14.5V16"/>',
-  lockers: '<rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10M12 14.5v2.5"/>',
-  aid: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M12 7.5v9M7.5 12h9"/>',
+  shop: '<path d="M9.5 16H38.5L41 41.5a1.5 1.5 0 0 1-1.5 1.5H8.5A1.5 1.5 0 0 1 7 41.5z"/><path d="M17 20V13a7 7 0 0 1 14 0v7"/><circle cx="17" cy="20.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="31" cy="20.5" r="1.2" fill="currentColor" stroke="none"/><path d="M12 36.5H36"/>',
+  // a map pin on the ground
+  place: '<path d="M24 41c-6.5-8-12-14.6-12-21.6a12 12 0 0 1 24 0C36 26.4 30.5 33 24 41z"/><circle cx="24" cy="19.5" r="4.6"/><path d="M14 38.5c-4.3.8-7 2-7 3.3 0 2.3 7.6 4.2 17 4.2s17-1.9 17-4.2c0-1.3-2.7-2.5-7-3.3"/>',
+  // a park ticket with a star and a tear line
+  start: '<path d="M6 14h36v6.2a3.8 3.8 0 0 0 0 7.6V34H6v-6.2a3.8 3.8 0 0 0 0-7.6z"/><path stroke-dasharray="2 3" d="M31 16.5v15"/><path d="M18.5 17.8l1.7 3.4 3.8.6-2.7 2.7.6 3.8-3.4-1.8-3.4 1.8.6-3.8-2.7-2.7 3.8-.6z"/>',
+  // a locker bank with a padlock
+  lockers: '<rect x="8" y="6" width="32" height="36" rx="3"/><path d="M24 6v36M8 42v2.5M40 42v2.5"/><path d="M13 11h6M13 14h6M29 11h6M29 14h6"/><path d="M20 24v5M28 24v5"/><rect x="12.5" y="33" width="7" height="4.5" rx="1"/><path d="M14 33v-1.5a2 2 0 0 1 4 0V33"/>',
+  // a first aid case
+  aid: '<rect x="5" y="13" width="38" height="27" rx="4"/><path d="M17 13V9.5A2.5 2.5 0 0 1 19.5 7h9A2.5 2.5 0 0 1 31 9.5V13"/><path d="M21 20h6v4.5h4.5v6H27V35h-6v-4.5h-4.5v-6H21z"/>',
   // a slide with its ladder
-  play: '<path d="M4 21V5M8 21V5M4 9h4M4 13h4M4 17h4M8 5c5 0 7 9 12 16"/>',
-  // an arch
-  gate: '<path d="M2 21h20M4 21V10a8 8 0 0 1 16 0v11M8.5 21v-8a3.5 3.5 0 0 1 7 0v8"/>',
+  play: '<path d="M8 42V12M15 42V12M8 18h7M8 25h7M8 32h7M8 12h7"/><path d="M15 12c5 0 7.5 3.4 10 9.5s6 13.5 14 13.5h3"/><path d="M15 18.8c3.4 0 5 2.4 7 7.6 2.6 6.8 6.8 14.6 17 14.6h3"/><path d="M4 42H44"/>',
+  // an arch between two pillars
+  gate: '<path d="M3 42H45"/><path d="M7 42V18M13 42V18M35 42V18M41 42V18"/><path d="M5 18H15M33 18H43"/><path d="M13 42V27a11 11 0 0 1 22 0v15"/><path d="M8 14h4l-2-5zM36 14h4l-2-5z"/><path d="M13 22c3.5-8 18.5-8 22 0"/><path d="M24 12v3"/>',
   // a flag on a pole
-  landmark: '<path d="M5 22V3M5 4h12l-2.5 4.5L17 13H5"/>',
-  parking: '<rect x="3" y="3" width="18" height="18" rx="5"/><path d="M9.5 17V7h3.5a3 3 0 0 1 0 6H9.5"/>',
-  car: '<path d="M3.5 16.5v-4l2.3-5a1 1 0 0 1 .9-.6h10.6a1 1 0 0 1 .9.6l2.3 5v4z"/><path d="M3.5 12.5h17M5 16.5V19M19 16.5V19M7.5 14.5h.01M16.5 14.5h.01"/>',
-  // two figures, filled (the map's own restroom glyph)
-  restroom: '<circle cx="7.5" cy="4.5" r="1.9" fill="currentColor" stroke="none"/><circle cx="16.5" cy="4.5" r="1.9" fill="currentColor" stroke="none"/><path d="M5.5 8h4v6h-1v7h-2v-7h-1z" fill="currentColor" stroke="none"/><path d="M16.5 8c1.3 0 2 .6 2.3 1.6L20.5 15h-2v6h-4v-6h-2l1.7-5.4C14.5 8.6 15.2 8 16.5 8z" fill="currentColor" stroke="none"/><path d="M12 7v14" stroke-width="1" opacity=".5"/>',
-  // your marker: a heading arrow
-  marker: '<path d="M12 3 19.5 20 12 16l-7.5 4z"/>',
-  // AR: camera corners around a walking arrow
-  ar: '<path d="M4 8.5V5a1 1 0 0 1 1-1h3.5M15.5 4H19a1 1 0 0 1 1 1v3.5M20 15.5V19a1 1 0 0 1-1 1h-3.5M8.5 20H5a1 1 0 0 1-1-1v-3.5"/><path d="M12 16.5v-8M8.8 11.5 12 8.3l3.2 3.2"/>',
-  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.8 1.5H4.2z"/><path d="M10 21h4"/>',
-  share: '<circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="M8.3 10.8l7.4-4M8.3 13.2l7.4 4"/>',
-  info: '<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/>',
-  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
-  cal: '<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9 15l2 2 4-4"/>',
-  walk: '<circle cx="13" cy="4" r="2" fill="currentColor" stroke="none"/><path d="M10 21l2-6 3 3v3M8 12l2-4h4l2 4 2 1M12 8l-1 7"/>'
+  landmark: '<path d="M14 44V5"/><path d="M14 7c5-3 9 3 14 0s9-3 12-1v15c-3-2-7-2-12 1s-9-3-14 0"/><path d="M6 44c2-4 5-6 8-6s6 2 8 6z"/>',
+  // a parking sign
+  parking: '<rect x="8" y="4" width="32" height="30" rx="5"/><path d="M24 34v10M18 44h12"/><path d="M19 27V11h6.5a5 5 0 0 1 0 10H19"/>',
+  // a car from the side
+  car: '<path d="M5 31v-5.5c0-1.4.9-2.6 2.2-3l5-1.5 4.6-6.6a3 3 0 0 1 2.5-1.4h10.2a3 3 0 0 1 2.4 1.2l5.1 6.8 3.7 1.4A3 3 0 0 1 43 24.2V31a1 1 0 0 1-1 1h-3"/><path d="M9 32H5.6M30.5 32H17.5"/><circle cx="13" cy="32" r="4"/><circle cx="35" cy="32" r="4"/><path d="M15.2 21h18.6M24.5 15v6"/>',
+  // two figures and a divider
+  restroom: '<circle cx="14" cy="9.5" r="3.2"/><path d="M10 17h8v12h-2.2v12h-3.6V29H10z"/><circle cx="34" cy="9.5" r="3.2"/><path d="M30.8 17h6.4l3.6 14h-3.6V41h-6.4V31H27.2z"/><path d="M24 6v36"/>',
+  // your heading arrow
+  marker: '<circle cx="24" cy="24" r="19"/><path d="M24 11 33 35 24 30 15 35z"/>',
+  // camera corners around a walking arrow
+  ar: '<path d="M6 15V8a2 2 0 0 1 2-2h7M33 6h7a2 2 0 0 1 2 2v7M42 33v7a2 2 0 0 1-2 2h-7M15 42H8a2 2 0 0 1-2-2v-7"/><path d="M12 30h24"/><path d="M24 34V18M18.5 23 24 17.5l5.5 5.5"/><path d="M17 37c4-1.6 10-1.6 14 0"/>',
+  // a ringing bell
+  bell: '<path d="M12 33V21a12 12 0 0 1 24 0v12l3.5 4h-31z"/><path d="M20 41a4 4 0 0 0 8 0"/><path d="M24 5v4"/><path d="M5.5 14a17 17 0 0 1 5-8M42.5 14a17 17 0 0 0-5-8"/>',
+  // three linked dots
+  share: '<circle cx="12" cy="24" r="5"/><circle cx="36" cy="11" r="5"/><circle cx="36" cy="37" r="5"/><path d="M16.5 21.6l15-8.2M16.5 26.4l15 8.2"/>',
+  // an i in a circle
+  info: '<circle cx="24" cy="24" r="19"/><path d="M24 21v13M20.5 34h7M20.5 21H24"/><circle cx="24" cy="14.5" r="2" fill="currentColor" stroke="none"/>',
+  // a phone
+  phone: '<rect x="13" y="4" width="22" height="40" rx="4"/><path d="M13 11h22M13 36h22M21 7.5h6"/><circle cx="24" cy="40" r="1.4" fill="currentColor" stroke="none"/>',
+  // a calendar with a tick
+  cal: '<rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 18h36M15 5v8M33 5v8"/><path d="M13 25h3M22.5 25h3M32 25h3M13 32h3M22.5 32h3"/><path d="M30 34.5l3 3 5.5-6"/>',
+  // a walking figure
+  walk: '<circle cx="26" cy="8" r="3.6"/><path d="M24 15.5l-4.5 14 7 6V44M19.5 29.5 15 44M24 15.5l-7 3.5-2.5 8M24.5 16l4.5 7 6 2.5"/>'
 };
 // place kinds (map Search, Add a stop) and stop kinds share one icon each
 const KIND = { Ride: 'ride', Show: 'show', Food: 'food', Shop: 'shop', Restroom: 'restroom', Parking: 'parking', Car: 'car', Lockers: 'lockers', 'First aid': 'aid', 'Play area': 'play', Gateway: 'gate', Landmark: 'landmark' };
-const inner = n => P[n] || P[KIND[n]] || P.landmark;
+const art = n => P[n] || P[KIND[n]] || P.landmark;
+const inner = n => `<g transform="scale(${24 / GRID})">${art(n)}</g>`;
 const svg = (n, size, sw) => `<svg width="${size || 22}" height="${size || 22}" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="${sw || 2}" stroke-linecap="round" stroke-linejoin="round">${inner(n)}</g></svg>`;
-return { NAMES: Object.keys(P), KIND, inner, svg, has: n => !!(P[n] || KIND[n]) };
+return { GRID, NAMES: Object.keys(P), KIND, art, inner, svg, has: n => !!(P[n] || KIND[n]) };
 })();
 if (typeof module !== 'undefined') module.exports = PARKICON;

@@ -79,7 +79,7 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 .hweek .wd i .pi{width:18px!important;height:18px!important;border-radius:9px;box-shadow:0 0 0 2px var(--bg),0 1px 4px rgba(0,0,0,.3)}
 .tl li button{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit;padding:0 4px 8px}
 .tl .tm{width:44px;flex:none;text-align:right;font-size:12px;font-weight:600;color:var(--soft);padding-top:8px;font-variant-numeric:tabular-nums}
-.tl .pill{width:48px;flex:none;border-radius:24px;display:flex;justify-content:center;padding-top:12px;color:#fff;position:relative;z-index:1}
+.tl .pill{width:48px;flex:none;border-radius:24px;display:flex;justify-content:center;padding-top:10px;color:#fff;position:relative;z-index:1}
 .tl .tx{min-width:0;padding-top:6px}.tl .tx b{display:block;font-size:16px;font-weight:600}.tl .tx span{display:block;font-size:12px;color:var(--soft);margin-top:2px}
 /* Home: the day's line builds itself top to bottom (transform/opacity only, so nothing moves or scrolls) */
 .tl.build li{animation:tlIn .34s ease-out both;animation-delay:var(--d,0ms)}
@@ -1253,12 +1253,15 @@ function gpsDot(){const g=S.gps,s=P(g.x,g.y,0);if(s[0]===-9999)return null;const
   const id=markNow();PARKMARK.draw(ctx,id,{x:s[0],y:s[1],dir,ring:rp=>circ(rp/k),acc:()=>circ(g.acc),t:!REDUCED&&ANIM.on?ANIM.t:0.6,night:NIGHT});return PARKMARK.box(id,s[0],s[1])}
 function lotInfo(n){const l=PKLOT[n];if(!l)return '';if(l.use==='pickup')return 'Pick-up and drop-off';const a=[];if(l.accessible)a.push(l.accessible+' accessible spaces');else if(l.capacity)a.push(l.capacity+' spaces');if(l.access==='permit'&&!/permit/i.test(n))a.push('permit');return a.join(' · ')}
 const TAPS=[];
-const ICPC={};function ICP(n){if(!ICPC[n])ICPC[n]=[...PARKICON.inner(n).matchAll(/ d="([^"]+)"/g)].map(m=>new Path2D(m[1])).concat([...PARKICON.inner(n).matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map(m=>{const q=new Path2D();q.rect(+m[1],+m[2],+m[3],+m[4]);return q}));return ICPC[n]}
+const ICPC={};function ICP(n){if(!ICPC[n]){const A=PARKICON.art(n),L=[...A.matchAll(/ d="([^"]+)"/g)].map(m=>new Path2D(m[1]));
+  for(const m of A.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)){const q=new Path2D();q.rect(+m[1],+m[2],+m[3],+m[4]);L.push(q)}
+  for(const m of A.matchAll(/<circle cx="([\d.]+)" cy="([\d.]+)" r="([\d.]+)"/g)){const q=new Path2D();q.arc(+m[1],+m[2],+m[3],0,Math.PI*2);L.push(q)}
+  ICPC[n]=L}return ICPC[n]}
 function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const boxes=(seed||[]).map(b=>b.slice(0,4));const put=(x,y,t,font,col,pri)=>{ctx.font=font;const w=ctx.measureText(t).width+8,h=16;const b=[x-w/2,y-h,x+w/2,y];if(b[2]<0||b[0]>W||b[3]<0||b[1]>H)return;for(const o of boxes)if(!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]))return;boxes.push(b);ctx.lineWidth=4;ctx.strokeStyle=NIGHT?'rgba(8,13,30,.88)':'rgba(255,255,255,.95)';ctx.lineJoin='round';ctx.strokeText(t,x,y);ctx.fillStyle=NIGHT?'#dfe7f7':col;ctx.fillText(t,x,y);return b};TAPS.length=0;const tapAt=(b,n,k,xy)=>{if(b)TAPS.push({b,n,k,xy})};
   // Food and Shops layers: every place gets a small icon dot that always shows (names join in when there is room),
   // so turning a layer on shows all of them at any zoom (Sergiy 2026-12-16: shops only showed when zoomed in a lot)
   const dot=(x,y,col,kind,n,k,xy)=>{if(x<-12||y<-12||x>W+12||y>H+12)return;ctx.save();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,9.5,0,7);ctx.fill();ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();
-    ctx.translate(x-5.6,y-5.6);ctx.scale(.47,.47);ctx.strokeStyle='#fff';ctx.lineWidth=2.8;ctx.lineCap='round';ctx.lineJoin='round';for(const q of ICP(kind))ctx.stroke(q);ctx.restore();
+    ctx.translate(x-5.6,y-5.6);ctx.scale(.47*24/PARKICON.GRID,.47*24/PARKICON.GRID);ctx.strokeStyle='#fff';ctx.lineWidth=4.6;ctx.lineCap='round';ctx.lineJoin='round';for(const q of ICP(kind))ctx.stroke(q);ctx.restore();
     const b=[x-10,y-10,x+10,y+10];boxes.push(b);tapAt(b,n,k,xy)};
   {const cd=STOPS[S.step]&&STOPS[S.step].door&&DOORS.find(d=>d.osm===STOPS[S.step].door);if(cd&&cd._scr){const f='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',[x,y]=cd._scr,o=cd._r+6;put(x,y,'Entrance',f,'#1c1c1e')||put(x+o+30,y-o-2,'Entrance',f,'#1c1c1e')||put(x-o-30,y-o-2,'Entrance',f,'#1c1c1e')}}
   STOPS.forEach((s,i)=>{if(i===0||!s._scr)return;const on=i===S.step;if(!on&&!S.all&&cam.s<1.1)return;put(s._scr[0],s._scr[1],STEPS[i].short,on?'600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif':'600 14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',on?'#14211c':'#3b4a43')});
@@ -1664,7 +1667,7 @@ const stripEl=document.getElementById('strip');let stripKey='';
 function capKind(k){const x=STEPS[k],id=STOPS[k]&&STOPS[k].id;if(k===0)return 'start';if(id&&id.indexOf('place:')===0)return x.cat||'place';return x.type==='show'?'show':x.type==='food'?'food':x.type==='go'?'place':'ride'}
 function capCol(k){const kd=capKind(k);return kd==='food'?TC.food:kd==='place'||kd==='start'||kd==='shop'?TC.go:TC[STEPS[k].type]||TC.no}
 function drawStrip(){const key=S.step+'|'+STEPS.map((x,k)=>x.short+x.type+(DONE[k]!==undefined?1:0)).join(',');if(key===stripKey)return;stripKey=key;
-  stripEl.innerHTML=STEPS.map((x,k)=>{const kd=capKind(k),on=k===S.step,dn=DONE[k]!==undefined,col=dn?'#8b8b90':capCol(k),ic=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${CAPI[kd]}</g></svg>`;
+  stripEl.innerHTML=STEPS.map((x,k)=>{const kd=capKind(k),on=k===S.step,dn=DONE[k]!==undefined,col=dn?'#8b8b90':capCol(k),ic=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${CAPI[kd]}</g></svg>`;
     return `<button type="button" role="listitem" class="cap${on?' on':''}${dn?' dn':''}" data-k="${k}" style="background:${col};color:#fff" aria-label="${k}. ${esc(String(x.short).replace(/<[^>]*>/g,''))}${dn?', done':''}"${on?' aria-current="step"':''}>${on?`<span class="ci">${ic}</span><span class="nm">${x.short}</span>`:ic}</button>`}).join('');
   const c=stripEl.querySelector('.cap.on');if(c){const L=c.offsetLeft-(stripEl.clientWidth-c.offsetWidth)/2;stripEl.scrollTo({left:Math.max(0,L),behavior:'auto'})}}
 stripEl.addEventListener('click',e=>{const b=e.target.closest('.cap');if(b){e.stopPropagation();pick(+b.dataset.k);focus(S.step)}});
@@ -1837,7 +1840,7 @@ const DEST=[];{const seen=new Set();const add=(n,k,xy,step)=>{const key=n+'|'+Ma
 function dispName(n,xy){try{const k=PARKNAMES.norm(n);let best=null,bd=40;for(const d of DEST){if(!d.base||(PARKNAMES.norm(d.base)!==k&&PARKNAMES.norm(d.n)!==k))continue;const m=Math.hypot(d.xy[0]-xy[0],d.xy[1]-xy[1]);if(m<bd){bd=m;best=d}}return best?best.n:n}catch(e){return n}}
 const KC={Car:'#1a73e8',Parking:'#55665e',Ride:'#0a84ff',Show:'#6a3fc2',Food:'#8d5a2b',Shop:'#4b2a8a',Restroom:'#0b4a7a',Lockers:'#55665e',"First aid":'#2f8f83','Play area':'#c2185b',Gateway:'#636366',Landmark:'#9a6b00'};
 // Search place icons: Parkloop's own set (src/core/icons.js); Restroom is the map's figure glyph
-const kIcon=k=>PARKICON.svg(k,16,2.2);
+const kIcon=k=>PARKICON.svg(k,16,2.8);
 const findEl=document.getElementById('find'),fq=document.getElementById('fq'),fres=document.getElementById('fres'),custEl=document.getElementById('cust');
 function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short:'Security'):STEPS[S.step-1].short,gps:false}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -2258,8 +2261,8 @@ function waitTag(p){const x=liveFood(p),w=x&&x.queue&&x.queue.STANDBY&&x.queue.S
   if(typeof w==='number'&&parkOpen())return `<span class="ftag lv">${w} min posted wait</span>`;
   if(p.reservations)return `<span class="ftag">Walk-up ~${p.typicalWait} min (est.)</span>`;
   return `<span class="ftag">Line ~${p.typicalWait} min at busy times (est.)</span>`}
-const IMOB=`<svg class="fic" width="16" height="16" viewBox="0 0 24 24" aria-label="Mobile order" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PARKICON.inner('phone')}</g></svg>`,
-  IRES=`<svg class="fic" width="16" height="16" viewBox="0 0 24 24" aria-label="Takes reservations" role="img"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PARKICON.inner('cal')}</g></svg>`;
+const IMOB=`<svg class="fic" width="16" height="16" viewBox="0 0 24 24" aria-label="Mobile order" role="img"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${PARKICON.inner('phone')}</g></svg>`,
+  IRES=`<svg class="fic" width="16" height="16" viewBox="0 0 24 24" aria-label="Takes reservations" role="img"><g fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${PARKICON.inner('cal')}</g></svg>`;
 /* Meal page: when (one row of chips), then where (one plain list). Options only for the place you pick. */
 function foodSection(){const D=DRAFT,f=D.food,m=PLANSETUP.meal(PACK,draftFood(),MEALA),Dn=PACK.dining;
   let h=`<span class="slab" id="fwLab">When</span><div class="chips" role="group" aria-labelledby="fwLab">${(PACK.mealSlots||[]).map(x=>`<button type="button" data-fslot="${x.id}" aria-pressed="${!D.fres&&f.slot===x.id}"${D.fres?' disabled':''}>${esc(x.label)}</button>`).join('')}</div>`;
@@ -2729,13 +2732,13 @@ function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
       h+=`<ol class="tl${bld?' build':''}">`;let nowDone=false;
       L.forEach((x,k)=>{if(nowM!==null&&!nowDone&&tm[k]!==null&&tm[k]>nowM&&k>0){h+=`<li class="nowl" aria-hidden="true"${bld?dl():''}><span>Now</span><i></i></li>`;nowDone=true}
         const dm=dur(k),ht=Math.max(56,Math.min(240,Math.round(dm*PX))),nx=L[k+1],wk=nx?Math.max(1,nx.walk||1):0;
-        h+=`<li class="${x.done?'dn':''}"${bld?dl():''}><button type="button" data-open="${esc(v.id)}" data-stop="${k}" style="min-height:${ht}px"><span class="tm">${esc(x.time)}</span><span class="pill" style="height:${ht}px;background:${x.col}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b><span>${esc(tlMeta(x.meta,k?dm:0))}</span></span></button></li>`;
+        h+=`<li class="${x.done?'dn':''}"${bld?dl():''}><button type="button" data-open="${esc(v.id)}" data-stop="${k}" style="min-height:${ht}px"><span class="tm">${esc(x.time)}</span><span class="pill" style="height:${ht}px;background:${x.col}"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b><span>${esc(tlMeta(x.meta,k?dm:0))}</span></span></button></li>`;
         if(nx)h+=`<li class="gap" aria-hidden="true" style="height:${Math.max(14,Math.min(48,wk*3+8))}px${bld?`;--d:${Math.round(Math.min(q++*TLA_STEP,TLA_MS)-el)}ms`:''}"><i></i>${wk>=2?`<span>${IWALKS} ${wk} min</span>`:''}</li>`});
       h+=`</ol>`}
     return h+`</div>`}).join('')}
 // "~31 min, ~27 in line": time at the stop first, then the line part of it
 const tlMeta=(m,dm)=>{if(!dm)return m;const w=/wait ~(\d+) min/.exec(m),rest=m.split(' · ').filter(t=>t.trim()&&!/^wait ~/.test(t));return [`~${dm} min${w?`, ~${w[1]} in line`:''}`].concat(rest).join(' · ')};
-const IWALKS='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('walk')+'</g></svg>';
+const IWALKS='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('walk')+'</g></svg>';
 const TLA_STEP=65,TLA_MS=1100,REDUCEDH=matchMedia('(prefers-reduced-motion: reduce)').matches;let TLA0=-1e9;
 const tlBuild=()=>{TLA0=performance.now()};
 function draw(){drawWeek();drawVisits()}
