@@ -72,6 +72,11 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 .hweek .wd i{height:20px!important;gap:0!important}.hweek .wd i .pi{width:20px!important;height:20px!important;border-radius:10px;box-shadow:0 1px 4px rgba(0,0,0,.3)}.hweek .wd i .pi+.pi{margin-left:-6px}
 .hweek .wd .sel i .pi{animation:piPop .6s cubic-bezier(.2,1.6,.4,1)}
 @media (prefers-reduced-motion:reduce){.hweek .wd .sel i .pi{animation:none}}
+/* compact week (Sergiy 2026-12-16): smaller month name, no extra row: the park icon sits on the day's corner */
+.hweek{padding:0 0 6px}.hweek .wh h2{font-size:20px}.hweek .wh button{width:40px;height:40px}
+.hweek .wd{margin-top:0}.hweek .wd button{position:relative;min-height:0;padding:2px 0 4px}
+.hweek .wd i{position:absolute;left:50%;bottom:0;margin-left:7px;height:18px!important;pointer-events:none}
+.hweek .wd i .pi{width:18px!important;height:18px!important;border-radius:9px;box-shadow:0 0 0 2px var(--bg),0 1px 4px rgba(0,0,0,.3)}
 .tl li button{position:relative;display:flex;align-items:flex-start;gap:12px;width:100%;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit;padding:0 4px 8px}
 .tl .tm{width:44px;flex:none;text-align:right;font-size:12px;font-weight:600;color:var(--soft);padding-top:8px;font-variant-numeric:tabular-nums}
 .tl .pill{width:48px;flex:none;border-radius:24px;display:flex;justify-content:center;padding-top:12px;color:#fff;position:relative;z-index:1}
@@ -590,7 +595,8 @@ body{background:var(--bg)}
 /* empty home: one clear action, filled in the accent */
 #home .hmid:has(.hvis:empty)~.vadd{background:var(--act);color:var(--onact)}
 #home .hmid:has(.hvis:empty)~.vadd .plus{background:rgba(255,255,255,.22)}
-#home .vadd,#home .hvis:empty~.vadd{flex:none;min-height:72px;flex-direction:row;margin-top:12px}
+#home .vadd,#home .hvis:empty~.vadd{flex:none;min-height:52px;flex-direction:row;margin-top:8px;gap:10px}
+#home .vadd .plus{width:30px;height:30px}#home .vadd .plus svg{width:18px;height:18px}
 #home .hfoot{margin:0;padding-top:12px}
 /* bottom dock (design pass, build 55+): one tab bar within thumb reach, the stop bar above it.
    Type scale: 12 / 14 / 16 / 28 px, weights 400 and 600, spacing on a 4 px grid. */
@@ -2728,7 +2734,7 @@ function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
       h+=`</ol>`}
     return h+`</div>`}).join('')}
 // "~31 min, ~27 in line": time at the stop first, then the line part of it
-const tlMeta=(m,dm)=>{if(!dm)return m;const w=/wait ~(\d+) min/.exec(m),rest=m.split(' · ').filter(t=>!/^wait ~/.test(t));return [`~${dm} min${w?`, ~${w[1]} in line`:''}`].concat(rest).join(' · ')};
+const tlMeta=(m,dm)=>{if(!dm)return m;const w=/wait ~(\d+) min/.exec(m),rest=m.split(' · ').filter(t=>t.trim()&&!/^wait ~/.test(t));return [`~${dm} min${w?`, ~${w[1]} in line`:''}`].concat(rest).join(' · ')};
 const IWALKS='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('walk')+'</g></svg>';
 const TLA_STEP=65,TLA_MS=1100,REDUCEDH=matchMedia('(prefers-reduced-motion: reduce)').matches;let TLA0=-1e9;
 const tlBuild=()=>{TLA0=performance.now()};
