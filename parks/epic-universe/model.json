@@ -20,7 +20,8 @@
     "Hiccup's Wing Gliders": 8,
     "Fyre Drill": 6,
     "Curse of the Werewolf": 8,
-    "The Burning Blade Tavern": 7
+    "The Burning Blade Tavern": 7,
+    "Super Mario Land Building": 8
   },
   "defaultHeights": [
     [
@@ -41,7 +42,7 @@
     ]
   ],
   "ghost": {
-    "_about": "Drawn see-through: walk-through land gates (names matching 'gate'), unnamed upper-level (layer 2) structures, and these footprints by their first data.txt point.",
+    "_about": "Drawn see-through: walk-through land gates (names matching 'gate'), unnamed upper-level (layer 2) structures, and these footprints by their first data.txt point Unnamed upper-level buildings whose OSM ref is in solidRefs are drawn solid.",
     "gate": "Portal",
     "solidGates": [
       "Chronos Portal"
@@ -52,10 +53,13 @@
         309
       ]
     ],
-    "unnamedLayer": "2"
+    "unnamedLayer": "2",
+    "solidRefs": [
+      "Super Mario Land Building"
+    ]
   },
   "style": {
-    "_about": "Colours are sRGB hex. floor: default storey height. show: footprint area (m2) from which a building is a windowless show building with panel joints, unless its land has facade.showFacade. Land options: wallAlt/wallAltShare (second wall finish), roofStyle steep (hipped roofs with real ridges over the rectangles that fit the OSM footprint, on a flat deck), roofRise (max steep roof height), chimneys, showWall/showRoof (plain show box colours), towerRoof, groundTint, facade.plinth and facade.door. Special options: front (themed face of a show building: wall edges near a point), keeps (square towers), towers (round turrets), windmill, needle (spire over a gate). nightWash: floodlight colour after dark for a special's themed parts (front, keeps, towers, windmill); fire: night flames on a windmill's sails.",
+    "_about": "Colours are sRGB hex. floor: default storey height. show: footprint area (m2) from which a building is a windowless show building with panel joints, unless its land has facade.showFacade. Land options: wallAlt/wallAltShare (second wall finish), roofStyle steep (hipped roofs with real ridges over the rectangles that fit the OSM footprint, on a flat deck), roofRise (max steep roof height), chimneys, showWall/showRoof (plain show box colours), towerRoof, groundTint, facade.plinth and facade.door. Special options: front (themed face of a show building: wall edges near a point), keeps (square towers), towers (round turrets), windmill, needle (spire over a gate). nightWash: floodlight colour after dark for a special's themed parts (front, keeps, towers, windmill); fire: night flames on a windmill's sails. terraces (a land building as layered-earth walls with a grass lip, an open courtyard for each OSM inner ring, stepped grass terraces on the rectangles that fit, bushes and plain coloured blocks), peak (a tall stepped hill), mushroom (spotted dome), castle (body with hipped roof, round towers with cone roofs), towers with cone 0 (flat top with battlements), front.crenels (battlements on the themed face), temple (stepped block) and waterfall (falling water on a face). Land zones: palette overrides for a themed area inside a land (near, r).",
     "floor": 4.5,
     "show": 3000,
     "plinth": 0.6,
@@ -197,6 +201,37 @@
         1,
         0.95,
         0.78
+      ],
+      "_look": "Mushroom Kingdom look from the owner's photos (Dec 2026): terraces of layered tan and brown earth with grass tops, round bushes and plain coloured blocks, a spotted mushroom dome, a grey castle with rose cone roofs, a dark battlemented castle face on the kart ride building, and a jungle area with timber huts and a golden stepped temple. Colours picked by eye; generic shapes only, no characters, faces, logos or signs.",
+      "showWall": "#d3c6aa",
+      "showRoof": "#bcb6a8",
+      "zones": [
+        {
+          "name": "Jungle area (Donkey Kong Country)",
+          "_about": "Area estimated from the OSM coaster, rock, water and waterfall features.",
+          "near": [
+            360,
+            750
+          ],
+          "r": 40,
+          "wall": "#8b5e3c",
+          "roof": "#c4a25e",
+          "trim": "#5c3d26",
+          "base": "#6b4a30",
+          "roofStyle": "steep",
+          "roofMax": 400,
+          "roofRise": 3.0,
+          "facade": {
+            "cells": [
+              8
+            ],
+            "w": 1.6,
+            "h": 1.4,
+            "bay": 3.0,
+            "floor": 3.6,
+            "sill": 0.9
+          }
+        }
       ]
     },
     "Magic": {
@@ -395,6 +430,234 @@
       ],
       "needleColor": "#3c3a3a",
       "needleBand": "#a88a52"
+    },
+    "Super Mario Land Building": {
+      "_about": "OSM multipolygon relation/17619743 (ref Super Mario Land Building), drawn with its two open courtyards. Base deck 8 m and terraces are estimated; the peak (a Mount Beanpole style hill), the castle by the entrance pipe and the mushroom dome at the Toadstool Cafe point are placed from the owner's photos and park descriptions, spots and sizes estimated.",
+      "terraces": {
+        "strata": {
+          "colors": [
+            "#dcae6a",
+            "#bf8047",
+            "#d6a35f",
+            "#b37744"
+          ],
+          "band": 1.0,
+          "grass": "#5bb544",
+          "lip": 0.55
+        },
+        "steps": [
+          5.0,
+          4.5,
+          4.0
+        ],
+        "setback": 1.2,
+        "most": 8,
+        "tall": 3,
+        "minSide": 8.0,
+        "share": 0.03,
+        "bush": "#3f9d3a",
+        "blocks": [
+          "#f2b81f",
+          "#3f7fd8",
+          "#c0652f",
+          "#f2b81f"
+        ],
+        "deck": "#d8ccb3",
+        "segment": 13.0
+      },
+      "peak": [
+        [
+          415,
+          693,
+          15,
+          32,
+          5,
+          0,
+          0.8
+        ]
+      ],
+      "mushroom": [
+        448,
+        682,
+        5.5
+      ],
+      "capColor": "#d8443a",
+      "dotColor": "#f7f2e8",
+      "stemColor": "#efe2c6",
+      "castle": {
+        "wall": "#d6d3cc",
+        "trim": "#bdb8ae",
+        "roof": "#e07aa6",
+        "rise": 4.0,
+        "bodies": [
+          [
+            463,
+            653,
+            13,
+            9,
+            17,
+            0
+          ]
+        ],
+        "towers": [
+          [
+            463,
+            653,
+            3.2,
+            25,
+            6
+          ],
+          [
+            456.5,
+            648.5,
+            2.0,
+            19,
+            4.5
+          ],
+          [
+            469.5,
+            648.5,
+            2.0,
+            19,
+            4.5
+          ],
+          [
+            456.5,
+            657.5,
+            2.0,
+            19,
+            4.5
+          ],
+          [
+            469.5,
+            657.5,
+            2.0,
+            19,
+            4.5
+          ]
+        ],
+        "facade": {
+          "cells": [
+            6
+          ],
+          "w": 1.4,
+          "h": 2.4,
+          "bay": 3.4,
+          "floor": 4.0,
+          "sill": 1.0
+        }
+      },
+      "nightWash": "#ffc070",
+      "_nightWash": "After dark the terraces glow warm, like the owner's night photo of the hill (colour picked by eye)."
+    },
+    "Mario Kart: Bowser’s Challenge": {
+      "_about": "Dark stone castle face with battlements on the land side of the ride's show building (north, toward the land) and round battlemented towers; the rest is the plain show box. Spots and heights are estimates from the owner's photo; no face, horns or character shapes.",
+      "wall": "#5e6066",
+      "trim": "#4b4c51",
+      "base": "#45464a",
+      "towerRoof": "#3d3e42",
+      "front": {
+        "near": [
+          445,
+          703
+        ],
+        "r": 40,
+        "crenels": true
+      },
+      "towers": [
+        [
+          416,
+          711,
+          3.0,
+          31,
+          0
+        ],
+        [
+          434,
+          709,
+          3.2,
+          32,
+          0
+        ],
+        [
+          452,
+          714,
+          5.0,
+          37,
+          0
+        ],
+        [
+          466,
+          711,
+          3.2,
+          32,
+          0
+        ],
+        [
+          476,
+          711,
+          2.6,
+          30,
+          0
+        ]
+      ],
+      "nightWash": "#ff9a3c",
+      "_nightWash": "After dark the castle face glows orange (never red: red is the route).",
+      "facade": {
+        "cells": [
+          9
+        ],
+        "w": 1.1,
+        "h": 2.4,
+        "bay": 7.0,
+        "floor": 7.0,
+        "sill": 2.0
+      }
+    },
+    "Mine-Cart Madness": {
+      "_about": "Golden stone temple face toward the jungle courtyard (north) with a stepped temple block and falling water at the x of the OSM waterfall node (node/12678223375); the rest is the plain show box. Spots and heights are estimates from the owner's photo.",
+      "wall": "#d8a646",
+      "trim": "#b98a32",
+      "base": "#8c6a38",
+      "front": {
+        "near": [
+          366,
+          782
+        ],
+        "r": 22
+      },
+      "templeStrata": {
+        "colors": [
+          "#dcae4c",
+          "#c99a3a"
+        ],
+        "band": 1.5,
+        "grass": "#4f9a3c",
+        "lip": 0.5
+      },
+      "temple": [
+        [
+          365,
+          790,
+          14,
+          20,
+          3,
+          0
+        ]
+      ],
+      "waterfall": [
+        [
+          365,
+          781.3,
+          5,
+          11.5,
+          90
+        ]
+      ],
+      "waterColor": "#a9dcec",
+      "foamColor": "#eef9fd",
+      "nightWash": "#ffd27a",
+      "_nightWash": "After dark the temple face glows warm gold."
     }
   },
   "paths": {

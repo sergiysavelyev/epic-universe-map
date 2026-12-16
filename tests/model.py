@@ -1,5 +1,5 @@
 # Checks the built 3D model (park.json) against the park pack:
-# - every building footprint in the model sits on its OpenStreetMap ring (footprints.json) within 0.15 m,
+# - every building footprint in the model sits on its OpenStreetMap ring (footprints.json, with any courtyard holes) within 0.15 m,
 #   both ways (model corners on the OSM outline, OSM corners on the model outline);
 # - object names and extras the app relies on are there;
 # - phone budget: file size and triangle count.
@@ -11,7 +11,9 @@ CX, CY = MODEL.get('origin', [520, 500])
 sys.path.insert(0, 'src'); from load import load
 F, _ = load('src/data.txt')
 FOOT = {}
-for b in json.load(open(os.path.join(PARK, 'footprints.json')))['buildings']: FOOT.setdefault(tuple(b['first']), []).append(b['ring'])
+HOLES = {}   # inner rings (open courtyards) of OSM multipolygons, by id of their outer ring
+for b in json.load(open(os.path.join(PARK, 'footprints.json')))['buildings']:
+    FOOT.setdefault(tuple(b['first']), []).append(b['ring']); HOLES[id(b['ring'])] = b.get('holes', [])
 def cen(r): return (sum(q[0] for q in r) / len(r), sum(q[1] for q in r) / len(r))
 def pick(f):   # same rule as gen.py: rings sharing a first corner go to the outline whose centre is nearest
     rs = FOOT.get(tuple(f['p'][0])); c = cen(f['p'])
@@ -53,9 +55,10 @@ for idx, f in enumerate(blds):
             pts += low
             if len(low) == 2: segs.append(tuple(low))   # bottom edge of a wall
     if not segs: fails.append('B%03d has no ground outline' % idx); continue
-    out = max(ringd(p, ring) for p in pts)
+    rings = [ring] + HOLES[id(ring)]   # courtyard walls stand on the OSM inner rings
+    out = max(min(ringd(p, r) for r in rings) for p in pts)
     # every OSM corner must lie on the model's ground outline (thinning only drops corners within 0.12 m)
-    worst_back = max(min(segd(q, a, b) for a, b in segs) for q in ring)
+    worst_back = max(min(segd(q, a, b) for a, b in segs) for r in rings for q in r)
     WORST[0] = max(WORST[0], out); WORST[1] = max(WORST[1], worst_back)
     if out > 0.15 or worst_back > 0.15:
         fails.append('B%03d %s off its OSM ring: %.2f m out, %.2f m back' % (idx, f['n'] or '(unnamed)', out, worst_back))
