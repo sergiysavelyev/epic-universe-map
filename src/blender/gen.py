@@ -63,6 +63,8 @@ def mat(name, tex=None, color=(1, 1, 1, 1), rough=0.85, metal=0.0):
 # buildings, canopies and portals share one white material; their colours are vertex colours
 mat('MAT_building', None, (1, 1, 1, 1), rough=0.78)
 mat('MAT_dome', None, (1, 1, 1, 1), rough=0.45, metal=0.25)
+# night-lit stone (pack special nightWash): same look by day; the app adds a coloured floodlight glow after dark
+mat('MAT_wash', None, (1, 1, 1, 1), rough=0.78)
 # windows: one shared atlas of generic designs (windows.py), mapped per window quad
 mat('MAT_window', 'windows', rough=0.45)
 for g in ['pave', 'grass', 'rock', 'ground']: mat(g, g, rough=0.95)
@@ -129,8 +131,8 @@ class Mesh:
     """bmesh with a per-face colour: faces are added with a colour, loop colours are filled at the end,
     darkened a little toward the ground (contact shading)."""
     def __init__(self):
-        self.bm = bmesh.new(); self.col = {}; self.uv = {}
-    def face(self, vs, c, want=None, uv=None, mat=0):
+        self.bm = bmesh.new(); self.col = {}; self.uv = {}; self.mat = 0   # material slot for faces added without one
+    def face(self, vs, c, want=None, uv=None, mat=None):
         bm = self.bm
         if want is not None and len(vs) >= 3:
             ax, ay, az = (vs[1][i] - vs[0][i] for i in range(3)); bx, by, bz = (vs[2][i] - vs[0][i] for i in range(3))
@@ -139,7 +141,7 @@ class Mesh:
                 vs = vs[::-1]; uv = uv[::-1] if uv else uv
         try: f = bm.faces.new([bm.verts.new(v) for v in vs])
         except ValueError: return None
-        f.smooth = False; f.material_index = mat; self.col[f] = c
+        f.smooth = False; f.material_index = self.mat if mat is None else mat; self.col[f] = c
         if uv: self.uv[f] = uv
         return f
     def finish(self, name, mats, props=None, col=None, ao=True, uvs=0):
@@ -285,7 +287,8 @@ def prism_walls(M, ring, z0, z1, pal, show, bands=True, seed=0, front=None):
         if front:
             mid = ((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2); themed = math.dist(mid, front[0]) <= front[1]
             if themed:
-                wall(M, A, Bp, z0, z1, [], rows)
+                M.mat = 2 if pal.get('nightWash') else 0
+                wall(M, A, Bp, z0, z1, [], rows); M.mat = 0
                 if fac.get('cells') and L > 1.5: add_windows(M, A, Bp, windows_for(L, z1, fac, floors, seed * 1000 + i))
             else:
                 wall(M, A, Bp, z0, z1, openings(L, z1, pal, True) if L > 1.5 else [], rows_box)
@@ -459,8 +462,12 @@ def windmill(M, x, y, z0, z1, sail, ang, wood, dark):
     a = math.radians(ang); fx, fy = math.cos(a), math.sin(a); sx, sy = -fy, fx
     hx, hy, hz = x + fx * (r1 + 0.6), y + fy * (r1 + 0.6), z1 + 0.6
     box(M, x + fx * (r1 + 0.3), y + fy * (r1 + 0.3), 0.5, 0.25, z1 - 0.2, z1 + 1.0, dark, a)
+    fire = []   # flame spots along the sail lattices, in three.js axes (x, up, map y); the app lights them at night
     for k in range(4):
         t = math.pi / 4 + k * math.pi / 2; ux, uz = math.cos(t), math.sin(t)
+        for j in range(5):
+            s_ = sail * (0.32 + 0.17 * j); q = (hx + sx * ux * s_ + fx * 0.4, hy + sy * ux * s_ + fy * 0.4, hz + uz * s_)
+            fire.append([round(q[0], 2), round(q[2], 2), round(-q[1], 2)])
         for (o0, o1, wdt) in ((0.0, sail, 0.18), (sail * 0.25, sail, 1.1)):
             p0 = (hx + sx * ux * o0, hy + sy * ux * o0, hz + uz * o0); p1 = (hx + sx * ux * o1, hy + sy * ux * o1, hz + uz * o1)
             px, pz = -uz * wdt / 2, ux * wdt / 2   # across the arm, in the sail plane
@@ -472,6 +479,7 @@ def windmill(M, x, y, z0, z1, sail, ang, wood, dark):
             M.face(fr, cc, (fx, fy, 0)); M.face(bk, mul(cc, 0.85), (-fx, -fy, 0))
             for j in range(4):
                 M.face([bk[j], bk[(j + 1) % 4], fr[(j + 1) % 4], fr[j]], mul(cc, 0.75), None)
+    return fire
 
 def needle(M, x, y, z0, z1, r, c, band):
     """Tall tiered spire (pack special needle on a gate): tapered 8-sided shaft with rings, a finial ball."""
@@ -562,7 +570,8 @@ def building(idx, f, ghost):
         return x, y
     for d in sp.get('domes', []):
         dome(M, B(d[0], d[1]), h, d[2], d[3], hexc(sp.get('domeColor', '#c98b46')), hexc(pal['trim']))
-    wc, tc, rc = hexc(pal['wall']), hexc(pal['trim']), hexc(pal.get('towerRoof', pal['roof']))
+    wc, tc, rc = hexc(pal['wall']), hexc(pal['trim']), hexc(pal.get('towerRoof', pal['roof'])); fire = []
+    if sp.get('nightWash'): M.mat = 2   # keeps and turrets are lit with the themed front
     for t in sp.get('keeps', []):
         # square tower rising out of the building, windowed like its land, with a steep pyramid roof
         x, y = spot(t, 'keep'); hw = t[2] / 2; ang = math.radians(t[5] if len(t) > 5 else 0)
@@ -578,8 +587,13 @@ def building(idx, f, ghost):
         x, y = spot(t, 'tower'); tower(M, x, y, t[2], t[5] if len(t) > 5 else h - 1.0, t[3], t[4], wc, tc, rc)
     if sp.get('windmill'):
         w = sp['windmill']; x, y = spot(w, 'windmill')
-        windmill(M, x, y, h - 0.5, w[2], w[3], w[4], hexc(sp.get('millWood', '#6b5440')), hexc(sp.get('millDark', '#3e342c')))
-    return M.finish(f'B{idx:03d}', [MATS['MAT_building'], MATS['MAT_window']], {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 1 if ghost else 0}, CB)
+        fire = windmill(M, x, y, h - 0.5, w[2], w[3], w[4], hexc(sp.get('millWood', '#6b5440')), hexc(sp.get('millDark', '#3e342c')))
+    M.mat = 0
+    mats = [MATS['MAT_building'], MATS['MAT_window']] + ([MATS['MAT_wash']] if sp.get('nightWash') else [])
+    ex = {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 1 if ghost else 0}
+    if sp.get('nightWash'): ex['wash'] = sp['nightWash']
+    if sp.get('windmill') and sp.get('fire'): ex['fire'] = [v for q in fire for v in q]   # night flames (illustrative)
+    return M.finish(f'B{idx:03d}', mats, ex, CB)
 
 def gate(idx, f):
     """Walk-through land gate: a lintel over the OSM footprint on two pillars (drawn see-through)."""

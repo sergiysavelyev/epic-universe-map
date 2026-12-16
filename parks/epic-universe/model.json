@@ -55,7 +55,7 @@
     "unnamedLayer": "2"
   },
   "style": {
-    "_about": "Colours are sRGB hex. floor: default storey height. show: footprint area (m2) from which a building is a windowless show building with panel joints, unless its land has facade.showFacade. Land options: wallAlt/wallAltShare (second wall finish), roofStyle steep (hipped roofs with real ridges over the rectangles that fit the OSM footprint, on a flat deck), roofRise (max steep roof height), chimneys, showWall/showRoof (plain show box colours), towerRoof, groundTint, facade.plinth and facade.door. Special options: front (themed face of a show building: wall edges near a point), keeps (square towers), towers (round turrets), windmill, needle (spire over a gate).",
+    "_about": "Colours are sRGB hex. floor: default storey height. show: footprint area (m2) from which a building is a windowless show building with panel joints, unless its land has facade.showFacade. Land options: wallAlt/wallAltShare (second wall finish), roofStyle steep (hipped roofs with real ridges over the rectangles that fit the OSM footprint, on a flat deck), roofRise (max steep roof height), chimneys, showWall/showRoof (plain show box colours), towerRoof, groundTint, facade.plinth and facade.door. Special options: front (themed face of a show building: wall edges near a point), keeps (square towers), towers (round turrets), windmill, needle (spire over a gate). nightWash: floodlight colour after dark for a special's themed parts (front, keeps, towers, windmill); fire: night flames on a windmill's sails.",
     "floor": 4.5,
     "show": 3000,
     "plinth": 0.6,
@@ -365,7 +365,9 @@
           27,
           5
         ]
-      ]
+      ],
+      "nightWash": "#2fd3cf",
+      "_nightWash": "After dark the themed front, tower and turrets glow in this floodlight colour (from the owner's night photo; colour picked by eye)."
     },
     "The Burning Blade Tavern": {
       "_about": "Timber windmill on the tavern (x, y, tower top, sail radius, sails facing in degrees counter-clockwise from map east, north up). Spot, size and facing are estimates from the owner's photos; sails are static.",
@@ -378,7 +380,10 @@
       ],
       "millWood": "#5a4b3f",
       "millDark": "#2f2924",
-      "roofRise": 5
+      "roofRise": 5,
+      "nightWash": "#e0702e",
+      "fire": true,
+      "_fire": "After dark the mill glows warm and flames show on its sails, like the owner's night photo. Illustrative; flames flicker only while the map is in use."
     },
     "Dark Universe Portal": {
       "_about": "Dark spire over the land gate (x, y, top height, base radius). Estimated from the owner's photo.",
