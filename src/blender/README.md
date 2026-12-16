@@ -18,4 +18,8 @@ A copy of that `park.json`, its `.blend` and sources is also in the project file
 
 ## Windows
 
-`windows.py` draws `tex/windows.jpg`, a 4 x 4 atlas of generic window designs (Paris tall windows with shutters or an iron balcony, hotel grid, glass bay, arched, shopfront, timber, pointed arch, square, modern band). Each land's `facade` in `model.json` picks cells, sizes, bay spacing and storey height; each window is one textured quad 5 cm in front of the wall.
+`windows.py` draws `tex/windows.jpg`, a 4 x 4 atlas of generic window designs (Paris tall windows with shutters or an iron balcony, hotel grid, glass bay, arched, shopfront, timber, pointed arch, square, modern band, stone-mullioned leaded window, timber balcony, arched plank door). Each land's `facade` in `model.json` picks cells, sizes, bay spacing and storey height; each window is one textured quad 5 cm in front of the wall.
+
+## Land and special options
+
+`model.json` can also give a land steep slate roofs (`roofStyle: steep`: hipped roofs with real ridges over the rectangles that fit inside the OSM footprint, on a flat deck), chimneys, a second wall finish (`wallAlt`), plain show-box colours (`showWall`, `showRoof`) and a facade plinth and door. Specials add a themed face to a show building (`front`), square towers (`keeps`), round turrets (`towers`), a windmill and a spire over a gate (`needle`). Spots and sizes are estimates from photos; the shapes are generic, never traced from photos or artwork.

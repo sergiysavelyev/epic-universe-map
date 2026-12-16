@@ -211,7 +211,7 @@ def floors_for(h, fac):
 
 def openings(L, h, pal, show):
     """Recessed panel joints for windowless show buildings (wall edge of length L, building height h)."""
-    ops = []; body = hexc(pal['wall']); pl = ST['plinth']
+    ops = []; body = hexc(pal.get('showWall', pal['wall'])); pl = ST['plinth']
     if not show: return ops
     n = int(L // 8)
     for i in range(1, n + 1):
@@ -225,14 +225,14 @@ def windows_for(L, h, fac, floors, seed):
     the ground floor can be shopfronts, one floor can use its own design (a balcony row), and tall
     buildings can have vertical glass bays every few bays."""
     wins = []; r = random.Random(seed); cells = fac['cells']
-    top = h - ST['coping'] - 0.5
+    top = h - ST['coping'] - 0.5; pl = fac.get('plinth', ST['plinth']); dr = fac.get('door')
     for (k, z, fh) in floors:
         if k == 0 and fac.get('shop'):
-            w, wh, bay, cl, z0 = 3.2, 3.2, max(fac['bay'], 4.2), [7], ST['plinth'] + 0.05
+            w, wh, bay, cl, z0 = 3.2, 3.2, max(fac['bay'], 4.2), [7], pl + 0.05
         else:
             w, wh, bay = fac['w'], fac['h'], fac['bay']
             cl = [fac['floor1']] if (k == 1 and 'floor1' in fac) else cells
-            z0 = z + (ST['plinth'] + 0.4 if k == 0 else fac.get('sill', 0.6))
+            z0 = z + (pl + 0.4 if k == 0 else fac.get('sill', 0.6))
         z1 = min(z0 + wh, top)
         if z1 - z0 < wh * 0.75: continue
         n = int((L - 0.6) // bay)
@@ -244,6 +244,9 @@ def windows_for(L, h, fac, floors, seed):
                 if k == 1:   # one tall glass bay from the first floor up
                     sw = strip['w']; wins.append((c - sw / 2, c + sw / 2, z0, top - 0.3, strip['cell']))
                 continue
+            if k == 0 and dr and L >= dr.get('minL', 7) and i == n // 2:
+                # one door in the middle of the ground floor of each long wall (generic design, spot illustrative)
+                wins.append((c - dr['w'] / 2, c + dr['w'] / 2, 0.02, min(dr['h'], top), dr['cell'])); continue
             wins.append((c - w / 2, c + w / 2, z0, z1, cl[r.randrange(len(cl))] if len(cl) > 1 else cl[0]))
     return wins
 
@@ -256,21 +259,37 @@ def add_windows(M, A, Bp, wins):
     for (u0, u1, z0, z1, k) in wins:
         M.face([P(u0, z0), P(u1, z0), P(u1, z1), P(u0, z1)], (1, 1, 1), (o[0], o[1], 0), cell_uv(k), 1)
 
-def prism_walls(M, ring, z0, z1, pal, show, bands=True, seed=0):
+def wall_rows(z0, z1, wc, bc, tc, fac, floors, bands):
+    if not bands: return [(z0, z1, wc)]
+    pl = fac.get('plinth', ST['plinth'])
+    rows = [(z0, min(z1, pl), bc), (max(pl, z1 - ST['coping']), z1, tc)]
+    if fac.get('courses'):   # string courses: a trim band at each floor line
+        rows += [(z - 0.3, z, tc) for (k, z, fh) in floors if k >= 1]
+    rows.append((min(z1, pl), max(pl, z1 - ST['coping']), wc))
+    return rows
+
+def prism_walls(M, ring, z0, z1, pal, show, bands=True, seed=0, front=None):
+    """front: (point, radius) for a show building whose public face is themed: wall edges with their middle
+    within radius of point get the land's walls and windows, the rest is the plain show box (land showWall)."""
     wc = hexc(pal['wall']); bc = hexc(pal['base']); tc = hexc(pal['trim'])
     fac = pal.get('facade') or {}
     floors = floors_for(z1, fac) if fac.get('cells') else []
-    rows = [(z0, z1, wc)]
-    if bands:
-        rows = [(z0, min(z1, ST['plinth']), bc), (max(ST['plinth'], z1 - ST['coping']), z1, tc)]
-        if fac.get('courses'):   # string courses: a trim band at each floor line
-            rows += [(z - 0.3, z, tc) for (k, z, fh) in floors if k >= 1]
-        rows.append((min(z1, ST['plinth']), max(ST['plinth'], z1 - ST['coping']), wc))
+    rows = wall_rows(z0, z1, wc, bc, tc, fac, floors, bands)
+    if front:
+        sw = hexc(pal.get('showWall', pal['wall'])); rows_box = wall_rows(z0, z1, sw, mul(sw, 0.9), mul(sw, 1.04), {}, [], bands)
     n = len(ring)
     windowed = fac.get('cells') and (not show or fac.get('showFacade'))
     for i in range(n):
         A, Bp = ring[i], ring[(i + 1) % n]
         L = math.dist(A, Bp)
+        if front:
+            mid = ((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2); themed = math.dist(mid, front[0]) <= front[1]
+            if themed:
+                wall(M, A, Bp, z0, z1, [], rows)
+                if fac.get('cells') and L > 1.5: add_windows(M, A, Bp, windows_for(L, z1, fac, floors, seed * 1000 + i))
+            else:
+                wall(M, A, Bp, z0, z1, openings(L, z1, pal, True) if L > 1.5 else [], rows_box)
+            continue
         ops = openings(L, z1, pal, show and not windowed) if L > 1.5 else []
         wall(M, A, Bp, z0, z1, ops, rows)
         if windowed and L > 1.5: add_windows(M, A, Bp, windows_for(L, z1, fac, floors, seed * 1000 + i))
@@ -288,6 +307,7 @@ def palette(L, name, seed=0, big=False):
         # small, repeatable tone shifts so neighbouring buildings of one land don't merge into one mass
         r = random.Random(seed); kw = 1 + r.uniform(-0.035, 0.035); kr = 1 + r.uniform(-0.06, 0.06)
         if p.get('roofAlt') and r.random() < p.get('roofAltShare', 0) and not big: p['roof'] = p['roofAlt']
+        if p.get('wallAlt') and r.random() < p.get('wallAltShare', 0) and not big: p['wall'] = p['wallAlt']
         for k, kk in (('wall', kw), ('roof', kr)):
             c = hexc(p[k]); p[k] = '#%02x%02x%02x' % tuple(max(0, min(255, round(v * 255 * kk))) for v in c)
     return p
@@ -298,13 +318,17 @@ def roof(M, ring, h, style, a, pal, conv):
     anything that fails falls back to a flat roof with a parapet."""
     rc = hexc(pal['roof']); tc = hexc(pal['trim']); wc = hexc(pal['wall'])
     sq = math.sqrt(a)
-    if conv < 0.78: style = 'flat'
-    elif conv < 0.93 and style in ('hip', 'lowhip'): sq *= 0.55
-    if style != 'flat':
+    if style == 'steep':
+        if steep_roof(M, ring, h, a, pal): STATS[style] = STATS.get(style, 0) + 1; return h
+        tries = []
+    else:
+        if conv < 0.78: style = 'flat'
+        elif conv < 0.93 and style in ('hip', 'lowhip'): sq *= 0.55
+        tries = [{'hip': (min(5.0, 0.28 * sq), min(5.0, 0.32 * sq)), 'mansard': (min(1.6, 0.12 * sq), 3.0), 'lowhip': (min(2.5, 0.18 * sq), 1.6)}[style]] if style != 'flat' else []
+    for th, dp in tries:
         tmp = bmesh.new(); vs = [tmp.verts.new((x, y, h)) for x, y in ring]
         try:
             top = tmp.faces.new(vs); tmp.normal_update()
-            th, dp = {'hip': (min(5.0, 0.28 * sq), min(5.0, 0.32 * sq)), 'mansard': (min(1.6, 0.12 * sq), 3.0), 'lowhip': (min(2.5, 0.18 * sq), 1.6)}[style]
             r = bmesh.ops.inset_region(tmp, faces=[top], thickness=th, depth=dp, use_even_offset=True, use_boundary=True)
             tmp.normal_update()
             inner = [(v.co.x, v.co.y) for v in top.verts]
@@ -335,6 +359,135 @@ def roof(M, ring, h, style, a, pal, conv):
     except Exception as e: ERR.append(repr(e))
     tmp.free()
     M.face([(x, y, h) for x, y in ring], rc, (0, 0, 1)); return h
+
+def fit_rects(ring, a, most=4, cell=0.5):
+    """Rectangles that fit inside the footprint, for roof masses: the ring is gridded (cell metres) along its
+    minimum-area-rectangle axes and the largest all-inside rectangle is taken again and again (no overlaps),
+    while it covers at least 7 % of the area. Returns [(centre, long-axis unit vector, half length, half width)]."""
+    hp = hull([tuple(v) for v in ring]); best = None
+    for i in range(len(hp)):
+        A, Bp = hp[i], hp[(i + 1) % len(hp)]; L = math.dist(A, Bp)
+        if L < 1e-6: continue
+        ux, uy = (Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L
+        us = [p[0] * ux + p[1] * uy for p in hp]; vs = [-p[0] * uy + p[1] * ux for p in hp]
+        ar = (max(us) - min(us)) * (max(vs) - min(vs))
+        if best is None or ar < best[0]: best = (ar, ux, uy, min(us), min(vs), max(us), max(vs))
+    _, ux, uy, u0, v0, u1, v1 = best
+    W = (u0, v0); nu = int((u1 - u0) / cell) + 1; nv = int((v1 - v0) / cell) + 1
+    XY = lambda u, v: (u * ux - v * uy, u * uy + v * ux)
+    ins = {}
+    def pin(i, j):
+        if (i, j) not in ins: ins[(i, j)] = inside(*XY(u0 + i * cell, v0 + j * cell), ring)
+        return ins[(i, j)]
+    G = [[pin(i, j) and pin(i + 1, j) and pin(i, j + 1) and pin(i + 1, j + 1) for i in range(nu)] for j in range(nv)]
+    out = []
+    while len(out) < most:
+        bestr = None; hgt = [0] * nu
+        for j in range(nv):
+            for i in range(nu): hgt[i] = hgt[i] + 1 if G[j][i] else 0
+            st = []
+            for i in range(nu + 1):
+                hh = hgt[i] if i < nu else 0; start = i
+                while st and st[-1][1] >= hh:
+                    s0, sh = st.pop(); ar = sh * (i - s0)
+                    if sh and (bestr is None or ar > bestr[0]) and min(sh, i - s0) * cell >= 3.0: bestr = (ar, s0, i, j - sh + 1, j + 1)
+                    start = s0
+                st.append((start, hh))
+        if not bestr or bestr[0] * cell * cell < max(20.0, 0.07 * a): break
+        _, i0, i1, j0, j1 = bestr
+        for j in range(j0, j1):
+            for i in range(i0, i1): G[j][i] = False
+        ua, ub, va, vb = u0 + i0 * cell, u0 + i1 * cell, v0 + j0 * cell, v0 + j1 * cell
+        c = XY((ua + ub) / 2, (va + vb) / 2); hl, hw = (ub - ua) / 2, (vb - va) / 2
+        out.append((c, (ux, uy), hl, hw) if hl >= hw else (c, (-uy, ux), hw, hl))
+    return out
+
+def steep_roof(M, ring, h, a, pal):
+    """Steep slate roofs for village buildings: a dark flat deck over the exact OSM ring and, on it, one hipped
+    roof with a real ridge over each large rectangle that fits inside (fit_rects), so an irregular footprint
+    reads as a cluster of roofs; stone chimneys from the pack's chimneys. Generic, illustrative shapes."""
+    rects = fit_rects(ring, a)
+    if not rects or sum(4 * r[2] * r[3] for r in rects) < 0.35 * a: return False
+    rc0 = hexc(pal['roof']); tc = hexc(pal['trim'])
+    M.face([(x, y, h) for x, y in ring], mul(rc0, 0.8), (0, 0, 1))
+    ch = pal.get('chimneys'); nch = max(1, min(ch.get('max', 2), int(a // ch.get('area', 200)))) if ch else 0
+    for k, ((cx, cy), (ux, uy), hl, hw) in enumerate(rects):
+        rc = mul(rc0, (1.0, 0.94, 1.05, 0.97)[k % 4]); vx, vy = -uy, ux
+        rise = min(pal.get('roofRise', 8.0), 1.25 * hw); rl = max(0.0, hl - hw * 0.55)
+        P = lambda u, v, z: (cx + ux * u + vx * v, cy + uy * u + vy * v, z)
+        c0 = [P(-hl, -hw, h), P(hl, -hw, h), P(hl, hw, h), P(-hl, hw, h)]
+        r0, r1 = P(-rl, 0, h + rise), P(rl, 0, h + rise)
+        M.face([c0[0], c0[1], r1, r0], rc, (0, 0, 1)); M.face([c0[2], c0[3], r0, r1], mul(rc, 0.9), (0, 0, 1))
+        M.face([c0[1], c0[2], r1], mul(rc, 0.95), (0, 0, 1)); M.face([c0[3], c0[0], r0], mul(rc, 0.85), (0, 0, 1))
+        for (p, q) in ((c0[0], c0[1]), (c0[1], c0[2]), (c0[2], c0[3]), (c0[3], c0[0])):   # eave board
+            M.face([p, q, (q[0], q[1], h - 0.3), (p[0], p[1], h - 0.3)], mul(tc, 0.9), None)
+        if k < nch and hl > 2.5:
+            c = hexc(ch.get('color', pal['base'])); x, y, _ = P(rl * 0.8 if k % 2 == 0 else -rl * 0.8, hw * 0.35, 0)
+            box(M, x, y, ch.get('w', 1.1) / 2, ch.get('d', 0.8) / 2, h, h + rise + ch.get('above', 1.6), c, math.atan2(uy, ux), mul(c, 0.7))
+    return True
+
+def box(M, cx, cy, hw, hd, z0, z1, c, ang=0.0, top=None):
+    """Upright box centred on (cx, cy), half sizes hw x hd, turned by ang; top face colour top (or c)."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    q = [(cx + ca * x - sa * y, cy + sa * x + ca * y) for x, y in ((-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd))]
+    for i in range(4):
+        a, b = q[i], q[(i + 1) % 4]
+        M.face([(a[0], a[1], z0), (b[0], b[1], z0), (b[0], b[1], z1), (a[0], a[1], z1)], mul(c, 0.92 if i % 2 else 1.0), ((b[1] - a[1]), -(b[0] - a[0]), 0))
+    M.face([(x, y, z1) for x, y in q], top or mul(c, 1.06), (0, 0, 1))
+
+def tower(M, x, y, r, z0, z1, cone, wc, tc, rc, sides=8):
+    """Round (8-sided) turret with a conical roof and a finial (pack special towers; generic shape)."""
+    P = lambda k, rr, z: (x + rr * math.cos(2 * math.pi * k / sides + 0.4), y + rr * math.sin(2 * math.pi * k / sides + 0.4), z)
+    for k in range(sides):
+        wall(M, P(k, r, 0)[:2], P(k + 1, r, 0)[:2], z0, z1, [], [(z0, z0 + 0.6, mul(wc, 0.82)), (z0 + 0.6, z1 - 0.5, wc), (z1 - 0.5, z1, tc)])
+        e = r * 1.12
+        M.face([P(k, e, z1), P(k + 1, e, z1), (x, y, z1 + cone)], mul(rc, 1.0 if k % 2 else 0.88), None)
+        M.face([P(k, r, z1 - 0.01), P(k + 1, r, z1 - 0.01), P(k + 1, e, z1), P(k, e, z1)], mul(tc, 0.9), None)
+    box(M, x, y, 0.06, 0.06, z1 + cone - 0.2, z1 + cone + 1.2, mul(tc, 0.8))
+
+def windmill(M, x, y, z0, z1, sail, ang, wood, dark):
+    """Generic timber mill on a building (pack special windmill): tapered 8-sided tower from the roof, a cap and
+    four lattice sails facing ang (degrees on the map). Spot, size and facing are estimates."""
+    sides = 8; r0, r1 = 3.0, 2.0
+    P = lambda k, rr, z: (x + rr * math.cos(2 * math.pi * k / sides), y + rr * math.sin(2 * math.pi * k / sides), z)
+    for k in range(sides):
+        zm = (z0 + z1) / 2
+        for (za, zb, ra, rb, cc) in ((z0, zm, r0, (r0 + r1) / 2, wood), (zm, z1, (r0 + r1) / 2, r1, mul(wood, 0.92))):
+            q = [P(k, ra, za), P(k + 1, ra, za), P(k + 1, rb, zb), P(k, rb, zb)]
+            M.face(q, mul(cc, 1.0 if k % 2 else 0.86), (math.cos(2 * math.pi * (k + 0.5) / sides), math.sin(2 * math.pi * (k + 0.5) / sides), 0))
+        M.face([P(k, r1 * 1.2, z1), P(k + 1, r1 * 1.2, z1), (x, y, z1 + 2.6)], mul(dark, 1.0 if k % 2 else 0.85), None)
+    a = math.radians(ang); fx, fy = math.cos(a), math.sin(a); sx, sy = -fy, fx
+    hx, hy, hz = x + fx * (r1 + 0.6), y + fy * (r1 + 0.6), z1 + 0.6
+    box(M, x + fx * (r1 + 0.3), y + fy * (r1 + 0.3), 0.5, 0.25, z1 - 0.2, z1 + 1.0, dark, a)
+    for k in range(4):
+        t = math.pi / 4 + k * math.pi / 2; ux, uz = math.cos(t), math.sin(t)
+        for (o0, o1, wdt) in ((0.0, sail, 0.18), (sail * 0.25, sail, 1.1)):
+            p0 = (hx + sx * ux * o0, hy + sy * ux * o0, hz + uz * o0); p1 = (hx + sx * ux * o1, hy + sy * ux * o1, hz + uz * o1)
+            px, pz = -uz * wdt / 2, ux * wdt / 2   # across the arm, in the sail plane
+            q = [(p0[0] + sx * px, p0[1] + sy * px, p0[2] + pz), (p1[0] + sx * px, p1[1] + sy * px, p1[2] + pz),
+                 (p1[0] - sx * px, p1[1] - sy * px, p1[2] - pz), (p0[0] - sx * px, p0[1] - sy * px, p0[2] - pz)]
+            off = 0.0 if wdt < 0.5 else 0.12; th = 0.2 if wdt < 0.5 else 0.06
+            fr = [(v[0] + fx * (off + th), v[1] + fy * (off + th), v[2]) for v in q]; bk = [(v[0] + fx * off, v[1] + fy * off, v[2]) for v in q]
+            cc = dark if wdt < 0.5 else mul(wood, 0.8)
+            M.face(fr, cc, (fx, fy, 0)); M.face(bk, mul(cc, 0.85), (-fx, -fy, 0))
+            for j in range(4):
+                M.face([bk[j], bk[(j + 1) % 4], fr[(j + 1) % 4], fr[j]], mul(cc, 0.75), None)
+
+def needle(M, x, y, z0, z1, r, c, band):
+    """Tall tiered spire (pack special needle on a gate): tapered 8-sided shaft with rings, a finial ball."""
+    sides = 8; tiers = 5
+    for t in range(tiers):
+        za = z0 + (z1 - z0) * t / tiers; zb = z0 + (z1 - z0) * (t + 1) / tiers
+        ra = r * (1 - 0.8 * t / tiers); rb = r * (1 - 0.8 * (t + 1) / tiers) * (0.82 if t < tiers - 1 else 0.15)
+        for k in range(sides):
+            a0 = 2 * math.pi * k / sides; a1 = 2 * math.pi * (k + 1) / sides
+            M.face([(x + ra * math.cos(a0), y + ra * math.sin(a0), za), (x + ra * math.cos(a1), y + ra * math.sin(a1), za), (x + rb * math.cos(a1), y + rb * math.sin(a1), zb), (x + rb * math.cos(a0), y + rb * math.sin(a0), zb)], mul(c, 1.0 if k % 2 else 0.84), None)
+        if t < tiers - 1:
+            for k in range(sides):
+                a0 = 2 * math.pi * k / sides; a1 = 2 * math.pi * (k + 1) / sides; rr = rb * 1.3
+                M.face([(x + rr * math.cos(a0), y + rr * math.sin(a0), zb - 0.35), (x + rr * math.cos(a1), y + rr * math.sin(a1), zb - 0.35), (x + rr * math.cos(a1), y + rr * math.sin(a1), zb), (x + rr * math.cos(a0), y + rr * math.sin(a0), zb)], band, None)
+                M.face([(x + rb * math.cos(a0), y + rb * math.sin(a0), zb), (x + rb * math.cos(a1), y + rb * math.sin(a1), zb), (x + rr * math.cos(a1), y + rr * math.sin(a1), zb), (x + rr * math.cos(a0), y + rr * math.sin(a0), zb)], mul(band, 1.1), (0, 0, 1))
+    box(M, x, y, 0.3, 0.3, z1 - 0.2, z1 + 0.4, band)
 
 def ring_for(f):
     r = pick_ring(FOOT.get(tuple(f['p'][0])), f['p'])
@@ -396,12 +549,36 @@ def building(idx, f, ghost):
                 a0 = 2 * math.pi * k / seg; a1 = 2 * math.pi * (k + 1) / seg
                 M.face([(ccx + r1 * math.cos(a0), ccy + r1 * math.sin(a0), h), (ccx + r1 * math.cos(a1), ccy + r1 * math.sin(a1), h), (ccx, ccy, h + sp + 4)], mul(hexc(pal['trim']), 1.0 if k % 2 else 0.86), None)
     else:
-        prism_walls(M, ring, 0.0, h, pal, show, seed=idx + 1)
+        fr = SP.get(name, {}).get('front')
+        prism_walls(M, ring, 0.0, h, pal, show, seed=idx + 1, front=(B(*fr['near']), fr['r']) if fr else None)
         style = pal.get('roofStyle', 'flat')
-        if a > pal.get('roofMax', 0) or (L in ('', 'World') and a > 2500): style = 'flat'
-        roof(M, ring, h, style, a, pal, conv)
-    for d in SP.get(name, {}).get('domes', []):
-        dome(M, B(d[0], d[1]), h, d[2], d[3], hexc(SP[name].get('domeColor', '#c98b46')), hexc(pal['trim']))
+        if a > pal.get('roofMax', 0): style = 'flat'
+        rp = dict(pal, roof=pal['showRoof']) if (show and pal.get('showRoof')) else pal
+        roof(M, ring, h, style, a, rp, conv)
+    sp = SP.get(name, {})
+    def spot(q, what):
+        x, y = B(q[0], q[1])
+        if not inside(x, y, ring): raise SystemExit(f'model.json special {name!r} {what} at {q[:2]} is outside its OSM footprint')
+        return x, y
+    for d in sp.get('domes', []):
+        dome(M, B(d[0], d[1]), h, d[2], d[3], hexc(sp.get('domeColor', '#c98b46')), hexc(pal['trim']))
+    wc, tc, rc = hexc(pal['wall']), hexc(pal['trim']), hexc(pal.get('towerRoof', pal['roof']))
+    for t in sp.get('keeps', []):
+        # square tower rising out of the building, windowed like its land, with a steep pyramid roof
+        x, y = spot(t, 'keep'); hw = t[2] / 2; ang = math.radians(t[5] if len(t) > 5 else 0)
+        ca, sa = math.cos(ang), math.sin(ang)
+        sq = ccw([(x + ca * u - sa * v, y + sa * u + ca * v) for u, v in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))])
+        prism_walls(M, sq, h - 1.0, t[3], dict(pal, facade=dict(pal.get('facade') or {}, door=None)), False, seed=idx + 7)
+        for i in range(4):
+            A, Bp = sq[i], sq[(i + 1) % 4]; e = 0.35
+            ex = lambda P: (P[0] + (P[0] - x) * e / hw, P[1] + (P[1] - y) * e / hw)
+            M.face([(*ex(A), t[3]), (*ex(Bp), t[3]), (x, y, t[3] + t[4])], mul(rc, 1.0 if i % 2 else 0.88), None)
+        box(M, x, y, 0.07, 0.07, t[3] + t[4] - 0.3, t[3] + t[4] + 1.5, mul(tc, 0.8))
+    for t in sp.get('towers', []):
+        x, y = spot(t, 'tower'); tower(M, x, y, t[2], t[5] if len(t) > 5 else h - 1.0, t[3], t[4], wc, tc, rc)
+    if sp.get('windmill'):
+        w = sp['windmill']; x, y = spot(w, 'windmill')
+        windmill(M, x, y, h - 0.5, w[2], w[3], w[4], hexc(sp.get('millWood', '#6b5440')), hexc(sp.get('millDark', '#3e342c')))
     return M.finish(f'B{idx:03d}', [MATS['MAT_building'], MATS['MAT_window']], {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 1 if ghost else 0}, CB)
 
 def gate(idx, f):
@@ -425,6 +602,9 @@ def gate(idx, f):
         sq = [(cx - 1.1, cy - 1.1), (cx + 1.1, cy - 1.1), (cx + 1.1, cy + 1.1), (cx - 1.1, cy + 1.1)]
         for i in range(4):
             wall(M, sq[i], sq[(i + 1) % 4], 0, lo, [], [(0, 0.6, hexc(pal['base'])), (0.6, lo, wc)])
+    nd = SP.get(name, {}).get('needle')
+    if nd:   # tall spire over the gate (pack special needle: x, y, top height, base radius; estimated)
+        needle(M, *B(nd[0], nd[1]), h, nd[2], nd[3], hexc(SP[name].get('needleColor', '#3c3a3a')), hexc(SP[name].get('needleBand', '#a88a52')))
     return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 1}, CB)
 
 blds = [f for f in F if f['k'] == 'B' and len(f['p']) > 2]
@@ -461,10 +641,9 @@ def flat_polys(name, polys, z, m, uvscale=8.0, c=CG, extrude=0.0, tint=None, edg
 xs = [v[0] for l in LANDS for v in l['p']]; ys = [v[1] for l in LANDS for v in l['p']]
 pad = 120
 flat_polys('G_base', [[(min(xs) - pad, min(ys) - pad), (max(xs) + pad, min(ys) - pad), (max(xs) + pad, max(ys) + pad), (min(xs) - pad, max(ys) + pad)]], -0.05, MATS['ground'], 16)
-TINT = {'Park': (1, 1, 1), 'Berk': (0.93, 0.86, 0.74), 'Universe': (0.74, 0.72, 0.72), 'World': (1, 0.95, 0.78), 'Magic': (0.93, 0.9, 0.86)}
 for l in LANDS:
     k = l['n'].split(' ')[-1]
-    flat_polys('G_land_' + k, [l['p']], 0.0, MATS['pave'], 8, tint=TINT.get(k))
+    flat_polys('G_land_' + k, [l['p']], 0.0, MATS['pave'], 8, tint=tuple((LP.get(k) or {}).get('groundTint', (1, 1, 1))))
 flat_polys('G_grass', [f['p'] for f in F if f['k'] == 'G'], 0.03, MATS['grass'], 10)
 flat_polys('G_water', [f['p'] for f in F if f['k'] == 'W'], 0.015, MATS['water'], 20)
 flat_polys('G_plaza', [f['p'] for f in F if f['k'] == 'FA'], 0.05, MATS['pave'], 6)
@@ -476,6 +655,9 @@ for f in F:
     p = clean(f['p'])
     if len(p) < 3: continue
     q = ccw([B(*v) for v in p]); h = 2 + R.random() * 2.5
+    rc = (sum(v[0] for v in p) / len(p), sum(v[1] for v in p) / len(p))
+    for rx, ry, rh in MODEL.get('rocks', {}).get('heights', []):
+        if math.dist(rc, (rx, ry)) < 12: h = rh
     vt = [bm.verts.new((x, y, h * (0.75 + 0.25 * R.random()))) for x, y in q]; vb = [bm.verts.new((x, y, 0)) for x, y in q]
     try: bm.faces.new(vt)
     except ValueError: pass

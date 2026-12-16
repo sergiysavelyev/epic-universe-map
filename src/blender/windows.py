@@ -124,8 +124,54 @@ def ribbon():
     d.rectangle([0, 0, W, 8], fill=(90, 96, 100))
     return im
 
+def mullion():
+    # 1.6 x 2.2 m stone-mullioned window: hood mould, two leaded lights with a transom
+    W, H = 160, 220; im = Image.new('RGB', (W, H), (122, 118, 110)); d = ImageDraw.Draw(im)
+    d.rectangle([4, 4, 156, 22], fill=(150, 146, 136)); d.rectangle([0, 18, 160, 24], fill=(104, 100, 94))   # hood mould
+    d.rectangle([10, 26, 150, 206], fill=(142, 138, 128))                                                     # stone surround
+    for x0, x1 in ((18, 76), (84, 142)):
+        gl = Image.new('RGB', (W, H)); gd = ImageDraw.Draw(gl)
+        glass(gd, (x0, 32, x1, 198), tint=(34, 40, 50), sky=(104, 114, 128), bars=(2, 5), frame=(58, 56, 54), fw=2)
+        for k in range(-200, 200, 14): gd.line([(x0 + k, 32), (x0 + k + 166, 198)], fill=(58, 56, 54), width=1)
+        m = Image.new('L', (W, H), 0); ImageDraw.Draw(m).rectangle([x0, 32, x1, 198], fill=255); im.paste(gl, (0, 0), m)
+        d.rectangle([x0, 32, x1, 198], outline=(150, 146, 136), width=3)
+    d.rectangle([76, 26, 84, 206], fill=(150, 146, 136)); d.rectangle([10, 90, 150, 96], fill=(150, 146, 136))   # mullion, transom
+    d.rectangle([4, 204, 156, 214], fill=(160, 156, 146))                                                     # sill
+    return im
+
+def balcony():
+    # 2.4 x 2.6 m small casement behind a dark timber balcony on brackets
+    W, H = 240, 260; im = Image.new('RGB', (W, H), (128, 122, 112)); d = ImageDraw.Draw(im)
+    d.rectangle([58, 14, 182, 150], fill=(70, 54, 40))
+    glass(d, (68, 24, 172, 142), tint=(36, 38, 42), sky=(112, 116, 118), bars=(2, 3), frame=(76, 58, 42), fw=5)
+    d.rectangle([6, 142, 234, 156], fill=(66, 50, 36))                                                        # top rail
+    for xx in range(12, 232, 18): d.rectangle([xx, 156, xx + 8, 214], fill=(84, 64, 46))                      # balusters
+    d.rectangle([6, 212, 234, 226], fill=(60, 46, 34))                                                        # deck edge
+    for bx in (20, 112, 204): d.polygon([(bx, 226), (bx + 16, 226), (bx + 16, 256), (bx + 8, 256)], fill=(56, 42, 30))
+    return im
+
+def door():
+    # 2.2 x 3.2 m arched plank door in a rubble-stone surround
+    import math
+    W, H = 220, 320; im = Image.new('RGB', (W, H), (112, 108, 100)); d = ImageDraw.Draw(im)
+    for k in range(9):                                                                                        # voussoirs
+        a0 = 3.1416 * k / 9; a1 = 3.1416 * (k + 1) / 9
+        pts = [(110 - 104 * math.cos(a0), 112 - 104 * math.sin(a0)), (110 - 104 * math.cos(a1), 112 - 104 * math.sin(a1)),
+               (110 - 76 * math.cos(a1), 112 - 76 * math.sin(a1)), (110 - 76 * math.cos(a0), 112 - 76 * math.sin(a0))]
+        d.polygon(pts, fill=(150, 146, 136) if k % 2 else (132, 128, 120), outline=(90, 86, 80))
+    for yy in range(112, 320, 34):
+        for side in (0, 1):
+            x0 = 6 if side == 0 else 186
+            d.rectangle([x0, yy, x0 + 28, yy + 30], fill=(146, 142, 132) if (yy // 34 + side) % 2 else (128, 124, 116), outline=(90, 86, 80))
+    d.rectangle([34, 112, 186, 320], fill=(58, 40, 28)); d.ellipse([34, 36, 186, 188], fill=(58, 40, 28))
+    for xx in range(42, 186, 24): d.line([(xx, 60 if 60 < xx < 160 else 90), (xx, 316)], fill=(40, 28, 20), width=3)
+    for yy in (150, 250): d.rectangle([40, yy, 180, yy + 8], fill=(30, 28, 26))                               # iron straps
+    d.rectangle([0, 312, 220, 320], fill=(96, 92, 86))
+    return im
+
 CELLS = {0: paris((112, 138, 120)), 1: paris((128, 74, 68)), 2: paris((92, 112, 132), balcony=True), 3: paris((226, 216, 196)),
-         4: hotel(), 5: strip(), 6: celestial(), 7: shop(), 8: berk(), 9: gothic(), 10: square(), 11: ribbon()}
+         4: hotel(), 5: strip(), 6: celestial(), 7: shop(), 8: berk(), 9: gothic(), 10: square(), 11: ribbon(),
+         12: mullion(), 13: balcony(), 14: door()}
 for k, im in CELLS.items(): cell(k, im)
 atlas.save('tex/windows.jpg', quality=88)
 print('window atlas: %d designs' % len(CELLS))
