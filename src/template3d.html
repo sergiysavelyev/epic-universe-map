@@ -2261,7 +2261,7 @@ let LIVET=0;function liveSave(now){clearTimeout(LIVET);LIVET=0;const D=DRAFT;if(
   if(!now){LIVET=setTimeout(()=>liveSave(true),350);return}const k=draftKey(D);if(k===D._k)return;commitSetup(true);D._k=draftKey(D);D._live=true;
   if(window.HOME&&HOME.redraw)HOME.redraw()}
 // what changed while My day was open, said once when it closes ("Plan updated: added …")
-const planSnap=()=>({rides:SETUP.rides.slice(),food:JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food)),adds:(SETUP.adds||[]).slice(),arrival:SETUP.arrival,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,date:VDAY.date,label:PLANSETUP.dayLabel(VDAY.date,TODAY())});
+const planSnap=()=>({rides:SETUP.rides.slice(),food:JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food)),adds:(SETUP.adds||[]).slice(),arrival:SETUP.arrival,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,stay:SETUP.stay,early:!!(SETUP.extra||{}).early,date:VDAY.date,label:PLANSETUP.dayLabel(VDAY.date,TODAY())});
 function planMsg(S0){const done=new Set(Object.keys(DONEID)),rides=SETUP.rides,adds=SETUP.adds||[],nm=id=>(CSTEPS[CIDX[id]]||{}).short||id;
   if(S0.date!==VDAY.date)return `Switched from ${S0.label} to ${PLANSETUP.dayLabel(VDAY.date,TODAY())}.`;
   const df=PLANSETUP.diff(S0.rides.filter(id=>!done.has(id)),rides.filter(id=>!done.has(id))),bits=[];
@@ -2270,6 +2270,8 @@ function planMsg(S0){const done=new Set(Object.keys(DONEID)),rides=SETUP.rides,a
   const pn=a=>a.filter(x=>!x.again).map(x=>x.name),pb=pn(S0.adds),pa=pn(adds),pAdd=pa.filter(x=>!pb.includes(x)),pRm=pb.filter(x=>!pa.includes(x));
   if(pAdd.length)bits.push('added '+pAdd.join(', '));if(pRm.length)bits.push('removed '+pRm.join(', '));
   for(const id of new Set([...adds,...S0.adds].filter(x=>x.again).map(x=>x.again))){const n=PLANSETUP.rideTimes(adds,id);if(n!==PLANSETUP.rideTimes(S0.adds,id)&&rides.includes(id))bits.push(`${nm(id)} ${n===1?'once':n+' times'}`)}
+  if(S0.stay!==SETUP.stay){const o=PLANSETUP.stayOf(PACK,SETUP.stay);if(o)bits.push('staying at '+(o.id===(PACK.stays||{}).default?'another place':o.label.replace(/^(Another|Partner)/,m=>m.toLowerCase())))}
+  if(S0.early!==!!(SETUP.extra||{}).early)bits.push(SETUP.extra.early?'early entry from '+fmt(OPEN):'no early entry');
   if(S0.arrival!==SETUP.arrival)bits.push('arriving by '+ARR.label.toLowerCase());const at=Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null;
   if(S0.arriveAt!==at)bits.push(at===null?'arriving before opening':'arriving at '+fmt(at));
   return bits.length?'Plan updated: '+bits.join('; ')+'.':''}
