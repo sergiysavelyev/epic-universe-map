@@ -14,6 +14,8 @@
  *   { id: 'again:<rideId>:<n>', again: rideId }            ride number n (2, 3 or 4) of a chosen ride
  *   { id: 'place:<key>', name, kind, xy: [x, y], min, dining? } any mapped place (a coffee shop, a store)
  *     min = minutes planned there (an estimate), dining = the pack's dining id when the place is one of them
+ * stay = where the group is staying (pack.stays option id, null when the pack has none). Some extra hours
+ *   (early entry) come with the stay: see stayExtra.
  */
 const PLANSETUP = (function () {
   const VERSION = 1;
@@ -75,7 +77,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, needs: [], food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), adds: [], keep: [], sr: [] };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, needs: [], food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), stay: defaultStay(pack), adds: [], keep: [], sr: [] };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -150,7 +152,9 @@ const PLANSETUP = (function () {
     const heights = (pack.riderHeights || []).map(h => h.in);
     const riderIn = heights.includes(saved.riderIn) ? saved.riderIn : null;
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
-    return { setup: mealFromAdds(pack, { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra: normalizeExtra(pack, saved.extra), adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), sr: normalizeSr(pack, saved) }), fresh: false };
+    const stay = normalizeStay(pack, saved.stay, arrival, saved.extra);
+    const extra = stayExtra(pack, stay, normalizeExtra(pack, saved.extra), false);
+    return { setup: mealFromAdds(pack, { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra, stay, adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), sr: normalizeSr(pack, saved) }), fresh: false };
   }
   // Restaurants live under Meal, not extra stops. Older saves (and shared plans) could hold a restaurant as an
   // extra stop next to an open meal break: when the meal has no place yet, the first such restaurant becomes the
@@ -401,7 +405,8 @@ const PLANSETUP = (function () {
    * pack.extraHours: [{ id, when: 'morning'|'evening', label, who, minutes?, until?, lands?, fromSchedule?, note? }]
    *   morning: the schedule's EXTRA_HOURS before opening, else (unless fromSchedule) `minutes` before opening up to `until`
    *   evening: only from the schedule: EXTRA_HOURS or TICKETED_EVENT running past closing
-   * Returns [{ id, when, label, who, lands, note, start, end, src: 'schedule'|'usual', ticketed }] */
+   *   expected: true = after `until`, on a date with no published schedule, offer the usual timing as src 'expected'
+   * Returns [{ id, when, label, who, lands, note, start, end, src: 'schedule'|'usual'|'expected', ticketed }] */
   function extrasFor(pack, date, day, h) {
     const out = [], rows = (day || []).map(e => ({ t: e.type, d: e.description || '', o: localMin(e.openingTime, date), c: localMin(e.closingTime, date) }))
       .filter(x => x.o !== null && x.c !== null && x.c > x.o);
@@ -411,6 +416,9 @@ const PLANSETUP = (function () {
         const ex = rows.filter(r => r.t === 'EXTRA_HOURS' && r.o < h.open);
         if (ex.length) out.push(Object.assign(base, { start: Math.min(...ex.map(r => r.o)), end: h.open, src: 'schedule' }));
         else if (!x.fromSchedule && Number.isFinite(x.minutes) && (!x.until || date <= x.until)) out.push(Object.assign(base, { start: h.open - x.minutes, end: h.open, src: 'usual' }));
+        // past the announced dates, and with no published schedule for the day yet: the usual timing, labelled
+        // 'expected' (not announced). A published schedule without it means none that day.
+        else if (!x.fromSchedule && x.expected && Number.isFinite(x.minutes) && !rows.some(r => r.t === 'OPERATING')) out.push(Object.assign(base, { start: h.open - x.minutes, end: h.open, src: 'expected' }));
       } else if (x.when === 'evening') {
         const ex = rows.filter(r => (r.t === 'EXTRA_HOURS' || r.t === 'TICKETED_EVENT') && r.c > h.close);
         if (ex.length) {
@@ -420,6 +428,60 @@ const PLANSETUP = (function () {
       }
     }
     return out;
+  }
+
+  /* Where the visitor is staying. pack.stays = { default, options: [{ id, label, hint, extra: [extraHours ids], arrival? }] }
+   * extra = the extra hours that come with staying there (e.g. early entry for the park's own hotels);
+   * arrival = the arrival mode that usually goes with it (a hotel's own park entrance, the hotel shuttle).
+   * An arrival mode with `stay` is only for that stay's guests (a hotel's private entrance). */
+  function stays(pack) { return pack.stays && Array.isArray(pack.stays.options) ? pack.stays.options : []; }
+  function stayOf(pack, id) { return stays(pack).find(s => s.id === id) || null; }
+  function defaultStay(pack) {
+    const o = stays(pack); if (!o.length) return null;
+    return o.some(s => s.id === pack.stays.default) ? pack.stays.default : o[o.length - 1].id;
+  }
+  // Extra hours ids that depend on the stay (any stay lists them).
+  function stayBound(pack) { const b = new Set(); for (const s of stays(pack)) for (const id of s.extra || []) b.add(id); return b; }
+  // A saved stay, else one read from older saves: the hotel's own entrance means that hotel, early entry
+  // switched on means one of the hotels that get it.
+  function normalizeStay(pack, id, arrival, extra) {
+    const o = stays(pack); if (!o.length) return null;
+    if (stayOf(pack, id)) return id;
+    const m = (pack.arrival.modes || []).find(x => x.id === arrival);
+    if (m && m.stay && stayOf(pack, m.stay)) return m.stay;
+    if (extra && typeof extra === 'object') {
+      const b = stayBound(pack), on = Object.keys(extra).filter(k => extra[k] === true && b.has(k));
+      const priv = new Set((pack.arrival.modes || []).filter(x => x.stay).map(x => x.id));
+      const ok = on.length ? o.filter(s => on.every(k => (s.extra || []).includes(k)) && !priv.has(s.arrival)) : [];
+      const s = ok.find(s => s.arrival === arrival) || ok[0];
+      if (s) return s.id;
+    }
+    return defaultStay(pack);
+  }
+  /* The extra hours to use for a stay. Hours tied to stays are off for a stay that doesn't get them.
+   * turnOn: also switch on everything the stay gets (when the visitor has just picked the stay); otherwise
+   * the visitor's own choice stands (they may skip early entry). Hours no stay lists (a ticketed event) are kept. */
+  function stayExtra(pack, stayId, extra, turnOn) {
+    const out = normalizeExtra(pack, extra), b = stayBound(pack);
+    if (!b.size) return out;
+    const s = stayOf(pack, stayId), got = new Set(s ? s.extra || [] : []);
+    for (const id of b) if (id in out) out[id] = got.has(id) && (turnOn || out[id]);
+    return out;
+  }
+  // The arrival that goes with a newly picked stay: its own (a hotel entrance, the shuttle), else the current one,
+  // unless that is another stay's private entrance (then the pack's default).
+  function stayArrival(pack, stayId, arrival) {
+    const modes = pack.arrival.modes || [], s = stayOf(pack, stayId);
+    if (s && s.arrival && modes.some(m => m.id === s.arrival)) return s.arrival;
+    const m = modes.find(x => x.id === arrival);
+    return !m || (m.stay && m.stay !== stayId) ? pack.arrival.default : arrival;
+  }
+  // The stay that goes with a newly picked arrival: a private hotel entrance means that hotel. Leaving that
+  // entrance (prev) undoes it, so switching to the hotel and back leaves the day as it was; others keep the stay.
+  function arrivalStay(pack, arrival, stayId, prev) {
+    const modes = pack.arrival.modes || [], m = modes.find(x => x.id === arrival), p = modes.find(x => x.id === prev);
+    if (m && m.stay && stayOf(pack, m.stay)) return m.stay;
+    return p && p.stay && p.stay === stayId ? defaultStay(pack) : stayId;
   }
 
   function normalizeExtra(pack, e) {
@@ -457,7 +519,7 @@ const PLANSETUP = (function () {
     return { t0, live };
   }
 
-  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, normalizeKeep, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

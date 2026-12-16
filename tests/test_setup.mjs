@@ -56,7 +56,7 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, needs: [], food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, adds: [], keep: [], sr: [] });
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, needs: [], food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, stay: 'helios', adds: [], keep: [], sr: [] });
   const SR = PACK.singleRider ? PACK.attractions.filter(a => a.singleRider).map(a => a.id) : [];
   assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], single: true }).setup.sr, SR, 'old all-rides switch turns single rider on for every ride that has it');
   assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], single: 'yes' }).setup.sr, []);
@@ -200,8 +200,13 @@ test('extra hours: early entry from the schedule or the pack, late hours only fr
   assert.deepEqual([c.open, c.close, c.regClose], [540, 1440, 1260], 'usual early hour from the pack; the ticketed event runs to midnight');
   const late = c.extras.find(x => x.id === 'late');
   assert.equal(late.label, 'Universal Nights'); assert.equal(late.ticketed, true); assert.equal(c.extras.find(x => x.id === 'early').src, 'usual');
-  assert.equal(P.hoursFor(PACK, '2027-02-02', null).extras.length, 0, 'after the posted rules end, early entry needs the schedule');
-  assert.deepEqual(P.normalize(PACK, { v: 1, rides: null, arrival: 'drive', extra: { early: true, bogus: true } }).setup.extra, { early: true, late: false });
+  const x = P.hoursFor(PACK, '2027-02-02', null, { early: true });
+  assert.deepEqual([x.extras.length, x.extras[0].src, x.open, x.regOpen], [1, 'expected', 540, 600], 'after the announced dates, with no schedule yet: the usual hour, labelled not announced');
+  const noEarly = [{ date: '2027-02-02', type: 'OPERATING', openingTime: '2027-02-02T09:00:00-05:00', closingTime: '2027-02-02T21:00:00-05:00' }];
+  assert.equal(P.hoursFor(PACK, '2027-02-02', noEarly).extras.length, 0, 'a published schedule without early entry means none that day');
+  const legacy = P.normalize(PACK, { v: 1, rides: null, arrival: 'drive', extra: { early: true, bogus: true } }).setup;
+  assert.deepEqual(legacy.extra, { early: true, late: false }, 'an older save with early entry keeps it');
+  assert.ok(PACK.stays.options.find(o => o.id === legacy.stay).extra.includes('early'), 'and gets a stay that has it');
   assert.deepEqual(P.defaults(PACK).extra, { early: false, late: false });
 });
 
@@ -317,4 +322,34 @@ test('a restaurant saved as an extra stop becomes the meal when the meal has no 
   assert.equal(c.adds.length, 1);
   assert.equal(P.isMeal(P.place(PACK, 'star-sui-bao')), false, 'snack carts are not meals');
   assert.equal(P.isMeal(P.place(PACK, 'atlantic')), true);
+});
+
+test('where you stay decides early entry and suggests how you arrive', () => {
+  assert.equal(P.defaults(PACK).stay, PACK.stays.default);
+  assert.equal(P.stayOf(PACK, PACK.stays.default).extra, undefined, 'the default stay (somewhere else) gets no early entry');
+  for (const o of PACK.stays.options) {
+    assert.ok(o.label && o.hint, o.id + ' has a label and hint');
+    for (const id of o.extra || []) assert.ok(PACK.extraHours.some(x => x.id === id), o.id + ': ' + id + ' is an extra-hours id');
+    if (o.arrival) assert.ok(PACK.arrival.modes.some(m => m.id === o.arrival), o.id + ': arrival mode exists');
+  }
+  // picking a hotel that has it switches early entry on; leaving it switches it off; late hours stay the visitor's
+  assert.deepEqual(P.stayExtra(PACK, 'helios', { early: false, late: true }, true), { early: true, late: true });
+  assert.deepEqual(P.stayExtra(PACK, 'elsewhere', { early: true, late: true }, true), { early: false, late: true });
+  assert.deepEqual(P.stayExtra(PACK, 'universal', { early: false }, false), { early: false, late: false }, 'a guest may skip early entry');
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: null, arrival: 'drive', stay: 'elsewhere', extra: { early: true } }).setup.extra.early, false, 'not staying at a qualifying hotel: no early entry');
+  // arrival goes with the stay
+  assert.equal(P.stayArrival(PACK, 'helios', 'drive'), 'helios', 'Helios Grand: the hotel entrance');
+  assert.equal(P.stayArrival(PACK, 'elsewhere', 'helios'), PACK.arrival.default, "leaving Helios Grand drops its private entrance");
+  assert.equal(P.stayArrival(PACK, 'partner', 'rideshare'), 'rideshare', 'no suggestion keeps the choice');
+  assert.equal(P.arrivalStay(PACK, 'helios', 'elsewhere'), 'helios', 'the hotel entrance means a Helios Grand guest');
+  assert.equal(P.arrivalStay(PACK, 'drive', 'helios', 'shuttle'), 'helios', 'another arrival keeps the stay');
+  assert.equal(P.arrivalStay(PACK, 'drive', 'helios', 'helios'), PACK.stays.default, 'leaving the hotel entrance undoes it');
+  assert.equal(P.arrivalStay(PACK, 'walk', 'universal', 'drive'), 'universal');
+  assert.equal(P.normalizeStay(PACK, 'bogus', 'helios', null), 'helios');
+  assert.equal(P.normalizeStay(PACK, undefined, 'drive', null), PACK.stays.default);
+  // the plan window moves with it
+  const sched = [{ date: '2026-12-20', type: 'OPERATING', openingTime: '2026-12-20T10:00:00-05:00', closingTime: '2026-12-20T22:00:00-05:00' },
+    { date: '2026-12-20', type: 'EXTRA_HOURS', openingTime: '2026-12-20T09:00:00-05:00', closingTime: '2026-12-20T10:00:00-05:00' }];
+  assert.equal(P.hoursFor(PACK, '2026-12-20', sched, P.stayExtra(PACK, 'helios', {}, true)).open, 540);
+  assert.equal(P.hoursFor(PACK, '2026-12-20', sched, P.stayExtra(PACK, 'elsewhere', {}, true)).open, 600);
 });

@@ -9,7 +9,7 @@
  *   planFile(plan) -> file text (JSON);  readPlanFile(text) -> plan or null (untrusted input: checked and capped)
  *   fileName(plan) -> e.g. 'parkloop-test-park-2026-12-19.json'
  * plan = { park, date: 'YYYY-MM-DD', mode,
- *          setup: { rides, arrival, arriveAt, food: { place, slot, at, ahead }, extra: { id: bool }, adds, keep },
+ *          setup: { rides, arrival, arriveAt, food: { place, slot, at, ahead }, extra: { id: bool }, stay, adds, keep },
  *          stops: [{ ref, t }] }   (stops = the sender's order and planned minutes; optional)
  * The sender's access needs, rider height, finished stops and car spot are never put in the file, and nor are
  * live posted waits. Ids are checked against the park pack by the app (PLANSETUP.normalize), not here.
@@ -62,7 +62,7 @@ const PARKSHARE = (function () {
     const st = p.setup && typeof p.setup === 'object' ? p.setup : {}, f = st.food && typeof st.food === 'object' ? st.food : {};
     const setup = { rides: idList(st.rides, 200), arrival: str(st.arrival, 40), arriveAt: int(st.arriveAt, 0, 1439),
       food: { place: typeof f.place === 'string' && f.place ? str(f.place) : null, slot: typeof f.slot === 'string' && f.slot ? str(f.slot, 40) : null, at: int(f.at, 0, 1439), ahead: f.ahead !== false },
-      extra: {}, adds: (Array.isArray(st.adds) ? st.adds.slice(0, 30) : []).map(cleanAdd).filter(Boolean), keep: idList(st.keep, 60) };
+      extra: {}, stay: typeof st.stay === 'string' && st.stay ? str(st.stay, 40) : null, adds: (Array.isArray(st.adds) ? st.adds.slice(0, 30) : []).map(cleanAdd).filter(Boolean), keep: idList(st.keep, 60) };
     if (st.extra && typeof st.extra === 'object') for (const k of Object.keys(st.extra).slice(0, 10)) if (st.extra[k] === true) setup.extra[str(k, 40)] = true;
     const stops = (Array.isArray(p.stops) ? p.stops.slice(0, 120) : []).filter(x => x && typeof x.ref === 'string' && x.ref).map(x => ({ ref: x.ref.slice(0, 140), t: int(x.t, 0, 2879) }));
     return { park: p.park, date: p.date, mode: str(p.mode, 20), setup, stops };

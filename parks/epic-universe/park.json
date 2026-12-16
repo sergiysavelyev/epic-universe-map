@@ -335,10 +335,58 @@
         "meta": "Hotel lobby entrance, mapped from OpenStreetMap · doors open {open}",
         "cue": "The hotel's park entrance off the lobby.",
         "firstLegNote": "You come in at the back of the park, not the Chronos gate, so follow the red route rather than the gate directions here.",
-        "walk": 0
+        "walk": 0,
+        "stay": "helios"
       }
     ],
     "beforeOpenMin": 60
+  },
+  "stays": {
+    "_about": "Where the group is staying. extra = extraHours ids that come with the stay; arrival = the arrival mode usually used from there (the visitor can change it). Hotel list from Undercover Tourist's early park admission guide (Dec 13, 2026); check yearly.",
+    "default": "elsewhere",
+    "checked": "2026-12-16",
+    "options": [
+      {
+        "id": "helios",
+        "label": "Helios Grand Hotel",
+        "hint": "In the park, with its own entrance",
+        "extra": [
+          "early"
+        ],
+        "arrival": "helios"
+      },
+      {
+        "id": "stella-terra",
+        "label": "Stella Nova or Terra Luna",
+        "hint": "Universal hotels across the street",
+        "extra": [
+          "early"
+        ],
+        "arrival": "walk"
+      },
+      {
+        "id": "universal",
+        "label": "Another Universal hotel",
+        "hint": "Hard Rock, Portofino Bay, Royal Pacific, Sapphire Falls, Aventura, Cabana Bay, Endless Summer",
+        "extra": [
+          "early"
+        ],
+        "arrival": "shuttle"
+      },
+      {
+        "id": "partner",
+        "label": "Partner hotel, Universal package",
+        "hint": "Only if the package includes park tickets",
+        "extra": [
+          "early"
+        ]
+      },
+      {
+        "id": "elsewhere",
+        "label": "Somewhere else",
+        "hint": "Home, a day trip or another hotel"
+      }
+    ]
   },
   "extraHours": [
     {
@@ -347,7 +395,7 @@
       "label": "Early entry",
       "minutes": 60,
       "until": "2026-12-31",
-      "who": "Universal Orlando hotel guests (room key and park ticket)",
+      "who": "Guests of Universal Orlando's own hotels, and of partner hotels booked as a Universal vacation package with park tickets (room key and park ticket)",
       "lands": [
         "celestial",
         "ministry",
@@ -355,9 +403,10 @@
         "berk"
       ],
       "note": "Up to an hour before opening. Open areas and rides change without notice: check the signs at the entrance.",
-      "checked": "2026-12-10",
-      "source": "Universal Orlando early park admission rules as reported by Undercover Tourist (Dec 5, 2026) and KennythePirate (Jan 2026); daily through Dec 31, 2026, after that only when the park's schedule lists it.",
-      "whoShort": "Universal hotel guests"
+      "checked": "2026-12-16",
+      "source": "Universal Orlando early park admission terms on Loews Hotels' Universal benefits page (up to one hour before regular opening, select attractions, Epic Universe included) and Undercover Tourist (Dec 5 and Dec 13, 2026: Universal hotel guests incl. Helios Grand, Stella Nova, Terra Luna and Endless Summer; partner hotels only with a Universal package incl. park admission; annual passholders not at Epic Universe; announced through Dec 31, 2026). ThemeParks.wiki schedule lists EXTRA_HOURS every day in Dec 2026; no 2027 schedule yet. After Dec 31, 2026 the app shows the usual hour as 'not announced yet' until the schedule lists it.",
+      "whoShort": "Universal hotel guests",
+      "expected": true
     },
     {
       "id": "late",
