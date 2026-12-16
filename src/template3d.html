@@ -628,7 +628,6 @@ b,strong,h1,h2,h3,th{font-weight:600}
 #about .acred{font-size:12px;color:var(--soft);margin:0;line-height:1.6}
 #about a{color:inherit}
 @media (prefers-reduced-motion:reduce){#about .rbox{animation:none}}
-#home .hinfo{position:absolute;top:max(8px,env(safe-area-inset-top));right:8px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--soft);display:grid;place-items:center;z-index:2}
 #recap .rbox{width:100%;max-width:560px;max-height:calc(100% - max(16px,env(safe-area-inset-top)));overflow:auto;overscroll-behavior:contain;background:var(--sheet,var(--card));color:var(--ink);border-radius:28px 28px 0 0;padding:8px 20px calc(var(--sb) + 16px);box-shadow:0 -8px 30px rgba(0,0,0,.3);animation:upIn .3s cubic-bezier(.2,.8,.2,1)}
 #recap .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 16px}
 #recap h2{font-size:28px;margin:0;outline:none;letter-spacing:-.02em}
@@ -791,7 +790,6 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
   <div class="hwrap">
     <div class="hmid"><div class="hweek" id="hWeek"></div><div class="hvis" id="hVis" role="list" aria-label="Your day"></div><div class="hempty">Nothing planned this day</div></div>
     <button id="hAddV" class="vadd" type="button"><span class="plus" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>Add a visit</button>
-    <button id="hAbout" class="hinfo" type="button" aria-label="About Parkloop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.6" r="1.3" fill="currentColor"/></svg></button>
   </div>
 </section>
 <section id="hPage" class="hpage" role="dialog" aria-modal="true" aria-labelledby="hPageH" hidden><div class="pin"><div class="pbar"><button id="hBack" class="pback" type="button" aria-label="Back to the calendar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="hPageB"></div></div></section>
@@ -804,15 +802,19 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
 /* Swipe a pop-up away: drag it down (or up, or right for full-screen pages) past a threshold to close it.
    UI helper shared by the map and the home screen; vertical drags only start when the content is scrolled to the top. */
 function swipeAway(el,o){if(!el)return;let s=null;const ax=o.dir==='right'?'x':'y',sg=o.dir==='up'?-1:1,tgt=o.move||el;
-  const mv=v=>{tgt.style.transition='none';tgt.style.transform=ax==='x'?`translateX(${v}px)`:`translateY(${v}px)`};
-  const reset=()=>{tgt.style.transition='transform .24s cubic-bezier(.2,.8,.2,1)';tgt.style.transform='';setTimeout(()=>{tgt.style.transition=''},260)};
+  const mv=v=>{tgt.style.transition='none';tgt.style.transform=ax==='x'?`translateX(${v}px)`:`translateY(${v}px)`;if(o.collapse)tgt.style.opacity=Math.max(0,1-Math.abs(v)/160)};
+  const reset=()=>{tgt.style.transition='transform .24s cubic-bezier(.2,.8,.2,1),opacity .24s';tgt.style.transform='';tgt.style.opacity='';setTimeout(()=>{tgt.style.transition=''},260)};
+  // collapse: a section inside a bigger card folds away (the card shrinks with it) instead of sliding off the screen
+  const fold=()=>{const h=tgt.offsetHeight;tgt.style.overflow='hidden';tgt.style.height=h+'px';tgt.offsetHeight;
+    tgt.style.transition='height .22s ease-out,opacity .16s,padding .22s ease-out,margin .22s ease-out';tgt.style.height='0px';tgt.style.opacity='0';tgt.style.paddingTop=tgt.style.paddingBottom='0px';tgt.style.marginTop=tgt.style.marginBottom='0px';
+    setTimeout(()=>{for(const k of ['transition','transform','height','opacity','overflow','paddingTop','paddingBottom','marginTop','marginBottom'])tgt.style[k]='';o.onClose()},matchMedia('(prefers-reduced-motion: reduce)').matches?0:230)};
   el.addEventListener('touchstart',e=>{s=null;if((o.can&&!o.can())||e.touches.length!==1||e.target.closest('input,select,textarea,canvas')||(o.skip&&e.target.closest(o.skip)))return;const t=e.touches[0],sc=o.scroll?o.scroll():null;
     s={x:t.clientX,y:t.clientY,t:Date.now(),top:!sc||sc.scrollTop<=0,mode:''}},{passive:true});
   el.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy=t.clientY-s.y,d=ax==='x'?dx:dy,q=ax==='x'?dy:dx;
     if(!s.mode){if(Math.abs(d)<8&&Math.abs(q)<8)return;s.mode=Math.abs(d)>Math.abs(q)*1.2&&d*sg>0&&(ax==='x'||sg<0||s.top)?'drag':'no'}
     if(s.mode!=='drag')return;if(e.cancelable)e.preventDefault();mv(Math.max(0,d*sg)*sg)},{passive:false});
   el.addEventListener('touchend',e=>{if(!s)return;const t=e.changedTouches[0],d=(ax==='x'?t.clientX-s.x:t.clientY-s.y)*sg,m=s.mode,v=d/Math.max(1,Date.now()-s.t);s=null;if(m!=='drag')return;
-    if(d>90||(v>0.5&&d>30)){tgt.style.transition='transform .2s ease-out';tgt.style.transform=ax==='x'?`translateX(${sg*innerWidth}px)`:`translateY(${sg*innerHeight}px)`;
+    if(d>90||(v>0.5&&d>30)){if(o.collapse)return fold();tgt.style.transition='transform .2s ease-out';tgt.style.transform=ax==='x'?`translateX(${sg*innerWidth}px)`:`translateY(${sg*innerHeight}px)`;
       setTimeout(()=>{tgt.style.transition='';tgt.style.transform='';o.onClose()},200)}else reset()},{passive:true});
   el.addEventListener('touchcancel',()=>{if(s&&s.mode==='drag')reset();s=null})}
 </script>
@@ -2127,7 +2129,7 @@ function arClose(){if(!AR.on)return;AR.on=false;arEl.hidden=true;arEl.classList.
   arV.srcObject=null;camClose('ar');req()}
 const arInfoB=document.getElementById('arInfo'),arMore=document.getElementById('arMore');
 function arInfo(on){arMore.hidden=!on;arInfoB.setAttribute('aria-expanded',on)}
-arInfoB.onclick=()=>arInfo(arMore.hidden);swipeAway(arMore,{dir:'down',onClose:()=>arInfo(false)});
+arInfoB.onclick=()=>arInfo(arMore.hidden);swipeAway(arMore,{dir:'down',collapse:true,onClose:()=>arInfo(false)});
 arV.addEventListener('playing',()=>{if(AR.on&&arV.videoWidth)arEl.classList.add('live')});arV.addEventListener('resize',()=>{if(AR.on&&arV.videoWidth&&!arV.paused)arEl.classList.add('live')});
 document.getElementById('arB').onclick=()=>{arInfo(false);arOpen()};document.getElementById('arX').onclick=arClose;
 document.addEventListener('visibilitychange',()=>{if(document.hidden)arClose()});
@@ -2614,7 +2616,6 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
   el.addEventListener('click',ev=>{if(ev.target===el)close()});
   el.addEventListener('keydown',ev=>{if(ev.key==='Escape')close()});
   swipeAway(el.querySelector('.rbox'),{dir:'down',scroll:()=>el.querySelector('.rbox'),onClose:close});
-  const h=document.getElementById('hAbout');if(h)h.onclick=open;
   return {open,close,isOpen:()=>!el.hidden}})();
 </script>
 <script>

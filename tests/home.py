@@ -176,6 +176,7 @@ async def main():
             check(await pg.is_visible('#arMore'),'the AR i button opens its panel')
             await swipe(pg,'#arMore',0,160);await pg.wait_for_timeout(500)
             check(not await pg.is_visible('#arMore'),'the AR info panel swipes away')
+            check(await pg.evaluate("document.getElementById('arMore').getAttribute('style')||''")=='','the AR info panel folds away and leaves no styles behind')
             await pg.click('#arX')
             check(errs==[],f'no page errors {errs[:3]}')
             await ctx.close()
