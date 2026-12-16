@@ -579,8 +579,12 @@ body{background:var(--bg)}
 @media (prefers-reduced-motion:reduce){#setupBody .sit.flash{animation:none;background:color-mix(in srgb,var(--act) 12%,transparent)}}
 /* home: visits sit in the middle and grow outwards; Add a visit stays at the bottom */
 #home{overflow:hidden}
-#home .hmid{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;padding:4px 0}
-#home .hmid .hvis{margin:auto 0;flex:none}
+#home .hmid{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:4px 0}
+/* the week and the park name stay put; only the day's stops scroll under them */
+#home .hmid .hvis{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;gap:0}
+#home .tlh{position:sticky;top:0;z-index:3;background:var(--bg)}
+#home .tlv+.tlv{margin-top:12px}
+#home .hmid .hvis{margin:0}
 #home .hempty{margin:auto;display:none;flex-direction:column;align-items:center;gap:12px;color:var(--soft);font-size:16px;text-align:center}
 #home .hvis:empty+.hempty{display:flex}
 /* empty home: one clear action, filled in the accent */
@@ -2595,9 +2599,13 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
   if(info.classList.contains('open')){info.classList.remove('open');return true}
   if(shown(custEl)){document.getElementById('custX').click();return true}
   return false}
+/* back on the map from Home: start clean, with no card, sheet or message left over from last time (Sergiy 2026-12-16).
+   A walk you started (Walk here) is not a pop-up and stays. */
+function resetView(){const cust=custEl.style.display;custEl.style.display='none';for(let n=0;n<12&&closeTop();n++);custEl.style.display=cust;
+  toast.classList.remove('show');say('')}
 resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}if(document.fonts&&document.fonts.load)document.fonts.load('600 12px Bricolage').then(()=>{stripKey='';req()}).catch(()=>{});// Home timeline lines: only the short part of each fact ("Walk ~7 min", not the distance from the lots)
 function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE[k]):x.time,short:String(x.short).replace(/<[^>]*>/g,''),kind:capKind(k),col:capCol(k),done:DONE[k]!==undefined,meta:String(x.meta||'').replace(/<[^>]*>/g,'').split(' · ').filter(t=>!/^(Join the line|Line) ~|planned$|^walk|m from stop/i.test(t)).map(t=>t.split(', ')[0]).slice(0,2).join(' · '),walk:x.walk||0}))}
-window.__map={dayList,CAPI,openPop,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={dayList,CAPI,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -2789,7 +2797,7 @@ $('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
 function showHome(){document.documentElement.classList.remove('boot');const was=home.hidden;home.hidden=false;if(was)tlBuild();draw();if(M&&M.arOn)M.arClose();document.title='Park Days'}
-function showMap(){document.documentElement.classList.remove('boot');home.hidden=true;hidePage();hToast.classList.remove('show');document.title=(PK&&PK.shortName||'Park')+' day map'}
+function showMap(){document.documentElement.classList.remove('boot');const was=!home.hidden;home.hidden=true;hidePage();hToast.classList.remove('show');if(was&&M&&M.resetView)M.resetView();document.title=(PK&&PK.shortName||'Park')+' day map'}
 function openVisit(v){if(!v)return;if(!parkOf(v.park).map){say(`${parkOf(v.park).short}'s map isn't in this version yet.`);return}
   if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap();if(M)M.openDay(v.date)}
 function goHome(){if(history.state&&history.state.v==='map'&&location.hash==='#map')history.back();else{history.replaceState(null,'',location.pathname+location.search);showHome()}}
