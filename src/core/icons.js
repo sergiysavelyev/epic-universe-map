@@ -5,8 +5,8 @@
  */
 const PARKICON = (() => {
 const P = {
-  // a ferris wheel on two legs: rim, cross spokes, four cars and a hub
-  ride: '<circle cx="12" cy="10" r="7"/><path d="M12 3v14M5 10h14M10.2 13.6 8 21M13.8 13.6 16 21M6 21h12"/><circle cx="12" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="3" r="1.1" fill="currentColor"/><circle cx="19" cy="10" r="1.1" fill="currentColor"/><circle cx="5" cy="10" r="1.1" fill="currentColor"/>',
+  // a coaster loop with a small car about to ride it
+  ride: '<path d="M2 18h11.2A6.2 6.2 0 1 1 16.8 18H22"/><rect x="2" y="12" width="6" height="3.2" rx="1.1" fill="currentColor" stroke="none"/><circle cx="3.4" cy="16" r="1" fill="currentColor" stroke="none"/><circle cx="6.6" cy="16" r="1" fill="currentColor" stroke="none"/>',
   // a show: a star with two sparkles
   show: '<path d="M11 3.8 13.3 9.4l6 .4-4.6 3.9 1.5 5.9L11 16.4l-5.2 3.2 1.5-5.9-4.6-3.9 6-.4z"/><path d="M20 2.5v3M18.5 4h3"/>',
   // fork and knife

@@ -528,7 +528,6 @@ body{background:var(--bg)}
 .hpage .vhead .pkick{margin:0 0 4px;color:var(--actink)}
 /* edit page: one compact row so the whole page fits without scrolling (Sergiy 2026-12-16) */
 .hpage .vhead.vrow{flex-direction:row;align-items:center;text-align:left;gap:14px;margin:0 0 12px}.hpage .vhead.vrow .pi{width:56px;height:56px;margin:0;flex:none}
-.hpage .vrow~.mcal .hgrid .d{aspect-ratio:1.25}
 .hpage .row.info{font-weight:500}
 .hpage label.row{cursor:pointer}
 .hpage [tabindex="-1"]:focus{outline:none}
@@ -617,7 +616,7 @@ b,strong,h1,h2,h3,th{font-weight:600}
 @keyframes ringOut{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.6)}}
 #recap{position:absolute;inset:0;z-index:21;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,20,.35)}
 #recap[hidden]{display:none}
-#about{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
+#about{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
 #about[hidden]{display:none}
 #about .rbox{width:100%;max-width:560px;max-height:calc(100% - max(16px,env(safe-area-inset-top)));overflow:auto;overscroll-behavior:contain;background:var(--sheet,var(--card));color:var(--ink);border-radius:var(--rp,24px) var(--rp,24px) 0 0;padding:8px 20px calc(max(8px,env(safe-area-inset-bottom)) + 16px);box-shadow:0 -8px 30px rgba(0,0,0,.3);animation:upIn .3s cubic-bezier(.2,.8,.2,1)}
 #about .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 16px}
