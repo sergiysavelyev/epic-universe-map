@@ -58,8 +58,26 @@ public class AlertService extends Service implements LocationListener {
 
     static void stop(Context c) {
         AlertService s = instance;
-        if (s != null) s.stopSelf();
-        else c.stopService(new Intent(c, AlertService.class));
+        if (s != null) s.quit();
+        try {
+            c.stopService(new Intent(c, AlertService.class));
+        } catch (Exception ignored) {
+        }
+    }
+
+    /** Leave the foreground and take the notice away now, then stop. */
+    void quit() {
+        handler.removeCallbacksAndMessages(null);
+        try {
+            if (lm != null) lm.removeUpdates(this);
+        } catch (Exception ignored) {
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE);
+            else stopForeground(true);
+        } catch (Exception ignored) {
+        }
+        stopSelf();
     }
 
     @Override
@@ -107,7 +125,7 @@ public class AlertService extends Service implements LocationListener {
                 && System.currentTimeMillis() < cfg.optLong("until", 0)
                 && !cfg.optString("date").equals(AlertStore.prefs(this).getString("stopped", ""))
                 && AlertStore.current(this, cfg) != null;
-        if (!on) stopSelf();
+        if (!on) quit();
         return on;
     }
 

@@ -67,6 +67,7 @@ async def main():
         check(last['stops'][0]['id']==nx,'first watched stop is your stop now: '+nx)
         s0=last['stops'][0];check(28.43<s0['lat']<28.48 and -81.46<s0['lon']<-81.43,'stop has real coordinates in the park '+str((s0['lat'],s0['lon'])))
         check(last['o']['dwellMin']==5 and last['o']['radiusM']==40,'dwell 5 min, 40 m')
+        check(last['text'].get('stoppedTitle')=='Stopped for today','Stop for today has its confirmation text')
         check(last['text']['done']=='Mark done' and 'At %s?' in last['text']['atTitle'],'texts for the notification come from the app')
         check(last['until']>await pg.evaluate("Date.now()"),'runs until after closing')
         check(await pg.evaluate("document.querySelector('[data-alert=\"done\"]').checked"),'switch stays on')
