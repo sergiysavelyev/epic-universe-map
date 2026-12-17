@@ -31,6 +31,9 @@ async def main():
         # progress is kept per date: opening another date starts empty, coming back restores it
         await pg.evaluate("__map.openDay('"+today+"')");await pg.wait_for_timeout(1200)
         check(await pg.evaluate("__map.VDAY.date")==today and await done(pg)==0,'another date has its own (empty) progress')
+        # a date with no picks of its own opens Plan your day (each visit keeps its own picks); keep the defaults
+        check(await pg.evaluate("__map.setupOpen"),'a date with no plan yet opens Plan your day')
+        await pg.evaluate("document.getElementById('setupX').click()");await pg.wait_for_timeout(400)
         await pg.evaluate("__map.pick(1)");await pg.click('#done');await pg.wait_for_timeout(1500)
         check(await done(pg)==1,'one stop done today')
         await pg.evaluate("__map.openDay('2026-12-01')");await pg.wait_for_timeout(1200)

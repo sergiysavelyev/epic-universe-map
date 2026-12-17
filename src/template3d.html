@@ -1423,7 +1423,24 @@ const crowdM=T=>PLANNER.crowdM(CURVE,T);
 const SETUPKEY='parkSetup:'+PACK.id;let SETUP,SETUP_FRESH,ARR;
 {let saved=null;try{saved=JSON.parse(localStorage.getItem(SETUPKEY)||'null')}catch(e){}const r=PLANSETUP.normalize(PACK,saved);SETUP=r.setup;SETUP_FRESH=r.fresh}
 const chosen=id=>{const ci=CIDX[id],c=ci>=BASEN?CSTOPS[ci]:null;if(c&&c.ref)return SETUP.rides.includes(c.ref);if(c&&c.place)return true;return SETUP.rides.includes(id)};
-function saveSetup(){try{localStorage.setItem(SETUPKEY,JSON.stringify(SETUP))}catch(e){}}
+/* picks belong to one visit (Sergiy: removing or re-adding a visit must not carry another visit's plan).
+   SETUPKEY holds the open visit's picks, as before; every visit's own copy sits under SETUPKEY+':'+date. */
+const visitSetupKey=d=>SETUPKEY+':'+d;
+function saveSetup(){try{const t=JSON.stringify(SETUP);localStorage.setItem(SETUPKEY,t);localStorage.setItem(visitSetupKey(VDAY.date),t)}catch(e){}}
+// once per device: picks saved before visits had their own copy were shared by every visit of this park, so each visit starts from them
+try{const MK='parkSetupSplit:'+PACK.id;if(!localStorage.getItem(MK)){if(!SETUP_FRESH){const t=JSON.stringify(SETUP),ds=new Set([VDAY.date]);
+    try{for(const v of (JSON.parse(localStorage.getItem('parkVisits')||'null')||{}).visits||[])if(v&&v.park===PACK.id)ds.add(v.date)}catch(e){}
+    for(const d of ds)if(!localStorage.getItem(visitSetupKey(d)))localStorage.setItem(visitSetupKey(d),t)}localStorage.setItem(MK,'1')}}catch(e){}
+// open another visit's own picks; a visit with none starts fresh (who is in the group, heights and needs, carries over)
+function loadVisitSetup(date){let saved=null;try{saved=JSON.parse(localStorage.getItem(visitSetupKey(date))||'null')}catch(e){}const r=PLANSETUP.normalize(PACK,saved),was=SETUP;
+  SETUP=r.fresh?Object.assign({},r.setup,{riderIn:was?was.riderIn:null,needs:was&&was.needs?was.needs.slice():[]}):r.setup;SETUP_FRESH=r.fresh;
+  try{if(r.fresh)localStorage.removeItem(SETUPKEY);else localStorage.setItem(SETUPKEY,JSON.stringify(SETUP))}catch(e){}
+  setHours();applyArrival();applyFood();applyAdds()}
+// a removed visit takes its picks and progress with it; the snapshot lets Undo put them back
+function forgetDay(date){if(!PLANSETUP.isDate(date))return null;let snap=null;try{snap={setup:localStorage.getItem(visitSetupKey(date)),done:localStorage.getItem(doneKey(date)),fit:localStorage.getItem(fitKeyOf(date))};localStorage.removeItem(visitSetupKey(date));localStorage.removeItem(doneKey(date));localStorage.removeItem(fitKeyOf(date))}catch(e){}
+  if(date===VDAY.date){loadVisitSetup(date);DONEID={};syncDone();lastDone=null;PLANINFO.next=undefined;replan();render()}return snap}
+function restoreDay(date,snap){if(!snap||!PLANSETUP.isDate(date))return;try{if(snap.setup)localStorage.setItem(visitSetupKey(date),snap.setup);if(snap.done)localStorage.setItem(doneKey(date),snap.done);if(snap.fit)localStorage.setItem(fitKeyOf(date),snap.fit)}catch(e){}
+  if(date===VDAY.date){loadVisitSetup(date);DONEID=loadDone(date);syncDone();PLANINFO.next=undefined;replan();render()}}
 function applyArrival(){const m=PLANSETUP.arrivalMode(PACK,SETUP.arrival);ARR=m;
   Object.assign(CSTEPS[0],START0.step,{title:m.title,short:m.short,desc:m.desc,meta:m.meta,cue:m.cue,walk:m.walk});
   if(m.fromLot&&/\{m\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=Math.max(1,Math.ceil(r.m/65));CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',r.m).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\} m/,'Walk')}
@@ -1482,7 +1499,7 @@ function walkFrom(xy){const D=sssp(nearestNode(xy[0],xy[1]));return WNODE.map(m=
 const PLANINFO={t:0,crowd:null,finish:null,notes:[],live:false,nofit:[]};
 /* fit the day: per visit date on this phone, keep = stop ids the visitor keeps even past close, seen = the not-fitting set
    they were last asked about (so the same question isn't asked twice) */
-const FITK=()=>'parkFit:'+PACK.id+':'+VDAY.date;
+const fitKeyOf=d=>'parkFit:'+PACK.id+':'+d,FITK=()=>fitKeyOf(VDAY.date);
 function fitGet(){try{const v=JSON.parse(localStorage.getItem(FITK())||'null');return v&&typeof v==='object'?v:{}}catch(e){return {}}}
 function fitSet(o){try{localStorage.setItem(FITK(),JSON.stringify(Object.assign(fitGet(),o)))}catch(e){}}
 const fitAck=()=>Array.isArray(fitGet().keep)?fitGet().keep:[];
@@ -2602,6 +2619,7 @@ function setupGoTap(){if(DRAFT&&DRAFT.page==='where'&&DRAFT.pend){const x=DRAFT.
 function commitSetup(live){const D=DRAFT;if(!D)return;const dayChanged=D.newDay||D.date!==VDAY.date,oldLabel=PLANSETUP.dayLabel(VDAY.date,TODAY());
   if(dayChanged){if(D.newDay&&D.date===VDAY.date){try{localStorage.removeItem(doneKey())}catch(e){}}
     const oldDate=VDAY.date;VDAY={v:1,date:D.date,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(D.date);syncDone();setHours();pullSchedule();if(window.HOME&&oldDate!==D.date)HOME.dayMoved(PACK.id,oldDate,D.date);
+    if(oldDate!==D.date&&!hasProgress(oldDate))try{localStorage.removeItem(visitSetupKey(oldDate))}catch(e){}
     if(D.newDay&&CAR){CAR=null;try{localStorage.removeItem('epicCar')}catch(e){}_pp=null}lastDone=null;toast.classList.remove('show')}
   const done=new Set(Object.keys(DONEID));
   const rides=PACK.attractions.map(a=>a.id).filter(id=>D.rides.has(id)&&PLANSETUP.canDo(PACK,ATTR[id],D.riderIn,D.needs));
@@ -2662,11 +2680,12 @@ const dayBan=document.getElementById('dayBan');
 document.getElementById('dayNew').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay();openSetup(false,true)};
 document.getElementById('dayKeep').onclick=()=>{dayBan.hidden=true;VDAY.askedOn=TODAY();saveDay()};
 /* for the home calendar: open a visit's day on the map, move a day's progress when its visit moves */
-function openDay(date){if(PLANSETUP.isDate(date)&&date!==VDAY.date){VDAY={v:1,date,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(date);syncDone();setHours();lastDone=null;toast.classList.remove('show');
+function openDay(date){if(PLANSETUP.isDate(date)&&date!==VDAY.date){VDAY={v:1,date,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(date);syncDone();loadVisitSetup(date);lastDone=null;toast.classList.remove('show');
     PLANINFO.next=undefined;replan();let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n);focus(S.step)}
   pullSchedule();if(Date.now()-LIVE.t>90000)pullLive();resize();render();
   if(SETUP_FRESH&&setupEl.hidden)openSetup(true)}
 function moveDay(from,to){if(!PLANSETUP.isDate(from)||!PLANSETUP.isDate(to)||from===to)return;
+  try{const k=localStorage.getItem(visitSetupKey(from));if(k&&!localStorage.getItem(visitSetupKey(to))){localStorage.setItem(visitSetupKey(to),k);localStorage.removeItem(visitSetupKey(from))}}catch(e){}
   try{const a=localStorage.getItem(doneKey(from)),b=localStorage.getItem(doneKey(to));if(a&&(!b||b==='{}')){localStorage.setItem(doneKey(to),a);localStorage.removeItem(doneKey(from))}}catch(e){}
   if(VDAY.date===from){VDAY={v:1,date:to,askedOn:VDAY.askedOn};saveDay();applySeason();DONEID=loadDone(to);syncDone();setHours();pullSchedule();replan();render()}}
 function hasProgress(date){return Object.keys(loadDone(date)).length>0}
@@ -2712,7 +2731,7 @@ function resetView(){const cust=custEl.style.display;custEl.style.display='none'
   toast.classList.remove('show');say('')}
 resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}if(document.fonts&&document.fonts.load)document.fonts.load('600 12px Bricolage').then(()=>{stripKey='';req()}).catch(()=>{});// Home timeline lines: only the short part of each fact ("Walk ~7 min", not the distance from the lots)
 function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE[k]):x.time,short:String(x.short).replace(/<[^>]*>/g,''),kind:capKind(k),col:capCol(k),done:DONE[k]!==undefined,meta:String(x.meta||'').replace(/<[^>]*>/g,'').split(' · ').filter(t=>!/^(Join the line|Line) ~|^Express line|^\w+ ~\d+ min$|planned$|^walk|m from stop/i.test(t)).map(t=>t.split(', ')[0]).slice(0,2).join(' · '),walk:x.walk||0,nofit:!!x.nofit,min:(()=>{const d=k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]];return d?Math.round(d.end-d.arr):null})()}))}
-window.__map={dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -2884,8 +2903,8 @@ page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG|
   if(b.dataset.pick){const d=PG.date,park=b.dataset.pick;V=PARKVISITS.add(V,d,park);saveV();focusDay(d);popId=d+'/'+park;draw();closePage();buzz();
     const msg=`${parkOf(park).short} on ${dLabel(d)}. Tap it to open your plan.`,v=PARKVISITS.on(V,d).find(x=>x.park===park);
     if(v&&parkOf(park).map&&M){afterPlan=msg;setTimeout(()=>openMyDay(v,true),340)}else say(msg)}
-  else if(b.dataset.del){const v=PARKVISITS.find(V,b.dataset.del);if(!v)return;const before=V;V=PARKVISITS.remove(V,v.id);saveV();draw();closePage();
-    say(`Removed ${parkOf(v.park).short} on ${dLabel(v.date)}.`,'Undo',()=>{V=before;saveV();focusDay(v.date);draw()})}
+  else if(b.dataset.del){const v=PARKVISITS.find(V,b.dataset.del);if(!v)return;const before=V;V=PARKVISITS.remove(V,v.id);saveV();const snap=M&&v.park===PK.id&&M.forgetDay?M.forgetDay(v.date):null;draw();closePage();
+    say(`Removed ${parkOf(v.park).short} on ${dLabel(v.date)}.`,'Undo',()=>{V=before;saveV();if(snap)M.restoreDay(v.date,snap);focusDay(v.date);draw()})}
   else if(b.dataset.take&&PG.kind==='share'){const p=PG.plan;V=PARKVISITS.add(V,p.date,p.park);saveV();focusDay(p.date);popId=p.date+'/'+p.park;draw();hidePage();buzz();
     history.replaceState({v:'map'},'','#map');showMap();M.importShared(p)}
   else if(b.dataset.myday)openMyDay(PARKVISITS.find(V,PG.id));
