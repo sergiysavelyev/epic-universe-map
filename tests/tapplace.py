@@ -30,9 +30,15 @@ async def run(p,mode):
             t=await pg.evaluate(f"(()=>{{const L=__map.TAPS.filter(t=>{'t.k===\"Restroom\"' if kind=='WC' else 't.k===\"Food\"||(!t.k)'});const W=innerWidth,H=innerHeight;return L.find(t=>t.b[0]>20&&t.b[2]<W-80&&t.b[1]>80&&t.b[3]<H-260)||null}})()")
         check(t is not None,f'[{mode}] a {kind} label is on screen')
         if not t: continue
-        x=(t['b'][0]+t['b'][2])/2;y=(t['b'][1]+t['b'][3])/2
-        await pg.mouse.click(x,y);await pg.wait_for_timeout(500)
-        pop=await pg.inner_text('#pop') if await pg.is_visible('#pop') else ''
+        # a label can sit under a stop pin (which opens the stop instead), so try the next one on screen
+        cands=await pg.evaluate(f"(()=>{{const L=__map.TAPS.filter(t=>{'t.k===\"Restroom\"' if kind=='WC' else 't.k===\"Food\"||(!t.k)'});const W=innerWidth,H=innerHeight;return L.filter(t=>t.b[0]>20&&t.b[2]<W-80&&t.b[1]>80&&t.b[3]<H-260).slice(0,4)}})()") or [t]
+        pop=''
+        for t in cands:
+            x=(t['b'][0]+t['b'][2])/2;y=(t['b'][1]+t['b'][3])/2
+            await pg.mouse.click(x,y);await pg.wait_for_timeout(500)
+            pop=await pg.inner_text('#pop') if await pg.is_visible('#pop') else ''
+            if 'Go there' in pop: break
+            await pg.evaluate("__map.closeTop();__map.closeTop();0");await pg.wait_for_timeout(300)
         print('  card:',pop.replace('\n',' | ')[:200])
         check('Go there' in pop,f'[{mode}] tapping {kind} opens a card with Go there')
         n0=await pg.evaluate("__map.STOPS.length")

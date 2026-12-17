@@ -1,7 +1,7 @@
 # Your own stops: add any mapped place (a coffee shop) from search on the map or from My day,
 # plan a ride more than once, remove and skip them. Run from tests/ with the site served at :8765.
 import asyncio,datetime,sys
-from helpers import mday,route,SEED
+from helpers import mday,route,SEED,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -64,7 +64,7 @@ async def main():
             check(await pg.evaluate("document.getElementById('setup').dataset.page")=='where' and await pg.locator('.wopt').count()>3,f'[{mode}] then asks where in the day it goes')
             await pg.locator('.wopt').first.click();await pg.wait_for_timeout(400)
             check(await pg.evaluate("document.getElementById('setup').dataset.page")=='stops' and 'Mario Motors' in await pg.inner_text('#setupBody') and 'fits best' in await pg.inner_text('#setupBody'),f'[{mode}] Where it fits best puts it on the Extra stops list')
-            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(700)
+            await pg.evaluate(GO);await pg.wait_for_timeout(700)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check('again:stardust:2' in ids and any(x.startswith('place:mario-motors') for x in ids),f'[{mode}] the plan has Stardust Racers twice and Mario Motors')
             i1=ids.index('stardust');i2=ids.index('again:stardust:2')
@@ -96,7 +96,7 @@ async def main():
             # remove one from My day
             await pg.click('#lySetup');await pg.wait_for_timeout(500);await mday(pg,'stops')
             await pg.locator('#setupBody .srm').first.click();await pg.wait_for_timeout(200)
-            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(600)
+            await pg.evaluate(GO);await pg.wait_for_timeout(600)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check(sum(1 for x in ids if x.startswith('place:'))==1,f'[{mode}] removing it in My day takes it out of the plan')
             if mode=='standby': await pg.screenshot(path='stops_plan.png')

@@ -1,7 +1,7 @@
 # About this app opens from My day, also when My day was opened from Home (edit visit), and sits on top. Home has no info button.
 # Also: the edit visit page fits a phone screen with full-size date cells. Run from tests/ with the site served at :8765.
 import asyncio,datetime
-from helpers import route,SEED
+from helpers import route,SEED,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html';ok=True
 def check(c,m):
@@ -15,7 +15,7 @@ async def main():
         await pg.add_init_script(SEED);await pg.route('**/*',route);await pg.goto(URL);await pg.wait_for_timeout(2500)
         check(await pg.evaluate("!document.getElementById('hAbout')"),'Home has no info button')
         await pg.click('#hAddV');await pg.wait_for_timeout(700);await pg.click('#hPage [data-d="2026-12-19"]');await pg.wait_for_timeout(300)
-        await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000);await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(900)
+        await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000);await pg.evaluate(GO);await pg.wait_for_timeout(900)
         await pg.click('#hVis [data-edit="2026-12-19/epic-universe"]');await pg.wait_for_timeout(700)
         cell=await pg.evaluate("(()=>{const d=[...document.querySelectorAll('.hpage .mcal .hgrid .d')].find(x=>x.offsetParent);const r=d.getBoundingClientRect();return [r.width,r.height]})()")
         check(abs(cell[0]-cell[1])<1.5,'edit visit: square date cells '+str(cell))

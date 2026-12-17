@@ -11,6 +11,7 @@ async def r(rt):
     u=rt.request.url
     if 'api.weather.gov' in u or 'themeparks.wiki' in u: return await rt.abort()
     return await route(rt)
+def location_ok(h): return h!='#map'
 def mn(t):
     h,m=t.split(' ')[0].split(':');return int(h)%12*60+int(m)+(720 if t.endswith('PM') else 0)
 INIT=("localStorage.setItem('parkSetup:epic-universe',JSON.stringify({v:1,rides:null,arrival:'drive',riderIn:null}));"
@@ -48,11 +49,13 @@ async def main():
             n0=await pg.evaluate("__map.STOPS.length")
             await pg.click('#fitGo');await pg.wait_for_timeout(800)
             check(not await pg.evaluate("__map.fitOpen") and await pg.evaluate("__map.STOPS.length")<n0,f'[{mode}] Skip removes the switched-off stops from the day')
-            check('Skipped' in await pg.inner_text('#toastT') and await pg.inner_text('#toastU')=='Undo',f'[{mode}] with Undo')
-            await pg.click('#toastU');await pg.wait_for_timeout(800)
+            # Choose on Home opens the sheet over Home and you stay there, as after planning a new visit (Sergiy 2026-12-17)
+            check(await pg.is_visible('#home') and location_ok(await pg.evaluate("location.hash")),f'[{mode}] still on Home after skipping')
+            check('Skipped' in await pg.inner_text('#hToastT') and await pg.inner_text('#hToastB')=='Undo',f'[{mode}] with Undo')
+            await pg.click('#hToastB');await pg.wait_for_timeout(800)
             check(await pg.evaluate("__map.STOPS.length")==n0,f'[{mode}] Undo brings them back')
             # Keep all: switch every stop on, the plan keeps them and doesn't ask again
-            await pg.evaluate("__map.openFit()");await pg.wait_for_timeout(300)
+            await pg.evaluate("__map.openFit(true)");await pg.wait_for_timeout(300)
             for i in range(await pg.locator('#fit input[data-fk]:not(:checked)').count()):
                 await pg.locator('#fit input[data-fk]:not(:checked)').first.click();await pg.wait_for_timeout(150)
             check('after close' in await pg.inner_text('#fit .fend') and await pg.inner_text('#fitGo')=='Keep all',f'[{mode}] all on: ends after close, Keep all')

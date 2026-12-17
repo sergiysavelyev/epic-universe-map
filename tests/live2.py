@@ -1,7 +1,7 @@
 # Live extras: "ride now, the line just dropped", running behind, offline waits, access needs, share this day.
 # Fixed clock (Sat Dec 19 2026 in Orlando) and a mocked live feed.
 import asyncio,json,datetime
-from helpers import route,SEED,mday
+from helpers import route,SEED,mday,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -71,7 +71,7 @@ async def main():
         check('Not for your group' in row,'wheelchair need marks a transfer ride')
         car=await pg.evaluate("document.querySelector('[data-id=\"carousel\"]').closest('label').innerText")
         check('Ask the ride attendant' in car,'unclear rides say to ask the attendant')
-        await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
+        await pg.evaluate(GO);await pg.wait_for_timeout(1500)
         ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
         check('stardust' not in ids and 'yoshi' in ids,'plan leaves out rides that need a transfer')
         check(await pg.evaluate("__map.SETUP.needs")==['chair'],'needs saved with the picks')

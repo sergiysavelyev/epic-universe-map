@@ -2,7 +2,7 @@
 # removing a visit takes its picks and progress with it (Undo puts them back), and adding that date again
 # starts a fresh plan with nothing locked. Run from tests/ with the site served at :8765.
 import asyncio,json,datetime,sys
-from helpers import mday,route
+from helpers import mday,route,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html'
 ok=True
@@ -34,7 +34,7 @@ async def main():
         check(got[0]==got[1] and 'yoshi' in got[0],'picks saved before this change become each visit\'s own picks')
         # change visit A: drop Yoshi, mark the first stop done
         await pg.evaluate("__map.openSetup()");await pg.wait_for_timeout(300);await mday(pg,'rides')
-        await pg.click('label.sit:has([data-id="yoshi"])');await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
+        await pg.click('label.sit:has([data-id="yoshi"])');await pg.evaluate(GO);await pg.wait_for_timeout(1500)
         await pg.evaluate("localStorage.setItem('parkDone:epic-universe:"+A+"',JSON.stringify({carousel:600}))")
         a=await pg.evaluate(RIDES);check('yoshi' not in a,f'visit A drops Yoshi ({a})')
         # visit B still has its own picks
@@ -62,13 +62,13 @@ async def main():
         check(A[-2:] in await pg.inner_text('#hPageB'),'the add page is on the removed date')
         await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1500)
         check(await pg.evaluate("__map.setupOpen"),'adding the date again opens Plan your day')
-        go=await pg.inner_text('#setupGo');check('Plan my day' in go,f'it is a new plan ({go})')
+        go=await pg.inner_text('#setupGo');check(go=='Next' and await pg.evaluate("document.getElementById('setup').classList.contains('wiz')"),f'it is a new plan, step by step ({go})')
         await mday(pg,'rides')
         locked=await pg.evaluate("[...document.querySelectorAll('#setup input[data-id]')].filter(x=>x.disabled).map(x=>x.dataset.id)")
         check(not locked,f'nothing is locked as finished ({locked})')
         y=await pg.evaluate("(document.querySelector('#setup input[data-id=\"yoshi\"]')||{}).checked")
         check(y is True,'the old visit\'s picks are gone (Yoshi is back on by default)')
-        await pg.click('label.sit:has([data-id="mine"])');await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
+        await pg.click('label.sit:has([data-id="mine"])');await pg.evaluate(GO);await pg.wait_for_timeout(1500)
         check('mine' not in await pg.evaluate(RIDES),'and its rides can be changed')
         check('yoshi' in json.loads(await pg.evaluate(f"localStorage.getItem('parkSetup:epic-universe:{B}')"))['rides'],'visit B still has its own picks')
         check(not errs,f'no page errors {errs[:2]}')

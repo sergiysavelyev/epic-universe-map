@@ -1,7 +1,7 @@
 # Food stop picker: place, time slot, ordering ahead and reservations feeding both plans.
 # Run from tests/ with the site served at :8765 (python3 -m http.server 8765 from the repo root).
 import asyncio,json,datetime
-from helpers import mday,route,LIVEJ,SEED
+from helpers import mday,route,LIVEJ,SEED,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -19,7 +19,7 @@ async def loaded(pg):
     await pg.wait_for_timeout(1200)
 step=lambda pg: pg.evaluate("(()=>{const k=__map.STOPS.findIndex(s=>s.id==='lunch');return k<0?null:Object.assign({k,xy:__map.STOPS[k].xy,ids:__map.STOPS.map(s=>s.id)},__map.STEPS[k])})()")
 async def setup(pg): await pg.click('#lySetup');await pg.wait_for_timeout(300);await mday(pg,'meal');await pg.locator('#foodBox').scroll_into_view_if_needed()
-async def go(pg): await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(2000)
+async def go(pg): await pg.evaluate(GO);await pg.wait_for_timeout(2000)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
@@ -32,7 +32,8 @@ async def main():
             d=await step(pg);check(d['title'].startswith('Lunch (Pizza Moon'),f'{name}: default lunch stop unchanged')
             await setup(pg)
             check(await pg.is_visible('#foodBox'),'food picker shows under the lunch break')
-            n=await pg.locator('input[name=fplace]').count();check(n>=20,f'lists the dining places ({n})')
+            n=await pg.locator('input[name=fplace]').count();nm=await pg.evaluate("[...document.querySelectorAll('input[name=fplace]')].map(x=>x.closest('label').textContent).join('|')")
+            check(n>=15 and 'Frosty Moon' not in nm and 'Bar Zenith' not in nm,f'lists the meal places, not snacks or bars ({n})')
             check(await pg.locator('label.fopt:has(input[value="mead-hall"]) [aria-label="Mobile order"]').count()==1,'a mobile order place shows the phone icon')
             check(await pg.locator('label.fopt:has(input[value="atlantic"]) [aria-label="Takes reservations"]').count()==1,'a place that takes reservations shows the calendar icon')
             check(await pg.locator('[data-fsvc]').count()==0 and 'est.' not in await pg.inner_text('#foodBox'),'no filter chips or wait guesses: one plain list')

@@ -196,3 +196,15 @@ test('plan: a pinned or arranged repeat still waits for the first ride', () => {
   const r2 = P.plan({ ...base, todo: ['a', 'b', 'b2'], st: { ...st, b2: { typ: 0, dur: 5, follows: 'b' } }, prefix: ['b2'], from: () => 0, walk: () => 0 });
   assert.equal(r2.seq.length, 3); assert.ok(r2.seq.indexOf('b') < r2.seq.indexOf('b2'), r2.seq.join());
 });
+
+test('shows go where their start times fit, not all at the end of the day (finish fast)', () => {
+  const st = {}, todo = [];
+  for (let i = 0; i < 8; i++) { st['r' + i] = { typ: 20, dur: 5 }; todo.push('r' + i); }
+  const times = [660, 780, 900, 1020, 1140];
+  st.s1 = { show: { list: times }, dur: 25 }; st.s2 = { show: { list: times.map(t => t + 20) }, dur: 25 }; todo.push('s1', 's2');
+  const r = P.plan({ ...base, curve: [], todo, st, from: () => 0, walk: () => 0 });
+  const end = r.det[r.det.length - 1].end;
+  assert.ok(end <= 880, 'day ends by ' + end);
+  const waits = r.seq.map((k, i) => st[k].show ? r.det[i].wait : 0);
+  assert.ok(Math.max(...waits) <= 30, 'no long wait for a show: ' + waits);
+});

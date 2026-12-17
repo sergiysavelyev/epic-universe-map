@@ -2,7 +2,7 @@
 # Mark done from a notification, the in-app "At your stop?" notice, and nudges as notifications in the background.
 # The Android side is replaced by a fake ParkAlerts plugin that records calls. Fixed clock: Sat Dec 19 2026, Orlando.
 import asyncio,json,datetime
-from helpers import route,SEED,mday
+from helpers import route,SEED,mday,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -74,7 +74,7 @@ async def main():
         await pg.screenshot(path='/tmp/alerts-on.png')
         await pg.click('#setupBack');await pg.wait_for_timeout(300)
         check('At your stop' in await pg.inner_text('[data-go="alerts"]'),'hub row names what is on')
-        await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1200)
+        await pg.evaluate(GO);await pg.wait_for_timeout(1200)
         # Mark done tapped on the notification while the app was in the background
         date=await pg.evaluate("__map.VDAY.date")
         await pg.evaluate(f"__pa.events.push({{id:'{nx}',park:'epic-universe',date:'{date}',t:Date.now()}});__fire('done')");await pg.wait_for_timeout(800)
@@ -92,7 +92,7 @@ async def main():
         check(await pg.evaluate(f"__map.DONEID['{nx2}']!==undefined"),'Mark done in the notice works')
         # Shorter line nearby, in the background: the nudge becomes a notification, and shows in the app on return
         await pg.evaluate("__map.openSetup(false)");await pg.wait_for_timeout(300);await mday(pg,'alerts')
-        await pg.click('label:has([data-alert="tips"])');await pg.wait_for_timeout(500);await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(800)
+        await pg.click('label:has([data-alert="tips"])');await pg.wait_for_timeout(500);await pg.evaluate(GO);await pg.wait_for_timeout(800)
         await pg.evaluate("document.getElementById('toast').classList.remove('show')")
         await pg.evaluate("Object.defineProperty(document,'hidden',{configurable:true,get:()=>true})")
         await pg.clock.fast_forward(5*60000);STATE['mine']=20;await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(1200)

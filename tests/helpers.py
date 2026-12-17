@@ -25,10 +25,26 @@ async def route2(r):
 FITOFF="new MutationObserver(()=>{const f=document.getElementById('fit');if(f&&!f.hidden&&!window.__keepFit)f.hidden=true}).observe(document,{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true});"
 SEED=FITOFF+"try{if(!localStorage.getItem('parkSetup:epic-universe'))localStorage.setItem('parkSetup:epic-universe',JSON.stringify({v:1,rides:null,arrival:'drive',riderIn:null}))}catch(e){}"
 
-# My day is a hub with pages (rides, meal, stops, add, where, arrive): go to one by tapping its row
+# The sheet's main button: a visit's first plan is a guided flow (one step per category, Next on each, Plan my day on the
+# last), so GO taps it through to the end; elsewhere it taps it once (Add, Start over), or closes My day when there is none.
+GO="(()=>{const s=document.getElementById('setup');for(let n=0;n<12&&!s.hidden;n++){const g=document.getElementById('setupGo'),w=s.classList.contains('wiz');if(g&&!g.hidden&&!g.disabled)g.click();else{document.getElementById('setupX').click();break}if(!w)break}})()"
+
+# My day is a hub with pages (rides, meal, stops, add, where, arrive): go to one by tapping its row.
+# In the guided first plan there is no hub: step with Next (or Back) to the page.
 async def mday(pg,page='hub'):
     cur=lambda: pg.evaluate("document.getElementById('setup').dataset.page||'hub'")
     c=await cur()
+    if await pg.evaluate("document.getElementById('setup').classList.contains('wiz')"):
+        steps=await pg.evaluate("[...document.querySelectorAll('#setupSteps i')].length")
+        for n in range(16):
+            c=await cur()
+            if c==page or page=='hub': return
+            if c in ('add','where'): await pg.click('#setupBack');await pg.wait_for_timeout(150);continue
+            order=['rides','meal','stops','arrive','lines','alerts']
+            if page in order and c in order and order.index(page)<order.index(c): await pg.click('#setupBack')
+            else: await pg.click('#setupGo')
+            await pg.wait_for_timeout(200)
+        return
     while c!='hub' and c!=page:
         await pg.click('#setupBack');await pg.wait_for_timeout(150);c=await cur()
     if page!='hub' and c!=page:

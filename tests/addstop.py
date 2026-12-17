@@ -1,7 +1,7 @@
 # Sergiy's steps (build 114 added nothing): map -> My day -> Extra stops -> Add a stop -> Starbucks ->
 # leave "Where it fits best" as it is -> tap the footer button. Also with a Starbucks already in the day.
 import asyncio,json,datetime
-from helpers import route,SEED,mday
+from helpers import route,SEED,mday,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -21,7 +21,7 @@ async def add_starbucks(pg,which):
     check(await pg.evaluate("document.getElementById('setup').dataset.page")=='where','the Where in your day page opens')
     check(await pg.locator('[data-after=""][aria-pressed="true"]').count()==1,'Where it fits best is the default')
     lab=await pg.inner_text('#setupGo');print('  footer:',lab)
-    await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
+    await pg.evaluate(GO);await pg.wait_for_timeout(1500)
     return lab
 async def main():
     async with async_playwright() as p:

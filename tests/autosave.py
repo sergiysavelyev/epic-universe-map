@@ -1,7 +1,7 @@
 # My day saves as you go: no Update button; Home's timeline follows every change (Sergiy 2026-12-16:
 # switching to the hotel and back left "Hotel entrance" as the first stop on Home). Run from tests/ with the site at :8765.
 import asyncio,datetime
-from helpers import route,SEED
+from helpers import route,SEED,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html';ok=True
 def check(c,m):
@@ -15,8 +15,8 @@ async def main():
         await pg.add_init_script(SEED);await pg.route('**/*',route);await pg.goto(URL);await pg.wait_for_timeout(2500)
         await pg.click('#hAddV');await pg.wait_for_timeout(700);await pg.click('#hPage [data-d="2026-12-19"]');await pg.wait_for_timeout(300)
         await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000)
-        check(await pg.is_visible('#setupGo'),'the first plan still has its Plan my day button')
-        await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1200)
+        check(await pg.is_visible('#setupGo'),'the first plan has its Next button')
+        await pg.evaluate(GO);await pg.wait_for_timeout(1200)
         check(await pg.evaluate(FIRST)=='Security','Home starts at security')
         for arr,want in (('helios','Hotel entrance'),('drive','Security')):
             await pg.click('#hVis [data-edit="2026-12-19/epic-universe"]');await pg.wait_for_timeout(700)

@@ -3,7 +3,7 @@
 # Writes OUTDIR/<screen>-<scheme>-<width>.png. Fixed clock (Dec 14, 2026, 10 AM park time) and mocked live data,
 # so two runs of the same build give the same pictures.
 import asyncio,json,datetime,os,sys
-from helpers import route,SEED
+from helpers import route,SEED,GO
 from playwright.async_api import async_playwright
 OUT=sys.argv[1] if len(sys.argv)>1 else 'shots';os.makedirs(OUT,exist_ok=True)
 URL='http://localhost:8765/index.html'
@@ -36,7 +36,7 @@ async def main():
             await shot(pg,'03-add-park',scheme,w)
             await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000)
             await shot(pg,'04-plan-your-day',scheme,w)
-            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(900)
+            await pg.evaluate(GO);await pg.wait_for_timeout(900)
             await shot(pg,'05-home-visit',scheme,w)
             await pg.click('#hVis [data-edit="2026-12-19/epic-universe"]');await pg.wait_for_timeout(700)
             await shot(pg,'05b-edit-visit',scheme,w)

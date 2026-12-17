@@ -76,6 +76,18 @@ const PLANNER = (function () {
    * there). If that stop is startKey it comes first; if that stop is not in the day any more, it is free.
    * Returns { seq: [key], det: [{ arr, wait, start, end, walk, wm, pen }] } aligned with seq.
    */
+  /* Expected cost of a show not placed yet, seen from minute `end`: the show itself plus, on average, half the gap
+   * between its later start times (the wait for a start time when you get there at a random moment), or 180 when no
+   * start time is left. Counting that wait keeps the search from leaving every show for last and then waiting for the
+   * evening ones (Sergiy 2026-12-17: finish the picked stops fast, don't spread them until close). */
+  function showRest(s, end) {
+    const dur = s.dur || 25, L = s.show.list.filter(v => v >= end + 8);
+    if (!L.length) return dur + 180;
+    let gap = 0; for (let i = 1; i < L.length; i++) gap += L[i] - L[i - 1];
+    const avg = L.length > 1 ? gap / (L.length - 1) : Math.min(120, L[0] - end);
+    return dur + Math.min(avg / 2, L[0] - end);
+  }
+
   function plan(o) {
     const st = o.st, curve = o.curve, crowd = o.crowd, walkF = o.walkF || 1;
     const close = o.close, L0 = o.lunch[0], L1 = o.lunch[1], risk = o.risk || null, storm = o.stormMin || 40;
@@ -110,7 +122,7 @@ const PLANNER = (function () {
         if (seq.includes(k)) continue; const s = st[k];
         if (s.food && typeof s.at === 'number') { h += (s.dur || 40) + (end > s.at + RES_GRACE ? 300 : 0); continue; }
         if (s.food) { const w1 = s.win ? s.win[1] : L1; h += (s.dur || 40) + waitAt(s, end, crowd, curve) + (end > w1 ? (end - w1) * 1.2 : 0); continue; }
-        if (s.show) { const last = s.show.list[s.show.list.length - 1]; h += 30 + (end + 8 > last ? 180 : 0); continue; }
+        if (s.show) { h += showRest(s, end); continue; }
         const t = s.availFrom !== undefined ? Math.max(end, s.availFrom) : end;
         h += (t - end) + waitAt(s, t, crowd, curve) + (s.dur || 6) + 3 + (s.outdoor && risk ? risk(t) * storm : 0);
       }

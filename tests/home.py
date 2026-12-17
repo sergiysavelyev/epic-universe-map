@@ -3,7 +3,7 @@
 # arrival time) with typical waits, not from the clock. AR shows a dark loading screen until the camera runs.
 # Run from tests/ with the site served at :8765. Writes home_*.png.
 import asyncio,json,datetime
-from helpers import mday,route,SEED
+from helpers import mday,route,SEED,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html'
 ok=True
@@ -63,9 +63,9 @@ async def main():
             await pg.click('#hPage [data-d="2026-12-19"]');await pg.wait_for_timeout(300)
             await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000)
             check(not await pg.is_visible('#hPage'),'picking a park closes the page')
-            check(await pg.is_visible('#setup') and await pg.inner_text('#setupH')=='Plan your day' and 'Dec 19' in await pg.inner_text('#setupBody') and await pg.is_visible('#home'),'then opens Plan your day for that visit, over Home')
+            check(await pg.is_visible('#setup') and await pg.inner_text('#setupH')=='Rides and shows' and await pg.is_visible('#setupSteps') and await pg.evaluate("__map.VDAY.date")=='2026-12-19','then plans that visit step by step, starting with Rides and shows')
             await pg.screenshot(path=f'home_plan_{w}.png')
-            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(900)
+            await pg.evaluate(GO);await pg.wait_for_timeout(900)
             check(not await pg.is_visible('#setup') and await pg.is_visible('#home') and 'Tap it to open your plan' in await pg.inner_text('#hToast'),'Plan my day returns to Home with a note')
             hero=await pg.inner_text('#hVis');check('Epic Universe' in hero and 'in 10 days' in hero.lower(),f'the visit card counts down: {hero!r}')
             await pg.screenshot(path=f'home_added_{w}.png')
@@ -120,7 +120,7 @@ async def main():
             await pg.click('#lySetup');await pg.wait_for_timeout(400)
             await mday(pg,'arrive');await pg.click('[data-arr-at="later"]');await pg.fill('#sArr','12:30');await pg.dispatch_event('#sArr','change');await pg.wait_for_timeout(200)
             await pg.screenshot(path=f'home_arrive_{w}.png')
-            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
+            await pg.evaluate(GO);await pg.wait_for_timeout(1500)
             steps=await pg.evaluate("__map.STEPS.map(s=>s.time)")
             check(steps[0]=='12:30 PM' and all(mins(t)>=750 for t in steps[1:] if ':' in t),f'a 12:30 PM arrival starts the plan then ({steps[:3]})')
             check(await pg.evaluate("__map.SETUP.arriveAt")==750,'the 12:30 PM arrival is saved')
@@ -151,7 +151,7 @@ async def main():
             # every visit can be edited: add one next month, edit it from its card
             await pg.click('#hAddV');await pg.wait_for_timeout(700);await pg.click('#hPage [data-mon="1"]');await pg.click('#hPage [data-d="2027-01-05"]');await pg.wait_for_timeout(300)
             await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000)
-            await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(800)
+            await pg.evaluate(GO);await pg.wait_for_timeout(800)
             check(await pg.locator('#hVis .tlh [data-open="2027-01-05/epic-universe"]').count()==1 and await pg.locator('#hWeek [data-day="2027-01-05"] i span').count()==1,'home jumps to the new visit, with a dot on its day')
             await pg.click('#hVis [data-edit="2027-01-05/epic-universe"]');await pg.wait_for_timeout(600)
             check('January 5' in await pg.inner_text('#hPageB') and await pg.locator('#hPage [data-myday]').count()==1,'any visit opens its own edit page with My day')
