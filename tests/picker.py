@@ -1,7 +1,7 @@
 # Ride picker, arrival modes and mid-visit re-planning.
 # Run from tests/ with the site served at :8765 (python3 -m http.server 8765 from the repo root).
 import asyncio
-from helpers import mday,route2
+from helpers import mday,route2,FITOFF
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -19,7 +19,7 @@ async def main():
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         for name,vp,scheme in [('s25',{'width':412,'height':915},'dark'),('iphone',{'width':390,'height':844},'light')]:
             ctx=await b.new_context(viewport=vp,device_scale_factor=2,color_scheme=scheme,has_touch=True,is_mobile=True,timezone_id='America/New_York')
-            pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+            pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));await pg.add_init_script(FITOFF)
             await pg.route('**/*',route2);await pg.goto(URL);await loaded(pg)
             check(await pg.is_visible('#setup'),f'{name}: first run opens the picker')
             await pg.screenshot(path=f'picker_{name}.png')
