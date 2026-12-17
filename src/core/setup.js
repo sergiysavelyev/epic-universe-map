@@ -510,13 +510,15 @@ const PLANSETUP = (function () {
 
   /* When the smart plan starts, and whether today's live data applies.
    * o: { date, today, now (park minutes), open, close, arrive }
-   * Today: from now (or the arrival, if that is still ahead), using live waits.
-   * Another day: from the arrival time, never before opening, with typical waits only. */
+   * Today: from now (or the arrival, if that is still ahead), using live waits. A stop is never planned in the past,
+   * so a visitor who arrives after opening (or late in the day) gets a day that starts now.
+   * Another day: from the arrival time, never before opening, with typical waits only.
+   * late = true when today's plan starts after both opening and the planned arrival (the visitor is running late). */
   function planStart(o) {
     const live = o.date === o.today;
-    let t0 = Math.max(o.open, Number.isFinite(o.arrive) ? o.arrive : o.open);
-    if (live && o.now > t0 && o.now < o.close - 60) t0 = o.now;
-    return { t0, live };
+    let t0 = Math.max(o.open, Number.isFinite(o.arrive) ? o.arrive : o.open), late = false;
+    if (live && Number.isFinite(o.now) && o.now > t0) { t0 = o.now; late = true; }
+    return { t0, live, late };
   }
 
   return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,

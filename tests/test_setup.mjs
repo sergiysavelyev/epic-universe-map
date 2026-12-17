@@ -220,10 +220,11 @@ test('arrival time: before opening by default, or the visitor\'s own time', () =
 
 test('plan start: a future day starts at opening or arrival and never uses the live clock', () => {
   const o = { today: '2026-12-09', now: 20 * 60 + 23, open: 600, close: 1320 };
-  assert.deepEqual(P.planStart({ ...o, date: '2026-12-19', arrive: 540 }), { t0: 600, live: false }, 'the evening clock is ignored for a future day');
-  assert.deepEqual(P.planStart({ ...o, date: '2026-12-19', arrive: 750 }), { t0: 750, live: false }, 'a later arrival starts the plan then');
-  assert.deepEqual(P.planStart({ ...o, date: '2026-12-09', now: 700, arrive: 540 }), { t0: 700, live: true }, 'today: from now');
-  assert.deepEqual(P.planStart({ ...o, date: '2026-12-09', now: 560, arrive: 750 }), { t0: 750, live: true }, 'today, before a late arrival: from the arrival');
+  assert.deepEqual(P.planStart({ ...o, date: '2026-12-19', arrive: 540 }), { t0: 600, live: false, late: false }, 'the evening clock is ignored for a future day');
+  assert.deepEqual(P.planStart({ ...o, date: '2026-12-19', arrive: 750 }), { t0: 750, live: false, late: false }, 'a later arrival starts the plan then');
+  assert.deepEqual(P.planStart({ ...o, date: '2026-12-09', now: 700, arrive: 540 }), { t0: 700, live: true, late: true }, 'today: from now');
+  assert.deepEqual(P.planStart({ ...o, date: '2026-12-09', now: 1290, arrive: 540 }), { t0: 1290, live: true, late: true }, 'today, late in the evening: still from now, never in the past');
+  assert.deepEqual(P.planStart({ ...o, date: '2026-12-09', now: 560, arrive: 750 }), { t0: 750, live: true, late: false }, 'today, before a late arrival: from the arrival');
 });
 
 test('own stops: ride again, any mapped place, kept valid', () => {

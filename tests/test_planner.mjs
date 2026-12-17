@@ -139,3 +139,45 @@ test('waitAt: the day\'s pace scales expected waits', () => {
   assert.equal(P.waitAt({ ...st, pace: 1.5 }, 600, null, null), plain * 1.5);
   assert.equal(P.waitAt({ ...st, pace: 1 }, 600, null, null), plain);
 });
+
+test('fit: a day that fits keeps every stop', () => {
+  const st = { a: { typ: 0, dur: 30 }, b: { typ: 0, dur: 30 }, c: { typ: 0, dur: 30 } };
+  const r = P.fit({ ...base, todo: ['a', 'b', 'c'], st, from: k => X[k], walk: dist });
+  assert.deepEqual(r.drop, []); assert.equal(r.over, 0); assert.equal(r.seq.length, 3);
+});
+
+test('fit: a late start leaves out as few stops as possible, and never a meal or a pinned stop', () => {
+  // from 20:00 with a 22:00 close: 120 minutes for a 90 min ride, a 60 min ride, two 20 min rides and a 40 min meal
+  const st = { a: { typ: 0, dur: 90 }, b: { typ: 0, dur: 60 }, c: { typ: 0, dur: 20 }, d: { typ: 0, dur: 20, after: 'c' }, l: { food: true, dur: 40 } };
+  const Y = { a: 0, b: 0, c: 0, d: 0, l: 0 };
+  const r = P.fit({ ...base, T0: 1200, todo: ['a', 'b', 'c', 'd', 'l'], st, from: k => Y[k], walk: () => 0 });
+  const end = r.det[r.det.length - 1].end;
+  assert.ok(end <= 1320, 'the kept stops end by close: ' + end);
+  assert.equal(r.drop.length, 2, 'two stops left out, not more'); assert.ok(r.drop.includes('a'), 'the longest ride goes first');
+  assert.ok(r.seq.includes('l') && r.seq.includes('d'), 'meal and pinned stop stay');
+  assert.ok(r.det.every(d => d.arr >= 1200), 'nothing before the start');
+});
+
+test('fit: when even the stops it may not leave out run past close, it says by how much', () => {
+  const st = { l: { food: true, dur: 200, at: 1200 } };
+  const r = P.fit({ ...base, T0: 1200, todo: ['l'], st, from: () => 0, walk: () => 0 });
+  assert.deepEqual(r.drop, []); assert.equal(r.over, 80);
+});
+
+test('plan: a stop that follows another comes later, not necessarily next', () => {
+  const st = { a: { typ: 0, dur: 5 }, b: { typ: 0, dur: 5 }, c: { typ: 0, dur: 5, follows: 'b' } };
+  // c is nearest, but it is the second go on b, so b comes first
+  const r = P.plan({ ...base, todo: ['a', 'b', 'c'], st, from: k => ({ a: 650, b: 1300, c: 0 })[k], walk: (p, q) => Math.abs(({ a: 650, b: 1300, c: 0 })[p] - ({ a: 650, b: 1300, c: 0 })[q]) });
+  assert.ok(r.seq.indexOf('b') < r.seq.indexOf('c'), r.seq.join());
+  const r2 = P.plan({ ...base, todo: ['a', 'c'], st, from: k => X[k], walk: dist });
+  assert.equal(r2.seq.length, 2, 'b done already: c is free');
+});
+
+test('fit: a walk-up meal whose window is long over can be left out; a reservation cannot', () => {
+  const st = { l: { food: true, dur: 200 }, a: { typ: 0, dur: 10 } };
+  const r = P.fit({ ...base, T0: 1200, todo: ['l', 'a'], st, from: () => 0, walk: () => 0 });
+  assert.deepEqual(r.drop, ['l']); assert.equal(r.over, 0);
+  const st2 = { l: { food: true, dur: 200, at: 1210 }, a: { typ: 0, dur: 10 } };
+  const r2 = P.fit({ ...base, T0: 1200, todo: ['l', 'a'], st: st2, from: () => 0, walk: () => 0 });
+  assert.ok(!r2.drop.includes('l'));
+});

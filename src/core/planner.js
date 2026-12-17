@@ -71,6 +71,7 @@ const PLANNER = (function () {
    *   startKey                where the visitor is now (the last done stop), for stops pinned right after it
    *   prefix: [key]           optional order the plan must start with (the visitor arranged these)
    * }
+   * A stop whose state has `follows: key` comes some time after that stop (a ride's second go after its first), if both are to do.
    * A stop whose state has `after: key` is pinned: it comes straight after that stop (the visitor put it
    * there). If that stop is startKey it comes first; if that stop is not in the day any more, it is free.
    * Returns { seq: [key], det: [{ arr, wait, start, end, walk, wm, pen }] } aligned with seq.
@@ -128,7 +129,8 @@ const PLANNER = (function () {
       const last = seq.length ? seq[seq.length - 1] : o.startKey, f = glue.get(last);
       if (f !== undefined && !seq.includes(f)) return [f];
       const p = pre.find(k => !seq.includes(k)); if (p !== undefined) return [p];
-      return todo.filter(k => !seq.includes(k) && !pinned.has(k));
+      // a stop that follows another (a repeat ride after the first ride) waits until that stop is in the day
+      return todo.filter(k => !seq.includes(k) && !pinned.has(k) && !(st[k].follows !== undefined && st[k].follows !== k && todo.includes(st[k].follows) && !seq.includes(st[k].follows)));
     };
     let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, h: 0, det: [] }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {
@@ -147,6 +149,40 @@ const PLANNER = (function () {
       if (keep && (keep.t + keep.pen) - (best.t + best.pen) < 8) best = keep;
     }
     return { seq: best.seq, det: best.det };
+  }
+
+  /* Fit the day into the park's hours: plan every stop, and while the plan still ends after close, leave one stop out and
+   * plan again. The stop left out is the shortest one that wins all the time back on its own, else the longest one,
+   * so as few stops as possible are left out. Each stop's cost is the time it adds where it sits (walk, line, ride).
+   * Same options as plan(), plus:
+   *   keep: [key]   stops never left out (besides meals and stops the visitor pinned, which always stay; a walk-up
+   *                 meal whose window was over before the plan starts can be left out)
+   *   grace         minutes past close that still count as fitting (default 0)
+   * Returns plan()'s { seq, det } for the stops that fit, plus drop: [key] (left out, best first to bring back last)
+   * and over: minutes the kept stops still run past close (0 when the day fits).
+   */
+  function fit(o) {
+    const keep = new Set(o.keep || []), grace = o.grace || 0, drop = [];
+    let todo = o.todo.slice(), r = plan(o);
+    for (let n = 0; n < o.todo.length; n++) {
+      const end = r.det.length ? r.det[r.det.length - 1].end : o.T0, over = end - o.close - grace;
+      if (over <= 0) return Object.assign(r, { drop, over: 0 });
+      const c = [];
+      r.seq.forEach((k, i) => {
+        const s = o.st[k];
+        // a meal stays, unless it is a walk-up meal whose time window was already over when the plan starts
+        const mealGone = s && s.food && typeof s.at !== 'number' && o.T0 > (s.win ? s.win[1] : o.lunch[1]);
+        if (keep.has(k) || (s && ((s.food && !mealGone) || s.after !== undefined))) return;
+        c.push({ k, cost: r.det[i].end - (i ? r.det[i - 1].end : o.T0) });
+      });
+      if (!c.length) return Object.assign(r, { drop, over: Math.round(over) });
+      const enough = c.filter(x => x.cost >= over).sort((a, b) => a.cost - b.cost);
+      const pick = enough.length ? enough[0] : c.slice().sort((a, b) => b.cost - a.cost)[0];
+      drop.push(pick.k); todo = todo.filter(k => k !== pick.k);
+      r = plan(Object.assign({}, o, { todo, keepNext: o.keepNext === pick.k ? undefined : o.keepNext }));
+    }
+    const end = r.det.length ? r.det[r.det.length - 1].end : o.T0;
+    return Object.assign(r, { drop, over: Math.max(0, Math.round(end - o.close - grace)) });
   }
 
   /* Weather: hourly periods [{ start, end (minutes), pop (0-100), thunder (bool) }] -> risk(T).
@@ -173,6 +209,6 @@ const PLANNER = (function () {
     return t < o.close ? Math.round(t) : null;
   }
 
-  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, stormRisk, expectBack };
+  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, stormRisk, expectBack };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANNER;
