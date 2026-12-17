@@ -519,6 +519,23 @@ body{background:var(--bg)}
 .hpage{position:fixed;inset:0;z-index:46;overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .32s var(--ease);box-shadow:-10px 0 30px rgba(0,0,0,.25)}
 .hpage.in{transform:none}
 .hpage.quiet{transition:none}
+/* Home edit mode: compact rows, a grip to drag, x to remove */
+.tle{list-style:none;margin:4px 0 0;padding:0}
+.tle li{display:flex;align-items:center;gap:12px;height:56px;margin-bottom:8px;padding:0 8px 0 4px;border-radius:18px;background:var(--fill);transition:transform .18s var(--ease),box-shadow .18s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.tle li .tm{width:54px;flex:none;text-align:right;font-size:12px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tle li .pill{width:40px;height:40px;flex:none;border-radius:20px;display:grid;place-items:center;color:#fff}
+.tle li .tx{flex:1;min-width:0}
+.tle li .tx b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tle li.fx,.tle li.dn{opacity:.5}
+.tle li.nf .tx b{color:var(--soft)}
+.tle .tlx{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#8e8e93;display:grid;place-items:center}
+.tle .grip{flex:none;width:36px;height:44px;display:grid;place-items:center;color:var(--soft);cursor:grab;touch-action:none}
+.tle li.mv:not(.nf){cursor:grab}
+.tle li.drag{transition:box-shadow .18s;z-index:3;position:relative;box-shadow:0 12px 30px rgba(0,0,0,.35);background:var(--card)}
+.tle li.pick{animation:tlePick .35s var(--ease)}
+@keyframes tlePick{50%{transform:scale(1.03)}}
+.tlh .ved.edone{width:auto;padding:0 16px;font-size:16px;font-weight:600;color:var(--actink)}
+@media (prefers-reduced-motion:reduce){.tle li{transition:none}.tle li.pick{animation:none}}
 .hpage[hidden]{display:none}
 .hpage .pin{max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(max(20px,env(safe-area-inset-bottom)) + 12px)}
 .hpage .pbar{display:flex;align-items:center;height:52px}
@@ -2686,6 +2703,23 @@ function commitSetup(live){const D=DRAFT;if(!D)return;const dayChanged=D.newDay|
     if(addsChanged){const pn=a=>a.filter(x=>!x.again).map(x=>x.name),pb=pn(addsBefore),pa=pn(adds);const pAdd=pa.filter(x=>!pb.includes(x)),pRm=pb.filter(x=>!pa.includes(x));if(pAdd.length)bits.push('added '+pAdd.join(', '));if(pRm.length)bits.push('removed '+pRm.join(', '));
       const rr=new Set([...adds,...addsBefore].filter(x=>x.again).map(x=>x.again));for(const id of rr){const n=PLANSETUP.rideTimes(adds,id);if(n!==PLANSETUP.rideTimes(addsBefore,id)&&rides.includes(id))bits.push(`${nm(id)} ${n===1?'once':n+' times'}`)}}if(arrChanged)bits.push('arriving by '+ARR.label.toLowerCase());if(atChanged)bits.push(D.arriveAt===null?'arriving before opening':'arriving at '+fmt(D.arriveAt));m=bits.length?'Plan updated: '+bits.join('; ')+'.':'Plan unchanged.'}
   say(m);sayClear(7000);setupChip.focus()}
+/* Home's edit mode (long-press a stop, Sergiy 2026-12-17): drag a stop to a new place, or remove it with its x.
+   Moving keeps the order you see up to the moved stop (the plan starts that way, and those stops are never left out
+   for time); the stops after it are re-planned around it. Each returns Undo, which puts the day back exactly as it was. */
+function daySnap(){return {rides:SETUP.rides.slice(),adds:JSON.parse(JSON.stringify(SETUP.adds||[])),keep:(SETUP.keep||[]).slice(),fit:fitGet()}}
+function dayBack(b){SETUP=Object.assign({},SETUP,{rides:b.rides,adds:b.adds,keep:b.keep});try{localStorage.setItem(FITK(),JSON.stringify(b.fit))}catch(e){}applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();if(window.HOME&&HOME.redraw)HOME.redraw()}
+function moveStopTo(k,to){if(!(k>0&&to>0&&k<STOPS.length&&to<STOPS.length)||k===to||DONE[k]!==undefined)return null;const before=daySnap();
+  const ids=STOPS.map(st=>st.id),[id]=ids.splice(k,1);ids.splice(to,0,id);const undone=ids.slice(1).filter(x=>DONEID[x]===undefined),at=undone.indexOf(id);
+  // an own stop pinned after another follows its new neighbour
+  const prev=ids[to-1],adds=(SETUP.adds||[]).map(x=>x.id===id&&x.after!==undefined?Object.assign({},x,{after:prev}):x);
+  SETUP=Object.assign({},SETUP,{adds,keep:undone.slice(0,at+1)});GOFIRST=null;applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();
+  return ()=>dayBack(before)}
+function dropStopAt(k){if(!(k>0&&k<STOPS.length)||DONE[k]!==undefined)return null;const c=STOPS[k],id=c.id,before=daySnap();
+  if(c.ref)SETUP.adds=PLANSETUP.setRideTimes(SETUP.adds,c.ref,PLANSETUP.rideTimes(SETUP.adds,c.ref)-1);
+  else if(c.place)SETUP.adds=PLANSETUP.removeStop(SETUP.adds,id);
+  else{SETUP.rides=SETUP.rides.filter(x=>x!==id);SETUP.adds=PLANSETUP.setRideTimes(SETUP.adds,id,1)}
+  SETUP.keep=(SETUP.keep||[]).filter(x=>x!==id);if(GOFIRST===id)GOFIRST=null;applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();
+  return ()=>dayBack(before)}
 function skipStop(i){const c=STOPS[i],id=c.id,name=STEPS[i].short,own=!!(c.place||c.ref),before={rides:SETUP.rides.slice(),adds:JSON.parse(JSON.stringify(SETUP.adds||[]))};
   if(c.ref)SETUP.adds=PLANSETUP.setRideTimes(SETUP.adds,c.ref,PLANSETUP.rideTimes(SETUP.adds,c.ref)-1);
   else if(c.place)SETUP.adds=PLANSETUP.removeStop(SETUP.adds,id);
@@ -2778,7 +2812,7 @@ function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={moveStopTo,dropStopAt,forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -2886,8 +2920,9 @@ function drawWeek(){const t=today(),sel=selDay();if(!WK)WK=wkStart(sel);const da
 const hhm=s=>{const m=String(s).match(/(\d+):(\d+)\s*(AM|PM)/);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+ +m[2]:null};
 function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
   vis.innerHTML=list.map(v=>{const p=parkOf(v.park),n=PARKVISITS.daysBetween(t,v.date),kick=n===0?'Today':n===1?'Tomorrow':n>1?`In ${n} days`:'';
-    let h=`<div class="tlv" role="listitem"><div class="tlh"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the map: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span><b>${esc(p.short)}</b><small>${esc(kick)}${(()=>{if(!M||!M.hoursFor)return '';try{const hr=M.hoursFor(v.date);return hr&&hr.text?(kick?' · ':'')+esc(hr.text):''}catch(e){return ''}})()}</small></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit this visit">${IC.pen}</button></div>`;
-    if(p.map&&M&&M.dayList){if(M.VDAY.date!==v.date)M.openDay(v.date);const L=M.dayList(),tm=L.map(x=>hhm(x.time)),nowM=n===0?(()=>{const z=new Date(new Date().toLocaleString('en-US',{timeZone:mapPark.timeZone}));return z.getHours()*60+z.getMinutes()})():null;
+    let h=`<div class="tlv" role="listitem"><div class="tlh"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the map: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span><b>${esc(p.short)}</b><small>${esc(kick)}${(()=>{if(!M||!M.hoursFor)return '';try{const hr=M.hoursFor(v.date);return hr&&hr.text?(kick?' · ':'')+esc(hr.text):''}catch(e){return ''}})()}</small></span></button>${EDITD===v.date?`<button type="button" class="ved edone" data-editdone="1">Done</button>`:`<button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit this visit">${IC.pen}</button>`}</div>`;
+    if(p.map&&M&&M.dayList&&EDITD===v.date){if(M.VDAY.date!==v.date)M.openDay(v.date);h+=editHTML(v,M.dayList())}
+    else if(p.map&&M&&M.dayList){if(M.VDAY.date!==v.date)M.openDay(v.date);const L=M.dayList(),tm=L.map(x=>hhm(x.time)),nowM=n===0?(()=>{const z=new Date(new Date().toLocaleString('en-US',{timeZone:mapPark.timeZone}));return z.getHours()*60+z.getMinutes()})():null;
       // Structured-style: each block is as tall as the time spent there (the wait for its line type plus the ride, the show,
       // the meal); the gap below it is the walk to the next stop, with the line running through block centres (Sergiy 2026-12-16)
       const PX=1.5,dur=k=>{if(L[k].min!==null&&L[k].min!==undefined)return Math.max(5,L[k].min);const a=tm[k],b=tm[k+1],w=L[k+1]?L[k+1].walk||0:0;return a!==null&&b!=null&&!L[k+1].nofit?Math.max(5,b-a-w):30};
@@ -2908,6 +2943,41 @@ const tlMeta=(m,dm)=>{if(!dm)return m;const w=/wait ~(\d+) min/.exec(m),rest=m.s
 const IWALKS='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('walk')+'</g></svg>';
 const TLA_STEP=65,TLA_MS=1100,REDUCEDH=matchMedia('(prefers-reduced-motion: reduce)').matches;let TLA0=-1e9;
 const tlBuild=()=>{TLA0=performance.now()};
+/* Edit a day's stops on Home (Sergiy 2026-12-17): long-press a stop, then drag stops to swap places or tap x to remove one.
+   The rest of the day re-plans around each change; Undo is on the note. Done, Back or another day leaves edit mode. */
+let EDITD=null,DRAG=null,LP=null,LPX=false;
+const IGRIP='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  IX='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function editHTML(v,L){let h=`<ol class="tle" aria-label="Drag a stop to move it, or remove it">`;
+  L.forEach((x,k)=>{const can=k>0&&!x.done;const ic=`<span class="pill" style="background:${x.col}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span>`;
+    h+=`<li class="${can?'mv':'fx'}${x.nofit?' nf':''}${x.done?' dn':''}" data-k="${k}"><span class="tm">${x.nofit?'':esc(x.time)}</span>${ic}<span class="tx"><b>${esc(x.short)}</b></span>${can?`<button type="button" class="tlx" data-x="${k}" aria-label="Remove ${esc(x.short)}">${IX}</button><span class="grip">${IGRIP}</span>`:''}</li>`});
+  return h+`</ol>`}
+function editOff(){if(EDITD===null)return false;EDITD=null;DRAG=null;draw();return true}
+function editOn(d,k){EDITD=d;buzz();draw();const li=vis.querySelector(`.tle li[data-k="${k}"]`);if(li)li.classList.add('pick');setTimeout(()=>{if(li)li.classList.remove('pick')},400);return li}
+// a drag: the row follows the finger, the rows it passes slide out of its way; dropping asks the plan to move the stop
+function dragStart(li,y){const rows=[...vis.querySelectorAll('.tle li')],i=rows.indexOf(li);if(i<0)return;
+  const lo=rows.findIndex(r=>r.classList.contains('mv')),hi=rows.length-1-[...rows].reverse().findIndex(r=>r.classList.contains('mv')&&!r.classList.contains('nf'));
+  const rh=rows.length>1?rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().top:64;DRAG={li,rows,i,to:i,y0:y,rh,lo,hi:Math.max(lo,hi)};li.classList.add('drag')}
+function dragMove(y){const D=DRAG;if(!D)return;const dy=y-D.y0;D.li.style.transform=`translateY(${dy}px)`;
+  const to=Math.max(D.lo,Math.min(D.hi,D.i+Math.round(dy/D.rh)));if(to===D.to)return;D.to=to;
+  D.rows.forEach((r,j)=>{if(r===D.li)return;r.style.transform=to>D.i&&j>D.i&&j<=to?`translateY(${-D.rh}px)`:to<D.i&&j<D.i&&j>=to?`translateY(${D.rh}px)`:''})}
+function dragEnd(){const D=DRAG;DRAG=null;if(!D)return;const from=+D.li.dataset.k,to=+D.rows[D.to].dataset.k;
+  if(D.to===D.i||!M||!M.moveStopTo){D.rows.forEach(r=>r.style.transform='');D.li.classList.remove('drag');return}
+  const name=D.li.querySelector('b').textContent,undo=M.moveStopTo(from,to);buzz();draw();
+  if(undo)say(`Moved ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()})}
+vis.addEventListener('pointerdown',e=>{if(e.button)return;const y=e.clientY,x=e.clientX;
+  // in edit mode: the grip drags at once; a row drags after a short press, so the list still scrolls
+  if(EDITD!==null){const li=e.target.closest('.tle li.mv');if(!li||e.target.closest('.tlx')||li.classList.contains('nf'))return;
+    if(e.target.closest('.grip')){e.preventDefault();dragStart(li,y);return}
+    clearTimeout(LP&&LP.t);LP={x,y,t:setTimeout(()=>{LP=null;buzz();dragStart(li,y)},280)};return}
+  const b=e.target.closest('.tl li button[data-stop]');if(!b||+b.dataset.stop===0||b.closest('li.dn'))return;
+  clearTimeout(LP&&LP.t);LP={x,y,t:setTimeout(()=>{const v=PARKVISITS.find(V,b.dataset.open);LP=null;if(!v)return;LPX=true;const li=editOn(v.date,+b.dataset.stop);if(li){const r=li.getBoundingClientRect();vis.scrollTop+=r.top+r.height/2-y;dragStart(li,y)}},480)}});
+document.addEventListener('pointermove',e=>{if(LP&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP=null}if(DRAG)dragMove(e.clientY)});
+document.addEventListener('pointerup',()=>{if(LP){clearTimeout(LP.t);LP=null}if(DRAG)dragEnd();if(LPX)setTimeout(()=>{LPX=false},60)});
+document.addEventListener('pointercancel',()=>{if(LP){clearTimeout(LP.t);LP=null}if(DRAG){DRAG.to=DRAG.i;dragEnd()}});
+// while a stop is being dragged the page must not scroll
+vis.addEventListener('touchmove',e=>{if(DRAG&&e.cancelable)e.preventDefault()},{passive:false});
+vis.addEventListener('contextmenu',e=>{if(e.target.closest('.tl li button,.tle'))e.preventDefault()});
 function draw(){drawWeek();drawVisits()}
 
 /* full-screen pages over home: add a visit (day, then park), edit a visit */
@@ -2971,12 +3041,15 @@ let toastT=0,toastFn=null;
 function say(t,btn,fn){$('hToastT').textContent=t;const b=$('hToastB');b.textContent=btn||'';b.hidden=!btn;toastFn=fn||null;hToast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>hToast.classList.remove('show'),6000)}
 $('hToastB').onclick=()=>{hToast.classList.remove('show');const f=toastFn;toastFn=null;if(f)f()};
 swipeAway(hToast,{dir:'down',onClose:()=>hToast.classList.remove('show')});
-vis.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.open&&b.dataset.fit&&M&&M.openFit){const v=PARKVISITS.find(V,b.dataset.open);if(v){M.openDay(v.date);M.openFit(true)}}else if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
-$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){WK=addDay(WK,7*b.dataset.wk);drawWeek()}else if(b.dataset.day){if(SEL!==b.dataset.day)tlBuild();SEL=b.dataset.day;draw()}});
+vis.addEventListener('click',e=>{if(LPX){LPX=false;e.preventDefault();return}const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.editdone){editOff();return}
+  if(b.dataset.x!==undefined&&M&&M.dropStopAt){const li=b.closest('li'),name=li?li.querySelector('b').textContent:'',undo=M.dropStopAt(+b.dataset.x);buzz();draw();if(undo)say(`Removed ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()});return}
+  if(EDITD!==null)return;if(b.dataset.open&&b.dataset.fit&&M&&M.openFit){const v=PARKVISITS.find(V,b.dataset.open);if(v){M.openDay(v.date);M.openFit(true)}}else if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
+$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){WK=addDay(WK,7*b.dataset.wk);drawWeek()}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITD=null}SEL=b.dataset.day;draw()}});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
 function showHome(){document.documentElement.classList.remove('boot');const was=home.hidden;home.hidden=false;if(was)tlBuild();draw();if(M&&M.arOn)M.arClose();document.title='Park Days'}
-function showMap(){document.documentElement.classList.remove('boot');const was=!home.hidden;home.hidden=true;hidePage();hToast.classList.remove('show');if(was&&M&&M.resetView){M.resetView();if(M.fitPrompt)setTimeout(()=>{try{M.fitPrompt()}catch(e){}},500)}document.title=(PK&&PK.shortName||'Park')+' day map'}
+function showMap(){EDITD=null;DRAG=null;document.documentElement.classList.remove('boot');const was=!home.hidden;home.hidden=true;hidePage();hToast.classList.remove('show');if(was&&M&&M.resetView){M.resetView();if(M.fitPrompt)setTimeout(()=>{try{M.fitPrompt()}catch(e){}},500)}document.title=(PK&&PK.shortName||'Park')+' day map'}
 function openVisit(v){if(!v)return;if(!parkOf(v.park).map){say(`${parkOf(v.park).short}'s map isn't in this version yet.`);return}
   if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap();if(M)M.openDay(v.date)}
 function goHome(){if(history.state&&history.state.v==='map'&&location.hash==='#map')history.back();else{history.replaceState(null,'',location.pathname+location.search);showHome()}}
@@ -2988,7 +3061,7 @@ window.HOME={toMap(){if(!home.hidden||location.hash!=='#map'){if(location.hash==
 // Android app: Back closes what is open first (map pop-ups and sheets one at a time), then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(App&&App.addListener)App.addListener('backButton',()=>{if(ABOUT.close())return;if(M&&(home.hidden||M.arOn||M.recapOpen||M.fitOpen||M.setupOpen)&&M.closeTop())return;if(!page.hidden){closePage();return}
-    if(home.hidden){goHome();return}if(App.exitApp)App.exitApp()})}catch(e){}
+    if(!home.hidden&&editOff())return;if(home.hidden){goHome();return}if(App.exitApp)App.exitApp()})}catch(e){}
 /* a shared day file (made by Share this day): show what it holds, then add it as a visit. Opened with Parkloop from a chat app
    or Files (ParkFiles plugin), or picked with "Open a shared day" on the add-a-visit page. The file is read on this phone only. */
 let lastShared='',lastSharedT=0;
@@ -3002,7 +3075,7 @@ function openShared(text){if(text===lastShared&&Date.now()-lastSharedT<4000)retu
 try{const PF=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ParkFiles;if(PF){
   const got=r=>{if(r&&r.text)openShared(r.text);else if(r&&r.error)say("Parkloop couldn't read that file. Save it, then open it from Add a visit.")};
   if(PF.addListener)PF.addListener('planFile',got);if(PF.takeIncoming)Promise.resolve(PF.takeIncoming()).then(got).catch(()=>{})}}catch(e){}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!page.hidden&&!(M&&M.setupOpen)){e.preventDefault();closePage()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!page.hidden&&!(M&&M.setupOpen)){e.preventDefault();closePage()}else if(e.key==='Escape'&&!home.hidden&&page.hidden&&!(M&&(M.setupOpen||M.fitOpen))&&editOff())e.preventDefault()});
 
 // start: on the map if the address says so (reload, or a link), else on the calendar
 if(location.hash==='#map'){history.replaceState(null,'',location.pathname+location.search);history.pushState({v:'map'},'','#map');showMap();
