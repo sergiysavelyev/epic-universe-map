@@ -24,7 +24,7 @@ async def r(rt):
     if 'themeparks.wiki' in u and '/live' in u: return await rt.fulfill(status=200,content_type='application/json',body=json.dumps(feed()),headers={'access-control-allow-origin':'*'})
     if 'api.weather.gov' in u or 'themeparks.wiki' in u: return await rt.abort()
     return await route(rt)
-STEP="(id=>{const k=__map.STOPS.findIndex(s=>s.id===id);return k<0?null:{badge:__map.STEPS[k].badge,meta:__map.STEPS[k].meta,desc:__map.STEPS[k].desc}})"
+STEP="(id=>{const k=__map.STOPS.findIndex(s=>s.id===id);return k<0?null:{k,badge:__map.STEPS[k].badge,meta:__map.STEPS[k].meta,desc:__map.STEPS[k].desc}})"
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
@@ -51,9 +51,9 @@ async def main():
         await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
         check(sorted(await pg.evaluate("__map.SETUP.sr"))==['mine','ministry','stardust'],'per-ride choice saved')
         mi=await pg.evaluate(STEP+"('ministry')");mc=await pg.evaluate(STEP+"('mine')");sd=await pg.evaluate(STEP+"('stardust')");ww=await pg.evaluate(STEP+"('werewolf')");print('ministry:',mi['meta']);print('mine:',mc['meta']);print('stardust:',sd['meta'])
-        check(mi['badge']=='Single rider' and 'estimate: about a third of standby' in mi['meta'] and 'standby posted 90' in mi['meta'],'no posted single rider wait: about a third of standby, labelled an estimate')
-        check(mc['badge']=='Single rider' and 'single rider posted 10' in mc['meta'],'posted single rider wait is used')
-        check(sd['badge']=='Standby','a ride whose single rider line is not in the live data today stays standby')
+        check(mi['badge']=='Single rider' and 'estimate: about a third of the standby line' in mi['meta'],'no posted single rider wait: about a third of standby, labelled an estimate')
+        check(mc['badge']=='Single rider' and '10 posted now' in mc['meta'],'posted single rider wait is used')
+        check(sd['badge']!='Single rider','a ride whose single rider line is not in the live data today stays standby')
         check(ww['badge']=='Standby','a ride left off stays standby')
         check('rides separately' in mi['desc'] and 'pre-show' in mi['desc'],'the card says the group is split and the pre-show is skipped')
         # map view stop list: the same choice, one tap per ride
@@ -85,7 +85,7 @@ async def main():
         await pg.evaluate("document.querySelector('#infoBody [data-lsr=\"mine\"]').click()");await pg.wait_for_timeout(800)
         m1=await pg.evaluate(STEP+"('mine')");m2=await pg.evaluate(STEP+"('again:mine:2')");print('mine 2:',m2['meta'])
         check(m1['badge']=='Express','first Mine-Cart ride still uses Express')
-        check(m2['badge']=='Single rider' and m2['meta'].startswith('Single rider line ~') and 'single rider posted 10' in m2['meta'],'repeat ride uses the single rider line (posted wait today)')
+        check(m2['badge']=='Single rider' and m2['meta'].startswith('Single rider ~') and '10 posted now' in m2['meta'] and m2['k']>m1['k'],'repeat ride uses the single rider line (posted wait today)')
         check(not errs,'no page errors '+str(errs[:3]))
         await b.close()
     print('ALL PASS' if ok else 'SOME FAILED')

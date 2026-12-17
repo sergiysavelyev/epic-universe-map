@@ -11,7 +11,7 @@ def check(c,msg):
     print(('PASS ' if c else 'FAIL ')+msg); ok=ok and c
 NAMES=["Stardust Racers","Constellation Carousel","Dragon Racer's Rally","Hiccup's Wing Gliders","Fyre Drill","Harry Potter and the Battle at the Ministry™",
   "Mario Kart™: Bowser's Challenge","Mine-Cart Madness™","Yoshi's Adventure™","Monsters Unchained: The Frankenstein Experiment","Curse of the Werewolf"]
-STATE={'mine':60}
+STATE={'mine':90}  # above the other rides' 70, so Mine-Cart isn't the first stop (it is done by the time its line drops)
 def feed():
     return {"liveData":[{"name":n,"entityType":"ATTRACTION","status":"OPERATING","queue":{"STANDBY":{"waitTime":STATE['mine'] if n.startswith('Mine-Cart') else 70}}} for n in NAMES]}
 async def r(rt):

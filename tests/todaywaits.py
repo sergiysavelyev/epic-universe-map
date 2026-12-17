@@ -27,7 +27,7 @@ async def run(b,day):
         await pg.wait_for_timeout(400)
         if not await pg.is_visible('#loadmsg'): break
     await pg.wait_for_timeout(2500)
-    await pg.evaluate('__map.pick(1)');await pg.wait_for_timeout(300)
+    await pg.evaluate("__map.pick(__map.STOPS.findIndex(s=>s.id==='drr'))");await pg.wait_for_timeout(300)
     out={'list':await pg.evaluate("__map.dayList().map(x=>x.time+' '+x.k+'. '+x.short+(x.live?' '+x.live:'')).join('\\n')"),'bar':await pg.inner_text('#now'),'card':await pg.inner_text('#infoBody'),'plan':await pg.evaluate('__map.planText()'),
       'times':await pg.evaluate("__map.STEPS.map(s=>s.time).join(',')"),'errs':errs}
     await pg.context.close();return out

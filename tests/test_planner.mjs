@@ -187,3 +187,12 @@ test('fit: leaves out the second go on a ride before the first', () => {
   const r = P.fit({ ...base, T0: 1220, todo: ['a', 'a2', 'b'], st, from: () => 0, walk: () => 0 });
   assert.ok(r.drop.includes('a2') && r.seq.includes('a'), JSON.stringify(r.drop));
 });
+
+test('plan: a pinned or arranged repeat still waits for the first ride', () => {
+  const st = { a: { typ: 0, dur: 5 }, b: { typ: 0, dur: 5 }, b2: { typ: 0, dur: 5, follows: 'b', after: 'a' } };
+  const r = P.plan({ ...base, todo: ['a', 'b', 'b2'], st, from: k => X[k] || 0, walk: () => 0 });
+  assert.equal(r.seq.length, 3, r.seq.join());
+  assert.ok(r.seq.indexOf('b') < r.seq.indexOf('b2'), r.seq.join());
+  const r2 = P.plan({ ...base, todo: ['a', 'b', 'b2'], st: { ...st, b2: { typ: 0, dur: 5, follows: 'b' } }, prefix: ['b2'], from: () => 0, walk: () => 0 });
+  assert.equal(r2.seq.length, 3); assert.ok(r2.seq.indexOf('b') < r2.seq.indexOf('b2'), r2.seq.join());
+});

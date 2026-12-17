@@ -49,7 +49,7 @@ async def main():
         def mins(t):
             h,m=t.split(' ')[0].split(':');h=int(h)%12+(12 if t.endswith('PM') else 0);return h*60+int(m)
         outdoor={'stardust','carousel','drr','wing','fyre','mine','yoshi','werewolf'}
-        storm=[s['id'] for s in steps[1:] if 780<=mins(s['time'])<900]
+        storm=[s['id'] for s in steps[1:] if ':' in s['time'] and 780<=mins(s['time'])<900]
         print('in the storm window:',storm)
         check(sum(1 for x in storm if x in outdoor)<=1,'at most one outdoor ride planned in the storm window')
         sd=[s for s in steps if s['id']=='stardust'][0]

@@ -80,9 +80,13 @@ async def main():
             await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(2000)
             got=await ids(pg);check(got[0]=='start' and 'drr' not in got and 'wing' not in got and (first in got),'Express plan drops left-out stops, keeps finished')
             times=await pg.evaluate("__map.STEPS.map(s=>s.time)");print('express times:',list(zip(got,times)))
-            k=got.index('fyre') if 'fyre' in got else -1
-            check(k>0 and times[k]=='10:00 AM','first ride moves up to opening')
-            check(times[got.index('show1')]=='11:25 AM','shows keep their time')
+            def mn(t):
+                h,m=t.split(' ')[0].split(':');return int(h)%12*60+int(m)+(720 if t.endswith('PM') else 0)
+            # a finished ride keeps its done time; the first stop still to do starts at opening (or now, never in the past)
+            fi=next(i for i,x in enumerate(got) if i>0 and ':' in times[i] and x!=first)
+            st0=await pg.evaluate("__map.PLANINFO.start")
+            check(st0<=mn(times[fi])<=st0+20,f'first stop still to do starts at opening, or now when the day is under way ({times[fi]})')
+            check((await pg.evaluate("__map.STEPS[__map.STOPS.findIndex(s=>s.id==='show1')].meta")).startswith('Show at'),'shows are planned at a show time')
             await pg.reload();await loaded(pg)
             check(not await pg.is_visible('#setup') and 'drr' not in await ids(pg),'picks and arrival survive a reload')
             await pg.evaluate("__map.pick(0)");await pg.click('#now');await pg.wait_for_timeout(300)

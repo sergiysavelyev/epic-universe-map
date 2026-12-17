@@ -125,12 +125,15 @@ const PLANNER = (function () {
     }
     const pinned = new Set(glue.values());
     const pre = (o.prefix || []).filter((k, i, a) => todo.includes(k) && !pinned.has(k) && a.indexOf(k) === i);
+    const anchorOf = new Map([...glue].map(([a, f]) => [f, a]));
+    // a stop that follows another (a repeat ride after the first ride) waits until that stop is in the day
+    const ready = (seq, k) => !(st[k].follows !== undefined && st[k].follows !== k && todo.includes(st[k].follows) && !seq.includes(st[k].follows));
     const allowed = (seq) => {
       const last = seq.length ? seq[seq.length - 1] : o.startKey, f = glue.get(last);
-      if (f !== undefined && !seq.includes(f)) return [f];
-      const p = pre.find(k => !seq.includes(k)); if (p !== undefined) return [p];
-      // a stop that follows another (a repeat ride after the first ride) waits until that stop is in the day
-      return todo.filter(k => !seq.includes(k) && !pinned.has(k) && !(st[k].follows !== undefined && st[k].follows !== k && todo.includes(st[k].follows) && !seq.includes(st[k].follows)));
+      if (f !== undefined && !seq.includes(f) && ready(seq, f)) return [f];
+      const p = pre.find(k => !seq.includes(k) && ready(seq, k)); if (p !== undefined) return [p];
+      // a pinned stop that couldn't go straight after its anchor (it had to wait for the stop it follows) is free after that
+      return todo.filter(k => !seq.includes(k) && ready(seq, k) && (!pinned.has(k) || (seq.includes(anchorOf.get(k)) && seq[seq.length - 1] !== anchorOf.get(k)) || anchorOf.get(k) === o.startKey && seq.length > 0));
     };
     let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, h: 0, det: [] }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {

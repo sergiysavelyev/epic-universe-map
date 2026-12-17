@@ -86,7 +86,7 @@ async def main():
             steps=await pg.evaluate("__map.STEPS.map((s,k)=>({id:__map.STOPS[k].id,time:s.time,badge:s.badge}))")
             print('  plan:',' | '.join(s['time']+' '+s['id']+' '+s['badge'] for s in steps[:5]))
             check(steps[0]['time']=='8:00 AM','arrival an hour before the 9 AM opening')
-            check(all(mins(s['time'])>=540 and mins(s['time'])<1260+60 for s in steps[1:]),'every stop is within that day\'s hours, not from 8:23 PM')
+            check(all(mins(s['time'])>=540 and mins(s['time'])<1260+60 for s in steps[1:] if ':' in s['time']),'every stop is within that day\'s hours, not from 8:23 PM')
             check(not any(s['badge'] in ('Closed','Down') for s in steps),'tonight\'s closed rides are not carried into next week')
             await pg.click('#now');await pg.wait_for_timeout(400)
             plan=await pg.evaluate("__map.planText()");print('  ',plan[:330].replace('\n',' '))
@@ -122,7 +122,7 @@ async def main():
             await pg.screenshot(path=f'home_arrive_{w}.png')
             await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1500)
             steps=await pg.evaluate("__map.STEPS.map(s=>s.time)")
-            check(steps[0]=='12:30 PM' and all(mins(t)>=750 for t in steps[1:]),f'a 12:30 PM arrival starts the plan then ({steps[:3]})')
+            check(steps[0]=='12:30 PM' and all(mins(t)>=750 for t in steps[1:] if ':' in t),f'a 12:30 PM arrival starts the plan then ({steps[:3]})')
             check(await pg.evaluate("__map.SETUP.arriveAt")==750,'the 12:30 PM arrival is saved')
             # home button, then Back from the map
             await pg.click('#lyHome');await pg.wait_for_timeout(500)

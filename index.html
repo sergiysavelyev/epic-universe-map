@@ -1187,12 +1187,15 @@ const PLANNER = (function () {
     }
     const pinned = new Set(glue.values());
     const pre = (o.prefix || []).filter((k, i, a) => todo.includes(k) && !pinned.has(k) && a.indexOf(k) === i);
+    const anchorOf = new Map([...glue].map(([a, f]) => [f, a]));
+    // a stop that follows another (a repeat ride after the first ride) waits until that stop is in the day
+    const ready = (seq, k) => !(st[k].follows !== undefined && st[k].follows !== k && todo.includes(st[k].follows) && !seq.includes(st[k].follows));
     const allowed = (seq) => {
       const last = seq.length ? seq[seq.length - 1] : o.startKey, f = glue.get(last);
-      if (f !== undefined && !seq.includes(f)) return [f];
-      const p = pre.find(k => !seq.includes(k)); if (p !== undefined) return [p];
-      // a stop that follows another (a repeat ride after the first ride) waits until that stop is in the day
-      return todo.filter(k => !seq.includes(k) && !pinned.has(k) && !(st[k].follows !== undefined && st[k].follows !== k && todo.includes(st[k].follows) && !seq.includes(st[k].follows)));
+      if (f !== undefined && !seq.includes(f) && ready(seq, f)) return [f];
+      const p = pre.find(k => !seq.includes(k) && ready(seq, k)); if (p !== undefined) return [p];
+      // a pinned stop that couldn't go straight after its anchor (it had to wait for the stop it follows) is free after that
+      return todo.filter(k => !seq.includes(k) && ready(seq, k) && (!pinned.has(k) || (seq.includes(anchorOf.get(k)) && seq[seq.length - 1] !== anchorOf.get(k)) || anchorOf.get(k) === o.startKey && seq.length > 0));
     };
     let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, h: 0, det: [] }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {
@@ -4589,7 +4592,7 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
       if(stand&&(s.type==='ex'||s.type==='no')){s.type='no';s.badge=stt&&stt.closed?'Closed':stt&&stt.down?'Down':stt&&stt.sr?PACK.singleRider.name:'Standby';s.desc=s.desc.split(/(?<=\.)\s+/).filter(x=>!/Express/i.test(x)).join(' ')}
       else if(!stand&&stt&&(stt.closed||stt.down))s.badge=stt.closed?'Closed':'Down';
       if(stt&&stt.sr){s.sr=1;s.badge=PACK.singleRider.name;const a=ATTR[CSTOPS[ci].ref||CSTOPS[ci].id]||{};s.desc=`${esc(PACK.singleRider.split)}${a.singleRiderNote?' '+esc(a.singleRiderNote):''} ${s.desc}`}
-      if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=stt&&stt.own?`Stay ~${stt.dur} min${d.wait>=1?` · line ~${Math.round(d.wait)} min`:''} · walk ~${s.walk} min`:s.type==='show'?`Show at ${stt.show.est?'~':''}${fmt(d.start)} · walk ~${s.walk} min`:s.type==='food'?(ci===MCI?foodMeta(d,stt):`Lunch ~40 min · walk ~${s.walk} min`):stt.availFrom!==undefined?`Down now${stt.weather?', likely weather':''}. Planned for ~${fmt(d.start)}, when it's likely back · walk ~${s.walk} min`:stt.ex?`Express line and ride ~${Math.round(stt.dur)} min (estimate) · walk ~${s.walk} min`:stt.sr?`${esc(PACK.singleRider.name)} ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.sr.w!==null?' ('+stt.sr.w+' posted now)':''} · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.base?' ('+stt.base.w+' posted now)':' (estimate)'}${stt.outdoor&&WX.risk&&WX.risk(d.arr)>=0.3?' · weather risk: outdoor ride':''} · walk ~${s.walk} min`;
+      if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=stt&&stt.own?`Stay ~${stt.dur} min${d.wait>=1?` · line ~${Math.round(d.wait)} min`:''} · walk ~${s.walk} min`:s.type==='show'?`Show at ${stt.show.est?'~':''}${fmt(d.start)} · walk ~${s.walk} min`:s.type==='food'?(ci===MCI?foodMeta(d,stt):`Lunch ~40 min · walk ~${s.walk} min`):stt.availFrom!==undefined?`Down now${stt.weather?', likely weather':''}. Planned for ~${fmt(d.start)}, when it's likely back · walk ~${s.walk} min`:stt.ex?`Express line and ride ~${Math.round(stt.dur)} min (estimate) · walk ~${s.walk} min`:stt.sr?`${esc(PACK.singleRider.name)} ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.sr.w!==null?' ('+stt.sr.w+' posted now)':' (estimate: about a third of the standby line)'} · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.base?' ('+stt.base.w+' posted now)':' (estimate)'}${stt.outdoor&&WX.risk&&WX.risk(d.arr)>=0.3?' · weather risk: outdoor ride':''} · walk ~${s.walk} min`;
         if(d.end>CLOSE+5&&!(liveDay()&&nowMin()>=CLOSE))s.meta+=` · ends after the ${fmt(CLOSE)} close`}
       else if(NOFIT.has(ci)){s.time='';s.nofit=1;s.badge="Won't fit";s.meta=`Doesn't fit before the ${fmt(CLOSE)} close`}
       else{s.time='Later';s.meta=stt&&stt.closed?'Closed today. Kept here in case it reopens.':'Down right now. The plan puts it back in when it reopens.'}}
@@ -5415,7 +5418,7 @@ function dayShareText(withFile){const stops=STEPS.map((s,k)=>({time:DONE[k]!==un
 /* the plan itself, as a small file a friend opens in their Parkloop (PARKSHARE.planFile). Your access needs, rider height,
    finished stops, car spot and live waits stay on this phone; the file holds only what you picked and the planned times. */
 function sharedPlan(){return {park:PACK.id,date:VDAY.date,mode:MODE,setup:{rides:SETUP.rides,arrival:SETUP.arrival,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,food:SETUP.food,extra:SETUP.extra,stay:SETUP.stay,adds:SETUP.adds||[],keep:SETUP.keep||[]},
-  stops:STOPS.map((st,k)=>({ref:st.id,t:DONE[k]!==undefined?DONE[k]:pm(STEPS[k].time)}))}}
+  stops:STOPS.map((st,k)=>({ref:st.id,t:DONE[k]!==undefined?DONE[k]:/\d+:\d+/.test(STEPS[k].time)?pm(STEPS[k].time):null}))}}
 /* opening a friend's shared day: their picks, meal, own stops, arrival and line type become this park's plan for that date.
    Your own access needs and rider height stay, so rides that don't suit your group are left out. */
 function sharedPreview(p){const st=p.setup,r=PLANSETUP.normalize(PACK,Object.assign({v:PLANSETUP.VERSION},st,{riderIn:SETUP.riderIn,needs:SETUP.needs})).setup;
