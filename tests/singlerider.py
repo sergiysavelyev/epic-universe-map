@@ -51,9 +51,12 @@ async def main():
         await pg.evaluate(GO);await pg.wait_for_timeout(1500)
         check(sorted(await pg.evaluate("__map.SETUP.sr"))==['mine','ministry','stardust'],'per-ride choice saved')
         mi=await pg.evaluate(STEP+"('ministry')");mc=await pg.evaluate(STEP+"('mine')");sd=await pg.evaluate(STEP+"('stardust')");ww=await pg.evaluate(STEP+"('werewolf')");print('ministry:',mi['meta']);print('mine:',mc['meta']);print('stardust:',sd['meta'])
-        check(mi['badge']=='Single rider' and 'estimate: about a third of the standby line' in mi['meta'],'no posted single rider wait: about a third of standby, labelled an estimate')
-        check(mc['badge']=='Single rider' and '10 posted now' in mc['meta'],'posted single rider wait is used')
-        check(sd['badge']!='Single rider','a ride whose single rider line is not in the live data today stays standby')
+        # stop lines are short since the calmer interface: "wait ~N min (N posted now)"; ~ marks an estimate (About says so)
+        import re
+        wm=re.search(r'wait ~(\d+) min',mi['meta'])
+        check(mi['badge']=='Single rider' and wm and int(wm.group(1))<=45 and 'posted' not in mi['meta'],'no posted single rider wait: about a third of the 90 min standby, shown with ~ as an estimate')
+        check(mc['badge']=='Single rider' and '(10 posted now)' in mc['meta'],'posted single rider wait is used')
+        check(sd['badge']=='Standby','a ride whose single rider line is not in the live data today stays standby')
         check(ww['badge']=='Standby','a ride left off stays standby')
         check('rides separately' in mi['desc'] and 'pre-show' in mi['desc'],'the card says the group is split and the pre-show is skipped')
         # map view stop list: the same choice, one tap per ride
