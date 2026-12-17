@@ -33,10 +33,16 @@ public class AlertReceiver extends BroadcastReceiver {
             if (AlertService.instance != null) AlertService.instance.refresh();
             AlertStore.postLive(c);
         } else if (AlertStore.ACT_STOP.equals(act)) {
-            if (cfg != null) AlertStore.prefs(c).edit().putString("stopped", cfg.optString("date")).apply();
+            // Saved first (commit, not apply), so nothing can bring the watch or the card back today.
+            if (cfg != null) AlertStore.prefs(c).edit().putString("stopped", cfg.optString("date")).commit();
             AlertService.stop(c);
+            // Take the notices away ourselves too: the service may already be gone (killed by the phone)
+            // while its notice was left behind, and then stopping the service alone changes nothing.
+            AlertStore.cancel(c, AlertStore.ID_FOLLOW);
+            AlertStore.cancel(c, AlertStore.ID_LIVE);
             AlertStore.cancel(c, AlertStore.ID_AT);
-            AlertStore.postLive(c);
+            liveAlarm(c, 0);
+            AlertStore.postStopped(c, cfg);
             ParkAlertsPlugin.stopped();
         } else if (AlertStore.ACT_LIVE.equals(act)) {
             AlertStore.postLive(c);

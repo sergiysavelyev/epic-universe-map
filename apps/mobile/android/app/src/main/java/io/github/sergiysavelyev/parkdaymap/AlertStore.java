@@ -290,6 +290,14 @@ final class AlertStore {
         c.getSystemService(NotificationManager.class).notify(ID_DONE, b.build());
     }
 
+    /** Short confirmation after Stop for today, so the tap visibly did something. Goes away on its own. */
+    static void postStopped(Context c, JSONObject cfg) {
+        Notification.Builder b = builder(c, CH_FOLLOW).setContentTitle(text(cfg, "stoppedTitle", "Stopped for today"))
+                .setContentText(text(cfg, "stoppedBody", "Turn alerts back on in My day > Alerts.")).setAutoCancel(true);
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(8000);
+        c.getSystemService(NotificationManager.class).notify(ID_DONE, b.build());
+    }
+
     static void post(Context c, int id, String title, String body) {
         Notification n = builder(c, CH_ALERT).setContentTitle(title).setContentText(body)
                 .setStyle(new Notification.BigTextStyle().bigText(body)).setAutoCancel(true)
