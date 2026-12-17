@@ -1,0 +1,27 @@
+# 3D park model
+
+`./build.sh model` (needs `pip install bpy pillow`) runs `gen.py` for the park pack and `glb2json.py`, which writes the app's `park.json`. Then run `./build.sh`, `python3 tests/model.py` and the other tests.
+
+- Footprints: OpenStreetMap only (`parks/<park>/footprints.json`, `src/data.txt`). `tests/model.py` fails if a building moves more than 0.15 m off its OSM ring.
+- Heights, colours, roof styles and window rhythm: `parks/<park>/model.json` (heights estimated; the style is generic and illustrative).
+- `park.blend` is the scene the last export came from, for looking at in Blender.
+
+## Rolling back to the model from Android test build 80
+
+The model before the December 2026 Blender rebuild is commit `9908451` (branch `claude/project-thread-5r6nx0`). From the repo root:
+
+    git checkout 9908451 -- park.json src/blender src/template3d.html src/build.py build.sh
+    git rm -r --cached -q parks/epic-universe/model.json parks/epic-universe/footprints.json tests/model.py src/blender/park.blend src/blender/README.md
+    ./build.sh && ./build.sh app
+
+A copy of that `park.json`, its `.blend` and sources is also in the project files under `map-backup/build80/`.
+
+## Windows
+
+`windows.py` draws `tex/windows.jpg`, a 4 x 4 atlas of generic window designs (Paris tall windows with shutters or an iron balcony, hotel grid, glass bay, arched, shopfront, timber, pointed arch, square, modern band, stone-mullioned leaded window, timber balcony, arched plank door). Each land's `facade` in `model.json` picks cells, sizes, bay spacing and storey height; each window is one textured quad 5 cm in front of the wall.
+
+## Land and special options
+
+`model.json` can also give a land steep slate roofs (`roofStyle: steep`: hipped roofs with real ridges over the rectangles that fit inside the OSM footprint, on a flat deck), chimneys, a second wall finish (`wallAlt`), plain show-box colours (`showWall`, `showRoof`) and a facade plinth and door. Specials add a themed face to a show building (`front`), square towers (`keeps`), round turrets (`towers`), a windmill and a spire over a gate (`needle`). Spots and sizes are estimates from photos; the shapes are generic, never traced from photos or artwork.
+
+A building whose OSM outline is a multipolygon gets its inner rings (open courtyards) as `holes` in `footprints.json`, and an unnamed one can be styled by its OSM `ref` (Super Nintendo World's Super Mario Land Building). Its special `terraces` draws layered-earth walls with a grass lip on the outer ring and around each courtyard, a deck with the courtyards left open, and stepped blocks with grass tops, bushes and plain coloured blocks on the rectangles that fit. Other specials: `peak` (a tall stepped hill), `mushroom` (spotted dome), `castle` (body with a hipped roof and round towers with cone roofs), towers with cone 0 (flat top with battlements), `front.crenels`, `temple` (stepped block) and `waterfall`. Land `zones` restyle an area inside a land (the jungle huts). All spots, heights and colours of these are estimates.

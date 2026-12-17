@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
 # Rebuild the site from src/. Run from the repo root.
-#   ./build.sh          -> rebuild index.html and lite.html from the templates and data
-#   ./build.sh model    -> also regenerate textures + the Blender park model (needs: pip install bpy pillow)
+#   ./build.sh          -> rebuild index.html and lite.html (website only; the app ships just the 3D map) from the templates and data
+#   ./build.sh model    -> also regenerate the Blender park model from the park pack (needs: pip install bpy pillow;
+#                          ground textures: python3 textures.py in src/blender)
 #   ./build.sh app      -> build the offline web bundle for the mobile app into apps/mobile/www
 #                          (needs: cd apps/mobile && npm ci, for the pinned three.js)
 set -e
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT/src"
 if [ "$1" = "model" ]; then
-  (cd blender && python3 textures.py && python3 gen.py && python3 glb2json.py park.glb ../../park.json)
+  (cd blender && python3 windows.py && python3 gen.py && python3 glb2json.py park.glb ../../park.json)
 fi
 if [ "$1" = "app" ]; then
   WWW="$ROOT/apps/mobile/www"
@@ -18,9 +19,11 @@ if [ "$1" = "app" ]; then
   fi
   rm -rf "$WWW"; mkdir -p "$WWW/vendor/three/build" "$WWW/vendor/three/examples/js/loaders"
   python3 build.py template3d.html "$WWW/index.html" --local-libs
-  python3 build.py template.html "$WWW/lite.html" --local-libs
-  if grep -q "cdn.jsdelivr.net" "$WWW/index.html" "$WWW/lite.html"; then
+  if grep -q "cdn.jsdelivr.net" "$WWW/index.html"; then
     echo "The app bundle still loads a library from the CDN. Update the --local-libs rule in src/build.py." >&2; exit 1
+  fi
+  if grep -q "lite.html" "$WWW/index.html"; then
+    echo "The app links to the old lite map. The app ships only the 3D map; remove the link from src/template3d.html." >&2; exit 1
   fi
   cp "$ROOT/park.json" "$WWW/park.json"
   cp "$THREE/build/three.min.js" "$WWW/vendor/three/build/"

@@ -13,20 +13,20 @@ async def main():
                                   permissions=['geolocation'], geolocation={'latitude': LAT, 'longitude': LON, 'accuracy': 6})
         pg = await ctx.new_page(); errs = []
         pg.on('pageerror', lambda e: errs.append(str(e)))
-        await pg.add_init_script(SEED);await pg.route('**/*', route2); await pg.goto('http://localhost:8765/index.html')
+        await pg.add_init_script(SEED);await pg.route('**/*', route2); await pg.goto('http://localhost:8765/index.html#map')
         for _ in range(80):
             await pg.wait_for_timeout(500)
             if not await pg.is_visible('#loadmsg'): break
         await pg.wait_for_timeout(1500)
         start = await pg.evaluate(CAM)
         await pg.click('#loc'); await pg.wait_for_timeout(1500)               # first fix: follows you
-        l1 = await pg.inner_text('#loc'); following = await pg.evaluate(CAM)
+        l1 = await pg.get_attribute('#loc','aria-label'); following = await pg.evaluate(CAM)
         await pg.click('#loc'); await pg.wait_for_timeout(1500)               # Unfollow: back to the start view
-        l2 = await pg.inner_text('#loc'); back = await pg.evaluate(CAM)
+        l2 = await pg.get_attribute('#loc','aria-label'); back = await pg.evaluate(CAM)
         await ctx.set_geolocation({'latitude': LAT + 0.0001, 'longitude': LON, 'accuracy': 6}); await pg.wait_for_timeout(1500)
-        l3 = await pg.inner_text('#loc'); still = await pg.evaluate(CAM)       # a new fix must not re-follow
-        await pg.click('#zin'); await pg.wait_for_timeout(300); zoomed = await pg.evaluate(CAM)
-        await pg.click('#loc'); await pg.wait_for_timeout(1200); l4 = await pg.inner_text('#loc')
+        l3 = await pg.get_attribute('#loc','aria-label'); still = await pg.evaluate(CAM)       # a new fix must not re-follow
+        await pg.evaluate("__map.cam.s=Math.min(9,__map.cam.s*1.4);__map.req();0"); await pg.wait_for_timeout(300); zoomed = await pg.evaluate(CAM)
+        await pg.click('#loc'); await pg.wait_for_timeout(1200); l4 = await pg.get_attribute('#loc','aria-label')
         await pg.click('#loc'); await pg.wait_for_timeout(1500); back2 = await pg.evaluate(CAM)
         print({'start': start, 'following': following, 'back': back, 'labels': [l1, l2, l3, l4], 'still': still, 'zoomed': zoomed, 'back2': back2, 'errors': errs[:3]})
         ok = (l1 == 'Unfollow' and l2 == 'Follow me' and l3 == 'Follow me' and l4 == 'Unfollow' and following != start

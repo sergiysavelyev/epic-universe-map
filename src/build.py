@@ -10,11 +10,40 @@ t=open(TPL,encoding='utf-8').read()
 t=t.replace('/*__AR_CORE__*/',open('core/arview.js',encoding='utf-8').read())
 t=t.replace('/*__PLANNER_CORE__*/',open('core/planner.js',encoding='utf-8').read())
 t=t.replace('/*__SETUP_CORE__*/',open('core/setup.js',encoding='utf-8').read())
+t=t.replace('/*__VISITS_CORE__*/',open('core/visits.js',encoding='utf-8').read())
+t=t.replace('/*__CROWD_CORE__*/',open('core/crowd.js',encoding='utf-8').read())
+t=t.replace('/*__LIVE_CORE__*/',open('core/live.js',encoding='utf-8').read())
+t=t.replace('/*__ALERTS_CORE__*/',open('core/alerts.js',encoding='utf-8').read())
+t=t.replace('/*__SHARE_CORE__*/',open('core/share.js',encoding='utf-8').read())
+t=t.replace('/*__NAMES_CORE__*/',open('core/names.js',encoding='utf-8').read())
+t=t.replace('/*__SUN_CORE__*/',open('core/sun.js',encoding='utf-8').read())
+t=t.replace('/*__ICON_CORE__*/',open('core/icons.js',encoding='utf-8').read())
+t=t.replace('/*__MARK_CORE__*/',open('core/markers.js',encoding='utf-8').read())
+t=t.replace('/*__ARLOOK_CORE__*/',open('core/arlooks.js',encoding='utf-8').read())
+t=t.replace('/*__SKY_CORE__*/',open('core/sky.js',encoding='utf-8').read())
 # Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
 PARKDIR='../parks/epic-universe/'
 PACK=json.load(open(PARKDIR+'park.json',encoding='utf-8'))
 PACK['attractions']=json.load(open(PARKDIR+'attractions.json',encoding='utf-8'))['attractions']
 PACK.pop('_about',None)
+# doors and entrances from OpenStreetMap (tools/osm-check/entrances.py), when the park has them
+if os.path.exists(PARKDIR+'doors.json'):PACK['doors']=json.load(open(PARKDIR+'doors.json',encoding='utf-8'))['doors']
+# simple illustrative entrance looks (generic shapes; spots estimated unless at an OSM door)
+if os.path.exists(PARKDIR+'looks.json'):PACK['looks']=json.load(open(PARKDIR+'looks.json',encoding='utf-8'))['looks']
+# parking detail from OpenStreetMap (tools/osm-check/make_parking.py), when the park has it
+if os.path.exists(PARKDIR+'parking.json'):PACK['parking']={k:v for k,v in json.load(open(PARKDIR+'parking.json',encoding='utf-8')).items() if k!='_about'}
+# Park catalog for the home calendar: every park pack in parks/, with just what the calendar shows.
+# Only the pack loaded above has its map in this page; the others are listed as coming later.
+PARKS=[]
+for d in sorted(os.listdir('../parks')):
+    f=os.path.join('../parks',d,'park.json')
+    if not os.path.isfile(f): continue
+    pk=json.load(open(f,encoding='utf-8'))
+    ic={k:v for k,v in (pk.get('icon') or {}).items() if not k.startswith('_')}
+    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),icon=ic,timeZone=pk['timeZone'],map=pk['id']==PACK['id']))
+# 3D model settings the app needs (estimated building heights, for labels on top of the model)
+if os.path.exists(PARKDIR+'model.json'):
+    MD=json.load(open(PARKDIR+'model.json',encoding='utf-8'));PACK['model']={k:MD[k] for k in ('heights','defaultHeights') if k in MD}
 # Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's
 # centre or a point), never by hand. The build stops if a name is missing from the map data.
 def map_xy(name):
@@ -37,11 +66,28 @@ PACK['dining']=DIN
 # Version stamp: the app bundle built on GitHub says which test build it is; the website says "Website".
 BUILD=('Test build %s, commit %s' % (os.environ['GITHUB_RUN_NUMBER'], os.environ.get('GITHUB_SHA','')[:7])) if '--local-libs' in sys.argv and os.environ.get('GITHUB_RUN_NUMBER') else ('App, local build' if '--local-libs' in sys.argv else 'Website')
 ARR0=next(m for m in PACK['arrival']['modes'] if m['id']==PACK['arrival']['default'])
+# arrival texts say when the doors open as {open}; the app fills in the visit date's hours, static pages the posted ones
+ARR0={k:(v.replace('{open}',PACK['hours']['open']) if isinstance(v,str) else v) for k,v in ARR0.items()}
 CDN_THREE='https://cdn.jsdelivr.net/npm/three@0.128.0/'
 if '--local-libs' in sys.argv and CDN_THREE in t:
     t=t.replace(CDN_THREE,'vendor/three/')
 t=t.replace("if(!fitted){fitAll();fitted=true}","if(!fitted){focus(S.step);fitted=true}")
 data=open('data.txt',encoding='utf-8').read()
+# Place corrections from the park pack (places.json): official spellings for OSM typos (applied to the
+# map data text) and park-listed places OSM has not mapped yet (PACK.approx, labelled approximate).
+# country holidays (holidays/<code>.json, named by park.json "holidays"): one-day map touches, park seasons win
+if isinstance(PACK.get('holidays'),str):
+    HD=json.load(open('../holidays/%s.json'%PACK['holidays'],encoding='utf-8'))
+    PACK['holidays']=[{k:h[k] for k in ('id','name','date','observed','style') if k in h} for h in HD['holidays']]
+if os.path.exists(PARKDIR+'places.json'):
+    PL=json.load(open(PARKDIR+'places.json',encoding='utf-8'))
+    def _fix(line):
+        f=line.split('|')
+        if len(f)>1 and f[1] in PL.get('names',{}): f[1]=PL['names'][f[1]]
+        return '|'.join(f)
+    data='\n'.join(_fix(l) for l in data.split('\n'))
+    PACK['approx']=[{k:a[k] for k in ('n','k','xy','where') if k in a} for a in PL.get('approx',[])]
+    if PL.get('labels'): PACK['placeLabels']=PL['labels']
 stops=json.load(open('stops.json')); legs=json.load(open('legs.json'))
 for l in legs: l['path']=[[round(p[0],1),round(p[1],1)] for p in l['path']]
 W=lambda m: max(1,math.ceil(m/65))
@@ -68,9 +114,18 @@ for i,(sid,tm,ty,badge,title,short,desc) in enumerate(S):
     if i==0: meta=ARR0['meta']; walk=ARR0['walk']
     else:
         m=legs[i-1]['m'];walk=W(m);meta=f'Walk about {walk} min · {m} m from stop {i-1}'
+    # line-skip coverage comes from the park pack, not from the hand-made order
+    a=next((x for x in PACK['attractions'] if x['id']==sid),None)
+    if a and a.get('kind')=='ride' and PACK.get('lineSkip') and ty in ('ex','no'):
+        ty='no' if a.get('lineSkip') is False else 'ex'
+        badge=PACK['lineSkip'].get('noneBadge','No line skip') if ty=='no' else PACK['lineSkip'].get('badge',PACK['lineSkip']['name'].split()[-1])
     steps.append(dict(time=tm,type=ty,badge=badge,title=title,short=short,desc=desc,meta=meta,walk=walk,cue=CUES[sid]))
 park=open('parking.txt',encoding='utf-8').read().strip()
 extra=open('extra.txt',encoding='utf-8').read().strip()
-out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__BUILD__',BUILD).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
+out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__BUILD__',BUILD).replace('__PARKS__',json.dumps(PARKS,ensure_ascii=False,separators=(',',':'))).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
+# the interface typeface (Bricolage Grotesque, SIL OFL 1.1, src/fonts/), inlined so the app works offline
+import base64
+FONTS=''.join("@font-face{font-family:Bricolage;font-style:normal;font-display:swap;font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}"%(w,base64.b64encode(open('fonts/bricolage-grotesque-latin-%s-normal.woff2'%w,'rb').read()).decode()) for w in (400,600))
+out=out.replace('/*__FONTS__*/',FONTS)
 open(OUT,'w',encoding='utf-8').write(out)
 print('built',len(out))

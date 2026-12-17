@@ -6,6 +6,7 @@
  *   ride: { typ, dur, base?, fc?, outdoor?, availFrom? }
  *         typ = typical wait, dur = ride minutes,
  *         base = { w, at }: posted wait w at minute at (live data)
+ *         pace = how the day's real lines compare with the posted ones (1 = as posted, 1.3 = 30 % slower), from the visitor's own timing
  *         fc = [[minute, wait], ...]: the park's own wait forecast for today, when the feed has one
  *         outdoor = closes for lightning, so storm risk counts against it
  *         availFrom = minute it is expected back (it is down now); the plan won't count on it earlier
@@ -42,6 +43,10 @@ const PLANNER = (function () {
   // Expected standby wait for a ride joined at minute T.
   // With the park's forecast: forecast at T, shifted by how far the posted wait is off the forecast now.
   function waitAt(st, T, crowd, curve) {
+    const w = waitRaw(st, T, crowd, curve);
+    return st.pace > 0 && st.pace !== 1 ? w * st.pace : w;
+  }
+  function waitRaw(st, T, crowd, curve) {
     if (st.fc && st.fc.length) {
       const f = interp(st.fc, T);
       if (st.base) { const f0 = interp(st.fc, st.base.at); return Math.max(0, f + (st.base.w - f0) * Math.max(0, 1 - Math.abs(T - st.base.at) / 180)); }
@@ -63,7 +68,11 @@ const PLANNER = (function () {
    *   curve, beam, keepNext   crowd curve, beam width, current next stop to keep unless 8+ min better
    *   risk: T => 0..1         chance outdoor rides are closed for weather at minute T (optional)
    *   stormMin                expected minutes lost when an outdoor ride is closed on arrival (default 40)
+   *   startKey                where the visitor is now (the last done stop), for stops pinned right after it
+   *   prefix: [key]           optional order the plan must start with (the visitor arranged these)
    * }
+   * A stop whose state has `after: key` is pinned: it comes straight after that stop (the visitor put it
+   * there). If that stop is startKey it comes first; if that stop is not in the day any more, it is free.
    * Returns { seq: [key], det: [{ arr, wait, start, end, walk, wm, pen }] } aligned with seq.
    */
   function plan(o) {
@@ -106,10 +115,25 @@ const PLANNER = (function () {
       }
       return h;
     };
+    // pinned stops: anchor -> follower (only anchors that are still to do, or where the visitor is now)
+    const glue = new Map();
+    for (const k of todo) {
+      const a = st[k].after; if (a === undefined || a === k || glue.has(a) || !(todo.includes(a) || a === o.startKey)) continue;
+      let c = a, loop = false; for (let n = 0; n < todo.length && c !== undefined; n++) { if (c === k) { loop = true; break; } c = st[c] ? st[c].after : undefined; }
+      if (!loop) glue.set(a, k);
+    }
+    const pinned = new Set(glue.values());
+    const pre = (o.prefix || []).filter((k, i, a) => todo.includes(k) && !pinned.has(k) && a.indexOf(k) === i);
+    const allowed = (seq) => {
+      const last = seq.length ? seq[seq.length - 1] : o.startKey, f = glue.get(last);
+      if (f !== undefined && !seq.includes(f)) return [f];
+      const p = pre.find(k => !seq.includes(k)); if (p !== undefined) return [p];
+      return todo.filter(k => !seq.includes(k) && !pinned.has(k));
+    };
     let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, h: 0, det: [] }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {
       const nb = [];
-      for (const s of beam) for (const k of todo) {
+      for (const s of beam) for (const k of allowed(s.seq)) {
         if (s.seq.includes(k)) continue;
         const e = evalStep(s.pos, s.t, k, s.seq.length === 0); const seq = s.seq.concat(k);
         nb.push({ seq, t: e.end, pos: k, pen: s.pen + e.pen, h: rest(seq, e.end), det: s.det.concat(e) });

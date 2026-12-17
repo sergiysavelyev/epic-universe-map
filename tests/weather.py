@@ -3,7 +3,7 @@
 import asyncio,json,datetime
 from helpers import route,SEED
 from playwright.async_api import async_playwright
-URL='http://localhost:8765/index.html'
+URL='http://localhost:8765/index.html#map'
 ok=True
 def check(c,msg):
     global ok
@@ -40,9 +40,9 @@ async def main():
             await pg.wait_for_timeout(400)
             if not await pg.is_visible('#loadmsg'): break
         await pg.wait_for_timeout(4000)
-        plan=await pg.inner_text('#plan');print('PLAN:',plan)
+        plan=await pg.evaluate("__map.planText()");print('PLAN:',plan)
         check('thunderstorms possible 1:00 PM to 3:00 PM' in plan,'weather summary from the forecast')
-        check("park's own wait forecasts" in plan,'uses the park forecast when the feed has one')
+        check('park forecasts' in plan,'uses the park forecast when the feed has one')
         check('Stardust Racers is down' in plan and 'likely back' in plan,'down ride is planned for after it is likely back')
         steps=await pg.evaluate("__map.STEPS.map((s,k)=>({id:__map.STOPS[k].id,time:s.time,meta:s.meta}))")
         for s in steps: print(' ',s['time'],s['id'],'|',s['meta'][:110])
@@ -54,8 +54,8 @@ async def main():
         check(sum(1 for x in storm if x in outdoor)<=1,'at most one outdoor ride planned in the storm window')
         sd=[s for s in steps if s['id']=='stardust'][0]
         check(mins(sd['time'])>=690 and 'Down now' in sd['meta'],'Stardust card says it is down and when it is planned')
-        live_line=await pg.evaluate("document.getElementById('infoBody').innerText")
-        check('Weather: US National Weather Service' in live_line,'weather provider credited')
+        live_line=await pg.evaluate("__map.planText()")
+        check('National Weather Service' not in live_line,'the plan has no weather credit (it is in About)')
         STATE['stardust']='OPERATING';await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(1500)
         msg=await pg.inner_text('#gpsmsg');print('notice:',msg)
         check('Stardust Racers is back up' in msg,'tells you when a ride comes back')

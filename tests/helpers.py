@@ -21,3 +21,12 @@ async def route2(r):
 # Tests that are not about the first-run setup sheet start as a returning visitor with the default
 # picks (every stop, arriving by car), so the sheet does not cover the map.
 SEED="try{if(!localStorage.getItem('parkSetup:epic-universe'))localStorage.setItem('parkSetup:epic-universe',JSON.stringify({v:1,rides:null,arrival:'drive',riderIn:null}))}catch(e){}"
+
+# My day is a hub with pages (rides, meal, stops, add, where, arrive): go to one by tapping its row
+async def mday(pg,page='hub'):
+    cur=lambda: pg.evaluate("document.getElementById('setup').dataset.page||'hub'")
+    c=await cur()
+    while c!='hub' and c!=page:
+        await pg.click('#setupBack');await pg.wait_for_timeout(150);c=await cur()
+    if page!='hub' and c!=page:
+        await pg.click(f'[data-go="{page}"]');await pg.wait_for_timeout(200)

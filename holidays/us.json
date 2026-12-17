@@ -1,0 +1,20 @@
+{
+ "_about": "US federal holidays (5 U.S.C. 6103) for the map's one-day holiday touch. date = the holiday itself; observed = the weekday off when it falls on a weekend (the touch shows on both). Styles are drawn by the shared code: patriotic (blue, white and gold bunting and lights), civic (white and gold bunting), autumn (warm leaves and amber lights), winter (the full winter look). These are the app's own illustrative touches, not park decor. Park seasons (park.json seasons) win over a holiday on the same day. Refresh every year.",
+ "country": "US",
+ "source": "https://fedpayscale.org/holidays/2027/ (federal holiday schedule 2027); dates follow 5 U.S.C. 6103",
+ "checked": "2026-12-12",
+ "holidays": [
+  {"id": "christmas-2026", "name": "Christmas Day", "date": "2026-12-25", "style": "winter"},
+  {"id": "new-year-2027", "name": "New Year's Day", "date": "2027-01-01", "style": "winter"},
+  {"id": "mlk-2027", "name": "Martin Luther King Jr. Day", "date": "2027-01-18", "style": "civic"},
+  {"id": "presidents-2027", "name": "Washington's Birthday (Presidents Day)", "date": "2027-02-15", "style": "patriotic"},
+  {"id": "memorial-2027", "name": "Memorial Day", "date": "2027-05-31", "style": "patriotic"},
+  {"id": "juneteenth-2027", "name": "Juneteenth", "date": "2027-06-19", "observed": "2027-06-18", "style": "civic"},
+  {"id": "independence-2027", "name": "Independence Day", "date": "2027-07-04", "observed": "2027-07-05", "style": "patriotic"},
+  {"id": "labor-2027", "name": "Labor Day", "date": "2027-09-06", "style": "patriotic"},
+  {"id": "columbus-2027", "name": "Columbus Day / Indigenous Peoples' Day", "date": "2027-10-11", "style": "civic"},
+  {"id": "veterans-2027", "name": "Veterans Day", "date": "2027-11-11", "style": "patriotic"},
+  {"id": "thanksgiving-2027", "name": "Thanksgiving Day", "date": "2027-11-25", "style": "autumn"},
+  {"id": "christmas-2027", "name": "Christmas Day", "date": "2027-12-25", "observed": "2027-12-24", "style": "winter"}
+ ]
+}

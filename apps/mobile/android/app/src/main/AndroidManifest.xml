@@ -22,7 +22,34 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <!-- Shared day plan files (.json, made by Share this day): "Open with Parkloop" from a chat
+                 app or Files, and "Share to Parkloop". The app checks the file and asks before it
+                 replaces a plan; the file is read once and never uploaded. See ParkFilesPlugin. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/json" />
+            </intent-filter>
+
         </activity>
+
+        <!-- Day alerts: watches location in the background on the visit day only, for the alerts
+             the visitor turned on (My day > Alerts). Shows an ongoing notice with Stop while it runs. -->
+        <service
+            android:name=".AlertService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
+        <!-- Notification buttons (Mark done, Stop for today) and time-to-go reminders -->
+        <receiver
+            android:name=".AlertReceiver"
+            android:exported="false" />
 
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -39,9 +66,18 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- "Locate me", the walking routes and "Save my car spot" use the phone's location.
-         It is only read while the app is open and stays on the phone. -->
+         It is read while the app is open (and for day alerts, see below) and stays on the phone. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- Day alerts (all off until turned on in My day > Alerts): notifications, and for "At your stop"
+         and "Shorter line nearby" a location foreground service that the app starts while it is open,
+         on the visit day only, with an ongoing notice and a Stop button. That needs only "While using
+         the app" location, not "All the time". Location stays on the phone. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Android 16+: the live card (My day > Alerts > Live card) may show as a Live Update on the lock screen and status bar -->
+    <uses-permission android:name="android.permission.POST_PROMOTED_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- The AR walking view uses the back camera. Android asks only when you open AR;
          frames stay on the phone and are never saved or sent. -->
     <uses-permission android:name="android.permission.CAMERA" />
