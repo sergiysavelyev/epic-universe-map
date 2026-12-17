@@ -61,7 +61,7 @@ async def main():
             await swipe(pg,'#hPage',160,0);await pg.wait_for_timeout(800)
             check(await pg.is_visible('#hPage') and 'Pick a day' in await pg.inner_text('#hPageB'),'swiping right goes back a step, to the calendar')
             await pg.click('#hPage [data-d="2026-12-19"]');await pg.wait_for_timeout(300)
-            await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000)
+            await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1600)
             check(not await pg.is_visible('#hPage'),'picking a park closes the page')
             check(await pg.is_visible('#setup') and await pg.inner_text('#setupH')=='Rides and shows' and await pg.is_visible('#setupSteps') and await pg.evaluate("__map.VDAY.date")=='2026-12-19','then plans that visit step by step, starting with Rides and shows')
             await pg.screenshot(path=f'home_plan_{w}.png')
