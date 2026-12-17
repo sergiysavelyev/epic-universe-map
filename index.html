@@ -4957,7 +4957,8 @@ function openRecap(){const r=recapStats(),pr=dayProgress(),stat=(v,l)=>`<div cla
 /* ---------- fit the day ----------
    When the stops don't all fit between now (or opening) and close, the plan keeps as many as it can in the best order and
    asks before skipping the rest: one switch per stop still to do, the end time updating as you pick (estimate). Done skips
-   the ones switched off (Undo puts them back); a stop switched on that still runs past close stays, and isn't asked about again. */
+   the ones switched off (Undo puts them back). Stops switched on stay even when they run past close: when the picked set
+   runs past close every stop switched on is kept, so the plan doesn't skip any of them on its own later that day. */
 const fitEl=document.getElementById('fit');let FITD=null;
 function fitRows(){const det=PLANINFO.det||{};return STOPS.map((c,k)=>({k,ci:CIDX[c.id]})).filter(x=>x.k>0&&DONE[x.k]===undefined&&x.ci!==undefined&&(det[x.ci]||STEPS[x.k].nofit))}
 function openFit(){const rows=fitRows();if(!rows.length||!PLANINFO.po)return;FITD={rows,on:new Set(rows.filter(x=>!STEPS[x.k].nofit).map(x=>x.ci)),was:new Set(rows.filter(x=>STEPS[x.k].nofit).map(x=>x.ci))};
@@ -4967,7 +4968,7 @@ function closeFit(){fitEl.hidden=true;FITD=null}
 const fitHm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h} h${r?' '+r+' min':''}`:`${r} min`};
 function drawFit(){const D=FITD;if(!D)return;const po=PLANINFO.po,todo=D.rows.map(x=>x.ci).filter(ci=>D.on.has(ci));
   const r=todo.length?PLANNER.plan(Object.assign({},po,{todo,keepNext:undefined})):{seq:[],det:[]},at={};r.seq.forEach((ci,i)=>at[ci]=r.det[i]);
-  const end=r.det.length?r.det[r.det.length-1].end:po.T0,over=Math.round(end-CLOSE),off=D.rows.filter(x=>!D.on.has(x.ci)).length;
+  const end=r.det.length?r.det[r.det.length-1].end:po.T0,over=Math.round(end-CLOSE),off=D.rows.filter(x=>!D.on.has(x.ci)).length;D.over=todo.length?over:0;
   let h=`<h2 id="fitH" tabindex="-1">${D.was.size?'Not everything fits':'Your stops'}</h2><p class="rsub">Park closes ${fmt(CLOSE)}${PLANINFO.late?` · your day starts ${fmt(po.T0)}`:''}</p>`;
   h+=`<p class="fend${over>0?' over':''}" aria-live="polite"><i aria-hidden="true"></i>${todo.length?`Ends ~${fmt(end)}${over>0?`, ${fitHm(over)} after close`:', before close'}`:'Nothing left to plan'}</p><ul>`;
   for(const x of D.rows){const on=D.on.has(x.ci),d=at[x.ci],s=STEPS[x.k];
@@ -4976,7 +4977,7 @@ function drawFit(){const D=FITD;if(!D)return;const po=PLANINFO.po,todo=D.rows.ma
   document.getElementById('fitB').innerHTML=h}
 fitEl.addEventListener('change',e=>{const t=e.target;if(!FITD||!t.dataset||t.dataset.fk===undefined)return;const ci=+t.dataset.fk;if(t.checked)FITD.on.add(ci);else FITD.on.delete(ci);drawFit()});
 fitEl.addEventListener('click',e=>{if(e.target===fitEl){closeFit();return}if(!e.target.closest('#fitGo')||!FITD)return;const D=FITD;
-  const off=D.rows.filter(x=>!D.on.has(x.ci)).map(x=>x.ci),keep=D.rows.filter(x=>D.on.has(x.ci)&&D.was.has(x.ci)).map(x=>CSTOPS[x.ci].id);
+  const off=D.rows.filter(x=>!D.on.has(x.ci)).map(x=>x.ci),keep=D.rows.filter(x=>D.on.has(x.ci)&&(D.over>0||D.was.has(x.ci))).map(x=>CSTOPS[x.ci].id);
   if(keep.length)fitSet({keep:[...new Set(fitAck().concat(keep))]});closeFit();
   if(off.length)skipMany(off);else{PLANINFO.next=undefined;replan();render();if(keep.length){say(`Kept ${keep.length>1?'them':'it'}. Your day runs past the ${fmt(CLOSE)} close (estimate).`);sayClear(6000)}}
   fitSet({seen:nofitKey()});if(window.HOME&&HOME.redraw)HOME.redraw()});
