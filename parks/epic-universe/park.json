@@ -165,7 +165,7 @@
     "uses": "oncePerRide",
     "noneBadge": "No Express",
     "badge": "Express",
-    "planHint": "A fixed order built around an Express Pass",
+    "planHint": "Express lines, in the best order for your picks",
     "repeatNote": "Epic Universe Express is one use per ride (this park has no Unlimited Express), so repeat rides use the regular lines.",
     "repeatSource": "attractiontickets.com Universal Express guide: Epic Universe Express is one-time per ride, no Unlimited; Dragon Racer's Rally has no Express (also themeparkshark.com, updated 2026-11-28). Checked 2026-12-13."
   },

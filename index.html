@@ -1240,6 +1240,8 @@ const PLANNER = (function () {
       if (!c.length) return Object.assign(r, { drop, over: Math.round(over) });
       const enough = c.filter(x => x.cost >= over).sort((a, b) => a.cost - b.cost);
       const pick = enough.length ? enough[0] : c.slice().sort((a, b) => b.cost - a.cost)[0];
+      // leave out a ride's later go before the first one (a second ride is the same ride, so the first one stays)
+      for (let f = todo.find(k => o.st[k] && o.st[k].follows === pick.k); f !== undefined; f = todo.find(k => o.st[k] && o.st[k].follows === pick.k)) pick.k = f;
       drop.push(pick.k); todo = todo.filter(k => k !== pick.k);
       r = plan(Object.assign({}, o, { todo, keepNext: o.keepNext === pick.k ? undefined : o.keepNext }));
     }

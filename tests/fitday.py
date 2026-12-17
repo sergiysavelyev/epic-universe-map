@@ -1,0 +1,72 @@
+# Late arrival and fitting the day (Sergiy 2026-12-17): arriving after opening, nothing is planned in the past; the stops that
+# don't fit before close are listed after a "won't fit" row on Home and in a sheet with a switch per stop; skipping re-plans.
+import asyncio,json,datetime,sys
+from helpers import route
+from playwright.async_api import async_playwright
+URL='http://localhost:8765/index.html';ok=True
+def check(c,msg):
+    global ok
+    print(('PASS ' if c else 'FAIL ')+msg); ok=ok and c
+async def r(rt):
+    u=rt.request.url
+    if 'api.weather.gov' in u or 'themeparks.wiki' in u: return await rt.abort()
+    return await route(rt)
+def mn(t):
+    h,m=t.split(' ')[0].split(':');return int(h)%12*60+int(m)+(720 if t.endswith('PM') else 0)
+INIT=("localStorage.setItem('parkSetup:epic-universe',JSON.stringify({v:1,rides:null,arrival:'drive',riderIn:null}));"
+      "localStorage.setItem('parkDay:epic-universe',JSON.stringify({v:1,date:'2026-12-17',askedOn:'2026-12-17'}));"
+      "localStorage.setItem('parkVisits',JSON.stringify({v:1,visits:[{date:'2026-12-17',park:'epic-universe'}]}));localStorage.setItem('parkVisitsSeeded','1');")
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+        for mode in ('express','standby'):
+            ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=1,timezone_id='America/New_York')
+            pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+            await pg.clock.install(time=datetime.datetime.fromisoformat('2026-12-17T15:16:00-05:00'))
+            await pg.add_init_script(INIT+f"localStorage.setItem('epicMode','{mode}')")
+            await pg.route('**/*',r);await pg.goto(URL);await pg.wait_for_timeout(6000)
+            st=await pg.evaluate("__map.STEPS.map(s=>({t:s.time,n:s.short,nf:!!s.nofit}))")
+            check(st[0]['t']=='3:16 PM',f'[{mode}] late arrival: Security is now, not before opening ({st[0]["t"]})')
+            times=[mn(x['t']) for x in st[1:] if not x['nf'] and ':' in x['t']]
+            check(times and min(times)>=15*60+16,f'[{mode}] no stop is planned before now')
+            check(all(a<=b for a,b in zip(times,times[1:])),f'[{mode}] times stay in order')
+            nf=[x['n'] for x in st if x['nf']]
+            check(len(nf)>=1,f'[{mode}] some stops don\'t fit before the 10 PM close: {nf}')
+            fin=await pg.evaluate("__map.PLANINFO.finish")
+            check(fin is not None and fin<=22*60,f'[{mode}] the stops that fit end by close')
+            row=pg.locator('.nfh button')
+            check(await row.count()==1 and "won't fit" in await row.inner_text(),f'[{mode}] Home shows a won\'t fit row')
+            await row.scroll_into_view_if_needed();await row.click();await pg.wait_for_timeout(2500)
+            check(await pg.evaluate("__map.fitOpen"),f'[{mode}] Choose opens the fit sheet')
+            offs=await pg.locator('#fit input[data-fk]:not(:checked)').count()
+            check(offs==len(nf) and 'Skip' in await pg.inner_text('#fitGo'),f'[{mode}] stops that don\'t fit start switched off ({offs})')
+            check('before close' in await pg.inner_text('#fit .fend'),f'[{mode}] the sheet says the day ends before close')
+            await pg.locator('#fit input[data-fk]:not(:checked)').first.click();await pg.wait_for_timeout(300)
+            e2=await pg.inner_text('#fit .fend')
+            await pg.locator('#fit input[data-fk]:checked').first.click();await pg.wait_for_timeout(300)
+            check('Skip' in await pg.inner_text('#fitGo'),f'[{mode}] picking and unpicking updates the sheet ({e2})')
+            n0=await pg.evaluate("__map.STOPS.length")
+            await pg.click('#fitGo');await pg.wait_for_timeout(800)
+            check(not await pg.evaluate("__map.fitOpen") and await pg.evaluate("__map.STOPS.length")<n0,f'[{mode}] Skip removes the switched-off stops from the day')
+            check('Skipped' in await pg.inner_text('#toastT') and await pg.inner_text('#toastU')=='Undo',f'[{mode}] with Undo')
+            await pg.click('#toastU');await pg.wait_for_timeout(800)
+            check(await pg.evaluate("__map.STOPS.length")==n0,f'[{mode}] Undo brings them back')
+            # Keep all: switch every stop on, the plan keeps them and doesn't ask again
+            await pg.evaluate("__map.openFit()");await pg.wait_for_timeout(300)
+            for i in range(await pg.locator('#fit input[data-fk]:not(:checked)').count()):
+                await pg.locator('#fit input[data-fk]:not(:checked)').first.click();await pg.wait_for_timeout(150)
+            check('after close' in await pg.inner_text('#fit .fend') and await pg.inner_text('#fitGo')=='Keep all',f'[{mode}] all on: ends after close, Keep all')
+            await pg.click('#fitGo');await pg.wait_for_timeout(800)
+            check(await pg.evaluate("__map.PLANINFO.nofit.length")==0,f'[{mode}] kept stops stay in the day')
+            check(not await pg.evaluate("__map.fitPrompt()"),f'[{mode}] and it doesn\'t ask again')
+            check(not errs,f'[{mode}] no page errors {errs[:2]}')
+            await ctx.close()
+        # a future day still starts at the planned arrival, before opening
+        ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=1,timezone_id='America/New_York')
+        pg=await ctx.new_page();await pg.clock.install(time=datetime.datetime.fromisoformat('2026-12-16T15:16:00-05:00'))
+        await pg.add_init_script(INIT+"localStorage.setItem('epicMode','express')");await pg.route('**/*',r);await pg.goto(URL+'#map');await pg.wait_for_timeout(6000)
+        t0=await pg.evaluate("__map.STEPS[0].time")
+        check(t0!='3:16 PM' and mn(t0)<10*60,f'tomorrow\'s plan starts at the planned arrival ({t0})')
+        await b.close()
+    sys.exit(0 if ok else 1)
+asyncio.run(main())

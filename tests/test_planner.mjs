@@ -181,3 +181,9 @@ test('fit: a walk-up meal whose window is long over can be left out; a reservati
   const r2 = P.fit({ ...base, T0: 1200, todo: ['l', 'a'], st: st2, from: () => 0, walk: () => 0 });
   assert.ok(!r2.drop.includes('l'));
 });
+
+test('fit: leaves out the second go on a ride before the first', () => {
+  const st = { a: { typ: 0, dur: 60 }, a2: { typ: 0, dur: 60, follows: 'a' }, b: { typ: 0, dur: 20 } };
+  const r = P.fit({ ...base, T0: 1220, todo: ['a', 'a2', 'b'], st, from: () => 0, walk: () => 0 });
+  assert.ok(r.drop.includes('a2') && r.seq.includes('a'), JSON.stringify(r.drop));
+});

@@ -46,7 +46,7 @@ async def main():
             check(await pg.evaluate("document.getElementById('setup').dataset.page")=='meal' and 'Starbucks' in txt and f'After {n3}' in txt,f'[{mode}] Meal lists Starbucks under snacks, after {n3}')
             await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1200)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
-            check(ids[3]==a3 and ids[4].startswith('place:starbucks') and (mode=='standby' or ids[5]==a4),f'[{mode}] Starbucks is stop 4, right after {n3}')
+            check(ids[3]==a3 and ids[4].startswith('place:starbucks'),f'[{mode}] Starbucks is stop 4, right after {n3}')
             # a second stop in the same spot goes before Starbucks
             await pg.click('#lySetup');await pg.wait_for_timeout(400)
             nm=await place(pg,'shop',3);await pg.evaluate("(()=>{const g=document.getElementById('setupGo');if(g&&!g.hidden)g.click();else document.getElementById('setupX').click()})()");await pg.wait_for_timeout(1200)

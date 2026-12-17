@@ -20,7 +20,10 @@ async def route2(r):
 
 # Tests that are not about the first-run setup sheet start as a returning visitor with the default
 # picks (every stop, arriving by car), so the sheet does not cover the map.
-SEED="try{if(!localStorage.getItem('parkSetup:epic-universe'))localStorage.setItem('parkSetup:epic-universe',JSON.stringify({v:1,rides:null,arrival:'drive',riderIn:null}))}catch(e){}"
+# The "Not everything fits" sheet (tests/fitday.py) opens by itself when a planned day runs past close; tests about other
+# things set window.__keepFit=false through SEED so it stays out of their way (fitday.py tests it without SEED's hook).
+FITOFF="new MutationObserver(()=>{const f=document.getElementById('fit');if(f&&!f.hidden&&!window.__keepFit)f.hidden=true}).observe(document,{subtree:true,attributes:true,attributeFilter:['hidden'],childList:true});"
+SEED=FITOFF+"try{if(!localStorage.getItem('parkSetup:epic-universe'))localStorage.setItem('parkSetup:epic-universe',JSON.stringify({v:1,rides:null,arrival:'drive',riderIn:null}))}catch(e){}"
 
 # My day is a hub with pages (rides, meal, stops, add, where, arrive): go to one by tapping its row
 async def mday(pg,page='hub'):
