@@ -2565,7 +2565,8 @@ function mealHTML(){const D=DRAFT,done=new Set(Object.keys(draftDone())),dn=done
   h+=`<div class="sgh">Snacks and drinks</div>`+(sn.length?ownRows(sn):'')+`<button type="button" class="sadd" data-addstop="food">${IPLUS}Add a snack or drink</button>`;D.flash=null;
   return h}
 // food and drink stops (coffee, bars, snacks) live on Meal; Extra stops has everything else (Sergiy 2026-12-16)
-const isFoodAdd=x=>!!(x&&(x.dining||/^food$/i.test(x.kind||'')));
+// ...unless it was added from Extra stops (Sergiy 2026-12-18: what you add there shows there), grp:'stops'
+const isFoodAdd=x=>!!(x&&x.grp!=='stops'&&(x.dining||/^food$/i.test(x.kind||'')));
 const kindIc=k=>`<span class="oic" style="background:${KC[k]||'#55665e'}" aria-hidden="true">${kIcon(k||'Landmark').replace(/width="16" height="16"/,'width="18" height="18"')}</span>`;
 function ownRows(list){const D=DRAFT;let h=`<div class="olist">`;for(const x of list){const din=x.dining?PLANSETUP.place(PACK,x.dining):null;
     h+=`<div class="sit own${D.flash===x.id?' flash':''}">${kindIc(x.kind)}<button type="button" class="ogo snm" data-where="${esc(x.id)}" aria-label="${esc(x.name)}: ${esc(whereText(x))}. Change where it goes"><b>${esc(x.name)}</b><span>${esc(whereText(x))} · ~${x.min} min${din?`, line ~${din.typicalWait} min`:''}</span></button><button type="button" class="srm" data-own="${esc(x.id)}" aria-label="Remove ${esc(x.name)}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12h9" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>`}
@@ -2588,8 +2589,9 @@ function whereHTML(){const D=DRAFT,x=D.pend;if(!x)return '';const cur=x.after||'
   const opt=(id,t,sub)=>`<button type="button" class="wopt" data-after="${esc(id)}" aria-pressed="${cur===id}"><span class="snm"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</span>${cur===id?ICHECK:''}</button>`;
   let h=`<p class="sintro"><b>${esc(x.name)}</b> goes right after the stop you pick.</p><div class="wlist">`+opt('','Where it fits best','Least extra walking');
   let lastDone=0;STOPS.forEach((st,k)=>{if(DONE[k]!==undefined)lastDone=k});
-  STOPS.forEach((st,k)=>{if(st.id===x.id||k<lastDone||(today&&k>0&&DONE[k]!==undefined&&k!==lastDone))return;
-    h+=opt(st.id,k===0?'First, right after arriving':`After ${k}. ${STEPS[k].short}`,k===0?'':(today?esc(STEPS[k].time):''))});
+  const inDraft=st=>!D.wiz||!st.id||st.id===CSTOPS[0].id||(st.place||st.ref?D.adds.some(y=>y.id===st.id):D.rides.has(st.id));
+  let nth=0;STOPS.forEach((st,k)=>{if(st.id===x.id||k<lastDone||(today&&k>0&&DONE[k]!==undefined&&k!==lastDone)||!inDraft(st))return;if(k)nth++;
+    h+=opt(st.id,k===0?'First, right after arriving':`After ${D.wiz?nth:k}. ${STEPS[k].short}`,k===0?'':(today?esc(STEPS[k].time):''))});
   return h+`</div>`}
 function alertsHTML(){const A=ALERTS,st=ASTAT||{},need=PARKALERTS.needs(A);
   const row=(k,t,d)=>`<label class="sit swrow"><span class="snm"><b>${t}</b><span>${d}</span></span><input type="checkbox" class="sw" role="switch" data-alert="${k}"${A[k]?' checked':''}></label>`;
@@ -2673,7 +2675,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   if(b.dataset.where){const x=DRAFT.adds.find(y=>y.id===b.dataset.where);if(x){DRAFT.addFood=isFoodAdd(x);DRAFT.pend=Object.assign({},x);goPage('where')}return}
   if(b.dataset.padd!==undefined){const it=DRAFT._add&&DRAFT._add[+b.dataset.padd];if(!it)return;const din=mealPick(it.d);
     if(din){DRAFT.food.place=din;const pd=PLANSETUP.place(PACK,din);if(!pd||!pd.reservations)DRAFT.fres=false;DRAFT.rides.add(MEALID);DRAFT.q='';goPage('meal');return}
-    const s=PLANSETUP.placeStop(PACK,it.d),had=DRAFT.adds.find(y=>y.id===s.id);
+    const s=PLANSETUP.placeStop(PACK,it.d),had=DRAFT.adds.find(y=>y.id===s.id);if(!DRAFT.addFood&&!had&&(s.dining||/^food$/i.test(s.kind||'')))s.grp='stops';
     if(!had&&DRAFT.adds.filter(y=>!y.again).length>=20){say('Your day is full of extra stops. Remove one first.');sayClear(5000);return}DRAFT.pend=had?Object.assign({},had):s;goPage('where');return}
   if(b.dataset.after!==undefined){const x=pendPlace(b.dataset.after);if(!x)return;
     if(DRAFT.quick){addNow(x);return}
@@ -2724,8 +2726,8 @@ function commitSetup(live){const D=DRAFT;if(!D)return;const dayChanged=D.newDay|
   const before=SETUP.rides.slice(),arrChanged=D.arrival!==SETUP.arrival,atChanged=D.arriveAt!==(Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null),modeChanged=D.mode!==MODE,first=D.first;
   const food=PLANSETUP.normalizeFood(PACK,draftFood()),foodChanged=JSON.stringify(food)!==JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food));
   const adds=PLANSETUP.normalizeAdds(PACK,(D.adds||[]).filter(x=>!x.again||rides.includes(x.again))),addsBefore=SETUP.adds||[],addsChanged=JSON.stringify(adds)!==JSON.stringify(addsBefore);
-  let keep=dayChanged?[]:(SETUP.keep||[]);if(!dayChanged&&D.mode==='standby'){let ai=-1;for(const x of adds){const b=addsBefore.find(y=>y.id===x.id);if(x.after&&(!b||b.after!==x.after))ai=Math.max(ai,STOPS.findIndex(st=>st.id===x.after))}
-    if(ai>=0){const want=new Set(keep.concat(STOPS.slice(1,ai+1).map(st=>st.id)));keep=STOPS.map(st=>st.id).filter(id=>want.has(id)&&DONEID[id]===undefined)}}  // smart standby keeps the order the visitor saw before a stop they placed
+  let keep=dayChanged?[]:(SETUP.keep||[]);if(!dayChanged){let ai=-1;for(const x of adds){const b=addsBefore.find(y=>y.id===x.id);if(x.after&&(!b||b.after!==x.after))ai=Math.max(ai,STOPS.findIndex(st=>st.id===x.after))}
+    if(ai>=0){const want=new Set(keep.concat(STOPS.slice(1,ai+1).map(st=>st.id)));keep=STOPS.map(st=>st.id).filter(id=>want.has(id)&&DONEID[id]===undefined)}}  // the plan keeps the order the visitor saw up to a stop they placed (both line types; Sergiy 2026-12-18: the ride picked as "after" must stay where it was shown)
   const stay=PLANSETUP.normalizeStay(PACK,D.stay,D.arrival,D.extra),xtra=PLANSETUP.stayExtra(PACK,stay,D.extra,false),exChanged=JSON.stringify(xtra)!==JSON.stringify(SETUP.extra);SETUP=Object.assign({},SETUP,{stay,sr:PACK.singleRider?[...D.sr].filter(id=>(ATTR[id]||{}).singleRider):[],rides,arrival:D.arrival,riderIn:D.riderIn,needs:PLANSETUP.normalizeNeeds(PACK,D.needs),food,arriveAt:D.arriveAt,extra:xtra,adds,keep});SETUP_FRESH=false;saveSetup();if(exChanged){setHours();applyArrival()}
   if(addsChanged)applyAdds();
   if(arrChanged)applyArrival();if(foodChanged||arrChanged)applyFood();if(!live){setupEl.hidden=true;DRAFT=null}PLANINFO.next=undefined;

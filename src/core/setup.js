@@ -191,6 +191,7 @@ const PLANSETUP = (function () {
         const p = { id: x.id, name: x.name.trim().slice(0, 80), kind: typeof x.kind === 'string' ? x.kind.slice(0, 20) : '', xy: [x.xy[0], x.xy[1]], min };
         if (typeof x.dining === 'string' && place(pack, x.dining)) p.dining = x.dining;
         if (typeof x.after === 'string' && x.after && x.after !== x.id) p.after = x.after.slice(0, 120);
+        if (x.grp === 'stops') p.grp = 'stops'; // a coffee or snack added from Extra stops stays listed there
         out.push(p);
       }
       seen.add(x.id);

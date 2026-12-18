@@ -43,7 +43,7 @@ async def main():
             await pg.click('#lySetup');await pg.wait_for_timeout(400)
             nm=await place(pg,'starbucks',3)
             txt=await pg.inner_text('#setupBody')
-            check(await pg.evaluate("document.getElementById('setup').dataset.page")=='meal' and 'Starbucks' in txt and f'After {n3}' in txt,f'[{mode}] Meal lists Starbucks under snacks, after {n3}')
+            check(await pg.evaluate("document.getElementById('setup').dataset.page")=='stops' and 'Starbucks' in txt and f'After {n3}' in txt,f'[{mode}] added from Extra stops, Starbucks is listed there, after {n3}')
             await pg.evaluate(GO);await pg.wait_for_timeout(1200)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check(ids[3]==a3 and ids[4].startswith('place:starbucks'),f'[{mode}] Starbucks is stop 4, right after {n3}')
@@ -52,8 +52,8 @@ async def main():
             nm=await place(pg,'shop',3);await pg.evaluate(GO);await pg.wait_for_timeout(1200)
             ids=await pg.evaluate("__map.STOPS.map(s=>s.id)")
             check(ids[3]==a3 and ids[4].startswith('place:') and not ids[4].startswith('place:starbucks') and ids[5].startswith('place:starbucks'),f'[{mode}] {nm} goes in the same spot, before Starbucks')
-            # move Starbucks: tap it under Meal's snacks and pick another spot
-            await pg.click('#lySetup');await pg.wait_for_timeout(400);await mday(pg,'meal')
+            # move Starbucks: tap it under Extra stops and pick another spot
+            await pg.click('#lySetup');await pg.wait_for_timeout(400);await mday(pg,'stops')
             await pg.click('[data-where^="place:starbucks"]');await pg.wait_for_timeout(300)
             check(await pg.get_attribute('.wopt[aria-pressed="true"]','data-after')==ids[4],f'[{mode}] its current spot is ticked')
             a1=await pg.evaluate("__map.STOPS[1].id");await pg.click(f'.wopt[data-after="{a1}"]');await pg.wait_for_timeout(300)
