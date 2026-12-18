@@ -86,3 +86,26 @@ test('pace: median of the day\'s timed rides', () => {
   assert.equal(L.pace([{ posted: 60, waited: 15 }]), 0.5, 'kept in range');
   assert.equal(L.pace([{ posted: 40, waited: 44 }, { posted: 40, waited: 52 }]), 1.2);
 });
+
+test('opensAt: a posted opening time still ahead, from operatingHours', () => {
+  const now = Date.parse('2026-12-18T15:00:00Z');
+  const x = { status: 'CLOSED', operatingHours: [{ type: 'OPERATING', startTime: '2026-12-18T15:40:00Z', endTime: null }] };
+  assert.equal(L.opensAt(x, now), Date.parse('2026-12-18T15:40:00Z'));
+  assert.equal(L.opensAt({ operatingHours: [{ type: 'OPERATING', startTime: '2026-12-18T14:00:00Z' }] }, now), null, 'past');
+  assert.equal(L.opensAt({ operatingHours: [{ type: 'OPERATING', startTime: '2026-12-19T15:40:00Z' }] }, now), null, 'too far ahead');
+  assert.equal(L.opensAt({ status: 'DOWN' }, now), null);
+  assert.equal(L.opensAt(L.trim([{ name: 'M', ...x }])[0], now), Date.parse('2026-12-18T15:40:00Z'), 'kept offline');
+});
+
+test('change: down, closed, up and reopen between feeds', () => {
+  const now = Date.parse('2026-12-18T15:00:00Z');
+  const run = { status: 'OPERATING' }, down = { status: 'DOWN' }, closed = { status: 'CLOSED' };
+  const later = { status: 'CLOSED', operatingHours: [{ type: 'OPERATING', startTime: '2026-12-18T15:30:00Z' }] };
+  assert.equal(L.change(run, down, now), 'down');
+  assert.equal(L.change(run, later, now), 'down');
+  assert.equal(L.change(run, closed, now), 'closed');
+  assert.equal(L.change(down, run, now), 'up');
+  assert.equal(L.change(closed, run, now), 'reopen');
+  assert.equal(L.change(run, run, now), null);
+  assert.equal(L.change(undefined, down, now), null);
+});

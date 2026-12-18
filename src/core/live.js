@@ -2,6 +2,7 @@
  * - a short history of posted waits per ride (kept in memory / on this phone only)
  * - the "ride now, the line just dropped" pick
  * - which stop to skip when the day no longer fits before closing
+ * - a ride's posted opening time, and what changed for a ride between two feeds (went down, back up)
  * - a trimmed copy of the live feed for short-term offline use
  * - lines moving slower than usual: a posted wait that keeps climbing, or the visitor's own time in line
  *   (timed on the phone from location) running well past the posted wait; and the day's pace from those timings
@@ -115,11 +116,42 @@ const PARKLIVE = (function () {
 
   /* Short-term operational copy of the live feed so the plan still works when the park's signal drops.
    * Keeps only what the app uses. list = feed liveData entries. */
+  /* A ride's posted opening time in the feed, as ms, when it is still ahead (within maxMin, default 12 h), else null.
+   * ThemeParks.wiki gives it in operatingHours [{ type: 'OPERATING', startTime }]: for Universal parks a ride that is
+   * closed for now with "opens at" in the park's app shows as CLOSED with that time. */
+  function opensAt(x, nowMs, maxMin) {
+    const hs = x && Array.isArray(x.operatingHours) ? x.operatingHours : [];
+    let best = null;
+    for (const h of hs) {
+      if (!h || (h.type && h.type !== 'OPERATING')) continue;
+      const ms = Date.parse(h.startTime);
+      if (!Number.isFinite(ms) || ms <= nowMs || ms - nowMs > (maxMin || 720) * 60000) continue;
+      if (best === null || ms < best) best = ms;
+    }
+    return best;
+  }
+
+  /* What happened to a ride between two feeds (prev, next: its live entries):
+   *   'down'   it was running and stopped (DOWN, or CLOSED with a posted opening time)
+   *   'closed' it was running and is now CLOSED with no time (the caller decides whether that can be the day's end)
+   *   'up'     it was DOWN and runs again;  'reopen' it was CLOSED and runs again (the caller knows if it was out for now)
+   *   null     nothing worth telling */
+  function change(prev, next, nowMs) {
+    if (!prev || !next) return null;
+    const runs = x => x.status === 'OPERATING';
+    if (runs(prev) && (next.status === 'DOWN' || (next.status === 'CLOSED' && opensAt(next, nowMs) !== null))) return 'down';
+    if (runs(prev) && next.status === 'CLOSED') return 'closed';
+    if (runs(next) && prev.status === 'DOWN') return 'up';
+    if (runs(next) && prev.status === 'CLOSED') return 'reopen';
+    return null;
+  }
+
   function trim(list) {
     return (list || []).filter(x => x && x.name).map(x => {
       const o = { name: String(x.name), status: x.status || null, entityType: x.entityType || null };
       if (x.queue && x.queue.STANDBY && typeof x.queue.STANDBY.waitTime === 'number') o.queue = { STANDBY: { waitTime: x.queue.STANDBY.waitTime } };
       if (Array.isArray(x.showtimes)) o.showtimes = x.showtimes.filter(s => s && s.startTime).map(s => ({ startTime: s.startTime }));
+      if (Array.isArray(x.operatingHours)) o.operatingHours = x.operatingHours.filter(h => h && h.startTime).map(h => ({ type: h.type || null, startTime: h.startTime }));
       if (Array.isArray(x.forecast)) o.forecast = x.forecast.filter(f => f && f.time && typeof f.waitTime === 'number').map(f => ({ time: f.time, waitTime: f.waitTime }));
       return o;
     });
@@ -132,6 +164,6 @@ const PARKLIVE = (function () {
     return age >= 0 && age <= (maxMin || 60);
   }
 
-  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, recentLow, rising, slowLine, pace, dropPick, skipToFit, trim, usable };
+  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, recentLow, rising, slowLine, pace, dropPick, skipToFit, opensAt, change, trim, usable };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKLIVE;

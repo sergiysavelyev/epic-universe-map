@@ -69,7 +69,8 @@ const PLANNER = (function () {
    *   risk: T => 0..1         chance outdoor rides are closed for weather at minute T (optional)
    *   stormMin                expected minutes lost when an outdoor ride is closed on arrival (default 40)
    *   startKey                where the visitor is now (the last done stop), for stops pinned right after it
-   *   prefix: [key]           optional order the plan must start with (the visitor arranged these)
+   *   prefix: [key]           optional order the plan must start with (the visitor arranged these); a stop in it that is
+   *                           closed for now (availFrom ahead) may slide later, the rest keep their order
    * }
    * A stop whose state has `follows: key` comes some time after that stop (a ride's second go after its first), if both are to do.
    * A stop whose state has `after: key` is pinned: it comes straight after that stop (the visitor put it
@@ -140,17 +141,21 @@ const PLANNER = (function () {
     const anchorOf = new Map([...glue].map(([a, f]) => [f, a]));
     // a stop that follows another (a repeat ride after the first ride) waits until that stop is in the day
     const ready = (seq, k) => !(st[k].follows !== undefined && st[k].follows !== k && todo.includes(st[k].follows) && !seq.includes(st[k].follows));
-    const allowed = (seq) => {
+    const allowed = (seq, t) => {
       const last = seq.length ? seq[seq.length - 1] : o.startKey, f = glue.get(last);
       if (f !== undefined && !seq.includes(f) && ready(seq, f)) return [f];
-      const p = pre.find(k => !seq.includes(k) && ready(seq, k)); if (p !== undefined) return [p];
+      // the visitor's order: the next stop in it, and while that one is closed for now (availFrom still ahead), the ones
+      // after it too, up to the first open one, so a ride that went down slides later instead of holding up the day
+      const pend = pre.filter(k => !seq.includes(k) && ready(seq, k));
+      // (when every stop left in it is closed for now, the other stops may go first as well)
+      if (pend.length) { const out = []; for (const k of pend) { out.push(k); if (!(st[k].availFrom !== undefined && st[k].availFrom > t)) return out; } }
       // a pinned stop that couldn't go straight after its anchor (it had to wait for the stop it follows) is free after that
       return todo.filter(k => !seq.includes(k) && ready(seq, k) && (!pinned.has(k) || (seq.includes(anchorOf.get(k)) && seq[seq.length - 1] !== anchorOf.get(k)) || anchorOf.get(k) === o.startKey && seq.length > 0));
     };
     let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, h: 0, det: [] }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {
       const nb = [];
-      for (const s of beam) for (const k of allowed(s.seq)) {
+      for (const s of beam) for (const k of allowed(s.seq, s.t)) {
         if (s.seq.includes(k)) continue;
         const e = evalStep(s.pos, s.t, k, s.seq.length === 0); const seq = s.seq.concat(k);
         nb.push({ seq, t: e.end, pos: k, pen: s.pen + e.pen, h: rest(seq, e.end), det: s.det.concat(e) });
@@ -214,10 +219,11 @@ const PLANNER = (function () {
     };
   }
 
-  // When a ride that is down now is likely back: after the storm if weather is the likely cause,
-  // otherwise after a typical breakdown. Returns a minute, or null when not before close.
+  // When a ride that is down now is likely back: at its posted opening time when the park gives one, else after the
+  // storm if weather is the likely cause, otherwise after a typical breakdown. Returns a minute, or null when not before close.
   function expectBack(o) {
-    // o = { now, outdoor, risk, typicalDownMin, close }
+    // o = { now, outdoor, risk, typicalDownMin, close, posted? (minute the park says it opens again) }
+    if (Number.isFinite(o.posted) && o.posted > o.now) return o.posted < o.close ? Math.round(o.posted) : null;
     let t = o.now + (o.typicalDownMin || 30);
     if (o.outdoor && o.risk && o.risk(o.now) >= 0.3) {
       let u = o.now; while (u < o.close && o.risk(u) >= 0.3) u += 15;

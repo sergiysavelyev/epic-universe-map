@@ -208,3 +208,25 @@ test('shows go where their start times fit, not all at the end of the day (finis
   const waits = r.seq.map((k, i) => st[k].show ? r.det[i].wait : 0);
   assert.ok(Math.max(...waits) <= 30, 'no long wait for a show: ' + waits);
 });
+
+test('expectBack: a posted opening time wins over the estimate', () => {
+  const risk = P.stormRisk([{ start: 600, end: 720, pop: 80, thunder: true }]);
+  assert.equal(P.expectBack({ now: 630, outdoor: true, risk, typicalDownMin: 30, close: 1320, posted: 650 }), 650);
+  assert.equal(P.expectBack({ now: 630, typicalDownMin: 30, close: 1320, posted: 620 }), 660, 'a posted time already past is ignored');
+  assert.equal(P.expectBack({ now: 630, typicalDownMin: 30, close: 1320, posted: 1330 }), null, 'posted after close');
+});
+
+test('plan: a ride that went down slides later in the visitor\'s own order, the rest keep it', () => {
+  const st = { a: { typ: 0, dur: 5, availFrom: 650 }, b: { typ: 0, dur: 5 }, c: { typ: 0, dur: 5 } };
+  const o = { ...base, todo: ['a', 'b', 'c'], st, from: () => 0, walk: () => 0 };
+  const r = P.plan({ ...o, prefix: ['a', 'b', 'c'] });
+  assert.equal(r.seq[0], 'b', 'no waiting at the closed ride: ' + r.seq);
+  assert.ok(r.seq.indexOf('b') < r.seq.indexOf('c'), 'b before c as arranged');
+  assert.ok(r.det[r.seq.indexOf('a')].start >= 650);
+  // Go next on a ride that is down: the other stops may go first
+  const r2 = P.plan({ ...o, prefix: ['a'] });
+  assert.notEqual(r2.seq[0], 'a');
+  // once it is back, the arranged order holds again
+  const r3 = P.plan({ ...o, st: { ...st, a: { typ: 0, dur: 5 } }, prefix: ['a', 'b', 'c'] });
+  assert.deepEqual(r3.seq, ['a', 'b', 'c']);
+});

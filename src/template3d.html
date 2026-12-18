@@ -1549,7 +1549,10 @@ function wxFor(date,h){try{return PARKCROWD.rainFor(WX.all,date,h.regOpen,h.regC
 function crowdFor(date){const l=date===TODAY()?liveCrowd():null;if(l!==null)return {level:l,word:PARKCROWD.word(l),reasons:[],live:true};return crowdEst(date)}
 function crowdLevel(){const l=liveCrowd();if(l!==null)return l;const e=crowdEst(VDAY.date);return e?e.level:null}
 function rideState(ci,Tnow){const id=CSTOPS[ci].id,x=liveC(ci),open=parkOpen();
-  if(open&&x){if(x.status==='CLOSED'||x.status==='REFURBISHMENT')return {closed:true};if(x.status==='DOWN')return {down:true}}
+  if(open&&x){if(x.status==='REFURBISHMENT')return {closed:true,refurb:true};
+    // a posted opening time (the park's "opens at") counts as down until then, so the plan knows when it is back
+    if(x.status==='CLOSED'||x.status==='DOWN'){const oa=PARKLIVE.opensAt(x,Date.now()),pt=oa!==null?parkTime(oa):null,posted=pt&&pt.date===TODAY()?pt.min:undefined;
+      return x.status==='DOWN'||posted!==undefined?{down:true,posted}:{closed:true}}}
   let base=null;if(open&&x&&x.queue&&x.queue.STANDBY&&typeof x.queue.STANDBY.waitTime==='number')base={w:x.queue.STANDBY.waitTime,at:Tnow};
   return {base,id,fc:liveForecast(x)}}
 /* the park's own wait forecast, when the live feed carries one: [{time, waitTime}] -> [[minute, wait]] for today */
@@ -1582,9 +1585,12 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk
   for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const id=CSTOPS[ci].id;if(!chosen(id))continue;const bid=CSTOPS[ci].ref||id,a=ATTR[bid]||{};const ty=CSTEPS[ci].type;
     if(CSTOPS[ci].place){const x=CSTOPS[ci].place,din=x.dining?PLANSETUP.place(PACK,x.dining):null;st[ci]={dur:x.min,typ:din?din.typicalWait:null,own:true};if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)st[ci].after=CIDX[CSTOPS[ci].after];todo.push(ci);continue}
     if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};todo.push(ci);continue}if(ty==='food'){st[ci]=ci===MCI?foodState():{food:true,dur:a.mealMin||40};todo.push(ci);continue}
-    const s=rideState(ci,now);s.typ=TYPWAIT[bid];const xp=XP&&ty==='ex'&&!CSTOPS[ci].ref;if(xp){s.base=null;s.fc=null;s.typ=0;s.ex=true}else{if(liveDay()&&lineCur().pace)s.pace=lineCur().pace;if(srOn(bid))singleState(s,ci,bid,now)}s.dur=xp?(a.expressMin||(RIDEMIN[bid]||6)+15):RIDEMIN[bid]||6;if(CSTOPS[ci].ref&&CIDX[CSTOPS[ci].ref]!==undefined)s.follows=CIDX[CSTOPS[ci].ref];s.outdoor=!!a.outdoor;if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)s.after=CIDX[CSTOPS[ci].after];st[ci]=s;if(s.closed){closed.push(ci);continue}
-    const ee=(HOURS.used||[]).find(x=>x.when==='morning');if(ee&&ee.lands&&!ee.lands.includes(a.land)&&now<HOURS.regOpen){s.availFrom=Math.max(s.availFrom||0,HOURS.regOpen);s.notEarly=true}
-    if(s.down){const back=PLANNER.expectBack({now:Math.max(now,OPEN),outdoor:s.outdoor,risk,typicalDownMin:PACK.typicalDownMin,close:CLOSE});if(back===null){later.push(ci);continue}s.availFrom=back;s.weather=s.outdoor&&!!risk&&risk(Math.max(now,OPEN))>=0.3}
+    const s=rideState(ci,now);s.typ=TYPWAIT[bid];const xp=XP&&ty==='ex'&&!CSTOPS[ci].ref;if(xp){s.base=null;s.fc=null;s.typ=0;s.ex=true}else{if(liveDay()&&lineCur().pace)s.pace=lineCur().pace;if(srOn(bid))singleState(s,ci,bid,now)}s.dur=xp?(a.expressMin||(RIDEMIN[bid]||6)+15):RIDEMIN[bid]||6;if(CSTOPS[ci].ref&&CIDX[CSTOPS[ci].ref]!==undefined)s.follows=CIDX[CSTOPS[ci].ref];s.outdoor=!!a.outdoor;if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)s.after=CIDX[CSTOPS[ci].after];st[ci]=s;
+    // early entry: rides outside its lands open at the regular time (closed in the feed until then is not "down")
+    const ee=(HOURS.used||[]).find(x=>x.when==='morning');if(ee&&ee.lands&&!ee.lands.includes(a.land)&&now<HOURS.regOpen){s.availFrom=Math.max(s.availFrom||0,HOURS.regOpen);s.notEarly=true;
+      if(s.closed&&!s.refurb)s.closed=false;if(s.down&&s.posted!==undefined&&s.posted<=HOURS.regOpen+5)s.down=false}
+    if(s.closed){closed.push(ci);continue}
+    if(s.down){const back=PLANNER.expectBack({now:Math.max(now,OPEN),outdoor:s.outdoor,risk,typicalDownMin:PACK.typicalDownMin,close:CLOSE,posted:s.posted});if(back===null){later.push(ci);continue}s.availFrom=Math.max(s.availFrom||0,back);s.notEarly=false;s.weather=s.posted===undefined&&s.outdoor&&!!risk&&risk(Math.max(now,OPEN))>=0.3}
     todo.push(ci)}
   const prefix=(GOFIRST&&DONEID[GOFIRST]===undefined&&CIDX[GOFIRST]!==undefined?[GOFIRST]:[]).concat(SETUP.keep||[]).map(id=>CIDX[id]).filter(ci=>ci!==undefined);
   const po={todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,close:CLOSE,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next,risk,stormMin:40,startKey:last,prefix,keep:prefix.concat(fitAck().map(id=>CIDX[id]).filter(ci=>ci!==undefined))};
@@ -1594,12 +1600,13 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk
   const order=[0,...doneIds.map(id=>CIDX[id]).filter(ci=>ci!==0),...best.seq,...nofit,...later,...closed];
   const det={};best.seq.forEach((ci,k)=>det[ci]=best.det[k]);
   const notes=[];const back=best.seq.filter(ci=>st[ci].availFrom!==undefined&&!st[ci].notEarly);
-  if(back.length)notes.push(back.map(ci=>`${CSTEPS[ci].short} is down${st[ci].weather?' (likely weather)':''}, so it's planned for after ~${fmt(st[ci].availFrom)}, when it's likely back (estimate).`).join(' '));
+  if(back.length)notes.push(back.map(ci=>st[ci].posted!==undefined?`${CSTEPS[ci].short} is closed for now, so it's planned for after ${fmt(st[ci].availFrom)}, when the park says it opens again.`:`${CSTEPS[ci].short} is down${st[ci].weather?' (likely weather)':''}, so it's planned for after ~${fmt(st[ci].availFrom)}, when it's likely back (estimate).`).join(' '));
   const storm=WX.summary&&risk&&best.seq.some(ci=>st[ci].outdoor);if(storm)notes.push(`Weather: ${WX.summary} Outdoor rides that close for lightning or heavy rain are planned around it (estimate).`);
   if(later.length)notes.push(later.map(ci=>CSTEPS[ci].short).join(', ')+' '+(later.length>1?'are':'is')+' down, so moved to the end; the plan updates when '+(later.length>1?'they reopen':'it reopens')+'.');
   const over=best.det.length?Math.round(best.det[best.det.length-1].end-CLOSE):0;
   if(!nofit.length&&over>0&&!(PS.live&&now>=CLOSE))notes.push(`Your day runs ~${over} min past the ${fmt(CLOSE)} close (estimate).`);
-  if(closed.length)notes.push(closed.map(ci=>CSTEPS[ci].short).join(', ')+' '+(closed.length>1?'are':'is')+' closed today.');
+  const cl=(l,t)=>{if(l.length)notes.push(l.map(ci=>CSTEPS[ci].short).join(', ')+' '+(l.length>1?'are':'is')+' '+t)};
+  cl(closed.filter(ci=>st[ci].refurb),'closed today.');cl(closed.filter(ci=>!st[ci].refurb),'closed right now; the plan puts it back in when it reopens.');
   if(MEAL.place&&det_(best,MCI)){const x=liveFood(MEAL.place);if(x&&parkOpen()&&x.status==='CLOSED')notes.push(MEAL.place.name+' shows as closed right now.');
     const dm=det_(best,MCI);if(MEAL.at!==null&&dm.arr>MEAL.at+PLANNER.RES_GRACE)notes.push(`You would reach ${MEAL.place.short||MEAL.place.name} after your ${fmt(MEAL.at)} table. Drop a ride or change the reservation time.`)}
   const prevNext=PLANINFO.next;Object.assign(PLANINFO,{nofit,po,over:Math.max(0,over),start:T0,late:PS.late&&!doneIds.length,t:Date.now(),crowd,est:parkOpen()?null:crowdEst(VDAY.date),finish:best.det.length?best.det[best.det.length-1].end:null,notes,live:parkOpen(),from:fromLabel,next:best.seq[0],det,st,later,closed,estShows:todo.some(ci=>st[ci].show&&st[ci].show.est),fc:todo.some(ci=>st[ci].fc)});
@@ -1611,10 +1618,10 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
       if(stand&&(s.type==='ex'||s.type==='no')){s.type='no';s.badge=stt&&stt.closed?'Closed':stt&&stt.down?'Down':stt&&stt.sr?PACK.singleRider.name:'Standby';s.desc=s.desc.split(/(?<=\.)\s+/).filter(x=>!/Express/i.test(x)).join(' ')}
       else if(!stand&&stt&&(stt.closed||stt.down))s.badge=stt.closed?'Closed':'Down';
       if(stt&&stt.sr){s.sr=1;s.badge=PACK.singleRider.name;const a=ATTR[CSTOPS[ci].ref||CSTOPS[ci].id]||{};s.desc=`${esc(PACK.singleRider.split)}${a.singleRiderNote?' '+esc(a.singleRiderNote):''} ${s.desc}`}
-      if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=stt&&stt.own?`Stay ~${stt.dur} min${d.wait>=1?` · line ~${Math.round(d.wait)} min`:''} · walk ~${s.walk} min`:s.type==='show'?`Show at ${stt.show.est?'~':''}${fmt(d.start)} · walk ~${s.walk} min`:s.type==='food'?(ci===MCI?foodMeta(d,stt):`Lunch ~40 min · walk ~${s.walk} min`):stt.availFrom!==undefined?`Down now${stt.weather?', likely weather':''}. Planned for ~${fmt(d.start)}, when it's likely back · walk ~${s.walk} min`:stt.ex?`Express line and ride ~${Math.round(stt.dur)} min (estimate) · walk ~${s.walk} min`:stt.sr?`${esc(PACK.singleRider.name)} ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.sr.w!==null?' ('+stt.sr.w+' posted now)':' (estimate: about a third of the standby line)'} · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.base?' ('+stt.base.w+' posted now)':' (estimate)'}${stt.outdoor&&WX.risk&&WX.risk(d.arr)>=0.3?' · weather risk: outdoor ride':''} · walk ~${s.walk} min`;
+      if(d){s.time=fmt(d.arr);s.walk=Math.max(1,Math.ceil(d.walk));s.meta=stt&&stt.own?`Stay ~${stt.dur} min${d.wait>=1?` · line ~${Math.round(d.wait)} min`:''} · walk ~${s.walk} min`:s.type==='show'?`Show at ${stt.show.est?'~':''}${fmt(d.start)} · walk ~${s.walk} min`:s.type==='food'?(ci===MCI?foodMeta(d,stt):`Lunch ~40 min · walk ~${s.walk} min`):stt.availFrom!==undefined&&stt.down?(stt.posted!==undefined?`Closed for now, opens again ${fmt(stt.posted)}. Planned for ~${fmt(d.start)} · walk ~${s.walk} min`:`Down now${stt.weather?', likely weather':''}. Planned for ~${fmt(d.start)}, when it's likely back · walk ~${s.walk} min`):stt.ex?`Express line and ride ~${Math.round(stt.dur)} min (estimate) · walk ~${s.walk} min`:stt.sr?`${esc(PACK.singleRider.name)} ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.sr.w!==null?' ('+stt.sr.w+' posted now)':' (estimate: about a third of the standby line)'} · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.base?' ('+stt.base.w+' posted now)':' (estimate)'}${stt.outdoor&&WX.risk&&WX.risk(d.arr)>=0.3?' · weather risk: outdoor ride':''} · walk ~${s.walk} min`;
         if(d.end>CLOSE+5&&!(liveDay()&&nowMin()>=CLOSE))s.meta+=` · ends after the ${fmt(CLOSE)} close`}
       else if(NOFIT.has(ci)){s.time='';s.nofit=1;s.badge="Won't fit";s.meta=`Doesn't fit before the ${fmt(CLOSE)} close`}
-      else{s.time='Later';s.meta=stt&&stt.closed?'Closed today. Kept here in case it reopens.':'Down right now. The plan puts it back in when it reopens.'}}
+      else{s.time='Later';s.meta=stt&&stt.refurb?'Closed today. Kept here in case it reopens.':stt&&stt.closed?'Closed right now. The plan puts it back in when it reopens.':'Down right now. The plan puts it back in when it reopens.'}}
     if(k===0){s.time=fmt(arrShown());s.meta=String(s.meta).split(' · ').filter(t=>!(PLANINFO.late&&/\{open\}/.test(t))).join(' · ').split('{open}').join(fmt(OPEN));s.desc=String(s.desc).split('{open}').join(fmt(OPEN))}
     if(k===1&&ARR&&ARR.firstLegNote)s.desc=ARR.firstLegNote+' '+s.desc;
     return s});
@@ -1624,12 +1631,15 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   STEPS.forEach((s,k)=>{if(k>0&&!s.nofit&&!/\d/.test(s.time))s.time=fmt(A[k])});
   syncDone();for(const d of DEST)if(d.sid)d.step=STOPS.findIndex(s=>s.id===d.sid);
   routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?Math.max(0,STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined)):ni}
-let GOFIRST=null;
+let GOFIRST=null,DOWNSAID=0;   // DOWNSAID: when the visitor was last told their next ride went down (a plain "Plan updated" doesn't cover it for a minute)
+
 function replan(why){const r=planStandby();applyOrder(r.order);
-  if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0){say(`Plan updated: ${STEPS[n].short} is now your best next ride.`);sayClear(6000)}}}
+  if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0&&!document.hidden&&Date.now()-DOWNSAID>60000)tell(`Plan updated: ${String(STEPS[n].short).replace(/<[^>]*>/g,'')} is now your best next ride.`,6000)}}
 /* ---------- nudges: "ride now, the line just dropped" and "running behind" (shown in the bottom notice) ---------- */
 let NUDGE=null,BEHINDAT=-999;
-function nudge(html,btn,fn,plain){if(plain&&document.hidden&&PA&&ALERTS.tips){try{PA.notify(plain)}catch(e){}PENDNUDGE={html,btn,fn,t:Date.now()};return}NUDGE=fn;lastDone=null;document.getElementById('toastT').innerHTML=html;document.getElementById('toastU').textContent=btn;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.classList.remove('show');NUDGE=null},15000)}
+function nudge(html,btn,fn,plain){if(plain&&document.hidden&&PA&&ALERTS.tips){try{PA.notify(plain)}catch(e){}PENDNUDGE={html,btn,fn,t:Date.now()};return}
+  if(homeUp()&&window.HOME&&HOME.say){const d=document.createElement('div');d.innerHTML=html.replace(/<small>/g,'<small>. ');HOME.say(d.textContent.replace(/\s+/g,' ').trim(),btn,()=>{fn();if(HOME.redraw)HOME.redraw()},15000);return}
+  NUDGE=fn;lastDone=null;document.getElementById('toastT').innerHTML=html;document.getElementById('toastU').textContent=btn;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.classList.remove('show');NUDGE=null},15000)}
 function lineDone(i){const L=lineCur(),J=L.join;if(!J||!STOPS[i]||J.id!==STOPS[i].id)return;const w=DONE[i]-J.t-(RIDEMIN[baseId(i)]||6);
   if(w>=0)L.samples.push({id:J.id,posted:J.posted,waited:Math.round(w)});L.join=null;if(L.pace){const pc=PARKLIVE.pace(L.samples);if(pc)L.pace=pc>1.05?pc:null}lineSave()}
 function nextUndone(){return STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined)}
@@ -1772,10 +1782,35 @@ const hm=ms=>{const d=new Date(ms);return fmt(d.getHours()*60+d.getMinutes())};
 function liveText(x){if(!x)return null;const st=x.status;if(st==='DOWN')return {t:'Down now',c:'dn',short:'Down'};if(st==='CLOSED')return {t:'Closed now',c:'dn',short:'Closed'};if(st==='REFURBISHMENT')return {t:'Closed for refurbishment',c:'dn',short:'Refurb'};
   const ns=nextShow(x);if(ns)return {t:'Next show '+hm(ns[0]),c:'ok',short:hm(ns[0])};
   const w=x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')return {t:w+' min posted wait',c:'ok',short:w+'m'};return null}
-function statusNews(prev,next){if(!LIVE.t)return '';const up=[],down=[];
-  for(const a of PACK.attractions){if(a.kind!=='ride'||!chosen(a.id)||DONEID[a.id]!==undefined)continue;const ci=CIDX[a.id];if(ci===undefined)continue;const k=norm(CSTEPS[ci].title),p=prev[k],n=next[k];if(!p||!n)continue;
-    if(p.status==='DOWN'&&n.status==='OPERATING')up.push(CSTEPS[ci].short);else if(p.status==='OPERATING'&&n.status==='DOWN')down.push(CSTEPS[ci].short)}
-  const t=[];if(up.length)t.push(`${up.join(', ')} ${up.length>1?'are':'is'} back up and back in your plan.`);if(down.length)t.push(`${down.join(', ')} just went down; the plan moves it to after it is likely back.`);return t.join(' ')}
+/* rides in the visitor's day that changed between two feeds: went down (or closed for now), closed with no time, back up */
+const OUTSEEN=new Set();   // rides told as down or closed for now today, so their reopening is news too
+function statusChanges(prev,next){const r={down:[],closed:[],up:[]};if(!LIVE.t)return r;const ms=Date.now(),late=nowMin()>=CLOSE-30;
+  for(const a of PACK.attractions){if(a.kind!=='ride'||!chosen(a.id)||DONEID[a.id]!==undefined)continue;const ci=CIDX[a.id];if(ci===undefined)continue;const k=norm(CSTEPS[ci].title);
+    const c=PARKLIVE.change(prev[k],next[k],ms);if(!c)continue;
+    if(c==='down'){r.down.push(ci);OUTSEEN.add(a.id)}else if(c==='closed'){if(!late){r.closed.push(ci);OUTSEEN.add(a.id)}}
+    else if(c==='up'||OUTSEEN.has(a.id)){r.up.push(ci);OUTSEEN.delete(a.id)}}
+  return r}
+/* Tell the visitor, after the re-plan, on the screen they are looking at (Home or the map), and on the phone when the app is
+   in the background with alerts on. The clear case: the ride that was next went down, so say where to go instead. */
+function homeUp(){const h=document.getElementById('home');return !!h&&!h.hidden}
+const plainName=ci=>{const d=document.createElement('div');d.innerHTML=String(CSTEPS[ci].short);return d.textContent};
+function statusTell(ch,prevNext){if(!ch.down.length&&!ch.closed.length&&!ch.up.length)return;
+  const when=ci=>{const d=PLANINFO.det&&PLANINFO.det[ci],s=PLANINFO.st&&PLANINFO.st[ci];return d&&s&&s.availFrom!==undefined?{t:fmt(d.start),at:d.start,back:s.availFrom,posted:s.posted!==undefined}:null};
+  const moved=ci=>{const w=when(ci);return w?(w.posted?`Opens again ${fmt(w.back)}${w.at-w.back>5?`, planned for ~${w.t}`:''}.`:w.at-w.back>5?`Likely back ~${fmt(w.back)} (estimate), planned for ~${w.t}.`:`Planned for ~${w.t}, when it's likely back (estimate).`):ch.closed.includes(ci)?'It goes back in your day if it reopens.':'It may not reopen before close, so it moved to the end.'};
+  const nx=nextUndone(),nid=nx>0?STOPS[nx].id:null,nm=nx>0?String(STEPS[nx].short).replace(/<[^>]*>/g,''):'';
+  const hit=ch.down.concat(ch.closed).find(ci=>CSTOPS[ci].id===prevNext);
+  if(hit!==undefined){DOWNSAID=Date.now();const x=plainName(hit),title=`${x} is ${ch.closed.includes(hit)?'closed':'down'}`,body=(nid&&nid!==prevNext?`Go to ${nm} next. `:'')+moved(hit);
+    const show=()=>{const k=STOPS.findIndex(s=>s.id===nid);if(k>0){pick(k);focus(k)}};
+    if(document.hidden){if(PA&&ASTAT&&ASTAT.running&&(ALERTS.tips||ALERTS.live)){try{PA.notify({title,body})}catch(e){}}
+      PENDNUDGE={html:`<span><span class="tl"><b>${esc(title)}</b></span><small>${esc(body)}</small></span>`,btn:nid&&nid!==prevNext?'Show':'',fn:show,t:Date.now(),home:`${title}. ${body}`};return}
+    if(homeUp()&&window.HOME&&HOME.say){HOME.say(`${title}. ${body}`,'',null,12000);return}
+    nudge(`<span><span class="tl"><b>${esc(title)}</b></span><small>${esc(body)}</small></span>`,nid&&nid!==prevNext?'Show':'OK',nid&&nid!==prevNext?show:()=>{});return}
+  const t=[],names=l=>l.map(plainName).join(', ');
+  if(ch.down.length)t.push(ch.down.length===1?`${names(ch.down)} just went down. ${moved(ch.down[0])}`:`${names(ch.down)} just went down; the plan moves them to after they are likely back.`);
+  if(ch.closed.length)t.push(`${names(ch.closed)} closed for now; the plan puts ${ch.closed.length>1?'them':'it'} back in when ${ch.closed.length>1?'they reopen':'it reopens'}.`);
+  if(ch.up.length)t.push(`${names(ch.up)} ${ch.up.length>1?'are':'is'} back up and back in your plan.`);
+  if(document.hidden)return;tell(t.join(' '),9000)}
+function tell(t,ms){if(homeUp()&&window.HOME&&HOME.say){HOME.say(t,'',null,ms);return}say(t);sayClear(ms)}
 /* Offline: the last feed is kept on this phone for an hour (short-term caching, as the provider's terms allow), so the
    plan and the wait badges keep working when the park's signal drops. Recent posted waits per ride (LHIST) feed the
    "line just dropped" nudge. Nothing leaves the phone. */
@@ -1784,7 +1819,7 @@ const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 /* ---------- phone alerts (lock screen / status bar), in the app only. Rules: PARKALERTS (src/core/alerts.js);
    phone side: ParkAlertsPlugin (apps/mobile/android). All off until the visitor turns them on in My day > Alerts.
    At your stop: after a few minutes at the stop you are on now, a notification offers Mark done (no need to open the app).
-   Shorter line nearby: the ride-now and running-behind nudges, as notifications while the app is in the background.
+   Ride updates: your next ride went down, and the ride-now and running-behind nudges, as notifications while the app is in the background.
    Time to go: before a table booking or a show, with the walking time. Location stays on this phone. ---------- */
 const PA=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ParkAlerts||null;
 const AKEY='parkAlerts',AOPT=PARKALERTS.opts(PACK);let ALERTS=PARKALERTS.normalize(null);try{ALERTS=PARKALERTS.normalize(JSON.parse(localStorage.getItem(AKEY)||'null'))}catch(e){}
@@ -1816,21 +1851,24 @@ async function alertsTake(){if(!PA)return;let r;try{r=await PA.takeDone()}catch(
     else{const m=PARKALERTS.mergeDone(loadDone(d),list,PACK.id,d,msMin);if(m.added.length)try{localStorage.setItem(doneKey(d),JSON.stringify(m.done))}catch(e){}}}
   if(last<0)return;save();{const id=STOPS[last].id;PLANINFO.next=undefined;replan();last=STOPS.findIndex(s=>s.id===id)}
   if(!document.hidden)showToast(last);const n=nextUndone();if(n>0)pick(n);else render();const pr=dayProgress();if(pr.n&&pr.d>=pr.n&&!document.hidden)setTimeout(openRecap,REDUCED?0:700)}
-const alertsBg=()=>!!(PA&&ALERTS.tips&&ASTAT&&ASTAT.running&&liveDay());
+const alertsBg=()=>!!(PA&&(ALERTS.tips||ALERTS.live)&&ASTAT&&ASTAT.running&&liveDay());
 if(PA){try{
   PA.addListener('done',()=>alertsTake());
   // at your stop with the app on screen: the same question as a notice in the app
   PA.addListener('at',e=>{const i=STOPS.findIndex(s=>s.id===e.id);try{const L=lineCur();if(i>0&&!L.join&&standbyLine(i)&&postedNow(i)!==null){L.join={id:e.id,t:nowMin()-((PACK.alerts&&PACK.alerts.dwellMin)||5),posted:postedNow(i)};lineSave()}}catch(x){}if(i>0&&DONE[i]===undefined)nudge(`<span><span class="tl"><b>At ${esc(STEPS[i].short)}?</b></span><small>Mark it done when you're finished here.</small></span>`,'Mark done',()=>{const k=STOPS.findIndex(s=>s.id===e.id);if(k>0&&DONE[k]===undefined)markDone(k)})});
-  // in the background the phone passes its fixes along, so walks and "Shorter line nearby" use where you are
+  // in the background the phone passes its fixes along, so walks and "Ride updates" use where you are
   PA.addListener('tick',e=>{if(!document.hidden||!Number.isFinite(e.lat))return;S.gps={x:(e.lon-LON0)*KX-X0,y:-(e.lat-LAT0)*KY-Y0,acc:Math.max(3,e.acc||10)};try{lineWatch()}catch(e){}if(alertsBg()&&Date.now()-LIVE.t>290000)pullLive()});
   PA.addListener('stopped',()=>{if(ASTAT)ASTAT.running=false});
   PA.status().then(s=>{ASTAT=s}).catch(()=>{});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;alertsTake();alertsSync(true);
-    if(PENDNUDGE){const n=PENDNUDGE;PENDNUDGE=null;if(Date.now()-n.t<15*60000)setTimeout(()=>nudge(n.html,n.btn,n.fn),600)}});
+    if(PENDNUDGE){const n=PENDNUDGE;PENDNUDGE=null;if(Date.now()-n.t<15*60000)setTimeout(()=>{if(n.home&&homeUp()&&window.HOME&&HOME.say)HOME.say(n.home,'',null,12000);else nudge(n.html,n.btn||'OK',n.fn)},600)}});
   setTimeout(()=>{alertsTake();alertsSync(true)},2500)}catch(e){}}
-function liveIn(list,t,stale){const m={};for(const x of list||[])m[norm(x.name)]=x;const news=stale?'':statusNews(LIVE.map,m);LIVE.map=m;LIVE.t=t;LIVE.err='';LIVE.off=!!stale;
+function liveIn(list,t,stale){const m={};for(const x of list||[])m[norm(x.name)]=x;const ch=stale?{down:[],closed:[],up:[]}:statusChanges(LIVE.map,m),news=ch.down.length+ch.closed.length+ch.up.length>0;
+  const nx0=nextUndone(),prevNext=nx0>0?STOPS[nx0].id:null;LIVE.map=m;LIVE.t=t;LIVE.err='';LIVE.off=!!stale;
   if(!stale&&liveDay()){const tm=nowMin();for(const a of PACK.attractions){if(a.kind!=='ride')continue;const ci=CIDX[a.id];if(ci===undefined)continue;const x=LIVE.map[norm(CSTEPS[ci].title)];const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')LHIST=PARKLIVE.track(LHIST,a.id,tm,w)}}
-  replan(news?'news':'live');render();req();if(news){say(news);sayClear(9000)}}
+  replan(news?'news':'live');render();req();if(news)statusTell(ch,prevNext);
+  // Home shows the same day, so it follows each live check too
+  if(window.HOME&&HOME.redraw)HOME.redraw()}
 function liveSaved(){try{const v=JSON.parse(localStorage.getItem(LIVEKEY)||'null');return PARKLIVE.usable(v,Date.now(),TODAY(),LIVEMAX)?v:null}catch(e){return null}}
 async function pullLive(){try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/live`,{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();const list=j.liveData||[];liveIn(list,Date.now(),false);
     try{localStorage.setItem(LIVEKEY,JSON.stringify({t:LIVE.t,date:TODAY(),list:PARKLIVE.trim(list),hist:LHIST}))}catch(e){}}
@@ -2491,7 +2529,7 @@ function hubVal(){const D=DRAFT,ids=draftIds(),at=id=>ATTR[id]||{};const nr=ids.
   const own=D.adds.filter(x=>!x.again&&!isFoodAdd(x)),stops=own.length?own.slice(0,2).map(x=>x.name).join(', ')+(own.length>2?` +${own.length-2}`:''):'None';
   const hd=hoursFor(D.date,D.extra),mode=(PACK.arrival.modes.find(m=>m.id===D.arrival)||{}).label||'';
   const arrive=`${mode} · ${D.arriveAt!==null?'arrive '+fmt(D.arriveAt):D.date===TODAY()&&nowMin()>=hd.open?'arrive now':'before opening, '+fmt(PLANSETUP.arriveTime(PACK,null,hd.open))}${(hd.used||[]).some(x=>x.when==='morning')?' · early entry':''}`;
-  const an={live:'Live card',done:'At your stop',tips:'Shorter lines',go:'Time to go'},on=PARKALERTS.KINDS.filter(k=>ALERTS[k]).map(k=>an[k]);
+  const an={live:'Live card',done:'At your stop',tips:'Ride updates',go:'Time to go'},on=PARKALERTS.KINDS.filter(k=>ALERTS[k]).map(k=>an[k]);
   return {rides,meal,stops,arrive,alerts:on.length?on.join(', '):'Off'}}
 function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let h=!D.first&&!D.newDay&&D.date===VDAY.date?`<div id="plan" class="dsum">${planHTML()}</div>`:`<p class="sdate">${esc(PLANSETUP.dayLabel(D.date,TODAY()))}</p>`;
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
@@ -2555,7 +2593,7 @@ function whereHTML(){const D=DRAFT,x=D.pend;if(!x)return '';const cur=x.after||'
   return h+`</div>`}
 function alertsHTML(){const A=ALERTS,st=ASTAT||{},need=PARKALERTS.needs(A);
   const row=(k,t,d)=>`<label class="sit swrow"><span class="snm"><b>${t}</b><span>${d}</span></span><input type="checkbox" class="sw" role="switch" data-alert="${k}"${A[k]?' checked':''}></label>`;
-  let h=`<div class="olist">${row('live','Live card','Your next stop on the lock screen: when to leave, a countdown to the line, Mark done.')}${row('done','At your stop',`After about ${AOPT.dwellMin} min there, mark it done right from the notification.`)}${row('tips','Shorter line nearby','A ride near you drops its wait, or the day runs past closing.')}${row('go','Time to go','Before your table or a show, with the walk time.')}</div>`;
+  let h=`<div class="olist">${row('live','Live card','Your next stop on the lock screen: when to leave, a countdown to the line, Mark done.')}${row('done','At your stop',`After about ${AOPT.dwellMin} min there, mark it done right from the notification.`)}${row('tips','Ride updates','Your next ride goes down, a ride near you drops its wait, or the day runs past closing.')}${row('go','Time to go','Before your table or a show, with the walk time.')}</div>`;
   if(ANOTE)h+=`<p class="snew">${esc(ANOTE)}</p>`;
   else if(A.live&&st.promoted===false)h+=`<p class="snew">Live Updates are off for Parkloop in Android settings, so the card shows as a normal notification.</p>`;
   // only on the day they were stopped (the phone's Stop for today), never on another visit's date
@@ -3058,7 +3096,7 @@ swipeAway(page,{dir:'right',onClose:()=>{if(PG&&PG.kind==='add'&&PG.date)pageBac
 $('hAddV').onclick=()=>{const d=SEL&&SEL>=today()&&!PARKVISITS.on(V,SEL).length?SEL:null;openPage({kind:'add',date:d})};
 
 let toastT=0,toastFn=null;
-function say(t,btn,fn){$('hToastT').textContent=t;const b=$('hToastB');b.textContent=btn||'';b.hidden=!btn;toastFn=fn||null;hToast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>hToast.classList.remove('show'),6000)}
+function say(t,btn,fn,ms){$('hToastT').textContent=t;const b=$('hToastB');b.textContent=btn||'';b.hidden=!btn;toastFn=fn||null;hToast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>hToast.classList.remove('show'),ms||6000)}
 $('hToastB').onclick=()=>{hToast.classList.remove('show');const f=toastFn;toastFn=null;if(f)f()};
 swipeAway(hToast,{dir:'down',onClose:()=>hToast.classList.remove('show')});
 vis.addEventListener('click',e=>{if(LPX){LPX=false;e.preventDefault();return}const b=e.target.closest('button');if(!b)return;
@@ -3076,7 +3114,7 @@ window.addEventListener('popstate',()=>{if(location.hash==='#map'){showMap();if(
 const homeB=$('lyHome');if(homeB)homeB.onclick=goHome;
 // a date changed from the plan's own sheet moves its visit too (old progress stays under the old date)
 window.HOME={toMap(){if(!home.hidden||location.hash!=='#map'){if(location.hash==='#visit')history.replaceState({v:'map'},'','#map');else if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap()}},dayMoved(park,from,to){const old=PARKVISITS.on(V,from).find(v=>v.park===park);V=PARKVISITS.add(V,to,park);
-  if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome,say(t,btn,fn){afterPlan='';say(t,btn,fn)},redraw(){if(!home.hidden)drawVisits()},openShared(t){return openShared(t)}};
+  if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome,say(t,btn,fn,ms){afterPlan='';say(t,btn,fn,ms)},redraw(){if(!home.hidden&&!EDITK&&!DRAG&&!LP)drawVisits()},openShared(t){return openShared(t)}};
 // Android app: Back closes what is open first (map pop-ups and sheets one at a time), then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(App&&App.addListener)App.addListener('backButton',()=>{if(ABOUT.close())return;if(M&&(home.hidden||M.arOn||M.recapOpen||M.fitOpen||M.setupOpen)&&M.closeTop())return;if(!page.hidden){closePage();return}

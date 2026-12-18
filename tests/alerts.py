@@ -54,7 +54,7 @@ async def main():
         check('Alerts' in row and 'Off' in row,'My day has an Alerts row, Off by default')
         await mday(pg,'alerts')
         txt=await pg.inner_text('#setupBody');print(txt.replace('\n',' | '))
-        check('Live card' in txt and 'At your stop' in txt and 'Shorter line nearby' in txt and 'Time to go' in txt,'four switches')
+        check('Live card' in txt and 'At your stop' in txt and 'Ride updates' in txt and 'Time to go' in txt,'four switches')
         check(await pg.evaluate("[...document.querySelectorAll('[data-alert]')].every(x=>!x.checked)"),'all off')
         await pg.screenshot(path='/tmp/alerts-off.png')
         # turn on At your stop: asks for notifications, then location, then tells the phone what to watch
