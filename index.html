@@ -522,7 +522,7 @@ body{background:var(--bg)}
 /* Home: one stop in edit mode (long-press): light border, a small shake, an x; it can be dragged along the day line */
 .tl li[data-k]{position:relative}
 .tl li.ed>button[data-stop]{animation:tlShake .5s ease-in-out infinite alternate;touch-action:none}
-.tl li.ed>button[data-stop]::before{content:'';position:absolute;left:66px;right:0;top:-6px;bottom:-6px;border-radius:30px;border:1.5px solid color-mix(in srgb,var(--act) 65%,transparent);background:color-mix(in srgb,var(--act) 7%,transparent);pointer-events:none}
+.tl li.ed>button[data-stop]::before{content:'';position:absolute;left:-4px;right:0;top:-6px;bottom:-6px;border-radius:30px;border:1.5px solid color-mix(in srgb,var(--act) 65%,transparent);background:color-mix(in srgb,var(--act) 7%,transparent);pointer-events:none}
 .tl li[data-k]>button[data-stop]{user-select:none;-webkit-user-select:none}
 .tl li.ed .tlx{position:absolute;right:2px;top:2px;z-index:4;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#8e8e93;display:grid;place-items:center}
 .tl li.drag{z-index:5}
@@ -530,7 +530,6 @@ body{background:var(--bg)}
 .tl li.drag>button[data-stop]::before{background:var(--card);border-color:var(--act);box-shadow:0 14px 30px rgba(0,0,0,.35);z-index:-1}
 .tl li.drag>button[data-stop]{isolation:isolate}
 .tl li.drag .tlx{display:none}
-.tl .tldrop{position:absolute;left:52px;right:8px;height:3px;border-radius:2px;background:var(--act);z-index:4;pointer-events:none;display:none}
 .tl li[data-k]>button[data-stop]{-webkit-touch-callout:none}
 @keyframes tlShake{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
 @media (prefers-reduced-motion:reduce){.tl li.ed>button[data-stop]{animation:none}}
@@ -5728,15 +5727,16 @@ function commitSetup(live){const D=DRAFT;if(!D)return;const dayChanged=D.newDay|
       const rr=new Set([...adds,...addsBefore].filter(x=>x.again).map(x=>x.again));for(const id of rr){const n=PLANSETUP.rideTimes(adds,id);if(n!==PLANSETUP.rideTimes(addsBefore,id)&&rides.includes(id))bits.push(`${nm(id)} ${n===1?'once':n+' times'}`)}}if(arrChanged)bits.push('arriving by '+ARR.label.toLowerCase());if(atChanged)bits.push(D.arriveAt===null?'arriving before opening':'arriving at '+fmt(D.arriveAt));m=bits.length?'Plan updated: '+bits.join('; ')+'.':'Plan unchanged.'}
   say(m);sayClear(7000);setupChip.focus()}
 /* Home's edit mode (long-press a stop, Sergiy 2026-12-17): drag a stop to a new place, or remove it with its x.
-   Moving keeps the order you see up to the moved stop (the plan starts that way, and those stops are never left out
-   for time); the stops after it are re-planned around it. Each returns Undo, which puts the day back exactly as it was. */
+   Moving keeps the order you see (the plan follows it, and those stops are never left out for time); the times
+   re-plan around it. Each returns Undo, which puts the day back exactly as it was. */
 function daySnap(){return {rides:SETUP.rides.slice(),adds:JSON.parse(JSON.stringify(SETUP.adds||[])),keep:(SETUP.keep||[]).slice(),fit:fitGet()}}
 function dayBack(b){SETUP=Object.assign({},SETUP,{rides:b.rides,adds:b.adds,keep:b.keep});try{localStorage.setItem(FITK(),JSON.stringify(b.fit))}catch(e){}applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();if(window.HOME&&HOME.redraw)HOME.redraw()}
 function moveStopTo(k,to){if(!(k>0&&to>0&&k<STOPS.length&&to<STOPS.length)||k===to||DONE[k]!==undefined)return null;const before=daySnap();
   const ids=STOPS.map(st=>st.id),[id]=ids.splice(k,1);ids.splice(to,0,id);const undone=ids.slice(1).filter(x=>DONEID[x]===undefined),at=undone.indexOf(id);
   // an own stop pinned after another follows its new neighbour
   const prev=ids[to-1],adds=(SETUP.adds||[]).map(x=>x.id===id&&x.after!==undefined?Object.assign({},x,{after:prev}):x.id!==id&&x.after===prev&&ids.indexOf(x.id)>to?Object.assign({},x,{after:id}):x);
-  SETUP=Object.assign({},SETUP,{adds,keep:undone.slice(0,at+1)});GOFIRST=null;applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();
+  // the day keeps the order you arranged (Sergiy: other stops must not jump around); times re-plan around it
+  SETUP=Object.assign({},SETUP,{adds,keep:undone});GOFIRST=null;applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();
   return ()=>dayBack(before)}
 function dropStopAt(k){if(!(k>0&&k<STOPS.length)||DONE[k]!==undefined)return null;const c=STOPS[k],id=c.id,before=daySnap();
   if(c.ref)SETUP.adds=PLANSETUP.setRideTimes(SETUP.adds,c.ref,PLANSETUP.rideTimes(SETUP.adds,c.ref)-1);
@@ -6072,24 +6072,35 @@ function editOn(d,k){const old=vis.querySelector('.tl li.ed');if(old){old.classL
   EDITK={d,k};buzz();const li=vis.querySelector(`.tl li[data-k="${k}"]`);if(!li){draw();return vis.querySelector('.tl li.ed')}
   li.classList.add('ed');const b=li.querySelector('button[data-stop]'),nm=b?b.querySelector('.tx b').textContent:'';
   li.insertAdjacentHTML('afterbegin',`<button type="button" class="tlx" data-x="${k}" aria-label="Remove ${esc(nm)}">${IX}</button>`);return li}
-// stops a dragged stop can go between: not the arrival, not finished ones, not the ones that don't fit
-const dropRows=()=>[...vis.querySelectorAll('.tl li[data-k]')].filter(li=>+li.dataset.k>0&&!li.classList.contains('dn')&&!li.classList.contains('nf'));
-function dragStart(li,y){if(!li)return;const ol=li.closest('ol');let mk=ol.querySelector('.tldrop');if(!mk){mk=document.createElement('i');mk.className='tldrop';mk.setAttribute('aria-hidden','true');ol.appendChild(mk)}
-  DRAG={li,k:+li.dataset.k,to:+li.dataset.k,y0:y,y,s0:vis.scrollTop,mk,ol,raf:0};li.classList.add('drag');edgeLoop()}
-function dragPlace(){const D=DRAG;if(!D)return;const dy=D.y-D.y0+(vis.scrollTop-D.s0);D.li.style.transform=`translateY(${dy}px)`;
-  const rows=dropRows();if(!rows.length)return;let to=D.k,line=null;const oy=D.ol.getBoundingClientRect().top;
-  for(const r of rows){if(r===D.li)continue;const b=r.getBoundingClientRect(),mid=b.top+b.height/2,kk=+r.dataset.k;
-    if(kk<D.k&&D.y<mid){if(to===D.k||kk<to){to=kk;line=b.top-oy-6}}
-    if(kk>D.k&&D.y>mid){if(to===D.k||kk>to){to=kk;line=b.bottom-oy+2}}}
-  D.to=to;D.mk.style.display=to===D.k?'none':'block';if(line!==null)D.mk.style.top=line+'px'}
+/* Dragging: the stop follows the finger and the stops it passes slide out of its way (the space opens where it will
+   land), smoothly. The stop is lifted together with the walk below it. Targets are measured from where the rows were
+   when the drag began, so moving rows never confuse where it lands. */
+const DRAG_MS=180;
+function dragStart(li,y){if(!li)return;const ol=li.closest('ol'),all=[...ol.children],i=all.indexOf(li);if(i<0)return;
+  const nx=all[i+1]&&all[i+1].classList.contains('gap')?all[i+1]:null,blk=nx?[li,nx]:[li],
+    H=(nx?nx.offsetTop+nx.offsetHeight:li.offsetTop+li.offsetHeight)-li.offsetTop;
+  // a stop it can land next to: not the arrival, not finished ones, not the ones that don't fit; with the walk below it
+  const tg=all.map((el,j)=>({el,j})).filter(o=>o.el.dataset.k&&+o.el.dataset.k>0&&!o.el.classList.contains('dn')&&!o.el.classList.contains('nf')&&o.el!==li)
+    .map(o=>{const g=all[o.j+1]&&all[o.j+1].classList.contains('gap')?o.j+1:o.j;return {k:+o.el.dataset.k,j:o.j,end:g,mid:o.el.offsetTop+o.el.offsetHeight/2}});
+  for(const el of all)if(!blk.includes(el))el.style.transition=`transform ${REDUCEDH?0:DRAG_MS}ms cubic-bezier(.2,.8,.2,1)`;
+  DRAG={li,blk,all,i,H,tg,k:+li.dataset.k,to:+li.dataset.k,y0:y,y,s0:vis.scrollTop,ol,raf:0,top0:li.offsetTop};li.classList.add('drag');edgeLoop()}
+function dragPlace(){const D=DRAG;if(!D)return;const dy=D.y-D.y0+(vis.scrollTop-D.s0);for(const el of D.blk)el.style.transform=`translateY(${dy}px)`;
+  // where the middle of the held stop is now, in the list's own coordinates
+  const c=D.top0+dy+D.li.offsetHeight/2;let to=D.k,tj=-1;
+  for(const t of D.tg){if(t.j<D.i&&c<t.mid&&(tj<0||t.j<tj)){to=t.k;tj=t.j}if(t.j>D.i&&c>t.mid&&(tj<0||t.j>tj)){to=t.k;tj=t.j}}
+  if(to===D.to&&D.tj===tj)return;D.to=to;D.tj=tj;const t=D.tg.find(x=>x.j===tj),last=D.i+D.blk.length-1;
+  D.all.forEach((el,j)=>{if(D.blk.includes(el))return;let v=0;
+    if(t&&t.j>D.i&&j>last&&j<=t.end)v=-D.H;else if(t&&t.j<D.i&&j>=t.j&&j<D.i)v=D.H;el.style.transform=v?`translateY(${v}px)`:''})}
 function dragMove(y){if(!DRAG)return;DRAG.y=y;dragPlace()}
 // near the top or bottom of the day line, the line scrolls while the stop is held there
 function edgeLoop(){const D=DRAG;if(!D)return;const r=vis.getBoundingClientRect(),E=64;let v=0;
   if(D.y<r.top+E)v=-Math.ceil((r.top+E-D.y)/6);else if(D.y>r.bottom-E)v=Math.ceil((D.y-(r.bottom-E))/6);
   if(v){const was=vis.scrollTop;vis.scrollTop=Math.max(0,Math.min(vis.scrollHeight-vis.clientHeight,was+v));if(vis.scrollTop!==was)dragPlace()}
   D.raf=requestAnimationFrame(edgeLoop)}
-function dragEnd(){const D=DRAG;DRAG=null;if(!D)return;cancelAnimationFrame(D.raf);D.mk.remove();D.li.style.transform='';D.li.classList.remove('drag');
-  if(D.to===D.k||!M||!M.moveStopTo)return;const name=D.li.querySelector('.tx b').textContent,undo=M.moveStopTo(D.k,D.to);EDITK=null;buzz();draw();
+function dragEnd(){const D=DRAG;DRAG=null;if(!D)return;cancelAnimationFrame(D.raf);D.li.classList.remove('drag');
+  const clear=()=>{for(const el of D.all){el.style.transform='';el.style.transition=''}};
+  if(D.to===D.k||!M||!M.moveStopTo){for(const el of D.blk)el.style.transition=`transform ${REDUCEDH?0:DRAG_MS}ms cubic-bezier(.2,.8,.2,1)`;clear();setTimeout(()=>{for(const el of D.blk)el.style.transition=''},DRAG_MS+20);return}
+  const name=D.li.querySelector('.tx b').textContent,undo=M.moveStopTo(D.k,D.to);EDITK=null;buzz();draw();
   if(undo)say(`Moved ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()})}
 vis.addEventListener('pointerdown',e=>{if(e.button)return;const y=e.clientY,x=e.clientX;
   if(EDITK){if(e.target.closest('.tlx'))return;const ed=e.target.closest('.tl li.ed');
