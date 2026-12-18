@@ -519,23 +519,17 @@ body{background:var(--bg)}
 .hpage{position:fixed;inset:0;z-index:46;overflow-y:auto;overscroll-behavior:contain;transform:translateX(100%);transition:transform .32s var(--ease);box-shadow:-10px 0 30px rgba(0,0,0,.25)}
 .hpage.in{transform:none}
 .hpage.quiet{transition:none}
-/* Home edit mode: compact rows, a grip to drag, x to remove */
-.tle{list-style:none;margin:4px 0 0;padding:0}
-.tle li{display:flex;align-items:center;gap:12px;height:56px;margin-bottom:8px;padding:0 8px 0 4px;border-radius:18px;background:var(--fill);transition:transform .18s var(--ease),box-shadow .18s;touch-action:pan-y;user-select:none;-webkit-user-select:none}
-.tle li .tm{width:54px;flex:none;text-align:right;font-size:12px;font-weight:600;color:var(--soft);font-variant-numeric:tabular-nums;white-space:nowrap}
-.tle li .pill{width:40px;height:40px;flex:none;border-radius:20px;display:grid;place-items:center;color:#fff}
-.tle li .tx{flex:1;min-width:0}
-.tle li .tx b{display:block;font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tle li.fx,.tle li.dn{opacity:.5}
-.tle li.nf .tx b{color:var(--soft)}
-.tle .tlx{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#8e8e93;display:grid;place-items:center}
-.tle .grip{flex:none;width:36px;height:44px;display:grid;place-items:center;color:var(--soft);cursor:grab;touch-action:none}
-.tle li.mv:not(.nf){cursor:grab}
-.tle li.drag{transition:box-shadow .18s;z-index:3;position:relative;box-shadow:0 12px 30px rgba(0,0,0,.35);background:var(--card)}
-.tle li.pick{animation:tlePick .35s var(--ease)}
-@keyframes tlePick{50%{transform:scale(1.03)}}
-.tlh .ved.edone{width:auto;padding:0 16px;font-size:16px;font-weight:600;color:var(--actink)}
-@media (prefers-reduced-motion:reduce){.tle li{transition:none}.tle li.pick{animation:none}}
+/* Home: one stop in edit mode (long-press): light border, a small shake, an x; it can be dragged along the day line */
+.tl li[data-k]{position:relative}
+.tl li.ed>button[data-stop]{border-radius:20px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--act) 70%,transparent);background:color-mix(in srgb,var(--act) 8%,transparent);animation:tlShake .5s ease-in-out infinite alternate;touch-action:none;user-select:none;-webkit-user-select:none}
+.tl li.ed .tlx{position:absolute;right:0;top:4px;z-index:4;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#8e8e93;display:grid;place-items:center}
+.tl li.drag{z-index:5}
+.tl li.drag>button[data-stop]{animation:none;background:var(--card);box-shadow:0 0 0 1.5px var(--act),0 14px 30px rgba(0,0,0,.35)}
+.tl li.drag .tlx{display:none}
+.tl .tldrop{position:absolute;left:52px;right:8px;height:3px;border-radius:2px;background:var(--act);z-index:4;pointer-events:none;display:none}
+.tl li[data-k]>button[data-stop]{-webkit-touch-callout:none}
+@keyframes tlShake{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@media (prefers-reduced-motion:reduce){.tl li.ed>button[data-stop]{animation:none}}
 .hpage[hidden]{display:none}
 .hpage .pin{max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(max(20px,env(safe-area-inset-bottom)) + 12px)}
 .hpage .pbar{display:flex;align-items:center;height:52px}
@@ -5585,7 +5579,8 @@ function alertsHTML(){const A=ALERTS,st=ASTAT||{},need=PARKALERTS.needs(A);
   let h=`<div class="olist">${row('live','Live card','Your next stop on the lock screen: when to leave, a countdown to the line, Mark done.')}${row('done','At your stop',`After about ${AOPT.dwellMin} min there, mark it done right from the notification.`)}${row('tips','Shorter line nearby','A ride near you drops its wait, or the day runs past closing.')}${row('go','Time to go','Before your table or a show, with the walk time.')}</div>`;
   if(ANOTE)h+=`<p class="snew">${esc(ANOTE)}</p>`;
   else if(A.live&&st.promoted===false)h+=`<p class="snew">Live Updates are off for Parkloop in Android settings, so the card shows as a normal notification.</p>`;
-  else if((need.watch||A.live)&&st.stopped===VDAY.date&&!st.running&&liveDay())h+=`<p class="snew">Stopped for today from the notification. <button type="button" class="rlink" data-arestart="1">Start again</button></p>`;
+  // only on the day they were stopped (the phone's Stop for today), never on another visit's date
+  else if((need.watch||A.live)&&st.stopped===VDAY.date&&(!DRAFT||DRAFT.date===VDAY.date)&&!st.running&&liveDay())h+=`<p class="snew"><b>Paused for today</b><br>You tapped Stop for today on the notification, so alerts are off until your next visit day. <button type="button" class="rlink" data-arestart="1">Turn them back on now</button></p>`;
   h+=`<p class="snote">On your visit day, until an hour after closing.${need.watch?' While the phone watches for your stop, Android shows a quiet notice with Stop for today.':''} Your location stays on this phone.</p>`;
   return h}
 /* turning an alert on asks Android for what it needs, one step at a time; nothing is asked until then */
@@ -6039,9 +6034,8 @@ function drawWeek(){const t=today(),sel=selDay();if(!WK)WK=wkStart(sel);const da
 const hhm=s=>{const m=String(s).match(/(\d+):(\d+)\s*(AM|PM)/);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+ +m[2]:null};
 function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
   vis.innerHTML=list.map(v=>{const p=parkOf(v.park),n=PARKVISITS.daysBetween(t,v.date),kick=n===0?'Today':n===1?'Tomorrow':n>1?`In ${n} days`:'';
-    let h=`<div class="tlv" role="listitem"><div class="tlh"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the map: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span><b>${esc(p.short)}</b><small>${esc(kick)}${(()=>{if(!M||!M.hoursFor)return '';try{const hr=M.hoursFor(v.date);return hr&&hr.text?(kick?' · ':'')+esc(hr.text):''}catch(e){return ''}})()}</small></span></button>${EDITD===v.date?`<button type="button" class="ved edone" data-editdone="1">Done</button>`:`<button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit this visit">${IC.pen}</button>`}</div>`;
-    if(p.map&&M&&M.dayList&&EDITD===v.date){if(M.VDAY.date!==v.date)M.openDay(v.date);h+=editHTML(v,M.dayList())}
-    else if(p.map&&M&&M.dayList){if(M.VDAY.date!==v.date)M.openDay(v.date);const L=M.dayList(),tm=L.map(x=>hhm(x.time)),nowM=n===0?(()=>{const z=new Date(new Date().toLocaleString('en-US',{timeZone:mapPark.timeZone}));return z.getHours()*60+z.getMinutes()})():null;
+    let h=`<div class="tlv" role="listitem"><div class="tlh"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the map: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span><b>${esc(p.short)}</b><small>${esc(kick)}${(()=>{if(!M||!M.hoursFor)return '';try{const hr=M.hoursFor(v.date);return hr&&hr.text?(kick?' · ':'')+esc(hr.text):''}catch(e){return ''}})()}</small></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit this visit">${IC.pen}</button></div>`;
+    if(p.map&&M&&M.dayList){if(M.VDAY.date!==v.date)M.openDay(v.date);const L=M.dayList(),tm=L.map(x=>hhm(x.time)),nowM=n===0?(()=>{const z=new Date(new Date().toLocaleString('en-US',{timeZone:mapPark.timeZone}));return z.getHours()*60+z.getMinutes()})():null;
       // Structured-style: each block is as tall as the time spent there (the wait for its line type plus the ride, the show,
       // the meal); the gap below it is the walk to the next stop, with the line running through block centres (Sergiy 2026-12-16)
       const PX=1.5,dur=k=>{if(L[k].min!==null&&L[k].min!==undefined)return Math.max(5,L[k].min);const a=tm[k],b=tm[k+1],w=L[k+1]?L[k+1].walk||0:0;return a!==null&&b!=null&&!L[k+1].nofit?Math.max(5,b-a-w):30};
@@ -6053,7 +6047,8 @@ function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
           h+=`<li class="nf"${bld?dl():''}><button type="button" data-open="${esc(v.id)}" data-fit="1"><span class="tm"></span><span class="pill" style="height:44px;background:${x.col}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b></span></button></li>`;return}
         if(nowM!==null&&!nowDone&&tm[k]!==null&&tm[k]>nowM&&k>0){h+=`<li class="nowl" aria-hidden="true"${bld?dl():''}><span>Now</span><i></i></li>`;nowDone=true}
         const dm=dur(k),ht=Math.max(56,Math.min(240,Math.round(dm*PX))),nx=L[k+1],wk=nx?Math.max(1,nx.walk||1):0;
-        h+=`<li class="${x.done?'dn':''}"${bld?dl():''}><button type="button" data-open="${esc(v.id)}" data-stop="${k}" style="min-height:${ht}px"><span class="tm">${esc(x.time)}</span><span class="pill" style="height:${ht}px;background:${x.col}"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b><span>${esc(tlMeta(x.meta,k?dm:0))}</span></span></button></li>`;
+        const ed=EDITK&&EDITK.d===v.date&&EDITK.k===k;
+        h+=`<li class="${x.done?'dn':''}${ed?' ed':''}" data-k="${k}"${bld?dl():''}>${ed?`<button type="button" class="tlx" data-x="${k}" aria-label="Remove ${esc(x.short)}">${IX}</button>`:''}<button type="button" data-open="${esc(v.id)}" data-stop="${k}" style="min-height:${ht}px"><span class="tm">${esc(x.time)}</span><span class="pill" style="height:${ht}px;background:${x.col}"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b><span>${esc(tlMeta(x.meta,k?dm:0))}</span></span></button></li>`;
         if(nx&&!nx.nofit){const fr=nx.free>=5?nx.free:0;h+=`<li class="gap" aria-hidden="true" style="height:${Math.max(14,Math.min(fr?64:48,wk*3+8+(fr?Math.min(24,fr*PX/3):0)))}px${bld?`;--d:${Math.round(Math.min(q++*TLA_STEP,TLA_MS)-el)}ms`:''}"><i></i>${wk>=2||fr?`<span>${wk>=2?`${IWALKS} ${wk} min`:''}${wk>=2&&fr?' · ':''}${fr?`~${fr} min free`:''}</span>`:''}</li>`}});
       h+=`</ol>`}
     return h+`</div>`}).join('')}
@@ -6062,41 +6057,47 @@ const tlMeta=(m,dm)=>{if(!dm)return m;const w=/wait ~(\d+) min/.exec(m),rest=m.s
 const IWALKS='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">'+PARKICON.inner('walk')+'</g></svg>';
 const TLA_STEP=65,TLA_MS=1100,REDUCEDH=matchMedia('(prefers-reduced-motion: reduce)').matches;let TLA0=-1e9;
 const tlBuild=()=>{TLA0=performance.now()};
-/* Edit a day's stops on Home (Sergiy 2026-12-17): long-press a stop, then drag stops to swap places or tap x to remove one.
-   The rest of the day re-plans around each change; Undo is on the note. Done, Back or another day leaves edit mode. */
-let EDITD=null,DRAG=null,LP=null,LPX=false;
-const IGRIP='<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14M5 12h14M5 16h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
-  IX='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
-function editHTML(v,L){let h=`<ol class="tle" aria-label="Drag a stop to move it, or remove it">`;
-  L.forEach((x,k)=>{const can=k>0&&!x.done;const ic=`<span class="pill" style="background:${x.col}"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span>`;
-    h+=`<li class="${can?'mv':'fx'}${x.nofit?' nf':''}${x.done?' dn':''}" data-k="${k}"><span class="tm">${x.nofit?'':esc(x.time)}</span>${ic}<span class="tx"><b>${esc(x.short)}</b></span>${can?`<button type="button" class="tlx" data-x="${k}" aria-label="Remove ${esc(x.short)}">${IX}</button><span class="grip">${IGRIP}</span>`:''}</li>`});
-  return h+`</ol>`}
-function editOff(){if(EDITD===null)return false;EDITD=null;DRAG=null;draw();return true}
-function editOn(d,k){EDITD=d;buzz();draw();const li=vis.querySelector(`.tle li[data-k="${k}"]`);if(li)li.classList.add('pick');setTimeout(()=>{if(li)li.classList.remove('pick')},400);return li}
-// a drag: the row follows the finger, the rows it passes slide out of its way; dropping asks the plan to move the stop
-function dragStart(li,y){const rows=[...vis.querySelectorAll('.tle li')],i=rows.indexOf(li);if(i<0)return;
-  const lo=rows.findIndex(r=>r.classList.contains('mv')),hi=rows.length-1-[...rows].reverse().findIndex(r=>r.classList.contains('mv')&&!r.classList.contains('nf'));
-  const rh=rows.length>1?rows[1].getBoundingClientRect().top-rows[0].getBoundingClientRect().top:64;DRAG={li,rows,i,to:i,y0:y,rh,lo,hi:Math.max(lo,hi)};li.classList.add('drag')}
-function dragMove(y){const D=DRAG;if(!D)return;const dy=y-D.y0;D.li.style.transform=`translateY(${dy}px)`;
-  const to=Math.max(D.lo,Math.min(D.hi,D.i+Math.round(dy/D.rh)));if(to===D.to)return;D.to=to;
-  D.rows.forEach((r,j)=>{if(r===D.li)return;r.style.transform=to>D.i&&j>D.i&&j<=to?`translateY(${-D.rh}px)`:to<D.i&&j<D.i&&j>=to?`translateY(${D.rh}px)`:''})}
-function dragEnd(){const D=DRAG;DRAG=null;if(!D)return;const from=+D.li.dataset.k,to=+D.rows[D.to].dataset.k;
-  if(D.to===D.i||!M||!M.moveStopTo){D.rows.forEach(r=>r.style.transform='');D.li.classList.remove('drag');return}
-  const name=D.li.querySelector('b').textContent,undo=M.moveStopTo(from,to);buzz();draw();
+/* Edit one stop on Home (Sergiy 2026-12-17, refined on build 164): long-press a stop and just that stop shows a light
+   border, shakes a little and gets an x; drag it up or down the day line to move it (the line scrolls at its edges),
+   or tap x to remove it. The rest of the day re-plans around the change, with Undo. A tap anywhere else, Back or
+   another day ends it. */
+let EDITK=null,DRAG=null,LP=null,LPX=false;
+const IX='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
+function editOff(){if(!EDITK)return false;EDITK=null;DRAG=null;draw();return true}
+function editOn(d,k){EDITK={d,k};buzz();draw();return vis.querySelector(`.tl li.ed`)}
+// stops a dragged stop can go between: not the arrival, not finished ones, not the ones that don't fit
+const dropRows=()=>[...vis.querySelectorAll('.tl li[data-k]')].filter(li=>+li.dataset.k>0&&!li.classList.contains('dn')&&!li.classList.contains('nf'));
+function dragStart(li,y){if(!li)return;const ol=li.closest('ol');let mk=ol.querySelector('.tldrop');if(!mk){mk=document.createElement('i');mk.className='tldrop';mk.setAttribute('aria-hidden','true');ol.appendChild(mk)}
+  DRAG={li,k:+li.dataset.k,to:+li.dataset.k,y0:y,y,s0:vis.scrollTop,mk,ol,raf:0};li.classList.add('drag');edgeLoop()}
+function dragPlace(){const D=DRAG;if(!D)return;const dy=D.y-D.y0+(vis.scrollTop-D.s0);D.li.style.transform=`translateY(${dy}px)`;
+  const rows=dropRows();if(!rows.length)return;let to=D.k,line=null;const oy=D.ol.getBoundingClientRect().top;
+  for(const r of rows){if(r===D.li)continue;const b=r.getBoundingClientRect(),mid=b.top+b.height/2,kk=+r.dataset.k;
+    if(kk<D.k&&D.y<mid){if(to===D.k||kk<to){to=kk;line=b.top-oy-6}}
+    if(kk>D.k&&D.y>mid){if(to===D.k||kk>to){to=kk;line=b.bottom-oy+2}}}
+  D.to=to;D.mk.style.display=to===D.k?'none':'block';if(line!==null)D.mk.style.top=line+'px'}
+function dragMove(y){if(!DRAG)return;DRAG.y=y;dragPlace()}
+// near the top or bottom of the day line, the line scrolls while the stop is held there
+function edgeLoop(){const D=DRAG;if(!D)return;const r=vis.getBoundingClientRect(),E=64;let v=0;
+  if(D.y<r.top+E)v=-Math.ceil((r.top+E-D.y)/6);else if(D.y>r.bottom-E)v=Math.ceil((D.y-(r.bottom-E))/6);
+  if(v){const was=vis.scrollTop;vis.scrollTop=Math.max(0,Math.min(vis.scrollHeight-vis.clientHeight,was+v));if(vis.scrollTop!==was)dragPlace()}
+  D.raf=requestAnimationFrame(edgeLoop)}
+function dragEnd(){const D=DRAG;DRAG=null;if(!D)return;cancelAnimationFrame(D.raf);D.mk.remove();D.li.style.transform='';D.li.classList.remove('drag');
+  if(D.to===D.k||!M||!M.moveStopTo)return;const name=D.li.querySelector('.tx b').textContent,undo=M.moveStopTo(D.k,D.to);EDITK=null;buzz();draw();
   if(undo)say(`Moved ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()})}
 vis.addEventListener('pointerdown',e=>{if(e.button)return;const y=e.clientY,x=e.clientX;
-  // in edit mode: the grip drags at once; a row drags after a short press, so the list still scrolls
-  if(EDITD!==null){const li=e.target.closest('.tle li.mv');if(!li||e.target.closest('.tlx')||li.classList.contains('nf'))return;
-    if(e.target.closest('.grip')){e.preventDefault();dragStart(li,y);return}
-    clearTimeout(LP&&LP.t);LP={x,y,t:setTimeout(()=>{LP=null;buzz();dragStart(li,y)},280)};return}
-  const b=e.target.closest('.tl li button[data-stop]');if(!b||+b.dataset.stop===0||b.closest('li.dn'))return;
-  clearTimeout(LP&&LP.t);LP={x,y,t:setTimeout(()=>{const v=PARKVISITS.find(V,b.dataset.open);LP=null;if(!v)return;LPX=true;const li=editOn(v.date,+b.dataset.stop);if(li){const r=li.getBoundingClientRect();vis.scrollTop+=r.top+r.height/2-y;dragStart(li,y)}},480)}});
+  if(EDITK){if(e.target.closest('.tlx'))return;const ed=e.target.closest('.tl li.ed');
+    if(ed){e.preventDefault();LPX=true;dragStart(ed,y);return}
+    LPX=true;editOff();return}
+  const b=e.target.closest('.tl li button[data-stop]');if(!b||+b.dataset.stop===0||b.closest('li.dn,li.nf'))return;
+  clearTimeout(LP&&LP.t);LP={x,y,t:setTimeout(()=>{const v=PARKVISITS.find(V,b.dataset.open);LP=null;if(!v)return;LPX=true;const sy=vis.scrollTop,li=editOn(v.date,+b.dataset.stop);vis.scrollTop=sy;if(li)dragStart(li,y)},480)}});
 document.addEventListener('pointermove',e=>{if(LP&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP=null}if(DRAG)dragMove(e.clientY)});
 document.addEventListener('pointerup',()=>{if(LP){clearTimeout(LP.t);LP=null}if(DRAG)dragEnd();if(LPX)setTimeout(()=>{LPX=false},60)});
-document.addEventListener('pointercancel',()=>{if(LP){clearTimeout(LP.t);LP=null}if(DRAG){DRAG.to=DRAG.i;dragEnd()}});
-// while a stop is being dragged the page must not scroll
+document.addEventListener('pointercancel',()=>{if(LP){clearTimeout(LP.t);LP=null}if(DRAG){DRAG.to=DRAG.k;dragEnd()}});
+// while a stop is being dragged the page must not scroll under the finger (the edge scroll does it instead)
 vis.addEventListener('touchmove',e=>{if(DRAG&&e.cancelable)e.preventDefault()},{passive:false});
-vis.addEventListener('contextmenu',e=>{if(e.target.closest('.tl li button,.tle'))e.preventDefault()});
+vis.addEventListener('contextmenu',e=>{if(e.target.closest('.tl li'))e.preventDefault()});
+// a tap outside the day line also ends editing
+document.addEventListener('pointerdown',e=>{if(EDITK&&!home.hidden&&!vis.contains(e.target))editOff()},true);
 function draw(){drawWeek();drawVisits()}
 
 /* full-screen pages over home: add a visit (day, then park), edit a visit */
@@ -6161,14 +6162,13 @@ function say(t,btn,fn){$('hToastT').textContent=t;const b=$('hToastB');b.textCon
 $('hToastB').onclick=()=>{hToast.classList.remove('show');const f=toastFn;toastFn=null;if(f)f()};
 swipeAway(hToast,{dir:'down',onClose:()=>hToast.classList.remove('show')});
 vis.addEventListener('click',e=>{if(LPX){LPX=false;e.preventDefault();return}const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.editdone){editOff();return}
   if(b.dataset.x!==undefined&&M&&M.dropStopAt){const li=b.closest('li'),name=li?li.querySelector('b').textContent:'',undo=M.dropStopAt(+b.dataset.x);buzz();draw();if(undo)say(`Removed ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()});return}
-  if(EDITD!==null)return;if(b.dataset.open&&b.dataset.fit&&M&&M.openFit){const v=PARKVISITS.find(V,b.dataset.open);if(v){M.openDay(v.date);M.openFit(true)}}else if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
-$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){WK=addDay(WK,7*b.dataset.wk);drawWeek()}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITD=null}SEL=b.dataset.day;draw()}});
+  if(EDITK)return;if(b.dataset.open&&b.dataset.fit&&M&&M.openFit){const v=PARKVISITS.find(V,b.dataset.open);if(v){M.openDay(v.date);M.openFit(true)}}else if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
+$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){WK=addDay(WK,7*b.dataset.wk);drawWeek()}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw()}});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
 function showHome(){document.documentElement.classList.remove('boot');const was=home.hidden;home.hidden=false;if(was)tlBuild();draw();if(M&&M.arOn)M.arClose();document.title='Park Days'}
-function showMap(){EDITD=null;DRAG=null;document.documentElement.classList.remove('boot');const was=!home.hidden;home.hidden=true;hidePage();hToast.classList.remove('show');if(was&&M&&M.resetView){M.resetView();if(M.fitPrompt)setTimeout(()=>{try{M.fitPrompt()}catch(e){}},500)}document.title=(PK&&PK.shortName||'Park')+' day map'}
+function showMap(){EDITK=null;DRAG=null;document.documentElement.classList.remove('boot');const was=!home.hidden;home.hidden=true;hidePage();hToast.classList.remove('show');if(was&&M&&M.resetView){M.resetView();if(M.fitPrompt)setTimeout(()=>{try{M.fitPrompt()}catch(e){}},500)}document.title=(PK&&PK.shortName||'Park')+' day map'}
 function openVisit(v){if(!v)return;if(!parkOf(v.park).map){say(`${parkOf(v.park).short}'s map isn't in this version yet.`);return}
   if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap();if(M)M.openDay(v.date)}
 function goHome(){if(history.state&&history.state.v==='map'&&location.hash==='#map')history.back();else{history.replaceState(null,'',location.pathname+location.search);showHome()}}
