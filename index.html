@@ -521,10 +521,14 @@ body{background:var(--bg)}
 .hpage.quiet{transition:none}
 /* Home: one stop in edit mode (long-press): light border, a small shake, an x; it can be dragged along the day line */
 .tl li[data-k]{position:relative}
-.tl li.ed>button[data-stop]{border-radius:20px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--act) 70%,transparent);background:color-mix(in srgb,var(--act) 8%,transparent);animation:tlShake .5s ease-in-out infinite alternate;touch-action:none;user-select:none;-webkit-user-select:none}
-.tl li.ed .tlx{position:absolute;right:0;top:4px;z-index:4;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#8e8e93;display:grid;place-items:center}
+.tl li.ed>button[data-stop]{animation:tlShake .5s ease-in-out infinite alternate;touch-action:none}
+.tl li.ed>button[data-stop]::before{content:'';position:absolute;left:66px;right:0;top:-6px;bottom:-6px;border-radius:30px;border:1.5px solid color-mix(in srgb,var(--act) 65%,transparent);background:color-mix(in srgb,var(--act) 7%,transparent);pointer-events:none}
+.tl li[data-k]>button[data-stop]{user-select:none;-webkit-user-select:none}
+.tl li.ed .tlx{position:absolute;right:2px;top:2px;z-index:4;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#8e8e93;display:grid;place-items:center}
 .tl li.drag{z-index:5}
-.tl li.drag>button[data-stop]{animation:none;background:var(--card);box-shadow:0 0 0 1.5px var(--act),0 14px 30px rgba(0,0,0,.35)}
+.tl li.drag>button[data-stop]{animation:none}
+.tl li.drag>button[data-stop]::before{background:var(--card);border-color:var(--act);box-shadow:0 14px 30px rgba(0,0,0,.35);z-index:-1}
+.tl li.drag>button[data-stop]{isolation:isolate}
 .tl li.drag .tlx{display:none}
 .tl .tldrop{position:absolute;left:52px;right:8px;height:3px;border-radius:2px;background:var(--act);z-index:4;pointer-events:none;display:none}
 .tl li[data-k]>button[data-stop]{-webkit-touch-callout:none}
@@ -5731,7 +5735,7 @@ function dayBack(b){SETUP=Object.assign({},SETUP,{rides:b.rides,adds:b.adds,keep
 function moveStopTo(k,to){if(!(k>0&&to>0&&k<STOPS.length&&to<STOPS.length)||k===to||DONE[k]!==undefined)return null;const before=daySnap();
   const ids=STOPS.map(st=>st.id),[id]=ids.splice(k,1);ids.splice(to,0,id);const undone=ids.slice(1).filter(x=>DONEID[x]===undefined),at=undone.indexOf(id);
   // an own stop pinned after another follows its new neighbour
-  const prev=ids[to-1],adds=(SETUP.adds||[]).map(x=>x.id===id&&x.after!==undefined?Object.assign({},x,{after:prev}):x);
+  const prev=ids[to-1],adds=(SETUP.adds||[]).map(x=>x.id===id&&x.after!==undefined?Object.assign({},x,{after:prev}):x.id!==id&&x.after===prev&&ids.indexOf(x.id)>to?Object.assign({},x,{after:id}):x);
   SETUP=Object.assign({},SETUP,{adds,keep:undone.slice(0,at+1)});GOFIRST=null;applyAdds();saveSetup();PLANINFO.next=undefined;replan();render();
   return ()=>dayBack(before)}
 function dropStopAt(k){if(!(k>0&&k<STOPS.length)||DONE[k]!==undefined)return null;const c=STOPS[k],id=c.id,before=daySnap();
@@ -6061,10 +6065,13 @@ const tlBuild=()=>{TLA0=performance.now()};
    border, shakes a little and gets an x; drag it up or down the day line to move it (the line scrolls at its edges),
    or tap x to remove it. The rest of the day re-plans around the change, with Undo. A tap anywhere else, Back or
    another day ends it. */
-let EDITK=null,DRAG=null,LP=null,LPX=false;
+let EDITK=null,DRAG=null,LP=null,LPX=false,LP0y=0;
 const IX='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M8.5 8.5l7 7M15.5 8.5l-7 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>';
 function editOff(){if(!EDITK)return false;EDITK=null;DRAG=null;draw();return true}
-function editOn(d,k){EDITK={d,k};buzz();draw();return vis.querySelector(`.tl li.ed`)}
+function editOn(d,k){const old=vis.querySelector('.tl li.ed');if(old){old.classList.remove('ed');const x=old.querySelector('.tlx');if(x)x.remove()}
+  EDITK={d,k};buzz();const li=vis.querySelector(`.tl li[data-k="${k}"]`);if(!li){draw();return vis.querySelector('.tl li.ed')}
+  li.classList.add('ed');const b=li.querySelector('button[data-stop]'),nm=b?b.querySelector('.tx b').textContent:'';
+  li.insertAdjacentHTML('afterbegin',`<button type="button" class="tlx" data-x="${k}" aria-label="Remove ${esc(nm)}">${IX}</button>`);return li}
 // stops a dragged stop can go between: not the arrival, not finished ones, not the ones that don't fit
 const dropRows=()=>[...vis.querySelectorAll('.tl li[data-k]')].filter(li=>+li.dataset.k>0&&!li.classList.contains('dn')&&!li.classList.contains('nf'));
 function dragStart(li,y){if(!li)return;const ol=li.closest('ol');let mk=ol.querySelector('.tldrop');if(!mk){mk=document.createElement('i');mk.className='tldrop';mk.setAttribute('aria-hidden','true');ol.appendChild(mk)}
@@ -6089,8 +6096,8 @@ vis.addEventListener('pointerdown',e=>{if(e.button)return;const y=e.clientY,x=e.
     if(ed){e.preventDefault();LPX=true;dragStart(ed,y);return}
     LPX=true;editOff();return}
   const b=e.target.closest('.tl li button[data-stop]');if(!b||+b.dataset.stop===0||b.closest('li.dn,li.nf'))return;
-  clearTimeout(LP&&LP.t);LP={x,y,t:setTimeout(()=>{const v=PARKVISITS.find(V,b.dataset.open);LP=null;if(!v)return;LPX=true;const sy=vis.scrollTop,li=editOn(v.date,+b.dataset.stop);vis.scrollTop=sy;if(li)dragStart(li,y)},480)}});
-document.addEventListener('pointermove',e=>{if(LP&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP=null}if(DRAG)dragMove(e.clientY)});
+  clearTimeout(LP&&LP.t);LP={x,y,t:setTimeout(()=>{const v=PARKVISITS.find(V,b.dataset.open);LP=null;if(!v)return;LPX=true;const li=editOn(v.date,+b.dataset.stop);if(li)dragStart(li,LP0y)},480)};LP0y=y});
+document.addEventListener('pointermove',e=>{if(LP&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP=null}if(DRAG)dragMove(e.clientY)},{passive:true});
 document.addEventListener('pointerup',()=>{if(LP){clearTimeout(LP.t);LP=null}if(DRAG)dragEnd();if(LPX)setTimeout(()=>{LPX=false},60)});
 document.addEventListener('pointercancel',()=>{if(LP){clearTimeout(LP.t);LP=null}if(DRAG){DRAG.to=DRAG.k;dragEnd()}});
 // while a stop is being dragged the page must not scroll under the finger (the edge scroll does it instead)
