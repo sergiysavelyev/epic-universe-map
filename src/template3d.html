@@ -522,16 +522,17 @@ body{background:var(--bg)}
 /* Home: one stop in edit mode (long-press): light border, a small shake, an x; it can be dragged along the day line */
 .tl li[data-k]{position:relative}
 .tl li.ed>button[data-stop]{animation:tlShake .5s ease-in-out infinite alternate;touch-action:none}
-.tl li.ed>button[data-stop]::before{content:'';position:absolute;left:-4px;right:0;top:-6px;bottom:-6px;border-radius:30px;border:1.5px solid color-mix(in srgb,var(--act) 65%,transparent);background:color-mix(in srgb,var(--act) 7%,transparent);pointer-events:none}
+.tl li.ed>button[data-stop]::before{content:'';position:absolute;left:2px;right:2px;top:-6px;bottom:-6px;border-radius:30px;border:1.5px solid color-mix(in srgb,var(--act) 65%,transparent);background:color-mix(in srgb,var(--act) 7%,transparent);pointer-events:none}
 .tl li[data-k]>button[data-stop]{user-select:none;-webkit-user-select:none}
-.tl li.ed .tlx{position:absolute;right:2px;top:2px;z-index:4;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#8e8e93;display:grid;place-items:center}
+.tl li.ed .tx{padding-right:44px}
+.tl li.ed .tlx{position:absolute;right:4px;top:0;z-index:4;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:#8e8e93;display:grid;place-items:center}
 .tl li.drag{z-index:5}
 .tl li.drag>button[data-stop]{animation:none}
 .tl li.drag>button[data-stop]::before{background:var(--card);border-color:var(--act);box-shadow:0 14px 30px rgba(0,0,0,.35);z-index:-1}
 .tl li.drag>button[data-stop]{isolation:isolate}
 .tl li.drag .tlx{display:none}
 .tl li[data-k]>button[data-stop]{-webkit-touch-callout:none}
-@keyframes tlShake{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+@keyframes tlShake{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
 @media (prefers-reduced-motion:reduce){.tl li.ed>button[data-stop]{animation:none}}
 .hpage[hidden]{display:none}
 .hpage .pin{max-width:560px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px calc(max(20px,env(safe-area-inset-bottom)) + 12px)}
