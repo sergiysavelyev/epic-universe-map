@@ -1,4 +1,4 @@
-# Put a stop where you want it in the day: My day > Extra stops > Add a stop > search > Where in your day.
+# Put a stop where you want it in the day: My day > Extra stops > Add a stop > search > Where in your day (it stays listed under Extra stops).
 # Also: the day list's Add a stop row, My day opened from Home (no map), food unselect, Home first at start.
 # Run from tests/ with the site served at :8765.
 import asyncio,datetime,sys
