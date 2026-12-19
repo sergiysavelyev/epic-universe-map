@@ -1738,6 +1738,10 @@ function singleState(s,ci,bid,now){const sr=srFor(ci,bid);if(!sr)return;const F=
    Smart standby times every ride with its regular line; the Express plan uses the pack's Express minutes (expressMin, an
    estimate) for the first ride on each covered ride and the regular line for the rest. When the stops don't all fit before
    close, the plan keeps as many as it can and lists the rest as not fitting until the visitor picks what to skip. */
+const SPLIT_MIN=15,WALK_COST=0.5,AREAC={};
+/* the land a stop is in: where it stands on the map (OSM land outlines), else its attraction's land in the pack */
+function stopArea(ci){const c=CSTOPS[ci];if(!c)return null;const k=c.id+'@'+(c.xy||[]).join(',');if(k in AREAC)return AREAC[k];
+  let a='';try{if(c.xy)a=packLand(c.xy[0],c.xy[1])}catch(e){}if(!a){const at=ATTR[c.ref||c.id];a=at&&at.land||''}return AREAC[k]=a||null}
 function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk();const PS=PLANSETUP.planStart({date:VDAY.date,today:TODAY(),now,open:OPEN,close:CLOSE,arrive:arriveMin()}),T0=PS.t0;const XP=MODE!=='standby';const crowd=crowdLevel();const walkF=crowd&&crowd>7?1.12:1;
   const doneIds=Object.keys(DONEID).filter(id=>CIDX[id]!==undefined).sort((a,b)=>DONEID[a]-DONEID[b]);const doneSet=new Set(doneIds.map(id=>CIDX[id]));doneSet.add(0);
   const last=doneIds.length?CIDX[doneIds[doneIds.length-1]]:0;let from=W[last];let fromLabel=CSTEPS[last].short;
@@ -1756,7 +1760,10 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk
   const prefix=(GOFIRST&&DONEID[GOFIRST]===undefined&&CIDX[GOFIRST]!==undefined?[GOFIRST]:[]).concat(SETUP.keep||[]).map(id=>CIDX[id]).filter(ci=>ci!==undefined);
   // stops the visitor locked in place (Home: long-press a stop, then the lock)
   const locks=Object.keys(SETUP.locks||{}).map(id=>({k:CIDX[id],before:(SETUP.locks[id]||[]).map(b=>CIDX[b]).filter(ci=>ci!==undefined)})).filter(l=>l.k!==undefined&&todo.includes(l.k));
-  const po={todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,close:CLOSE,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next,risk,stormMin:40,startKey:last,prefix,locks,keep:prefix.concat(fitAck().map(id=>CIDX[id]).filter(ci=>ci!==undefined))};
+  // keep each land's stops together: leaving a land with stops still to do there and coming back later counts as
+  // SPLIT_MIN extra minutes, and every walking minute as WALK_COST more, so the plan only crosses the park again when
+  // the lines really pay for it (Sergiy 2026-12-19). Pack lands marked hub (a central area you cross anyway) are free.
+  const po={todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,area:stopArea,hubs:(PACK.lands||[]).filter(l=>l.hub).map(l=>l.id),splitMin:SPLIT_MIN,walkCost:WALK_COST,close:CLOSE,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next,risk,stormMin:40,startKey:last,prefix,locks,keep:prefix.concat(fitAck().map(id=>CIDX[id]).filter(ci=>ci!==undefined))};
   // fit the day into park hours (not once today's park has closed); stops the visitor chose to keep are never left out
   const useFit=!(PS.live&&now>=CLOSE);
   const best=useFit?PLANNER.fit(po):PLANNER.plan(po),nofit=useFit?best.drop.slice().reverse():[];

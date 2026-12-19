@@ -71,6 +71,13 @@ const PLANNER = (function () {
    *   startKey                where the visitor is now (the last done stop), for stops pinned right after it
    *   prefix: [key]           optional order the plan must start with (the visitor arranged these); a stop in it that is
    *                           closed for now (availFrom ahead) may slide later, the rest keep their order
+   *   area: key => id|null    the land a stop is in (null: none, like a meal or an own stop; those don't count)
+   *   hubs: [id]              lands you cross anyway to go between the others (a central hub): leaving one is free
+   *   splitMin                minutes it counts as to leave a land while stops in it are still to do and come back
+   *                           later (default 0); with walkCost it keeps each land's stops together unless the lines
+   *                           really pay for the extra walk (Sergiy 2026-12-19: less walking between lands)
+   *   walkCost                extra minutes counted per minute walked, on top of the time itself (default 0)
+   *                           Both are only preferences: they choose the order but never change the times in det.
    *   locks: [{ k, before }]  stops the visitor locked in place: stop k always comes after exactly as many stops as are
    *                           still to do in `before` (the stops that were ahead of it when it was locked or last moved
    *                           by hand). Nothing moves a locked stop: not live waits, a ride going down, Go next or
@@ -165,21 +172,34 @@ const PLANNER = (function () {
       // a pinned stop that couldn't go straight after its anchor (it had to wait for the stop it follows) is free after that
       return todo.filter(k => !seq.includes(k) && ready(seq, k) && (!pinned.has(k) || (seq.includes(anchorOf.get(k)) && seq[seq.length - 1] !== anchorOf.get(k)) || anchorOf.get(k) === o.startKey && seq.length > 0));
     };
-    let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, h: 0, det: [] }]; const B = o.beam || 260;
+    // walking preferences (soft cost `wp`, kept apart from `pen` so finish times and penalties stay what they are)
+    const areaOf = typeof o.area === 'function' ? o.area : () => null, hubs = new Set(o.hubs || []);
+    const splitMin = o.splitMin || 0, walkCost = o.walkCost || 0;
+    const AR = new Map(todo.map(k => [k, areaOf(k)]));
+    if (o.startKey !== undefined && !AR.has(o.startKey)) AR.set(o.startKey, areaOf(o.startKey));
+    const prefer = (s, k, e, seq) => {
+      let c = e.walk * walkCost;
+      const to = AR.get(k), at = s.area;
+      // (not for the visitor's own order: they chose where to walk)
+      if (splitMin && to && at && to !== at && !hubs.has(at) && !pre.includes(k) && todo.some(j => AR.get(j) === at && !seq.includes(j))) c += splitMin;
+      return c;
+    };
+    const cost = b => b.t + b.pen + b.wp + b.h;
+    let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, wp: 0, h: 0, det: [], area: AR.get(o.startKey) || null }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {
       const nb = [];
       for (const s of beam) for (const k of allowed(s.seq, s.t)) {
         if (s.seq.includes(k)) continue;
         const e = evalStep(s.pos, s.t, k, s.seq.length === 0); const seq = s.seq.concat(k);
-        nb.push({ seq, t: e.end, pos: k, pen: s.pen + e.pen, h: rest(seq, e.end), det: s.det.concat(e) });
+        nb.push({ seq, t: e.end, pos: k, pen: s.pen + e.pen, wp: s.wp + prefer(s, k, e, seq), h: rest(seq, e.end), det: s.det.concat(e), area: AR.get(k) || s.area });
       }
-      nb.sort((a, b) => (a.t + a.pen + a.h) - (b.t + b.pen + b.h)); beam = nb.slice(0, B);
+      nb.sort((a, b) => cost(a) - cost(b)); beam = nb.slice(0, B);
     }
-    let best = beam[0] || { seq: [], det: [], t: o.T0, pen: 0 };
+    let best = beam[0] || { seq: [], det: [], t: o.T0, pen: 0, wp: 0 };
     // stability: keep the current next stop unless switching saves 8+ minutes
     if (o.keepNext !== undefined && best.seq.length && best.seq[0] !== o.keepNext && todo.includes(o.keepNext)) {
-      const keep = beam.filter(b => b.seq[0] === o.keepNext).sort((a, b) => (a.t + a.pen) - (b.t + b.pen))[0];
-      if (keep && (keep.t + keep.pen) - (best.t + best.pen) < 8) best = keep;
+      const keep = beam.filter(b => b.seq[0] === o.keepNext).sort((a, b) => (a.t + a.pen + a.wp) - (b.t + b.pen + b.wp))[0];
+      if (keep && (keep.t + keep.pen + keep.wp) - (best.t + best.pen + best.wp) < 8) best = keep;
     }
     return { seq: best.seq, det: best.det };
   }

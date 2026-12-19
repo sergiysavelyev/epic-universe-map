@@ -269,3 +269,21 @@ test('lockGain: says how much sooner the day ends with a lock off, or null when 
   assert.equal(P.lockGain({ ...o, locks: [{ k: 'a', before: [] }] }), null);
   assert.equal(P.lockGain(o), null);
 });
+
+test('stops in one land stay together unless the lines really pay for walking back (splitMin, hubs)', () => {
+  // the visitor starts in land a; a2's line is long until 630; b1, b2 are 650 m (10 min) away in land b
+  const Y = { s: 0, a1: 0, a2: 0, b1: 650, b2: 650 }, d = (p, q) => Math.abs(Y[p] - Y[q]);
+  const area = k => k === 's' ? 'a' : k[0];
+  const mk = w => ({ a1: { typ: 0, dur: 5 }, a2: { fc: [[600, w], [628, w], [632, 4], [900, 4]], dur: 5 }, b1: { typ: 0, dur: 5 }, b2: { typ: 0, dur: 5 } });
+  const o = w => ({ ...base, todo: ['a1', 'a2', 'b1', 'b2'], st: mk(w), from: k => Y[k], walk: d, startKey: 's' });
+  // finishing soonest alone walks to b and back for a 6-minute gain
+  assert.deepEqual(P.plan(o(20)).seq, ['b1', 'b2', 'a1', 'a2']);
+  // with splitMin the plan finishes land a first; times are still the real ones
+  const g = P.plan({ ...o(20), area, splitMin: 15 });
+  assert.deepEqual(g.seq, ['a1', 'a2', 'b1', 'b2']); assert.equal(g.det[3].end, 650); assert.ok(g.det.every(x => x.pen === 0));
+  // a hub land can be left and come back to for free
+  assert.deepEqual(P.plan({ ...o(20), area, splitMin: 15, hubs: ['a'] }).seq, ['b1', 'b2', 'a1', 'a2']);
+  // a 26-minute gain is still worth the walk back
+  assert.deepEqual(P.plan({ ...o(40), area, splitMin: 15 }).seq.slice(-1), ['a2']);
+  assert.notDeepEqual(P.plan({ ...o(40), area, splitMin: 15 }).seq, ['a1', 'a2', 'b1', 'b2']);
+});

@@ -152,7 +152,8 @@
   "lands": [
     {
       "id": "celestial",
-      "name": "Celestial Park"
+      "name": "Celestial Park",
+      "hub": true
     },
     {
       "id": "berk",
