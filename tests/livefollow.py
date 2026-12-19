@@ -62,6 +62,12 @@ async def main():
         await pg.clock.fast_forward(5000);await ctx.set_geolocation(dict(await pg.evaluate(f"__map.toLL({q[0]+1},{q[1]})"),accuracy=6));await pg.wait_for_timeout(2000)
         lp3=await pg.evaluate(f"__map.legPath({k-1})");g3=await pg.evaluate("[__map.S.gps.x,__map.S.gps.y]");print('re-routed from',lp3[0],'you',g3)
         check(math.dist(lp3[0],g3)<25 and math.dist(lp3[-1],full[-1])<20,'off the line: a new route from where you are to the same stop')
+        # at the stop (within 25 m): no line at all, even if the paths would loop round to its door
+        e=full[-1];await ctx.set_geolocation(dict(await pg.evaluate(f"__map.toLL({e[0]+12},{e[1]+8})"),accuracy=6));await pg.wait_for_timeout(1500)
+        check(await pg.evaluate(f"__map.legPath({k-1}).length")==0,'at your stop the line is gone')
+        msg=await pg.inner_text('#gpsmsg') if await pg.is_visible('#gpsmsg') else ''
+        check(await pg.evaluate("!!__map.ARRV.key") and "You're at" in msg,'arriving shows rings, a tick and names the stop: '+msg)
+        await pg.screenshot(path='arrived.png')
         # the leg into Security (done) is no longer drawn grey; another stop (not the next) shows its planned walk
         await pg.evaluate(f"__map.pick({k+1})");await pg.wait_for_timeout(500)
         check(await pg.evaluate(f"__map.legPath({k})===__map.LEGS[{k}].path"),'a later stop shows its planned walk, not one from you')

@@ -175,7 +175,14 @@ final class AlertStore {
         long target = phase == 0 ? go : join;
         int prog = phase == 0 ? 0 : phase == 2 || join <= go ? 100 : (int) Math.max(0, Math.min(100, (now - go) * 100 / (join - go)));
         String body = s.optString("t" + phase, "");
-        Notification.Builder b = builder(c, CH_FOLLOW).setContentTitle(s.optString("name")).setContentText(body)
+        String title = s.optString("name");
+        // you have been at this stop a few minutes: the card itself says so (one notice, not a second "At ...?" one)
+        if (s.optString("id").equals(prefs(c).getString("hereId", ""))) {
+            phase = 2; prog = 100;
+            title = String.format(text(cfg, "atTitle", "At %s?"), s.optString("name"));
+            body = text(cfg, "atBody", "Tap Mark done when you're finished here.");
+        }
+        Notification.Builder b = builder(c, CH_FOLLOW).setContentTitle(title).setContentText(body)
                 .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_PROGRESS)
                 .addAction(new Notification.Action.Builder(null, text(cfg, "done", "Mark done"), action(c, ACT_DONE, s.optString("id"), 1)).build())
                 .addAction(new Notification.Action.Builder(null, text(cfg, "stop", "Stop for today"), action(c, ACT_STOP, null, 2)).build());
@@ -264,6 +271,14 @@ final class AlertStore {
     /** "At Stardust Racers?" with Mark done, after a few minutes at the stop. */
     static void postAt(Context c, JSONObject cfg, JSONObject s) {
         String id = s.optString("id"), name = s.optString("name");
+        // the live card is up for this stop: it turns into the "At ...?" notice instead of a second notification
+        prefs(c).edit().putString("hereId", id).apply();
+        JSONObject cur = current(c, cfg);
+        if (live(c, cfg) != null && cur != null && id.equals(cur.optString("id"))) {
+            prefs(c).edit().putString("atId", id).apply();
+            postLive(c);
+            return;
+        }
         Notification n = builder(c, CH_ALERT)
                 .setContentTitle(String.format(text(cfg, "atTitle", "At %s?"), name))
                 .setContentText(text(cfg, "atBody", "Tap Mark done when you're finished here."))

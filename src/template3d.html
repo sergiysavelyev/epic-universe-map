@@ -1219,6 +1219,8 @@ function liveTarget(){const g=S.gps;if(!g||!inPark(g.x,g.y)||g.acc>60)return nul
   return {key:'s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(','),xy:STOPS[S.step].xy}}
 function liveLeg(){const T=liveTarget(),g=S.gps;
   if(!T){if(LIVEL.path||LIVEL.key){LIVEL.key='';LIVEL.st=null;LIVEL.path=null;LIVEL.v++}return}
+  // you are at the stop (Sergiy 2026-12-19: at the show the line still looped round to its door): no line at all
+  if(Math.hypot(g.x-T.xy[0],g.y-T.xy[1])<=Math.max(25,Math.min(g.acc,40))){if(LIVEL.key!==T.key||!LIVEL.path||LIVEL.path.length){LIVEL.key=T.key;LIVEL.st=null;LIVEL.path=[];LIVEL.v++;arrived(T)}return}
   let r=LIVEL.key===T.key&&LIVEL.st?PARKFOLLOW.step(LIVEL.st,g.x,g.y,g.acc):null;
   if(!r&&T.base&&T.base.length>1){LIVEL.st=PARKFOLLOW.start(T.base);LIVEL.key=T.key;LIVEL.at=Date.now();r=PARKFOLLOW.step(LIVEL.st,g.x,g.y,g.acc)}
   // off the line (or a new stop): a fresh route from where you are, at most every 4 s
@@ -1226,6 +1228,19 @@ function liveLeg(){const T=liveTarget(),g=S.gps;
     if(!w||!w.path||w.path.length<2){if(!r){LIVEL.key='';LIVEL.st=null;LIVEL.path=null;LIVEL.v++}return}
     LIVEL.key=T.key;LIVEL.st=PARKFOLLOW.start(w.path);r=PARKFOLLOW.step(LIVEL.st,g.x,g.y,g.acc);if(r.reroute){LIVEL.path=w.path;LIVEL.v++;return}r.moved=true}
   if(r.reroute)return;LIVEL.st=r.st;if(r.moved||!LIVEL.path){LIVEL.path=r.path;LIVEL.v++}}
+/* you got there (Sergiy 2026-12-19: "show some animation or indicator that I arrived"): rings ripple out from the stop
+   for a moment, the phone buzzes once and a notice names the stop; then a ring with a tick stays on it while you are
+   there. Not red (red is your route); with reduced motion the rings don't move. */
+const ARRV={key:'',xy:null,t:0};
+function arrived(T){if(ARRV.key===T.key)return;const nm=S.custom?(S.custom.dest.n||''):String((STEPS[S.step]||{}).short||'').replace(/<[^>]*>/g,'');
+  Object.assign(ARRV,{key:T.key,xy:T.xy.slice(),t:performance.now()});try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
+  if(nm){say(`You're at ${nm}`);sayClear(4000)}kick();req()}
+function arrivedMark(){if(!ARRV.xy||LIVEL.key!==ARRV.key||!LIVEL.path||LIVEL.path.length)return;const s=P(ARRV.xy[0],ARRV.xy[1],0);if(s[0]===-9999)return;
+  const D=2400,el=performance.now()-ARRV.t,col='#1fb8db';ctx.save();
+  if(el<D&&!REDUCED){for(let k=0;k<3;k++){const f=((el/D)*1.6-k*0.28);if(f<0||f>1)continue;ctx.globalAlpha=(1-f)*0.9;ctx.strokeStyle=col;ctx.lineWidth=4*(1-f)+1.5;ctx.beginPath();ctx.arc(s[0],s[1],16+f*70,0,7);ctx.stroke()}req()}
+  // the "you're here" ring with a tick, kept while you are at the stop
+  ctx.globalAlpha=1;ctx.fillStyle='rgba(28,28,30,.85)';ctx.beginPath();ctx.arc(s[0]+20,s[1]-20,11,0,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(s[0]+20,s[1]-20,11,0,7);ctx.stroke();
+  ctx.strokeStyle='#fff';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(s[0]+15,s[1]-20);ctx.lineTo(s[0]+18.5,s[1]-16.5);ctx.lineTo(s[0]+25,s[1]-24);ctx.stroke();ctx.restore()}
 // the path drawn for leg i (into stop i+1), or the route you asked for
 function legPath(i){return !S.custom&&LIVEL.path&&i===S.step-1&&STOPS[S.step]&&LIVEL.key==='s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(',')?LIVEL.path:LEGS[i].path}
 function customPath(){return S.custom&&LIVEL.path&&LIVEL.key==='c'+S.custom.id?LIVEL.path:S.custom.path}
@@ -1496,7 +1511,7 @@ let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;return;/* 
 function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0)}camUpdate();
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();doorMarks();pkMarks();holdMarks();
-  const order=STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);const BB=badges();
+  const order=STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);arrivedMark();const BB=badges();
   if(CAR){const s=P(CAR.x,CAR.y,0);if(s[0]!==-9999){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],13,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],10.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',s[0],s[1]+0.5)}}
   const MB=S.gps?gpsDot():null;labels(PB.concat(BB,DB,MB?[MB]:[]))}
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
@@ -2220,7 +2235,7 @@ const compB=document.getElementById('compass');function comp(){document.getEleme
 let headOn=false,head=null,lastEv=0,oriOn=false;
 function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if((e.absolute||e.type==='deviceorientationabsolute')&&e.alpha!==null)h=360-e.alpha;if(h===null||isNaN(h))return;
   const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=((h+so)%360+360)%360;lastEv=Date.now();
-  if(head===null)head=h;else{const d=((h-head+540)%360)-180;head=(head+d*0.25+360)%360}S.head=head;if(headOn){cam.a=-head*Math.PI/180;comp()}req()}
+  if(head===null)head=h;else{const d=((h-head+540)%360)-180;head=(head+d*0.25+360)%360}S.head=head;if(headOn){cam.a=-head*Math.PI/180;comp();if(follow&&S.gps&&!TW&&inPark(S.gps.x,S.gps.y))camOn(S.gps.x,S.gps.y)}req()}
 function headMode(on){headOn=on;compB.classList.toggle('on',on);compB.setAttribute('aria-pressed',on);navSave();if(!on){cam.a=0;comp();req()}}
 // Find me and the compass stay as you left them, also if the app restarts (Sergiy 2026-12-19)
 function navSave(){try{localStorage.setItem('mapNav',JSON.stringify({head:headOn,follow:typeof follow!=='undefined'&&follow}))}catch(e){}}
@@ -2236,13 +2251,14 @@ const ptrs=new Map();let last=null;
 // double tap: zoom in a little (x1.6), keeping the tapped spot under the finger; glide() is instant with reduced motion
 let dtap=null;function tapZoom(x,y){exploring();const s1=Math.min(9,cam.s*1.6);if(s1<=cam.s+1e-3)return;glide(()=>{camUpdate();const g0=ground(x,y);cam.s=s1;
   for(let k=0;k<2&&g0;k++){camUpdate();const g1=ground(x,y);if(!g1)break;cam.x+=g0.x-g1.x;cam.y+=g0.z-g1.z}camUpdate()})}
-let tap=null;cv.addEventListener('pointerdown',e=>{TW=null;kick();try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=null;tap=ptrs.size===1?{x:e.clientX,y:e.clientY,t:Date.now()}:null});
-cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=10)tap=null;if(!tap&&follow)exploring();const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect();
+// PINCHED: two fingers were down in this gesture (zoom / turn / tilt keeps following you; a one-finger pan ends it)
+let tap=null,PINCHED=false;cv.addEventListener('pointerdown',e=>{TW=null;kick();try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=null;tap=ptrs.size===1?{x:e.clientX,y:e.clientY,t:Date.now()}:null;if(ptrs.size>1)PINCHED=true});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=10)tap=null;if(!tap&&follow&&ptrs.size===1&&!PINCHED)exploring();const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect();
   if(ptrs.size===1){camUpdate();const g0=ground(prev[0]-r.left,prev[1]-r.top),g1=ground(e.clientX-r.left,e.clientY-r.top);if(g0&&g1){cam.x-=g1.x-g0.x;cam.y-=g1.z-g0.z;req()}}
   else if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),an=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),my=(p1[1]+p2[1])/2;
     if(last){const zr=d/last.d,ar=an-last.an,dy=my-last.my;if(Math.abs(zr-1)<0.012&&Math.abs(ar)<0.012&&Math.abs(dy)>0.5){cam.t=Math.max(0,Math.min(1.2,cam.t-dy*0.006));document.getElementById('tilt').textContent=cam.t>0.05?'2D':'3D'}
       else{cam.s=Math.max(0.35,Math.min(9,cam.s*zr));if(!headOn){cam.a+=ar;comp()}}}last={d,an,my};req()}});
-const up=e=>{ptrs.delete(e.pointerId);last=null;if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});let tp=null;if(best<0){let td=1e9;for(const t of TAPS){const b=t.b;if(x>=b[0]-8&&x<=b[2]+8&&y>=b[1]-10&&y<=b[3]+8){const d=Math.hypot(x-(b[0]+b[2])/2,y-(b[1]+b[3])/2);if(d<td){td=d;tp=t}}}}
+const up=e=>{ptrs.delete(e.pointerId);last=null;if(!ptrs.size&&PINCHED){PINCHED=false;if(follow&&S.gps&&inPark(S.gps.x,S.gps.y)){camOn(S.gps.x,S.gps.y);req()}}if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});let tp=null;if(best<0){let td=1e9;for(const t of TAPS){const b=t.b;if(x>=b[0]-8&&x<=b[2]+8&&y>=b[1]-10&&y<=b[3]+8){const d=Math.hypot(x-(b[0]+b[2])/2,y-(b[1]+b[3])/2);if(d<td){td=d;tp=t}}}}
   if(best>0){openPop(best);dtap=null}else if(tp&&openPlacePop(tp)){dtap=null}else if(dtap&&Date.now()-dtap.t<400&&Math.hypot(x-dtap.x,y-dtap.y)<40){dtap=null;tapZoom(x,y)}else dtap={x,y,t:Date.now()}}else dtap=null;tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
@@ -2262,7 +2278,13 @@ const INAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capac
    map yourself (drag, pinch, double tap, picking a stop) stops following right there, with no jump back to you, until
    the next tap on Find me. */
 function setFollow(on){if(on===follow)return;follow=on;locB.classList.toggle('on',on);locB.setAttribute('aria-pressed',on);locSet(on?'Following you':'Find me');navSave()}
-function toMe(){if(!S.gps)return;const x=S.gps.x,y=S.gps.y;glide(()=>{cam.x=x;cam.y=y;cam.s=Math.max(cam.s,2.4)});setFollow(true);req()}
+// Find me zooms to about a city block around you (~90 m across a phone in portrait): close enough to see where you are
+const ME_ZOOM=3.2;
+function toMe(){if(!S.gps)return;const x=S.gps.x,y=S.gps.y;glide(()=>{cam.s=ME_ZOOM;camOn(x,y)});setFollow(true);req()}
+/* where you sit on the screen while the map follows you (Sergiy 2026-12-19): centred across, and about two thirds of the
+   way down the map above the stop card, so more of the way ahead shows (with the compass on, ahead is up) */
+function meAt(){const [PL,PR]=fitPads(),r=barEl.getBoundingClientRect(),bot=LANDQ.matches||!(r.top>0)?H:Math.min(H,r.top);return [PL+(W-PL-PR)/2,bot*0.64]}
+function camOn(x,y){cam.x=x;cam.y=y;if(!W)return;camUpdate();const s=P(x,y,0);if(s[0]===-9999)return;const d=meAt(),g0=ground(s[0],s[1]),g1=ground(d[0],d[1]);if(g0&&g1){cam.x+=g0.x-g1.x;cam.y+=g0.z-g1.z;camUpdate()}}
 // you moved the map yourself: it stays where you put it
 function exploring(){if(follow)setFollow(false);wantMe=false}
 locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no location support.');return}
@@ -2276,7 +2298,7 @@ function startWatch(auto){if(watch!==null||!('geolocation' in navigator))return;
     const inside=inPark(x,y);
     // far away: say it once, for a few seconds; it never comes back after that (Sergiy 2026-12-16: it kept returning)
     if(!inside&&!FARSAID){FARSAID=SAYK+1;say(`You're about ${Math.round(Math.hypot(x-GATE[0],y-GATE[1])/100)/10} km from the park entrance.`);sayClear(5000)}else if(inside&&FARSAID===SAYK)say('');
-    if(wantMe&&(wantMe==='auto'?inGrounds(x,y):inside)){wantMe=false;toMe()}else if(follow&&inside){if(TW&&TW.b){TW.b.x=x;TW.b.y=y}else{cam.x=x;cam.y=y}}
+    if(wantMe&&(wantMe==='auto'?inGrounds(x,y):inside)){wantMe=false;toMe()}else if(follow&&inside&&!TW)camOn(x,y);
     // in the park with Security still open on the map: show your first stop (its walk starts where you are)
     if(S.step===0&&ARRPICK!==VDAY.date&&arrivedIn()){ARRPICK=VDAY.date;const n=nextUndone();if(n>0)pick(n)}
     try{liveLeg()}catch(e){}distText();if(S.custom&&inPark(x,y)&&(!S.custom.gps||Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25)){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok,gps:true});custText()}req()},
@@ -3039,7 +3061,7 @@ function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={get ARRV(){return ARRV},moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>

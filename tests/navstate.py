@@ -50,8 +50,8 @@ async def main():
         check(await pg.get_attribute('#compass','aria-pressed')=='true','compass on')
         await pg.evaluate("HOME.goHome()");await pg.wait_for_timeout(1200)
         await pg.locator('.tl li button[data-stop]').nth(2).click();await pg.wait_for_timeout(2500)
-        c=await pg.evaluate("[__map.cam.x,__map.cam.y]");g=await pg.evaluate("[__map.S.gps.x,__map.S.gps.y]")
-        check(await lab()=='Following you' and math.dist(c,g)<2,'back on the map from Home: still following you')
+        off=await pg.evaluate("__map.meOff()");print('you are',off,'px from your follow spot')
+        check(await lab()=='Following you' and off is not None and off<=3,'back on the map from Home: still following you, low on the map')
         check(await pg.get_attribute('#compass','aria-pressed')=='true','back on the map from Home: compass still on')
         # the app restarts: the compass comes back on
         await pg.reload();await pg.wait_for_timeout(7000);await pg.evaluate("HOME.toMap()");await pg.wait_for_timeout(2500)
