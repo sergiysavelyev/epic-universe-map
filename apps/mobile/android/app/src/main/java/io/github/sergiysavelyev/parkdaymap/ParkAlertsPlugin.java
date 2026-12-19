@@ -31,7 +31,8 @@ import org.json.JSONObject;
  *   notify({title, body})          a tip the web app worked out (shorter line, running late)
  *   takeDone()                     stops marked done from a notification since the last call
  *   keepAwake({on})                screen stays on while the map follows you in the park
- * Events: done {id}, at {id} (app open: show it in the app instead), tick {lat, lon, acc}, stopped.
+ *   takeOpen()                     {id} when the app was opened with Show map (once), else {}
+ * Events: done {id}, at {id} (app open: show it in the app instead), tick {lat, lon, acc}, stopped, open {id}.
  */
 @CapacitorPlugin(
     name = "ParkAlerts",
@@ -221,6 +222,27 @@ public class ParkAlertsPlugin extends Plugin {
         o.put("lon", lon);
         o.put("acc", (double) acc);
         p.emit("tick", o);
+    }
+
+    private static volatile String openId = null;
+
+    /** Show map was tapped (MainActivity): the app opens the map at that stop now, or asks with takeOpen when it starts. */
+    static void openMap(String id) {
+        openId = id;
+        ParkAlertsPlugin p = live;
+        if (p == null) return;
+        JSObject o = new JSObject();
+        o.put("id", id);
+        p.emit("open", o);
+    }
+
+    @PluginMethod
+    public void takeOpen(PluginCall call) {
+        JSObject r = new JSObject();
+        String id = openId;
+        openId = null;
+        if (id != null) r.put("id", id);
+        call.resolve(r);
     }
 
     static void stopped() {

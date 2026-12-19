@@ -152,6 +152,16 @@ final class AlertStore {
         return PendingIntent.getBroadcast(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    static final String EXTRA_MAP = "parkloop.showMap";
+
+    /** Opens the app on the map at stop `id` (Show map on the "X done" notice). The app reads it via takeOpen / "open". */
+    static PendingIntent showMap(Context c, String id) {
+        Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+        if (i == null) i = new Intent(c, MainActivity.class);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP).putExtra(EXTRA_MAP, id == null ? "" : id);
+        return PendingIntent.getActivity(c, 3, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static Notification.Builder builder(Context c, String ch) {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, ch) : new Notification.Builder(c);
         return b.setSmallIcon(R.drawable.ic_stat_parkloop).setColor(ACCENT).setContentIntent(openApp(c));
@@ -332,7 +342,9 @@ final class AlertStore {
         else body = String.format(text(cfg, "next", "Next: %s"), nx.optString("name"));
         Notification.Builder b = builder(c, CH_FOLLOW).setContentTitle(String.format(text(cfg, "doneTitle", "%s done"), name))
                 .setContentText(body).setAutoCancel(true);
-        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(12000);
+        // Show map (Sergiy 2026-12-19): straight to the map with the walk to the next stop
+        if (nx != null) b.addAction(new Notification.Action.Builder(null, text(cfg, "showMap", "Show map"), showMap(c, nx.optString("id"))).build());
+        if (Build.VERSION.SDK_INT >= 26) b.setTimeoutAfter(nx != null ? 60000 : 12000);
         c.getSystemService(NotificationManager.class).notify(ID_DONE, b.build());
     }
 
