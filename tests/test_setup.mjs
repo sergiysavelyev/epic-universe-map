@@ -56,7 +56,7 @@ test('normalize: first run, bad data and a good save', () => {
   assert.equal(r.setup.arrival, PACK.arrival.default);
   assert.equal(r.setup.riderIn, null);
   const ok = P.normalize(PACK, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40 }).setup;
-  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, needs: [], food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, stay: 'helios', adds: [], keep: [], sr: [] });
+  assert.deepEqual(ok, { v: 1, rides: ['mine'], arrival: 'helios', riderIn: 40, needs: [], food: { place: null, slot: 'lunch', at: null, ahead: true }, arriveAt: null, extra: { early: false, late: false }, stay: 'helios', adds: [], keep: [], locks: {}, sr: [] });
   const SR = PACK.singleRider ? PACK.attractions.filter(a => a.singleRider).map(a => a.id) : [];
   assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], single: true }).setup.sr, SR, 'old all-rides switch turns single rider on for every ride that has it');
   assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], single: 'yes' }).setup.sr, []);
@@ -358,4 +358,17 @@ test('where you stay decides early entry and suggests how you arrive', () => {
     { date: '2026-12-20', type: 'EXTRA_HOURS', openingTime: '2026-12-20T09:00:00-05:00', closingTime: '2026-12-20T10:00:00-05:00' }];
   assert.equal(P.hoursFor(PACK, '2026-12-20', sched, P.stayExtra(PACK, 'helios', {}, true)).open, 540);
   assert.equal(P.hoursFor(PACK, '2026-12-20', sched, P.stayExtra(PACK, 'elsewhere', {}, true)).open, 600);
+});
+
+test('locks: lock where it is, unlock, re-lock after a move by hand, and clean what is saved', () => {
+  const order = ['a', 'b', 'c', 'd'];
+  let L = P.lockStop({}, 'c', order);
+  assert.deepEqual(L, { c: ['a', 'b'] }); assert.ok(P.isLocked(L, 'c')); assert.ok(!P.isLocked(L, 'a'));
+  L = P.lockStop(L, 'a', order); assert.deepEqual(L, { c: ['a', 'b'], a: [] });
+  // d moved to the front by hand: the locked stops stay where the new order puts them
+  assert.deepEqual(P.relock(L, ['d', 'a', 'b', 'c']), { c: ['d', 'a', 'b'], a: ['d'] });
+  assert.deepEqual(P.unlockStop(L, 'c'), { a: [] });
+  assert.deepEqual(P.normalizeLocks({ x: ['y', 'x', 'y', 3], bad: 'no', '': [] }), { x: ['y'] });
+  assert.deepEqual(P.normalizeLocks(null), {}); assert.deepEqual(P.normalizeLocks(['a']), {});
+  assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], locks: { mine: [] } }).setup.locks, { mine: [] });
 });

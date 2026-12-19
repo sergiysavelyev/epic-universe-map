@@ -18,6 +18,12 @@
     "y0": -180,
     "_note": "Origin of the map grid (local metres, x east, y south): x = (lon - lon0) * kx - x0. Also where the sun is computed for the map light."
   },
+  "gate": { "xy": [640, 700], "_note": "Map point (local metres) used for \"you are N km from the park entrance\": the main entrance plaza." },
+  "holds": [
+    { "id": "berk-morning", "name": "Entry line", "xy": [557, 525], "dir": [0.39, -0.92], "width": 12, "left": "Early entry", "right": "Regular",
+      "showFrom": -120, "showUntil": 30,
+      "_note": "Where staff hold everyone before the lands open in the morning, on the walk from Celestial Park to the Isle of Berk portal: left lane for early entry guests, right lane for regular admission (left/right facing the portal). Seen by Sergiy at the park on 2026-12-19; the spot is estimated from his screenshot (between the green-roofed kiosk and the portal), so the app labels it as reported, not official. dir = walking direction toward the portal (map metres, x east, y south). Shown from showFrom to showUntil minutes around the regular opening time." }
+  ],
   "live": {
     "provider": "themeparks.wiki",
     "name": "ThemeParks.wiki",

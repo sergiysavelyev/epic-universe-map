@@ -77,7 +77,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, needs: [], food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), stay: defaultStay(pack), adds: [], keep: [], sr: [] };
+    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, needs: [], food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), stay: defaultStay(pack), adds: [], keep: [], locks: {}, sr: [] };
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -154,7 +154,7 @@ const PLANSETUP = (function () {
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
     const stay = normalizeStay(pack, saved.stay, arrival, saved.extra);
     const extra = stayExtra(pack, stay, normalizeExtra(pack, saved.extra), false);
-    return { setup: mealFromAdds(pack, { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra, stay, adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), sr: normalizeSr(pack, saved) }), fresh: false };
+    return { setup: mealFromAdds(pack, { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra, stay, adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), locks: normalizeLocks(saved.locks), sr: normalizeSr(pack, saved) }), fresh: false };
   }
   // Restaurants live under Meal, not extra stops. Older saves (and shared plans) could hold a restaurant as an
   // extra stop next to an open meal break: when the meal has no place yet, the first such restaurant becomes the
@@ -225,6 +225,27 @@ const PLANSETUP = (function () {
    * their meal length and typical line (estimates). */
   /* Smart standby: stops the visitor arranged by putting a stop between two others keep that order at
    * the start of the plan (ids, oldest first; ids no longer in the day are skipped by the planner). */
+  /* Locked stops (Sergiy 2026-12-19: "allow locking certain stops, so they don't get rearranged no matter what"):
+   * { id: [ids of the stops ahead of it] }. The planner keeps it after exactly as many of those as are still to do,
+   * so it moves up as they get done and never moves for anything else. */
+  function normalizeLocks(x) {
+    const out = {}; if (!x || typeof x !== 'object' || Array.isArray(x)) return out;
+    for (const id of Object.keys(x).slice(0, 30)) { if (!id || id.length > 120 || !Array.isArray(x[id])) continue; out[id] = normalizeKeep(x[id]).filter(b => b !== id); }
+    return out;
+  }
+  // lock stop `id` where it is now; order = the day's stop ids still to do, in plan order
+  function lockStop(locks, id, order) {
+    const i = (order || []).indexOf(id); if (i < 0) return Object.assign({}, locks || {});
+    return Object.assign({}, locks || {}, { [id]: order.slice(0, i) });
+  }
+  function unlockStop(locks, id) { const o = Object.assign({}, locks || {}); delete o[id]; return o; }
+  // the visitor arranged the day by hand: every locked stop stays where that order puts it (ids not in it keep theirs)
+  function relock(locks, order) {
+    const o = {}; for (const id of Object.keys(locks || {})) o[id] = (order || []).includes(id) ? order.slice(0, order.indexOf(id)) : locks[id].slice();
+    return o;
+  }
+  const isLocked = (locks, id) => !!(locks && Object.prototype.hasOwnProperty.call(locks, id));
+
   function normalizeKeep(list) { return Array.isArray(list) ? [...new Set(list.filter(x => typeof x === 'string' && x).map(x => x.slice(0, 120)))].slice(0, 60) : []; }
 
   function placeStop(pack, d) {
@@ -533,6 +554,6 @@ const PLANSETUP = (function () {
   }
 
   return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
-    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
+    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, normalizeLocks, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

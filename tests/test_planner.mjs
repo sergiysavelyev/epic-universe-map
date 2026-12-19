@@ -230,3 +230,42 @@ test('plan: a ride that went down slides later in the visitor\'s own order, the 
   const r3 = P.plan({ ...o, st: { ...st, a: { typ: 0, dur: 5 } }, prefix: ['a', 'b', 'c'] });
   assert.deepEqual(r3.seq, ['a', 'b', 'c']);
 });
+
+test('locks: a locked stop keeps its place whatever the waits say; the others plan around it', () => {
+  const st = { a: { typ: 0, dur: 5 }, b: { typ: 0, dur: 5 }, c: { typ: 0, dur: 5 } };
+  const o = { ...base, todo: ['a', 'b', 'c'], st, from: k => X[k], walk: dist };
+  assert.deepEqual(P.plan(o).seq, ['a', 'b', 'c']);
+  // c locked first (nothing was ahead of it): it goes first even though it is farthest
+  assert.deepEqual(P.plan({ ...o, locks: [{ k: 'c', before: [] }] }).seq, ['c', 'b', 'a']);
+  // a locked after b and c: last
+  assert.deepEqual(P.plan({ ...o, locks: [{ k: 'a', before: ['b', 'c'] }] }).seq, ['b', 'c', 'a']);
+  // once a stop ahead of it is done (not to do any more) it moves up one place
+  assert.deepEqual(P.plan({ ...o, todo: ['a', 'b'], locks: [{ k: 'a', before: ['b', 'c'] }] }).seq, ['b', 'a']);
+  // a lock wins over the visitor's prefix, a Go next and a ride that is down for now
+  assert.deepEqual(P.plan({ ...o, prefix: ['b'], locks: [{ k: 'a', before: [] }] }).seq.slice(0, 2), ['a', 'b']);
+  const down = { ...st, a: { typ: 0, dur: 5, availFrom: 700 } };
+  const r = P.plan({ ...o, st: down, locks: [{ k: 'a', before: [] }] });
+  assert.equal(r.seq[0], 'a'); assert.equal(r.det[0].start, 700);
+  // two locks never share a slot, and no slot is past the end
+  const s2 = P.lockSlots([{ k: 'a', before: [] }, { k: 'b', before: [] }, { k: 'c', before: ['x', 'y', 'z', 'a', 'b'] }], ['a', 'b', 'c']);
+  assert.deepEqual([...s2.at.entries()], [[0, 'a'], [1, 'b'], [2, 'c']]);
+});
+
+test('locks: fit never leaves a locked stop out', () => {
+  const st = { a: { typ: 0, dur: 60 }, b: { typ: 0, dur: 200 }, c: { typ: 0, dur: 60 } };
+  const o = { ...base, T0: 1100, todo: ['a', 'b', 'c'], st, from: () => 0, walk: () => 0 };
+  assert.ok(P.fit(o).drop.includes('b'));
+  const r = P.fit({ ...o, locks: [{ k: 'b', before: [] }] });
+  assert.ok(!r.drop.includes('b')); assert.equal(r.seq[0], 'b');
+});
+
+test('lockGain: says how much sooner the day ends with a lock off, or null when the lock costs little', () => {
+  const st = { a: { typ: 0, dur: 5 }, b: { typ: 0, dur: 5 }, c: { typ: 0, dur: 5 } };
+  const o = { ...base, todo: ['a', 'b', 'c'], st, from: k => X[k], walk: dist };
+  // c first means walking 1300 m out and all the way back: 20 min more than a, b, c
+  const g = P.lockGain({ ...o, locks: [{ k: 'c', before: [] }] });
+  assert.equal(g.k, 'c'); assert.equal(g.save, 20); assert.equal(g.fits, 0); assert.deepEqual(g.seq, ['a', 'b', 'c']);
+  // the lock is already where the plan would put it: no tip
+  assert.equal(P.lockGain({ ...o, locks: [{ k: 'a', before: [] }] }), null);
+  assert.equal(P.lockGain(o), null);
+});

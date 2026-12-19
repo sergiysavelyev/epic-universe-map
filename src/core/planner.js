@@ -71,6 +71,10 @@ const PLANNER = (function () {
    *   startKey                where the visitor is now (the last done stop), for stops pinned right after it
    *   prefix: [key]           optional order the plan must start with (the visitor arranged these); a stop in it that is
    *                           closed for now (availFrom ahead) may slide later, the rest keep their order
+   *   locks: [{ k, before }]  stops the visitor locked in place: stop k always comes after exactly as many stops as are
+   *                           still to do in `before` (the stops that were ahead of it when it was locked or last moved
+   *                           by hand). Nothing moves a locked stop: not live waits, a ride going down, Go next or
+   *                           the fit, which never leaves it out either. The other stops are planned around it.
    * }
    * A stop whose state has `follows: key` comes some time after that stop (a ride's second go after its first), if both are to do.
    * A stop whose state has `after: key` is pinned: it comes straight after that stop (the visitor put it
@@ -137,12 +141,20 @@ const PLANNER = (function () {
       let c = a, loop = false; for (let n = 0; n < todo.length && c !== undefined; n++) { if (c === k) { loop = true; break; } c = st[c] ? st[c].after : undefined; }
       if (!loop) glue.set(a, k);
     }
+    const LK = lockSlots(o.locks, todo), lockAt = LK.at, locked = LK.locked;
+    for (const [a, f] of [...glue]) if (locked.has(f)) glue.delete(a);
     const pinned = new Set(glue.values());
-    const pre = (o.prefix || []).filter((k, i, a) => todo.includes(k) && !pinned.has(k) && a.indexOf(k) === i);
+    const pre = (o.prefix || []).filter((k, i, a) => todo.includes(k) && !pinned.has(k) && !locked.has(k) && a.indexOf(k) === i);
     const anchorOf = new Map([...glue].map(([a, f]) => [f, a]));
     // a stop that follows another (a repeat ride after the first ride) waits until that stop is in the day
     const ready = (seq, k) => !(st[k].follows !== undefined && st[k].follows !== k && todo.includes(st[k].follows) && !seq.includes(st[k].follows));
     const allowed = (seq, t) => {
+      // a locked stop takes its own place in the order, whatever else would want it
+      const lk = lockAt.get(seq.length); if (lk !== undefined && !seq.includes(lk)) return [lk];
+      const out = free(seq, t).filter(k => !locked.has(k));
+      return out.length ? out : todo.filter(k => !seq.includes(k) && !locked.has(k)).concat(todo.filter(k => !seq.includes(k) && locked.has(k))).slice(0, 1);
+    };
+    const free = (seq, t) => {
       const last = seq.length ? seq[seq.length - 1] : o.startKey, f = glue.get(last);
       if (f !== undefined && !seq.includes(f) && ready(seq, f)) return [f];
       // the visitor's order: the next stop in it, and while that one is closed for now (availFrom still ahead), the ones
@@ -172,6 +184,40 @@ const PLANNER = (function () {
     return { seq: best.seq, det: best.det };
   }
 
+  /* Where each locked stop goes: { at: Map(slot -> key), locked: Set(key) }. A stop's slot is how many of its `before`
+   * stops are still to do; two locks never share a slot (the later one moves one on), and no slot is past the end. */
+  function lockSlots(locks, todo) {
+    const at = new Map(), locked = new Set(), n = todo.length;
+    const L = (locks || []).filter(x => x && todo.includes(x.k)).filter((x, i, a) => a.findIndex(y => y.k === x.k) === i)
+      .map(x => ({ k: x.k, s: (x.before || []).filter((b, i, a) => b !== x.k && todo.includes(b) && a.indexOf(b) === i).length }))
+      .sort((a, b) => a.s - b.s);
+    for (let i = 0; i < L.length; i++) L[i].s = Math.max(L[i].s, i ? L[i - 1].s + 1 : 0);
+    for (let i = L.length - 1; i >= 0; i--) L[i].s = Math.min(L[i].s, i < L.length - 1 ? L[i + 1].s - 1 : n - 1);
+    for (const x of L) { at.set(x.s, x.k); locked.add(x.k); }
+    return { at, locked };
+  }
+
+  /* Better options with locks on: for each locked stop, the same day planned with that one lock off. Returns the
+   * best gain { k, save (minutes the day finishes sooner), fits (more stops that fit before close), seq, det } or
+   * null when no lock costs at least `min` minutes (default 10) or a stop. Uses fit() when o.useFit !== false. */
+  function lockGain(o, min) {
+    min = min === undefined ? 10 : min;
+    if (!o.locks || !o.locks.length) return null;
+    const run = x => o.useFit === false ? Object.assign(plan(x), { drop: [] }) : fit(x);
+    const end = r => r.det.length ? r.det[r.det.length - 1].end : o.T0, pen = r => r.det.reduce((a, d) => a + d.pen, 0);
+    const lo = Object.assign({}, o, { beam: Math.min(o.beam || 260, 160) }), base = run(lo);
+    let best = null;
+    for (const l of o.locks) {
+      if (!o.todo.includes(l.k)) continue;
+      const keep = (o.keep || []).filter(k => k !== l.k);
+      const r = run(Object.assign({}, lo, { locks: o.locks.filter(x => x !== l), keep, prefix: (o.prefix || []).filter(k => k !== l.k) }));
+      const fits = base.drop.length - r.drop.length, save = Math.round(end(base) - end(r));
+      const ok = fits > 0 || (fits === 0 && save >= min && pen(r) <= pen(base) + 1);
+      if (ok && (!best || fits > best.fits || (fits === best.fits && save > best.save))) best = { k: l.k, save, fits, seq: r.seq, det: r.det };
+    }
+    return best;
+  }
+
   /* Fit the day into the park's hours: plan every stop, and while the plan still ends after close, leave one stop out and
    * plan again. The stop left out is the shortest one that wins all the time back on its own, else the longest one,
    * so as few stops as possible are left out. Each stop's cost is the time it adds where it sits (walk, line, ride).
@@ -183,7 +229,7 @@ const PLANNER = (function () {
    * and over: minutes the kept stops still run past close (0 when the day fits).
    */
   function fit(o) {
-    const keep = new Set(o.keep || []), grace = o.grace || 0, drop = [];
+    const keep = new Set((o.keep || []).concat((o.locks || []).map(x => x.k))), grace = o.grace || 0, drop = [];
     let todo = o.todo.slice(), r = plan(o);
     for (let n = 0; n < o.todo.length; n++) {
       const end = r.det.length ? r.det[r.det.length - 1].end : o.T0, over = end - o.close - grace;
@@ -233,6 +279,6 @@ const PLANNER = (function () {
     return t < o.close ? Math.round(t) : null;
   }
 
-  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, stormRisk, expectBack };
+  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, lockSlots, lockGain, stormRisk, expectBack };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANNER;

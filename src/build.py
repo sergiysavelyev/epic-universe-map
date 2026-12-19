@@ -21,6 +21,7 @@ t=t.replace('/*__ICON_CORE__*/',open('core/icons.js',encoding='utf-8').read())
 t=t.replace('/*__MARK_CORE__*/',open('core/markers.js',encoding='utf-8').read())
 t=t.replace('/*__ARLOOK_CORE__*/',open('core/arlooks.js',encoding='utf-8').read())
 t=t.replace('/*__SKY_CORE__*/',open('core/sky.js',encoding='utf-8').read())
+t=t.replace('/*__FOLLOW_CORE__*/',open('core/follow.js',encoding='utf-8').read())
 # Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
 PARKDIR='../parks/epic-universe/'
 PACK=json.load(open(PARKDIR+'park.json',encoding='utf-8'))
