@@ -36,6 +36,12 @@
     "note": "Posted hours for 2026-12-19, used as a stand-in for other dates when the live schedule is not available. Check the park app that morning.",
     "date": "2026-12-19"
   },
+  "mobileOrder": {
+    "app": "Universal Orlando Resort app",
+    "prepare": "Prepare My Order",
+    "leadMin": 30,
+    "_note": "Mobile ordering works only on Universal property: order and pick a pickup time in the app, then tap Prepare My Order at the restaurant; the kitchen starts only then (universalorlando.com mobile food ordering page; Orlando Informer and Undercover Tourist guides, checked 2026-12-19). On very busy days pickup can close for a while (Undercover Tourist). leadMin (remind this long before you get there) is our estimate."
+  },
   "lunchWindow": [
     "11:30 AM",
     "2:30 PM"

@@ -115,7 +115,7 @@ const PARKALERTS = (function () {
     return { state: s, fire: null };
   }
 
-  /* Time-to-go reminders. items: [{ id, name, start (minute), walk (minutes), kind: 'table'|'show' }]
+  /* Time-to-go reminders. items: [{ id, name, start (minute), walk (minutes), kind: 'table'|'show'|'order', lead?, title?, body? }]
    * Returns [{ id, at (minute), title, body }] for the ones still ahead of `now`, soonest first. */
   function reminders(items, now, o, fmt) {
     o = Object.assign({}, DEFAULTS, o || {});
@@ -123,6 +123,13 @@ const PARKALERTS = (function () {
     const out = [];
     for (const it of items || []) {
       if (!it || !Number.isFinite(it.start)) continue;
+      // kind 'order': a reminder to order a meal ahead in the park's app, `lead` minutes before you get there
+      if (it.kind === 'order') {
+        const at = it.start - (Number.isFinite(it.lead) ? it.lead : 30);
+        if (at <= now) continue;
+        out.push({ id: String(it.id) + ':order', at: Math.round(at * 10) / 10, title: it.title || `Order ahead: ${it.name}`, body: it.body || `You'll get to ${it.name} ~${f(it.start)}. Order now and pick that pickup time.` });
+        continue;
+      }
       const walk = Number.isFinite(it.walk) ? Math.max(1, Math.round(it.walk)) : 5;
       const at = it.start - walk - o.leaveBufferMin;
       if (at <= now) continue;

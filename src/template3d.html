@@ -1245,7 +1245,8 @@ function liveLeg(){const g=S.gps,H=hereKey();
 const ARRV={key:'',xy:null,t:0,day:''};
 function arrived(T){if(ARRV.key===T.key)return;const nm=S.custom?(S.custom.dest.n||''):String((STEPS[S.step]||{}).short||'').replace(/<[^>]*>/g,'');
   Object.assign(ARRV,{key:T.key,xy:T.xy.slice(),t:performance.now(),day:TODAY()});hereSave();try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
-  if(nm){say(`You're at ${nm}`);sayClear(4000)}kick();req()}
+  const mo=PACK.mobileOrder,meal=!S.custom&&STOPS[S.step]&&STOPS[S.step].id===MEALID&&MEAL.ahead&&mo&&mo.prepare;
+  if(nm){say(meal?`You're at ${nm}. Tap ${mo.prepare} in the ${mo.app} now.`:`You're at ${nm}`);sayClear(meal?9000:4000)}kick();req()}
 function arrivedMark(){if(!ARRV.xy||LIVEL.key!==ARRV.key||!LIVEL.path||LIVEL.path.length)return;const s=P(ARRV.xy[0],ARRV.xy[1],0);if(s[0]===-9999)return;
   const D=2400,el=performance.now()-ARRV.t,col='#1fb8db';ctx.save();
   if(el<D&&!REDUCED){for(let k=0;k<3;k++){const f=((el/D)*1.6-k*0.28);if(f<0||f>1)continue;ctx.globalAlpha=(1-f)*0.9;ctx.strokeStyle=col;ctx.lineWidth=4*(1-f)+1.5;ctx.beginPath();ctx.arc(s[0],s[1],16+f*70,0,7);ctx.stroke()}req()}
@@ -1258,8 +1259,8 @@ function customPath(){return S.custom&&LIVEL.path&&LIVEL.key==='c'+S.custom.id?L
 const activePaths=()=>{if(S.custom)return [customPath()].filter(p=>p.length>1);const a=LEGS.map((L,i)=>activeLeg(i)?legPath(i):null).filter(p=>p&&p.length>1);if((S.step===0||S.all)&&!arrivedIn()){const pp=parkPathCached();if(pp.length>1)a.push(pp)}return a};
 function buildRoute(){if(S.gps&&(liveTarget()||{}).key!==LIVEL.key)liveLeg();const w=Math.max(2.4,Math.min(14,6/cam.s));const key=S.step+'|'+S.all+'|'+w.toFixed(1)+'|'+(S.custom?S.custom.id:'')+'|'+(CAR?CAR.t:'')+'|'+(ARR?ARR.id:'')+'|'+LIVEL.v+'|'+arrivedIn();if(key===routeKey)return;routeKey=key;
   while(routeG.children.length){const c=routeG.children.pop();c.geometry.dispose()}
-  LEGS.forEach((L,i)=>{if(activeLeg(i)){const p=legPath(i);if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}else if(DONE[i+1]===undefined||!liveDay())routeG.add(ribbon(L.path,w*0.4,0.09,RM.grey))});
-  if(S.custom){const p=customPath();if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}
+  LEGS.forEach((L,i)=>{if(activeLeg(i)){const p=mappedPart(legPath(i));if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}else if(DONE[i+1]===undefined||!liveDay())routeG.add(ribbon(L.path,w*0.4,0.09,RM.grey))});
+  if(S.custom){const p=mappedPart(customPath());if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}
   else if((S.step===0||S.all)&&!arrivedIn()&&parkPathCached().length>1){const pp=parkPathCached();routeG.add(ribbon(pp,w+1.4,0.1,RM.case));routeG.add(ribbon(pp,w,0.14,RM.red))}}
 
 /* ---------- parking lots, center walkway, saved car ---------- */
@@ -1521,7 +1522,7 @@ let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;return;/* 
   ctx.restore()}
 function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0)}camUpdate();
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
-  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();doorMarks();pkMarks();holdMarks();
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();tailMarks();doorMarks();pkMarks();holdMarks();
   const order=STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);arrivedMark();const BB=badges();
   if(CAR){const s=P(CAR.x,CAR.y,0);if(s[0]!==-9999){ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0],s[1],13,0,7);ctx.fill();ctx.fillStyle='#1a73e8';ctx.beginPath();ctx.arc(s[0],s[1],10.5,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('P',s[0],s[1]+0.5)}}
   const MB=S.gps?gpsDot():null;labels(PB.concat(BB,DB,MB?[MB]:[]))}
@@ -1628,7 +1629,7 @@ let MEAL=PLANSETUP.meal(PACK,null,MEALA);
 function foodDesc(m){const p=m.place;if(!p)return '';const bits=[];
   bits.push(`${p.food}.`);
   if(m.at!==null)bits.push(`Table at ${fmt(m.at)}.`);
-  else if(m.ahead)bits.push('Order ahead about 15 minutes before you get there.');
+  else if(m.ahead)bits.push(`Order ahead: we remind you ~${(PACK.mobileOrder||{}).leadMin||30} min before you get there.`);
   else if(p.reservations)bits.push('Booking ahead is best.');
   if(p.note)bits.push(p.note);
   return bits.join(' ')}
@@ -1764,7 +1765,9 @@ function planStandby(){const W=walkMatrix();const now=nowMin();const risk=wxRisk
     const dm=det_(best,MCI);if(MEAL.at!==null&&dm.arr>MEAL.at+PLANNER.RES_GRACE)notes.push(`You would reach ${MEAL.place.short||MEAL.place.name} after your ${fmt(MEAL.at)} table. Drop a ride or change the reservation time.`)}
   const prevNext=PLANINFO.next;Object.assign(PLANINFO,{nofit,po,over:Math.max(0,over),start:T0,late:PS.late&&!doneIds.length,t:Date.now(),crowd,est:parkOpen()?null:crowdEst(VDAY.date),finish:best.det.length?best.det[best.det.length-1].end:null,notes,live:parkOpen(),from:fromLabel,next:best.seq[0],det,st,later,closed,lockTip,estShows:todo.some(ci=>st[ci].show&&st[ci].show.est),fc:todo.some(ci=>st[ci].fc)});
   return {order,changed:prevNext!==undefined&&prevNext!==best.seq[0]}}
-function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
+/* the selected stop keeps its place in the new order, except when it was your next stop: then the new next stop is
+   selected (Sergiy 2026-12-19: after he swapped two rides on Home the map still walked him to the old next ride) */
+function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id,wasNext=S.step>0&&S.step===STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined);
   const leg=(a,b)=>{if(b===a+1&&b<BASEN)return CLEGS[a];if(a===b+1&&a<BASEN)return {path:CLEGS[b].path.slice().reverse(),m:CLEGS[b].m};const k=a+'>'+b;if(!applyOrder.c)applyOrder.c={};if(!applyOrder.c[k]){const r=walkRoute(CSTOPS[a].xy,CSTOPS[b].xy);applyOrder.c[k]={path:r.path,m:r.m}}return applyOrder.c[k]};
   const stand=MODE==='standby',NOFIT=new Set(PLANINFO.nofit||[]);
   const ns=order.map((ci,k)=>{const s=Object.assign({},CSTEPS[ci]);if(ci>0){const d=PLANINFO.det&&PLANINFO.det[ci],stt=PLANINFO.st&&PLANINFO.st[ci];
@@ -1784,7 +1787,7 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id;
   A.length=0;STEPS.forEach((s,k)=>A.push(/\d+:\d+/.test(s.time)?pm(s.time):(A[k-1]||600)+30));
   STEPS.forEach((s,k)=>{if(k>0&&!s.nofit&&!s.ended&&!/\d/.test(s.time))s.time=fmt(A[k])});
   syncDone();for(const d of DEST)if(d.sid)d.step=STOPS.findIndex(s=>s.id===d.sid);
-  routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId);S.step=ni<0?Math.max(0,STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined)):ni}
+  routeKey='';occKey='';const ni=STOPS.findIndex(s=>s.id===curId),nx=STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined);S.step=ni<0||(wasNext&&nx>0)?Math.max(0,nx):ni}
 let GOFIRST=null,DOWNSAID=0;const LOCKG={key:'',g:null};   // DOWNSAID: when the visitor was last told their next ride went down (a plain "Plan updated" doesn't cover it for a minute)
 
 function replan(why){const r=planStandby();applyOrder(r.order);
@@ -1811,8 +1814,21 @@ function behindNudge(now){if(now-BEHINDAT<30||now<OPEN||now>CLOSE-20)return fals
   const key=nofitKey();if(fitGet().seen===key)return false;BEHINDAT=now;fitSet({seen:key});
   const n=nf.length,names=nf.map(ci=>CSTEPS[ci].short).join(', '),t=`${n} stop${n>1?'s':''} won't fit`,b=`${names} ${n>1?"don't":"doesn't"} fit before the ${fmt(CLOSE)} close (estimate).`;
   nudge(`<span><span class="tl"><b>Running behind:</b> ${t}</span><small>${esc(b)}</small></span>`,'Choose',()=>openFit(),{title:`Running behind: ${t}`,body:b+' Open Parkloop to pick what to skip.'});return true}
+/* order your meal ahead (Sergiy 2026-12-19: "as we approach lunch, remind me to preorder via mobile, only if it applies,
+   ahead of time within the optimal timeframe"): only for a chosen place that takes mobile orders, with Order ahead on
+   and no table booked. About pack mobileOrder.leadMin before you get there (our estimate), once, and once more 10 min
+   before if you didn't tap Done. Mobile orders work only on the park's property, so not while your GPS is outside. */
+const ORDERK=()=>'parkOrder:'+PACK.id+':'+VDAY.date;
+function orderDue(now){const mo=PACK.mobileOrder,m=MEAL;if(!mo||!m.ahead||!m.place||m.at!==null||MCI<0||DONEID[MEALID]!==undefined)return null;
+  const d=PLANINFO.det&&PLANINFO.det[MCI];if(!d||!Number.isFinite(d.arr))return null;const left=d.arr-now,lead=mo.leadMin||30;if(left>lead||left<3)return null;
+  if(S.gps&&S.gps.acc<=100&&!inPark(S.gps.x,S.gps.y))return null;return {left,arr:d.arr,name:m.place.short||m.place.name,mo}}
+function orderText(o){return {h:`<b>Order ${esc(MEAL.label||'your meal').toLowerCase()} ahead</b><small>You'll get to ${esc(o.name)} ~${fmt(o.arr)}. Order now in the ${esc(o.mo.app)} and pick that pickup time, then tap ${esc(o.mo.prepare)} when you get there.</small>`,
+  plain:{title:`Order ahead: ${o.name}`,body:`You'll get there ~${fmt(o.arr)}. Order now in the ${o.mo.app} and pick that pickup time.`}}}
+function orderNudge(now){const o=orderDue(now);if(!o)return false;let st={n:0,t:-99,ok:false};try{st=Object.assign(st,JSON.parse(localStorage.getItem(ORDERK())||'{}'))}catch(e){}
+  if(st.ok||st.n>=2||(st.n===1&&(o.left>10||now-st.t<5)))return false;st.n++;st.t=now;try{localStorage.setItem(ORDERK(),JSON.stringify(st))}catch(e){}
+  const t=orderText(o);nudge(t.h,'Done',()=>{st.ok=true;try{localStorage.setItem(ORDERK(),JSON.stringify(st))}catch(e){}},t.plain);return true}
 function checkNudges(){if(!liveDay()||(toast.classList.contains('show')))return;const now=nowMin();if(now<OPEN||now>CLOSE)return;
-  try{if(slowNudge(now)||paceNudge(now))return;if(!LIVE.off&&parkOpen()&&(riseNudge(now)||dropNudge(now)))return;if(!behindNudge(now))lockNudge()}catch(e){}}
+  try{if(orderNudge(now))return;if(slowNudge(now)||paceNudge(now))return;if(!LIVE.off&&parkOpen()&&(riseNudge(now)||dropNudge(now)))return;if(!behindNudge(now))lockNudge()}catch(e){}}
 /* ---------- slow lines ----------
    Two signals, both estimates: (1) the posted wait of your next ride climbs fast (fewer riders an hour than usual, or a crowd
    arriving), and the plan would rather send you elsewhere; (2) your own time in line, timed on this phone from location
@@ -1990,6 +2006,7 @@ function alertPayload(){const left=[],items=[],P0=proj();
       const c=i===0?PARKALERTS.liveCard({at:P0.t[0],kind:'arrive',open:OPEN},fmt):PARKALERTS.liveCard({at:P0.t[i],walk:s.walk,wait:ride&&d?d.wait:undefined,kind:ride?'ride':s.type,start:d&&Number.isFinite(d.start)?d.start:undefined},fmt);
       if(c)Object.assign(e,{go:dayMs(c.go),join:dayMs(c.at),t0:c.t0,t1:c.t1,t2:c.t2})}
     left.push(e);
+    if(st.id===MEALID&&MEAL.ahead&&MEAL.place&&PACK.mobileOrder){const ci=CIDX[st.id],d=PLANINFO.det&&PLANINFO.det[ci];if(d&&Number.isFinite(d.arr)){const o={arr:d.arr,name:MEAL.place.short||MEAL.place.name,mo:PACK.mobileOrder},t=orderText(o).plain;items.push({id:st.id,name:o.name,start:d.arr,kind:'order',lead:PACK.mobileOrder.leadMin||30,title:t.title,body:t.body})}}
     if(st.id===MEALID&&MEAL.at!==null)items.push({id:st.id,name:MEAL.place?(MEAL.place.short||MEAL.place.name):s.short,start:MEAL.at,walk:s.walk,kind:'table'});
     else if(s.type==='show'){const ci=CIDX[st.id],d=PLANINFO.det&&PLANINFO.det[ci],tm=ci!==undefined?showTimes(ci):null;if(d&&Number.isFinite(d.start)&&tm&&!tm.est)items.push({id:st.id,name:s.short,start:d.start,walk:Number.isFinite(d.walk)?d.walk:s.walk,kind:'show'})}}
   const need=PARKALERTS.needs(ALERTS);
@@ -2069,11 +2086,30 @@ function buildGraph(){const nodes=[],adj=[],key=new Map();
   const cs=9,G=new Map();nodes.forEach((p,i)=>{const k=Math.floor(p[0]/cs)+','+Math.floor(p[1]/cs);if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
   nodes.forEach((p,i)=>{const gx=Math.floor(p[0]/cs),gy=Math.floor(p[1]/cs);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of G.get((gx+dx)+','+(gy+dy))||[]){if(j<=i)continue;const d=Math.hypot(p[0]-nodes[j][0],p[1]-nodes[j][1]);if(d>0&&d<9)edge(i,j,1.3)}});
   GR={nodes,adj}}
+/* a place off the mapped walkways (Sergiy 2026-12-19: the Isle of Berk restroom; OSM has no path into its passage, so
+   the walk ended at Hiccup's Wing Gliders and cut straight through a building): the walk leaves the mapped walkways at
+   the point from which a straight line to the place does not cross another building, and that last stretch is drawn
+   dashed because no surveyed path backs it. TAILS: destination 'x,y' -> where the mapped part ends. */
+const TAILS=new Map(),tailK=q=>Math.round(q[0]*2)+','+Math.round(q[1]*2);
+const segX=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(c,d,a)*o(c,d,b)<0&&o(a,b,c)*o(a,b,d)<0};
+function clearLine(a,b){const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
+  for(const B of BLD){if(B.ghost)continue;if(!B.bb){let u=[1e9,1e9,-1e9,-1e9];for(const q of B.p)u=[Math.min(u[0],q[0]),Math.min(u[1],q[1]),Math.max(u[2],q[0]),Math.max(u[3],q[1])];B.bb=u}
+    const bb=B.bb;if(bb[2]<x0||bb[0]>x1||bb[3]<y0||bb[1]>y1)continue;const own=inPoly(b[0],b[1],B.p);if(!own&&inPoly(a[0],a[1],B.p))return false;
+    // the place's own building may only be entered for its last few metres (its door side), not walked through
+    const p=B.p;for(let i=0,j=p.length-1;i<p.length;j=i++)if(segX(a,b,p[j],p[i])){if(!own)return false;const c=p[j],e=p[i],r=(b[0]-a[0])*(e[1]-c[1])-(b[1]-a[1])*(e[0]-c[0]),u=((c[0]-a[0])*(e[1]-c[1])-(c[1]-a[1])*(e[0]-c[0]))/r;
+      if(Math.hypot(b[0]-a[0],b[1]-a[1])*(1-u)>10)return false}}return true}
+// the path drawn as the solid route (without its dashed, unmapped last stretch)
+function mappedPart(p){if(p.length<3)return p;const t=TAILS.get(tailK(p[p.length-1])),q=p[p.length-2];return t&&Math.hypot(q[0]-t[0],q[1]-t[1])<0.6?p.slice(0,-1):p}
+function tailMarks(){for(const p of activePaths()){if(p.length<2||mappedPart(p).length===p.length)continue;const a=P(p[p.length-2][0],p[p.length-2][1],0.2),b=P(p[p.length-1][0],p[p.length-1][1],0.2);if(a[0]===-9999||b[0]===-9999)continue;
+  ctx.save();ctx.lineCap='round';ctx.setLineDash([2,9]);ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.strokeStyle=routeHex();ctx.lineWidth=4.5;ctx.stroke();ctx.restore()}}
 function nearestNode(x,y){let b=0,bd=1e18;const n=GR.nodes;for(let i=0;i<n.length;i++){const d=(n[i][0]-x)**2+(n[i][1]-y)**2;if(d<bd){bd=d;b=i}}return b}
-function walkRoute(a,b){if(!GR)buildGraph();const s=nearestNode(a[0],a[1]),t=nearestNode(b[0],b[1]),N=GR.nodes.length;const D=new Float64Array(N).fill(Infinity),pv=new Int32Array(N).fill(-1);D[s]=0;
+function walkRoute(a,b){if(!GR)buildGraph();const s=nearestNode(a[0],a[1]),N=GR.nodes.length;let t=nearestNode(b[0],b[1]);const D=new Float64Array(N).fill(Infinity),pv=new Int32Array(N).fill(-1);D[s]=0;
+  // off the walkways: any walkway point within 60 m with a clear line to the place may end the mapped part
+  let cand=null,best=Infinity,bt=-1;const nb=GR.nodes[t];if(Math.hypot(nb[0]-b[0],nb[1]-b[1])>8){cand=new Map();GR.nodes.forEach((q,i)=>{const d=Math.hypot(q[0]-b[0],q[1]-b[1]);if(d<=60&&clearLine(q,b))cand.set(i,d)});if(!cand.size)cand=null}
   const H=[[0,s]];const push=v=>{H.push(v);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
   const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
-  while(H.length){const [d,u]=pop();if(u===t)break;if(d>D[u])continue;for(const [v,w] of GR.adj[u]){if(d+w<D[v]){D[v]=d+w;pv[v]=u;push([d+w,v])}}}
+  while(H.length){const [d,u]=pop();if(d>D[u])continue;if(cand){if(d>=best)break;const h=cand.get(u);if(h!==undefined&&d+h<best){best=d+h;bt=u}}else if(u===t)break;for(const [v,w] of GR.adj[u]){if(d+w<D[v]){D[v]=d+w;pv[v]=u;push([d+w,v])}}}
+  if(cand&&bt>=0)t=bt;const tn=GR.nodes[t];if(Math.hypot(tn[0]-b[0],tn[1]-b[1])>6)TAILS.set(tailK(b),tn);else TAILS.delete(tailK(b));
   let pts=[];if(isFinite(D[t])){let c=t;while(c!==-1){pts.push(GR.nodes[c]);c=pv[c]}pts.reverse()}
   const path=[a,...pts,b];let m=0;for(let i=1;i<path.length;i++)m+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);return {path,m:Math.round(m),ok:isFinite(D[t])}}
 
@@ -2150,7 +2186,7 @@ function openPlacePop(t){const d=destFor(t);if(!d)return false;const o=origin(),
   document.getElementById('popWalk').onclick=()=>goThere(d);return true}
 function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={id:Date.now(),name:d.n,dest:d,path:r.path,m:r.m,gps:o.gps,from:o.xy.slice(),ok:r.ok};
   findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none';custText();custEl.style.display='flex';focus(S.step)}
-function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${c.m} m${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}`}
+function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${c.m} m${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}${c.path&&mappedPart(c.path).length<c.path.length?' · dashed part not mapped':''}`}
 document.getElementById('custX').onclick=()=>{S.custom=null;custEl.style.display='none';focus(S.step)};
 document.getElementById('lyFind').onclick=e=>{const on=findEl.style.display==='none';findEl.style.display=on?'flex':'none';e.currentTarget.setAttribute('aria-pressed',on);if(on){info.classList.remove('open');pop.style.display='none';closeLayers();fq.value='';showFind();setTimeout(()=>fq.focus(),50)}};
 document.getElementById('findX').onclick=()=>{findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')};
@@ -3090,7 +3126,7 @@ function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={get ARRV(){return ARRV},awake,get AWAKE(){return AWAKE},hereKey,moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -3350,10 +3386,16 @@ vis.addEventListener('click',e=>{if(LPX){LPX=false;e.preventDefault();return}con
   if(b.dataset.lock!==undefined&&M&&M.lockStopAt){const r=M.lockStopAt(+b.dataset.lock);EDITK=null;buzz();draw();if(r)say(r.msg,r.btn,()=>{r.fn();draw()},r.btn==='Unlock'?10000:6000);return}
   if(b.dataset.x!==undefined&&M&&M.dropStopAt){const li=b.closest('li'),name=li?li.querySelector('b').textContent:'',undo=M.dropStopAt(+b.dataset.x);buzz();draw();if(undo)say(`Removed ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()});return}
   if(EDITK)return;if(b.dataset.open&&b.dataset.fit&&M&&M.openFit){const v=PARKVISITS.find(V,b.dataset.open);if(v){M.openDay(v.date);M.openFit(true)}}else if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
-$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){WK=addDay(WK,7*b.dataset.wk);drawWeek()}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw()}});
+$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){WK=addDay(WK,7*b.dataset.wk);drawWeek()}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw();requestAnimationFrame(nowView)}});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
-function showHome(){document.documentElement.classList.remove('boot');const was=home.hidden;home.hidden=false;if(was)tlBuild();draw();if(M&&M.arOn)M.arClose();if(M&&M.awake)M.awake();document.title='Park Days'}
+/* the visit day's Now line is on screen when Home opens or the day is picked (Sergiy 2026-12-19): the day line scrolls
+   so it sits about a quarter of the way down; left alone if it is already in view */
+function nowView(){const n=vis.querySelector('.tl>li.nowl');if(!n)return;let sc=n.parentElement;
+  while(sc&&sc!==document.documentElement&&!(sc.scrollHeight>sc.clientHeight+2&&/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;
+  if(!sc||sc===document.documentElement)return;const r=n.getBoundingClientRect(),c=sc.getBoundingClientRect(),top=Math.max(c.top,0),bot=Math.min(c.bottom,innerHeight);
+  if(r.top>=top+8&&r.bottom<=bot-24)return;sc.scrollTop+=r.top-top-Math.min(140,(bot-top)*0.25)}
+function showHome(){document.documentElement.classList.remove('boot');const was=home.hidden;home.hidden=false;if(was)tlBuild();draw();if(was)requestAnimationFrame(nowView);if(M&&M.arOn)M.arClose();if(M&&M.awake)M.awake();document.title='Park Days'}
 function showMap(){EDITK=null;DRAG=null;document.documentElement.classList.remove('boot');const was=!home.hidden;home.hidden=true;hidePage();hToast.classList.remove('show');if(was&&M&&M.resetView){M.resetView();if(M.fitPrompt)setTimeout(()=>{try{M.fitPrompt()}catch(e){}},500)}document.title=(PK&&PK.shortName||'Park')+' day map'}
 function openVisit(v){if(!v)return;if(!parkOf(v.park).map){say(`${parkOf(v.park).short}'s map isn't in this version yet.`);return}
   if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap();if(M)M.openDay(v.date)}
@@ -3385,7 +3427,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!page.hidden&&!(M&&
 // start: on the map if the address says so (reload, or a link), else on the calendar
 if(location.hash==='#map'){history.replaceState(null,'',location.pathname+location.search);history.pushState({v:'map'},'','#map');showMap();
   const v=M?PARKVISITS.current(V,today(),mapPark.id):null;if(M)M.openDay(v&&!PARKVISITS.on(V,M.VDAY.date).length?v.date:M.VDAY.date)}
-else{if(location.hash)history.replaceState(null,'',location.pathname+location.search);showHome()}
+else{if(location.hash)history.replaceState(null,'',location.pathname+location.search);showHome();setTimeout(nowView,700)}
 }
 </script>
 </body>

@@ -94,6 +94,13 @@ test('reminders: leave time = start - walk - 5 min buffer, only ahead of now', (
   assert.equal(r[0].body, 'Le Cirque Arcanus starts at 11:00 AM. About 3 min walk.');
 });
 
+test('reminders: order ahead fires lead minutes before you get there, once that is still ahead', () => {
+  const r = A.reminders([{ id: 'lunch', name: 'Mead Hall', start: 12 * 60 + 40, kind: 'order', lead: 30, title: 'Order lunch ahead', body: 'b' }], 11 * 60);
+  assert.deepEqual(r.map(x => [x.id, x.at, x.title, x.body]), [['lunch:order', 730, 'Order lunch ahead', 'b']]);
+  assert.equal(A.reminders([{ id: 'lunch', name: 'Mead Hall', start: 12 * 60 + 40, kind: 'order', lead: 30 }], 12 * 60 + 15).length, 0);
+  assert.match(A.reminders([{ id: 'l', name: 'Mead Hall', start: 760, kind: 'order' }], 600)[0].body, /Mead Hall ~12:40 PM/);
+});
+
 test('active: visit day only, until an hour after closing, not after Stop', () => {
   const c = { today: true, now: 21 * 60, close: 22 * 60, left: 3 };
   assert.equal(A.active(c), true);
