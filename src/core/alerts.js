@@ -60,6 +60,9 @@ const PARKALERTS = (function () {
         // the live card's times (ms) and texts, when the caller worked them out (liveCard)
         if (Number.isFinite(s.join)) { r.join = Math.round(s.join); r.go = Math.round(Number.isFinite(s.go) ? Math.min(s.go, s.join) : s.join); }
         for (const k of ['t0', 't1', 't2']) if (typeof s[k] === 'string') r[k] = s[k];
+        // the card's time at the stop (planned end, ms) and when you got there (ms), if known
+        if (Number.isFinite(s.end) && Number.isFinite(r.join) && s.end > r.join) r.end = Math.round(s.end);
+        if (Number.isFinite(s.here) && s.here > 0) r.here = Math.round(s.here);
         return r;
       });
   }

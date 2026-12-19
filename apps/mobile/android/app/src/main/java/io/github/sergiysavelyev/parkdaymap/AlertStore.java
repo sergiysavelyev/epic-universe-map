@@ -31,6 +31,7 @@ final class AlertStore {
     static final String ACT_GO = "io.github.sergiysavelyev.parkdaymap.alerts.GO";
     static final String ACT_LIVE = "io.github.sergiysavelyev.parkdaymap.alerts.LIVE";
     static final int ACCENT = 0xFFFF9F43;          // the icon's orbit orange (red stays the route colour)
+    static final int HERE = 0xFF34C759;            // the live card's "time at the stop" part (Sergiy: green for time inside)
 
     private AlertStore() {}
 
@@ -171,32 +172,47 @@ final class AlertStore {
         JSONObject s = current(c, cfg);
         if (s == null || !s.has("join")) return null;
         long join = s.optLong("join"), go = Math.min(s.optLong("go", join), join);
-        int phase = now < go ? 0 : now < join ? 1 : 2;
-        long target = phase == 0 ? go : join;
-        int prog = phase == 0 ? 0 : phase == 2 || join <= go ? 100 : (int) Math.max(0, Math.min(100, (now - go) * 100 / (join - go)));
+        // Two parts (Sergiy 2026-12-19): the walk there (orange), then the time at the stop (green: line and ride,
+        // the show, the meal; the plan's estimate, s.end). The figure walks along the first part, then moves on
+        // through the second from the moment you got there.
+        SharedPreferences p = prefs(c);
+        boolean here = s.has("here") || s.optString("id").equals(p.getString("hereId", ""));
+        long arrAt = s.has("here") ? s.optLong("here") : here ? p.getLong("hereAt", now) : join;
+        long walkMs = Math.max(60000, join - go), stayMs = Math.max(60000, s.optLong("end", join + 20 * 60000) - join);
+        long endAt = (here ? arrAt : join) + stayMs;
+        int phase = here || now >= join ? 2 : now < go ? 0 : 1;
+        long target = phase == 0 ? go : phase == 1 ? join : endAt;
+        int walkPct = (int) Math.max(8, Math.min(92, walkMs * 100 / (walkMs + stayMs)));
+        int prog = phase == 0 ? 0 : phase == 1 ? (int) Math.min(walkPct, (now - go) * walkPct / walkMs)
+                : walkPct + (int) Math.max(0, Math.min(99 - walkPct, (now - (here ? arrAt : join)) * (100 - walkPct) / stayMs));
         String body = s.optString("t" + phase, "");
         String title = s.optString("name");
-        // you have been at this stop a few minutes: the card itself says so (one notice, not a second "At ...?" one)
-        if (s.optString("id").equals(prefs(c).getString("hereId", ""))) {
-            phase = 2; prog = 100;
+        long left = Math.max(0, (endAt - now + 59999) / 60000);
+        // you are at this stop: the card says so, with the time left there (one notice, not a second "At ...?" one)
+        if (here) {
             title = String.format(text(cfg, "atTitle", "At %s?"), s.optString("name"));
-            body = text(cfg, "atBody", "Tap Mark done when you're finished here.");
+            body = left > 0 ? String.format(text(cfg, "atLeft", "About %d min here (estimate). Tap Mark done when you're finished."), left)
+                    : text(cfg, "atBody", "Tap Mark done when you're finished here.");
         }
         Notification.Builder b = builder(c, CH_FOLLOW).setContentTitle(title).setContentText(body)
                 .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_PROGRESS)
                 .addAction(new Notification.Action.Builder(null, text(cfg, "done", "Mark done"), action(c, ACT_DONE, s.optString("id"), 1)).build())
                 .addAction(new Notification.Action.Builder(null, text(cfg, "stop", "Stop for today"), action(c, ACT_STOP, null, 2)).build());
-        if (phase < 2) {
+        if (phase < 2 || target > now) {
             b.setWhen(target).setShowWhen(true).setUsesChronometer(true);
             if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
         } else b.setShowWhen(false);
         if (Build.VERSION.SDK_INT >= 36) {
+            java.util.List<Notification.ProgressStyle.Segment> seg = new java.util.ArrayList<>();
+            seg.add(new Notification.ProgressStyle.Segment(walkPct).setColor(ACCENT));
+            seg.add(new Notification.ProgressStyle.Segment(100 - walkPct).setColor(HERE));
             Notification.ProgressStyle ps = new Notification.ProgressStyle().setStyledByProgress(true).setProgress(prog)
-                    .setProgressSegments(Collections.singletonList(new Notification.ProgressStyle.Segment(100).setColor(ACCENT)))
-                    .setProgressTrackerIcon(Icon.createWithResource(c, R.drawable.ic_walk));
+                    .setProgressSegments(seg)
+                    .setProgressPoints(Collections.singletonList(new Notification.ProgressStyle.Point(walkPct).setColor(HERE)))
+                    .setProgressTrackerIcon(Icon.createWithResource(c, phase == 2 ? R.drawable.ic_here : R.drawable.ic_walk));
             b.setStyle(ps);
             long mins = Math.max(0, (target - now + 59999) / 60000);
-            promote(b, phase < 2 ? String.format(text(cfg, "min", "%d min"), mins) : text(cfg, "here", "Here"));
+            promote(b, phase < 2 || mins > 0 ? String.format(text(cfg, "min", "%d min"), mins) : text(cfg, "here", "Here"));
         } else {
             b.setProgress(100, prog, false);
         }
@@ -244,7 +260,8 @@ final class AlertStore {
         } else nm.notify(ID_LIVE, n);
         JSONObject s = current(c, cfg);
         long now = System.currentTimeMillis(), join = s.optLong("join"), go = Math.min(s.optLong("go", join), join);
-        long next = now < go ? go : now < join ? Math.min(join, now + 120000) : cfg.optLong("until", 0);
+        long end = s.optLong("end", 0);
+        long next = now < go ? go : now < join ? Math.min(join, now + 120000) : end > now ? Math.min(end, now + 120000) : cfg.optLong("until", 0);
         AlertReceiver.liveAlarm(c, next);
     }
 
@@ -272,7 +289,10 @@ final class AlertStore {
     static void postAt(Context c, JSONObject cfg, JSONObject s) {
         String id = s.optString("id"), name = s.optString("name");
         // the live card is up for this stop: it turns into the "At ...?" notice instead of a second notification
-        prefs(c).edit().putString("hereId", id).apply();
+        // when you got there: the start of the time in range (the dwell), else now
+        SharedPreferences p = prefs(c);
+        long since = id.equals(p.getString("dwellId", "")) ? p.getLong("since", 0) : 0;
+        p.edit().putString("hereId", id).putLong("hereAt", since > 0 ? since : System.currentTimeMillis()).apply();
         JSONObject cur = current(c, cfg);
         if (live(c, cfg) != null && cur != null && id.equals(cur.optString("id"))) {
             prefs(c).edit().putString("atId", id).apply();

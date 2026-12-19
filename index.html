@@ -2336,6 +2336,9 @@ const PARKALERTS = (function () {
         // the live card's times (ms) and texts, when the caller worked them out (liveCard)
         if (Number.isFinite(s.join)) { r.join = Math.round(s.join); r.go = Math.round(Number.isFinite(s.go) ? Math.min(s.go, s.join) : s.join); }
         for (const k of ['t0', 't1', 't2']) if (typeof s[k] === 'string') r[k] = s[k];
+        // the card's time at the stop (planned end, ms) and when you got there (ms), if known
+        if (Number.isFinite(s.end) && Number.isFinite(r.join) && s.end > r.join) r.end = Math.round(s.end);
+        if (Number.isFinite(s.here) && s.here > 0) r.here = Math.round(s.here);
         return r;
       });
   }
@@ -4222,7 +4225,7 @@ function atStop(T,g){if(!T||!g||g.acc>100)return false;if(Math.hypot(g.x-T.xy[0]
 const HEREKEY='parkHere:'+PACK.id;
 function hereKey(){if(!ARRV.key||ARRV.day!==TODAY())return '';if(S.custom)return ARRV.key==='c'+S.custom.id?ARRV.key:'';
   if(S.all||!(S.step>0)||!STOPS[S.step]||DONE[S.step]!==undefined||!liveDay())return '';const k='s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(',');return ARRV.key.split('|')[0]==='s'+STOPS[S.step].id?k:''}
-function hereSave(){try{ARRV.key?localStorage.setItem(HEREKEY,JSON.stringify({key:ARRV.key,xy:ARRV.xy,day:ARRV.day})):localStorage.removeItem(HEREKEY)}catch(e){}}
+function hereSave(){try{ARRV.key?localStorage.setItem(HEREKEY,JSON.stringify({key:ARRV.key,xy:ARRV.xy,day:ARRV.day,at:ARRV.at||0})):localStorage.removeItem(HEREKEY)}catch(e){}}
 function liveLeg(){const g=S.gps,H=hereKey();
   // strict (Sergiy 2026-12-19): no walk to it again until it is done, whatever GPS does (drift, lost fixes, restart)
   if(H){if(LIVEL.key!==H||!LIVEL.path||LIVEL.path.length){LIVEL.key=H;LIVEL.st=null;LIVEL.path=[];LIVEL.v++}return}
@@ -4241,7 +4244,7 @@ function liveLeg(){const g=S.gps,H=hereKey();
    there. Not red (red is your route); with reduced motion the rings don't move. */
 const ARRV={key:'',xy:null,t:0,day:''};
 function arrived(T){if(ARRV.key===T.key)return;const nm=S.custom?(S.custom.dest.n||''):String((STEPS[S.step]||{}).short||'').replace(/<[^>]*>/g,'');
-  Object.assign(ARRV,{key:T.key,xy:T.xy.slice(),t:performance.now(),day:TODAY()});hereSave();try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
+  Object.assign(ARRV,{key:T.key,xy:T.xy.slice(),t:performance.now(),day:TODAY(),at:Date.now()});hereSave();try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
   const mo=PACK.mobileOrder,meal=!S.custom&&STOPS[S.step]&&STOPS[S.step].id===MEALID&&MEAL.ahead&&mo&&mo.prepare;
   if(nm){say(meal?`You're at ${nm}. Tap ${mo.prepare} in the ${mo.app} now.`:`You're at ${nm}`);sayClear(meal?9000:4000)}kick();req()}
 function arrivedMark(){if(!ARRV.xy||LIVEL.key!==ARRV.key||!LIVEL.path||LIVEL.path.length)return;const s=P(ARRV.xy[0],ARRV.xy[1],0);if(s[0]===-9999)return;
@@ -4819,7 +4822,7 @@ function hoursText(h,short){const r=`${fmt(h.regOpen)} to ${fmt(h.regClose)}`;if
   const ex=(h.used||[]).map(x=>` ${x.when==='morning'?'Early entry':esc(x.label)} ${fmt(x.start)} to ${fmt(x.end)}${x.src==='usual'?' (usual timing, an estimate)':x.src==='expected'?' (not announced yet, an estimate)':''}.`).join('');
   return (h.src==='schedule'?`Park hours ${r} (the park's published schedule).`:h.src==='posted'?`Park hours ${r} (posted). Check the park's app that morning.`:`Park hours ${r} are usual hours, an estimate: the park's schedule for this date hasn't loaded. Check the park's app.`)+ex}
 const liveDay=()=>VDAY.date===TODAY();
-try{const h=JSON.parse(localStorage.getItem(HEREKEY)||'null');if(h&&h.key&&h.day===TODAY()&&Array.isArray(h.xy))Object.assign(ARRV,{key:h.key,xy:h.xy,day:h.day,t:-1e9})}catch(e){}
+try{const h=JSON.parse(localStorage.getItem(HEREKEY)||'null');if(h&&h.key&&h.day===TODAY()&&Array.isArray(h.xy))Object.assign(ARRV,{key:h.key,xy:h.xy,day:h.day,t:-1e9,at:h.at||0})}catch(e){}
 const arriveMin=()=>PLANSETUP.arriveTime(PACK,SETUP,OPEN);
 const crowdM=T=>PLANNER.crowdM(CURVE,T);
 /* visit setup: chosen stops and arrival mode, kept on this device only */
@@ -5223,7 +5226,7 @@ const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capa
 const PA=NATIVE&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ParkAlerts||null;
 const AKEY='parkAlerts',AOPT=PARKALERTS.opts(PACK);let ALERTS=PARKALERTS.normalize(null);try{ALERTS=PARKALERTS.normalize(JSON.parse(localStorage.getItem(AKEY)||'null'))}catch(e){}
 let ASTAT=null,ASENT=null,ATIMER=0,ARESTART=false,ANOTE='',PENDNUDGE=null;
-const ATXT={following:'Following your day',next:'Next: %s',nextWalk:'Next: %s, about %d min walk',followBody:'Alerts on for your day. Location stays on this phone.',stop:'Stop for today',stoppedTitle:'Stopped for today',stoppedBody:'Turn alerts back on in My day > Alerts.',atTitle:'At %s?',atBody:"Tap Mark done when you're finished here.",done:'Mark done',doneTitle:'%s done',allDone:'That was your last stop.',min:'%d min',here:'Here'};
+const ATXT={following:'Following your day',next:'Next: %s',nextWalk:'Next: %s, about %d min walk',followBody:'Alerts on for your day. Location stays on this phone.',stop:'Stop for today',stoppedTitle:'Stopped for today',stoppedBody:'Turn alerts back on in My day > Alerts.',atTitle:'At %s?',atBody:"Tap Mark done when you're finished here.",atLeft:"About %d min here (estimate). Tap Mark done when you're finished.",done:'Mark done',doneTitle:'%s done',allDone:'That was your last stop.',min:'%d min',here:'Here'};
 function saveAlerts(){try{localStorage.setItem(AKEY,JSON.stringify(ALERTS))}catch(e){}}
 const dayMs=m=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()+Math.round(m*60000)};   // the same clock as nowMin()
 const msMin=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
@@ -5233,7 +5236,10 @@ function alertPayload(){const left=[],items=[],P0=proj();
     if(ALERTS.live){const ci=CIDX[st.id],d=PLANINFO.det&&PLANINFO.det[ci],ride=s.type==='no'||s.type==='ex';
       // before you're through security (or the gate), that is the stop on the card, not the first ride (Sergiy 2026-12-19)
       const c=i===0?PARKALERTS.liveCard({at:P0.t[0],kind:'arrive',open:OPEN},fmt):PARKALERTS.liveCard({at:P0.t[i],walk:s.walk,wait:ride&&d?d.wait:undefined,kind:ride?'ride':s.type,start:d&&Number.isFinite(d.start)?d.start:undefined},fmt);
-      if(c)Object.assign(e,{go:dayMs(c.go),join:dayMs(c.at),t0:c.t0,t1:c.t1,t2:c.t2})}
+      if(c)Object.assign(e,{go:dayMs(c.go),join:dayMs(c.at),t0:c.t0,t1:c.t1,t2:c.t2});
+      // the card's second (green) part: the plan's time at the stop, and when you got there if the app knows
+      if(c&&i>0&&d&&Number.isFinite(d.end)&&d.end>c.at)e.end=dayMs(d.end);
+      if(i>0&&ARRV.key&&ARRV.day===TODAY()&&ARRV.key.split('|')[0]==='s'+st.id&&ARRV.at)e.here=ARRV.at}
     left.push(e);
     if(st.id===MEALID&&MEAL.ahead&&MEAL.place&&PACK.mobileOrder){const ci=CIDX[st.id],d=PLANINFO.det&&PLANINFO.det[ci];if(d&&Number.isFinite(d.arr)){const o={arr:d.arr,name:MEAL.place.short||MEAL.place.name,mo:PACK.mobileOrder},t=orderText(o).plain;items.push({id:st.id,name:o.name,start:d.arr,kind:'order',lead:PACK.mobileOrder.leadMin||30,title:t.title,body:t.body})}}
     if(st.id===MEALID&&MEAL.at!==null)items.push({id:st.id,name:MEAL.place?(MEAL.place.short||MEAL.place.name):s.short,start:MEAL.at,walk:s.walk,kind:'table'});

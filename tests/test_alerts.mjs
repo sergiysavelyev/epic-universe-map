@@ -101,6 +101,11 @@ test('reminders: order ahead fires lead minutes before you get there, once that 
   assert.match(A.reminders([{ id: 'l', name: 'Mead Hall', start: 760, kind: 'order' }], 600)[0].body, /Mead Hall ~12:40 PM/);
 });
 
+test('watchList passes the time at the stop (end) and when you got there (here) to the card', () => {
+  const w = A.watchList([{ id: 'a', name: 'A', lat: 28.1, lon: -81.1, join: 1000, go: 500, end: 5000, here: 900 }, { id: 'b', name: 'B', lat: 28.1, lon: -81.1, join: 1000, end: 800 }], {});
+  assert.equal(w[0].end, 5000); assert.equal(w[0].here, 900); assert.equal(w[1].end, undefined); assert.equal(w[1].here, undefined);
+});
+
 test('active: visit day only, until an hour after closing, not after Stop', () => {
   const c = { today: true, now: 21 * 60, close: 22 * 60, left: 3 };
   assert.equal(A.active(c), true);
