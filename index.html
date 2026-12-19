@@ -92,7 +92,9 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 .tl li.nfh button{display:flex;align-items:center;gap:8px;margin:4px 0 8px;padding:12px 16px!important;border-radius:16px;background:var(--fill,rgba(127,127,127,.12));font-size:14px;color:var(--soft)}
 .tl li.nfh button span{flex:1}.tl li.nfh button b{color:var(--actink,var(--ink));font-weight:600}
 .tl li.nf button{padding-bottom:8px!important}.tl li.nf .pill{opacity:.45;padding-top:8px}.tl li.nf .tx b{color:var(--soft)}
-.tl .nowl span{padding:0 8px;border-radius:12px;border:1.5px solid var(--ink);background:var(--bg)}.tl .nowl i{flex:1;height:1.5px;background:var(--ink)}
+.tl .nowl span{padding:0 8px;border-radius:12px;border:1.5px solid var(--ink);background:var(--bg)}
+/* first in the day (before you reach the park): room for its top edge under the park name (Sergiy 2026-12-19: it was cut off) */
+.tl>li.nowl:first-child{margin-top:6px}.tl .nowl i{flex:1;height:1.5px;background:var(--ink)}
 .tlh .pi{width:48px!important;height:48px!important;flex:none;border-radius:24px}.tlh .pi svg{width:100%;height:100%}
 .hweek .wh{padding-right:44px}
 .tl .tm{width:60px!important;white-space:nowrap}
@@ -2267,10 +2269,16 @@ const PARKALERTS = (function () {
 
   /* The lock-screen live card for one stop: when to leave, when you reach it, and the texts the phone
    * shows before you leave (t0), while walking (t1) and once there (t2). Times are minutes of the day.
-   * s = { at (minute you reach the line or the door), walk (min), wait (min, rides), kind: 'ride'|'show'|other, start (show minute) } */
+   * s = { at (minute you reach the line or the door), walk (min), wait (min, rides), kind: 'ride'|'show'|'arrive'|other,
+   *       start (show minute), open (doors minute, for 'arrive') } */
   function liveCard(s, fmt) {
     if (!s || !Number.isFinite(s.at)) return null;
     const walk = Number.isFinite(s.walk) ? Math.max(1, Math.round(s.walk)) : 0, go = s.at - walk;
+    // the arrival stop (security, the gate): be there by the plan's start; nothing to leave for inside the park yet
+    if (s.kind === 'arrive') {
+      const t = `Be there ~${fmt(s.at)}${Number.isFinite(s.open) && s.open > s.at ? ` · doors open ${fmt(s.open)}` : ''}`;
+      return { go: s.at, at: s.at, t0: t, t1: t, t2: "Mark done once you're through." };
+    }
     const ride = s.kind === 'ride', reach = ride ? 'in line' : 'there';
     const w = Number.isFinite(s.wait) ? Math.round(s.wait) : null;
     const t2 = ride ? (w >= 1 ? `In line, about ${w} min. Mark done after the ride.` : 'Mark done after the ride.')
@@ -4960,9 +4968,10 @@ const dayMs=m=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()+Math.r
 const msMin=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
 const alertsOn=()=>PARKALERTS.any(ALERTS)&&liveDay()&&nowMin()<=PARKALERTS.untilMin(CLOSE,AOPT);
 function alertPayload(){const left=[],items=[],P0=proj();
-  for(let i=1;i<STOPS.length;i++){if(DONE[i]!==undefined)continue;const st=STOPS[i],s=STEPS[i],[lat,lon]=ll(st.xy),e={id:st.id,name:String(s.short).replace(/<[^>]*>/g,''),lat,lon,walk:s.walk};
+  for(let i=0;i<STOPS.length;i++){if(DONE[i]!==undefined)continue;const st=STOPS[i],s=STEPS[i],[lat,lon]=ll(st.xy),e={id:st.id,name:String(s.short).replace(/<[^>]*>/g,''),lat,lon,walk:i?s.walk:null};
     if(ALERTS.live){const ci=CIDX[st.id],d=PLANINFO.det&&PLANINFO.det[ci],ride=s.type==='no'||s.type==='ex';
-      const c=PARKALERTS.liveCard({at:P0.t[i],walk:s.walk,wait:ride&&d?d.wait:undefined,kind:ride?'ride':s.type,start:d&&Number.isFinite(d.start)?d.start:undefined},fmt);
+      // before you're through security (or the gate), that is the stop on the card, not the first ride (Sergiy 2026-12-19)
+      const c=i===0?PARKALERTS.liveCard({at:P0.t[0],kind:'arrive',open:OPEN},fmt):PARKALERTS.liveCard({at:P0.t[i],walk:s.walk,wait:ride&&d?d.wait:undefined,kind:ride?'ride':s.type,start:d&&Number.isFinite(d.start)?d.start:undefined},fmt);
       if(c)Object.assign(e,{go:dayMs(c.go),join:dayMs(c.at),t0:c.t0,t1:c.t1,t2:c.t2})}
     left.push(e);
     if(st.id===MEALID&&MEAL.at!==null)items.push({id:st.id,name:MEAL.place?(MEAL.place.short||MEAL.place.name):s.short,start:MEAL.at,walk:s.walk,kind:'table'});
@@ -4977,7 +4986,7 @@ function alertsSync(now){if(!PA||(ATIMER&&!now))return;clearTimeout(ATIMER);ATIM
   try{if(on){if(rs)p.restart=true;ASTAT=await PA.start(p)}else ASTAT=await PA.stop();ASENT=key}catch(e){}},now?0:1200)}
 /* stops marked done from a notification while the app was in the background */
 async function alertsTake(){if(!PA)return;let r;try{r=await PA.takeDone()}catch(e){return}const list=(r&&r.list)||[];if(!list.length)return;let last=-1;
-  for(const d of [...new Set(list.map(e=>e.date))]){if(d===VDAY.date){const m=PARKALERTS.mergeDone(DONEID,list,PACK.id,d,msMin);for(const id of m.added){const i=STOPS.findIndex(s=>s.id===id);if(i>0&&DONE[i]===undefined){DONE[i]=m.done[id];last=i}}}
+  for(const d of [...new Set(list.map(e=>e.date))]){if(d===VDAY.date){const m=PARKALERTS.mergeDone(DONEID,list,PACK.id,d,msMin);for(const id of m.added){const i=STOPS.findIndex(s=>s.id===id);if(i>=0&&DONE[i]===undefined){DONE[i]=m.done[id];last=i}}}
     else{const m=PARKALERTS.mergeDone(loadDone(d),list,PACK.id,d,msMin);if(m.added.length)try{localStorage.setItem(doneKey(d),JSON.stringify(m.done))}catch(e){}}}
   if(last<0)return;save();{const id=STOPS[last].id;PLANINFO.next=undefined;replan();last=STOPS.findIndex(s=>s.id===id)}
   if(!document.hidden)showToast(last);const n=nextUndone();if(n>0)pick(n);else render();const pr=dayProgress();if(pr.n&&pr.d>=pr.n&&!document.hidden)setTimeout(openRecap,REDUCED?0:700)}
@@ -4985,7 +4994,7 @@ const alertsBg=()=>!!(PA&&(ALERTS.tips||ALERTS.live)&&ASTAT&&ASTAT.running&&live
 if(PA){try{
   PA.addListener('done',()=>alertsTake());
   // at your stop with the app on screen: the same question as a notice in the app
-  PA.addListener('at',e=>{const i=STOPS.findIndex(s=>s.id===e.id);try{const L=lineCur();if(i>0&&!L.join&&standbyLine(i)&&postedNow(i)!==null){L.join={id:e.id,t:nowMin()-((PACK.alerts&&PACK.alerts.dwellMin)||5),posted:postedNow(i)};lineSave()}}catch(x){}if(i>0&&DONE[i]===undefined)nudge(`<span><span class="tl"><b>At ${esc(STEPS[i].short)}?</b></span><small>Mark it done when you're finished here.</small></span>`,'Mark done',()=>{const k=STOPS.findIndex(s=>s.id===e.id);if(k>0&&DONE[k]===undefined)markDone(k)})});
+  PA.addListener('at',e=>{const i=STOPS.findIndex(s=>s.id===e.id);try{const L=lineCur();if(i>0&&!L.join&&standbyLine(i)&&postedNow(i)!==null){L.join={id:e.id,t:nowMin()-((PACK.alerts&&PACK.alerts.dwellMin)||5),posted:postedNow(i)};lineSave()}}catch(x){}if(i>=0&&DONE[i]===undefined)nudge(`<span><span class="tl"><b>At ${esc(STEPS[i].short)}?</b></span><small>Mark it done when you're finished here.</small></span>`,'Mark done',()=>{const k=STOPS.findIndex(s=>s.id===e.id);if(k>=0&&DONE[k]===undefined)markDone(k)})});
   // in the background the phone passes its fixes along, so walks and "Ride updates" use where you are
   PA.addListener('tick',e=>{if(!document.hidden||!Number.isFinite(e.lat))return;S.gps={x:(e.lon-LON0)*KX-X0,y:-(e.lat-LAT0)*KY-Y0,acc:Math.max(3,e.acc||10)};try{lineWatch()}catch(e){}if(alertsBg()&&Date.now()-LIVE.t>290000)pullLive()});
   PA.addListener('stopped',()=>{if(ASTAT)ASTAT.running=false});

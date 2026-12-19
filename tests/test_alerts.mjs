@@ -129,6 +129,12 @@ test('liveCard: leave time, line time and the three texts', () => {
   assert.match(sh.t0, /there ~10:20/);
   assert.match(sh.t2, /Show at 10:30/);
   assert.equal(A.liveCard({ walk: 3 }, f), null);
+  // before security: the arrival stop is the card (Sergiy 2026-12-19: it showed the first ride)
+  const ar = A.liveCard({ at: 540, kind: 'arrive', open: 600 }, f);
+  assert.equal(ar.go, 540); assert.equal(ar.at, 540);
+  assert.equal(ar.t0, 'Be there ~9:00 · doors open 10:00');
+  assert.match(ar.t2, /Mark done/);
+  assert.equal(A.liveCard({ at: 620, kind: 'arrive', open: 600 }, f).t0, 'Be there ~10:20', 'no doors note once open');
 });
 
 test('watchList passes the live card through', () => {

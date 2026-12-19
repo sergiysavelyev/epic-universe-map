@@ -66,10 +66,16 @@ const PARKALERTS = (function () {
 
   /* The lock-screen live card for one stop: when to leave, when you reach it, and the texts the phone
    * shows before you leave (t0), while walking (t1) and once there (t2). Times are minutes of the day.
-   * s = { at (minute you reach the line or the door), walk (min), wait (min, rides), kind: 'ride'|'show'|other, start (show minute) } */
+   * s = { at (minute you reach the line or the door), walk (min), wait (min, rides), kind: 'ride'|'show'|'arrive'|other,
+   *       start (show minute), open (doors minute, for 'arrive') } */
   function liveCard(s, fmt) {
     if (!s || !Number.isFinite(s.at)) return null;
     const walk = Number.isFinite(s.walk) ? Math.max(1, Math.round(s.walk)) : 0, go = s.at - walk;
+    // the arrival stop (security, the gate): be there by the plan's start; nothing to leave for inside the park yet
+    if (s.kind === 'arrive') {
+      const t = `Be there ~${fmt(s.at)}${Number.isFinite(s.open) && s.open > s.at ? ` · doors open ${fmt(s.open)}` : ''}`;
+      return { go: s.at, at: s.at, t0: t, t1: t, t2: "Mark done once you're through." };
+    }
     const ride = s.kind === 'ride', reach = ride ? 'in line' : 'there';
     const w = Number.isFinite(s.wait) ? Math.round(s.wait) : null;
     const t2 = ride ? (w >= 1 ? `In line, about ${w} min. Mark done after the ride.` : 'Mark done after the ride.')

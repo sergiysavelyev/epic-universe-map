@@ -63,8 +63,9 @@ async def main():
         check([c for c in calls if c!='stop'][:2]==['requestNotify','requestLocation'],'asks for notifications, then location while using the app')
         last=await pg.evaluate("__pa.last")
         check(last and last['watch'] and last['done'] and last['restart'],'phone starts watching (restart after Stop)')
-        nx=await pg.evaluate("(()=>{const k=__map.STEPS.findIndex((s,k)=>k>0&&__map.DONEID[__map.STOPS[k].id]===undefined);return __map.STOPS[k].id})()")
-        check(last['stops'][0]['id']==nx,'first watched stop is your stop now: '+nx)
+        # Security (the arrival stop) comes first until it is marked done (Sergiy 2026-12-19), then the next stop
+        nx=await pg.evaluate("(()=>{const k=__map.STEPS.findIndex((s,k)=>__map.DONEID[__map.STOPS[k].id]===undefined);return __map.STOPS[k].id})()")
+        check(last['stops'][0]['id']==nx==await pg.evaluate("__map.STOPS[0].id"),'first watched stop is your stop now, Security before you are through: '+nx)
         s0=last['stops'][0];check(28.43<s0['lat']<28.48 and -81.46<s0['lon']<-81.43,'stop has real coordinates in the park '+str((s0['lat'],s0['lon'])))
         check(last['o']['dwellMin']==5 and last['o']['radiusM']==40,'dwell 5 min, 40 m')
         check(last['text'].get('stoppedTitle')=='Stopped for today','Stop for today has its confirmation text')
