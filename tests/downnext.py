@@ -72,11 +72,15 @@ async def main():
         t=await pg.inner_text('#hToast') if await pg.is_visible('#hToast') else '';print('home notice:',t)
         n1,f1=await nextRide(pg)
         check(n1['id']!=a['id'],'the plan moves the ride that went down')
-        check(f"{a['name']} is down" in t and f"Go to {n1['name']} next" in t and 'estimate' in t,'Home tells you it is down and where to go instead')
+        n1x=n1
+        check(f"{a['name']} is down" in t and f"Go to {n1x['name']} next" in t and 'estimate' in t,'Home tells you it is down and where to go instead')
         first=await pg.evaluate("(()=>{const b=[...document.querySelectorAll('.tl li button[data-stop]')].find(b=>!b.closest('li').classList.contains('dn')&&!/Security/.test(b.innerText));return b?b.innerText:''})()")
         print('Home first row:',first.replace('\n',' | '))
-        check(n1['name'] in first,'Home redraws after the live check: the new next stop is on top')
-        # 2) a posted opening time: the new next ride closes "until 11:50"
+        check(n1x['name'] in first,'Home redraws after the live check: the new next stop is on top')
+        # 2) a posted opening time: the new next ride closes "until 11:50" (a show may be next: mark stops done until a ride is)
+        for i in range(4):
+            if f1: break
+            await pg.evaluate(f"__map.markDone(__map.STOPS.findIndex(s=>s.id==='{n1['id']}'))");await pg.wait_for_timeout(500);n1,f1=await nextRide(pg)
         OVR[f1]={"status":"CLOSED","operatingHours":[{"type":"OPERATING","startTime":T(11,50),"endTime":None}]}
         await pg.clock.fast_forward(5*60000);await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(1200)
         t=await pg.inner_text('#hToast');print('home notice:',t)

@@ -61,7 +61,7 @@ async def main():
         check(await pg.locator(f'.tl li.lk .tlk').count()==1,'the row shows a small lock')
         check(await pg.evaluate(f"!!__map.SETUP.locks['{lid}']"),'the lock is saved with the day')
         # 2) live waits that would move it: it stays third
-        lfeed=FEED[lid];WAIT[lfeed]=150;print('locked ride in feed:',lfeed,'at',li)
+        lfeed=FEED[lid];WAIT[lfeed]=240;print('locked ride in feed:',lfeed,'at',li)
         await pg.evaluate("document.getElementById('hToast').classList.remove('show')")
         await pull(pg)
         now=await pg.evaluate(UNDONE);print('after live:',now)
