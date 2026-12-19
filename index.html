@@ -4197,25 +4197,38 @@ const activeLeg=i=>!S.custom&&(S.all||i===S.step-1);
    route you asked for from your location, the line starts at you, the part behind you is gone, and leaving the line
    re-routes from where you are. Location stays on the phone. */
 const LIVEL={key:'',st:null,path:null,v:0,at:0};
-function liveTarget(){const g=S.gps;if(!g||!inPark(g.x,g.y)||g.acc>60)return null;
-  if(S.custom)return S.custom.gps&&S.custom.dest?{key:'c'+S.custom.id,xy:S.custom.dest.xy,base:S.custom.path}:null;
+function liveTarget(loose){const g=S.gps;if(!g||!inPark(g.x,g.y)||g.acc>(loose?100:60))return null;
+  if(S.custom)return S.custom.gps&&S.custom.dest?{key:'c'+S.custom.id,xy:S.custom.dest.xy,base:S.custom.path,name:S.custom.dest.n||''}:null;
   if(S.all||!(S.step>0)||!STOPS[S.step]||DONE[S.step]!==undefined||!liveDay()||S.step!==STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined))return null;
-  return {key:'s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(','),xy:STOPS[S.step].xy}}
+  return {key:'s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(','),xy:STOPS[S.step].xy,id:STOPS[S.step].id,name:String(STEPS[S.step].short||'').replace(/<[^>]*>/g,'')}}
+/* Have you got to the stop? (Sergiy 2026-12-19, third report, build 181: inside the Untrainable Dragon theatre the
+   line pointed back to its door, because no GPS fix had landed within 40 m of the door with good accuracy on the way
+   in.) Any of: a fix within 25-40 m of the entrance (accuracy up to 100 m), a fix inside the stop's own building
+   (OSM footprint: the one named like it, else the one holding or touching its entrance), or the line timer saw you
+   join its line. Once true it stays true until the stop is done (hereKey). */
+const SBLD=new Map();
+function edgeD(x,y,p){let m=1e9;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[j],b=p[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy,t=L?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/L)):0;m=Math.min(m,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy))}return m}
+function stopBld(T){const k=T.key.split('|')[0];if(SBLD.has(k))return SBLD.get(k);const nm=norm(T.name).replace(/^the /,'');let b=null,bd=1e9;
+  if(nm.length>3)for(const B of BLD){if(B.ghost||!B.n)continue;const bn=norm(B.n);if(!(bn.includes(nm)||nm.includes(bn.replace(/^the /,''))))continue;const d=inPoly(T.xy[0],T.xy[1],B.p)?0:edgeD(T.xy[0],T.xy[1],B.p);if(d<120&&d<bd){bd=d;b=B}}
+  if(!b)for(const B of BLD){if(B.ghost)continue;const d=inPoly(T.xy[0],T.xy[1],B.p)?0:edgeD(T.xy[0],T.xy[1],B.p);if(d<=15&&d<bd){bd=d;b=B}}
+  SBLD.set(k,b);return b}
+function atStop(T,g){if(!T||!g||g.acc>100)return false;if(Math.hypot(g.x-T.xy[0],g.y-T.xy[1])<=Math.max(25,Math.min(g.acc,40)))return true;
+  const b=stopBld(T);if(b&&(inPoly(g.x,g.y,b.p)||(g.acc<=30&&edgeD(g.x,g.y,b.p)<=6)))return true;
+  try{const J=lineCur().join;if(J&&T.id&&J.id===T.id)return true}catch(e){}return false}
 /* once you got to a stop you stay "there" until it is done or you clearly walk away (Sergiy 2026-12-19, build 179: in
    the ride's queue the line came back and pointed him to its entrance). Queues lead away from the entrance and GPS is
-   weak under roofs, so neither brings the line back; only a good fix more than LEAVE_M away does. Kept on the phone
+   weak under roofs, so neither brings the line back. Only marking it done (or skipping it) ends it. Kept on the phone
    for the day, so a restart doesn't bring the line back either. */
-const LEAVE_M=120,HEREKEY='parkHere:'+PACK.id;
+const HEREKEY='parkHere:'+PACK.id;
 function hereKey(){if(!ARRV.key||ARRV.day!==TODAY())return '';if(S.custom)return ARRV.key==='c'+S.custom.id?ARRV.key:'';
-  if(S.all||!(S.step>0)||!STOPS[S.step]||DONE[S.step]!==undefined||!liveDay())return '';const k='s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(',');return ARRV.key===k?k:''}
+  if(S.all||!(S.step>0)||!STOPS[S.step]||DONE[S.step]!==undefined||!liveDay())return '';const k='s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(',');return ARRV.key.split('|')[0]==='s'+STOPS[S.step].id?k:''}
 function hereSave(){try{ARRV.key?localStorage.setItem(HEREKEY,JSON.stringify({key:ARRV.key,xy:ARRV.xy,day:ARRV.day})):localStorage.removeItem(HEREKEY)}catch(e){}}
 function liveLeg(){const g=S.gps,H=hereKey();
-  if(H){if(g&&g.acc<=35&&Math.hypot(g.x-ARRV.xy[0],g.y-ARRV.xy[1])>LEAVE_M){ARRV.key='';hereSave()}
-    else{if(LIVEL.key!==H||!LIVEL.path||LIVEL.path.length){LIVEL.key=H;LIVEL.st=null;LIVEL.path=[];LIVEL.v++}return}}
+  // strict (Sergiy 2026-12-19): no walk to it again until it is done, whatever GPS does (drift, lost fixes, restart)
+  if(H){if(LIVEL.key!==H||!LIVEL.path||LIVEL.path.length){LIVEL.key=H;LIVEL.st=null;LIVEL.path=[];LIVEL.v++}return}
+  const TA=liveTarget(true);if(TA&&atStop(TA,g)){if(LIVEL.key!==TA.key||!LIVEL.path||LIVEL.path.length){LIVEL.key=TA.key;LIVEL.st=null;LIVEL.path=[];LIVEL.v++}arrived(TA);return}
   const T=liveTarget();
   if(!T){if(LIVEL.path||LIVEL.key){LIVEL.key='';LIVEL.st=null;LIVEL.path=null;LIVEL.v++}return}
-  // you are at the stop (Sergiy 2026-12-19: at the show the line still looped round to its door): no line at all
-  if(Math.hypot(g.x-T.xy[0],g.y-T.xy[1])<=Math.max(25,Math.min(g.acc,40))){if(LIVEL.key!==T.key||!LIVEL.path||LIVEL.path.length){LIVEL.key=T.key;LIVEL.st=null;LIVEL.path=[];LIVEL.v++;arrived(T)}return}
   let r=LIVEL.key===T.key&&LIVEL.st?PARKFOLLOW.step(LIVEL.st,g.x,g.y,g.acc):null;
   if(!r&&T.base&&T.base.length>1){LIVEL.st=PARKFOLLOW.start(T.base);LIVEL.key=T.key;LIVEL.at=Date.now();r=PARKFOLLOW.step(LIVEL.st,g.x,g.y,g.acc)}
   // off the line (or a new stop): a fresh route from where you are, at most every 4 s

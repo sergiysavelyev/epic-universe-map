@@ -77,10 +77,10 @@ async def main():
         await ctx.set_geolocation(dict(await pg.evaluate(f"__map.toLL({xy[0]+60},{xy[1]+35})"),accuracy=8));await pg.wait_for_timeout(1500)
         k2=await pg.evaluate("__map.S.step");print('after restart step',k2)
         check(k2==k and await pg.evaluate(f"__map.legPath({k-1}).length")==0,'after a restart you are still at the stop: no line')
-        # walking well away (good GPS, 150 m) brings the line back
+        # even 150 m away with good GPS the stop stays arrived (Sergiy: no walk to it again until it's done)
         await ctx.set_geolocation(dict(await pg.evaluate(f"__map.toLL({xy[0]-150},{xy[1]+40})"),accuracy=6));await pg.wait_for_timeout(2000)
         ln=await pg.evaluate(f"__map.legPath({k-1}).length");print('away: line points',ln)
-        check(ln>1 and not await pg.evaluate("__map.hereKey()"),'walking 150 m away: the line to the stop is back')
+        check(ln==0 and await pg.evaluate("__map.hereKey()"),'150 m away (GPS drift or a walk): still no line until you mark it done')
         # Home lets the screen sleep
         await pg.evaluate("HOME.goHome()");await pg.wait_for_timeout(800)
         check(await pg.evaluate("window.__wl.on")==0 and not await pg.evaluate("__map.AWAKE"),'on Home the screen can sleep again')
