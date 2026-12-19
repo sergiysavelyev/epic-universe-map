@@ -1217,7 +1217,18 @@ function liveTarget(){const g=S.gps;if(!g||!inPark(g.x,g.y)||g.acc>60)return nul
   if(S.custom)return S.custom.gps&&S.custom.dest?{key:'c'+S.custom.id,xy:S.custom.dest.xy,base:S.custom.path}:null;
   if(S.all||!(S.step>0)||!STOPS[S.step]||DONE[S.step]!==undefined||!liveDay()||S.step!==STEPS.findIndex((x,k)=>k>0&&DONE[k]===undefined))return null;
   return {key:'s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(','),xy:STOPS[S.step].xy}}
-function liveLeg(){const T=liveTarget(),g=S.gps;
+/* once you got to a stop you stay "there" until it is done or you clearly walk away (Sergiy 2026-12-19, build 179: in
+   the ride's queue the line came back and pointed him to its entrance). Queues lead away from the entrance and GPS is
+   weak under roofs, so neither brings the line back; only a good fix more than LEAVE_M away does. Kept on the phone
+   for the day, so a restart doesn't bring the line back either. */
+const LEAVE_M=120,HEREKEY='parkHere:'+PACK.id;
+function hereKey(){if(!ARRV.key||ARRV.day!==TODAY())return '';if(S.custom)return ARRV.key==='c'+S.custom.id?ARRV.key:'';
+  if(S.all||!(S.step>0)||!STOPS[S.step]||DONE[S.step]!==undefined||!liveDay())return '';const k='s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(',');return ARRV.key===k?k:''}
+function hereSave(){try{ARRV.key?localStorage.setItem(HEREKEY,JSON.stringify({key:ARRV.key,xy:ARRV.xy,day:ARRV.day})):localStorage.removeItem(HEREKEY)}catch(e){}}
+function liveLeg(){const g=S.gps,H=hereKey();
+  if(H){if(g&&g.acc<=35&&Math.hypot(g.x-ARRV.xy[0],g.y-ARRV.xy[1])>LEAVE_M){ARRV.key='';hereSave()}
+    else{if(LIVEL.key!==H||!LIVEL.path||LIVEL.path.length){LIVEL.key=H;LIVEL.st=null;LIVEL.path=[];LIVEL.v++}return}}
+  const T=liveTarget();
   if(!T){if(LIVEL.path||LIVEL.key){LIVEL.key='';LIVEL.st=null;LIVEL.path=null;LIVEL.v++}return}
   // you are at the stop (Sergiy 2026-12-19: at the show the line still looped round to its door): no line at all
   if(Math.hypot(g.x-T.xy[0],g.y-T.xy[1])<=Math.max(25,Math.min(g.acc,40))){if(LIVEL.key!==T.key||!LIVEL.path||LIVEL.path.length){LIVEL.key=T.key;LIVEL.st=null;LIVEL.path=[];LIVEL.v++;arrived(T)}return}
@@ -1231,9 +1242,9 @@ function liveLeg(){const T=liveTarget(),g=S.gps;
 /* you got there (Sergiy 2026-12-19: "show some animation or indicator that I arrived"): rings ripple out from the stop
    for a moment, the phone buzzes once and a notice names the stop; then a ring with a tick stays on it while you are
    there. Not red (red is your route); with reduced motion the rings don't move. */
-const ARRV={key:'',xy:null,t:0};
+const ARRV={key:'',xy:null,t:0,day:''};
 function arrived(T){if(ARRV.key===T.key)return;const nm=S.custom?(S.custom.dest.n||''):String((STEPS[S.step]||{}).short||'').replace(/<[^>]*>/g,'');
-  Object.assign(ARRV,{key:T.key,xy:T.xy.slice(),t:performance.now()});try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
+  Object.assign(ARRV,{key:T.key,xy:T.xy.slice(),t:performance.now(),day:TODAY()});hereSave();try{navigator.vibrate&&navigator.vibrate([30,60,30])}catch(e){}
   if(nm){say(`You're at ${nm}`);sayClear(4000)}kick();req()}
 function arrivedMark(){if(!ARRV.xy||LIVEL.key!==ARRV.key||!LIVEL.path||LIVEL.path.length)return;const s=P(ARRV.xy[0],ARRV.xy[1],0);if(s[0]===-9999)return;
   const D=2400,el=performance.now()-ARRV.t,col='#1fb8db';ctx.save();
@@ -1242,7 +1253,7 @@ function arrivedMark(){if(!ARRV.xy||LIVEL.key!==ARRV.key||!LIVEL.path||LIVEL.pat
   ctx.globalAlpha=1;ctx.fillStyle='rgba(28,28,30,.85)';ctx.beginPath();ctx.arc(s[0]+20,s[1]-20,11,0,7);ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=2.4;ctx.beginPath();ctx.arc(s[0]+20,s[1]-20,11,0,7);ctx.stroke();
   ctx.strokeStyle='#fff';ctx.lineWidth=2.4;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(s[0]+15,s[1]-20);ctx.lineTo(s[0]+18.5,s[1]-16.5);ctx.lineTo(s[0]+25,s[1]-24);ctx.stroke();ctx.restore()}
 // the path drawn for leg i (into stop i+1), or the route you asked for
-function legPath(i){return !S.custom&&LIVEL.path&&i===S.step-1&&STOPS[S.step]&&LIVEL.key==='s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(',')?LIVEL.path:LEGS[i].path}
+function legPath(i){if(!S.custom&&i===S.step-1&&hereKey())return [];return !S.custom&&LIVEL.path&&i===S.step-1&&STOPS[S.step]&&LIVEL.key==='s'+STOPS[S.step].id+'|'+STOPS[S.step].xy.join(',')?LIVEL.path:LEGS[i].path}
 function customPath(){return S.custom&&LIVEL.path&&LIVEL.key==='c'+S.custom.id?LIVEL.path:S.custom.path}
 const activePaths=()=>{if(S.custom)return [customPath()].filter(p=>p.length>1);const a=LEGS.map((L,i)=>activeLeg(i)?legPath(i):null).filter(p=>p&&p.length>1);if((S.step===0||S.all)&&!arrivedIn()){const pp=parkPathCached();if(pp.length>1)a.push(pp)}return a};
 function buildRoute(){if(S.gps&&(liveTarget()||{}).key!==LIVEL.key)liveLeg();const w=Math.max(2.4,Math.min(14,6/cam.s));const key=S.step+'|'+S.all+'|'+w.toFixed(1)+'|'+(S.custom?S.custom.id:'')+'|'+(CAR?CAR.t:'')+'|'+(ARR?ARR.id:'')+'|'+LIVEL.v+'|'+arrivedIn();if(key===routeKey)return;routeKey=key;
@@ -1516,7 +1527,9 @@ function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1
   const MB=S.gps?gpsDot():null;labels(PB.concat(BB,DB,MB?[MB]:[]))}
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();req()}
-const ro=new ResizeObserver(()=>{resize();if(!fitted){focusNow(S.step);fitted=true}});let fitted=false;ro.observe(wrap);
+// the map got its size (opened from Home, rotated): if it follows you, you stay in your spot (at Find me's zoom if
+// Find me went on while the map was hidden), otherwise the first time it frames the selected stop
+const ro=new ResizeObserver(()=>{resize();if(!W)return;if(typeof follow!=='undefined'&&follow&&S.gps&&inPark(S.gps.x,S.gps.y)){if(PENDME){PENDME=false;cam.s=ME_ZOOM}camOn(S.gps.x,S.gps.y);fitted=true;req()}else if(!fitted){focusNow(S.step);fitted=true}});let fitted=false;ro.observe(wrap);
 // phone held sideways: the menu rail and the stop bar sit on the left (CSS media query of the same name), so a fitted
 // route is framed in the map space right of them, and turning the phone frames the current stop again
 const LANDQ=matchMedia('(orientation:landscape) and (max-height:560px)'),barEl=document.getElementById('bar');
@@ -1576,6 +1589,7 @@ function hoursText(h,short){const r=`${fmt(h.regOpen)} to ${fmt(h.regClose)}`;if
   const ex=(h.used||[]).map(x=>` ${x.when==='morning'?'Early entry':esc(x.label)} ${fmt(x.start)} to ${fmt(x.end)}${x.src==='usual'?' (usual timing, an estimate)':x.src==='expected'?' (not announced yet, an estimate)':''}.`).join('');
   return (h.src==='schedule'?`Park hours ${r} (the park's published schedule).`:h.src==='posted'?`Park hours ${r} (posted). Check the park's app that morning.`:`Park hours ${r} are usual hours, an estimate: the park's schedule for this date hasn't loaded. Check the park's app.`)+ex}
 const liveDay=()=>VDAY.date===TODAY();
+try{const h=JSON.parse(localStorage.getItem(HEREKEY)||'null');if(h&&h.key&&h.day===TODAY()&&Array.isArray(h.xy))Object.assign(ARRV,{key:h.key,xy:h.xy,day:h.day,t:-1e9})}catch(e){}
 const arriveMin=()=>PLANSETUP.arriveTime(PACK,SETUP,OPEN);
 const crowdM=T=>PLANNER.crowdM(CURVE,T);
 /* visit setup: chosen stops and arrival mode, kept on this device only */
@@ -2251,14 +2265,16 @@ const ptrs=new Map();let last=null;
 // double tap: zoom in a little (x1.6), keeping the tapped spot under the finger; glide() is instant with reduced motion
 let dtap=null;function tapZoom(x,y){exploring();const s1=Math.min(9,cam.s*1.6);if(s1<=cam.s+1e-3)return;glide(()=>{camUpdate();const g0=ground(x,y);cam.s=s1;
   for(let k=0;k<2&&g0;k++){camUpdate();const g1=ground(x,y);if(!g1)break;cam.x+=g0.x-g1.x;cam.y+=g0.z-g1.z}camUpdate()})}
-// PINCHED: two fingers were down in this gesture (zoom / turn / tilt keeps following you; a one-finger pan ends it)
-let tap=null,PINCHED=false;cv.addEventListener('pointerdown',e=>{TW=null;kick();try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=null;tap=ptrs.size===1?{x:e.clientX,y:e.clientY,t:Date.now()}:null;if(ptrs.size>1)PINCHED=true});
-cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=10)tap=null;if(!tap&&follow&&ptrs.size===1&&!PINCHED)exploring();const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect();
-  if(ptrs.size===1){camUpdate();const g0=ground(prev[0]-r.left,prev[1]-r.top),g1=ground(e.clientX-r.left,e.clientY-r.top);if(g0&&g1){cam.x-=g1.x-g0.x;cam.y-=g1.z-g0.z;req()}}
+/* PINCHED: two fingers were down in this gesture (zoom / turn / tilt keeps following you; a one-finger pan ends it).
+   Whether it was a pan is decided when the fingers lift (Sergiy 2026-12-19, build 179, S25: on a real phone the first
+   finger of a pinch lands and moves before the second one, so deciding on the first move ended Find me on every zoom). */
+let tap=null,PINCHED=false,PANM=0;cv.addEventListener('pointerdown',e=>{TW=null;kick();try{cv.setPointerCapture(e.pointerId)}catch(_){}ptrs.set(e.pointerId,[e.clientX,e.clientY]);last=null;tap=ptrs.size===1?{x:e.clientX,y:e.clientY,t:Date.now()}:null;if(ptrs.size===1&&!PINCHED)PANM=0;if(ptrs.size>1)PINCHED=true});
+cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>=10)tap=null;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);const r=cv.getBoundingClientRect();
+  if(ptrs.size===1){if(!PINCHED)PANM+=Math.hypot(e.clientX-prev[0],e.clientY-prev[1]);camUpdate();const g0=ground(prev[0]-r.left,prev[1]-r.top),g1=ground(e.clientX-r.left,e.clientY-r.top);if(g0&&g1){cam.x-=g1.x-g0.x;cam.y-=g1.z-g0.z;req()}}
   else if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),an=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),my=(p1[1]+p2[1])/2;
     if(last){const zr=d/last.d,ar=an-last.an,dy=my-last.my;if(Math.abs(zr-1)<0.012&&Math.abs(ar)<0.012&&Math.abs(dy)>0.5){cam.t=Math.max(0,Math.min(1.2,cam.t-dy*0.006));document.getElementById('tilt').textContent=cam.t>0.05?'2D':'3D'}
       else{cam.s=Math.max(0.35,Math.min(9,cam.s*zr));if(!headOn){cam.a+=ar;comp()}}}last={d,an,my};req()}});
-const up=e=>{ptrs.delete(e.pointerId);last=null;if(!ptrs.size&&PINCHED){PINCHED=false;if(follow&&S.gps&&inPark(S.gps.x,S.gps.y)){camOn(S.gps.x,S.gps.y);req()}}if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});let tp=null;if(best<0){let td=1e9;for(const t of TAPS){const b=t.b;if(x>=b[0]-8&&x<=b[2]+8&&y>=b[1]-10&&y<=b[3]+8){const d=Math.hypot(x-(b[0]+b[2])/2,y-(b[1]+b[3])/2);if(d<td){td=d;tp=t}}}}
+const up=e=>{ptrs.delete(e.pointerId);last=null;if(!ptrs.size){if(!PINCHED&&PANM>=30)exploring();else if(follow&&S.gps&&inPark(S.gps.x,S.gps.y)){camOn(S.gps.x,S.gps.y);req()}PINCHED=false;PANM=0}if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;STOPS.forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});let tp=null;if(best<0){let td=1e9;for(const t of TAPS){const b=t.b;if(x>=b[0]-8&&x<=b[2]+8&&y>=b[1]-10&&y<=b[3]+8){const d=Math.hypot(x-(b[0]+b[2])/2,y-(b[1]+b[3])/2);if(d<td){td=d;tp=t}}}}
   if(best>0){openPop(best);dtap=null}else if(tp&&openPlacePop(tp)){dtap=null}else if(dtap&&Date.now()-dtap.t<400&&Math.hypot(x-dtap.x,y-dtap.y)<40){dtap=null;tapZoom(x,y)}else dtap={x,y,t:Date.now()}}else dtap=null;tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
@@ -2268,7 +2284,7 @@ let SAYK=0,FARSAID=0;function say(t){SAYK++;msg.textContent=t;msg.style.display=
 function sayClear(ms){const k=SAYK;setTimeout(()=>{if(k===SAYK)say('')},ms)}
 /* walking time from where you are now (GPS on the mapped paths); without a fix the plan's walk from the previous stop shows */
 const GW={key:'',m:null};
-function gpsWalkM(i){if(!S.gps||!i||!inPark(S.gps.x,S.gps.y)||!STOPS[i])return null;const key=i+':'+Math.round(S.gps.x/6)+':'+Math.round(S.gps.y/6);
+function gpsWalkM(i){if(i&&i===S.step&&hereKey())return 0;if(!S.gps||!i||!inPark(S.gps.x,S.gps.y)||!STOPS[i])return null;const key=i+':'+Math.round(S.gps.x/6)+':'+Math.round(S.gps.y/6);
   if(GW.key!==key){GW.key=key;try{const r=walkRoute([S.gps.x,S.gps.y],STOPS[i].xy);GW.m=r&&Number.isFinite(r.m)?r.m:null}catch(e){GW.m=null}}return GW.m}
 function gwText(i,dn,after){const m=dn?null:gpsWalkM(i);if(m===null)return '';return `${after?' · ':''}${m<25?'you\'re here':'walk ~'+Math.max(1,Math.ceil(m/65))+' min from you'}`}
 function distText(){const g=nowB.querySelector('.gw');if(!g)return;const i=S.step,P0=proj(),dn=DONE[i]!==undefined;const t=gwText(i,dn,P0.k>=0&&!dn);if(g.textContent!==t)g.textContent=t}
@@ -2279,8 +2295,12 @@ const INAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capac
    the next tap on Find me. */
 function setFollow(on){if(on===follow)return;follow=on;locB.classList.toggle('on',on);locB.setAttribute('aria-pressed',on);locSet(on?'Following you':'Find me');navSave()}
 // Find me zooms to about a city block around you (~90 m across a phone in portrait): close enough to see where you are
-const ME_ZOOM=3.2;
-function toMe(){if(!S.gps)return;const x=S.gps.x,y=S.gps.y;glide(()=>{cam.s=ME_ZOOM;camOn(x,y)});setFollow(true);req()}
+const ME_ZOOM=3.2;let PENDME=false;
+// mapShown: the map is on screen (not behind Home); a Find me while it is hidden zooms when it shows
+const mapShown=()=>{const h=document.getElementById('home');return !!W&&!(h&&!h.hidden)};
+function toMe(){if(!S.gps)return;const x=S.gps.x,y=S.gps.y;PENDME=!mapShown();glide(()=>{cam.s=ME_ZOOM;camOn(x,y)});setFollow(true);req()}
+// back on the map from Home while following: you, where you sit on screen (Sergiy 2026-12-19)
+function meView(){if(!follow||!S.gps||!inPark(S.gps.x,S.gps.y)||!W)return;TW=null;if(PENDME){PENDME=false;cam.s=ME_ZOOM}camOn(S.gps.x,S.gps.y);req()}
 /* where you sit on the screen while the map follows you (Sergiy 2026-12-19): centred across, and about two thirds of the
    way down the map above the stop card, so more of the way ahead shows (with the compass on, ahead is up) */
 function meAt(){const [PL,PR]=fitPads(),r=barEl.getBoundingClientRect(),bot=LANDQ.matches||!(r.top>0)?H:Math.min(H,r.top);return [PL+(W-PL-PR)/2,bot*0.64]}
@@ -2291,6 +2311,15 @@ locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no loc
   if(!window.isSecureContext){say('Location needs the https link of this map. Open it in Chrome from that link.');return}
   if(watch!==null){quiet=false;if(S.gps&&inPark(S.gps.x,S.gps.y))toMe();else if(S.gps){wantMe=true;say(`You're about ${Math.round(Math.hypot(S.gps.x-GATE[0],S.gps.y-GATE[1])/100)/10} km from the park entrance.`);sayClear(5000)}else{wantMe=true;say('Finding you…')}return}
   quiet=false;wantMe=true;say('Finding you…');startWatch()};
+/* the screen stays on while the map is up and shows you in the park (Sergiy 2026-12-19: "keep screen on while in map
+   view navigation"). Home, leaving the park, the app in the background or location off let it sleep again. In the app
+   the window flag does it (ParkAlerts.keepAwake), in a browser the Screen Wake Lock. */
+let AWAKE=false,WLOCK=null;
+function awake(){const on=mapShown()&&!document.hidden&&watch!==null&&!!S.gps&&inPark(S.gps.x,S.gps.y);
+  if(PA&&PA.keepAwake){if(on!==AWAKE){AWAKE=on;PA.keepAwake({on}).catch(()=>{})}return}
+  AWAKE=on;if(on){if(!WLOCK&&navigator.wakeLock&&navigator.wakeLock.request){WLOCK='asking';navigator.wakeLock.request('screen').then(l=>{if(!AWAKE){l.release().catch(()=>{});WLOCK=null;return}WLOCK=l;l.addEventListener('release',()=>{if(WLOCK===l)WLOCK=null})}).catch(()=>{WLOCK=null})}}
+  else if(WLOCK&&WLOCK!=='asking'){WLOCK.release().catch(()=>{});WLOCK=null}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)AWAKE=false;awake()});
 /* start following your location. auto: started by the app (location already allowed), quietly: no "Finding you",
    no distance notice, and it only takes the map to you once you are in the park */
 function startWatch(auto){if(watch!==null||!('geolocation' in navigator))return;if(auto){wantMe='auto';FARSAID=-1;quiet=true}
@@ -2298,10 +2327,10 @@ function startWatch(auto){if(watch!==null||!('geolocation' in navigator))return;
     const inside=inPark(x,y);
     // far away: say it once, for a few seconds; it never comes back after that (Sergiy 2026-12-16: it kept returning)
     if(!inside&&!FARSAID){FARSAID=SAYK+1;say(`You're about ${Math.round(Math.hypot(x-GATE[0],y-GATE[1])/100)/10} km from the park entrance.`);sayClear(5000)}else if(inside&&FARSAID===SAYK)say('');
-    if(wantMe&&(wantMe==='auto'?inGrounds(x,y):inside)){wantMe=false;toMe()}else if(follow&&inside&&!TW)camOn(x,y);
+    if(wantMe&&(wantMe==='auto'?inGrounds(x,y):inside)){wantMe=false;toMe()}else if(follow&&inside&&!TW&&!ptrs.size)camOn(x,y);
     // in the park with Security still open on the map: show your first stop (its walk starts where you are)
     if(S.step===0&&ARRPICK!==VDAY.date&&arrivedIn()){ARRPICK=VDAY.date;const n=nextUndone();if(n>0)pick(n)}
-    try{liveLeg()}catch(e){}distText();if(S.custom&&inPark(x,y)&&(!S.custom.gps||Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25)){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok,gps:true});custText()}req()},
+    try{liveLeg()}catch(e){}distText();awake();if(S.custom&&inPark(x,y)&&(!S.custom.gps||Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25)){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok,gps:true});custText()}req()},
     err=>{if(quiet){if(err.code===1){watch!==null&&navigator.geolocation.clearWatch(watch);watch=null;wantMe=false;setFollow(false)}return}
       say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):S.gps?'GPS signal is weak right now. The map shows your last position.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');
       // a lost signal or a slow fix is temporary: keep watching. Only a blocked permission stops it.
@@ -3055,13 +3084,13 @@ function closeTop(){const shown=el=>!!el&&!!el.style.display&&el.style.display!=
 /* back on the map from Home: start clean, with no card, sheet or message left over from last time (Sergiy 2026-12-16).
    A walk you started (Walk here) is not a pop-up and stays. */
 function resetView(){const cust=custEl.style.display;custEl.style.display='none';for(let n=0;n<12&&closeTop();n++);custEl.style.display=cust;
-  toast.classList.remove('show');say('')}
+  toast.classList.remove('show');say('');meView();awake()}
 resize();{let n=0;while(n<STEPS.length-1&&DONE[n]!==undefined)n++;pick(n)}if(document.fonts&&document.fonts.load)document.fonts.load('600 12px Bricolage').then(()=>{stripKey='';req()}).catch(()=>{});// Home timeline lines: only the short part of each fact ("Walk ~7 min", not the distance from the lots)
 function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE[k]):x.time,short:String(x.short).replace(/<[^>]*>/g,''),kind:capKind(k),col:capCol(k),done:DONE[k]!==undefined,meta:String(x.meta||'').replace(/<[^>]*>/g,'').split(' · ').filter(t=>!/^(Join the line|Line) ~|^Express line|^\w+ ~\d+ min$|planned$|^walk|m from stop/i.test(t)).map(t=>t.split(', ')[0]).slice(0,2).join(' · '),walk:x.walk||0,nofit:!!x.nofit,ended:!!x.ended,locked:k>0&&DONE[k]===undefined&&PLANSETUP.isLocked(SETUP.locks,STOPS[k].id),min:(()=>{const d=showDet(k);return d?Math.round(d.end-d.arr-showFree(k,d)):null})(),free:(()=>{const d=showDet(k);return d?Math.round(showFree(k,d)):0})()}))}
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={get ARRV(){return ARRV},moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={get ARRV(){return ARRV},awake,get AWAKE(){return AWAKE},hereKey,moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -3324,7 +3353,7 @@ vis.addEventListener('click',e=>{if(LPX){LPX=false;e.preventDefault();return}con
 $('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){WK=addDay(WK,7*b.dataset.wk);drawWeek()}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw()}});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
-function showHome(){document.documentElement.classList.remove('boot');const was=home.hidden;home.hidden=false;if(was)tlBuild();draw();if(M&&M.arOn)M.arClose();document.title='Park Days'}
+function showHome(){document.documentElement.classList.remove('boot');const was=home.hidden;home.hidden=false;if(was)tlBuild();draw();if(M&&M.arOn)M.arClose();if(M&&M.awake)M.awake();document.title='Park Days'}
 function showMap(){EDITK=null;DRAG=null;document.documentElement.classList.remove('boot');const was=!home.hidden;home.hidden=true;hidePage();hToast.classList.remove('show');if(was&&M&&M.resetView){M.resetView();if(M.fitPrompt)setTimeout(()=>{try{M.fitPrompt()}catch(e){}},500)}document.title=(PK&&PK.shortName||'Park')+' day map'}
 function openVisit(v){if(!v)return;if(!parkOf(v.park).map){say(`${parkOf(v.park).short}'s map isn't in this version yet.`);return}
   if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap();if(M)M.openDay(v.date)}

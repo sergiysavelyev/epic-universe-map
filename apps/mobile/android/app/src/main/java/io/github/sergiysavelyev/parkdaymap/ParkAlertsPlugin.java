@@ -30,6 +30,7 @@ import org.json.JSONObject;
  *   stop()                         turn everything off
  *   notify({title, body})          a tip the web app worked out (shorter line, running late)
  *   takeDone()                     stops marked done from a notification since the last call
+ *   keepAwake({on})                screen stays on while the map follows you in the park
  * Events: done {id}, at {id} (app open: show it in the app instead), tick {lat, lon, acc}, stopped.
  */
 @CapacitorPlugin(
@@ -105,6 +106,19 @@ public class ParkAlertsPlugin extends Plugin {
     @PermissionCallback
     private void permDone(PluginCall call) {
         call.resolve(state());
+    }
+
+    /** keepAwake({on}): keep the screen on while the map shows you in the park (only while the app is on screen). */
+    @PluginMethod
+    public void keepAwake(PluginCall call) {
+        final boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        if (getActivity() == null) { call.resolve(); return; }
+        getActivity().runOnUiThread(() -> {
+            android.view.Window w = getActivity().getWindow();
+            if (on) w.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else w.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+        call.resolve();
     }
 
     @PluginMethod
