@@ -795,6 +795,54 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
 /* My day summary: notes on how the plan was made fold away */
 /* figures line up */
 #now .t,#info li b,#recap,.vc .vt span,#setupBody .dsum{font-variant-numeric:tabular-nums}
+/* ===== Phone held sideways (Sergiy 2026-12-19: optimise landscape, portrait stays as it is) =====
+   Only short, wide screens (phones in landscape); tablets and portrait are untouched. The map keeps the screen:
+   the menu becomes a slim rail at the lower left, the stop bar and every card sit in one column beside it,
+   the map buttons go to the lower right. Home and the guided steps split into two columns. */
+@media (orientation:landscape) and (max-height:560px){
+:root{--pl:max(12px,env(safe-area-inset-left));--pr:max(10px,env(safe-area-inset-right));--rail:64px;
+  --pw:clamp(300px,calc(100vw - var(--pl) - var(--rail) - 300px),380px);--cx:calc(var(--pl) + var(--rail) + 8px);
+  --above:calc(var(--sb) + var(--lyH,0px) + var(--barH,124px) + 8px);--top:max(8px,env(safe-area-inset-top))}
+html nav.layers{left:var(--pl)!important;right:auto!important;width:var(--rail)!important;top:auto!important;bottom:var(--sb)!important;height:auto!important;
+  flex-direction:column!important;justify-content:flex-end!important;padding:4px!important;gap:4px!important}
+html nav.layers #lyHome,html nav.layers #lySetup,html nav.layers #lyFind,html nav.layers #lyLayers{flex:0 0 auto!important;min-height:56px!important;padding:4px 0!important}
+html nav.layers button span{font-size:12px}
+html #bar{left:var(--cx)!important;right:auto!important;width:var(--pw)!important;bottom:calc(var(--sb) + var(--lyH,0px))}
+html #layersP{left:var(--cx)!important;right:auto!important;width:var(--pw)!important;bottom:var(--sb)!important}
+html #find{left:var(--cx)!important;right:auto!important;width:var(--pw)!important;top:var(--top)!important;bottom:var(--sb)!important;max-height:none!important}
+html #info,html #pop{left:var(--cx)!important;right:auto!important;width:var(--pw)!important;bottom:var(--above)!important;max-height:calc(100% - var(--above) - var(--top))!important}
+html #toast,html #cust,html #gpsmsg,html #dayBan{left:var(--cx)!important;right:auto!important;width:var(--pw)!important;bottom:var(--above)!important}
+html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!important}
+/* My day over the map: a full-height panel in the same column, the map stays visible beside it */
+#setup:not(.wiz):not(.over){justify-content:flex-start;padding-left:var(--cx);background:rgba(5,8,20,.2)}
+#setup:not(.wiz):not(.over) .sbox{width:var(--pw);max-width:none;height:calc(100% - var(--top) - var(--sb));max-height:none;margin-bottom:var(--sb);border-radius:var(--rp)!important}
+#setup:not(.wiz):not(.over) .sfoot{padding-bottom:12px}
+#setup.over:not(.wiz) .sbox{height:calc(100% - var(--top))}
+/* guided steps: title, step bar and buttons on the left, the choices scroll on the right */
+#setup.wiz .sbox{display:grid;grid-template-columns:minmax(240px,32%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;column-gap:16px;
+  padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+#setup.wiz .sbox>*{max-width:none;margin:0}
+#setup.wiz #setupSteps{grid-column:1;grid-row:1}
+#setup.wiz .shead{grid-column:1;grid-row:2;align-items:flex-start}
+#setup.wiz .sfoot{grid-column:1;grid-row:4;flex-wrap:wrap}
+#setup.wiz #setupBody{grid-column:2;grid-row:1/5;padding-top:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+/* Home: the week and Add a visit on the left, the day's timeline on the right */
+:root{--hcol:min(360px,42vw)}
+#home .hwrap{max-width:none;display:grid;grid-template-columns:var(--hcol) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:24px;
+  padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+#home .hmid{display:contents}
+#home .hweek{grid-column:1;grid-row:1;align-self:start}
+#home .hmid .hvis{grid-column:2;grid-row:1/3;padding-top:4px}
+#home .hempty{grid-column:2;grid-row:1/3}
+#home .vadd,#home .hvis:empty~.vadd{grid-column:1;grid-row:2}
+#hToast{left:max(16px,env(safe-area-inset-left));right:auto;width:var(--hcol);margin:0;box-sizing:border-box}
+/* full-screen pages (pick a day, edit a visit): wider column, shorter calendar days so a month fits */
+.hpage .pin{position:relative;max-width:720px;padding-left:calc(max(16px,env(safe-area-inset-left)) + 52px);padding-right:max(16px,env(safe-area-inset-right))}
+.hpage .pbar{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))}
+.hpage .mcal .hgrid .d{aspect-ratio:auto;height:clamp(34px,calc((100vh - 176px) / 6 - 4px),44px)}
+/* AR: the bar with Close AR moves to the lower right so the camera view stays open */
+#arBot{left:auto;right:var(--pr);width:min(360px,46vw);box-sizing:border-box}
+}
 </style>
 <div id="app">
 <div id="mapwrap">
@@ -4463,7 +4511,15 @@ function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1
 let raf=0;const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})};
 function resize(){DPR=Math.min(2,window.devicePixelRatio||1);W=wrap.clientWidth;H=wrap.clientHeight;cv.width=W*DPR;cv.height=H*DPR;renderer.setPixelRatio(DPR);renderer.setSize(W,H,false);camera.aspect=W/Math.max(1,H);camera.updateProjectionMatrix();req()}
 const ro=new ResizeObserver(()=>{resize();if(!fitted){focusNow(S.step);fitted=true}});let fitted=false;ro.observe(wrap);
-function fit(pts,pad){if(!W)return;const PL=12,PR=58,PT=52,PB=78;let cx=0,cy=0;for(const q of pts){cx+=q[0];cy+=q[1]}cam.x=cx/pts.length;cam.y=cy/pts.length;
+// phone held sideways: the menu rail and the stop bar sit on the left (CSS media query of the same name), so a fitted
+// route is framed in the map space right of them, and turning the phone frames the current stop again
+const LANDQ=matchMedia('(orientation:landscape) and (max-height:560px)'),barEl=document.getElementById('bar');
+new ResizeObserver(()=>document.documentElement.style.setProperty('--barH',barEl.offsetHeight+'px')).observe(barEl);
+function fitPads(){if(!LANDQ.matches)return [12,58,52,78];const wl=wrap.getBoundingClientRect().left;let l=12;
+  for(const el of [barEl,document.querySelector('nav.layers')]){const r=el.getBoundingClientRect();if(r.width)l=Math.max(l,r.right-wl+8)}
+  return [l,58,16,16]}
+LANDQ.addEventListener('change',()=>setTimeout(()=>{if(W&&parkLoaded&&!AR.on)focusNow(S.step)},120));
+function fit(pts,pad){if(!W)return;const [PL,PR,PT,PB]=fitPads();let cx=0,cy=0;for(const q of pts){cx+=q[0];cy+=q[1]}cam.x=cx/pts.length;cam.y=cy/pts.length;
   for(let it=0;it<4;it++){camUpdate();let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of pts){const s=P(q[0],q[1],0);if(s[0]===-9999)continue;a=Math.min(a,s[0]);c=Math.max(c,s[0]);b=Math.min(b,s[1]);d=Math.max(d,s[1])}
     if(a>c)break;const k=Math.min((W-PL-PR-pad)/Math.max(20,c-a),(H-PT-PB-pad)/Math.max(20,d-b));cam.s=Math.max(0.35,Math.min(9,cam.s*k));camUpdate();
     let a2=1e9,b2=1e9,c2=-1e9,d2=-1e9;for(const q of pts){const s=P(q[0],q[1],0);if(s[0]===-9999)continue;a2=Math.min(a2,s[0]);c2=Math.max(c2,s[0]);b2=Math.min(b2,s[1]);d2=Math.max(d2,s[1])}

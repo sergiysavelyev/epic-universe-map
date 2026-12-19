@@ -17,6 +17,9 @@ async def r(rt):
     if 'api.weather.gov' in u: return await rt.abort()
     return await route(rt)
 VPS=[({'width':412,'height':915},'dark'),({'width':412,'height':915},'light'),({'width':375,'height':667},'light')]
+# Other sizes, e.g. phones held sideways: UIVPS=915x412:dark,844x390:light python3 uishots.py OUTDIR
+if os.environ.get('UIVPS'):
+    VPS=[({'width':int(v.split(':')[0].split('x')[0]),'height':int(v.split(':')[0].split('x')[1])},v.split(':')[1]) for v in os.environ['UIVPS'].split(',')]
 async def shot(pg,name,scheme,w):
     await pg.wait_for_timeout(450);await pg.screenshot(path=f'{OUT}/{name}-{scheme}-{w}.png')
 async def main():
