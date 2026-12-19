@@ -171,9 +171,14 @@
     "#8a5a3c"
    ],
    "xy": [
-    262.0,
-    571.0
+    247.0,
+    567.0
    ],
+   "mxy": [
+    246.0,
+    572.0
+   ],
+   "note": "Entrance = the real queue entrance as reported on site 2026-12-19 (a GPS fix there, read off a screenshot against the OSM buildings), on the south side of the OSM walkway way/1369810014, ~15 m west of the old estimate. Reported, not surveyed: OSM has no entrance node. Sign tower just south, off the walkway.",
    "face": [
     -0.711,
     -0.704
