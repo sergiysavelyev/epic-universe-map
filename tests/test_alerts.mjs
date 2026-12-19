@@ -154,3 +154,10 @@ test('watchList passes the live card through', () => {
   assert.deepEqual([l[0].go, l[0].join, l[0].t0, l[0].t2], [1000, 2000, 'x', 'z']);
   assert.deepEqual([l[1].go, l[1].join], [5, 5]);
 });
+
+test('liveCard gives the walking text with a slot for a re-timed arrival (t1f)', () => {
+  const c = A.liveCard({ at: 600, walk: 10, wait: 30, kind: 'ride' }, m => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`);
+  assert.equal(c.t1f, 'Walk ~10 min · in line ~%s');
+  const w = A.watchList([{ id: 'x', name: 'X', lat: 1, lon: 1, go: 1, join: 2, t1f: c.t1f }], {});
+  assert.equal(w[0].t1f, c.t1f);
+});

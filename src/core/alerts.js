@@ -59,7 +59,7 @@ const PARKALERTS = (function () {
         const r = { id: String(s.id), name: String(s.name || s.id), lat: +s.lat.toFixed(6), lon: +s.lon.toFixed(6), walk: Number.isFinite(s.walk) ? Math.max(1, Math.round(s.walk)) : null };
         // the live card's times (ms) and texts, when the caller worked them out (liveCard)
         if (Number.isFinite(s.join)) { r.join = Math.round(s.join); r.go = Math.round(Number.isFinite(s.go) ? Math.min(s.go, s.join) : s.join); }
-        for (const k of ['t0', 't1', 't2']) if (typeof s[k] === 'string') r[k] = s[k];
+        for (const k of ['t0', 't1', 't2', 't1f']) if (typeof s[k] === 'string') r[k] = s[k];
         // the card's time at the stop (planned end, ms) and when you got there (ms), if known
         if (Number.isFinite(s.end) && Number.isFinite(r.join) && s.end > r.join) r.end = Math.round(s.end);
         if (Number.isFinite(s.here) && s.here > 0) r.here = Math.round(s.here);
@@ -83,7 +83,9 @@ const PARKALERTS = (function () {
     const w = Number.isFinite(s.wait) ? Math.round(s.wait) : null;
     const t2 = ride ? (w >= 1 ? `In line, about ${w} min. Mark done after the ride.` : 'Mark done after the ride.')
       : s.kind === 'show' && Number.isFinite(s.start) ? `Show at ${fmt(s.start)}. Mark done after.` : "Mark done when you're finished here.";
-    return { go, at: s.at, t0: `Leave ~${fmt(go)} · ${reach} ~${fmt(s.at)}`, t1: `Walk ~${walk} min · ${reach} ~${fmt(s.at)}`, t2 };
+    // t1f: the walking text with %s for the arrival time, for when the phone re-times the walk itself (Mark done on the card)
+    return { go, at: s.at, t0: `Leave ~${fmt(go)} · ${reach} ~${fmt(s.at)}`, t1: `Walk ~${walk} min · ${reach} ~${fmt(s.at)}`, t2,
+      t1f: `Walk ~${walk} min · ${reach} ~%s` };
   }
 
   // Is this fix "at" the target? fix = { lat, lon, acc }, target = { lat, lon }

@@ -115,7 +115,8 @@ final class AlertStore {
             ev.put(e);
             JSONArray d = arr(c, "doneLocal");
             d.put(id);
-            prefs(c).edit().putString("events", ev.toString()).putString("doneLocal", d.toString()).apply();
+            prefs(c).edit().putString("events", ev.toString()).putString("doneLocal", d.toString())
+                    .putString("doneAtId", id).putLong("doneAt", System.currentTimeMillis()).apply();
         } catch (Exception ignored) {
         }
     }
@@ -171,21 +172,19 @@ final class AlertStore {
         if (cfg == null || !cfg.optBoolean("live") || now > cfg.optLong("until", Long.MAX_VALUE) || stoppedToday(c, cfg)) return null;
         JSONObject s = current(c, cfg);
         if (s == null || !s.has("join")) return null;
-        long join = s.optLong("join"), go = Math.min(s.optLong("go", join), join);
-        // Two parts (Sergiy 2026-12-19): the walk there (orange), then the time at the stop (green: line and ride,
-        // the show, the meal; the plan's estimate, s.end). The figure walks along the first part, then moves on
-        // through the second from the moment you got there.
+        // Two parts: the walk (orange), then the time at the stop (green, from when you got there). LiveBar has the rules.
         SharedPreferences p = prefs(c);
         boolean here = s.has("here") || s.optString("id").equals(p.getString("hereId", ""));
-        long arrAt = s.has("here") ? s.optLong("here") : here ? p.getLong("hereAt", now) : join;
-        long walkMs = Math.max(60000, join - go), stayMs = Math.max(60000, s.optLong("end", join + 20 * 60000) - join);
-        long endAt = (here ? arrAt : join) + stayMs;
-        int phase = here || now >= join ? 2 : now < go ? 0 : 1;
-        long target = phase == 0 ? go : phase == 1 ? join : endAt;
-        int walkPct = (int) Math.max(8, Math.min(92, walkMs * 100 / (walkMs + stayMs)));
-        int prog = phase == 0 ? 0 : phase == 1 ? (int) Math.min(walkPct, (now - go) * walkPct / walkMs)
-                : walkPct + (int) Math.max(0, Math.min(99 - walkPct, (now - (here ? arrAt : join)) * (100 - walkPct) / stayMs));
+        LiveBar bar = bar(c, s, here, now);
+        int phase = bar.phase, walkPct = bar.walkPct, prog = bar.prog;
+        long target = bar.target, endAt = bar.end;
         String body = s.optString("t" + phase, "");
+        // the plan's times were old (marked done from the card): the walking text with the new arrival time
+        if (bar.shifted && phase == 1 && s.has("t1f")) {
+            try { body = String.format(s.optString("t1f"), android.text.format.DateFormat.getTimeFormat(c).format(new java.util.Date(bar.join))); }
+            catch (Exception ignored) { }
+        }
+        if (bar.late) body = text(cfg, "almost", "Almost there.");
         String title = s.optString("name");
         long left = Math.max(0, (endAt - now + 59999) / 60000);
         // you are at this stop: the card says so, with the time left there (one notice, not a second "At ...?" one)
@@ -198,7 +197,7 @@ final class AlertStore {
                 .setOngoing(true).setOnlyAlertOnce(true).setCategory(Notification.CATEGORY_PROGRESS)
                 .addAction(new Notification.Action.Builder(null, text(cfg, "done", "Mark done"), action(c, ACT_DONE, s.optString("id"), 1)).build())
                 .addAction(new Notification.Action.Builder(null, text(cfg, "stop", "Stop for today"), action(c, ACT_STOP, null, 2)).build());
-        if (phase < 2 || target > now) {
+        if (target > now) {
             b.setWhen(target).setShowWhen(true).setUsesChronometer(true);
             if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
         } else b.setShowWhen(false);
@@ -212,11 +211,21 @@ final class AlertStore {
                     .setProgressTrackerIcon(Icon.createWithResource(c, phase == 2 ? R.drawable.ic_here : R.drawable.ic_walk));
             b.setStyle(ps);
             long mins = Math.max(0, (target - now + 59999) / 60000);
-            promote(b, phase < 2 || mins > 0 ? String.format(text(cfg, "min", "%d min"), mins) : text(cfg, "here", "Here"));
+            promote(b, bar.late ? text(cfg, "soon", "Soon") : phase < 2 || mins > 0 ? String.format(text(cfg, "min", "%d min"), mins) : text(cfg, "here", "Here"));
         } else {
             b.setProgress(100, prog, false);
         }
         return b.build();
+    }
+
+    /** The bar for stop s now. doneAt counts only when it was the stop just before s that you marked done on the card. */
+    static LiveBar bar(Context c, JSONObject s, boolean here, long now) {
+        SharedPreferences p = prefs(c);
+        long join = s.optLong("join"), doneAt = 0;
+        JSONObject nx = nextAfter(c, cfg(c), p.getString("doneAtId", ""));
+        if (nx != null && nx.optString("id").equals(s.optString("id"))) doneAt = p.getLong("doneAt", 0);
+        long hereAt = s.has("here") ? s.optLong("here") : here ? p.getLong("hereAt", now) : 0;
+        return LiveBar.of(s.optLong("go", join), join, s.optLong("end", 0), here, hereAt, doneAt, now);
     }
 
     /** Android 16+: ask for a Live Update with a short status bar chip (by reflection, so older SDKs never see the calls). */
@@ -259,8 +268,10 @@ final class AlertStore {
             nm.notify(ID_FOLLOW, n);
         } else nm.notify(ID_LIVE, n);
         JSONObject s = current(c, cfg);
-        long now = System.currentTimeMillis(), join = s.optLong("join"), go = Math.min(s.optLong("go", join), join);
-        long end = s.optLong("end", 0);
+        long now = System.currentTimeMillis();
+        SharedPreferences p = prefs(c);
+        LiveBar bar = bar(c, s, s.has("here") || s.optString("id").equals(p.getString("hereId", "")), now);
+        long go = bar.go, join = bar.join, end = bar.end;
         long next = now < go ? go : now < join ? Math.min(join, now + 120000) : end > now ? Math.min(end, now + 120000) : cfg.optLong("until", 0);
         AlertReceiver.liveAlarm(c, next);
     }

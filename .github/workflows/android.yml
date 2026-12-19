@@ -50,6 +50,11 @@ jobs:
       - name: Unit tests for the shared core
         run: node --test tests/test_arview.mjs tests/test_planner.mjs tests/test_setup.mjs tests/test_visits.mjs tests/test_crowd.mjs tests/test_live.mjs tests/test_share.mjs tests/test_alerts.mjs tests/test_names.mjs tests/test_sun.mjs tests/test_sky.mjs tests/test_follow.mjs
 
+      - name: Live card bar rules (plain Java)
+        run: |
+          javac -d /tmp/lb apps/mobile/android/app/src/main/java/io/github/sergiysavelyev/parkdaymap/LiveBar.java tests/LiveBarTest.java
+          java -cp /tmp/lb io.github.sergiysavelyev.parkdaymap.LiveBarTest
+
       - name: Install app dependencies
         working-directory: apps/mobile
         run: npm ci

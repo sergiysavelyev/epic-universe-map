@@ -137,7 +137,7 @@ public class ParkAlertsPlugin extends Plugin {
         android.content.SharedPreferences.Editor e = AlertStore.prefs(c).edit();
         String date = cfg.optString("date");
         if (old == null || !date.equals(old.optString("date")) || !cfg.optString("park").equals(old.optString("park"))) {
-            e.remove("doneLocal").remove("fired").remove("dwellId").remove("since").remove("lastIn").remove("atId");
+            e.remove("doneLocal").remove("doneAt").remove("doneAtId").remove("fired").remove("dwellId").remove("since").remove("lastIn").remove("atId");
         }
         if (cfg.optBoolean("restart")) e.remove("stopped");
         e.putString("cfg", cfg.toString()).commit();
