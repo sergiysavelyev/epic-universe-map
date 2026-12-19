@@ -171,7 +171,9 @@ const PLANSETUP = (function () {
 
 
   /* ---------- the visitor's own stops: rides again and any mapped place ---------- */
-  const MAX_ADDS = 20, MAX_RIDES = 4; // up to 4 rides of the same attraction in one day
+  // Rides of one attraction in a day: up to RIDES_AHEAD more than the last one already done, MAX_RIDES in all
+  // (rides already done never count against the next ones; Sergiy 2026-12-19)
+  const MAX_ADDS = 20, MAX_RIDES = 8, RIDES_AHEAD = 3;
   const STAY = { Food: 20, Shop: 15, Restroom: 5 }; // default minutes at a place (estimate); anything else 10
 
   const isRide = (pack, id) => pack.attractions.some(a => a.id === id && a.kind === 'ride');
@@ -201,6 +203,14 @@ const PLANSETUP = (function () {
 
   // How many times a ride is planned (1 = once).
   function rideTimes(adds, rideId) { return 1 + (adds || []).filter(x => x.again === rideId).length; }
+
+  /* done = { stopId: minute } for the day. low = the highest ride number of it already done (1 when only the first or none),
+   * cap = how many rides of it can be planned now. Repeats up to low stay planned whatever the ride-again button does. */
+  function rideCap(done, rideId) {
+    let low = 1;
+    for (const id of Object.keys(done || {})) { const m = /^again:(.+):(\d+)$/.exec(id); if (m && m[1] === rideId) low = Math.max(low, +m[2]); }
+    return { low: Math.min(low, MAX_RIDES), cap: Math.min(MAX_RIDES, low + RIDES_AHEAD) };
+  }
 
   // Set how many times a ride is planned, 1 to MAX_RIDES. Other stops keep their order.
   function setRideTimes(adds, rideId, times) {
@@ -523,6 +533,6 @@ const PLANSETUP = (function () {
   }
 
   return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
-    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, placeStop, normalizeKeep, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES };
+    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

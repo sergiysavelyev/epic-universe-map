@@ -1701,12 +1701,12 @@ function lineDone(i){const L=lineCur(),J=L.join;if(!J||!STOPS[i]||J.id!==STOPS[i
 function nextUndone(){return STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined)}
 function lastDoneCi(){let b=0,bt=-1;for(const id in DONEID)if(CIDX[id]!==undefined&&DONEID[id]>bt){bt=DONEID[id];b=CIDX[id]}return b}
 function dropNudge(now){if(MODE!=='standby')return false;const W=walkMatrix(),gp=S.gps&&inPark(S.gps.x,S.gps.y)?walkFrom([S.gps.x,S.gps.y]):W[lastDoneCi()];
-  const nx=nextUndone(),nid=nx>0?STOPS[nx].id:null,rides=[];
-  for(const a of PACK.attractions){if(a.kind!=='ride'||!chosen(a.id)||DONEID[a.id]!==undefined||a.id===nid)continue;const ci=CIDX[a.id];if(ci===undefined)continue;const x=liveC(ci);
+  const nx=nextUndone(),nid=nx>0?STOPS[nx].id:null,rides=[],SID={};
+  for(const a of PACK.attractions){if(a.kind!=='ride'||!chosen(a.id))continue;const sid=nextOf(a.id);if(!sid||sid===nid)continue;SID[a.id]=sid;const ci=CIDX[a.id];if(ci===undefined)continue;const x=liveC(ci);
     const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY?x.queue.STANDBY.waitTime:null;if(typeof w!=='number')continue;
-    rides.push({id:a.id,name:CSTEPS[ci].short,wait:w,typical:Math.round((TYPWAIT[a.id]||0)*crowdM(now))||null,walk:gp[ci]/65})}
+    rides.push({id:a.id,name:CSTEPS[CIDX[sid]].short,wait:w,typical:Math.round((TYPWAIT[a.id]||0)*crowdM(now))||null,walk:gp[ci]/65})}
   const p=PARKLIVE.dropPick({t:now,rides,hist:LHIST,seen:LSEEN});if(!p)return false;LSEEN[p.id]=now;
-  nudge(`<span><span class="tl"><b>Ride now:</b> ${esc(p.name)} is at ${p.wait} min</span><small>${p.kind==='dropped'?`Down from ${p.from} min`:`Usually about ${p.from} min`}${p.walk!==null?` · ${p.walk} min walk`:''}</small></span>`,'Go next',()=>{GOFIRST=p.id;PLANINFO.next=undefined;replan();render();const k=STOPS.findIndex(s=>s.id===p.id);if(k>0){pick(k);focus(k)}say(`${p.name} is your next stop.`);sayClear(5000)},
+  nudge(`<span><span class="tl"><b>Ride now:</b> ${esc(p.name)} is at ${p.wait} min</span><small>${p.kind==='dropped'?`Down from ${p.from} min`:`Usually about ${p.from} min`}${p.walk!==null?` · ${p.walk} min walk`:''}</small></span>`,'Go next',()=>{const sid=SID[p.id]||p.id;GOFIRST=sid;PLANINFO.next=undefined;replan();render();const k=STOPS.findIndex(s=>s.id===sid);if(k>0){pick(k);focus(k)}say(`${p.name} is your next stop.`);sayClear(5000)},
     {title:`Ride now: ${p.name} is at ${p.wait} min`,body:`${p.kind==='dropped'?`Down from ${p.from} min`:`Usually about ${p.from} min`}${p.walk!==null?` · ${p.walk} min walk`:''}`});return true}
 // running behind: live waits or a late start pushed stops past close; offer the fit sheet (once per set of stops)
 function behindNudge(now){if(now-BEHINDAT<30||now<OPEN||now>CLOSE-20)return false;const nf=PLANINFO.nofit||[];if(!nf.length)return false;
@@ -1841,7 +1841,7 @@ function liveText(x){if(!x)return null;const st=x.status;if(st==='DOWN')return {
 /* rides in the visitor's day that changed between two feeds: went down (or closed for now), closed with no time, back up */
 const OUTSEEN=new Set();   // rides told as down or closed for now today, so their reopening is news too
 function statusChanges(prev,next){const r={down:[],closed:[],up:[]};if(!LIVE.t)return r;const ms=Date.now(),late=nowMin()>=CLOSE-30;
-  for(const a of PACK.attractions){if(a.kind!=='ride'||!chosen(a.id)||DONEID[a.id]!==undefined)continue;const ci=CIDX[a.id];if(ci===undefined)continue;const k=norm(CSTEPS[ci].title);
+  for(const a of PACK.attractions){if(a.kind!=='ride'||!chosen(a.id)||!nextOf(a.id))continue;const ci=CIDX[a.id];if(ci===undefined)continue;const k=norm(CSTEPS[ci].title);
     const c=PARKLIVE.change(prev[k],next[k],ms);if(!c)continue;
     if(c==='down'){r.down.push(ci);OUTSEEN.add(a.id)}else if(c==='closed'){if(!late){r.closed.push(ci);OUTSEEN.add(a.id)}}
     else if(c==='up'||OUTSEEN.has(a.id)){r.up.push(ci);OUTSEEN.delete(a.id)}}
@@ -2023,6 +2023,9 @@ function addStopFrom(d){const din=mealPick(d);
    next the same way. Places that can't be stops (parking, gateways) just get a walking route. */
 function destFor(t){let best=null,bd=1e9;for(const d of DEST){if(t.k?d.k!==t.k:(d.base||d.n)!==t.n)continue;const m=Math.hypot(d.xy[0]-t.xy[0],d.xy[1]-t.xy[1]);if(m<bd){bd=m;best=d}}
   return best&&bd<40?best:{n:t.n,k:t.k||'Place',xy:t.xy.slice()}}
+/* a ride and its repeats (ride 2, 3...): the first one in the day not done yet, or null when all are done. A repeat is its own
+   stop, so finishing an earlier ride of it never changes it (Sergiy 2026-12-19) */
+function nextOf(rid){const s=STOPS.find((st,i)=>i>0&&(st.id===rid||st.ref===rid)&&DONE[i]===undefined);return s?s.id:null}
 function lastDoneIdx(){let k=0,bt=-1;STOPS.forEach((s,i)=>{if(DONE[i]!==undefined&&DONE[i]>=bt){bt=DONE[i];k=i}});return k}
 function goThere(d){const ak=addKind(d);pop.style.display='none';
   if(!ak){startCustom(d);return}
@@ -2030,7 +2033,11 @@ function goThere(d){const ak=addKind(d);pop.style.display='none';
   if(din){setMeal(din);applyAdds();id=MEALID;GOFIRST=id}else
   if(ak==='attr'){if(!chosen(d.sid)){const r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
       SETUP=Object.assign({},SETUP,{adds:r.adds,rides:PACK.attractions.map(a=>a.id).filter(x=>r.rides.includes(x))});applyAdds()}
-    id=d.sid;GOFIRST=id}
+    id=d.sid;
+    // a ride already done today: go to the next ride of it, or add it again right after the last finished stop
+    if(ATTR[d.sid]&&ATTR[d.sid].kind==='ride'){id=nextOf(d.sid);if(!id){const r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn,STOPS[lastDoneIdx()].id);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
+      id=r.id;SETUP=Object.assign({},SETUP,{adds:r.adds,keep:[]});applyAdds()}}
+    GOFIRST=id}
   else{const k=lastDoneIdx(),r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn,STOPS[k].id);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
     id=r.id;SETUP=Object.assign({},SETUP,{adds:r.adds,keep:[]});applyAdds()}
   saveSetup();PLANINFO.next=undefined;replan();render();
@@ -2606,9 +2613,10 @@ function ridesHTML(){const D=DRAFT,done=new Set(Object.keys(draftDone()));
     for(const a of items){const dn=done.has(a.id),tall=PLANSETUP.fits(a,D.riderIn),nd=PLANSETUP.unmet(PACK,a,D.needs),fit=tall&&!nd,on=dn||(fit&&D.rides.has(a.id));const bits=[];
       if(a.kind==='show')bits.push('Show, about '+(a.showMin||25)+' min');else{bits.push(a.minHeightIn?a.minHeightIn+' in minimum':'Any height');if(INTENS[a.intensity])bits.push(INTENS[a.intensity]);if(a.note)bits.push(a.note)}
       const unc=(PACK.needs||[]).find(x=>D.needs.includes(x.id)&&x.unclear&&(a.flags||[]).includes(x.unclear));if(unc&&fit)bits.push(unc.unclearNote);
-      const why=dn?'Done':!tall?'Too short':nd?'Not for your group':'',n=PLANSETUP.rideTimes(D.adds,a.id);
-      const rep=a.kind==='ride'&&on?`<button type="button" class="srep${n>1?' on':''}" data-rep="${a.id}" aria-label="${n>1?`Planned ${n} times`:'Planned once'}. Tap to ride it ${n>=PLANSETUP.MAX_RIDES?'once':'once more'}">${IREP}${n>1?`<b>${n}×</b>`:''}</button>`:'';
-      const srOk=a.kind==='ride'&&on&&!dn&&a.singleRider&&PACK.singleRider&&(D.mode==='standby'||n>1),sro=srOk&&D.sr.has(a.id);
+      const why=dn?'Done':!tall?'Too short':nd?'Not for your group':'',n=PLANSETUP.rideTimes(D.adds,a.id),rc=PLANSETUP.rideCap(draftDone(),a.id),
+        left=n-(dn?1:0)-[...done].filter(x=>x.startsWith('again:'+a.id+':')).length;
+      const rep=a.kind==='ride'&&on?`<button type="button" class="srep${n>1?' on':''}" data-rep="${a.id}" aria-label="${n>1?`Planned ${n} times`:'Planned once'}. Tap to ride it ${n>=rc.cap?(rc.low>1?rc.low+' times, as done so far':'once'):'once more'}">${IREP}${n>1?`<b>${n}×</b>`:''}</button>`:'';
+      const srOk=a.kind==='ride'&&on&&left>0&&a.singleRider&&PACK.singleRider&&(D.mode==='standby'||n>1),sro=srOk&&D.sr.has(a.id);
       const srb=srOk?`<button type="button" class="srep${sro?' on':''}" data-ssr="${a.id}" aria-pressed="${sro}" aria-label="${esc(PACK.singleRider.name)} line${D.mode==='standby'?'':' for repeat rides'}: ${sro?'on':'off'}">${ISR}</button>`:'';
       h+=`<label class="sit${!fit&&!dn?' off':''}"><input type="checkbox" data-id="${a.id}"${on?' checked':''}${dn||!fit?' disabled':''}><span class="snm"><b>${esc(a.name)}</b><span>${esc(bits.join(' · '))}</span></span>${why?`<span class="swhy">${why}</span>`:''}${srb}${rep}</label>`}}
   // short, and only about icons that are on this page (Sergiy 2026-12-16)
@@ -2743,7 +2751,7 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   else if(b.dataset.fslot){DRAFT.food.slot=b.dataset.fslot;drawSetup(`[data-fslot="${b.dataset.fslot}"]`)}
   else if(b.dataset.fsvc){DRAFT.fsvc=b.dataset.fsvc;drawSetup(`[data-fsvc="${b.dataset.fsvc}"]`)}
   else if(b.dataset.ssr){const id=b.dataset.ssr;if(DRAFT.sr.has(id))DRAFT.sr.delete(id);else DRAFT.sr.add(id);drawSetup(`[data-ssr="${id}"]`)}
-  else if(b.dataset.rep){const id=b.dataset.rep,n=PLANSETUP.rideTimes(DRAFT.adds,id);DRAFT.adds=PLANSETUP.setRideTimes(DRAFT.adds,id,n>=PLANSETUP.MAX_RIDES?1:n+1);drawSetup(`[data-rep="${id}"]`)}
+  else if(b.dataset.rep){const id=b.dataset.rep,n=PLANSETUP.rideTimes(DRAFT.adds,id);const rc=PLANSETUP.rideCap(draftDone(),id);DRAFT.adds=PLANSETUP.setRideTimes(DRAFT.adds,id,n>=rc.cap?rc.low:n+1);drawSetup(`[data-rep="${id}"]`)}
   else if(b.dataset.own){DRAFT.adds=PLANSETUP.removeStop(DRAFT.adds,b.dataset.own);drawSetup('[data-addstop]')}
   else if(b.dataset.addstop){DRAFT.q='';DRAFT.addFood=b.dataset.addstop==='food';goPage('add');setTimeout(()=>{const q=document.getElementById('sq');if(q)q.focus()},60)}
   else if(b.dataset.extra){DRAFT.extra[b.dataset.extra]=!DRAFT.extra[b.dataset.extra];drawSetup(`[data-extra="${b.dataset.extra}"]`)}
@@ -2842,7 +2850,8 @@ function addTo(d,adds,rides,riderIn,after){const k=addKind(d);if(!k)return {no:t
   {const nd=PLANSETUP.unmet(PACK,a,SETUP.needs);if(nd)return {no:true,msg:`${a.name} doesn't suit "${nd.label}", so it isn't added. Change access needs under My day.`}}
   if(!rides.includes(a.id))return {adds,rides:rides.concat(a.id),id:a.id,msg:`Added ${a.name} to your day.`,free:!!after};
   if(a.kind!=='ride')return {no:true,msg:`${a.name} is already in your day.`};
-  const n=PLANSETUP.rideTimes(adds,a.id);if(n>=PLANSETUP.MAX_RIDES)return {no:true,msg:`${a.name} is already planned ${n} times.`};
+  const n=PLANSETUP.rideTimes(adds,a.id);if(n>=PLANSETUP.rideCap(DONEID,a.id).cap)return {no:true,msg:`${a.name} is already planned ${n} times.`};
+  delete DONEID['again:'+a.id+':'+(n+1)];   // a new ride starts not done, even if a removed one with the same number was ticked
   if(after)return {adds:PLANSETUP.insertStop(adds,{id:'again:'+a.id+':'+(n+1),again:a.id},after),rides,id:'again:'+a.id+':'+(n+1),msg:`${a.name} added again: ride ${n+1}.`};
   return {adds:PLANSETUP.setRideTimes(adds,a.id,n+1),rides,id:'again:'+a.id+':'+(n+1),msg:`${a.name} added again: ride ${n+1}.`}}
 setupBody.addEventListener('change',()=>liveSave());setupBody.addEventListener('click',()=>liveSave());
@@ -3027,7 +3036,7 @@ function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
       const nf=L.filter(x=>x.nofit).length;let nfDone=false;
       L.forEach((x,k)=>{if(x.nofit){if(!nfDone){nfDone=true;h+=`<li class="nfh"${bld?dl():''}><button type="button" data-open="${esc(v.id)}" data-fit="1"><span>${nf} won't fit before ${esc(M.fmt(M.HOURS.close))}</span><b>Choose</b></button></li>`}
           h+=`<li class="nf"${bld?dl():''}><button type="button" data-open="${esc(v.id)}" data-fit="1"><span class="tm"></span><span class="pill" style="height:44px;background:${x.col}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b></span></button></li>`;return}
-        if(nowM!==null&&!nowDone&&tm[k]!==null&&tm[k]>nowM&&k>0){h+=`<li class="nowl" aria-hidden="true"${bld?dl():''}><span>Now</span><i></i></li>`;nowDone=true}
+        if(nowM!==null&&!nowDone&&tm[k]!==null&&tm[k]>nowM){h+=`<li class="nowl" aria-hidden="true"${bld?dl():''}><span>Now</span><i></i></li>`;nowDone=true}
         const dm=dur(k),ht=Math.max(56,Math.min(240,Math.round(dm*PX))),nx=L[k+1],wk=nx?Math.max(1,nx.walk||1):0;
         const ed=EDITK&&EDITK.d===v.date&&EDITK.k===k;
         h+=`<li class="${x.done?'dn':''}${ed?' ed':''}" data-k="${k}"${bld?dl():''}>${ed?`<button type="button" class="tlx" data-x="${k}" aria-label="Remove ${esc(x.short)}">${IX}</button>`:''}<button type="button" data-open="${esc(v.id)}" data-stop="${k}" style="min-height:${ht}px"><span class="tm">${esc(x.time)}</span><span class="pill" style="height:${ht}px;background:${x.col}"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${M.CAPI[x.kind]||''}</g></svg></span><span class="tx"><b>${esc(x.short)}</b><span>${esc(tlMeta(x.meta,k?dm:0))}</span></span></button></li>`;
@@ -3085,6 +3094,8 @@ vis.addEventListener('pointerdown',e=>{if(e.button)return;const y=e.clientY,x=e.
     if(ed){e.preventDefault();LPX=true;dragStart(ed,y);return}
     LPX=true;editOff();return}
   const b=e.target.closest('.tl li button[data-stop]');if(!b||+b.dataset.stop===0||b.closest('li.dn,li.nf'))return;
+  // finished stops stay as they were: done ones, and every stop of a visit day that is already over (Sergiy 2026-12-19)
+  {const v0=PARKVISITS.find(V,b.dataset.open);if(!v0||v0.date<today())return}
   clearTimeout(LP&&LP.t);LP={x,y,t:setTimeout(()=>{const v=PARKVISITS.find(V,b.dataset.open);LP=null;if(!v)return;LPX=true;const li=editOn(v.date,+b.dataset.stop);if(li)dragStart(li,LP0y)},480)};LP0y=y});
 document.addEventListener('pointermove',e=>{if(LP&&Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP=null}if(DRAG)dragMove(e.clientY)},{passive:true});
 document.addEventListener('pointerup',()=>{if(LP){clearTimeout(LP.t);LP=null}if(DRAG)dragEnd();if(LPX)setTimeout(()=>{LPX=false},60)});

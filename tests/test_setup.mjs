@@ -234,6 +234,11 @@ test('own stops: ride again, any mapped place, kept valid', () => {
   assert.equal(P.rideTimes(a, 'mine'), 1);
   assert.equal(P.setRideTimes(a, 'stardust', 9).length, P.MAX_RIDES - 1, 'capped');
   assert.deepEqual(P.setRideTimes(a, 'stardust', 1), [], 'back to once');
+  // rides already done never count against the next ones (Sergiy 2026-12-19)
+  assert.deepEqual(P.rideCap({}, 'stardust'), { low: 1, cap: 4 }, 'nothing done: up to 4 rides');
+  assert.deepEqual(P.rideCap({ stardust: 600 }, 'stardust'), { low: 1, cap: 4 }, 'first ride done: still 3 more');
+  assert.deepEqual(P.rideCap({ stardust: 600, 'again:stardust:2': 650, 'again:stardust:4': 700, 'again:mine:6': 1 }, 'stardust'), { low: 4, cap: 7 }, 'ride 4 done: up to 7, rides up to 4 stay');
+  assert.equal(P.rideCap({ 'again:stardust:8': 1 }, 'stardust').cap, P.MAX_RIDES, 'never past MAX_RIDES');
   const sb = P.placeStop(PACK, { n: 'Starbucks', k: 'Food', xy: [379.6, 538.2] });
   assert.equal(sb.dining, 'starbucks');
   assert.equal(sb.min, PACK.dining.places.find(p => p.id === 'starbucks').mealMin);
@@ -246,7 +251,7 @@ test('own stops: ride again, any mapped place, kept valid', () => {
   assert.equal(a.length, 4, 'no duplicates');
   assert.deepEqual(P.removeStop(a, sb.id).map(x => x.id), ['again:stardust:2', 'again:stardust:3', shop.id]);
   // saved lists are checked against the pack
-  const bad = [sb, { id: 'again:show1:2', again: 'show1' }, { id: 'again:nope:2', again: 'nope' }, { id: 'again:mine:7', again: 'mine' }, { id: 'place:x', name: '', xy: [1, 2] }, { id: 'place:y', name: 'Y', xy: [1, NaN] }, sb, { id: 'again:mine:2', again: 'mine' }];
+  const bad = [sb, { id: 'again:show1:2', again: 'show1' }, { id: 'again:nope:2', again: 'nope' }, { id: 'again:mine:9', again: 'mine' }, { id: 'place:x', name: '', xy: [1, 2] }, { id: 'place:y', name: 'Y', xy: [1, NaN] }, sb, { id: 'again:mine:2', again: 'mine' }];
   assert.deepEqual(P.normalizeAdds(PACK, bad).map(x => x.id), [sb.id, 'again:mine:2']);
   assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], adds: [shop] }).setup.adds, [shop]);
   assert.equal(P.summary(PACK, ['stardust', 'lunch'], null, P.addStop(P.setRideTimes([], 'stardust', 2), sb)), '2 rides, lunch, Starbucks');
