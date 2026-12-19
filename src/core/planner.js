@@ -98,7 +98,8 @@ const PLANNER = (function () {
       let arr = t + walk, wait = 0, dur = 0, pen = 0, start = arr; const s = st[k];
       if (s.show) {
         start = null; for (const v of s.show.list) if (v >= arr + 8) { start = v; break; }
-        if (start === null) { start = arr; pen += 180; }
+        // no start left to reach: much worse when the times are the park's own (est false) than our every-2-hours guess
+        if (start === null) { start = arr; pen += s.show.est === false ? 1000 : 180; }
         wait = start - arr; dur = s.dur || 25;
       } else if (s.food && typeof s.at === 'number') {
         // reservation: wait for the booked time; arriving late risks losing the table
