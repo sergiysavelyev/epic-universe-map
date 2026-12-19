@@ -48,8 +48,11 @@ public class AlertReceiver extends BroadcastReceiver {
             AlertStore.postLive(c);
         } else if (AlertStore.ACT_GO.equals(act)) {
             // still wanted? (alerts may have been turned off or the day moved since it was scheduled)
-            if (cfg == null || !cfg.optBoolean("go") || !cfg.optString("date").equals(in.getStringExtra("date"))) return;
+            // order-ahead reminders (id "<stop>:order") come with any alert on; the others need Time to go
             String id = in.getStringExtra("id");
+            boolean order = id != null && id.endsWith(":order");
+            if (cfg == null || (!cfg.optBoolean("go") && !order) || !cfg.optString("date").equals(in.getStringExtra("date"))) return;
+            if (order) id = id.substring(0, id.length() - 6);
             if (id != null && AlertStore.doneHere(c, id)) return;
             AlertStore.post(c, AlertStore.ID_GO + in.getIntExtra("n", 0), in.getStringExtra("title"), in.getStringExtra("body"));
         }
@@ -83,7 +86,8 @@ public class AlertReceiver extends BroadcastReceiver {
                 p.cancel();
             }
         }
-        JSONArray r = cfg != null && cfg.optBoolean("go") ? cfg.optJSONArray("reminders") : null;
+        // the web app only sends Time to go reminders when that is on; order-ahead ones come with any alert
+        JSONArray r = cfg != null ? cfg.optJSONArray("reminders") : null;
         int count = 0;
         long now = System.currentTimeMillis();
         if (r != null) {

@@ -1807,9 +1807,9 @@ function replan(why){const r=planStandby();applyOrder(r.order);
   if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0&&!document.hidden&&Date.now()-DOWNSAID>60000)tell(`Plan updated: ${String(STEPS[n].short).replace(/<[^>]*>/g,'')} is now your best next ride.`,6000)}}
 /* ---------- nudges: "ride now, the line just dropped" and "running behind" (shown in the bottom notice) ---------- */
 let NUDGE=null,BEHINDAT=-999;
-function nudge(html,btn,fn,plain){if(plain&&document.hidden&&PA&&ALERTS.tips){try{PA.notify(plain)}catch(e){}PENDNUDGE={html,btn,fn,t:Date.now()};return}
+function nudge(html,btn,fn,plain,ms){if(plain&&document.hidden&&PA&&ALERTS.tips){try{PA.notify(plain)}catch(e){}PENDNUDGE={html,btn,fn,t:Date.now()};return}
   if(homeUp()&&window.HOME&&HOME.say){const d=document.createElement('div');d.innerHTML=html.replace(/<small>/g,'<small>. ');HOME.say(d.textContent.replace(/\s+/g,' ').trim(),btn,()=>{fn();if(HOME.redraw)HOME.redraw()},15000);return}
-  NUDGE=fn;lastDone=null;document.getElementById('toastT').innerHTML=html;document.getElementById('toastU').textContent=btn;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.classList.remove('show');NUDGE=null},15000)}
+  NUDGE=fn;lastDone=null;document.getElementById('toastT').innerHTML=html;document.getElementById('toastU').textContent=btn;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toast.classList.remove('show');NUDGE=null},ms||15000)}
 function lineDone(i){const L=lineCur(),J=L.join;if(!J||!STOPS[i]||J.id!==STOPS[i].id)return;const w=DONE[i]-J.t-(RIDEMIN[baseId(i)]||6);
   if(w>=0)L.samples.push({id:J.id,posted:J.posted,waited:Math.round(w)});L.join=null;if(L.pace){const pc=PARKLIVE.pace(L.samples);if(pc)L.pace=pc>1.05?pc:null}lineSave()}
 function nextUndone(){return STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined)}
@@ -1837,9 +1837,16 @@ function orderDue(now){const mo=PACK.mobileOrder,m=MEAL;if(!mo||!m.ahead||!m.pla
   if(S.gps&&S.gps.acc<=100&&!inPark(S.gps.x,S.gps.y))return null;return {left,arr:d.arr,name:m.place.short||m.place.name,mo}}
 function orderText(o){return {h:`<b>Order ${esc(MEAL.label||'your meal').toLowerCase()} ahead</b><small>You'll get to ${esc(o.name)} ~${fmt(o.arr)}. Order now in the ${esc(o.mo.app)} and pick that pickup time, then tap ${esc(o.mo.prepare)} when you get there.</small>`,
   plain:{title:`Order ahead: ${o.name}`,body:`You'll get there ~${fmt(o.arr)}. Order now in the ${o.mo.app} and pick that pickup time.`}}}
+/* Sergiy 2026-12-19 (build 181): no reminder came. It only ran with the 5-min live check, and in the background it
+   needed "Shorter line" tips to reach the phone, otherwise it was shown off screen and counted as said. Now it is
+   checked every minute, in the background it is a phone notification whenever notifications are allowed, and it only
+   counts once you could see it. */
 function orderNudge(now){const o=orderDue(now);if(!o)return false;let st={n:0,t:-99,ok:false};try{st=Object.assign(st,JSON.parse(localStorage.getItem(ORDERK())||'{}'))}catch(e){}
-  if(st.ok||st.n>=2||(st.n===1&&(o.left>10||now-st.t<5)))return false;st.n++;st.t=now;try{localStorage.setItem(ORDERK(),JSON.stringify(st))}catch(e){}
-  const t=orderText(o);nudge(t.h,'Done',()=>{st.ok=true;try{localStorage.setItem(ORDERK(),JSON.stringify(st))}catch(e){}},t.plain);return true}
+  if(st.ok||st.n>=2||(st.n===1&&(o.left>10||now-st.t<5)))return false;const t=orderText(o),save=()=>{try{localStorage.setItem(ORDERK(),JSON.stringify(st))}catch(e){}};
+  if(document.hidden){if(!(PA&&ASTAT&&ASTAT.notify))return false;try{PA.notify(t.plain)}catch(e){return false}st.n++;st.t=now;save();PENDNUDGE={html:t.h,btn:'Done',fn:()=>{st.ok=true;save()},t:Date.now()};return true}
+  if(!homeUp()&&toast.classList.contains('show')&&NUDGE)return false;st.n++;st.t=now;save();
+  nudge(t.h,'Done',()=>{st.ok=true;save()},null,60000);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}return true}
+setInterval(()=>{try{if(liveDay())orderNudge(nowMin())}catch(e){}},60000);
 function checkNudges(){if(!liveDay()||(toast.classList.contains('show')))return;const now=nowMin();if(now<OPEN||now>CLOSE)return;
   try{if(orderNudge(now))return;if(slowNudge(now)||paceNudge(now))return;if(!LIVE.off&&parkOpen()&&(riseNudge(now)||dropNudge(now)))return;if(!behindNudge(now))lockNudge()}catch(e){}}
 /* ---------- slow lines ----------
@@ -2028,7 +2035,7 @@ function alertPayload(){const left=[],items=[],P0=proj();
   const need=PARKALERTS.needs(ALERTS);
   return {park:PACK.id,date:VDAY.date,watch:need.watch,done:ALERTS.done,tips:ALERTS.tips,go:ALERTS.go,live:ALERTS.live,stops:PARKALERTS.watchList(left,DONEID,AOPT),until:dayMs(PARKALERTS.untilMin(CLOSE,AOPT)),
     o:{dwellMin:AOPT.dwellMin,radiusM:AOPT.radiusM,maxAccM:AOPT.maxAccM,accSlackM:AOPT.accSlackM,graceSec:AOPT.graceSec},
-    reminders:ALERTS.go?PARKALERTS.reminders(items,nowMin(),AOPT,fmt).map(r=>Object.assign({},r,{at:dayMs(r.at)})):[],text:ATXT}}
+    reminders:PARKALERTS.reminders(ALERTS.go?items:items.filter(x=>x.kind==='order'),nowMin(),AOPT,fmt).map(r=>Object.assign({},r,{at:dayMs(r.at)})),text:ATXT}}
 /* tell the phone what to watch; called (at most about once a second) whenever the day is redrawn, so it follows every re-plan */
 function alertsSync(now){if(!PA||(ATIMER&&!now))return;clearTimeout(ATIMER);ATIMER=setTimeout(async()=>{ATIMER=0;const on=alertsOn(),p=on?alertPayload():null,key=on?JSON.stringify(p):'off';
   if(key===ASENT&&!ARESTART)return;const rs=ARESTART;ARESTART=false;
