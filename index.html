@@ -845,7 +845,10 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 #home .hweek .wh{padding:0;justify-content:center}#home .hweek .wh h2{flex:none;font-size:13px;text-align:center;line-height:1.2}#home .hweek .wh h2 span{display:block}
 #home .hweek .wh button{display:none}
 #home .hweek .wd{flex:1;min-height:0;flex-direction:column;margin-top:6px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
-#home .hweek .wd>button{flex:0 0 auto;height:62px;padding:2px 0 6px;scroll-snap-align:start}
+/* weekday letter and date on one row (Sergiy 2026-12-20) */
+#home .hweek .wd>button{flex:0 0 auto;height:48px;padding:0;flex-direction:row;justify-content:center;gap:4px;scroll-snap-align:start}
+#home .hweek .wd>button b{flex:none}#home .hweek .wd .wl{width:14px;text-align:center}
+#home .hweek .wd i{left:auto;right:0;bottom:2px;margin-left:0}
 #home .vadd .vt{display:none}#home .vadd{padding:0;gap:0}
 #home .hmid .hvis{grid-column:2;grid-row:1/3;padding-top:4px}
 #home .hempty{grid-column:2;grid-row:1/3}
@@ -6673,7 +6676,7 @@ const WDAYS=126;
 function drawWeek(){const t=today(),sel=selDay(),n=Math.max(WDAYS,PARKVISITS.daysBetween(t,sel)+7,...PARKVISITS.upcoming(V,t).map(v=>PARKVISITS.daysBetween(t,v.date)+7)),days=Array.from({length:n},(_,i)=>addDay(t,i));
   const old=$('hWeek').querySelector('.wd'),sl=old?old.scrollLeft:0,st=old?old.scrollTop:0;
   let h=`<div class="wh"><h2>${monTitle(ymOf(t))}</h2><button type="button" data-wk="-1" aria-label="Previous week">${IC.left}</button><button type="button" data-wk="1" aria-label="Next week">${IC.right}</button></div><div class="wd" role="group" aria-label="Pick a day">`;
-  for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}>${'SMTWTFS'[U(d).getUTCDay()]}<b>${+d.slice(8)}</b><i>${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</i></button>`}
+  for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}><span class="wl">${'SMTWTFS'[U(d).getUTCDay()]}</span><b>${+d.slice(8)}</b><i>${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</i></button>`}
   $('hWeek').innerHTML=h+'</div>';const wd=$('hWeek').querySelector('.wd');wd.scrollLeft=sl;wd.scrollTop=st;
   const go=WK||(!old?sel:null);if(go)WK=wkShow(wd,go,!old)?null:go;weekHead()}
 // the strip runs across in portrait and down the left side with the phone held sideways (Sergiy 2026-12-20)

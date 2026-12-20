@@ -36,7 +36,7 @@ async def main():
             # the days run down the left side (Sergiy 2026-12-20), today first, and scroll up and down
             dd=await pg.evaluate("""(()=>{const wd=document.querySelector('#hWeek .wd'),b=[...wd.children].map(x=>x.getBoundingClientRect());return {col:getComputedStyle(wd).flexDirection,first:wd.children[0].dataset.day,down:b[1].top>b[0].top+20&&Math.abs(b[1].left-b[0].left)<2,scroll:wd.scrollHeight>wd.clientHeight*3,w:wd.getBoundingClientRect().width}})()""")
             ok(dd['col']=='column' and dd['down'] and dd['scroll'] and dd['first']=='2026-12-14' and wk['w']<=80,f'{W}: days run down a slim left column from today {dd} ({wk["w"]:.0f}px)')
-            m0=await pg.inner_text('#hWeek .wh h2');await pg.evaluate("document.querySelector('#hWeek .wd').scrollTop=62*25");await pg.wait_for_timeout(300)
+            m0=await pg.inner_text('#hWeek .wh h2');await pg.evaluate("document.querySelector('#hWeek .wd').scrollTop=48*25");await pg.wait_for_timeout(300)
             m1=await pg.inner_text('#hWeek .wh h2');ok(m0.startswith('December') and m1.startswith('January'),f'{W}: the month follows the scroll ({m0!r} -> {m1!r})')
             await pg.evaluate("document.querySelector('#hWeek .wd').scrollTop=0")
             await pg.click('#hVis [data-open="2026-12-19/epic-universe"]')
