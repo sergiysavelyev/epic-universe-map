@@ -21,7 +21,9 @@
     "Fyre Drill": 6,
     "Curse of the Werewolf": 8,
     "The Burning Blade Tavern": 7,
-    "Super Mario Land Building": 8
+    "Super Mario Land Building": 8,
+    "Atlantic": 11,
+    "Funky's Fly 'n' Buy": 1.2
   },
   "defaultHeights": [
     [
@@ -215,10 +217,10 @@
           ],
           "r": 40,
           "wall": "#8b5e3c",
-          "roof": "#c4a25e",
+          "roof": "#c9a463",
           "trim": "#5c3d26",
           "base": "#6b4a30",
-          "roofStyle": "steep",
+          "roofStyle": "thatch",
           "roofMax": 400,
           "roofRise": 3.0,
           "facade": {
@@ -230,7 +232,9 @@
             "bay": 3.0,
             "floor": 3.6,
             "sill": 0.9
-          }
+          },
+          "_roof": "Round huts get wide conical thatch roofs (owner's photos); others keep steep roofs.",
+          "roofAltShare": 0
         }
       ]
     },
@@ -632,7 +636,7 @@
           "#c99a3a"
         ],
         "band": 1.5,
-        "grass": "#4f9a3c",
+        "grass": "#b88a2e",
         "lip": 0.5
       },
       "temple": [
@@ -657,7 +661,91 @@
       "waterColor": "#a9dcec",
       "foamColor": "#eef9fd",
       "nightWash": "#ffd27a",
-      "_nightWash": "After dark the temple face glows warm gold."
+      "_nightWash": "After dark the temple face glows warm gold.",
+      "barrels": [
+        [
+          380,
+          787,
+          12,
+          2.2,
+          5.5,
+          90
+        ]
+      ],
+      "_barrels": "A big wooden barrel on the temple deck east of the waterfall (owner's photos; spot estimated)."
+    },
+    "The Wizarding World of Harry Potter: Ministry of Magic Portal": {
+      "_about": "Triumphal arch over the walkway (owner's photos, Dec 2026): stone block on the OSM outline with one round-headed passage along the mapped footway (way through 466,337 to 463,350), cornice and attic. Plain shapes only: the bird sculpture and reliefs are left out. Opening size and heights estimated.",
+      "arch": {
+        "walk": [
+          [
+            466,
+            337
+          ],
+          [
+            463,
+            350
+          ]
+        ],
+        "open": 4.6,
+        "spring": 6.2,
+        "attic": 3.2,
+        "stone": "#c4bba9",
+        "trim": "#a99d88",
+        "pilasters": true
+      },
+      "roof": "#c9c1b2"
+    },
+    "Atlantic": {
+      "_about": "Octagonal glass pavilion by the water (owner's photo, Dec 2026): glass walls, a column at each corner, stone cornice with a gilded band and gilded crests, low attic. Heights and colours estimated by eye.",
+      "pavilion": {
+        "glass": "#2e4c63",
+        "column": "#efe8d8",
+        "gold": "#c9a24a",
+        "stone": "#e9e0cf",
+        "mullion": "#d3c9b3",
+        "cornice": 2.6,
+        "bay": 2.4,
+        "attic": 1.0,
+        "atticIn": 2.4,
+        "roof": "#7d8c97",
+        "deck": "#8e9ba5"
+      }
+    },
+    "Constellation Carousel": {
+      "_about": "Two ribbed glass domes (owner's photo, Dec 2026): a big one over the ride and a smaller one over the entrance, each centred on a lobe of the OSM ride outline. Heights estimated.",
+      "ribDomes": [
+        [
+          462,
+          525.5,
+          19.5,
+          15,
+          16
+        ],
+        [
+          455.5,
+          553.5,
+          9.6,
+          8.5,
+          12
+        ]
+      ],
+      "glass": "#5a80d4",
+      "rib": "#c9a24a",
+      "base": "#f1ece2"
+    },
+    "Funky's Fly 'n' Buy": {
+      "_about": "The shop is a crashed small plane (owner's photos, Dec 2026). Generic white plane, no markings; length and tilt estimated; sits on the OSM shop outline.",
+      "plane": [
+        367,
+        712,
+        1.5,
+        12,
+        35
+      ],
+      "planeColor": "#f3f3f0",
+      "planeTrim": "#b8c2cc",
+      "roofStyle": "flat"
     }
   },
   "paths": {

@@ -1249,22 +1249,26 @@ let FOUNTIM=null;const STARC=[],TRAINS=[];
   /* OSM splits a coaster into many short ways, each on its own layer, so the pieces met with gaps and height steps
      (Sergiy 2026-12-16, Wing Gliders). Ends that meet within 2.5 m now share one point and one height, and each piece
      ramps between its two end heights. Same surveyed lines; only the joins are closed. */
-  const TR=F.filter(f=>f.k==='C'&&f.p.length>=2).map(f=>{const c=cen(f.p);const star=c[0]>520&&c[0]<760&&c[1]>290&&c[1]<480&&f.ly===null;return {f,star,z:star?18:f.ly===null?4:[2,9,15,21][Math.max(0,Math.min(3,f.ly))]}});
+  const TLK=PACK.trackLooks||[],supL=[];const TR=F.filter(f=>f.k==='C'&&f.p.length>=2).map(f=>{const c=cen(f.p);const star=c[0]>520&&c[0]<760&&c[1]>290&&c[1]<480&&f.ly===null;return {f,star,look:TLK.find(l=>Math.hypot(c[0]-l.near[0],c[1]-l.near[1])<=l.r),z:star?18:f.ly===null?4:[2,9,15,21][Math.max(0,Math.min(3,f.ly))]}});
   const ends=[];TR.forEach((t,i)=>{const p=t.f.p;ends.push({i,e:0,x:p[0][0],y:p[0][1],z:t.z},{i,e:1,x:p[p.length-1][0],y:p[p.length-1][1],z:t.z})});
   const grp=ends.map((_,k)=>k),root=k=>{while(grp[k]!==k)k=grp[k]=grp[grp[k]];return k};
   for(let a=0;a<ends.length;a++)for(let b=a+1;b<ends.length;b++)if(ends[a].i!==ends[b].i&&TR[ends[a].i].star===TR[ends[b].i].star&&Math.hypot(ends[a].x-ends[b].x,ends[a].y-ends[b].y)<2.5)grp[root(a)]=root(b);
   const J={};ends.forEach((e,k)=>{const r=root(k);(J[r]=J[r]||[]).push(e)});
   const jn=ends.map((e,k)=>{const g=J[root(k)],n=g.length;return {x:g.reduce((s,q)=>s+q.x,0)/n,y:g.reduce((s,q)=>s+q.y,0)/n,z:g.reduce((s,q)=>s+q.z,0)/n,n}});
-  for(const [ti,t] of TR.entries()){const f=t.f,star=t.star,z=t.z,A=jn[ti*2],B=jn[ti*2+1];
+  for(const [ti,t] of TR.entries()){const f=t.f,star=t.star,lk=t.look,z=t.z,A=jn[ti*2],B=jn[ti*2+1];
     const xy=f.p.map(q=>[q[0],q[1]]);if(A.n>1)xy[0]=[A.x,A.y];if(B.n>1)xy[xy.length-1]=[B.x,B.y];
     const cum=[0];for(let i=1;i<xy.length;i++)cum.push(cum[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));const Lt=cum[cum.length-1]||1;
     const pts=xy.map((q,i)=>new THREE.Vector3(q[0]-CX,A.z+(B.z-A.z)*cum[i]/Lt,q[1]-CY));let L=0;for(let i=1;i<pts.length;i++)L+=pts[i].distanceTo(pts[i-1]);if(L<2)continue;
     const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');if(star)STARC.push({curve,L});const geo=new THREE.TubeGeometry(curve,Math.max(4,Math.round(L/2)),0.45,6,false);
-    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:C(star?0xe0b830:0x6a747c),metalness:star?0.35:0.5,roughness:star?0.45:0.38}));mesh.castShadow=true;tg.add(mesh);
-    for(let d=4;d<L;d+=10){const q=curve.getPointAt(d/L);if(q.y>3)(star?supS:sup).push([q.x,q.z,q.y])}}
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial(lk?{color:C(lk.track),metalness:0,roughness:0.9}:{color:C(star?0xe0b830:0x6a747c),metalness:star?0.35:0.5,roughness:star?0.45:0.38}));mesh.castShadow=true;tg.add(mesh);
+    /* pack trackLooks: a coaster area with its own track look (e.g. timber trestles; colours picked by eye) */
+    for(let d=4;d<L;d+=lk?(lk.every||5):10){const q=curve.getPointAt(d/L);if(q.y>(lk?1.2:3))(lk?supL:star?supS:sup).push([q.x,q.z,q.y,lk])}}
   scene.add(tg);
   const cg=new THREE.CylinderGeometry(0.22,0.3,1,6);cg.translate(0,0.5,0);const im=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(0x7b8185),metalness:0.4,roughness:0.5}),Math.max(1,sup.length));const M=new THREE.Matrix4();
   sup.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(1,s[2],1));im.setMatrixAt(i,M)});im.castShadow=true;scene.add(im);
+  const lks=[...new Set(supL.map(s=>s[3]))];for(const l of lks){const ss=supL.filter(s=>s[3]===l),bg=new THREE.BoxGeometry(1,1,1);bg.translate(0,0.5,0);
+    const im3=new THREE.InstancedMesh(bg,new THREE.MeshStandardMaterial({color:C(l.post),metalness:0,roughness:0.95}),ss.length);
+    ss.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(0.5,s[2],0.5));im3.setMatrixAt(i,M)});im3.castShadow=true;scene.add(im3)}
   if(supS.length){const im2=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(0xd6ad2c),metalness:0.3,roughness:0.5}),supS.length);supS.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(1.6,s[2],1.6));im2.setMatrixAt(i,M)});im2.castShadow=true;scene.add(im2)}}
 
 /* ---------- your route as a ribbon on the ground ---------- */

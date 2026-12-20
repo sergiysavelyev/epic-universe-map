@@ -347,6 +347,21 @@ def roof(M, ring, h, style, a, pal, conv):
     anything that fails falls back to a flat roof with a parapet."""
     rc = hexc(pal['roof']); tc = hexc(pal['trim']); wc = hexc(pal['wall'])
     sq = math.sqrt(a)
+    if style == 'thatch' and conv > 0.85:
+        # round hut: a wide conical thatch roof with an overhang, in two layers (pack roofStyle thatch; generic shape)
+        n = len(ring); cx = sum(q[0] for q in ring) / n; cy = sum(q[1] for q in ring) / n
+        rr = math.sqrt(a / math.pi); rise = pal.get('thatchRise', 1.05) * rr + 0.8; ov = pal.get('thatchOver', 0.8)
+        ex = lambda q, k: (cx + (q[0] - cx) * k, cy + (q[1] - cy) * k)
+        k0 = (rr + ov) / rr; zmid = h + rise * 0.45
+        for i in range(n):
+            A, Bp = ring[i], ring[(i + 1) % n]
+            lo = [(*ex(A, k0), h - 0.35), (*ex(Bp, k0), h - 0.35)]; mid = [(*ex(Bp, 0.62), zmid), (*ex(A, 0.62), zmid)]
+            M.face(lo + mid, mul(rc, 0.94 if i % 2 else 1.0), (0, 0, 1))
+            M.face([(*ex(A, 0.70), zmid - 0.25), (*ex(Bp, 0.70), zmid - 0.25), (cx, cy, h + rise)], mul(rc, 1.06 if i % 2 else 1.0), (0, 0, 1))
+            M.face([(*ex(A, k0), h - 0.35), (*ex(Bp, k0), h - 0.35), (*ex(Bp, k0), h - 0.6), (*ex(A, k0), h - 0.6)], mul(rc, 0.7), None)
+        box(M, cx, cy, 0.25, 0.25, h + rise - 0.3, h + rise + 0.6, mul(rc, 0.75))
+        STATS[style] = STATS.get(style, 0) + 1; return h + rise
+    if style == 'thatch': style = 'steep'
     if style == 'steep':
         if steep_roof(M, ring, h, a, pal): STATS[style] = STATS.get(style, 0) + 1; return h
         tries = []
@@ -676,6 +691,154 @@ def terraced(M, ring, holes, h, pal, sp, seed, keepout=()):
                 box(M, bx, by, 0.9, 0.9, z, z + 1.8, bcol, math.atan2(uy, ux), mul(bcol, 1.12))
     return rects
 
+def clip_half(poly, f, keep):
+    """Sutherland-Hodgman: the part of polygon poly where f(point) <= keep (f linear)."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        A, Bp = poly[i], poly[(i + 1) % n]; fa, fb = f(A) - keep, f(Bp) - keep
+        if fa <= 0: out.append(A)
+        if (fa < 0 < fb) or (fb < 0 < fa):
+            t = fa / (fa - fb); out.append((A[0] + (Bp[0] - A[0]) * t, A[1] + (Bp[1] - A[1]) * t))
+    return out
+
+def prism(M, poly, z0, z1, rows, top):
+    """Plain upright prism over a polygon (CCW) with colour bands and a top face."""
+    poly = ccw(poly); n = len(poly)
+    for i in range(n): wall(M, poly[i], poly[(i + 1) % n], z0, z1, [], rows)
+    M.face([(x, y, z1) for x, y in poly], top, (0, 0, 1))
+
+def arch_gate(M, ring, h, ar, pal):
+    """Triumphal-arch gate (pack special arch): solid stone block on the OSM footprint with one round-headed passage
+    along the mapped walkway, a cornice and an attic. Plain shapes only: no reliefs, statues or sculpture."""
+    (ax, ay), (bx, by) = B(*ar['walk'][0]), B(*ar['walk'][1])
+    L = math.dist((ax, ay), (bx, by)); u = ((bx - ax) / L, (by - ay) / L); v = (-u[1], u[0])
+    fv = lambda q: (q[0] - ax) * v[0] + (q[1] - ay) * v[1]
+    fu = lambda q: (q[0] - ax) * u[0] + (q[1] - ay) * u[1]
+    hw = ar.get('open', 4.6) / 2; spring = ar.get('spring', 6.0); top = spring + hw   # crown of the arch
+    st = hexc(ar.get('stone', pal['wall'])); dk = mul(st, 0.8); tc = hexc(ar.get('trim', pal['trim']))
+    zc = h - ar.get('attic', 3.0)
+    rows = [(0, 1.0, dk), (1.0, zc - 0.6, st), (zc - 0.6, zc, tc), (zc, h - 0.3, mul(st, 0.96)), (h - 0.3, h, tc)]
+    left = clip_half(ring, fv, -hw); right = clip_half(ring, lambda q: -fv(q), -hw)
+    for part in (left, right):
+        if len(part) >= 3 and area(part) > 0.5: prism(M, part, 0.0, h, rows, hexc(pal['roof']))
+    mid = clip_half(clip_half(ring, fv, hw), lambda q: -fv(q), hw)
+    if len(mid) < 3: return
+    mrows = [(r[0], r[1], r[2]) for r in rows if r[1] > top] or [(top, h, st)]
+    prism(M, mid, top, h, [(top, max(top, mrows[0][0]), st)] + mrows, hexc(pal['roof']))
+    u0 = min(fu(q) for q in mid); u1 = max(fu(q) for q in mid); seg = 10
+    P = lambda uu, vv, z: (ax + u[0] * uu + v[0] * vv, ay + u[1] * uu + v[1] * vv, z)
+    for k in range(seg):   # the vault under the passage, and the spandrels on both faces
+        t0 = math.pi * k / seg; t1 = math.pi * (k + 1) / seg
+        v0, z0 = hw * math.cos(t0), spring + hw * math.sin(t0); v1, z1 = hw * math.cos(t1), spring + hw * math.sin(t1)
+        M.face([P(u0, v0, z0), P(u1, v0, z0), P(u1, v1, z1), P(u0, v1, z1)], mul(st, 0.7), None)
+        for uu, sg in ((u0, -1), (u1, 1)):
+            M.face([P(uu, v0, z0), P(uu, v1, z1), P(uu, v1, top), P(uu, v0, top)], st, (u[0] * sg, u[1] * sg, 0))
+            # a slim arch band (archivolt) just in front of each face
+            e = 0.06 * sg; w = 0.55
+            M.face([P(uu + e, v0, z0), P(uu + e, v1, z1), P(uu + e, v1 * (hw + w) / hw, spring + (z1 - spring) * (hw + w) / hw), P(uu + e, v0 * (hw + w) / hw, spring + (z0 - spring) * (hw + w) / hw)], tc, (u[0] * sg, u[1] * sg, 0))
+    if ar.get('pilasters'):   # plain pilasters either side of the passage on both faces
+        for uu, sg in ((u0, -1), (u1, 1)):
+            for vv in (-hw - 1.1, hw + 1.1):
+                x, y, _ = P(uu + sg * 0.18, vv, 0); box(M, x, y, 0.2, 0.45, 1.0, zc - 0.6, mul(st, 1.06), ang=math.atan2(u[1], u[0]))
+    for vv in (-hw, hw):   # passage side walls up to the springing
+        M.face([P(u0, vv, 0.02), P(u1, vv, 0.02), P(u1, vv, spring), P(u0, vv, spring)], mul(st, 0.78), None)
+
+def pavilion(M, ring, h, pv, pal):
+    """Glass pavilion (pack special pavilion): glass walls between slim mullions, a column at each corner and a stone
+    cornice with a gilded band; a low attic on the roof. Generic shapes; heights and colours estimated from a photo."""
+    gl = hexc(pv.get('glass', '#2f4a5e')); co = hexc(pv.get('column', '#efe7d6')); gd = hexc(pv.get('gold', '#c9a24a'))
+    stn = hexc(pv.get('stone', '#e6dccb')); mu = hexc(pv.get('mullion', '#cfc5b0')); zc = h - pv.get('cornice', 2.4)
+    n = len(ring); cx = sum(q[0] for q in ring) / n; cy = sum(q[1] for q in ring) / n
+    for i in range(n):
+        A, Bp = ring[i], ring[(i + 1) % n]; L = math.dist(A, Bp)
+        wall(M, A, Bp, 0.0, h, [], [(0, 0.5, mul(stn, 0.85)), (0.5, zc, gl), (zc, zc + 0.4, gd), (zc + 0.4, h - 0.35, stn), (h - 0.35, h, mul(stn, 1.05))])
+        if L < 1.0: continue
+        dx, dy = (Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L; o = (dy, -dx); k = max(1, round(L / pv.get('bay', 2.4)))
+        for j in range(1, k):
+            q = (A[0] + dx * L * j / k + o[0] * 0.07, A[1] + dy * L * j / k + o[1] * 0.07)
+            box(M, q[0], q[1], 0.08, 0.05, 0.5, zc, mu, ang=math.atan2(dy, dx))
+        M.face([(A[0] + o[0] * 0.07, A[1] + o[1] * 0.07, zc * 0.55), (Bp[0] + o[0] * 0.07, Bp[1] + o[1] * 0.07, zc * 0.55), (Bp[0] + o[0] * 0.07, Bp[1] + o[1] * 0.07, zc * 0.55 + 0.14), (A[0] + o[0] * 0.07, A[1] + o[1] * 0.07, zc * 0.55 + 0.14)], mu, o + (0,))
+    for i in range(n):   # columns where the outline turns (not on straight runs)
+        a0, a1, a2 = ring[i - 1], ring[i], ring[(i + 1) % n]
+        t = abs(math.atan2(a2[1] - a1[1], a2[0] - a1[0]) - math.atan2(a1[1] - a0[1], a1[0] - a0[0])) % (2 * math.pi)
+        if min(t, 2 * math.pi - t) < math.radians(12) or min(math.dist(a0, a1), math.dist(a1, a2)) < 1.5: continue
+        d = math.dist(a1, (cx, cy)) or 1; r = pv.get('colR', 0.55); x = a1[0] + (a1[0] - cx) / d * 0.25; y = a1[1] + (a1[1] - cy) / d * 0.25
+        for k in range(8):
+            P = lambda kk, z: (x + r * math.cos(math.pi * kk / 4), y + r * math.sin(math.pi * kk / 4), z)
+            M.face([P(k, 0.02), P(k + 1, 0.02), P(k + 1, zc), P(k, zc)], mul(co, 0.92 if k % 2 else 1.0), (math.cos(math.pi * (k + 0.5) / 4), math.sin(math.pi * (k + 0.5) / 4), 0))
+        box(M, x, y, r + 0.2, r + 0.2, zc - 0.5, zc + 0.05, gd)
+        box(M, x, y, r + 0.25, r + 0.25, h - 0.1, h + 0.9, gd)   # gilded crest above the cornice at each corner
+    tmp = bmesh.new(); top = tmp.faces.new([tmp.verts.new((x, y, h)) for x, y in ring]); tmp.normal_update()
+    r_ = bmesh.ops.inset_region(tmp, faces=[top], thickness=pv.get('atticIn', 2.2), depth=0, use_even_offset=True, use_boundary=True)
+    for fc in r_['faces']: M.face([tuple(v_.co) for v_ in fc.verts], hexc(pv.get('deck', '#9aa6ae')), (0, 0, 1))
+    inner = [(v_.co.x, v_.co.y) for v_ in top.verts]; tmp.free()
+    prism(M, inner, h, h + pv.get('attic', 1.0), [(h, h + 0.15, gd), (h + 0.15, h + pv.get('attic', 1.0), stn)], hexc(pv.get('roof', '#b9c3c9')))
+
+def rib_dome(M, cx, cy, R, H, glass, rib, base, ribs=16, rings=8, foot=0.6, gm=0, rm=1):
+    """Ribbed glass dome standing in a pool (pack special ribDomes): ribs flare out at the foot, glass between them,
+    a small lantern and spike on top. Generic shape; size from the OSM ride outline, height estimated."""
+    prof = [(R * (1.0 - 0.12 * (j / rings)) * math.cos(math.pi / 2 * j / rings) ** 0.75, foot + (H - foot) * math.sin(math.pi / 2 * j / rings)) for j in range(rings + 1)]
+    P = lambda a, rr, z: (cx + rr * math.cos(a), cy + rr * math.sin(a), z)
+    seg = ribs * 2
+    for k in range(seg):
+        a0 = 2 * math.pi * k / seg; a1 = 2 * math.pi * (k + 1) / seg
+        M.face([P(a0, R * 0.98, 0.02), P(a1, R * 0.98, 0.02), P(a1, R * 0.98, foot), P(a0, R * 0.98, foot)], base, (math.cos(a0), math.sin(a0), 0), mat=rm)
+        for j in range(rings):
+            (r0, z0), (r1, z1) = prof[j], prof[j + 1]
+            sh = 0.85 + 0.25 * (j / rings)
+            q = [P(a0, r0, z0), P(a1, r0, z0), P(a1, r1, z1), P(a0, r1, z1)]
+            M.face(q, mix(mul(glass, sh), hexc('#dfe9ff'), 0.15 * (j / rings)), (math.cos(a0), math.sin(a0), 0.4), mat=gm)
+    for k in range(ribs):
+        a = 2 * math.pi * k / ribs; w = 0.32 + R * 0.012
+        for j in range(rings):
+            (r0, z0), (r1, z1) = prof[j], prof[j + 1]; e = 0.22
+            c0, c1 = math.cos(a), math.sin(a); t = (-c1, c0)
+            Q = lambda rr, z, s: (cx + c0 * (rr + e) + t[0] * w * s, cy + c1 * (rr + e) + t[1] * w * s, z)
+            M.face([Q(r0, z0, -1), Q(r0, z0, 1), Q(r1, z1, 1), Q(r1, z1, -1)], mul(rib, 1.0 if j % 2 else 0.94), (c0, c1, 0.3), mat=rm)
+    lr = max(0.5, R * 0.08); zt = H
+    for k in range(8):
+        a0 = math.pi * k / 4; a1 = math.pi * (k + 1) / 4
+        M.face([P(a0, lr, zt - 0.2), P(a1, lr, zt - 0.2), P(a1, lr, zt + R * 0.07), P(a0, lr, zt + R * 0.07)], rib, (math.cos(a0), math.sin(a0), 0), mat=rm)
+        M.face([P(a0, lr * 1.2, zt + R * 0.07), P(a1, lr * 1.2, zt + R * 0.07), (cx, cy, zt + R * 0.07 + lr * 1.6)], mul(rib, 0.95 if k % 2 else 1.05), None, mat=rm)
+    box(M, cx, cy, 0.07, 0.07, zt + R * 0.07 + lr * 1.4, zt + R * 0.2 + 1.5, mul(rib, 0.85))
+
+def barrel(M, x, y, z, r, ln, ang, wood, hoop, seg=12):
+    """Big wooden barrel lying on its side (pack special barrels; generic shape)."""
+    ca, sa = math.cos(ang), math.sin(ang)
+    def P(s, t):   # s along the barrel -1..1, t angle round it
+        bulge = r * (1.0 + 0.12 * (1 - s * s)); return (x + ca * s * ln / 2 - sa * bulge * math.cos(t), y + sa * s * ln / 2 + ca * bulge * math.cos(t), z + r + bulge * math.sin(t))
+    ss = [-1, -0.75, -0.6, -0.2, 0.2, 0.6, 0.75, 1]
+    for i in range(len(ss) - 1):
+        c = hoop if i in (1, 5) else mul(wood, 0.95 if i % 2 else 1.0)
+        for k in range(seg):
+            t0 = 2 * math.pi * k / seg; t1 = 2 * math.pi * (k + 1) / seg
+            M.face([P(ss[i], t0), P(ss[i + 1], t0), P(ss[i + 1], t1), P(ss[i], t1)], c, None)
+    for s in (-1, 1):
+        M.face([P(s, 2 * math.pi * k / seg) for k in range(seg)], mul(wood, 0.8), None)
+
+def plane(M, x, y, z, ln, ang, body, trim):
+    """Small crashed propeller plane on a shop (pack special plane): fuselage, wings and tail, nose tipped down.
+    Generic shape only, no markings."""
+    ca, sa = math.cos(ang), math.sin(ang); tilt = 0.2
+    def P(a, b, c):   # a along the plane (nose +), b across, c up
+        zz = z + c + a * -tilt
+        return (x + ca * a - sa * b, y + sa * a + ca * b, zz)
+    r = ln * 0.11; seg = 8; st = [-0.5, -0.3, 0.25, 0.45, 0.5]; rs = [0.35, 1.0, 1.0, 0.75, 0.45]
+    for i in range(len(st) - 1):
+        for k in range(seg):
+            t0 = 2 * math.pi * k / seg; t1 = 2 * math.pi * (k + 1) / seg
+            q = [P(st[i] * ln, rs[i] * r * math.cos(t0), rs[i] * r * math.sin(t0)), P(st[i + 1] * ln, rs[i + 1] * r * math.cos(t0), rs[i + 1] * r * math.sin(t0)),
+                 P(st[i + 1] * ln, rs[i + 1] * r * math.cos(t1), rs[i + 1] * r * math.sin(t1)), P(st[i] * ln, rs[i] * r * math.cos(t1), rs[i] * r * math.sin(t1))]
+            M.face(q, mul(body, 0.92 if k % 2 else 1.0), None)
+    M.face([P(0.5 * ln, 0.45 * r * math.cos(2 * math.pi * k / seg), 0.45 * r * math.sin(2 * math.pi * k / seg)) for k in range(seg)], trim, None)
+    w = ln * 0.55
+    for c in (0.0, 0.06):   # wing (two faces so it shows from above and below)
+        M.face([P(0.12 * ln, -w, c), P(0.12 * ln, w, c), P(-0.08 * ln, w * 0.9, c), P(-0.08 * ln, -w * 0.9, c)], mul(body, 0.97), (0, 0, 1) if c else (0, 0, -1))
+    M.face([P(-0.42 * ln, -w * 0.32, r * 0.2), P(-0.42 * ln, w * 0.32, r * 0.2), P(-0.5 * ln, w * 0.28, r * 0.2), P(-0.5 * ln, -w * 0.28, r * 0.2)], body, (0, 0, 1))
+    M.face([P(-0.38 * ln, 0, r * 0.6), P(-0.5 * ln, 0, r * 0.6), P(-0.5 * ln, 0, r * 2.4)], trim, None)
+    M.face([P(-0.38 * ln, 0, r * 0.6), P(-0.5 * ln, 0, r * 2.4), P(-0.5 * ln, 0, r * 0.6)], trim, None)
+
 def building(idx, f, ghost):
     p = ring_for(f)
     if len(p) < 3: return
@@ -717,6 +880,8 @@ def building(idx, f, ghost):
         for t in (sp_.get('castle') or {}).get('towers', []): ko.append(sq_(*B(t[0], t[1]), t[2] + 2.0))
         for bd in (sp_.get('castle') or {}).get('bodies', []): ko.append(sq_(*B(bd[0], bd[1]), max(bd[2], bd[3]) / 2 + 2.0))
         terraced(M, ring, holes, h, pal, sp_ if sp_.get('terraces') else {'terraces': {'strata': {'colors': [pal['wall']], 'grass': pal['roof']}, 'most': 0}}, idx + 1, ko)
+    elif SP.get(name, {}).get('pavilion'):
+        pavilion(M, ring, h, SP[name]['pavilion'], pal)
     else:
         fr = SP.get(name, {}).get('front')
         prism_walls(M, ring, 0.0, h, pal, show, seed=idx + 1, front=(B(*fr['near']), fr['r'], fr.get('crenels', False)) if fr else None)
@@ -769,6 +934,11 @@ def building(idx, f, ghost):
     for wf in sp.get('waterfall', []):
         # falling water on the themed face (x, y, width, top, facing); starts just above the ground
         x, y = B(wf[0], wf[1]); waterfall(M, x, y, wf[2], 0.2, wf[3], wf[4], hexc(sp.get('waterColor', '#bfe6f2')), hexc(sp.get('foamColor', '#f2fbff')))
+    for br in sp.get('barrels', []):
+        # x, y, z (base), radius, length, angle; estimated
+        x, y = spot(br, 'barrel'); barrel(M, x, y, br[2], br[3], br[4], math.radians(br[5]), hexc(sp.get('barrelWood', '#8a5a30')), hexc(sp.get('barrelHoop', '#3e3a36')))
+    if sp.get('plane'):
+        pl = sp['plane']; x, y = B(pl[0], pl[1]); plane(M, x, y, pl[2], pl[3], math.radians(pl[4]), hexc(sp.get('planeColor', '#f4f4f2')), hexc(sp.get('planeTrim', '#c23b2c')))
     for tp in sp.get('temple', []):
         # stepped temple block rising out of the building (x, y, base width, top, steps, angle)
         x, y = spot(tp, 'temple'); tst = sp.get('templeStrata') or {'colors': [sp.get('wall', pal['wall'])], 'grass': pal['trim']}
@@ -787,6 +957,9 @@ def gate(idx, f):
     """Walk-through land gate: a lintel over the OSM footprint on two pillars (drawn see-through)."""
     p = ring_for(f); ring = ccw([B(*v) for v in p]); name = f['n']; h = height(name, area(f['p']))
     L = landkey(*f['p'][0]); pal = palette(L, name); M = Mesh(); lo = 6.0
+    if SP.get(name, {}).get('arch'):   # solid triumphal arch with the walkway through it (not see-through)
+        arch_gate(M, ring, h, SP[name]['arch'], pal)
+        return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 0}, CB)
     wc = hexc(pal['wall']); tc = hexc(pal['trim']); rc = hexc(pal['roof'])
     n = len(ring)
     for i in range(n):
@@ -923,6 +1096,14 @@ for f in F:
     if n < 3: continue
     cx = sum(v[0] for v in p) / n; cy = sum(v[1] for v in p) / n
     L = landkey(*f['p'][0]); pal = palette(L, f['n']); tc = hexc(pal['trim']); wc = hexc(pal['wall']); rc = hexc(pal['roof'])
+    rd = SP.get(f['n'], {}).get('ribDomes')
+    if rd:
+        # ribbed glass domes over the ride outline's lobes (pack special ribDomes: x, y, radius, height, ribs; estimated)
+        sp_ = SP[f['n']]; M = Mesh()
+        for d in rd:
+            x, y = B(d[0], d[1]); rib_dome(M, x, y, d[2], d[3], hexc(sp_.get('glass', '#5a7fd0')), hexc(sp_.get('rib', '#c9a24a')), hexc(sp_.get('base', '#f1ece2')), ribs=d[4] if len(d) > 4 else 16)
+        M.finish('R_carousel', [MATS['MAT_dome'], MATS['MAT_building']], {'nm': f['n']}, CB, ao=False)
+        continue
     if f['n'] == 'Constellation Carousel':
         rad = max(math.dist((cx, cy), v) for v in p) * 0.62
         bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=12, radius=rad)

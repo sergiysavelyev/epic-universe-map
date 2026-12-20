@@ -36,6 +36,9 @@
     "note": "Posted hours for 2026-12-19, used as a stand-in for other dates when the live schedule is not available. Check the park app that morning.",
     "date": "2026-12-19"
   },
+  "trackLooks": [
+    {"near": [360, 765], "r": 70, "track": "#7a5233", "post": "#5f4129", "every": 7, "_about": "Mine-cart coaster in the jungle area: timber track and trestle posts (owner's photos, Dec 2026). Track lines are OSM; colours picked by eye, post spacing illustrative."}
+  ],
   "closedWalks": [
     { "id": "main-gate-centre", "a": [648, 684], "b": [690, 726], "width": 3, "factor": 8,
       "_note": "Main entrance: the straight walk through the centre gate (OSM barrier=gate node/12697811797) between the two Security Check and Turnstile canopies. Sergiy (in the park, 2026-12-20): it is closed when you leave; the park exits are on the sides. Walks avoid it and take the mapped OSM walkway round either side, whichever is shorter." }

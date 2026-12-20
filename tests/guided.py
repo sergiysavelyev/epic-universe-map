@@ -96,12 +96,14 @@ async def main():
             t=await pg.evaluate("(()=>{const a=document.getElementById('hToast').getBoundingClientRect(),b=document.getElementById('hAddV').getBoundingClientRect();return [a.bottom,b.top]})()")
             check('Removed' in await pg.inner_text('#hToastT') and t[0]<=t[1]+1,f'Removed note does not cover Add a visit {t}')
             await pg.screenshot(path=f'guided_removed_{w}.png')
-            # going back on the first step closes the steps and keeps the visit
+            # going back on the first step closes the steps; the visit is not saved until its steps are finished
+            # (Sergiy 2026-12-20: Back half way had saved a visit with every ride), so the park step opens again
             await pg.click('#hAddV');await pg.wait_for_timeout(500)
             if not await pg.is_visible('[data-pick="epic-universe"]'): await pg.click('[data-d="2026-12-18"]');await pg.wait_for_timeout(400)
             await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(900)
             await pg.click('#setupBack');await pg.wait_for_timeout(800)
-            check(not await pg.evaluate("__map.setupOpen") and await pg.is_visible('#home') and await pg.locator('#hVis [data-edit]').count()==1,'Back on the first step returns to Home with the visit')
+            check(not await pg.evaluate("__map.setupOpen") and await pg.is_visible('#home') and await pg.locator('#hVis [data-edit]').count()==0,'Back on the first step returns to Home without saving the visit')
+            check(await pg.is_visible('[data-pick="epic-universe"]'),'and the park step is open again')
             check(not errs,f'no page errors {errs[:2]}')
             await ctx.close()
         await b.close()
