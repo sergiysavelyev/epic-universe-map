@@ -961,13 +961,20 @@ def building(idx, f, ghost):
     if sp.get('windmill') and sp.get('fire'): ex['fire'] = [v for q in fire for v in q]   # night flames (illustrative)
     return M.finish(f'B{idx:03d}', mats, ex, CB)
 
+def skey(f):
+    """Key of a building in the pack's heights/special: its name, else its OSM ref, else '@x,y' (first data.txt point)."""
+    if f['n']: return f['n']
+    ref = (foot_for(f) or {}).get('ref')
+    if ref: return ref
+    return '@%d,%d' % tuple(f['p'][0])
+
 def gate(idx, f):
     """Walk-through land gate: a lintel over the OSM footprint on two pillars (drawn see-through)."""
-    p = ring_for(f); ring = ccw([B(*v) for v in p]); name = f['n']; h = height(name, area(f['p']))
+    p = ring_for(f); ring = ccw([B(*v) for v in p]); name = skey(f); h = height(name, area(f['p']))
     L = landkey(*f['p'][0]); pal = palette(L, name); M = Mesh(); lo = 6.0
     if SP.get(name, {}).get('arch'):   # solid triumphal arch with the walkway through it (not see-through)
         arch_gate(M, ring, h, SP[name]['arch'], pal)
-        return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 0}, CB)
+        return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': f['n'], 'land': L, 'h': h, 'ghost': 0}, CB)
     wc = hexc(pal['wall']); tc = hexc(pal['trim']); rc = hexc(pal['roof'])
     n = len(ring)
     for i in range(n):
@@ -988,7 +995,7 @@ def gate(idx, f):
     nd = SP.get(name, {}).get('needle')
     if nd:   # tall spire over the gate (pack special needle: x, y, top height, base radius; estimated)
         needle(M, *B(nd[0], nd[1]), h, nd[2], nd[3], hexc(SP[name].get('needleColor', '#3c3a3a')), hexc(SP[name].get('needleBand', '#a88a52')))
-    return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': name, 'land': L, 'h': h, 'ghost': 1}, CB)
+    return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': f['n'], 'land': L, 'h': h, 'ghost': 1}, CB)
 
 blds = [f for f in F if f['k'] == 'B' and len(f['p']) > 2]
 gfirst = {tuple(x) for x in GH.get('firstPoints', [])}
@@ -996,7 +1003,7 @@ for idx, f in enumerate(blds):
     isgate = GH['gate'] in f['n'] and f['n'] not in GH.get('solidGates', [])
     ref = (foot_for(f) or {}).get('ref')
     ghost = isgate or tuple(f['p'][0]) in gfirst or (f['ly'] == GH.get('unnamedLayer') and not f['n'] and ref not in GH.get('solidRefs', []))
-    if isgate: gate(idx, f)
+    if isgate or SP.get(skey(f), {}).get('arch'): gate(idx, f)
     else: building(idx, f, ghost)
 
 # ---------- ground layers (merged per material)
@@ -1030,7 +1037,8 @@ for l in LANDS:
     flat_polys('G_land_' + k, [l['p']], 0.0, MATS['pave'], 8, tint=tuple((LP.get(k) or {}).get('groundTint', (1, 1, 1))))
 flat_polys('G_grass', [f['p'] for f in F if f['k'] == 'G'], 0.03, MATS['grass'], 10)
 flat_polys('G_water', [f['p'] for f in F if f['k'] == 'W'], 0.015, MATS['water'], 20)
-flat_polys('G_plaza', [f['p'] for f in F if f['k'] == 'FA'], 0.05, MATS['pave'], 6)
+# pack plazas: paved ground between mapped footways that OSM has no area for; corners are OSM footway nodes and building corners
+flat_polys('G_plaza', [f['p'] for f in F if f['k'] == 'FA'] + [[tuple(q) for q in pz['pts']] for pz in MODEL.get('plazas', [])], 0.05, MATS['pave'], 6)
 flat_polys('G_play', [f['p'] for f in F if f['k'] == 'P'], 0.05, MATS['play'], 6)
 # rocks: extruded with jittered tops
 bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); col = bm.loops.layers.color.new('Col')

@@ -46,7 +46,8 @@ for idx, f in enumerate(blds):
     if id(ring) in USED: fails.append('B%03d %s uses the same OSM ring as %s' % (idx, f['n'], USED[id(ring)]))
     USED[id(ring)] = f['n'] or 'B%03d' % idx
     gate = MODEL['ghost']['gate'] in f['n'] and f['n'] not in MODEL['ghost'].get('solidGates', [])
-    if gate: continue   # walk-through gates are a lintel on pillars, not a ground footprint
+    sk = f['n'] or '@%d,%d' % tuple(f['p'][0])
+    if gate or 'arch' in MODEL.get('special', {}).get(sk, {}): continue   # walk-through gates and arches have their passage open at the ground
     pts = []; segs = []
     for p in g['meshes'][n['mesh']]['primitives']:
         P = read(p['attributes']['POSITION']); I = [t[0] for t in read(p['indices'])] if 'indices' in p else list(range(len(P)))
