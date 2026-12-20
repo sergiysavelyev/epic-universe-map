@@ -31,6 +31,7 @@ async def main():
         # progress is kept per date: opening another date starts empty, coming back restores it
         await pg.evaluate("__map.openDay('"+today+"')");await pg.wait_for_timeout(1200)
         check(await pg.evaluate("__map.VDAY.date")==today and await done(pg)==0,'another date has its own (empty) progress')
+        check(await pg.evaluate("__map.CAR")==None,'the car spot saved on Dec 1 stays with Dec 1, not with a new date')
         # a date with no picks of its own opens Plan your day (each visit keeps its own picks); keep the defaults
         check(await pg.evaluate("__map.setupOpen"),'a date with no plan yet opens Plan your day')
         await pg.evaluate("document.getElementById('setupX').click()");await pg.wait_for_timeout(400)
@@ -38,6 +39,8 @@ async def main():
         check(await done(pg)==1,'one stop done today')
         await pg.evaluate("__map.openDay('2026-12-01')");await pg.wait_for_timeout(1200)
         check(await done(pg)==2,'going back to Dec 1 brings its 2 done stops back')
+        check(bool(await pg.evaluate("__map.CAR")),'and its car spot')
+        await pg.evaluate("localStorage.setItem('parkCar:epic-universe:"+today+"',JSON.stringify({x:1100,y:700,t:2}));0")
         await pg.evaluate("__map.openDay('"+today+"')");await pg.wait_for_timeout(1200)
         # Start this day over (inside My day): clears this day's progress, picks and the car spot
         await pg.click('#lySetup');await pg.wait_for_timeout(300)
@@ -47,7 +50,7 @@ async def main():
         note=await pg.inner_text('.snew');print('note:',note);check('clears the 1 finished stop' in note and 'car spot' in note,'explains what starting over clears')
         await mday(pg,'rides');await pg.click('[data-preset="family"]');await pg.evaluate(GO);await pg.wait_for_timeout(1800)
         check(await done(pg)==0 and await pg.evaluate("__map.VDAY.date")==today,'starting over clears today and keeps the date')
-        check(await pg.evaluate("localStorage.getItem('epicCar')") is None,'car spot cleared')
+        check(await pg.evaluate("localStorage.getItem('parkCar:epic-universe:'+__map.VDAY.date)") is None,'car spot cleared')
         check('stardust' not in await pg.evaluate("__map.STOPS.map(s=>s.id)"),'new picks applied')
         check(await pg.evaluate("Object.keys(JSON.parse(localStorage.getItem('parkDone:epic-universe:2026-12-01'))).length")==2,'other dates keep their progress')
         await pg.reload();await loaded(pg)
