@@ -51,6 +51,10 @@ const P = {
   // a calendar with a tick
   cal: '<rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 18h36M15 5v8M33 5v8"/><path d="M13 25h3M22.5 25h3M32 25h3M13 32h3M22.5 32h3"/><path d="M30 34.5l3 3 5.5-6"/>',
   // a walking figure
+  // a stroller: hood, seat, handle and two wheels (paths only, so the map canvas can draw it)
+  stroller: '<path d="M10 22a14 14 0 0 1 14-14v14z"/><path d="M10 22h26l-3.5 9.5a3 3 0 0 1-2.8 2H17a3 3 0 0 1-2.8-2z"/><path d="M36 22l3.5-9H44"/><path d="M14.5 39.5m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0M33.5 39.5m-3.5 0a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0"/>',
+  // a service bell on a counter (guest services, concierge)
+  service: '<path d="M6 37H42"/><path d="M10 37a14 14 0 0 1 28 0"/><path d="M24 23v-5M20 18h8"/><path d="M16.5 31a8 8 0 0 1 5-5"/>',
   walk: '<circle cx="26" cy="8" r="3.6"/><path d="M24 15.5l-4.5 14 7 6V44M19.5 29.5 15 44M24 15.5l-7 3.5-2.5 8M24.5 16l4.5 7 6 2.5"/>'
 };
 // place kinds (map Search, Add a stop) and stop kinds share one icon each

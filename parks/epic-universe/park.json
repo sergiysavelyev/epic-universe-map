@@ -36,6 +36,10 @@
     "note": "Posted hours for 2026-12-19, used as a stand-in for other dates when the live schedule is not available. Check the park app that morning.",
     "date": "2026-12-19"
   },
+  "strollerParking": {
+    "_about": "Stroller parking is at the entrance of every ride (orlando-themeparks.com Epic Universe with kids guide; Undercover Tourist FAQ: stroller parking outside the attractions, look for signage; checked 2026-12-20). The app draws it beside each ride's entrance; the exact spot is estimated.",
+    "kinds": ["ride"]
+  },
   "rideWalk": {
     "_about": "Walking inside a ride for the day's walked total: the line, the walk to the ride vehicle and the exit, never the ride itself. Queue paths are not surveyed, so it is an estimate: k x the square root of the ride building's floor area (OSM outline), between min and max metres; outdoor = a ride with no building of its own.",
     "k": 2.5, "min": 60, "max": 500, "outdoor": 150
