@@ -880,6 +880,32 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 #arBot{left:auto;right:var(--pr);width:auto;max-width:min(360px,46vw);box-sizing:border-box}
 #arBot .row #arX{flex:none;padding:0 22px}
 #arBot:has(#arMore:not([hidden])){width:min(360px,46vw)}
+/* compact sideways (Sergiy 2026-12-20: titles, labels and padding took the short screen's height): smaller titles,
+   tighter rows and gaps in My day, its pages, the guided steps and the visit pages, so more of each list fits */
+#setup h2{font-size:21px!important;margin-top:2px!important;letter-spacing:-.01em}
+#setup .shead{padding:12px 16px 2px!important}#setup .shead::before{top:4px}
+#setup .sfoot{padding-top:6px!important;padding-bottom:max(6px,env(safe-area-inset-bottom))!important;min-height:0}
+#setupSum{font-size:13px}
+#setupBody .slab{margin:8px 0 3px}
+#setupBody .hrow,#setupBody .wopt,#setupBody .sres{min-height:46px;padding-top:5px;padding-bottom:5px}
+#setupBody .hic{width:30px;height:30px;border-radius:9px}
+#setupBody .hrow .snm b,#setupBody .wopt .snm b{font-size:15px}#setupBody .hrow .snm span,#setupBody .wopt .snm span{font-size:13px;margin-top:0}
+#setupBody .dsum{padding-top:8px!important;padding-bottom:8px!important}
+#setupBody .chips button{min-height:36px;padding-top:4px;padding-bottom:4px}
+#setupBody .sopt{padding-top:8px!important;padding-bottom:8px!important;min-height:0!important}
+#setup.wiz #setupBody{padding-top:8px}
+.hpage .pin{padding-top:6px}
+.hpage h2{font-size:21px;margin:0 4px 10px;letter-spacing:-.01em}
+.hpage .pkick{font-size:13px}
+.hpage .vhead{margin-bottom:10px}.hpage .vhead .pi{width:48px;height:48px;margin-bottom:6px}
+.hpage .vhead.vrow{margin-bottom:8px}.hpage .vhead.vrow .pi{width:40px;height:40px}
+.hpage .vhead p{font-size:14px;margin-top:0}
+.hpage .row{min-height:46px;padding:6px 14px;gap:12px;font-size:15px}
+.hpage .row .rt small{font-size:13px}
+.hpage .group{margin-bottom:10px}
+.hpage .mcal .hmon{padding:0 0 2px 6px}.hpage .mcal .hmon h2{font-size:19px}
+.hpage .mcal .hwk{padding-bottom:2px}
+.hpage .mcal .hgrid .d{height:clamp(30px,calc((100vh - 150px) / 6 - 4px),40px)}
 }
 </style>
 <div id="app">
