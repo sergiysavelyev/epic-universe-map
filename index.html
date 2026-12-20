@@ -836,15 +836,21 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 #setup.wiz .sfoot{grid-column:1;grid-row:4;flex-wrap:wrap}
 #setup.wiz #setupBody{grid-column:2;grid-row:1/5;padding-top:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 /* Home: the week and Add a visit on the left, the day's timeline on the right */
-:root{--hcol:clamp(260px,31vw,300px)}
+:root{--hcol:72px}
 #home .hwrap{max-width:none;display:grid;grid-template-columns:var(--hcol) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:24px;
   padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 #home .hmid{display:contents}
-#home .hweek{grid-column:1;grid-row:1;align-self:start}
+#home .hweek{grid-column:1;grid-row:1;align-self:stretch;display:flex;flex-direction:column;min-height:0;padding:0}
+/* the days run down the left side and scroll up and down with a finger; the month name sits over them */
+#home .hweek .wh{padding:0;justify-content:center}#home .hweek .wh h2{flex:none;font-size:13px;text-align:center;line-height:1.2}#home .hweek .wh h2 span{display:block}
+#home .hweek .wh button{display:none}
+#home .hweek .wd{flex:1;min-height:0;flex-direction:column;margin-top:6px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
+#home .hweek .wd>button{flex:0 0 auto;height:62px;padding:2px 0 6px;scroll-snap-align:start}
+#home .vadd .vt{display:none}#home .vadd{padding:0;gap:0}
 #home .hmid .hvis{grid-column:2;grid-row:1/3;padding-top:4px}
 #home .hempty{grid-column:2;grid-row:1/3}
 #home .vadd,#home .hvis:empty~.vadd{grid-column:1;grid-row:2}
-#hToast{left:max(16px,env(safe-area-inset-left));right:auto;width:var(--hcol);margin:0;box-sizing:border-box}
+#hToast{left:max(16px,env(safe-area-inset-left));right:auto;width:min(360px,calc(100vw - 32px));margin:0;box-sizing:border-box}
 /* full-screen pages (pick a day, edit a visit): wider column, shorter calendar days so a month fits */
 .hpage .pin{position:relative;max-width:720px;padding-left:calc(max(16px,env(safe-area-inset-left)) + 52px);padding-right:max(16px,env(safe-area-inset-right))}
 .hpage .pbar{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))}
@@ -920,7 +926,7 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 <section id="home" aria-label="Your park days" hidden>
   <div class="hwrap">
     <div class="hmid"><div class="hweek" id="hWeek"></div><div class="hvis" id="hVis" role="list" aria-label="Your day"></div><div class="hempty">Nothing planned this day</div></div>
-    <button id="hAddV" class="vadd" type="button"><span class="plus" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>Add a visit</button>
+    <button id="hAddV" class="vadd" type="button" aria-label="Add a visit"><span class="plus" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="vt">Add a visit</span></button>
   </div>
 </section>
 <section id="hPage" class="hpage" role="dialog" aria-modal="true" aria-labelledby="hPageH" hidden><div class="pin"><div class="pbar"><button id="hBack" class="pback" type="button" aria-label="Back to the calendar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="hPageB"></div></div></section>
@@ -6662,21 +6668,24 @@ const wkStart=d=>{const n=U(d).getUTCDay();return addDay(d,-((n-WK0+7)%7))};
 function selDay(){const t=today();if(SEL&&SEL>=t)return SEL;const up=PARKVISITS.upcoming(V,t);return up.length?up[0].date:t}
 const TIC={start:1,ride:1,show:1,food:1,place:1};
 /* the day strip starts today, at the left, and scrolls sideways with a finger (Sergiy 2026-12-20); seven days show at a
-   time and it snaps to whole days. A year ahead, longer when a visit is further out. ‹ › move a week. */
-const WDAYS=371;
-function drawWeek(){const t=today(),sel=selDay(),n=Math.max(WDAYS,PARKVISITS.daysBetween(t,sel)+7),days=Array.from({length:n},(_,i)=>addDay(t,i));
-  const old=$('hWeek').querySelector('.wd'),sl=old?old.scrollLeft:0;
+   time and it snaps to whole days. 18 weeks ahead, or a week past the last visit if that is later (fewer buttons = a quick redraw). ‹ › move a week. */
+const WDAYS=126;
+function drawWeek(){const t=today(),sel=selDay(),n=Math.max(WDAYS,PARKVISITS.daysBetween(t,sel)+7,...PARKVISITS.upcoming(V,t).map(v=>PARKVISITS.daysBetween(t,v.date)+7)),days=Array.from({length:n},(_,i)=>addDay(t,i));
+  const old=$('hWeek').querySelector('.wd'),sl=old?old.scrollLeft:0,st=old?old.scrollTop:0;
   let h=`<div class="wh"><h2>${monTitle(ymOf(t))}</h2><button type="button" data-wk="-1" aria-label="Previous week">${IC.left}</button><button type="button" data-wk="1" aria-label="Next week">${IC.right}</button></div><div class="wd" role="group" aria-label="Pick a day">`;
   for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}>${'SMTWTFS'[U(d).getUTCDay()]}<b>${+d.slice(8)}</b><i>${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</i></button>`}
-  $('hWeek').innerHTML=h+'</div>';const wd=$('hWeek').querySelector('.wd');wd.scrollLeft=sl;
+  $('hWeek').innerHTML=h+'</div>';const wd=$('hWeek').querySelector('.wd');wd.scrollLeft=sl;wd.scrollTop=st;
   const go=WK||(!old?sel:null);if(go)WK=wkShow(wd,go,!old)?null:go;weekHead()}
-// scroll a day into the strip: today's week stays at the start, a later day comes in at the left
-function wkShow(wd,d,first){const b=wd.querySelector(`[data-day="${d}"]`);if(!b||!b.offsetWidth)return false;const cw=b.offsetWidth,i=Math.round(b.offsetLeft/cw),L=wd.scrollLeft,W=wd.clientWidth;
-  if(b.offsetLeft>=L-1&&b.offsetLeft+cw<=L+W+1&&!first)return true;wd.scrollLeft=i<7?0:b.offsetLeft;return true}
+// the strip runs across in portrait and down the left side with the phone held sideways (Sergiy 2026-12-20)
+const wkV=wd=>getComputedStyle(wd).flexDirection==='column',wkAx=(wd,b)=>wkV(wd)?{p:b.offsetTop,z:b.offsetHeight,L:wd.scrollTop,W:wd.clientHeight,S:wd.scrollHeight,k:'top'}:{p:b.offsetLeft,z:b.offsetWidth,L:wd.scrollLeft,W:wd.clientWidth,S:wd.scrollWidth,k:'left'};
+// scroll a day into the strip: the days from today stay at the start while they fit, a later day comes in first
+function wkShow(wd,d,first){const b=wd.querySelector(`[data-day="${d}"]`);if(!b||!b.offsetWidth)return false;const a=wkAx(wd,b);
+  if(a.p>=a.L-1&&a.p+a.z<=a.L+a.W+1&&!first)return true;wd.scrollTo({[a.k]:a.p+a.z<=a.W?0:a.p});return true}
 // the month over the strip follows the days in view; ‹ is off at today
-function weekHead(){const wd=$('hWeek').querySelector('.wd');if(!wd)return;const bs=wd.children,cw=(bs[0]&&bs[0].offsetWidth)||1,i0=Math.round(wd.scrollLeft/cw),mid=bs[Math.min(bs.length-1,i0+3)];
+function weekHead(){const wd=$('hWeek').querySelector('.wd');if(!wd||!wd.firstElementChild)return;const bs=wd.children,a=wkAx(wd,bs[0]),z=a.z||1,i0=Math.round(a.L/z),mid=bs[Math.min(bs.length-1,i0+Math.floor(Math.round(a.W/z)/2))];
   const h2=$('hWeek').querySelector('.wh h2'),ht=monTitle(ymOf(mid?mid.dataset.day:today()));if(h2.innerHTML!==ht)h2.innerHTML=ht;
-  const pv=$('hWeek').querySelector('[data-wk="-1"]'),nx=$('hWeek').querySelector('[data-wk="1"]');pv.disabled=wd.scrollLeft<=2;nx.disabled=wd.scrollLeft+wd.clientWidth>=wd.scrollWidth-2}
+  const pv=$('hWeek').querySelector('[data-wk="-1"]'),nx=$('hWeek').querySelector('[data-wk="1"]');pv.disabled=a.L<=2;nx.disabled=a.L+a.W>=a.S-2}
+matchMedia('(orientation:landscape) and (max-height:560px)').addEventListener('change',()=>requestAnimationFrame(()=>{const wd=$('hWeek').querySelector('.wd');if(wd&&!WK)wkShow(wd,selDay(),true);weekHead()}));
 {let wq=0;$('hWeek').addEventListener('scroll',()=>{if(!wq)wq=requestAnimationFrame(()=>{wq=0;weekHead()})},true)}
 const hhm=s=>{const m=String(s).match(/(\d+):(\d+)\s*(AM|PM)/);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+ +m[2]:null};
 function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
@@ -6833,7 +6842,7 @@ vis.addEventListener('click',e=>{if(LPX){LPX=false;e.preventDefault();return}con
   if(b.dataset.lock!==undefined&&M&&M.lockStopAt){const r=M.lockStopAt(+b.dataset.lock);EDITK=null;buzz();draw();if(r)say(r.msg,r.btn,()=>{r.fn();draw()},r.btn==='Unlock'?10000:6000);return}
   if(b.dataset.x!==undefined&&M&&M.dropStopAt){const li=b.closest('li'),name=li?li.querySelector('b').textContent:'',undo=M.dropStopAt(+b.dataset.x);buzz();draw();if(undo)say(`Removed ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()});return}
   if(EDITK)return;if(b.dataset.open&&b.dataset.fit&&M&&M.openFit){const v=PARKVISITS.find(V,b.dataset.open);if(v){M.openDay(v.date);M.openFit(true)}}else if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
-$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){const wd=$('hWeek').querySelector('.wd'),cw=(wd.firstElementChild||{}).offsetWidth||0;wd.scrollTo({left:wd.scrollLeft+7*cw*b.dataset.wk,behavior:REDUCEDH?'auto':'smooth'})}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw();requestAnimationFrame(nowView)}});
+$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){const wd=$('hWeek').querySelector('.wd'),a=wkAx(wd,wd.firstElementChild);wd.scrollTo({[a.k]:a.L+7*a.z*b.dataset.wk,behavior:REDUCEDH?'auto':'smooth'})}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw();requestAnimationFrame(nowView)}});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
 /* the visit day's Now line is on screen when Home opens or the day is picked (Sergiy 2026-12-19): the day line scrolls
