@@ -1337,9 +1337,12 @@ function customPath(){return S.custom&&LIVEL.path&&LIVEL.key==='c'+S.custom.id?L
 const activePaths=()=>{if(S.custom)return [customPath()].filter(p=>p.length>1);const a=LEGS.map((L,i)=>activeLeg(i)?legPath(i):null).filter(p=>p&&p.length>1);if((S.step===0||S.all)&&!arrivedIn()){const pp=parkPathCached();if(pp.length>1)a.push(pp)}return a};
 function buildRoute(){if(S.gps&&(liveTarget()||{}).key!==LIVEL.key)liveLeg();const w=Math.max(2.4,Math.min(14,6/cam.s));const key=S.step+'|'+S.all+'|'+w.toFixed(1)+'|'+(S.custom?S.custom.id:'')+'|'+(CAR?CAR.t:'')+'|'+(ARR?ARR.id:'')+'|'+LIVEL.v+'|'+arrivedIn();if(key===routeKey)return;routeKey=key;
   while(routeG.children.length){const c=routeG.children.pop();c.geometry.dispose()}
-  LEGS.forEach((L,i)=>{if(activeLeg(i)){const p=mappedPart(legPath(i));if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}else if(DONE[i+1]===undefined||!liveDay())routeG.add(ribbon(L.path,w*0.4,0.09,RM.grey))});
-  if(S.custom){const p=mappedPart(customPath());if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}
-  else if((S.step===0||S.all)&&!arrivedIn()&&parkPathCached().length>1){const pp=parkPathCached();routeG.add(ribbon(pp,w+1.4,0.1,RM.case));routeG.add(ribbon(pp,w,0.14,RM.red))}}
+  /* your route turns in curves, not sharp corners (Sergiy 2026-12-20): each corner of the surveyed walkway line becomes a
+     curve that stays within ~1.8 m of it (ARVIEW.smoothPath), so the line stays on the walkway */
+  const rd=p=>ARVIEW.smoothPath(p,{dev:1.8,maxCut:10,step:1});
+  LEGS.forEach((L,i)=>{if(activeLeg(i)){const p=rd(mappedPart(legPath(i)));if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}else if(DONE[i+1]===undefined||!liveDay())routeG.add(ribbon(rd(L.path),w*0.4,0.09,RM.grey))});
+  if(S.custom){const p=rd(mappedPart(customPath()));if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}
+  else if((S.step===0||S.all)&&!arrivedIn()&&parkPathCached().length>1){const pp=rd(parkPathCached());routeG.add(ribbon(pp,w+1.4,0.1,RM.case));routeG.add(ribbon(pp,w,0.14,RM.red))}}
 
 /* ---------- parking lots, center walkway, saved car ---------- */
 const PARKRAW=`__PARK__`;const LOTS=[],AISLES=[];let WALK=[];const PKD=PACK.parking||{},PKLOT={};for(const l of PKD.lots||[])PKLOT[l.n]=l;
@@ -2206,6 +2209,12 @@ function buildGraph(){const nodes=[],adj=[],key=new Map();
   for(const f of F)if(f.k==='F'||f.k==='ST'||f.k==='FA')line(f.p);for(const L of LEGS)line(L.path);for(const a of AISLES)line(a);line(WALK);
   const cs=9,G=new Map();nodes.forEach((p,i)=>{const k=Math.floor(p[0]/cs)+','+Math.floor(p[1]/cs);if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
   nodes.forEach((p,i)=>{const gx=Math.floor(p[0]/cs),gy=Math.floor(p[1]/cs);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of G.get((gx+dx)+','+(gy+dy))||[]){if(j<=i)continue;const d=Math.hypot(p[0]-nodes[j][0],p[1]-nodes[j][1]);if(d>0&&d<9)edge(i,j,1.3)}});
+  /* walkways the park keeps closed (pack closedWalks): e.g. the centre gate between the security canopies at the main
+     entrance is shut when guests leave, so walks out go round the sides (Sergiy 2026-12-20). Costly, not removed, so a
+     route still exists if nothing else connects. */
+  for(const cw of PACK.closedWalks||[]){const [ax,ay]=cw.a,[bx,by]=cw.b,w=cw.width||3,f=cw.factor||8,L2=(bx-ax)**2+(by-ay)**2||1;
+    const near=p=>{const t=Math.max(0,Math.min(1,((p[0]-ax)*(bx-ax)+(p[1]-ay)*(by-ay))/L2));return Math.hypot(p[0]-ax-t*(bx-ax),p[1]-ay-t*(by-ay))<=w};
+    const on=nodes.map(near);adj.forEach((es,i)=>{if(!on[i])return;for(const e of es)if(on[e[0]])e[1]*=f})}
   GR={nodes,adj}}
 /* a place off the mapped walkways (Sergiy 2026-12-19: the Isle of Berk restroom; OSM has no path into its passage, so
    the walk ended at Hiccup's Wing Gliders and cut straight through a building): the walk leaves the mapped walkways at
@@ -2409,9 +2418,16 @@ document.getElementById('tilt').onclick=e=>{cam.t=cam.t>0.05?0:0.85;e.currentTar
 const compB=document.getElementById('compass');function comp(){document.getElementById('cn').style.transform=`rotate(${cam.a}rad)`}comp();
 let headOn=false,head=null,lastEv=0,oriOn=false;
 function onOri(e){let h=null;if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;else if((e.absolute||e.type==='deviceorientationabsolute')&&e.alpha!==null)h=360-e.alpha;if(h===null||isNaN(h))return;
-  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=((h+so)%360+360)%360;lastEv=Date.now();
-  if(head===null)head=h;else{const d=((h-head+540)%360)-180;head=(head+d*0.25+360)%360}S.head=head;if(headOn){cam.a=-head*Math.PI/180;comp();if(follow&&S.gps&&!TW&&inPark(S.gps.x,S.gps.y))camOn(S.gps.x,S.gps.y)}req()}
-function headMode(on){headOn=on;compB.classList.toggle('on',on);compB.setAttribute('aria-pressed',on);navSave();if(!on){cam.a=0;comp();req()}}
+  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;h=((h+so)%360+360)%360;const now=Date.now(),dt=Math.min(1,(now-(lastEv||now))/1000);lastEv=now;
+  /* steadier compass map (Sergiy 2026-12-20: the map swung left and right on a slight turn of the phone): the reading is
+     smoothed over ~0.45 s, the map only turns once it is more than 4 degrees off, then glides there frame by frame */
+  if(head===null)head=h;else{const d=((h-head+540)%360)-180,k=1-Math.exp(-Math.max(dt,0.016)/0.45);head=(head+d*k+360)%360}S.head=head;
+  if(headOn){if(headShow===null){headShow=head;headSet()}else if(Math.abs(((head-headShow+540)%360)-180)>4||headGl)headGo()}req()}
+let headShow=null,headGl=0;
+function headGo(){if(headGl)return;const f=()=>{headGl=0;if(!headOn||head===null)return;const d=((head-headShow+540)%360)-180;if(Math.abs(d)<0.4){headShow=head}else{headShow=(headShow+d*0.18+360)%360;headGl=requestAnimationFrame(f)}
+    headSet();req()};headGl=requestAnimationFrame(f)}
+function headSet(){cam.a=-headShow*Math.PI/180;comp();if(follow&&S.gps&&!TW&&inPark(S.gps.x,S.gps.y))camOn(S.gps.x,S.gps.y)}
+function headMode(on){headOn=on;headShow=on&&head!==null?head:null;if(headGl){cancelAnimationFrame(headGl);headGl=0}compB.classList.toggle('on',on);compB.setAttribute('aria-pressed',on);navSave();if(!on){cam.a=0;comp();req()}}
 // Find me and the compass stay as you left them, also if the app restarts (Sergiy 2026-12-19)
 function navSave(){try{localStorage.setItem('mapNav',JSON.stringify({head:headOn,follow:typeof follow!=='undefined'&&follow}))}catch(e){}}
 function navSaved(){try{return JSON.parse(localStorage.getItem('mapNav')||'null')||{}}catch(e){return {}}}

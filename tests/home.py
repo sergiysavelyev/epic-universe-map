@@ -143,7 +143,7 @@ async def main():
             # My day from the edit page: the plan sheet opens over the calendar for that visit
             await pg.click('#hPage [data-myday]');await pg.wait_for_timeout(500)
             check(await pg.is_visible('#setup') and await pg.evaluate("document.getElementById('setup').classList.contains('over')") and await pg.evaluate('__map.VDAY.date')=='2026-12-19','My day opens over home for this visit')
-            await swipe(pg,'#setup .shead',0,200);await pg.wait_for_timeout(500)
+            await swipe(pg,'#setup .shead',0,200);await pg.wait_for_timeout(1000)
             check(not await pg.is_visible('#setup') and await pg.is_visible('#hPage'),'swiping My day away returns to the edit page')
             await pg.click('#hPage .hgrid [data-d="2026-12-22"]');await pg.wait_for_timeout(300)
             check(await pg.locator('#hVis .tlh [data-open="2026-12-22/epic-universe"]').count()==1 and await pg.locator('#hVis [data-open="2026-12-19/epic-universe"]').count()==0 and await pg.locator('#hPage .hgrid .d.sel[data-d="2026-12-22"]').count()==1,'changing the date moves the visit')

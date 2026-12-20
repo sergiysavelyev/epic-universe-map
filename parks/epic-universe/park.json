@@ -36,6 +36,10 @@
     "note": "Posted hours for 2026-12-19, used as a stand-in for other dates when the live schedule is not available. Check the park app that morning.",
     "date": "2026-12-19"
   },
+  "closedWalks": [
+    { "id": "main-gate-centre", "a": [648, 684], "b": [690, 726], "width": 3, "factor": 8,
+      "_note": "Main entrance: the straight walk through the centre gate (OSM barrier=gate node/12697811797) between the two Security Check and Turnstile canopies. Sergiy (in the park, 2026-12-20): it is closed when you leave; the park exits are on the sides. Walks avoid it and take the mapped OSM walkway round either side, whichever is shorter." }
+  ],
   "strollerParking": {
     "_about": "Stroller parking is at the entrance of every ride (orlando-themeparks.com Epic Universe with kids guide; Undercover Tourist FAQ: stroller parking outside the attractions, look for signage; checked 2026-12-20). The app draws it beside each ride's entrance; the exact spot is estimated.",
     "kinds": ["ride"]
