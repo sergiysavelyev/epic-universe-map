@@ -92,6 +92,12 @@ def clean(p, d=0.3):
         if not q or math.dist(q[-1], v) > d: q.append(tuple(v))
     if len(q) > 2 and math.dist(q[0], q[-1]) < d: q.pop()
     return q
+def clean_line(p, d=0.3):
+    """Like clean, for a walkway line: a closed loop keeps its last point, so its closing segment is drawn too."""
+    q = []
+    for v in p:
+        if not q or math.dist(q[-1], v) > d: q.append(tuple(v))
+    return q
 def seg_dist(p, a, b):
     ax, ay = a; bx, by = b; dx, dy = bx - ax, by - ay; L2 = dx * dx + dy * dy
     if L2 == 0: return math.dist(p, a)
@@ -1094,7 +1100,7 @@ def path_net(lines, w, edge, z, name, m):
     FC = {}
     qs = []
     for p in lines:
-        p = clean(p, 0.2)
+        p = clean_line(p, 0.2)
         if len(p) >= 2: qs.append([B(*v) for v in p])
     for q in qs: strip(q, w / 2 + edge, z, kb)
     for q in qs: strip(q, w / 2, z + 0.02, kc)

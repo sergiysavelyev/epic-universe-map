@@ -5641,7 +5641,7 @@ function goThere(d){const ak=addKind(d);pop.style.display='none';
   if(!ak){startCustom(d);return}
   let id;const din=mealPick(d);
   if(din){setMeal(din);applyAdds();id=MEALID;GOFIRST=id}else
-  if(ak==='attr'){if(!chosen(d.sid)){const r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}
+  if(ak==='attr'){if(!chosen(d.sid)){const r=addTo(d,SETUP.adds,SETUP.rides,SETUP.riderIn);if(r.no){if(r.msg){say(r.msg);sayClear(5000)}return}GOADDED.add(d.sid);
       SETUP=Object.assign({},SETUP,{adds:r.adds,rides:PACK.attractions.map(a=>a.id).filter(x=>r.rides.includes(x))});applyAdds()}
     id=d.sid;
     // a ride already done today: go to the next ride of it, or add it again right after the last finished stop
@@ -5656,9 +5656,22 @@ function goThere(d){const ak=addKind(d);pop.style.display='none';
 function lockedAhead(j){for(let i=1;i<j;i++)if(DONE[i]===undefined&&PLANSETUP.isLocked(SETUP.locks,STOPS[i].id))return String(STEPS[i].short).replace(/<[^>]*>/g,'');return ''}
 function openPlacePop(t){const d=destFor(t);if(!d)return false;const o=origin(),r=walkRoute(o.xy,d.xy),mn=Math.max(1,Math.ceil(r.m/65)),ln=landAt(d.xy[0],d.xy[1]);
   document.getElementById('popB').innerHTML=`<h2>${esc(d.n)}</h2><div>${d.k!==d.n?`<span class="badge">${esc(d.k)}</span> `:''}${ln?esc(ln)+' · ':''}${IWALK} ${mn} min from ${esc(o.label)}</div>
-   <div class="lk"><button class="go" type="button" id="popWalk">Go there</button></div>`;
+   <div class="lk">${goingTo(d)?'<button class="go" type="button" id="popStop">Stop going there</button>':'<button class="go" type="button" id="popWalk">Go there</button>'}</div>`;
   info.classList.remove('open');toast.classList.remove('show');pop.style.display='block';
-  document.getElementById('popWalk').onclick=()=>goThere(d);return true}
+  const gw=document.getElementById('popWalk'),gs=document.getElementById('popStop');if(gw)gw.onclick=()=>goThere(d);if(gs)gs.onclick=()=>stopGoing(d);return true}
+/* Stop going there (Sergiy 2026-12-20): tapping the place you're heading to offers to stop. A walk-only route ends; a place
+   or extra stop it put in the day comes out of the plan; a ride or meal that was moved to go next keeps its planned spot. */
+function goStopIdx(d){for(let i=1;i<STOPS.length;i++){if(DONE[i]!==undefined)continue;const c=STOPS[i];
+    if(d.sid&&(c.id===d.sid||c.ref===d.sid))return i;if((c.place||c.ref)&&c.xy&&Math.hypot(c.xy[0]-d.xy[0],c.xy[1]-d.xy[1])<4)return i;if(i===STOPS.findIndex(s=>s.id===MEALID)&&c.xy&&Math.hypot(c.xy[0]-d.xy[0],c.xy[1]-d.xy[1])<4)return i}return -1}
+function goingTo(d){const c=S.custom;if(c&&c.dest&&Math.hypot(c.dest.xy[0]-d.xy[0],c.dest.xy[1]-d.xy[1])<4)return 'walk';
+  const i=goStopIdx(d);if(i<0)return '';const st=STOPS[i];if(st.place||st.ref||GOADDED.has(st.id))return 'stop';return GOFIRST&&GOFIRST===st.id?'first':''}
+const GOADDED=new Set();   // rides Go there put in the day (not picked before), so Stop going there takes them out again
+function stopGoing(d){const how=goingTo(d);pop.style.display='none';if(!how)return;
+  if(how==='walk'){S.custom=null;custEl.style.display='none';focus(S.step);say(`Stopped going to ${d.n}.`);sayClear(4000);return}
+  const i=goStopIdx(d);if(i<0)return;
+  if(how==='stop'){const undo=dropStopAt(i);try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}if(window.HOME&&HOME.redraw)HOME.redraw();const n=nextUndone();if(n>0){pick(n);focus(n)}
+    if(undo){say(`Stopped going to ${d.n}. It's off your day.`);sayClear(6000)}return}
+  GOFIRST=null;PLANINFO.next=undefined;replan();render();const n=nextUndone();if(n>0){pick(n);focus(n)}say(`Stopped going to ${d.n} first. It keeps its planned spot in your day.`);sayClear(6000)}
 function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={id:Date.now(),name:d.n,dest:d,path:r.path,m:r.m,gps:o.gps,from:o.xy.slice(),ok:r.ok};
   findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none';custText();custEl.style.display='flex';focus(S.step)}
 function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${udist(c.m)}${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}${c.path&&mappedPart(c.path).length<c.path.length?' · dashed part not mapped':''}`}
@@ -6634,7 +6647,7 @@ function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={strollPark,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={goingTo,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
