@@ -675,7 +675,7 @@
       "_barrels": "A big wooden barrel on the temple deck east of the waterfall (owner's photos; spot estimated)."
     },
     "The Wizarding World of Harry Potter: Ministry of Magic Portal": {
-      "_about": "Triumphal arch over the walkway (owner's photos, Dec 2026): stone block on the OSM outline with one round-headed passage along the mapped footway (way through 466,337 to 463,350), cornice and attic. Plain shapes only: the bird sculpture and reliefs are left out. Opening size and heights estimated.",
+      "_about": "Free-standing triumphal arch over the walkway (owner's photos and top-view reference, Dec 2026). The OSM outline (way/1294624440) also takes in a wall arm to the north-east and a deeper block; the owner says the arch is not joined to anything, so the arm is left out (clip) and the arch is a 4.6 m deep slab across the OSM block at its south face (depth estimated from the owner's reference, not surveyed). One round-headed passage along the mapped footway (466,337 to 463,350), cornice and attic. Plain shapes only: no bird sculpture or reliefs. Opening size and heights estimated.",
       "arch": {
         "walk": [
           [
@@ -692,7 +692,22 @@
         "attic": 3.2,
         "stone": "#c4bba9",
         "trim": "#a99d88",
-        "pilasters": true
+        "pilasters": true,
+        "clip": [
+          [
+            470.6,
+            337.6
+          ],
+          [
+            469.3,
+            351.0
+          ]
+        ],
+        "depth": 4.6,
+        "face": [
+          464.5,
+          350.6
+        ]
       },
       "roof": "#c9c1b2"
     },

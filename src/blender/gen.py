@@ -716,6 +716,14 @@ def arch_gate(M, ring, h, ar, pal):
     fv = lambda q: (q[0] - ax) * v[0] + (q[1] - ay) * v[1]
     fu = lambda q: (q[0] - ax) * u[0] + (q[1] - ay) * u[1]
     hw = ar.get('open', 4.6) / 2; spring = ar.get('spring', 6.0); top = spring + hw   # crown of the arch
+    mx, my = (ax + bx) / 2, (ay + by) / 2
+    if ar.get('clip'):   # leave out a part of the outline that is not the arch (pack clip: a line; the walkway's side is kept)
+        (cx0, cy0), (cx1, cy1) = B(*ar['clip'][0]), B(*ar['clip'][1])
+        side = lambda q: (cx1 - cx0) * (q[1] - cy0) - (cy1 - cy0) * (q[0] - cx0); sg = 1 if side((mx, my)) > 0 else -1
+        ring = ccw(clip_half(ring, lambda q: -sg * side(q), 0.0))
+    if ar.get('depth'):   # the arch is a slab this deep along the walkway, its outer face through pack face (estimated)
+        uf = fu(B(*ar['face'])); lo_, hi_ = (uf - ar['depth'], uf) if fu((mx, my)) < uf else (uf, uf + ar['depth'])
+        ring = ccw(clip_half(clip_half(ring, fu, hi_), lambda q: -fu(q), -lo_))
     st = hexc(ar.get('stone', pal['wall'])); dk = mul(st, 0.8); tc = hexc(ar.get('trim', pal['trim']))
     zc = h - ar.get('attic', 3.0)
     rows = [(0, 1.0, dk), (1.0, zc - 0.6, st), (zc - 0.6, zc, tc), (zc, h - 0.3, mul(st, 0.96)), (h - 0.3, h, tc)]
