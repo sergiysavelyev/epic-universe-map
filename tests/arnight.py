@@ -51,6 +51,14 @@ async def main():
               hint:document.getElementById('arHint').style.display,
               mini:(()=>{const c=document.getElementById('arMini'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let r=0;for(let i=0;i<d.length;i+=4)if(d[i]>200&&d[i+1]<80&&d[i+2]<80)r++;return r})(),
               red:(()=>{const c=document.getElementById('arC'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=0;i<d.length;i+=16)if(d[i]>150&&d[i+1]<110&&d[i+2]<110&&d[i+3]>100)n++;return n})()})""")
+            # face the stop's entrance itself: the marker stands on it
+            hd2 = await pg.evaluate("(()=>{const g=__map.S.gps,t=__ar.arTarget().xy;return Math.atan2(t[0]-g.x,-(t[1]-g.y))*180/Math.PI})()")
+            for _ in range(30):
+                await pg.evaluate(f"window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',{{alpha:{(360-hd2)%360},beta:80,gamma:0,absolute:true}}))")
+                await pg.wait_for_timeout(40)
+            await pg.wait_for_timeout(300)
+            sp = await pg.evaluate("__ar.AR.mk&&__ar.AR.mk.spot")
+            st['spot'] = bool(sp) and abs(sp['x'] - vp['width'] / 2) < 30
             await pg.screenshot(path=f"arnight_ar_{vp['width']}.png")
             # turn away: the guide should say to turn around
             for _ in range(30):
@@ -72,7 +80,7 @@ async def main():
             day = await pg.evaluate("document.documentElement.dataset.night||''") == was
             nxt = await pg.evaluate("__map.STEPS[__map.STEPS.findIndex((s,k)=>k>0)].short")  # the plan's first stop
             print(vp['width'], {'night': night, **st, 'turned_away': back, 'closed': closed, 'camera_released': cam_off, 'day_again': day, 'info': [first_open, later_closed, info_opens], 'errors': errs[:3]})
-            good = (not first_open) and later_closed and info_opens and night == '1' and st['dest'].startswith(nxt+' · ') and st['word'] == 'Straight ahead' and st['open'] and st['live'] and st['load'] == 'none' and st['video'] > 0 and st['red'] > 200 and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
+            good = (not first_open) and later_closed and info_opens and night == '1' and st['dest'].startswith(nxt+' · ') and st['word'] == 'Straight ahead' and st['open'] and st['live'] and st['load'] == 'none' and st['video'] > 0 and st['red'] == 0 and st['spot'] and st['mini'] > 20 and back == 'Turn around' and closed and cam_off and day and not errs
             ok = ok and good
             await ctx.close()
         await b.close()

@@ -114,3 +114,22 @@ test('routeAhead reports how far along the path the viewer is', () => {
   const r = A.routeAhead([[0, 0], [0, -50]], 0.5, -10, 20, 1);
   near(r.at, 10, 1e-9);
 });
+
+test('markerSpot: an entrance straight ahead is in view at the centre, its base below the pin', () => {
+  const ax = A.cameraAxes(0, 90, 0, 0), m = A.markerSpot([0, 50, 2.5], [0, 50, -1.5], ax, 500, 400, 800, 20);
+  near(m.x, 200); assert.ok(m.y < 400 && m.base[1] > 400 && m.inView);
+  const side = A.markerSpot([60, 20, 2.5], [60, 20, -1.5], ax, 500, 400, 800, 20);
+  assert.ok(side && !side.inView, 'far to the right is off screen');
+  assert.equal(A.markerSpot([0, -30, 2.5], [0, -30, -1.5], ax, 500, 400, 800, 20), null, 'behind you');
+});
+test('markerSize: bigger when close, never under 18 px', () => {
+  assert.equal(A.markerSize(10), 30); assert.equal(A.markerSize(900), 18);
+  assert.ok(A.markerSize(100) < 30 && A.markerSize(100) > 18);
+});
+test('sightBlocked: a building between you and the entrance hides it; its own building and one you stand in do not', () => {
+  const box = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  assert.equal(A.sightBlocked([0, 0], [100, 0], [box(40, -10, 60, 10)], 4), true);
+  assert.equal(A.sightBlocked([0, 0], [100, 0], [box(40, 20, 60, 30)], 4), false, 'off to the side');
+  assert.equal(A.sightBlocked([0, 0], [100, 0], [box(98, -10, 120, 10)], 4), false, 'the entrance on its own wall');
+  assert.equal(A.sightBlocked([0, 0], [100, 0], [box(-5, -5, 5, 5)], 4), false, 'standing inside a roofed queue');
+});

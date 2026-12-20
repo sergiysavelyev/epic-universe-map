@@ -53,7 +53,9 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 .hweek .wh{display:flex;align-items:center;gap:4px;padding:0 4px}
 .hweek .wh h2{flex:1;font-size:28px;font-weight:600;letter-spacing:-.02em;margin:0}.hweek .wh h2 span{color:var(--actink)}
 .hweek .wh button{width:44px;height:44px;border-radius:22px;border:0;background:transparent;color:var(--ink);display:grid;place-items:center}
-.hweek .wd{display:grid;grid-template-columns:repeat(7,1fr);margin-top:8px}
+.hweek .wd{display:flex;margin-top:8px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;position:relative;touch-action:pan-x pan-y}
+.hweek .wd::-webkit-scrollbar{display:none}
+.hweek .wd>button{flex:0 0 calc(100% / 7);min-width:0;scroll-snap-align:start}
 .hweek .wd button{border:0;background:transparent;color:var(--soft);font:inherit;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;min-height:64px}
 .hweek .wd b{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;font-size:16px;font-weight:600;color:var(--ink)}
 .hweek .wd .td b{color:var(--actink)}
@@ -834,7 +836,7 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 #setup.wiz .sfoot{grid-column:1;grid-row:4;flex-wrap:wrap}
 #setup.wiz #setupBody{grid-column:2;grid-row:1/5;padding-top:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
 /* Home: the week and Add a visit on the left, the day's timeline on the right */
-:root{--hcol:min(360px,42vw)}
+:root{--hcol:clamp(260px,31vw,300px)}
 #home .hwrap{max-width:none;display:grid;grid-template-columns:var(--hcol) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;column-gap:24px;
   padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 #home .hmid{display:contents}
@@ -848,7 +850,9 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 .hpage .pbar{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top))}
 .hpage .mcal .hgrid .d{aspect-ratio:auto;height:clamp(34px,calc((100vh - 176px) / 6 - 4px),44px)}
 /* AR: the bar with Close AR moves to the lower right so the camera view stays open */
-#arBot{left:auto;right:var(--pr);width:min(360px,46vw);box-sizing:border-box}
+#arBot{left:auto;right:var(--pr);width:auto;max-width:min(360px,46vw);box-sizing:border-box}
+#arBot .row #arX{flex:none;padding:0 22px}
+#arBot:has(#arMore:not([hidden])){width:min(360px,46vw)}
 }
 </style>
 <div id="app">
@@ -2582,7 +2586,7 @@ function arOri(e){if(!(e.absolute||e.type==='deviceorientationabsolute')||e.alph
 async function arOpen(){if(AR.on)return;
   if(/iPhone|iPad|iPod/.test(navigator.userAgent)){say('AR walking arrows work on Android for now. iPhone support comes with the iPhone app.');sayClear(6000);return}
   info.classList.remove('open');pop.style.display='none';findEl.style.display='none';
-  AR.on=true;AR.axes=null;AR.path=null;AR.lookId='';AR.sig=null;AR.still=0;AR.idle=false;AR.drawnIdle=false;AR.last=0;arM.width=arM.width;AR.t0=Date.now();arEl.classList.remove('live','err');arEl.hidden=false;arHint('');
+  AR.on=true;AR.axes=null;AR.path=null;AR.lookId='';AR.mk=null;AR.sig=null;AR.still=0;AR.idle=false;AR.drawnIdle=false;AR.last=0;arM.width=arM.width;AR.t0=Date.now();arEl.classList.remove('live','err');arEl.hidden=false;arHint('');
   if(watch===null)locB.click();
   window.addEventListener('deviceorientationabsolute',arOri,true);window.addEventListener('deviceorientation',arOri,true);
   try{const st=await camOpen('ar');if(!AR.on){camClose('ar');return}arV.srcObject=st;await arV.play().catch(()=>{});arHint('')}
@@ -2613,7 +2617,7 @@ function arLoop(){AR.raf=0;if(!AR.on)return;const now=performance.now();
 function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clientWidth,h=arC.clientHeight;if(arC.width!==Math.round(w*dpr)||arC.height!==Math.round(h*dpr)){arC.width=Math.round(w*dpr);arC.height=Math.round(h*dpr)}
   actx.setTransform(dpr,0,0,dpr,0,0);actx.clearRect(0,0,w,h);
   const g=S.gps,tg=arTarget(),word=document.getElementById('arWord'),arrow=document.getElementById('arArrow'),guide=document.getElementById('arGuide');
-  document.getElementById('arNote').textContent=`Approximate: uses GPS${g?` (±${Math.round(g.acc)} m)`:''} and the phone's compass, which can be 10 to 20° off near rides and metal. Watch where you walk. Camera images stay on this phone and are not saved.`;
+  document.getElementById('arNote').textContent=`Approximate: the entrance marker uses GPS${g?` (±${Math.round(g.acc)} m)`:''} and the phone's compass, which can be 10 to 20° off near rides and metal. Buildings come from survey outlines. Watch where you walk. Camera images stay on this phone and are not saved.`;
   const dest=document.getElementById('arDest');
   if(!g){dest.textContent=tg.name;document.getElementById('arTo').textContent='To '+tg.name;word.textContent='Finding you…';guide.style.visibility='hidden';return}
   if(!AR.axes){dest.textContent=tg.name;guide.style.visibility='hidden';word.textContent='Reading the compass…';if(Date.now()-AR.t0>3000)arHint('No compass reading. Wave the phone in a figure 8, then hold it up.');return}
@@ -2622,31 +2626,46 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   if(!inside)AR.path=null;
   const ax=AR.axes,f=ARVIEW.focalPx(arV.videoWidth,arV.videoHeight,w,h,AR_FOV),E=(x,y,z)=>ARVIEW.mapToENU(x-g.x,y-g.y,z===undefined?-EYE:z);
   const pr=v=>ARVIEW.project(v,ax,f,w,h,1.2);
-  let left,look;const look0=arLookNow(),ch=PARKARLOOK.chrome(look0);if(AR.lookId!==look0){AR.lookId=look0;arChrome(look0)}
+  let left,look;if(!AR.lookId){AR.lookId=PARKARLOOK.DEFAULT;arChrome(AR.lookId)}
   if(AR.path){const ra=ARVIEW.routeAhead(AR.path,g.x,g.y,AR_AHEAD,1),P=ra.pts;left=Math.round(ra.left+ra.off);
-    // the red route on the ground in the chosen look, faded or hidden when the GPS fix is loose; decorations drift forward unless reduced motion is on
-    PARKARLOOK.draw(actx,look0,{pts:P,at:ra.at,pr:(x,y,z)=>pr(E(x,y,(z||0)-EYE)),t:AR.t,night:NIGHT,alpha:ARVIEW.pathOpacity(g.acc),route:ARLOOK.route});
+    // no line on the ground (Sergiy 2026-12-20: with compass and GPS error it floated off the walkways); the guide turns toward the path 8 m ahead
     const k=P.findIndex(q=>q[2]>=8);const q=k>=0?P[k]:P[P.length-1]||[tg.xy[0],tg.xy[1]];look=E(q[0],q[1],0)}
-  else{left=Math.round(Math.hypot(tg.xy[0]-g.x,tg.xy[1]-g.y));look=E(tg.xy[0],tg.xy[1],0);
-    const ux=(tg.xy[0]-g.x)/(left||1),uy=(tg.xy[1]-g.y)/(left||1);actx.strokeStyle='rgba(255,255,255,.9)';actx.lineCap='round';actx.setLineDash([]);
-    for(let s=2;s<Math.min(40,left);s+=2.5){const a=pr(E(g.x+ux*s,g.y+uy*s)),b=pr(E(g.x+ux*(s+1.2),g.y+uy*(s+1.2)));if(!a||!b)continue;actx.lineWidth=Math.max(2,Math.min(10,30/a[2]));actx.beginPath();actx.moveTo(a[0],a[1]);actx.lineTo(b[0],b[1]);actx.stroke()}}
-  PARKARLOOK.overlay(actx,look0,{w,h,t:AR.t});
-  // destination post
-  const topY=document.getElementById('arTop').getBoundingClientRect().bottom+6;
-  if(left<200){const b=pr(E(tg.xy[0],tg.xy[1])),t=pr(E(tg.xy[0],tg.xy[1],3.5-EYE));if(b&&t&&t[1]-34>topY){actx.strokeStyle=ch.ring;actx.lineWidth=3;actx.beginPath();actx.moveTo(b[0],b[1]);actx.lineTo(t[0],t[1]);actx.stroke();
-    actx.font='600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const label=`${tg.name} · ${left} m`,tw=actx.measureText(label).width+20;actx.fillStyle=ch.label;actx.beginPath();actx.roundRect?actx.roundRect(t[0]-tw/2,t[1]-34,tw,30,15):actx.rect(t[0]-tw/2,t[1]-34,tw,30);actx.fill();
-    actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,t[0],t[1]-19)}}
+  else{left=Math.round(Math.hypot(tg.xy[0]-g.x,tg.xy[1]-g.y));look=E(tg.xy[0],tg.xy[1],0)}
+  arMark(g,tg,left,E,ax,f,w,h);
   const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
   const there=left<15;word.textContent=there?'You are there':left<40?'Entrance ahead':ARVIEW.turnWord(ang);guide.classList.toggle('there',there);guide.classList.toggle('idle',!!AR.idle);
-  // close to the stop: rings on the ground at its entrance, in the look's ring colour (still when idle or with reduced motion)
-  if(left<40){const c=tg.xy;for(let r=0;r<2;r++){const ph=REDUCED?0.5:((AR.t*0.6+r*0.5)%1),rad=0.6+ph*2.4;actx.globalAlpha=(1-ph)*0.9;actx.strokeStyle=ch.ring;actx.lineWidth=3;actx.beginPath();let st=false;
-    for(let a=0;a<=24;a++){const q=pr(E(c[0]+Math.cos(a/24*6.283)*rad,c[1]+Math.sin(a/24*6.283)*rad));if(!q){st=false;continue}if(!st){actx.moveTo(q[0],q[1]);st=true}else actx.lineTo(q[0],q[1])}actx.stroke()}actx.globalAlpha=1}
   const dist=left>=1000?(left/1000).toFixed(1)+' km':left+' m';
   dest.textContent=there?tg.name:inside?`${tg.name} · ${dist} · ${Math.max(1,Math.ceil(left/65))} min`:`${tg.name} · ${dist}`;
-  document.getElementById('arTo').textContent=there?`You're at ${tg.name}`:inside?`To ${tg.name}: ${dist} · about ${Math.max(1,Math.ceil(left/65))} min walk`:`${tg.name} is ${dist} away. Outside the park the dashed line only shows the direction; the path on the ground starts once you're inside.`;
+  document.getElementById('arTo').textContent=there?`You're at ${tg.name}`:inside?`To ${tg.name}: ${dist} · about ${Math.max(1,Math.ceil(left/65))} min walk`:`${tg.name} is ${dist} away. Turn until the marker shows; the arrow follows the walkways once you're inside.`;
   arMini(now,g,tg,ARVIEW.headingDeg(ax),inside);
-  const weak=inside&&ARVIEW.pathOpacity(g.acc)===0;
-  arHint(ax.fwd[2]<-0.8?'Raise the phone to see the path ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':weak?`GPS is weak (±${Math.round(g.acc)} m), so the path on the ground is hidden. Follow the arrow and the mini map.`:'')}
+  arHint(ax.fwd[2]<-0.8?'Raise the phone to look ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':AR.mk.weak?`GPS is weak (±${Math.round(g.acc)} m), so the marker is rough. Follow the arrow and the mini map.`:'')}
+/* The stop's entrance, marked where the camera sees it (Sergiy 2026-12-20, replacing the line on the ground): a pin in the
+   stop's colour with its icon, standing on a short beam over the entrance, and a chip "Entrance · 120 m". It is placed by
+   direction (GPS + compass), so it stays on target far better than a ground line. When survey building outlines stand
+   between you and the entrance the pin is faded and the chip says so. Close by (under 60 m) two rings pulse round the pin,
+   still when the view is idle or with reduced motion. Nothing is drawn when the entrance is outside the camera's view:
+   the guide at the top says which way to turn. */
+const MKI={};function mkIcon(kind){if(MKI[kind])return MKI[kind];const im=new Image();im.src='data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${CAPI[kind]||CAPI.place}</g></svg>`);im.onload=()=>{AR.drawnIdle=false};return MKI[kind]=im}
+let SIGHT=null;function sightPolys(){if(!SIGHT)SIGHT=F.filter(f=>f.k==='B'&&f.p.length>2).map(f=>f.p);return SIGHT}
+function arMark(g,tg,left,E,ax,f,w,h){const mk=AR.mk||(AR.mk={key:'',hid:false,weak:false,spot:null});mk.weak=g.acc>35;
+  const sk=[Math.round(g.x),Math.round(g.y),tg.xy.join()].join();if(sk!==mk.key){mk.key=sk;mk.hid=ARVIEW.sightBlocked([g.x,g.y],tg.xy,sightPolys(),6)}
+  const sp=ARVIEW.markerSpot(E(tg.xy[0],tg.xy[1],2.5),E(tg.xy[0],tg.xy[1]),ax,f,w,h,18);mk.spot=sp&&sp.inView?{x:Math.round(sp.x),y:Math.round(sp.y),hid:mk.hid}:null;if(!mk.spot)return;
+  const r=ARVIEW.markerSize(left),topY=document.getElementById('arTop').getBoundingClientRect().bottom+8,botY=document.getElementById('arBot').getBoundingClientRect().top-12;
+  const x=sp.x,y=Math.max(topY+r*2.4+34,Math.min(botY,sp.y)),cy=y-r*1.4,col=S.custom?routeHex():capCol(S.step),dim=mk.hid||mk.weak;mk.spot.y=Math.round(y);
+  actx.save();actx.globalAlpha=dim?0.6:1;
+  // the beam down to the entrance on the ground, fading out
+  const by=sp.base&&sp.base[1]>y?Math.min(botY,sp.base[1]):Math.min(botY,y+r*1.6);if(by>y+4){const gr=actx.createLinearGradient(0,y,0,by);gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(1,'rgba(255,255,255,0)');actx.strokeStyle=gr;actx.lineWidth=3;actx.lineCap='round';actx.setLineDash(mk.hid?[6,6]:[]);actx.beginPath();actx.moveTo(x,y);actx.lineTo(x,by);actx.stroke();actx.setLineDash([])}
+  if(left<60&&!mk.hid)for(let k=0;k<2;k++){const ph=REDUCED?0.45:((AR.t*0.7+k*0.5)%1);actx.globalAlpha=(1-ph)*0.85;actx.strokeStyle='#fff';actx.lineWidth=2.5;actx.beginPath();actx.arc(x,cy,r*(1.1+ph*1.1),0,7);actx.stroke()}
+  actx.globalAlpha=dim?0.6:1;
+  // the pin: a disc that narrows to a point on the beam
+  actx.shadowColor='rgba(0,0,0,.4)';actx.shadowBlur=10;actx.shadowOffsetY=2;actx.beginPath();actx.arc(x,cy,r,Math.PI*0.75,Math.PI*0.25);actx.lineTo(x,y);actx.closePath();actx.fillStyle='#fff';actx.fill();actx.shadowColor='transparent';
+  actx.beginPath();actx.arc(x,cy,r-3,0,7);actx.fillStyle=col;actx.fill();
+  const im=mkIcon(S.custom?'place':capKind(S.step));if(im.complete&&im.naturalWidth)actx.drawImage(im,x-r*0.62,cy-r*0.62,r*1.24,r*1.24);
+  // the chip above it
+  const dist=left>=1000?(left/1000).toFixed(1)+' km':left+' m',label=(mk.hid?'Behind buildings':'Entrance')+' · '+dist;
+  actx.font='600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const tw=actx.measureText(label).width+22,ty=cy-r-34;
+  actx.fillStyle='rgba(10,15,36,.78)';actx.beginPath();actx.roundRect?actx.roundRect(x-tw/2,ty,tw,26,13):actx.rect(x-tw/2,ty,tw,26);actx.fill();
+  actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,x,ty+13.5);actx.restore()}
 /* heading-up mini map of the area around you: buildings, water and walkways from the survey data, your route in red */
 const arM=document.getElementById('arMini'),mctx=arM.getContext('2d'),MINI={R:60,M:85,last:0,feats:null};
 function miniFeats(){if(MINI.feats)return MINI.feats;MINI.feats=F.filter(f=>/^(B|W|F|ST)$/.test(f.k)&&f.p.length>1).map(f=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of f.p){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}return {f,bb:[a,b,c,d]}});return MINI.feats}
@@ -2669,7 +2688,7 @@ function arMini(now,g,tg,hd,inside){if(now-MINI.last<100)return;MINI.last=now;co
   mctx.font='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';mctx.textAlign='center';mctx.textBaseline='middle';mctx.fillStyle='#fff';mctx.fillText('N',nx,ny);
   mctx.restore();mctx.strokeStyle='rgba(255,255,255,.85)';mctx.lineWidth=2;mctx.beginPath();mctx.arc(MINI.R,MINI.R,MINI.R-1,0,7);mctx.stroke()}
 arM.onclick=arClose;
-window.__ar={AR,ARVIEW,arTarget,PARKARLOOK,setArLook,get LOOK(){return Object.assign({now:arLookNow()},ARLOOK)}};
+window.__ar={AR,ARVIEW,arMark,sightPolys,arTarget,PARKARLOOK,setArLook,get LOOK(){return Object.assign({now:arLookNow()},ARLOOK)}};
 /* ---------- bottom sheet gestures: swipe up on the stop bar to open details (again for full height), swipe down to hide ---------- */
 {const bar=document.getElementById('bar');const isOpen=()=>info.classList.contains('open'),isFull=()=>info.classList.contains('full');
   const openSheet=full=>{toast.classList.remove('show');pop.style.display='none';info.classList.add('open');info.classList.toggle('full',!!full)};
@@ -2755,7 +2774,7 @@ function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.att
 /* My day is a short hub of rows (iOS settings style); each row opens its own page inside the sheet.
    One way to do each thing: rides on Rides, the meal on Meal, any other place on Extra stops (search
    and "where in your day" stay inside the sheet, also when My day is opened from Home). */
-const SPAGE={marker:'Your marker',arlook:'Route and AR',alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there',lines:'Lines'},SPARENT={add:'stops',where:'stops'};
+const SPAGE={marker:'Your marker',arlook:'Route colour',alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there',lines:'Lines'},SPARENT={add:'stops',where:'stops'};
 /* the guided steps of a visit's first plan, in order; Skip on the ones a day can do without (Sergiy 2026-12-17) */
 const WIZOPT=new Set(['meal','stops','alerts']);
 function wizSteps(){return ['rides',MEALID?'meal':null,'stops','arrive',PACK.lineSkip?'lines':null,PA?'alerts':null].filter(Boolean)}
@@ -2822,7 +2841,7 @@ function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let
   if(D.newDay)h+=`<p class="snew">${nDone?`Starting over clears the ${nDone} finished ${nDone===1?'stop':'stops'} for this day.`:'Nothing is finished yet.'} Picks go back to everything${CAR?' and your saved car spot is cleared':''}. Nothing changes until you tap Start over.</p>`;
   const row=(p,t,val)=>`<button type="button" class="hrow" data-go="${p}"><span class="hic"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">${SICO[p]}</svg></span><span class="snm"><b>${t}</b><span>${esc(val)}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   h+=`<div class="hub">${row('rides','Rides and shows',v.rides)}${MEALID?row('meal','Meal',v.meal):''}${row('stops','Extra stops',v.stops)}${row('arrive','Getting there',v.arrive)}${PA?row('alerts','Alerts',v.alerts):''}</div>`;
-  h+=`<div class="hub" style="margin-top:12px">${row('marker','Your marker',markText())}${row('arlook','Route and AR',arLookText())}</div>`;
+  h+=`<div class="hub" style="margin-top:12px">${row('marker','Your marker',markText())}${row('arlook','Route colour',arLookText())}</div>`;
   if(!D.first&&!D.newDay&&D.date===VDAY.date)h+=`<div class="hub" style="margin-top:12px">${row('share','Share this day','Send the plan to your group').replace('data-go="share"','data-share="1"').replace(/<svg class="chev"[\s\S]*?<\/svg>/,'')}</div>`;
   if(PACK.lineSkip)h+=`<div class="sgh">Lines</div><div class="seg" role="radiogroup" aria-label="Line type"><label><input type="radio" name="q" value="standby"${D.mode==='standby'?' checked':''}><span>Standby</span></label><label><input type="radio" name="q" value="express"${D.mode!=='standby'?' checked':''}><span>${esc(PACK.lineSkip.name)}</span></label></div>
 `;
@@ -2909,15 +2928,11 @@ function markerHTML(){const now=markNow(),tile=m=>`<button type="button" role="r
   h+=`<p class="snote">Your spot on the map once location is on. It moves only while you use the map and stays still with reduced motion.</p>`;return h}
 function markTiles(root){for(const b of root.querySelectorAll('[data-mark]')){const c=b.querySelector('canvas'),x=c.getContext('2d'),m=PARKMARK.LIST.find(q=>q.id===b.dataset.mark),sc=m.dy>=12?0.75:1;
   x.setTransform(2,0,0,2,0,0);x.clearRect(0,0,56,56);PARKMARK.draw(x,m.id,{x:28,y:28+m.dy*1.3*sc,scale:sc,t:0.6,night:NIGHT,ring:()=>x.beginPath()});x.save();x.globalCompositeOperation='destination-in';const fd=x.createRadialGradient(28,28,18,28,28,28);fd.addColorStop(0,'#000');fd.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=fd;x.fillRect(0,0,56,56);x.restore()}}/* no ground glow or rings in a tile, and glows fade out before the tile's square edge */
-/* AR look: how the walking line looks through the camera. Applies right away (not part of the plan), saved on this phone. */
+/* Route colour: applies right away (not part of the plan), saved on this phone. */
 const arLookName=id=>(PARKARLOOK.LIST.find(m=>m.id===id)||{}).name||'';
-function arLookText(){const now=arLookNow();return PARKARLOOK.routeOf(ARLOOK.route).name+' route · '+arLookName(now)+(ARLOOK.seasonal?(now!==ARLOOK.id?' for the season':' · changes on holidays'):'')}
-function arlookHTML(){const now=arLookNow(),tile=m=>`<button type="button" role="radio" data-arlook="${m.id}" aria-checked="${m.id===now}"><canvas width="200" height="200"></canvas><span>${esc(m.name)}</span></button>`;
-  let h=`<div class="sgh">Route colour</div><div class="rcol" role="radiogroup" aria-label="Route colour">${PARKARLOOK.ROUTES.map(r=>`<button type="button" role="radio" data-route="${r.id}" aria-checked="${r.id===ARLOOK.route}" aria-label="${esc(r.name)}"><i style="background:${r.hex}"></i><span>${esc(r.name)}</span></button>`).join('')}</div>`;
-  h+=`<label class="sit swrow"><span class="snm"><b>Seasonal</b><span>${SEASON&&ARLOOK.seasonal&&now!==ARLOOK.id?`${esc(arLookName(now))} for ${esc(SEASON.name)}, then back to ${esc(arLookName(ARLOOK.id))}`:'Changes on park seasons and holidays: snowfall, holiday lights, stars, leaves, pumpkins'}</span></span><input type="checkbox" class="sw" role="switch" data-aseason="1"${ARLOOK.seasonal?' checked':''}></label>`;
-  h+=`<div class="sgh">Everyday</div><div class="agrid" role="radiogroup" aria-label="Everyday AR looks">${PARKARLOOK.LIST.filter(m=>!m.seasonal).map(tile).join('')}</div>`;
-  h+=`<div class="sgh">Seasonal</div><div class="agrid" role="radiogroup" aria-label="Seasonal AR looks">${PARKARLOOK.LIST.filter(m=>m.seasonal).map(tile).join('')}</div>`;
-  return h}
+function arLookText(){return PARKARLOOK.routeOf(ARLOOK.route).name}
+/* Route colour (Sergiy 2026-12-16). The AR line looks went with the AR line itself (2026-12-20); the AR view now marks the entrance. */
+function arlookHTML(){return `<div class="rcol" role="radiogroup" aria-label="Route colour">${PARKARLOOK.ROUTES.map(r=>`<button type="button" role="radio" data-route="${r.id}" aria-checked="${r.id===ARLOOK.route}" aria-label="${esc(r.name)}"><i style="background:${r.hex}"></i><span>${esc(r.name)}</span></button>`).join('')}</div><p class="snote">Your route on the map, the walk bar and the arrows in the AR view.</p>`}
 function arLookTiles(root){for(const b of root.querySelectorAll('[data-arlook]')){const c=b.querySelector('canvas');PARKARLOOK.preview(c.getContext('2d'),b.dataset.arlook,c.width,c.height,1.3,NIGHT,ARLOOK.route)}}
 function setArLook(next,keep){ARLOOK=Object.assign({},ARLOOK,next);try{localStorage.setItem('arLook',JSON.stringify(ARLOOK))}catch(e){}applyRoute();if(DRAFT&&DRAFT.page==='arlook')drawSetup(keep)}
 function setMark(next,keep){MARK=Object.assign({},MARK,next);try{localStorage.setItem('mapMarker',JSON.stringify(MARK))}catch(e){}if(DRAFT&&DRAFT.page==='marker')drawSetup(keep);req()}
@@ -3269,14 +3284,27 @@ function calHTML(mon,opt,label){const g=gridHTML(mon,opt),lo=opt.min?ymOf(opt.mi
 // a stop to open the map at it, the pencil to edit the visit
 let SEL=null,WK=null;
 // home follows the visit you just added, moved or brought back
-function focusDay(d){SEL=d;WK=wkStart(d)}
+function focusDay(d){SEL=d;WK=d}
 const wkStart=d=>{const n=U(d).getUTCDay();return addDay(d,-((n-WK0+7)%7))};
 function selDay(){const t=today();if(SEL&&SEL>=t)return SEL;const up=PARKVISITS.upcoming(V,t);return up.length?up[0].date:t}
 const TIC={start:1,ride:1,show:1,food:1,place:1};
-function drawWeek(){const t=today(),sel=selDay();if(!WK)WK=wkStart(sel);const days=Array.from({length:7},(_,i)=>addDay(WK,i)),mid=ymOf(days[3]);
-  let h=`<div class="wh"><h2>${monTitle(mid)}</h2><button type="button" data-wk="-1" aria-label="Previous week"${WK<=wkStart(t)?' disabled':''}>${IC.left}</button><button type="button" data-wk="1" aria-label="Next week">${IC.right}</button></div><div class="wd" role="group" aria-label="Pick a day">`;
-  for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}${d<t?' past':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}>${'SMTWTFS'[U(d).getUTCDay()]}<b>${+d.slice(8)}</b><i>${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</i></button>`}
-  $('hWeek').innerHTML=h+'</div>'}
+/* the day strip starts today, at the left, and scrolls sideways with a finger (Sergiy 2026-12-20); seven days show at a
+   time and it snaps to whole days. A year ahead, longer when a visit is further out. ‹ › move a week. */
+const WDAYS=371;
+function drawWeek(){const t=today(),sel=selDay(),n=Math.max(WDAYS,PARKVISITS.daysBetween(t,sel)+7),days=Array.from({length:n},(_,i)=>addDay(t,i));
+  const old=$('hWeek').querySelector('.wd'),sl=old?old.scrollLeft:0;
+  let h=`<div class="wh"><h2>${monTitle(ymOf(t))}</h2><button type="button" data-wk="-1" aria-label="Previous week">${IC.left}</button><button type="button" data-wk="1" aria-label="Next week">${IC.right}</button></div><div class="wd" role="group" aria-label="Pick a day">`;
+  for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}>${'SMTWTFS'[U(d).getUTCDay()]}<b>${+d.slice(8)}</b><i>${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</i></button>`}
+  $('hWeek').innerHTML=h+'</div>';const wd=$('hWeek').querySelector('.wd');wd.scrollLeft=sl;
+  const go=WK||(!old?sel:null);if(go)WK=wkShow(wd,go,!old)?null:go;weekHead()}
+// scroll a day into the strip: today's week stays at the start, a later day comes in at the left
+function wkShow(wd,d,first){const b=wd.querySelector(`[data-day="${d}"]`);if(!b||!b.offsetWidth)return false;const cw=b.offsetWidth,i=Math.round(b.offsetLeft/cw),L=wd.scrollLeft,W=wd.clientWidth;
+  if(b.offsetLeft>=L-1&&b.offsetLeft+cw<=L+W+1&&!first)return true;wd.scrollLeft=i<7?0:b.offsetLeft;return true}
+// the month over the strip follows the days in view; ‹ is off at today
+function weekHead(){const wd=$('hWeek').querySelector('.wd');if(!wd)return;const bs=wd.children,cw=(bs[0]&&bs[0].offsetWidth)||1,i0=Math.round(wd.scrollLeft/cw),mid=bs[Math.min(bs.length-1,i0+3)];
+  const h2=$('hWeek').querySelector('.wh h2'),ht=monTitle(ymOf(mid?mid.dataset.day:today()));if(h2.innerHTML!==ht)h2.innerHTML=ht;
+  const pv=$('hWeek').querySelector('[data-wk="-1"]'),nx=$('hWeek').querySelector('[data-wk="1"]');pv.disabled=wd.scrollLeft<=2;nx.disabled=wd.scrollLeft+wd.clientWidth>=wd.scrollWidth-2}
+{let wq=0;$('hWeek').addEventListener('scroll',()=>{if(!wq)wq=requestAnimationFrame(()=>{wq=0;weekHead()})},true)}
 const hhm=s=>{const m=String(s).match(/(\d+):(\d+)\s*(AM|PM)/);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+ +m[2]:null};
 function drawVisits(){const t=today(),d=selDay(),list=PARKVISITS.on(V,d);
   vis.innerHTML=list.map(v=>{const p=parkOf(v.park),n=PARKVISITS.daysBetween(t,v.date),kick=n===0?'Today':n===1?'Tomorrow':n>1?`In ${n} days`:'';
@@ -3432,7 +3460,7 @@ vis.addEventListener('click',e=>{if(LPX){LPX=false;e.preventDefault();return}con
   if(b.dataset.lock!==undefined&&M&&M.lockStopAt){const r=M.lockStopAt(+b.dataset.lock);EDITK=null;buzz();draw();if(r)say(r.msg,r.btn,()=>{r.fn();draw()},r.btn==='Unlock'?10000:6000);return}
   if(b.dataset.x!==undefined&&M&&M.dropStopAt){const li=b.closest('li'),name=li?li.querySelector('b').textContent:'',undo=M.dropStopAt(+b.dataset.x);buzz();draw();if(undo)say(`Removed ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()});return}
   if(EDITK)return;if(b.dataset.open&&b.dataset.fit&&M&&M.openFit){const v=PARKVISITS.find(V,b.dataset.open);if(v){M.openDay(v.date);M.openFit(true)}}else if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
-$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){WK=addDay(WK,7*b.dataset.wk);drawWeek()}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw();requestAnimationFrame(nowView)}});
+$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){const wd=$('hWeek').querySelector('.wd'),cw=(wd.firstElementChild||{}).offsetWidth||0;wd.scrollTo({left:wd.scrollLeft+7*cw*b.dataset.wk,behavior:REDUCEDH?'auto':'smooth'})}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw();requestAnimationFrame(nowView)}});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
 /* the visit day's Now line is on screen when Home opens or the day is picked (Sergiy 2026-12-19): the day line scrolls

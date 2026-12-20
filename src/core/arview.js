@@ -193,8 +193,46 @@ const ARVIEW = (function () {
     return 1 - 0.7 * (acc - 12) / (35 - 12);
   }
 
+
+  /* Destination marker (Sergiy 2026-12-20: the line drawn on the ground drifted off the walkways, because phone compasses
+   * are often 10-20 degrees off and GPS a few metres, and a ground line shows every bit of that; a mark on the entrance
+   * only needs the direction, so it stays on its target far better). top and base are ENU vectors from the eye to a point
+   * above the entrance and to the entrance on the ground. Returns null when the entrance is behind the camera, else
+   * {x, y, base: [x, y] or null, z, inView}: inView when the marker falls across the screen width, `margin` px inside. */
+  function markerSpot(top, base, axes, f, W, H, margin) {
+    const t = project(top, axes, f, W, H, 1);
+    if (!t) return null;
+    const b = project(base, axes, f, W, H, 1), m = margin || 0;
+    return { x: t[0], y: t[1], base: b ? [b[0], b[1]] : null, z: t[2], inView: t[0] >= m && t[0] <= W - m };
+  }
+
+  /* Pin radius in pixels for a walking distance in metres: larger when close, never tiny far away. */
+  const markerSize = d => d <= 30 ? 30 : d >= 300 ? 18 : 30 - 12 * (d - 30) / 270;
+
+  /* Is the straight line from a to b (map metres) blocked by any of the outlines in polys (arrays of [x, y])?
+   * The last `skip` metres before b are not checked, because an entrance sits on the edge of its own building,
+   * and an outline you stand inside (a queue under a roof) does not count. Survey outlines only, no heights. */
+  function sightBlocked(a, b, polys, skip) {
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]); if (L < 1e-6) return false;
+    const k = Math.max(0, L - (skip || 0)) / L, e = [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    const x0 = Math.min(a[0], e[0]), x1 = Math.max(a[0], e[0]), y0 = Math.min(a[1], e[1]), y1 = Math.max(a[1], e[1]);
+    const crosses = (p, q, r, s) => { const d = (q[0] - p[0]) * (s[1] - r[1]) - (q[1] - p[1]) * (s[0] - r[0]); if (!d) return false;
+      const t = ((r[0] - p[0]) * (s[1] - r[1]) - (r[1] - p[1]) * (s[0] - r[0])) / d, u = ((r[0] - p[0]) * (q[1] - p[1]) - (r[1] - p[1]) * (q[0] - p[0])) / d;
+      return t >= 0 && t <= 1 && u >= 0 && u <= 1; };
+    const inside = (P, x, y) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const A = P[i], B = P[j]; if ((A[1] > y) !== (B[1] > y) && x < (B[0] - A[0]) * (y - A[1]) / (B[1] - A[1]) + A[0]) c = !c; } return c; };
+    for (const P of polys || []) {
+      if (!P || P.length < 3) continue;
+      let a0 = Infinity, b0 = Infinity, a1 = -Infinity, b1 = -Infinity;
+      for (const q of P) { if (q[0] < a0) a0 = q[0]; if (q[0] > a1) a1 = q[0]; if (q[1] < b0) b0 = q[1]; if (q[1] > b1) b1 = q[1]; }
+      if (a1 < x0 || a0 > x1 || b1 < y0 || b0 > y1) continue;
+      if (inside(P, a[0], a[1])) continue;
+      for (let i = 0, j = P.length - 1; i < P.length; j = i++) if (crosses(a, e, P[j], P[i])) return true;
+    }
+    return false;
+  }
+
   const turnWord = a => { const b = Math.abs(a); return b < 20 ? 'Straight ahead' : b > 150 ? 'Turn around' : a > 0 ? (b < 60 ? 'Bear right' : 'Turn right') : (b < 60 ? 'Bear left' : 'Turn left'); };
 
-  return { deviceToWorld, cameraAxes, smoothAxes, focalPx, project, mapToENU, nearestOnPath, pathLength, routeAhead, simplify, smoothPath, headingDeg, turnAngle, turnWord, miniMapPoint, pathOpacity };
+  return { deviceToWorld, cameraAxes, smoothAxes, focalPx, project, mapToENU, nearestOnPath, pathLength, routeAhead, simplify, smoothPath, headingDeg, turnAngle, turnWord, miniMapPoint, pathOpacity, markerSpot, markerSize, sightBlocked };
 })();
 if (typeof module === 'object' && module.exports) module.exports = ARVIEW;
