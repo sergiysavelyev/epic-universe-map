@@ -99,6 +99,24 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 .tl>li.nowl:first-child{margin-top:6px}.tl .nowl i{flex:1;height:1.5px;background:var(--ink)}
 .tlh .pi{width:48px!important;height:48px!important;flex:none;border-radius:24px}.tlh .pi svg{width:100%;height:100%}
 .hweek .wh{padding-right:44px}
+/* month drum (Sergiy 2026-12-20): the month name is a button; it opens a rolling list of months instead of ‹ › arrows */
+.hpage .mcal .hmon .mpk,.hweek .wh .mpk,.hmon .mpk,.mpk{width:auto;height:auto;min-width:0;min-height:0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;padding:2px 6px;margin:-2px -6px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;max-width:calc(100% + 12px);text-align:left}
+.mpk .dn{flex:none;opacity:.55;transition:transform .2s}.mpk[aria-expanded=true] .dn{transform:rotate(180deg)}
+#mDrum{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .22s}
+#mDrum[hidden]{display:none}#mDrum.in{background:rgba(0,0,0,.3)}
+#mDrum .dp{width:min(100%,440px);box-sizing:border-box;background:var(--mat,var(--bg));-webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4);color:var(--ink);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3);transform:translateY(100%);transition:transform .26s var(--ease,ease-out)}
+#mDrum.in .dp{transform:none}
+#mDrum .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+#mDrum .dw{position:relative}
+#mDrum .band{position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;border-radius:14px;background:var(--fill);pointer-events:none}
+#mDrum .dr{position:relative;height:230px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
+#mDrum .dr::-webkit-scrollbar{display:none}
+#mDrum .dr .pad{display:block;height:92px}
+#mDrum .dr button{display:block;width:100%;height:46px;scroll-snap-align:center;border:0;background:transparent;color:var(--soft);font:inherit;font-size:20px;font-variant-numeric:tabular-nums;transition:color .12s}
+#mDrum .dr button.on{color:var(--ink);font-weight:600}
+#mDrum .dr button span{opacity:.6;font-weight:400;margin-left:6px}
+@media (orientation:landscape) and (max-height:560px){#mDrum{align-items:center}#mDrum .dp{width:300px;border-radius:24px;padding-bottom:14px}#mDrum .dr{height:184px}#mDrum .dr .pad{height:69px}}
+@media (prefers-reduced-motion:reduce){#mDrum,#mDrum .dp,.mpk .dn{transition:none}}
 .tl .tm{width:60px!important;white-space:nowrap}
 .tlopen{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:var(--rc,16px);background:var(--fill);color:var(--ink);font:inherit;font-weight:600}
 </style>
@@ -843,7 +861,6 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 #home .hweek{grid-column:1;grid-row:1;align-self:stretch;display:flex;flex-direction:column;min-height:0;padding:0}
 /* the days run down the left side and scroll up and down with a finger; the month name sits over them */
 #home .hweek .wh{padding:0;justify-content:center}#home .hweek .wh h2{flex:none;font-size:13px;text-align:center;line-height:1.2}#home .hweek .wh h2 span{display:block}
-#home .hweek .wh button{display:none}
 #home .hweek .wd{flex:1;min-height:0;flex-direction:column;margin-top:6px;overflow-x:hidden;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain}
 /* weekday letter and date on one row (Sergiy 2026-12-20) */
 #home .hweek .wd>button{flex:0 0 auto;height:48px;padding:0;flex-direction:row;justify-content:center;gap:4px;scroll-snap-align:start}
@@ -933,6 +950,7 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
   </div>
 </section>
 <section id="hPage" class="hpage" role="dialog" aria-modal="true" aria-labelledby="hPageH" hidden><div class="pin"><div class="pbar"><button id="hBack" class="pback" type="button" aria-label="Back to the calendar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="hPageB"></div></div></section>
+<div id="mDrum" role="dialog" aria-modal="true" aria-label="Pick a month" hidden><div class="dp"><div class="grab" aria-hidden="true"></div><div class="dw"><div class="band" aria-hidden="true"></div><div class="dr" role="listbox" aria-label="Months"></div></div></div></div>
 <div id="hToast" role="status" aria-live="polite"><span id="hToastT"></span><button id="hToastB" type="button" hidden></button></div>
 </div>
 
@@ -3264,6 +3282,7 @@ const IC={
   star:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>',leaf:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 10 5 20 4c-1 10-6 15-15 15zM5 19l8-8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',snow:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 6l2.5-1.5M9.5 19.5 12 18l2.5 1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   pumpkin:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="14" rx="8.5" ry="6.5" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M12 7.5V4.5M12 7.5c-2 1.8-2 10.6 0 13M12 7.5c2 1.8 2 10.6 0 13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>',
   people:'<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="currentColor"/><path d="M2.5 19c.4-3.6 3-5.6 6.5-5.6s6.1 2 6.5 5.6z" fill="currentColor"/><circle cx="16.8" cy="9" r="2.6" fill="currentColor" opacity=".7"/><path d="M15.6 13.6c3.3-.3 5.6 1.5 6 4.9h-4.4c-.2-2-.8-3.6-1.6-4.9z" fill="currentColor" opacity=".7"/></svg>',
+  down:'<svg class="dn" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   left:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   right:'<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   spark:'<svg class="spark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2 6.5L20.5 11 14 13l-2 7-2-7-6.5-2L10 8.5z" fill="#fff" opacity=".9"/><path d="M19 2.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z" fill="#fff" opacity=".7"/></svg>'};
@@ -3277,6 +3296,8 @@ const ymOf=d=>({y:+d.slice(0,4),m:+d.slice(5,7)}),ymN=o=>o.y*12+o.m-1,ymAdd=(o,n
 const WKH=Array.from({length:7},(_,i)=>`<span>${'SMTWTFS'[(i+WK0)%7]}</span>`).join('');
 let popId=null;
 const monHi=()=>ymAdd(ymOf(today()),AHEAD);
+// the month name is the month picker: tap it to roll to another month (lo = first month on the list)
+const mpkHTML=(mon,lo)=>`<button type="button" class="mpk" data-mpk="${lo.y}-${lo.m}" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(MNAME.format(new Date(Date.UTC(mon.y,mon.m-1,1)))+' '+mon.y)}, pick a month">${monTitle(mon)}${IC.down}</button>`;
 const monTitle=o=>`${MNAME.format(new Date(Date.UTC(o.y,o.m-1,1)))}${o.y!==+today().slice(0,4)?` <span>${o.y}</span>`:''}`;
 function gridHTML(o,opt){const t=today(),cells=PARKVISITS.monthGrid(o.y,o.m,WK0);
   const lead=cells.findIndex(c=>c.inMonth),days=cells.filter(c=>c.inMonth).length,rows=Math.ceil((lead+days)/7);let h='';
@@ -3288,7 +3309,7 @@ function gridHTML(o,opt){const t=today(),cells=PARKVISITS.monthGrid(o.y,o.m,WK0)
     h+=`<button type="button" class="${cls}" data-d="${c.date}"${has?` style="--pc:${colOf(parkOf(vs[0].park)).bg}"`:''} aria-label="${esc(lab+(cr?`. Expected crowd ${cr.level} of 10, ${cr.word.toLowerCase()} (estimate)`:''))}"${c.date===t?' aria-current="date"':''}${off?' disabled':''}><span class="n">${c.day}</span>${cd?`<span class="cr c${cd}" aria-hidden="true"><i></i><i></i><i></i></span>`:''}</button>`}
   return {h,rows}}
 function calHTML(mon,opt,label){const g=gridHTML(mon,opt),lo=opt.min?ymOf(opt.min):ymOf(today());
-  return `<div class="group mcal" role="group" aria-label="${esc(label)}"><div class="hmon"><h2>${monTitle(mon)}</h2><button type="button" data-mon="-1" aria-label="Previous month"${ymN(mon)<=ymN(lo)?' disabled':''}>${IC.left}</button><button type="button" data-mon="1" aria-label="Next month"${ymN(mon)>=ymN(monHi())?' disabled':''}>${IC.right}</button></div><div class="hwk" aria-hidden="true">${WKH}</div><div class="hgrid" style="--rows:${g.rows}">${g.h}</div><p class="crkey" aria-hidden="true"><span class="cr c1"><i></i><i></i><i></i></span>quieter<span class="cr c3"><i></i><i></i><i></i></span>busier · estimate</p></div>`}
+  return `<div class="group mcal" role="group" aria-label="${esc(label)}"><div class="hmon"><h2>${mpkHTML(mon,lo)}</h2></div><div class="hwk" aria-hidden="true">${WKH}</div><div class="hgrid" style="--rows:${g.rows}">${g.h}</div><p class="crkey" aria-hidden="true"><span class="cr c1"><i></i><i></i><i></i></span>quieter<span class="cr c3"><i></i><i></i><i></i></span>busier · estimate</p></div>`}
 // home: a week strip (dots on visit days) and the picked day as a timeline; tap the park to open the map,
 // a stop to open the map at it, the pencil to edit the visit
 let SEL=null,WK=null;
@@ -3300,9 +3321,11 @@ const TIC={start:1,ride:1,show:1,food:1,place:1};
 /* the day strip starts today, at the left, and scrolls sideways with a finger (Sergiy 2026-12-20); seven days show at a
    time and it snaps to whole days. 18 weeks ahead, or a week past the last visit if that is later (fewer buttons = a quick redraw). ‹ › move a week. */
 const WDAYS=126;
-function drawWeek(){const t=today(),sel=selDay(),n=Math.max(WDAYS,PARKVISITS.daysBetween(t,sel)+7,...PARKVISITS.upcoming(V,t).map(v=>PARKVISITS.daysBetween(t,v.date)+7)),days=Array.from({length:n},(_,i)=>addDay(t,i));
+// WKFAR: the last day of a month picked on the month drum, so the strip reaches it; WKMON: the month in view
+let WKFAR=null,WKMON=null;
+function drawWeek(){const t=today(),sel=selDay(),n=Math.max(WDAYS,PARKVISITS.daysBetween(t,sel)+7,WKFAR&&WKFAR>t?PARKVISITS.daysBetween(t,WKFAR)+1:0,...PARKVISITS.upcoming(V,t).map(v=>PARKVISITS.daysBetween(t,v.date)+7)),days=Array.from({length:n},(_,i)=>addDay(t,i));
   const old=$('hWeek').querySelector('.wd'),sl=old?old.scrollLeft:0,st=old?old.scrollTop:0;
-  let h=`<div class="wh"><h2>${monTitle(ymOf(t))}</h2><button type="button" data-wk="-1" aria-label="Previous week">${IC.left}</button><button type="button" data-wk="1" aria-label="Next week">${IC.right}</button></div><div class="wd" role="group" aria-label="Pick a day">`;
+  let h=`<div class="wh"><h2>${mpkHTML(WKMON||ymOf(t),ymOf(t))}</h2></div><div class="wd" role="group" aria-label="Pick a day">`;
   for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}><span class="wl">${'SMTWTFS'[U(d).getUTCDay()]}</span><b>${+d.slice(8)}</b><i>${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</i></button>`}
   $('hWeek').innerHTML=h+'</div>';const wd=$('hWeek').querySelector('.wd');wd.scrollLeft=sl;wd.scrollTop=st;
   const go=WK||(!old?sel:null);if(go)WK=wkShow(wd,go,!old)?null:go;weekHead()}
@@ -3313,8 +3336,30 @@ function wkShow(wd,d,first){const b=wd.querySelector(`[data-day="${d}"]`);if(!b|
   if(a.p>=a.L-1&&a.p+a.z<=a.L+a.W+1&&!first)return true;wd.scrollTo({[a.k]:a.p+a.z<=a.W?0:a.p});return true}
 // the month over the strip follows the days in view; ‹ is off at today
 function weekHead(){const wd=$('hWeek').querySelector('.wd');if(!wd||!wd.firstElementChild)return;const bs=wd.children,a=wkAx(wd,bs[0]),z=a.z||1,i0=Math.round(a.L/z),mid=bs[Math.min(bs.length-1,i0+Math.floor(Math.round(a.W/z)/2))];
-  const h2=$('hWeek').querySelector('.wh h2'),ht=monTitle(ymOf(mid?mid.dataset.day:today()));if(h2.innerHTML!==ht)h2.innerHTML=ht;
-  const pv=$('hWeek').querySelector('[data-wk="-1"]'),nx=$('hWeek').querySelector('[data-wk="1"]');pv.disabled=a.L<=2;nx.disabled=a.L+a.W>=a.S-2}
+  WKMON=ymOf(mid?mid.dataset.day:today());const mb=$('hWeek').querySelector('.mpk'),ht=monTitle(WKMON)+IC.down;
+  if(mb&&mb.innerHTML!==ht){mb.innerHTML=ht;mb.setAttribute('aria-label',`${MNAME.format(new Date(Date.UTC(WKMON.y,WKMON.m-1,1)))} ${WKMON.y}, pick a month`)}}
+// a month picked on the drum: its first day (today in this month) comes to the start of the strip
+function wkMonth(o){const t=today(),f=`${o.y}-${String(o.m).padStart(2,'0')}-01`,nx=ymAdd(o,1);
+  WKFAR=addDay(`${nx.y}-${String(nx.m).padStart(2,'0')}-01`,-1);drawWeek();const wd=$('hWeek').querySelector('.wd');if(wd)wkShow(wd,f<t?t:f,true);weekHead()}
+/* the month drum: a rolling list of months in a small sheet (swipe it down, tap outside or Back to close). Rolling to a
+   month shows it right away; a tap on a month picks it and closes. Shared by the Home strip and the visit calendar. */
+const drum=$('mDrum'),drR=drum.querySelector('.dr');let DRUM=null,drT=0;
+const drRow=()=>{const b=drR.querySelector('button');return b&&b.offsetHeight||46},drAt=()=>Math.max(0,Math.min(DRUM.n-1,Math.round(drR.scrollTop/drRow())));
+function drMark(i){for(const b of drR.querySelectorAll('button')){const on=+b.dataset.dm===i;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)}}
+function openDrum(btn,cur,lo,hi,pick){const n=Math.max(1,ymN(hi)-ymN(lo)+1),i0=Math.max(0,Math.min(n-1,ymN(cur)-ymN(lo)));DRUM={lo,n,pick,cur:i0,btn};
+  let h='<i class="pad" aria-hidden="true"></i>';for(let i=0;i<n;i++){const o=ymAdd(lo,i);h+=`<button type="button" role="option" data-dm="${i}">${MNAME.format(new Date(Date.UTC(o.y,o.m-1,1)))}<span>${o.y}</span></button>`}
+  drR.innerHTML=h+'<i class="pad" aria-hidden="true"></i>';hToast.classList.remove('show');drum.hidden=false;drR.scrollTop=i0*drRow();drMark(i0);if(btn)btn.setAttribute('aria-expanded','true');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>drum.classList.add('in')));const f=drR.querySelector(`[data-dm="${i0}"]`);if(f)f.focus({preventScroll:true})}
+function drPick(i){if(!DRUM||i===DRUM.cur)return;DRUM.cur=i;DRUM.pick(ymAdd(DRUM.lo,i))}
+function closeDrum(){if(drum.hidden)return;clearTimeout(drT);const b=DRUM&&DRUM.btn;drum.classList.remove('in');DRUM=null;
+  for(const m of document.querySelectorAll('.mpk[aria-expanded=true]'))m.setAttribute('aria-expanded','false');setTimeout(()=>{if(!drum.classList.contains('in'))drum.hidden=true},REDUCEDH?0:260);
+  const nb=b&&b.isConnected?b:document.querySelector(page.hidden?'#hWeek .mpk':'#hPage .mpk');if(nb)nb.focus({preventScroll:true})}
+{let q=0;drR.addEventListener('scroll',()=>{if(!DRUM)return;if(!q)q=requestAnimationFrame(()=>{q=0;if(DRUM)drMark(drAt())});clearTimeout(drT);drT=setTimeout(()=>{if(DRUM)drPick(drAt())},180)},{passive:true})}
+drR.addEventListener('click',e=>{const b=e.target.closest('[data-dm]');if(!b||!DRUM)return;clearTimeout(drT);drMark(+b.dataset.dm);drPick(+b.dataset.dm);closeDrum()});
+drR.addEventListener('keydown',e=>{if(!DRUM)return;const k={ArrowDown:1,ArrowUp:-1}[e.key];if(!k)return;e.preventDefault();const i=Math.max(0,Math.min(DRUM.n-1,drAt()+k));drR.scrollTo({top:i*drRow(),behavior:REDUCEDH?'auto':'smooth'});const f=drR.querySelector(`[data-dm="${i}"]`);if(f)f.focus({preventScroll:true})});
+drum.addEventListener('click',e=>{if(e.target===drum)closeDrum()});
+drum.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeDrum()}});
+swipeAway(drum.querySelector('.dp'),{dir:'down',skip:'.dr',onClose:closeDrum});
 matchMedia('(orientation:landscape) and (max-height:560px)').addEventListener('change',()=>requestAnimationFrame(()=>{const wd=$('hWeek').querySelector('.wd');if(wd&&!WK)wkShow(wd,selDay(),true);weekHead()}));
 {let wq=0;$('hWeek').addEventListener('scroll',()=>{if(!wq)wq=requestAnimationFrame(()=>{wq=0;weekHead()})},true)}
 const hhm=s=>{const m=String(s).match(/(\d+):(\d+)\s*(AM|PM)/);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+ +m[2]:null};
@@ -3455,7 +3500,7 @@ page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG|
   else if(b.dataset.take&&PG.kind==='share'){const p=PG.plan;V=PARKVISITS.add(V,p.date,p.park);saveV();focusDay(p.date);popId=p.date+'/'+p.park;draw();hidePage();buzz();
     history.replaceState({v:'map'},'','#map');showMap();M.importShared(p)}
   else if(b.dataset.myday)openMyDay(PARKVISITS.find(V,PG.id));
-  else if(b.dataset.mon){PG.mon=ymAdd(PG.mon,+b.dataset.mon);drawPage()}
+  else if(b.dataset.mpk){const [y,m]=b.dataset.mpk.split('-').map(Number);openDrum(b,PG.mon,{y,m},monHi(),o=>{if(!PG)return;PG.mon=o;drawPage()})}
   else if(b.dataset.d){if(PG.kind==='add'){PG.date=b.dataset.d;drawPage();page.scrollTop=0}else moveVisit(PARKVISITS.find(V,PG.id),b.dataset.d)}
   else if(b.dataset.park){const v=PARKVISITS.find(V,PG.id);if(!v||v.park===b.dataset.park)return;V=PARKVISITS.update(V,v.id,{park:b.dataset.park});saveV();PG.id=v.date+'/'+b.dataset.park;drawPage();draw()}});
 $('hBack').onclick=pageBack;
@@ -3472,7 +3517,7 @@ vis.addEventListener('click',e=>{if(LPX){LPX=false;e.preventDefault();return}con
   if(b.dataset.lock!==undefined&&M&&M.lockStopAt){const r=M.lockStopAt(+b.dataset.lock);EDITK=null;buzz();draw();if(r)say(r.msg,r.btn,()=>{r.fn();draw()},r.btn==='Unlock'?10000:6000);return}
   if(b.dataset.x!==undefined&&M&&M.dropStopAt){const li=b.closest('li'),name=li?li.querySelector('b').textContent:'',undo=M.dropStopAt(+b.dataset.x);buzz();draw();if(undo)say(`Removed ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()});return}
   if(EDITK)return;if(b.dataset.open&&b.dataset.fit&&M&&M.openFit){const v=PARKVISITS.find(V,b.dataset.open);if(v){M.openDay(v.date);M.openFit(true)}}else if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit)openPage({kind:'edit',id:b.dataset.edit})});
-$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wk){const wd=$('hWeek').querySelector('.wd'),a=wkAx(wd,wd.firstElementChild);wd.scrollTo({[a.k]:a.L+7*a.z*b.dataset.wk,behavior:REDUCEDH?'auto':'smooth'})}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw();requestAnimationFrame(nowView)}});
+$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mpk){openDrum(b,WKMON||ymOf(today()),ymOf(today()),monHi(),wkMonth)}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw();requestAnimationFrame(nowView)}});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
 /* the visit day's Now line is on screen when Home opens or the day is picked (Sergiy 2026-12-19): the day line scrolls
@@ -3493,7 +3538,7 @@ window.HOME={toMap(){if(!home.hidden||location.hash!=='#map'){if(location.hash==
   if(old&&!(M&&M.hasProgress(from)))V=PARKVISITS.remove(V,old.id);saveV()},get visits(){return V},goHome,say(t,btn,fn,ms){afterPlan='';say(t,btn,fn,ms)},redraw(){if(!home.hidden&&!EDITK&&!DRAG&&!LP)drawVisits()},openShared(t){return openShared(t)}};
 // Android app: Back closes what is open first (map pop-ups and sheets one at a time), then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(App&&App.addListener)App.addListener('backButton',()=>{if(ABOUT.close())return;if(M&&(home.hidden||M.arOn||M.recapOpen||M.fitOpen||M.setupOpen)&&M.closeTop())return;if(!page.hidden){closePage();return}
+  if(App&&App.addListener)App.addListener('backButton',()=>{if(!drum.hidden){closeDrum();return}if(ABOUT.close())return;if(M&&(home.hidden||M.arOn||M.recapOpen||M.fitOpen||M.setupOpen)&&M.closeTop())return;if(!page.hidden){closePage();return}
     if(!home.hidden&&editOff())return;if(home.hidden){goHome();return}if(App.exitApp)App.exitApp()})}catch(e){}
 /* a shared day file (made by Share this day): show what it holds, then add it as a visit. Opened with Parkloop from a chat app
    or Files (ParkFiles plugin), or picked with "Open a shared day" on the add-a-visit page. The file is read on this phone only. */

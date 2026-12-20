@@ -52,9 +52,13 @@ async def main():
             check(await pg.is_disabled('#hPage [data-d="2026-12-08"]'),'past days cannot be picked')
             grid=await pg.evaluate("document.querySelector('#hPage .hgrid').getBoundingClientRect().height")
             check(grid<vp['width'],f'the calendar is compact, not stretched ({grid}px)')
-            await pg.click('#hPage [data-mon="1"]');await pg.wait_for_timeout(200)
-            check('January' in await pg.inner_text('#hPage .mcal h2'),'the arrow shows the next month')
-            await pg.click('#hPage [data-mon="-1"]');await pg.wait_for_timeout(200)
+            check(await pg.locator('#hPage [data-mon]').count()==0,'no month arrows: the month name is the picker')
+            await pg.click('#hPage .mpk');await pg.wait_for_timeout(400)
+            check(await pg.is_visible('#mDrum') and await pg.locator('#mDrum [data-dm]').count()==24 and 'December' in await pg.inner_text('#mDrum .on'),'tapping the month opens the month drum at this month')
+            await pg.evaluate("(()=>{const r=document.querySelector('#mDrum .dr');r.scrollTop=r.querySelector('button').offsetHeight})();0");await pg.wait_for_timeout(500)
+            check('January' in await pg.inner_text('#hPage .mcal h2') and 'January' in await pg.inner_text('#mDrum .on'),'rolling the drum shows the next month')
+            await pg.click('#mDrum [data-dm="0"]');await pg.wait_for_timeout(400)
+            check(not await pg.is_visible('#mDrum') and 'December' in await pg.inner_text('#hPage .mcal h2'),'tapping a month picks it and closes the drum')
             await pg.click('#hPage [data-d="2026-12-19"]');await pg.wait_for_timeout(300)
             check('December 19' in await pg.inner_text('#hPageB') and await pg.locator('[data-pick="epic-universe"]').count()==1,'picking a day asks for the park')
             await pg.screenshot(path=f'home_add_{w}.png')
@@ -149,7 +153,7 @@ async def main():
             await pg.click('#hToastB');await pg.wait_for_timeout(300)
             check(await pg.locator('#hVis .tlh [data-open="2026-12-22/epic-universe"]').count()==1,'undo brings it back')
             # every visit can be edited: add one next month, edit it from its card
-            await pg.click('#hAddV');await pg.wait_for_timeout(700);await pg.click('#hPage [data-mon="1"]');await pg.click('#hPage [data-d="2027-01-05"]');await pg.wait_for_timeout(300)
+            await pg.click('#hAddV');await pg.wait_for_timeout(700);await pg.click('#hPage .mpk');await pg.wait_for_timeout(300);await pg.click('#mDrum [data-dm="1"]');await pg.wait_for_timeout(300);await pg.click('#hPage [data-d="2027-01-05"]');await pg.wait_for_timeout(300)
             await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000)
             await pg.evaluate(GO);await pg.wait_for_timeout(800)
             check(await pg.locator('#hVis .tlh [data-open="2027-01-05/epic-universe"]').count()==1 and await pg.locator('#hWeek [data-day="2027-01-05"] i span').count()==1,'home jumps to the new visit, with a dot on its day')
@@ -157,9 +161,13 @@ async def main():
             check('January 5' in await pg.inner_text('#hPageB') and await pg.locator('#hPage [data-myday]').count()==1,'any visit opens its own edit page with My day')
             await pg.click('#hBack');await pg.wait_for_timeout(600)
             # the week strip walks back to the other visit
-            for _ in range(4):
-                if await pg.locator('#hWeek [data-day="2026-12-22"]').count():break
-                await pg.click('#hWeek [data-wk="-1"]');await pg.wait_for_timeout(150)
+            check(await pg.locator('#hWeek [data-wk]').count()==0,'no week arrows on Home: the month name is the picker')
+            await pg.click('#hWeek .mpk');await pg.wait_for_timeout(400)
+            await pg.click('#mDrum [data-dm="3"]');await pg.wait_for_timeout(400)
+            x=await pg.evaluate("(()=>{const wd=document.querySelector('#hWeek .wd'),b=wd.querySelector('[data-day=\"2027-03-01\"]');return b?Math.round(b.offsetLeft-wd.scrollLeft):null})()")
+            check(x==0 and 'March' in await pg.inner_text('#hWeek .mpk'),f'picking March on the drum brings March 1 to the start of the strip ({x})')
+            await pg.click('#hWeek .mpk');await pg.wait_for_timeout(400)
+            await pg.click('#mDrum [data-dm="0"]');await pg.wait_for_timeout(400)
             await pg.click('#hWeek [data-day="2026-12-22"]');await pg.wait_for_timeout(300)
             check(await pg.locator('#hWeek [data-day="2026-12-22"] i span').count()==1 and await pg.locator('#hVis .tlh [data-open="2026-12-22/epic-universe"]').count()==1,'every upcoming visit is on its day in the week strip')
             # reload while on the map stays on the map
