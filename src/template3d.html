@@ -989,6 +989,9 @@ function swipeAway(el,o){if(!el)return;let s=null;const ax=o.dir==='right'?'x':'
 /*__ALERTS_CORE__*/
 /*__SHARE_CORE__*/
 /*__NAMES_CORE__*/
+/*__UNITS_CORE__*/
+// distances in the phone's region units (miles/feet in the US, km/m in most places)
+const UNITS=PARKUNITS.system(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):navigator.language),udist=m=>PARKUNITS.fmt(m,UNITS);
 /*__SUN_CORE__*/
 /*__ICON_CORE__*/
 /*__MARK_CORE__*/
@@ -1661,7 +1664,7 @@ function restoreDay(date,snap){if(!snap||!PLANSETUP.isDate(date))return;try{if(s
   if(date===VDAY.date){loadVisitSetup(date);DONEID=loadDone(date);syncDone();PLANINFO.next=undefined;replan();render()}}
 function applyArrival(){const m=PLANSETUP.arrivalMode(PACK,SETUP.arrival);ARR=m;
   Object.assign(CSTEPS[0],START0.step,{title:m.title,short:m.short,desc:m.desc,meta:m.meta,cue:m.cue,walk:m.walk});
-  if(m.fromLot&&/\{m\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=Math.max(1,Math.ceil(r.m/65));CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',r.m).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\} m/,'Walk')}
+  if(m.fromLot&&/\{m\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=Math.max(1,Math.ceil(r.m/65));CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',udist(r.m)).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\}( m)?/,'Walk')}
   if(m.xy){CSTOPS[0]=Object.assign({},START0.stop,{xy:m.xy.slice()});const r=walkRoute(m.xy,CSTOPS[1].xy);CLEGS[0]={path:r.path,m:r.m}}
   else{CSTOPS[0]=START0.stop;CLEGS[0]=START0.leg}
   WM=null;applyOrder.c={};_pp=null;routeKey='';occKey=''}
@@ -2255,7 +2258,7 @@ function openPlacePop(t){const d=destFor(t);if(!d)return false;const o=origin(),
   document.getElementById('popWalk').onclick=()=>goThere(d);return true}
 function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={id:Date.now(),name:d.n,dest:d,path:r.path,m:r.m,gps:o.gps,from:o.xy.slice(),ok:r.ok};
   findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none';custText();custEl.style.display='flex';focus(S.step)}
-function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${c.m} m${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}${c.path&&mappedPart(c.path).length<c.path.length?' · dashed part not mapped':''}`}
+function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${udist(c.m)}${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}${c.path&&mappedPart(c.path).length<c.path.length?' · dashed part not mapped':''}`}
 document.getElementById('custX').onclick=()=>{S.custom=null;custEl.style.display='none';focus(S.step)};
 document.getElementById('lyFind').onclick=e=>{const on=findEl.style.display==='none';findEl.style.display=on?'flex':'none';e.currentTarget.setAttribute('aria-pressed',on);if(on){info.classList.remove('open');pop.style.display='none';closeLayers();fq.value='';showFind();setTimeout(()=>fq.focus(),50)}};
 document.getElementById('findX').onclick=()=>{findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')};
@@ -2270,14 +2273,18 @@ function showToast(i){lastDone=i;NUDGE=null;document.getElementById('toastU').te
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),9000)}
 /* the end of the day: a recap once every stop is done (also from the plan card) */
 const recapEl=document.getElementById('recap');
-function recapStats(){const by={ride:0,show:0,food:0,own:0},list=[];let m=0,first=null,last=null;
+/* walking inside a ride you finished (its line, the walk to the ride vehicle and the exit; never the ride itself), for the
+   day's walked total (Sergiy 2026-12-20). Queue paths aren't surveyed: an estimate from the ride's building size (pack rideWalk). */
+function rideWalkM(k){const st=STOPS[k],s=STEPS[k];if(!k||!st||!s||s.own||s.type==='show'||s.type==='food')return 0;
+  const b=stopBld({key:'s'+st.id+'|'+st.xy.join(','),xy:st.xy,name:String(s.short||'').replace(/<[^>]*>/g,'')});return PARKUNITS.rideWalk(b?polyArea(b.p):0,PACK.rideWalk)}
+function recapStats(){const by={ride:0,show:0,food:0,own:0},list=[];let m=0,inR=0,first=null,last=null;
   STEPS.forEach((s,k)=>{if(DONE[k]===undefined)return;const t=DONE[k];if(first===null||t<first)first=t;if(last===null||t>last)last=t;if(k===0)return;
-    if(s.own)by.own++;else if(s.type==='show')by.show++;else if(s.type==='food')by.food++;else by.ride++;if(LEGS[k-1])m+=LEGS[k-1].m;list.push({t,n:s.short})});
-  list.sort((a,b)=>a.t-b.t);return {by,m,first,last,list}}
+    if(s.own)by.own++;else if(s.type==='show')by.show++;else if(s.type==='food')by.food++;else{by.ride++;inR+=rideWalkM(k)}if(LEGS[k-1])m+=LEGS[k-1].m;list.push({t,n:s.short})});
+  list.sort((a,b)=>a.t-b.t);return {by,m:m+inR,paths:m,inRide:inR,first,last,list}}
 function openRecap(){const r=recapStats(),pr=dayProgress(),stat=(v,l)=>`<div class="rst"><b>${v}</b><span>${l}</span></div>`;
   let h=`<h2 id="recapH" tabindex="-1">${pr.d>=pr.n?'What a day!':'Your day so far'}</h2><p class="rsub">${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}${r.first!==null?` · ${fmt(r.first)} to ${fmt(r.last)}`:''}</p>`;
-  h+=`<div class="rgrid">${stat(r.by.ride,r.by.ride===1?'ride':'rides')}${stat(r.by.show,r.by.show===1?'show':'shows')}${stat((r.m/1000).toFixed(1),'km walked')}${stat(pr.d+'/'+pr.n,'stops')}</div>`;
-  h+=`<p class="snote">Walking is the mapped distance between your stops, an estimate. Saved on this phone only.</p>`;
+  h+=`<div class="rgrid">${stat(r.by.ride,r.by.ride===1?'ride':'rides')}${stat(r.by.show,r.by.show===1?'show':'shows')}${(()=>{const w=PARKUNITS.big(r.m,UNITS);return stat(w.v,w.u+' walked')})()}${stat(pr.d+'/'+pr.n,'stops')}</div>`;
+  h+=`<p class="snote">Walking: mapped paths between your stops${r.inRide?`, plus about ${udist(r.inRide)} through ride lines and exits (estimated)`:''}. Saved on this phone only.</p>`;
   if(r.list.length)h+=`<ol class="rlist">${r.list.map(x=>`<li><b>${fmt(x.t)}</b><span>${esc(x.n)}</span></li>`).join('')}</ol>`;
   h+=`<button type="button" id="recapNext" class="rnext">Plan another visit</button>`;
   document.getElementById('recapB').innerHTML=h;recapEl.hidden=false;info.classList.remove('open');toast.classList.remove('show');
@@ -2422,7 +2429,7 @@ function resumeFollow(){if(follow||!PAUSED||!S.gps||!inPark(S.gps.x,S.gps.y)||!m
 setInterval(resumeFollow,2000);
 locB.onclick=()=>{if(!('geolocation' in navigator)){say('This browser has no location support.');return}
   if(!window.isSecureContext){say('Location needs the https link of this map. Open it in Chrome from that link.');return}
-  if(watch!==null){quiet=false;if(S.gps&&inPark(S.gps.x,S.gps.y))toMe();else if(S.gps){wantMe=true;say(`You're about ${Math.round(Math.hypot(S.gps.x-GATE[0],S.gps.y-GATE[1])/100)/10} km from the park entrance.`);sayClear(5000)}else{wantMe=true;say('Finding you…')}return}
+  if(watch!==null){quiet=false;if(S.gps&&inPark(S.gps.x,S.gps.y))toMe();else if(S.gps){wantMe=true;say(`You're about ${udist(Math.hypot(S.gps.x-GATE[0],S.gps.y-GATE[1]))} from the park entrance.`);sayClear(5000)}else{wantMe=true;say('Finding you…')}return}
   quiet=false;wantMe=true;say('Finding you…');startWatch()};
 /* the screen stays on while the map is up and shows you in the park (Sergiy 2026-12-19: "keep screen on while in map
    view navigation"). Home, leaving the park, the app in the background or location off let it sleep again. In the app
@@ -2439,7 +2446,7 @@ function startWatch(auto){if(watch!==null||!('geolocation' in navigator))return;
   try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};try{lineWatch()}catch(e){}
     const inside=inPark(x,y);
     // far away: say it once, for a few seconds; it never comes back after that (Sergiy 2026-12-16: it kept returning)
-    if(!inside&&!FARSAID){FARSAID=SAYK+1;say(`You're about ${Math.round(Math.hypot(x-GATE[0],y-GATE[1])/100)/10} km from the park entrance.`);sayClear(5000)}else if(inside&&FARSAID===SAYK)say('');
+    if(!inside&&!FARSAID){FARSAID=SAYK+1;say(`You're about ${udist(Math.hypot(x-GATE[0],y-GATE[1]))} from the park entrance.`);sayClear(5000)}else if(inside&&FARSAID===SAYK)say('');
     if(wantMe&&(wantMe==='auto'?inGrounds(x,y):inside)){wantMe=false;toMe()}else if(follow&&inside&&!TW&&!ptrs.size)camOn(x,y);else resumeFollow();
     // in the park with Security still open on the map: show your first stop (its walk starts where you are)
     if(S.step===0&&ARRPICK!==VDAY.date&&arrivedIn()){ARRPICK=VDAY.date;const n=nextUndone();if(n>0)pick(n)}
@@ -2644,7 +2651,7 @@ function arLoop(){AR.raf=0;if(!AR.on)return;const now=performance.now();
 function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clientWidth,h=arC.clientHeight;if(arC.width!==Math.round(w*dpr)||arC.height!==Math.round(h*dpr)){arC.width=Math.round(w*dpr);arC.height=Math.round(h*dpr)}
   actx.setTransform(dpr,0,0,dpr,0,0);actx.clearRect(0,0,w,h);
   const g=S.gps,tg=arTarget(),word=document.getElementById('arWord'),arrow=document.getElementById('arArrow'),guide=document.getElementById('arGuide');
-  document.getElementById('arNote').textContent=`Approximate: the entrance marker uses GPS${g?` (±${Math.round(g.acc)} m)`:''} and the phone's compass, which can be 10 to 20° off near rides and metal. Buildings come from survey outlines. Watch where you walk. Camera images stay on this phone and are not saved.`;
+  document.getElementById('arNote').textContent=`Approximate: the entrance marker uses GPS${g?` (±${udist(g.acc)})`:''} and the phone's compass, which can be 10 to 20° off near rides and metal. Buildings come from survey outlines. Watch where you walk. Camera images stay on this phone and are not saved.`;
   const dest=document.getElementById('arDest');
   if(!g){dest.textContent=tg.name;document.getElementById('arTo').textContent='To '+tg.name;word.textContent='Finding you…';guide.style.visibility='hidden';return}
   if(!AR.axes){dest.textContent=tg.name;guide.style.visibility='hidden';word.textContent='Reading the compass…';if(Date.now()-AR.t0>3000)arHint('No compass reading. Wave the phone in a figure 8, then hold it up.');return}
@@ -2661,11 +2668,11 @@ function arDraw(now){const dpr=Math.min(2,window.devicePixelRatio||1),w=arC.clie
   arMark(g,tg,left,E,ax,f,w,h);
   const ang=ARVIEW.turnAngle(ax,look);guide.style.visibility='visible';arrow.style.transform=`rotate(${Math.round(ang)}deg)`;
   const there=left<15;word.textContent=there?'You are there':left<40?'Entrance ahead':ARVIEW.turnWord(ang);guide.classList.toggle('there',there);guide.classList.toggle('idle',!!AR.idle);
-  const dist=left>=1000?(left/1000).toFixed(1)+' km':left+' m';
+  const dist=udist(left);
   dest.textContent=there?tg.name:inside?`${tg.name} · ${dist} · ${Math.max(1,Math.ceil(left/65))} min`:`${tg.name} · ${dist}`;
   document.getElementById('arTo').textContent=there?`You're at ${tg.name}`:inside?`To ${tg.name}: ${dist} · about ${Math.max(1,Math.ceil(left/65))} min walk`:`${tg.name} is ${dist} away. Turn until the marker shows; the arrow follows the walkways once you're inside.`;
   arMini(now,g,tg,ARVIEW.headingDeg(ax),inside);
-  arHint(ax.fwd[2]<-0.8?'Raise the phone to look ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':AR.mk.weak?`GPS is weak (±${Math.round(g.acc)} m), so the marker is rough. Follow the arrow and the mini map.`:'')}
+  arHint(ax.fwd[2]<-0.8?'Raise the phone to look ahead':ax.fwd[2]>0.45?'Tilt the phone down a little':AR.mk.weak?`GPS is weak (±${udist(g.acc)}), so the marker is rough. Follow the arrow and the mini map.`:'')}
 /* The stop's entrance, marked where the camera sees it (Sergiy 2026-12-20, replacing the line on the ground): a pin in the
    stop's colour with its icon, standing on a short beam over the entrance, and a chip "Entrance · 120 m". It is placed by
    direction (GPS + compass), so it stays on target far better than a ground line. When survey building outlines stand
@@ -2689,7 +2696,7 @@ function arMark(g,tg,left,E,ax,f,w,h){const mk=AR.mk||(AR.mk={key:'',hid:false,w
   actx.beginPath();actx.arc(x,cy,r-3,0,7);actx.fillStyle=col;actx.fill();
   const im=mkIcon(S.custom?'place':capKind(S.step));if(im.complete&&im.naturalWidth)actx.drawImage(im,x-r*0.62,cy-r*0.62,r*1.24,r*1.24);
   // the chip above it
-  const dist=left>=1000?(left/1000).toFixed(1)+' km':left+' m',label=(mk.hid?'Behind buildings':'Entrance')+' · '+dist;
+  const dist=udist(left),label=(mk.hid?'Behind buildings':'Entrance')+' · '+dist;
   actx.font='600 14px -apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';const tw=actx.measureText(label).width+22,ty=cy-r-34;
   actx.fillStyle='rgba(10,15,36,.78)';actx.beginPath();actx.roundRect?actx.roundRect(x-tw/2,ty,tw,26,13):actx.rect(x-tw/2,ty,tw,26);actx.fill();
   actx.fillStyle='#fff';actx.textAlign='center';actx.textBaseline='middle';actx.fillText(label,x,ty+13.5);actx.restore()}
@@ -3214,7 +3221,7 @@ function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={rideWalkM,recapStats,get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>

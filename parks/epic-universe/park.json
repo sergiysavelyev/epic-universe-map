@@ -36,6 +36,10 @@
     "note": "Posted hours for 2026-12-19, used as a stand-in for other dates when the live schedule is not available. Check the park app that morning.",
     "date": "2026-12-19"
   },
+  "rideWalk": {
+    "_about": "Walking inside a ride for the day's walked total: the line, the walk to the ride vehicle and the exit, never the ride itself. Queue paths are not surveyed, so it is an estimate: k x the square root of the ride building's floor area (OSM outline), between min and max metres; outdoor = a ride with no building of its own.",
+    "k": 2.5, "min": 60, "max": 500, "outdoor": 150
+  },
   "mobileOrder": {
     "app": "Universal Orlando Resort app",
     "prepare": "Prepare My Order",
@@ -320,7 +324,7 @@
         "title": "Ride Share drop-off to security",
         "short": "Security",
         "desc": "Rideshare and drop-off cars use the Ride Share area at the front of the parking complex. It is mapped from OpenStreetMap, so follow the drop-off signs if the loop has moved. Follow the red route to the security tents, then wait by the Chronos gate. The park opens at {open}.",
-        "meta": "Walk ~{min} min, about {m} m from the Ride Share area · doors open {open}",
+        "meta": "Walk ~{min} min, about {m} from the Ride Share area · doors open {open}",
         "cue": "The security tents and ticket scanners, then the tall gold Chronos tower ahead.",
         "walk": 7
       },

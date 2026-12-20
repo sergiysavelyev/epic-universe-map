@@ -32,7 +32,7 @@ async def main():
                 await pg.click('#lySetup');await mday(pg,'arrive');await pg.click('label.sopt:has(input[name="arr"][value="rideshare"])');await pg.evaluate(GO);await pg.wait_for_timeout(1500)
                 meta=await pg.evaluate("__map.STEPS[0].meta");print('rideshare meta:',meta)
                 import re
-                check(bool(re.search(r'about \d+ m from the Ride Share area',meta)),'rideshare: walk measured from the mapped Ride Share area')
+                check(bool(re.search(r'about [\d.]+ (m|ft|km|mi) from the Ride Share area',meta)),'rideshare: walk measured from the mapped Ride Share area')
                 await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(800)
                 await pg.screenshot(path='picker_iphone_rideshare.png')
                 check(not errs,f'{name}: no page errors {errs[:3]}')
