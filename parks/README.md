@@ -16,3 +16,5 @@ Every park is a folder here; the app, the planner and the 3D generator hold noth
 - `extraHours`: `rides` or `lands` = what is open then; `match` = the name the schedule uses for these hours.
 - `attractions.json`: `hours` (`from`, `until`, a time or `sunset-55`) for what closes before the park; on the day the live feed's hours win. `times` = usual show times. `liveName` = the feed's name when it differs. `noun` (`trail`, `meet`) and `icon` for what isn't a ride. `pick: false` = not ticked to begin with.
 - `mapLook`: palette and label tweaks for one park's map.
+- `attractions[].icon`: a glyph from `src/core/icons.js` when the ride is not a coaster (`safari`, `boat`, `train`, `show`).
+- `places.json` `approx`: park-listed places OSM has no point for, such as stroller rental (`k: b`), with sources and a check date.

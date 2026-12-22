@@ -40,6 +40,34 @@ const PARKPASS = (function () {
     return normalize(pack, { on: pass.on, at });
   }
 
+  /* The return times still to use of the pass that covers this attraction, without its own: { product, ahead, held, full }.
+   * used(id) = true for a booking that no longer takes a slot (ride done, or its window is over). Each booked pass counts
+   * only its own rides. null when no booked pass covers it. */
+  function slots(pack, pass, id, used) {
+    const p = covers(pack, pass, id); if (!p || p.kind !== 'booked') return null;
+    const ahead = p.ahead || 1, held = Object.keys(pass.at || {}).filter(x => x !== id && p.rides.includes(x) && okMin(pass.at[x]) && !(used && used(x))).length;
+    return { product: p, ahead, held, full: held >= ahead };
+  }
+  /* A typed return time as a time the pass can be used: a morning time from before the park opens that fits 12 hours later
+   * was meant as PM (a phone's clock starts at AM). null when the park is closed then. */
+  function clock(min, open, close) {
+    if (!okMin(min)) return null; const inside = m => m >= open && m < close;
+    return inside(min) ? min : min < 720 && inside(min + 720) ? min + 720 : null;
+  }
+  /* Enter a return time. o: { open, close, used }. Returns { pass, why }: why = null (entered), 'closed' (the park is not
+   * open then) or 'full' (as many are booked as the pass holds at once); the pass is unchanged in both. */
+  function book(pack, pass, id, min, o) {
+    const s = slots(pack, pass, id, o && o.used); if (!s) return { pass, why: null };
+    const t = clock(min, o.open, o.close); if (t === null) return { pass, why: 'closed' };
+    if (s.full && !okMin((pass.at || {})[id])) return { pass, why: 'full' };
+    return { pass: setAt(pack, pass, id, t), why: null };
+  }
+  // return times saved before the park's hours were checked: put right where PM was meant, else left out
+  function tidy(pack, pass, open, close) {
+    const at = {}; for (const id of Object.keys((pass && pass.at) || {})) { const t = clock(pass.at[id], open, close); if (t !== null) at[id] = t; else if (pass.at[id] >= open) at[id] = pass.at[id]; }
+    return normalize(pack, { on: (pass && pass.on) || [], at });
+  }
+
   /* How the visitor's passes change one attraction: { product, kind: 'anytime'|'booked', line, win: [from, to] } or null
    * (the regular line; also for a covered ride with no return time booked yet). */
   function state(pack, pass, id) {
@@ -88,6 +116,6 @@ const PARKPASS = (function () {
     return { days, stay, at: L.bookAt || '', date: stay || isNaN(d) ? null : d.toISOString().slice(0, 10) };
   }
 
-  return { has, products, covers, normalize, toggle, setAt, state, suggest, windowFor, soldOut, bookFrom };
+  return { has, products, covers, normalize, toggle, setAt, slots, clock, book, tidy, state, suggest, windowFor, soldOut, bookFrom };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKPASS;

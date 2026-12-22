@@ -1315,11 +1315,18 @@ def surface(ring, height_at, step, keep=()):
 def mountain(M, ring, mt, seed=1):
     """Rock massif on a building outline (pack special mountain). peaks: [x, y, top, spread, sharpness]; edge: height at the outline;
     snow: height where the snow line starts; rock colours from low to high; step: size of the facets in metres."""
-    pk = [(*B(q[0], q[1]), q[2], q[3], q[4] if len(q) > 4 else 1.35) for q in mt['peaks']]; low = mt.get('edge', 6); ru = mt.get('rough', 2.2)
+    pk = [(*B(q[0], q[1]), q[2], q[3], q[4] if len(q) > 4 else 1.35) for q in mt['peaks']]; low = mt.get('edge', 6); ru = mt.get('rough', 2.2); cl = mt.get('columns')
     def hz(x, y):
         d_ = min(seg_dist((x, y), ring[i - 1], ring[i]) for i in range(len(ring))); t = 0.0
         for px, py, top, sp_, pw in pk: t = max(t, top * max(0.0, 1 - math.dist((x, y), (px, py)) / sp_) ** pw)
         k = min(1.0, d_ / 5); base_ = low * (1 + .55 * rough(x, y, 19, seed))
+        if cl:   # columns: the height jumps from one rock column to the next, so the sides stand upright
+            gx, gy = x / cl[0], y / cl[0]; bx, by, bd = 0, 0, 9e9
+            for ix in range(math.floor(gx) - 1, math.floor(gx) + 2):
+                for iy in range(math.floor(gy) - 1, math.floor(gy) + 2):
+                    q_ = random.Random(ix * 7919 + iy * 104729 + seed); e_ = (ix + q_.random() - gx) ** 2 + (iy + q_.random() - gy) ** 2
+                    if e_ < bd: bd = e_; bx = q_.random()
+            return max(1.5, base_ + max(0, t - base_) * (.45 + .55 * k) + cl[1] * (bx - .35))
         return max(1.5, base_ * (1 - k * .15) + max(0, t - base_) * (.35 + .65 * k) + ru * k * (rough(x, y, 9, seed) + .6 * rough(x, y, 4.3, seed + 3)) * (0.4 if any(math.dist((x, y), q[:2]) < 2 for q in pk) else 1))
     vs, tr, ed = surface(ring, hz, mt.get('step', 3.2), [q[:2] for q in pk]); cols = [hexc(c) for c in mt['rock']]; sn = mt.get('snow'); hi = max(q[2] for q in pk); rr = random.Random(seed)
     def tone(tri):
@@ -1362,21 +1369,72 @@ def great_tree(M, ring, gt, seed=1):
             for f in bm.faces:
                 q = [(x + v.co.x * r_ * j[v], y + v.co.y * r_ * j[v], min(H, z + v.co.z * r_ * .62 * j[v])) for v in f.verts]; M.face(q, mul(c, .72 + .34 * (f.calc_center_median().z + 1) / 2 + rr.uniform(-.05, .05)), tuple(f.normal))
             bm.free()
-def hanging_rock(M, ring, hr, seed=1):
-    """A rock mass held up in the air over a mapped roof outline (pack canopy style rock): green on top, tapering underneath,
-    with roots trailing down. z: height of its rim, up: how far it rises, down: how far it hangs, root: how many roots reach the ground."""
-    z = hr.get('z', 12); up = hr.get('up', 7); dn = hr.get('down', 6); rock = hexc(hr.get('rock', '#7d8076')); green = hexc(hr.get('green', '#5f8a4a')); rr = random.Random(seed); n = len(ring); a_ = math.sqrt(area(ring)); step = max(1.6, min(4, a_ / 6))
-    k_ = min(1.4, max(.45, a_ / 16)); up *= k_; dn *= k_
-    dd = lambda x, y: min(seg_dist((x, y), ring[i - 1], ring[i]) for i in range(n)); reach = max(1.5, a_ * .28)
-    top = lambda x, y: z + up * min(1, dd(x, y) / reach) ** .7 * (1 + .35 * rough(x, y, 10, seed)); bot = lambda x, y: z - dn * min(1, dd(x, y) / reach) ** .9 * (1 + .4 * rough(x, y, 8, seed + 2))
-    for fn, want in ((top, 1), (bot, -1)):
-        vs, tri, ed = surface(ring, lambda x, y: fn(x, y) if dd(x, y) > .05 else z, step)
-        for f in tri:
-            t = [vs[i] for i in f]; u = [t[1][i] - t[0][i] for i in range(3)]; w = [t[2][i] - t[0][i] for i in range(3)]; nz = abs(u[0] * w[1] - u[1] * w[0]); nn = math.sqrt((u[1] * w[2] - u[2] * w[1]) ** 2 + (u[2] * w[0] - u[0] * w[2]) ** 2 + nz * nz) or 1
-            M.face(t, mul(mix(rock, green, .85 if nz / nn > .62 and rr.random() < .85 else .12) if want > 0 else mul(rock, .78), rr.uniform(.88, 1.08)), (0, 0, want))
-    for i in range(hr.get('roots', 4)):
-        q = ring[(i * max(1, n // max(1, hr.get('roots', 4)))) % n]; cx = sum(v[0] for v in ring) / n; cy = sum(v[1] for v in ring) / n; p0 = (q[0] + (cx - q[0]) * .25, q[1] + (cy - q[1]) * .25)
-        g = (q[0] + (q[0] - cx) * .12, q[1] + (q[1] - cy) * .12); limb(M, (*p0, z - .5), ((p0[0] + g[0]) / 2, (p0[1] + g[1]) / 2, z * .45), .34, .26, hexc(hr.get('root', '#6b6a55')), 5); limb(M, ((p0[0] + g[0]) / 2, (p0[1] + g[1]) / 2, z * .45), (*g, .1), .26, .4, hexc(hr.get('root', '#6b6a55')), 5)
+def ray_out(ring, c, a):
+    """Distance from c to the ring in direction a (the farthest crossing)."""
+    dx, dy = math.cos(a), math.sin(a); best = 0.0
+    for p, q in zip(ring, ring[1:] + ring[:1]):
+        ex, ey = q[0] - p[0], q[1] - p[1]; den = dx * ey - dy * ex
+        if abs(den) < 1e-9: continue
+        t = ((p[0] - c[0]) * ey - (p[1] - c[1]) * ex) / den; u = ((p[0] - c[0]) * dy - (p[1] - c[1]) * dx) / den
+        if t > 0 and -1e-6 <= u <= 1 + 1e-6: best = max(best, t)
+    return best
+def moss_ball(M, x, y, z, r, col, rr):
+    """Low clump of green on top of a rock."""
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=1, radius=1); j = {v: 1 + rr.uniform(-.2, .2) for v in bm.verts}
+    for f in bm.faces:
+        if f.calc_center_median().z > -.45: M.face([(x + v.co.x * r * j[v], y + v.co.y * r * j[v], z + v.co.z * r * .6 * j[v]) for v in f.verts], mul(col, .74 + .3 * (f.calc_center_median().z + 1) / 2 + rr.uniform(-.06, .06)), tuple(f.normal))
+    bm.free()
+def rock_mass(M, reach, c, z0, zw, z1, foot, cols, green, seed=1, seg=16, moss=5, drip=0, root='#4f4232'):
+    """One faceted rock, widest at zw and tapering to a narrow foot at z0 (it floats when z0 is in the air): upright ribs of
+    rock, green over the top and hanging a little way down its sides. reach(angle) = half width at its widest."""
+    rr = random.Random(seed); an = [2 * math.pi * k / seg for k in range(seg)]; rib = [1 + rr.uniform(-.17, .05) for _ in an]; tone = [cols[rr.randrange(len(cols))] for _ in an]; H = z1 - z0; lo = zw - z0; hi = z1 - zw
+    lev = [(z0, foot), (z0 + lo * .3, foot + (1 - foot) * .42), (z0 + lo * .68, foot + (1 - foot) * .8), (zw, 1.0), (zw + hi * .4, .98), (zw + hi * .78, .9), (z1 - hi * .05, .66)]
+    rg = []
+    for li, (z, k) in enumerate(lev):
+        rg.append([(c[0] + math.cos(a) * reach(a) * k * r_ * (1 + rr.uniform(-.06, .06)), c[1] + math.sin(a) * reach(a) * k * r_ * (1 + rr.uniform(-.06, .06)), z + (rr.uniform(-.05, .05) * H if 0 < li < len(lev) else (rr.uniform(-.09, .02) * H if li == 0 and z0 > 1 else 0))) for a, r_ in zip(an, rib)])
+    for li, (A_, C_) in enumerate(zip(rg, rg[1:])):
+        for i in range(seg):
+            j = (i + 1) % seg; o = (math.cos(an[i] + math.pi / seg), math.sin(an[i] + math.pi / seg), -.4 if li < 3 else .25)
+            t = (li + .5) / (len(lev) - 1); c1 = mul(tone[i], (.8 + .32 * t) * rr.uniform(.9, 1.08))
+            for tri in ((A_[i], A_[j], C_[j]), (A_[i], C_[j], C_[i])):
+                g_ = li == 5 and rr.random() < .8 or li == 4 and rr.random() < .42 or li == 3 and rr.random() < .14
+                M.face(tri, mul(green, rr.uniform(.78, 1.05)) if g_ else mul(c1, rr.uniform(.95, 1.05)), o)
+    tc = (c[0], c[1], z1); bc = (c[0], c[1], z0 - (H * .05 if z0 > 1 else 0))
+    for i in range(seg):
+        j = (i + 1) % seg; M.face((rg[-1][i], rg[-1][j], tc), mul(green, rr.uniform(.85, 1.08)), (0, 0, 1))
+        if z0 > 1: M.face((rg[0][i], rg[0][j], bc), mul(tone[i], .55), (0, 0, -1))
+    for k in range(moss):
+        a = rr.uniform(0, 6.283); d = reach(a) * rr.uniform(.2, .68); q = min(1, d / reach(a) / .84); moss_ball(M, c[0] + math.cos(a) * d, c[1] + math.sin(a) * d, z1 - hi * (.02 + .24 * q ** 3), max(.7, reach(a) * rr.uniform(.2, .34)), mul(green, rr.uniform(.85, 1.15)), rr)
+    for k in range(drip):   # thin roots hanging free from the underside, never to the ground
+        a = 2 * math.pi * (k + rr.uniform(-.3, .3)) / drip; d = reach(a) * rr.uniform(.5, .9); z = z0 + lo * rr.uniform(.35, .6); L_ = min(z - 5, H * rr.uniform(.14, .34))
+        if L_ > 1: p = (c[0] + math.cos(a) * d, c[1] + math.sin(a) * d); limb(M, (*p, z + 1), (p[0] * .98 + c[0] * .02, p[1] * .98 + c[1] * .02, z - L_), .17, .05, hexc(root), 3)
+def rock_roof(M, ring, rk, pal, seed=1):
+    """Rockwork over a mapped roof outline (pack special rock): one main rock as wide as the outline and smaller ones leaning on it.
+    z: [foot, widest, top]; foot: its width at the bottom (share of the outline); knobs: smaller rocks. Heights are estimates."""
+    n = len(ring); a_ = area(ring); c = (sum((ring[i][0] + ring[(i + 1) % n][0]) * (ring[i][0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * ring[i][1]) for i in range(n)), sum((ring[i][1] + ring[(i + 1) % n][1]) * (ring[i][0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * ring[i][1]) for i in range(n))); k_ = 6 * sum(ring[i][0] * ring[(i + 1) % n][1] - ring[(i + 1) % n][0] * ring[i][1] for i in range(n)) / 2; c = (c[0] / k_, c[1] / k_)
+    cols = [hexc(q) for q in rk.get('colors', pal['colors'])]; green = hexc(rk.get('green', pal['green'])); z0, zw, z1 = rk['z']; rr = random.Random(seed * 13 + 5)
+    reach = lambda a: max(.6, ray_out(ring, c, a)); rock_mass(M, reach, c, z0, zw, z1, rk.get('foot', .3), cols, green, seed, rk.get('seg', 16), rk.get('moss', 5), rk.get('drip', 0), pal.get('root', '#4f4232'))
+    nk = rk.get('knobs', 0)
+    for i in range(nk):
+        a = 2 * math.pi * (i + rr.uniform(-.2, .2)) / nk + rk.get('turn', .6); R_ = reach(a); r_ = R_ * rr.uniform(.26, .4); q = (c[0] + math.cos(a) * (R_ - r_ * .8), c[1] + math.sin(a) * (R_ - r_ * .8)); H = z1 - z0; t = z1 + H * rr.uniform(-.2, .1); h_ = H * rr.uniform(.3, .46)
+        rock_mass(M, lambda b, r_=r_: r_, q, max(z0 + 1.2, t - h_), t - h_ * .45, t, .3, cols, green, seed * 7 + i, 8, 1, 0)
+def cliff(M, ring, so, pal):
+    """Rock front on a mapped roof outline (pack special mountain + pillars): the massif with upright pillars of rock along it.
+    pillars: [x, y, half width, top]; spots and heights are estimates."""
+    mountain(M, ring, so['mountain'], 3); cols = [hexc(q) for q in pal['colors']]; green = hexc(pal['green'])
+    for i, q in enumerate(so.get('pillars', [])):
+        x, y = B(q[0], q[1]); rock_mass(M, lambda a, w=q[2], i=i: w * (1 + .3 * math.cos(2 * a + i * 1.3)), (x, y), 0, q[3] * .62, q[3], .85, cols, green, 40 + i, 9, 1 + i % 2, 0)
+def vines(M, sets, col, green):
+    """Bundles of thick twisted roots between rocks (pack `vines`): [x, y, z, x, y, z, sag, how many, radius, spread]. They swoop from
+    one rock to the next or down a rock to the garden; sag < 0 arches up. Spots and shapes are illustrative."""
+    for i, v in enumerate(sets):
+        rr = random.Random(i * 31 + 7); a = (*B(v[0], v[1]), v[2]); b = (*B(v[3], v[4]), v[5]); L_ = math.dist(a[:2], b[:2]) or 1; nx, ny = -(b[1] - a[1]) / L_, (b[0] - a[0]) / L_
+        for k in range(v[7]):
+            o0, o1, om = (rr.uniform(-1, 1) * v[9] for _ in range(3)); dz = rr.uniform(-.5, .5) * v[9]; sg = v[6] * rr.uniform(.55, 1.25); r0 = v[8] * rr.uniform(.55, 1.2); pts = []; N = 7; ph = rr.uniform(0, 6.283)
+            for m in range(N + 1):
+                t = m / N; w = 4 * t * (1 - t); off = o0 * (1 - t) + o1 * t + om * w * .7 + .35 * v[9] * math.sin(ph + t * 7) * w
+                pts.append((a[0] + (b[0] - a[0]) * t + nx * off, a[1] + (b[1] - a[1]) * t + ny * off, max(.05, a[2] + (b[2] - a[2]) * t - sg * w + dz * (1 - abs(2 * t - 1)))))
+            for m, (p, q) in enumerate(zip(pts, pts[1:])): limb(M, p, q, r0 * (1.15 - .5 * abs(2 * m / N - 1) ** 2 * .6), r0 * (1.15 - .5 * abs(2 * (m + 1) / N - 1) ** 2 * .6), mul(green if rr.random() < .22 else col, rr.uniform(.8, 1.15)), 4)
 
 def props():
     """Pack props: set pieces at an entrance or beside a walk. at = map x, y; face = the way the front looks (map directions)."""
@@ -1384,6 +1442,8 @@ def props():
     for p in MODEL.get('props', []):
         x, y = B(*p['at']); fc = p.get('face', [0, 1]); L = facing(M, x, y, (fc[0], -fc[1]))
         for q in p['parts']: part(L, q)
+    vn = MODEL.get('vines')
+    if vn: V_ = Mesh(); vines(V_, vn['sets'], hexc(vn['color']), hexc(vn['green'])); [waterfall(V_, *B(w[0], w[1]), w[2], .1, w[3], w[4], hexc('#bfe6f2'), hexc('#f2fbff')) for w in vn.get('falls', [])]; V_.finish('R_vines', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
     if MODEL.get('props'): M.finish('R_props', [MATS['MAT_building']], {'nm': ''}, CB)
     # spinning rides: the part that turns is its own object; the app turns it about its axis while the map is moving
     for i, r in enumerate(MODEL.get('spinRides', [])):
@@ -1981,8 +2041,10 @@ for f in F:
             x, y = B(d[0], d[1]); rib_dome(M, x, y, d[2], d[3], hexc(sp_.get('glass', '#5a7fd0')), hexc(sp_.get('rib', '#c9a24a')), hexc(sp_.get('base', '#f1ece2')), ribs=d[4] if len(d) > 4 else 16)
         M.finish('R_carousel', [MATS['MAT_dome'], MATS['MAT_building']], {'nm': f['n']}, CB, ao=False)
         continue
-    if (pal.get('canopy') or {}).get('style') == 'rock':
-        M = Mesh(); o_ = SP.get(skey(f), {}).get('hang', {}); hanging_rock(M, p, dict(pal['canopy'], **o_), len(f['p'])); M.finish('R_rock', [MATS['MAT_building']], {'nm': f['n']}, CB, ao=False); continue
+    so = SP.get(skey(f), {})
+    if so.get('canopy'): pal = dict(pal, canopy=so['canopy'])
+    if so.get('rock') or so.get('mountain'):
+        M = Mesh(); (cliff(M, p, so, pal['rockwork']) if so.get('mountain') else rock_roof(M, p, so['rock'], pal['rockwork'], len(f['p']))); M.finish('R_rock', [MATS['MAT_building']], {'nm': f['n']}, CB, ao=False); continue
     M = Mesh(); cn = pal.get('canopy') or {}; zc = cn.get('h', 6.0); fas = hexc(cn['trim']) if 'trim' in cn else tc
     # canopy: 0.4 m deck with a trim fascia; pack canopy can colour it, raise its middle (rise) and add corner pillars
     for i in range(n):

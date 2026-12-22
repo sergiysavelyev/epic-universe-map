@@ -15,7 +15,7 @@
    "title": "Avatar Flight of Passage",
    "short": "Flight of Passage",
    "desc": "The longest line in the park, so go first or buy a Single Pass. From the front, cross the bridge to Discovery Island and turn left for Pandora. 44 in minimum. A flying simulator with a big screen: skip it if those make you queasy.",
-   "cue": "The path at the far end of Pandora, under the floating rocks."
+   "cue": "Under the floating rocks in the middle of Pandora, to the right of Na'vi River Journey."
   },
   {
    "id": "navi",
@@ -24,8 +24,8 @@
    "badge": "Lightning Lane",
    "title": "Na'vi River Journey",
    "short": "Na'vi River",
-   "desc": "A calm boat ride through a glowing forest, next door to Flight of Passage. Any height.",
-   "cue": "The low cave entrance beside the floating rocks."
+   "desc": "A calm boat ride through a glowing forest, in the far left corner of Pandora. Any height.",
+   "cue": "The woven shelters at the far left of Pandora, left of Flight of Passage."
   },
   {
    "id": "safari",

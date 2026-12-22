@@ -289,16 +289,24 @@
     "wood": 0.4
    },
    "canopy": {
-    "style": "rock",
-    "z": 13,
-    "up": 8,
-    "down": 7,
-    "rock": "#7c8278",
-    "green": "#4f8656",
-    "root": "#6d6a54",
-    "roots": 4
+    "h": 5.2,
+    "roof": "#8a6a48",
+    "trim": "#6b5238",
+    "rise": 1.8,
+    "post": "#5f4a35"
    },
-   "lowWall": "#7f8576"
+   "lowWall": "#7f8576",
+   "rockwork": {
+    "colors": [
+     "#c29d74",
+     "#a98a69",
+     "#b5a490",
+     "#988672",
+     "#cdb08a"
+    ],
+    "green": "#457539",
+    "root": "#4f4232"
+   }
   },
   "Africa": {
    "name": "Africa",
@@ -562,7 +570,8 @@
    "facade": {}
   },
   "Avatar Flight of Passage": {
-   "facade": {}
+   "facade": {},
+   "noTrim": true
   },
   "Satu'li Canteen": {
    "wall": "#9aa39c",
@@ -580,21 +589,282 @@
    "roofMax": 4000
   },
   "@230,844": {
-   "_about": "The long mapped roof along the queue: the tallest rock mass of the valley.",
-   "hang": {
-    "z": 15,
-    "up": 11,
-    "down": 7,
-    "roots": 9
+   "_about": "The mapped roof along the queue: the cliff in front of the ride building. Upright rock columns; heights are estimates.",
+   "mountain": {
+    "edge": 11,
+    "columns": [
+     4.6,
+     10
+    ],
+    "step": 2.2,
+    "peaks": [
+     [
+      296,
+      866,
+      21,
+      30,
+      0.4
+     ],
+     [
+      262,
+      858,
+      17,
+      30,
+      0.4
+     ]
+    ],
+    "rock": [
+     "#8f7a62",
+     "#b08f6b",
+     "#c29d74",
+     "#b5a490"
+    ],
+    "moss": "#457539",
+    "mossTop": 40
+   },
+   "pillars": [
+    [
+     335,
+     893,
+     3.2,
+     15
+    ],
+    [
+     329,
+     884,
+     2.8,
+     13
+    ],
+    [
+     321,
+     878,
+     3.2,
+     16
+    ],
+    [
+     313,
+     871,
+     3,
+     19
+    ],
+    [
+     308,
+     861,
+     3.8,
+     29
+    ],
+    [
+     300,
+     856,
+     3,
+     21
+    ],
+    [
+     291,
+     852,
+     3.6,
+     26
+    ],
+    [
+     281,
+     853,
+     3,
+     19
+    ],
+    [
+     272,
+     854,
+     3.8,
+     25
+    ],
+    [
+     262,
+     856,
+     3,
+     20
+    ],
+    [
+     249,
+     854,
+     3.4,
+     22
+    ],
+    [
+     238,
+     851,
+     3,
+     17
+    ]
+   ]
+  },
+  "@327,862": {
+   "_about": "The main floating mountain. Published height 156 ft (48 m) for the range; its shape is an estimate.",
+   "rock": {
+    "z": [
+     17,
+     32,
+     44
+    ],
+    "foot": 0.27,
+    "knobs": 6,
+    "seg": 20,
+    "moss": 11,
+    "drip": 12
    }
   },
-  "@336,914": {
-   "hang": {
-    "z": 12,
-    "up": 9,
-    "down": 6,
-    "roots": 5
+  "@320,833": {
+   "rock": {
+    "z": [
+     14,
+     22,
+     29
+    ],
+    "foot": 0.28,
+    "knobs": 3,
+    "moss": 5,
+    "drip": 7
+   }
+  },
+  "@313,825": {
+   "rock": {
+    "z": [
+     0,
+     15,
+     25
+    ],
+    "foot": 0.5,
+    "knobs": 5,
+    "seg": 18,
+    "moss": 8,
+    "drip": 0,
+    "turn": 1.4
+   }
+  },
+  "@330,834": {
+   "rock": {
+    "z": [
+     13,
+     18,
+     23
+    ],
+    "foot": 0.3,
+    "knobs": 2,
+    "seg": 12,
+    "moss": 4,
+    "drip": 5
+   }
+  },
+  "@337,823": {
+   "rock": {
+    "z": [
+     0,
+     2.5,
+     5.5
+    ],
+    "foot": 0.95,
+    "seg": 10,
+    "moss": 3
    }
   }
+ },
+ "vines": {
+  "_about": "Thick root bundles that tie the floating rocks to the cliff and to each other; illustrative. [x, y, z, x, y, z, sag, how many, radius, spread]. falls: x, y, width, top, way it faces.",
+  "color": "#54432f",
+  "green": "#5a7a3e",
+  "sets": [
+   [
+    326,
+    884,
+    14,
+    333,
+    864,
+    25,
+    4,
+    14,
+    0.55,
+    4.6
+   ],
+   [
+    317,
+    877,
+    17,
+    325,
+    858,
+    28,
+    4,
+    10,
+    0.5,
+    3.6
+   ],
+   [
+    338,
+    888,
+    12,
+    341,
+    861,
+    25,
+    3,
+    9,
+    0.5,
+    3
+   ],
+   [
+    330,
+    850,
+    26,
+    323,
+    839,
+    20,
+    5,
+    12,
+    0.48,
+    3.4
+   ],
+   [
+    337,
+    850,
+    28,
+    333,
+    833,
+    18,
+    6,
+    9,
+    0.42,
+    2.6
+   ],
+   [
+    322,
+    834,
+    20,
+    317,
+    824,
+    17,
+    4,
+    10,
+    0.48,
+    3.4
+   ],
+   [
+    328,
+    830,
+    18,
+    320,
+    822,
+    15,
+    4,
+    8,
+    0.4,
+    2.4
+   ]
+  ],
+  "falls": [
+   [
+    335,
+    825.4,
+    1.8,
+    15,
+    90
+   ]
+  ]
  }
 }

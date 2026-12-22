@@ -76,3 +76,21 @@ test('sold out on a date comes from the published schedule', () => {
   assert.equal(L.soldOut(p, s, '2026-12-25'), false); assert.equal(L.soldOut({ scheduleName: 'Pass B' }, s, '2026-12-25'), true);
   assert.equal(L.soldOut(p, s, '2026-12-26'), true); assert.equal(L.soldOut(p, s, '2026-12-27'), false); assert.equal(L.soldOut({}, s, '2026-12-25'), false);
 });
+
+test('a pass holds only so many return times at once; a used one frees its place', () => {
+  const four = { lineSkip: { products: [{ id: 'multi', kind: 'booked', ahead: 3, rides: ['a', 'b', 'c', 'd'] }, { id: 'single', kind: 'booked', ahead: 1, rides: ['x'] }] } }, H = { open: 480, close: 1200 };
+  let p = { on: ['multi', 'single'], at: {} };
+  for (const id of ['a', 'b', 'c', 'x']) { const r = L.book(four, p, id, 600, H); assert.equal(r.why, null, id); p = r.pass; }   // the single pass has a place of its own
+  const no = L.book(four, p, 'd', 900, H); assert.equal(no.why, 'full'); assert.deepEqual(no.pass, p);
+  assert.equal(L.slots(four, p, 'd').full, true);
+  assert.equal(L.book(four, p, 'b', 700, H).pass.at.b, 700);   // changing one that is booked is fine
+  assert.equal(L.book(four, p, 'd', 900, Object.assign({ used: id => id === 'a' }, H)).pass.at.d, 900);
+});
+
+test('return times only while the park is open; a morning slip becomes the afternoon', () => {
+  assert.equal(L.clock(110, 480, 1200), 830); assert.equal(L.clock(660, 480, 1200), 660);   // 1:50 AM -> 1:50 PM
+  assert.equal(L.clock(1230, 480, 1200), null); assert.equal(L.clock(470, 480, 1080), null);
+  const pk = { lineSkip: { products: [{ id: 'multi', kind: 'booked', ahead: 3, rides: ['a', 'b'] }] } };
+  assert.equal(L.book(pk, { on: ['multi'], at: {} }, 'a', 1300, { open: 480, close: 1200 }).why, 'closed');
+  assert.deepEqual(L.tidy(pk, { on: ['multi'], at: { a: 150, b: 660 } }, 480, 1200).at, { a: 870, b: 660 });
+});

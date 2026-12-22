@@ -1,0 +1,22 @@
+{
+ "_about": "Places the park lists that OpenStreetMap has no point for. approx entries are labelled approximate in the app.",
+ "names": {},
+ "approx": [
+  {
+   "n": "Stroller & wheelchair rental",
+   "k": "b",
+   "xy": [
+    549,
+    825
+   ],
+   "where": "at Garden Gate Gifts, on the right after the entrance and before The Oasis",
+   "sources": [
+    "https://disneyworld.disney.go.com/guest-services/stroller-rentals/",
+    "https://disneyworld.disney.go.com/guest-services/wheelchair-rentals/",
+    "https://allears.net/walt-disney-world/wdw-planning/strollers-at-wdw-faq",
+    "Shop point: OpenStreetMap node/2995255914; the counter inside it is estimated"
+   ],
+   "checked": "2026-12-22"
+  }
+ ]
+}

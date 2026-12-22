@@ -330,7 +330,7 @@ button:active{transform:scale(.95)}
 #setupBody .fbox .sopt{margin-bottom:8px}
 #setupBody .flist{background:var(--card2,var(--card));border-radius:var(--rc,16px);overflow:hidden}
 #setupBody .flist .swrow{border-radius:0!important;border-bottom:1px solid var(--line)!important;background:transparent;padding:8px 16px}#setupBody .flist .swrow:last-child{border-bottom:0!important}
-#setupBody .prow{cursor:default}#setupBody .prow .snm{flex:1;min-width:0}#setupBody .prow input[type=time]{flex:none;width:122px;height:44px;font:16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 10px;color-scheme:inherit}#setupBody .prow .srep{padding:0;min-width:36px;justify-content:center}
+#setupBody .prow{cursor:default}#setupBody .prow .snm{flex:1;min-width:0}#setupBody .prow input[type=time]{flex:none;width:122px;height:44px;font:16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 10px;color-scheme:inherit}#setupBody .prow input[type=time]:disabled{opacity:.35}#setupBody .prow .bad{color:light-dark(#b3261e,#ff8a80)}@media (pointer:coarse){#setupBody .prow input[type=time]{width:auto;min-width:112px;text-align:center}#setupBody .prow input[type=time]::-webkit-calendar-picker-indicator{display:none}}#setupBody .prow .srep{padding:0;min-width:36px;justify-content:center}
 #setupBody .flist .fopt{align-items:center;padding:12px 16px;min-height:56px;margin:0}
 #setupBody .flist .fopt:last-child{border-bottom:0}
 #setupBody .flist .fopt>span:first-of-type{flex:1;min-width:0}
@@ -1183,6 +1183,15 @@ function snowable(m){const u={value:0};m.userData.snow=u;m.onBeforeCompile=sh=>{
 function seasonClear(){if(SEASONG){scene.remove(SEASONG);SEASONG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()});SEASONG=null}
   if(FIRHID){for(const [i,M] of FIRHID)treeSet(i,M);FIRHID=null}
   for(const c of BMESH)if(c.material.userData.snow)c.material.userData.snow.value=0}
+/* spots for the lights on a giant tree's crown: strings that wind round it, each bulb where a line from outside to the trunk
+   first meets the leaves, so it sits on the model whatever its shape */
+const TREEPTS={};
+function crownPts(n,x,z,H,R){const ms=BMESH.filter(c=>c.userData.root&&c.userData.root.userData.nm===n);if(!ms.length)return [];ms.forEach(m=>m.updateWorldMatrix(true,false));
+  const rc=new THREE.Raycaster(),o=new THREE.Vector3(),d=new THREE.Vector3(),out=[],cy=H*0.66;rc.far=R*4;
+  // the string climbs a steady 4.5 m a turn, with a bulb about every 1.6 m
+  for(let a=0,el=-0.12;el<1.4;){const st=1.6/(R*Math.max(0.12,Math.cos(el)));a+=st;el+=st*4.5/(R*6.2832);d.set(-Math.cos(a)*Math.cos(el),-Math.sin(el),-Math.sin(a)*Math.cos(el));o.set(x,cy,z).addScaledVector(d,-R*2);rc.set(o,d);
+    const h=rc.intersectObjects(ms,false)[0];if(!h||h.point.y<H*0.45||Math.hypot(h.point.x-x,h.point.y-cy,h.point.z-z)<R*0.35)continue;out.push([h.point.x-d.x*0.3,h.point.y-d.y*0.3,h.point.z-d.z*0.3])}
+  return out}
 function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);if(!parkLoaded)return;const L=SEASON&&SEASON_LOOK[SEASON.style];
   seasonClear();seasonTint();
   if(!L){req();return}
@@ -1218,12 +1227,15 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
   if(L.wreaths&&lamps.length){const wg=new THREE.TorusGeometry(0.42,0.13,6,14);wg.rotateX(Math.PI/2);const wm=new THREE.InstancedMesh(wg,new THREE.MeshLambertMaterial({color:C(0x4c9a5b)}),lamps.length);const M=new THREE.Matrix4();
     lamps.forEach((l,i)=>{M.makeTranslation(l.x-CX,3.55,l.y-CY);wm.setMatrixAt(i,M);for(let k=0;k<3;k++){const a=k*2.094;bulb(l.x-CX+Math.cos(a)*0.46,3.62,l.y-CY+Math.sin(a)*0.46,1,[C(0xffd166)])}});SEASONG.add(wm)}
   // bulbs along the rooflines of the buildings in the decorated lands
-  if(L.roof){const rc=L.roof.map(h=>C(h));for(const b of BLD){if(b.ghost)continue;const c=cen(b.p);if(!inL(c[0],c[1]))continue;let k=0;
+  // a giant tree has no roofline: its strings lie on the crown itself, found by looking at the model from outside
+  const MT=(PACK.model||{}).bigTrees||{},noTrim=new Set((PACK.model||{}).noTrim||[]);
+  if(L.treeLights)for(const n in MT){const [tx,ty,H,R]=MT[n];if(!inL(tx,ty))continue;const pts=TREEPTS[n]||(TREEPTS[n]=crownPts(n,tx-CX,ty-CY,H,R));pts.forEach((q,k)=>bulb(q[0],q[1],q[2],k))}
+  if(L.roof){const rc=L.roof.map(h=>C(h));for(const b of BLD){if(b.ghost||noTrim.has(b.n))continue;const c=cen(b.p);if(!inL(c[0],c[1]))continue;let k=0;
     for(let i=0;i<b.p.length;i++){const a=b.p[i],q=b.p[(i+1)%b.p.length],d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<0.5)continue;
       for(let t=0;t<d;t+=1.8){const x=a[0]+(q[0]-a[0])*t/d,y=a[1]+(q[1]-a[1])*t/d,ox=x-c[0],oy=y-c[1],ol=Math.hypot(ox,oy)||1;bulb(x-CX+ox/ol*0.25,b.h+0.25,y-CY+oy/ol*0.25,k++,rc)}}}}
   // facade decor under the rooflines: bunting fans (patriotic, civic, autumn) or green garland swags with gold bulbs (winter)
   if(L.bunting||L.garland){const P=[],Cl=[],bc=(L.bunting||[]).map(h=>C(h)),gc=C(0x4c9a5b),gc2=C(0x5fae6b),tri=(a,b,c,cl)=>{P.push(...a,...b,...c);for(let v=0;v<3;v++)Cl.push(cl.r,cl.g,cl.b)};
-    for(const b of BLD){if(b.ghost||b.h<4)continue;const c=cen(b.p);if(!inL(c[0],c[1]))continue;const z0=b.h-0.35;
+    for(const b of BLD){if(b.ghost||b.h<4||noTrim.has(b.n))continue;const c=cen(b.p);if(!inL(c[0],c[1]))continue;const z0=b.h-0.35;
       for(let i=0;i<b.p.length;i++){const a=b.p[i],q=b.p[(i+1)%b.p.length],d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<3.5)continue;
         const ux=(q[0]-a[0])/d,uy=(q[1]-a[1])/d;let nx=-uy,ny=ux;const mx=(a[0]+q[0])/2,my=(a[1]+q[1])/2;if(nx*(mx-c[0])+ny*(my-c[1])<0){nx=-nx;ny=-ny}
         const n=Math.max(1,Math.round(d/(L.garland?3.2:4.5))),st=d/n,W=(x,y,z)=>[x-CX+nx*0.12,z,y-CY+ny*0.12];
@@ -1237,7 +1249,7 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
     if(P.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cl,3));
       SEASONG.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})))}}
   // snow on the up-facing roof parts of the buildings in the decorated lands
-  if(L.snow)for(const c of BMESH){const u=c.material.userData.snow;if(!u)continue;const ud=c.userData.root&&c.userData.root.userData;if(!ud)continue;
+  if(L.snow)for(const c of BMESH){const u=c.material.userData.snow;if(!u)continue;const ud=c.userData.root&&c.userData.root.userData;if(!ud||MT[ud.nm])continue;   // leaves stay green
     if(ud._c===undefined){const bb=new THREE.Box3().setFromObject(c.userData.root),v=new THREE.Vector3(),z=new THREE.Vector3();bb.getCenter(v);bb.getSize(z);ud._c=[v.x+CX,v.z+CY];ud._a=z.x*z.z}if(ud._a<4000&&inL(ud._c[0],ud._c[1]))u.value=L.snow}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('ph',new THREE.Float32BufferAttribute(ph,1));
   const m=new THREE.ShaderMaterial({uniforms:{uTime:UT,uPx:{value:DPR||1}},transparent:true,depthWrite:false,
@@ -1605,10 +1617,10 @@ function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const box
     for(const q of PKPTS){if(q.k==='bay')continue;const t=q.k==='ev'?`EV charging${q.count?' · '+q.count:''}`:sname(q.n);let x,y;if(q._scr){[x,y]=q._scr}else{const s=P(q.xy[0],q.xy[1],0);x=s[0];y=s[1]}put(x,y,t,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}}
   if(CAR&&!S.pre){const s=P(CAR.x,CAR.y,0);put(s[0],s[1]-15,'My car','600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
   if(S.wc)for(const w of WC){const s=P(w.x,w.y,zt?3:0);tapAt(put(s[0],s[1],'WC','600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b4a7a'),'Restroom','Restroom',[w.x,w.y])}
-  // guest services and concierge show from a medium zoom; stroller rental and parking at each ride entrance with the Strollers layer
+  // guest services, concierge and stroller rental show from a medium zoom; stroller parking at each ride entrance with the Strollers layer
   if(cam.s>=1.0)for(const p of POI){if(p.k!=='g')continue;const s=P(p.x,p.y,zt?4:0);dot(s[0],s[1],'#3d5a99','service',p.n,'Guest services',[p.x,p.y]);s[1]-=11;tapAt(put(s[0],s[1],p.n,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2a3f6e'),p.n,'Guest services',[p.x,p.y])}
-  if(S.stroll){for(const p of POI){if(p.k!=='b')continue;const s=P(p.x,p.y,zt?3:0);dot(s[0],s[1],'#0f7c8c','stroller',p.n,'Strollers',[p.x,p.y]);s[1]-=11;tapAt(put(s[0],s[1],p.n,'600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b5560'),p.n,'Strollers',[p.x,p.y])}
-    for(const q of strollPark()){const s=P(q.xy[0],q.xy[1],0);dot(s[0]+18,s[1]+4,'#0f7c8c','stroller','Stroller parking · '+q.n,'Strollers',q.xy);if(cam.s>=2)put(s[0]+18,s[1]-8,'Stroller parking','400 11px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b5560')}}
+  if(S.stroll||cam.s>=1.0)for(const p of POI){if(p.k!=='b')continue;const s=P(p.x,p.y,zt?3:0);dot(s[0],s[1],'#0f7c8c','stroller',p.n,'Strollers',[p.x,p.y]);s[1]-=11;tapAt(put(s[0],s[1],p.n,'600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b5560'),p.n,'Strollers',[p.x,p.y])}
+  if(S.stroll){for(const q of strollPark()){const s=P(q.xy[0],q.xy[1],0);dot(s[0]+18,s[1]+4,'#0f7c8c','stroller','Stroller parking · '+q.n,'Strollers',q.xy);if(cam.s>=2)put(s[0]+18,s[1]-8,'Stroller parking','400 11px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#0b5560')}}
   for(const p of POI){const food=p.k==='e',shop=p.k==='s',key=p.k==='k'||p.k==='h'||p.k==='a';if(food&&!S.food||shop&&!S.shop)continue;if(key&&cam.s<1.6)continue;if(!food&&!shop&&!key)continue;const s=P(p.x,p.y,zt?6:0);if(food||shop){dot(s[0],s[1],food?TCOL.food:'#4b2a8a',food?'food':'shop',p.n,null,[p.x,p.y]);s[1]-=11}tapAt(put(s[0],s[1],sname(p.n),'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',food?'#7a4a00':shop?'#4b2a8a':'#14211c'),p.n,null,[p.x,p.y])}
   if(S.food)for(const b of BLD){if(!b.food||!b.n)continue;const s=P(b.c[0],b.c[1],zt?b.h:0);dot(s[0],s[1],TCOL.food,'food',b.n,'Food',b.c);s[1]-=11;tapAt(put(s[0],s[1],sname(b.n),'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#7a4a00'),b.n,'Food',b.c)}
   if(cam.s>1.6){const onDay=new Set();(S.pre?PRE.pins:STEPS.slice(1)).forEach(t=>{onDay.add(t.short);onDay.add(t.title)});
@@ -1962,7 +1974,8 @@ function showTimes(ci){const x=liveC(ci),dk=(ATTR[CSTOPS[ci].ref||CSTOPS[ci].id]
 let SUNSETC={};function sunsetMin(){const d=VDAY.date;if(!(d in SUNSETC)){let v=null;try{v=PARKSUN.times(d,PACK.geo.lat,PACK.geo.lon,PACK.timeZone).sunset}catch(e){}SUNSETC={[d]:v}}return SUNSETC[d]}
 /* line-skip passes (src/core/passes.js; packs with lineSkip.products): what the visitor's pass does for one stop, or null.
    A booked window that is over (15 min past its end, today) no longer counts: the plan goes back to the regular line. */
-const passOf=()=>SETUP.pass||{on:[],at:{}};
+const PASSV={s:null,k:'',v:null};
+function passOf(){const s=SETUP.pass;if(!s)return {on:[],at:{}};const k=HOURS.regOpen+'|'+HOURS.regClose;if(PASSV.s!==s||PASSV.k!==k)Object.assign(PASSV,{s,k,v:PARKPASS.tidy(PACK,s,HOURS.regOpen,HOURS.regClose)});return PASSV.v}
 function passFor(bid,now){if(!PASSED)return null;const p=PARKPASS.state(PACK,passOf(),bid);return p&&p.win&&liveDay()&&now>p.win[1]+15?null:p}
 /* the next return time on sale now, from the live feed: { on, at } (on false = none left today), or null when the feed has none */
 function passLeft(id){const ci=CIDX[id],x=ci===undefined||LIVE.off?null:LIVE.map[norm(CSTEPS[ci].title)],q=x&&x.queue&&(x.queue.RETURN_TIME||x.queue.PAID_RETURN_TIME);if(!q)return null;
@@ -2205,7 +2218,7 @@ function setMode(m){MODE=PASSED?'standby':m;try{localStorage.setItem(MODEKEY,MOD
   PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
 // stop strip icons: Parkloop's own set (src/core/icons.js)
-const CAPI={ride:PARKICON.inner('ride'),show:PARKICON.inner('show'),food:PARKICON.inner('food'),shop:PARKICON.inner('shop'),place:PARKICON.inner('place'),start:PARKICON.inner('start'),trail:PARKICON.inner('trail'),train:PARKICON.inner('train'),meet:PARKICON.inner('meet')};
+const CAPI={ride:PARKICON.inner('ride'),show:PARKICON.inner('show'),food:PARKICON.inner('food'),shop:PARKICON.inner('shop'),place:PARKICON.inner('place'),start:PARKICON.inner('start'),trail:PARKICON.inner('trail'),train:PARKICON.inner('train'),safari:PARKICON.inner('safari'),boat:PARKICON.inner('boat'),meet:PARKICON.inner('meet')};
 const stripEl=document.getElementById('strip');let stripKey='';
 // own stops show what they are: a coffee or a bar is food, a store is a shop (Sergiy 2026-12-16)
 function capKind(k){const x=STEPS[k],id=STOPS[k]&&STOPS[k].id;if(k===0)return 'start';if(id&&id.indexOf('place:')===0)return x.cat||'place';return x.type==='show'?'show':x.type==='food'?'food':x.type==='go'?'place':CAPI[(ATTR[id]||{}).icon||(ATTR[id]||{}).noun]?(ATTR[id].icon||ATTR[id].noun):'ride'}
@@ -2248,7 +2261,7 @@ const LID=PACK.live.entityId;const LIVE={t:0,map:{},err:''};
 const norm=s=>String(s||'').toLowerCase().replace(/[™®]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 // waits and status to show for a stop. On the visit day they also drive the plan; for another day the plan uses typical
 // waits, but today's live waits are still shown while the park is open now, labelled as today's (liveToday()).
-function liveFor(i){const x=LIVE.map[norm(STEPS[i].title)]||null;if(!x)return null;return liveDay()||liveToday()?x:null}
+function liveFor(i){const x=LIVE.map[norm(STEPS[i].title)]||null;if(!x)return null;return liveDay()||(liveToday()&&x.status!=='CLOSED'&&x.status!=='DOWN')?x:null}   // a ride closed or down just now says nothing about another day
 function liveToday(){return !liveDay()&&!!LIVE.t&&!LIVE.off&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')}
 function nextShow(x){if(!x||!x.showtimes)return null;const now=Date.now();const n=x.showtimes.map(s=>new Date(s.startTime).getTime()).filter(v=>v>now-60000).sort((a,b)=>a-b);return n.length?n:null}
 const hm=ms=>{const d=new Date(ms);return fmt(d.getHours()*60+d.getMinutes())};
@@ -2450,7 +2463,7 @@ const KC={Car:'#1a73e8',Parking:'#55665e',Ride:'#0a84ff',Show:'#6a3fc2',Food:'#8
 // Search place icons: Parkloop's own set (src/core/icons.js); Restroom is the map's figure glyph
 const kIcon=k=>PARKICON.svg(k,16,2.8);
 // what a place is called in the list, and its icon: a trail or a character greeting is not a ride
-const kindOf=d=>{const a=d.k==='Ride'&&d.sid&&ATTR[d.sid]||{};return a.noun?[a.noun==='meet'?'Meet and greet':a.noun[0].toUpperCase()+a.noun.slice(1),a.icon||a.noun]:[d.k,d.k]};
+const kindOf=d=>{const a=d.k==='Ride'&&d.sid&&ATTR[d.sid]||{};return a.noun?[a.noun==='meet'?'Meet and greet':a.noun[0].toUpperCase()+a.noun.slice(1),a.icon||a.noun]:[d.k,a.icon||d.k]};
 const findEl=document.getElementById('find'),fq=document.getElementById('fq'),fres=document.getElementById('fres'),custEl=document.getElementById('cust');
 function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short:'Security'):STEPS[S.step-1].short,gps:false}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -3097,13 +3110,17 @@ function wizFinish(){const over=setupEl.classList.contains('over');try{dispatchE
   if((PLANINFO.nofit||[]).length&&!(liveDay()&&nowMin()>=CLOSE))openFit(over)}
 /* passes page: switch on the passes the group has, then enter the return time of each ride that is booked. The app
    shows no prices (Sergiy 2026-12-22); it only says when a pass is sold out for the day. */
-function passHTML(){const D=DRAFT,L=PACK.lineSkip,P=D.pass||(D.pass=PARKPASS.normalize(PACK,null)),ids=draftIds(),dn=new Set(Object.keys(draftDone())),nm=id=>String((CSTEPS[CIDX[id]]||{}).short||(ATTR[id]||{}).name||id);let h='<div class="flist">';
+const draftHrs=()=>{const h=hoursFor(DRAFT.date,DRAFT.extra);return {open:h.regOpen,close:h.regClose}};
+// a booking that no longer takes a slot: ridden, not in the day any more, or its window is over
+function passUsed(){const dn=draftDone(),ids=new Set(draftIds()),w=PACK.lineSkip.windowMin||60,now=DRAFT.date===TODAY()?nowMin():-1;return id=>dn[id]!==undefined||!ids.has(id)||now>((DRAFT.pass.at||{})[id]||0)+w+15}
+function passTime(id,min){const r=PARKPASS.book(PACK,DRAFT.pass,id,min,Object.assign({used:passUsed()},draftHrs()));DRAFT.pass=r.pass;DRAFT.ptErr=r.why==='closed'?id:null}
+function passHTML(){const D=DRAFT,L=PACK.lineSkip,H=draftHrs(),P=D.pass=PARKPASS.tidy(PACK,D.pass,H.open,H.close),used=passUsed(),ids=draftIds(),dn=new Set(Object.keys(draftDone())),nm=id=>String((CSTEPS[CIDX[id]]||{}).short||(ATTR[id]||{}).name||id);let h='<div class="flist">';
   for(const p of L.products){const on=P.on.includes(p.id);h+=`<label class="sit swrow"><span class="snm"><b>${esc(p.name)}</b><span>${esc(p.hint||'')}${PARKPASS.soldOut(p,SCHED.list,D.date)?' · none left for this day':''}</span></span><input type="checkbox" class="sw" role="switch" data-pass="${esc(p.id)}"${on?' checked':''}></label>`}
   h+='</div>';const bk=L.products.filter(p=>p.kind==='booked'&&P.on.includes(p.id));
   if(bk.length){const sug={};if(D.date===VDAY.date&&!D.wiz)for(const x of bookList())sug[x.id]=x.t;const rows=[],left={};if(D.date===TODAY())for(const p of bk)for(const id of p.rides)left[id]=passLeft(id);
     for(const p of bk)for(const id of p.rides)if(ids.includes(id)&&!dn.has(id))rows.push(id);
     h+=`<div class="sgh">Return times you booked</div><div class="flist">`;
-    for(const id of rows){const v=P.at[id],show=(ATTR[id]||{}).kind==='show';h+=`<div class="sit swrow prow"><label class="snm" for="pt-${esc(id)}"><b>${esc(nm(id))}</b><span>${v!==undefined?(show?`Show at ${fmt(v)}`:hrange([v,v+(L.windowMin||60)])):left[id]&&!left[id].on?'None left today':left[id]?`Next return ${fmt(left[id].at)}`:sug[id]!==undefined?`Look for ~${fmt(sug[id])}`:show?'Show time':'Not booked'}</span></label><input type="time" id="pt-${esc(id)}" data-pt="${esc(id)}" step="300" value="${v!==undefined?hhmm(v):''}">${v!==undefined?`<button type="button" class="srep" data-ptx="${esc(id)}" aria-label="Clear the return time for ${esc(nm(id))}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`:''}</div>`}
+    for(const id of rows){const v=P.at[id],sl=PARKPASS.slots(PACK,P,id,used),full=sl.full&&v===undefined,show=(ATTR[id]||{}).kind==='show';h+=`<div class="sit swrow prow${full?' off':''}"><label class="snm" for="pt-${esc(id)}"><b>${esc(nm(id))}</b><span${D.ptErr===id||(v!==undefined&&sl.held>=sl.ahead)?' class="bad"':''}>${D.ptErr===id?`Park open ${hrange([H.open,H.close])}`:v!==undefined&&sl.held>=sl.ahead?`${esc(sl.product.name)} holds ${sl.ahead} at a time`:full?'After you use one':v!==undefined?(show?`Show at ${fmt(v)}`:hrange([v,v+(L.windowMin||60)])):left[id]&&!left[id].on?'None left today':left[id]?`Next return ${fmt(left[id].at)}`:sug[id]!==undefined?`Look for ~${fmt(sug[id])}`:show?'Show time':'Not booked'}</span></label><input type="time" id="pt-${esc(id)}" data-pt="${esc(id)}"${full?' disabled':''} step="300" value="${v!==undefined?hhmm(v):''}">${v!==undefined?`<button type="button" class="srep" data-ptx="${esc(id)}" aria-label="Clear the return time for ${esc(nm(id))}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`:''}</div>`}
     h+='</div>';if(!rows.length)h+='<p class="snote">None of your picks use this pass.</p>'}
   if(P.on.length){const b=PARKPASS.bookFrom(PACK,D.stay,D.date);h+=`<p class="snote">Book in the ${esc(L.app||'park app')} from ${esc(b.at)}, ${b.stay?`${b.days} days before you check in`:b.date?esc(PLANSETUP.dayLabel(b.date,TODAY())):''}. ${esc(L.rules||'')}</p>`}
   return h}
@@ -3288,7 +3305,7 @@ let foWas=false;setupBody.addEventListener('pointerdown',e=>{const l=e.target.cl
 setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closest('label.fopt');if(fo&&foWas){foWas=false;e.preventDefault();DRAFT.food.place=null;DRAFT.fres=false;drawSetup('[name="fplace"][value=""]');return}
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go){goPage(b.dataset.go);return}
-  if(b.dataset.ptx){DRAFT.pass=PARKPASS.setAt(PACK,DRAFT.pass,b.dataset.ptx,null);drawSetup(`[data-pt="${b.dataset.ptx}"]`);return}
+  if(b.dataset.ptx){DRAFT.pass=PARKPASS.setAt(PACK,DRAFT.pass,b.dataset.ptx,null);DRAFT.ptErr=null;drawSetup(`[data-pt="${b.dataset.ptx}"]`);return}
   if(b.dataset.share){shareDay();return}
   if(b.dataset.about){ABOUT.open();return}
   if(b.dataset.route){setArLook({route:b.dataset.route},`[data-route="${b.dataset.route}"]`);return}
@@ -3332,7 +3349,7 @@ setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
   else if(t.name==='fres'){DRAFT.fres=t.value==='have';if(DRAFT.fres&&DRAFT.fat===null){const m=PLANSETUP.meal(PACK,DRAFT.food,MEALA);DRAFT.fat=Math.round((m.win[0]+m.win[1])/2/15)*15}drawSetup(`[name="fres"][value="${t.value}"]`)}
   else if(t.id==='sArr'){const v=String(t.value).match(/^(\d+):(\d+)/);if(v){DRAFT.arriveAt=+v[1]*60+ +v[2];drawSetup('#sArr')}}
   else if(t.dataset.pass){DRAFT.pass=PARKPASS.toggle(PACK,DRAFT.pass,t.dataset.pass,t.checked);drawSetup(`[data-pass="${t.dataset.pass}"]`)}
-  else if(t.dataset.pt){const v=String(t.value).match(/^(\d+):(\d+)/);DRAFT.pass=PARKPASS.setAt(PACK,DRAFT.pass,t.dataset.pt,v?+v[1]*60+ +v[2]:null);drawSetup(`[data-pt="${t.dataset.pt}"]`)}
+  else if(t.dataset.pt){const v=String(t.value).match(/^(\d+):(\d+)/);if(v)passTime(t.dataset.pt,+v[1]*60+ +v[2]);else DRAFT.pass=PARKPASS.setAt(PACK,DRAFT.pass,t.dataset.pt,null);drawSetup(`[data-pt="${t.dataset.pt}"]`)}
   else if(t.id==='fat'){const v=String(t.value).match(/^(\d+):(\d+)/);if(v){DRAFT.fat=+v[1]*60+ +v[2];drawSetup('#fat')}}});
 setupBody.addEventListener('input',e=>{if(e.target.id==='sq'&&DRAFT){DRAFT.q=e.target.value;document.getElementById('sres').innerHTML=addList()}});
 document.getElementById('setupBack').onclick=()=>{if(!setupBack())closeSetup()};document.getElementById('setupSkip').onclick=wizSkip;
@@ -3648,7 +3665,8 @@ function wkShow(wd,d,first){const b=wd.querySelector(`[data-day="${d}"]`);if(!b|
   if(a.p>=a.L-1&&a.p+a.z<=a.L+a.W+1&&!first)return true;wd.scrollTo({[a.k]:a.p+a.z<=a.W?0:a.p});return true}
 // the month over the strip follows the days in view; ‹ is off at today
 function weekHead(){const wd=$('hWeek').querySelector('.wd');if(!wd||!wd.firstElementChild)return;const bs=wd.children,a=wkAx(wd,bs[0]),z=a.z||1,i0=Math.round(a.L/z),mid=bs[Math.min(bs.length-1,i0+Math.floor(Math.round(a.W/z)/2))];
-  WKMON=ymOf(mid?mid.dataset.day:today());const mb=$('hWeek').querySelector('.mpk'),ht=monTitle(WKMON)+IC.down;
+  // the selected day names the month while it is in view (Sergiy 2026-12-22: Dec 29 selected, but it said January), else the middle day
+  const sb=wd.querySelector('.sel'),sa=sb&&wkAx(wd,sb),inV=sa&&sa.p>=a.L-1&&sa.p+sa.z<=a.L+a.W+1;WKMON=ymOf(inV?sb.dataset.day:mid?mid.dataset.day:today());const mb=$('hWeek').querySelector('.mpk'),ht=monTitle(WKMON)+IC.down;
   if(mb&&mb.innerHTML!==ht){mb.innerHTML=ht;mb.setAttribute('aria-label',`${MNAME.format(new Date(Date.UTC(WKMON.y,WKMON.m-1,1)))} ${WKMON.y}, pick a month`)}}
 // a month picked on the drum: its first day (today in this month) comes to the start of the strip
 function wkMonth(o){const t=today(),f=`${o.y}-${String(o.m).padStart(2,'0')}-01`,nx=ymAdd(o,1);
