@@ -14,8 +14,11 @@ T=lambda h,m=0:f"2026-12-19T{h:02d}:{m:02d}:00-05:00"
 NAMES=["Stardust Racers","Constellation Carousel","Dragon Racer's Rally","Hiccup's Wing Gliders","Fyre Drill","Harry Potter and the Battle at the Ministry™",
   "Mario Kart™: Bowser's Challenge","Mine-Cart Madness™","Yoshi's Adventure™","Monsters Unchained: The Frankenstein Experiment","Curse of the Werewolf"]
 W={}
+# the feed's own forecast for a ride: without one a climbed wait is taken to stay high all day, and then doing that ride
+# now or later is a near tie that a few metres of walking decide
+FC={}
 def feed():
-    return {"liveData":[{"name":n,"entityType":"ATTRACTION","status":"OPERATING","queue":{"STANDBY":{"waitTime":W.get(n,30)}}} for n in NAMES]}
+    return {"liveData":[{"name":n,"entityType":"ATTRACTION","status":"OPERATING","queue":{"STANDBY":{"waitTime":W.get(n,30)}},"forecast":FC.get(n)} for n in NAMES]}
 async def r(rt):
     u=rt.request.url
     if 'themeparks.wiki' in u: return await rt.fulfill(status=200,content_type='application/json',body=json.dumps(feed()),headers={'access-control-allow-origin':'*'})
@@ -72,7 +75,7 @@ async def main():
         await pg.evaluate(f"void __map.moveStopTo({mine},{n2})");n=await pg.evaluate(NEXT);nid=await pg.evaluate(f"__map.STOPS[{n}].id");name=await pg.evaluate(f"__map.STEPS[{n}].title");full=live(name)
         print('your own next stop:',nid,name)
         await pg.clock.fast_forward(10*60000);await pg.evaluate(hide);await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(800);await pg.evaluate(hide)
-        for x in full: W[x]=95
+        for x in full: W[x]=95;FC[x]=[{'time':T(h),'waitTime':30,'percentage':30} for h in range(10,22)]   # a spike that fades
         await pg.clock.fast_forward(10*60000);await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(1500)
         t=await pg.inner_text('#toast');print('toast:',t.replace('\n',' | '))
         check(await pg.evaluate(f"__map.STOPS[{await pg.evaluate(NEXT)}].id")==nid,'a ride you put first yourself is not moved for you')

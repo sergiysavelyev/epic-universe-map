@@ -10,7 +10,8 @@ async def run(b,lat,lon,acc,tag,loc='en-US'):
     for _ in range(80):
       await pg.wait_for_timeout(500)
       if not await pg.is_visible('#loadmsg'):break
-    await pg.evaluate("__map.pick(1)");await pg.click('#arB');await pg.wait_for_timeout(1500)
+    await pg.evaluate("__map.pick(__map.STOPS.findIndex(s=>s.id==='stardust'))")   # always the same stop: the first one changes with the time of day
+    await pg.click('#arB');await pg.wait_for_timeout(1500)
     for _ in range(25):
       await pg.evaluate("window.dispatchEvent(new DeviceOrientationEvent('deviceorientationabsolute',{alpha:10,beta:75,gamma:0,absolute:true}))");await pg.wait_for_timeout(40)
     await pg.wait_for_timeout(400)
@@ -24,6 +25,6 @@ async def main():
     o,e2=await run(b,28.4700,-81.4300,10,'outside')
     k,e3=await run(b,28.4700,-81.4300,10,'outside, Germany','de-DE')
     await b.close()
-    ok=w['red']==0 and w['hint'].startswith('GPS is weak') and o['hint']=='' and o['red']==0 and 'away' in o['to'] and o['dest'].endswith('2.2 mi') and k['dest'].endswith('3.5 km') and not e1 and not e2 and not e3
+    ok=w['red']==0 and w['hint'].startswith('GPS is weak') and o['hint']=='' and o['red']==0 and 'away' in o['to'] and o['dest'].endswith('2.2 mi') and k['dest'].endswith('3.6 km') and not e1 and not e2 and not e3
     print('PASS' if ok else 'FAIL');sys.exit(0 if ok else 1)
 asyncio.run(main())
