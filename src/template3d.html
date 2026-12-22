@@ -1740,6 +1740,13 @@ const arriveMin=()=>PLANSETUP.arriveTime(PACK,SETUP,OPEN);
 const crowdM=T=>PLANNER.crowdM(CURVE,T);
 /* visit setup: chosen stops and arrival mode, kept on this device only */
 const SETUPKEY='parkSetup:'+PACK.id;let SETUP,SETUP_FRESH,ARR;
+/* once per device: builds up to 201 copied a past visit's hand-set order into the new visit, so its lunch could come first
+   (Sergiy 2026-12-22). Visits from today on, with nothing done yet, let go of such an order and are planned afresh. */
+try{const FK='parkCopiedOrderFix:'+PACK.id;if(!localStorage.getItem(FK)){const t=TODAY(),V=[];
+    for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i),d=k&&k.startsWith(SETUPKEY+':')?k.slice(SETUPKEY.length+1):'';if(PLANSETUP.isDate(d)){let o=null;try{o=JSON.parse(localStorage.getItem(k))}catch(e){}if(o&&typeof o==='object')V.push({k,d,o})}}
+    const past=V.filter(v=>v.d<t).map(v=>v.o.keep);
+    for(const v of V)if(v.d>=t&&!Object.keys(loadDone(v.d)).some(id=>id!=='start')&&PLANSETUP.copiedOrder(v.o.keep,past)){v.o.keep=[];const j=JSON.stringify(v.o);localStorage.setItem(v.k,j);if(v.d===VDAY.date)localStorage.setItem(SETUPKEY,j)}
+    localStorage.setItem(FK,'1')}}catch(e){}
 {let saved=null;try{saved=JSON.parse(localStorage.getItem(SETUPKEY)||'null')}catch(e){}const r=PLANSETUP.normalize(PACK,saved);SETUP=r.setup;SETUP_FRESH=r.fresh}
 const chosen=id=>{const ci=CIDX[id],c=ci>=BASEN?CSTOPS[ci]:null;if(c&&c.ref)return SETUP.rides.includes(c.ref);if(c&&c.place)return true;return SETUP.rides.includes(id)};
 /* picks belong to one visit (Sergiy: removing or re-adding a visit must not carry another visit's plan).
@@ -1764,8 +1771,7 @@ function pastPlans(){const t=TODAY(),out=[];try{for(let i=0;i<localStorage.lengt
 /* o.order (Sergiy 2026-12-20): keep the exact order the stops were done in (finish times), as locked stops the planner
    won't move; each can be unlocked in My day like any lock. Stops not done that day stay free. */
 function doneOrder(date){const dn=loadDone(date);return Object.keys(dn).filter(id=>id!=='start'&&typeof dn[id]==='number').sort((a,b)=>dn[a]-dn[b])}
-function copyPlan(from,to,opt){let o=null;try{o=JSON.parse(localStorage.getItem(visitSetupKey(from))||'null')}catch(e){}if(!o||typeof o!=='object')return false;o=Object.assign({},o);delete o.locks;
-  if(opt&&opt.order){const ord=doneOrder(from);let lk={};for(const id of ord.slice(0,30))lk=PLANSETUP.lockStop(lk,id,ord);if(Object.keys(lk).length){const w=o.v!==undefined&&o.setup?o.setup:o;w.locks=lk}}
+function copyPlan(from,to,opt){let o=null;try{o=PLANSETUP.copySetup(JSON.parse(localStorage.getItem(visitSetupKey(from))||'null'),opt&&opt.order?doneOrder(from):null)}catch(e){}if(!o)return false;
   try{localStorage.setItem(visitSetupKey(to),JSON.stringify(o))}catch(e){return false}if(to===VDAY.date){loadVisitSetup(to);PLANINFO.next=undefined;replan();render()}return true}
 function forgetDay(date){if(!PLANSETUP.isDate(date))return null;let snap=null;try{snap={setup:localStorage.getItem(visitSetupKey(date)),done:localStorage.getItem(doneKey(date)),fit:localStorage.getItem(fitKeyOf(date))};snap.car=localStorage.getItem(carKey(date));localStorage.removeItem(visitSetupKey(date));localStorage.removeItem(doneKey(date));localStorage.removeItem(fitKeyOf(date));localStorage.removeItem(carKey(date))}catch(e){}
   if(date===VDAY.date){loadVisitSetup(date);loadCar(date);DONEID={};syncDone();lastDone=null;PLANINFO.next=undefined;replan();render()}return snap}
