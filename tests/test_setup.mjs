@@ -372,3 +372,26 @@ test('locks: lock where it is, unlock, re-lock after a move by hand, and clean w
   assert.deepEqual(P.normalizeLocks(null), {}); assert.deepEqual(P.normalizeLocks(['a']), {});
   assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], locks: { mine: [] } }).setup.locks, { mine: [] });
 });
+
+test('a copied visit leaves the old day\'s hand-set order behind', () => {
+  const old = { v: 1, rides: ['a', 'b', 'lunch'], keep: ['lunch', 'a', 'b'], locks: { a: ['lunch'] }, food: { place: 'x' }, adds: [{ id: 'again:a:2', again: 'a' }] };
+  const c = P.copySetup(old);
+  assert.deepEqual(c, { v: 1, rides: ['a', 'b', 'lunch'], food: { place: 'x' }, adds: [{ id: 'again:a:2', again: 'a' }] });
+  assert.deepEqual(old.keep, ['lunch', 'a', 'b'], 'the old visit is not changed');
+  // the same order as then: only the order the stops were done in, as locks
+  const s = P.copySetup(old, ['b', 'a']);
+  assert.deepEqual(s.locks, { b: [], a: ['b'] });
+  assert.equal(s.keep, undefined);
+  assert.equal(P.copySetup(null), null);
+});
+
+test('an order an earlier version copied from a past visit is found, the visitor\'s own is not', () => {
+  const past = [['x', 'y'], ['lunch', 'a', 'b', 'c']];
+  assert.equal(P.copiedOrder(['lunch', 'a', 'b', 'c'], past), true);
+  assert.equal(P.copiedOrder(['lunch', 'a', 'c'], past), true, 'a stop taken out since');
+  assert.equal(P.copiedOrder(['a', 'lunch', 'b', 'c'], past), false, 'arranged again by hand');
+  assert.equal(P.copiedOrder(['lunch', 'a', 'b', 'c', 'd'], past), false);
+  assert.equal(P.copiedOrder(['a'], past), false, 'one stop says nothing about an order');
+  assert.equal(P.copiedOrder([], past), false);
+  assert.equal(P.copiedOrder(['lunch', 'a'], []), false);
+});
