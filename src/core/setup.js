@@ -248,6 +248,24 @@ const PLANSETUP = (function () {
 
   function normalizeKeep(list) { return Array.isArray(list) ? [...new Set(list.filter(x => typeof x === 'string' && x).map(x => x.slice(0, 120)))].slice(0, 60) : []; }
 
+  /* A past visit's saved setup as the start of a new one: the picks come along, the order arranged by hand on that day
+   * (keep, locks) does not, so the new day is planned afresh. doneIds (optional) = the stops in the order they were
+   * done; they become locks, for "Same order as then". Returns a new object, or null when there is nothing to copy. */
+  function copySetup(saved, doneIds) {
+    if (!saved || typeof saved !== 'object') return null;
+    const o = Object.assign({}, saved); delete o.keep; delete o.locks;
+    const ord = doneIds || []; let lk = {};
+    for (const id of ord.slice(0, 30)) lk = lockStop(lk, id, ord);
+    if (Object.keys(lk).length) o.locks = lk;
+    return o;
+  }
+  /* Builds up to 201 copied keep along with a past visit's picks, so lunch could come first on the new day. Is this keep
+   * such a copy: two or more stops, all in the order one of the past visits' keeps has them (some may be taken out since)? */
+  function copiedOrder(keep, pastKeeps) {
+    const k = normalizeKeep(keep); if (k.length < 2) return false;
+    return (pastKeeps || []).some(p => { let i = 0; for (const id of normalizeKeep(p)) if (id === k[i]) i++; return i === k.length; });
+  }
+
   function placeStop(pack, d) {
     // d.base = the place's own name when d.n is a told-apart label ("Starbucks by ..."): ids and dining matches use it
     const base = d.base || d.n;
@@ -554,6 +572,6 @@ const PLANSETUP = (function () {
   }
 
   return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
-    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, normalizeLocks, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
+    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;
