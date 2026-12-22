@@ -46,7 +46,7 @@ for d in sorted(os.listdir('../parks')):
     PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),icon=ic,timeZone=pk['timeZone'],map=pk['id']==PACK['id']))
 # 3D model settings the app needs (estimated building heights, for labels on top of the model)
 if os.path.exists(PARKDIR+'model.json'):
-    MD=json.load(open(PARKDIR+'model.json',encoding='utf-8'));PACK['model']={k:MD[k] for k in ('heights','defaultHeights') if k in MD};PACK['model']['trees']={k:v['trees'] for k,v in (MD.get('lands') or {}).items() if v.get('trees')};PACK['model']['statues']=[q['at'] for q in (MD.get('statues') or {}).get('list',[])];PACK['model']['ghostFirst']=(MD.get('ghost') or {}).get('firstPoints',[])
+    MD=json.load(open(PARKDIR+'model.json',encoding='utf-8'));PACK['model']={k:MD[k] for k in ('heights','defaultHeights') if k in MD};PACK['model']['trees']={k:v['trees'] for k,v in (MD.get('lands') or {}).items() if v.get('trees')};PACK['model']['lowWalls']={k:v['lowWall'] for k,v in (MD.get('lands') or {}).items() if v.get('lowWall')};PR=json.load(open(PARKDIR+'props.json',encoding='utf-8')) if os.path.exists(PARKDIR+'props.json') else {};PACK['model']['statues']=[q['at'] for q in (MD.get('statues') or {}).get('list',[])]+[q['at'] for q in PR.get('props',[]) if q.get('artwork')];PACK['model']['ghostFirst']=(MD.get('ghost') or {}).get('firstPoints',[])
 # Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's
 # centre or a point), never by hand. The build stops if a name is missing from the map data.
 def map_xy(name):

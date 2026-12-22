@@ -1,9 +1,9 @@
 {
- "_about": "Simple illustrative entrance looks: generic low-poly shapes and colours (no logos, text, characters or photos), drawn by the shared code. Spots are estimated unless at = door (an OpenStreetMap entrance). Made from photos the owner shared as visual reference only; the photos are not in the repo. xy is the entrance spot (pin and walks end there); style model = the entrance is already part of the 3D model (model.json), nothing extra is drawn. mxy, if set, is where the shape is drawn when it stands beside the entrance.",
+ "_about": "Simple illustrative entrance looks: generic low-poly shapes and colours (no logos, text, characters or photos), drawn by the shared code. Spots are estimated unless at = door (an OpenStreetMap entrance). Made from photos the owner shared as visual reference only; the photos are not in the repo. xy is the entrance spot (pin and walks end there); style model = the entrance is already part of the 3D model (props.json, model.json), nothing extra is drawn; w, h, d and c are then unused. mxy, if set, is where the shape is drawn when it stands beside the entrance.",
  "looks": [
   {
    "stop": "ministry",
-   "style": "canopy",
+   "style": "model",
    "w": 7,
    "h": 7.5,
    "d": 1.6,
@@ -23,7 +23,7 @@
   },
   {
    "stop": "mine",
-   "style": "arch",
+   "style": "model",
    "w": 9,
    "h": 8,
    "d": 1.6,
@@ -80,7 +80,7 @@
   },
   {
    "stop": "drr",
-   "style": "totems",
+   "style": "model",
    "w": 7,
    "h": 9,
    "d": 1,
@@ -90,17 +90,18 @@
     "#8d6540"
    ],
    "xy": [
-    701,
-    409
+    700.6,
+    423.6
    ],
    "face": [
-    0.125,
-    0.992
-   ]
+    -0.5,
+    0.866
+   ],
+   "note": "Entrance gate on the walkway side of the ride. Estimated: OSM has one point for the ride (701, 407), between the two towers, and no entrance node."
   },
   {
    "stop": "fyre",
-   "style": "beams",
+   "style": "model",
    "w": 9,
    "h": 5.5,
    "d": 4,
@@ -119,7 +120,7 @@
   },
   {
    "stop": "carousel",
-   "style": "mast",
+   "style": "model",
    "w": 8,
    "h": 16,
    "d": 1,
@@ -143,7 +144,7 @@
   },
   {
    "stop": "stardust",
-   "style": "hoop",
+   "style": "model",
    "w": 11,
    "h": 6.5,
    "d": 1,
@@ -162,7 +163,7 @@
   },
   {
    "stop": "werewolf",
-   "style": "tower",
+   "style": "model",
    "w": 5,
    "h": 12,
    "d": 5,

@@ -4,7 +4,7 @@
   "heights": {
     "Harry Potter and the Battle at the Ministry": 30,
     "Le Cirque Arcanus": 20,
-    "Le Cirque Arcanus Tent": 14,
+    "Le Cirque Arcanus Tent": 3.4,
     "Mario Kart: Bowser’s Challenge": 20,
     "Mine-Cart Madness": 12,
     "Monsters Unchained: The Frankenstein Experiment": 24,
@@ -24,7 +24,12 @@
     "Super Mario Land Building": 8,
     "Atlantic": 11,
     "Funky's Fly 'n' Buy": 1.2,
-    "@467,309": 14
+    "@467,309": 14,
+    "@281,487": 8,
+    "@269,537": 7.5,
+    "@296,487": 3,
+    "@254,597": 3,
+    "@267,587": 3
   },
   "defaultHeights": [
     [
@@ -154,7 +159,8 @@
       "trees": {
         "conifer": 0.5,
         "slim": 0.25
-      }
+      },
+      "lowWall": "#8d8577"
     },
     "Universe": {
       "name": "Dark Universe",
@@ -162,10 +168,10 @@
       "wall": "#575a5c",
       "wallAlt": "#7a776f",
       "wallAltShare": 0.35,
-      "roof": "#40444c",
-      "roofAlt": "#363a40",
+      "roof": "#5a5d63",
+      "roofAlt": "#4e5157",
       "roofAltShare": 0.3,
-      "towerRoof": "#3b4048",
+      "towerRoof": "#62666e",
       "trim": "#45382d",
       "glass": "#2d3340",
       "base": "#3d3e3f",
@@ -217,6 +223,15 @@
       "trees": {
         "slim": 0.3,
         "conifer": 0.2
+      },
+      "lowWall": "#77776f",
+      "canopy": {
+        "roof": "#4f4740",
+        "trim": "#3a322b",
+        "post": "#4b3d31",
+        "postW": 0.35,
+        "h": 4.2,
+        "rise": 1.2
       }
     },
     "World": {
@@ -593,53 +608,104 @@
       "cope": "#4d7c74"
     },
     "Monsters Unchained: The Frankenstein Experiment": {
-      "_about": "Themed manor face on the village side (east, around the OSM entrance node) and its towers; the rest of the ride building is the plain show box. Tower spots and heights are estimates from the owner's photos.",
+      "_about": "Themed manor face on the village side (east, around the OSM entrance node): a lower stone front with gabled bays and a gate tower with corner turrets over the entrance, and the plain ride box set back behind it. Spots and heights are estimates from the owner's photos.",
       "front": {
         "near": [
           194,
-          512
+          517
         ],
-        "r": 30
+        "r": 27,
+        "top": 14.5,
+        "depth": 10,
+        "roof": "#6d6f70"
       },
       "keeps": [
         [
-          194,
-          519,
-          7,
-          34,
-          8
+          196.7,
+          519.4,
+          7.4,
+          27,
+          9,
+          0,
+          1.0
         ]
       ],
       "towers": [
         [
-          195,
-          511.5,
-          1.8,
-          28,
-          6
+          199.5,
+          514.9,
+          1.15,
+          19,
+          4.5,
+          0.05
         ],
         [
-          193.5,
-          527,
-          1.8,
-          28,
-          6
+          199.0,
+          524.2,
+          1.15,
+          19,
+          4.5,
+          0.05
         ],
         [
-          187,
-          487,
+          191.6,
+          489,
           1.6,
-          27,
+          19,
           5
         ],
         [
           189,
           538.5,
           1.6,
-          27,
+          19,
           5
         ]
       ],
+      "bays": [
+        [
+          202.6,
+          503.2,
+          5.2,
+          1.0,
+          14.5,
+          5.2
+        ],
+        [
+          200,
+          535.3,
+          5.6,
+          1.0,
+          14.5,
+          5.2
+        ],
+        [
+          196.2,
+          511.8,
+          3.2,
+          0.8,
+          14.5,
+          3.2
+        ],
+        [
+          195.7,
+          526.9,
+          3.2,
+          0.8,
+          14.5,
+          3.2
+        ]
+      ],
+      "doorways": [
+        [
+          200.6,
+          519.5,
+          3.8,
+          6.4,
+          "#8b8a84"
+        ]
+      ],
+      "base": "#4a4b4c",
       "nightWash": "#2fd3cf",
       "_nightWash": "After dark the themed front, tower and turrets glow in this floodlight colour (from the owner's night photo; colour picked by eye)."
     },
@@ -1788,13 +1854,16 @@
       }
     },
     "Harry Potter and the Battle at the Ministry": {
-      "_about": "The ride's show building is a plain box; only the edges near its entrance door keep the street look (OSM entrance node).",
+      "_about": "The ride's show building is a plain box; the edges near its entrance door (OSM entrance node) keep the street look. The street front stops at `top` with a steep slate roof and the plain box rises `depth` metres behind it (heights estimated). The entrance itself is in props.json.",
       "front": {
         "near": [
           426,
           241
         ],
-        "r": 18
+        "r": 18,
+        "top": 17,
+        "depth": 9,
+        "mansard": 3.6
       }
     },
     "Super Nintendo World Portal": {
@@ -2147,6 +2216,296 @@
           "out": 2.2
         }
       }
+    },
+    "@281,487": {
+      "_about": "Das Stakehaus side of Darkmoor. Village front from the owner's and news photos (Dec 2026): square and round stone towers with steep slate roofs, timber balcony, arched doors. The building is unnamed in OSM (key = its first corner). Tower spots, sizes and heights are estimates.",
+      "roofRise": 6,
+      "roofMax": 4000,
+      "keeps": [
+        [
+          270.2,
+          480.9,
+          5.4,
+          12.5,
+          5.5,
+          22
+        ],
+        [
+          255.2,
+          482.6,
+          5.8,
+          15,
+          6.5,
+          -28
+        ]
+      ],
+      "towers": [
+        [
+          245.9,
+          494.6,
+          2.0,
+          11.5,
+          5.5
+        ],
+        [
+          279.0,
+          482.2,
+          1.5,
+          11,
+          4.6
+        ]
+      ],
+      "balconies": [
+        [
+          263.2,
+          482.0,
+          5.4,
+          4.4
+        ]
+      ],
+      "doorways": [
+        [
+          270.4,
+          485,
+          2.0,
+          3.2,
+          "#7d7d79"
+        ],
+        [
+          256.6,
+          485.8,
+          2.4,
+          3.4,
+          "#7d7d79"
+        ],
+        [
+          248.0,
+          489.5,
+          1.6,
+          2.8,
+          "#7d7d79"
+        ]
+      ]
+    },
+    "@269,537": {
+      "_about": "Pretorius and makeup shop side of Darkmoor. Village front from the owner's and news photos (Dec 2026): square and round stone towers with steep slate roofs, timber balcony, arched doors. The building is unnamed in OSM (key = its first corner). Tower spots, sizes and heights are estimates.",
+      "roofRise": 6,
+      "roofMax": 4000,
+      "keeps": [
+        [
+          277.2,
+          500.7,
+          5.4,
+          12.5,
+          5.5,
+          2
+        ],
+        [
+          265.3,
+          504.4,
+          5.6,
+          10.5,
+          6
+        ]
+      ],
+      "towers": [
+        [
+          290.6,
+          494.4,
+          2.7,
+          11.5,
+          6.5
+        ],
+        [
+          262.2,
+          519.6,
+          1.7,
+          10.5,
+          5
+        ]
+      ],
+      "balconies": [
+        [
+          277.4,
+          497.6,
+          4.6,
+          4.4
+        ]
+      ],
+      "doorways": [
+        [
+          277.4,
+          497.6,
+          1.9,
+          3.1,
+          "#7d7d79"
+        ],
+        [
+          266,
+          501,
+          2.0,
+          3.2,
+          "#7d7d79"
+        ],
+        [
+          262,
+          511.5,
+          1.8,
+          3.0,
+          "#7d7d79"
+        ]
+      ]
+    },
+    "@296,487": {
+      "_about": "Small stone crypt by the way in from the portal (park reviews); OSM outline, look and height estimated.",
+      "wall": "#6a6b69",
+      "roof": "#4a4d50",
+      "roofRise": 3.2,
+      "facade": {},
+      "chimneys": null,
+      "keeps": [
+        [
+          292.4,
+          486.1,
+          3.9,
+          3.3,
+          2.8,
+          45
+        ]
+      ],
+      "doorways": [
+        [
+          290.8,
+          487.6,
+          1.7,
+          2.7,
+          "#8d8c86"
+        ],
+        [
+          290.4,
+          484,
+          1.5,
+          2.4,
+          "#8d8c86"
+        ]
+      ]
+    },
+    "@254,597": {
+      "_about": "Queue marquee of Curse of the Werewolf: OSM outline with low cloth walls under swept tent roofs in plum and rose (the park's own map and news photos). Peaks and heights estimated.",
+      "wall": "#8c4a7c",
+      "wallAltShare": 0,
+      "base": "#5a4a5f",
+      "trim": "#c9a24a",
+      "roof": "#9a5088",
+      "roofStyle": "flat",
+      "roofAltShare": 0,
+      "facade": {},
+      "chimneys": null,
+      "tentColors": [
+        "#a9538c",
+        "#6f4a86"
+      ],
+      "tents": [
+        [
+          253.3,
+          602.6,
+          5.6,
+          3.3,
+          9.4
+        ],
+        [
+          260.9,
+          609.6,
+          5.4,
+          3.3,
+          8.6
+        ]
+      ]
+    },
+    "@267,587": {
+      "_about": "Queue marquee of Curse of the Werewolf: OSM outline with low cloth walls under swept tent roofs in plum and rose (the park's own map and news photos). Peaks and heights estimated.",
+      "wall": "#8c4a7c",
+      "wallAltShare": 0,
+      "base": "#5a4a5f",
+      "trim": "#c9a24a",
+      "roof": "#9a5088",
+      "roofStyle": "flat",
+      "roofAltShare": 0,
+      "facade": {},
+      "chimneys": null,
+      "tentColors": [
+        "#a9538c",
+        "#6f4a86"
+      ],
+      "tents": [
+        [
+          271.9,
+          583.6,
+          4.7,
+          3.3,
+          8.4
+        ],
+        [
+          281.6,
+          581.6,
+          5.2,
+          3.3,
+          9.2
+        ]
+      ]
+    },
+    "Curse of the Werewolf": {
+      "_about": "Coaster station as a weathered timber barn (news photo from inside the station); OSM outline, height estimated.",
+      "wall": "#5f4c3c",
+      "wallAltShare": 0,
+      "base": "#46382d",
+      "roof": "#474a50",
+      "trim": "#3a2f27",
+      "facade": {
+        "cells": [
+          8
+        ],
+        "w": 2.4,
+        "h": 2.0,
+        "bay": 4.4,
+        "floor": 5.0,
+        "sill": 1.4
+      },
+      "roofRise": 5
+    },
+    "Le Cirque Arcanus Tent": {
+      "_about": "Circus tent on its OSM outline: cloth walls, a swept striped roof over the big ring and a small one over the entrance lobe. Wine and rose cloth instead of scarlet, because red is kept for the route. Heights estimated.",
+      "wall": "#74304c",
+      "wallAltShare": 0,
+      "base": "#4f2338",
+      "trim": "#c9a24a",
+      "roof": "#74304c",
+      "roofStyle": "flat",
+      "roofAltShare": 0,
+      "facade": {},
+      "chimneys": null,
+      "tents": [
+        [
+          485.0,
+          248.2,
+          6.6,
+          3.6,
+          11.5,
+          16
+        ],
+        [
+          475.6,
+          247.5,
+          3.6,
+          3.3,
+          7.2,
+          10
+        ]
+      ],
+      "tentColors": [
+        "#6a2743",
+        "#8c4062"
+      ]
     }
   },
   "paths": {

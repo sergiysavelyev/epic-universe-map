@@ -10,6 +10,7 @@ It also slims the model for phones without changing what is drawn:
 - building and canopy corners (nodes B###, R_*) are stored as whole steps of a 16-bit grid over the mesh (KHR_mesh_quantization,
   finer than 3 mm for a 150 m building); the node's scale and position put them back. Ground layers keep full precision,
   since they lie millimetres apart;
+- corners of flat-shaded meshes that agree in place, colour and window coordinates are stored once (no normals, so nothing shows);
 - the buffer is repacked with only the data that is still used.
 Usage: python3 glb2json.py park.glb ../../park.json"""
 import base64, json, struct, sys
@@ -65,6 +66,26 @@ for n in gj['nodes']:
         acc[ai].update(componentType=5123, min=[min(v[i] for v in iv) for i in range(3)], max=[max(v[i] for v in iv) for i in range(3)]); acc[ai].pop('normalized', None)
 if quant:
     for k in ('extensionsUsed', 'extensionsRequired'): gj[k] = sorted(set(gj.get(k, [])) | {'KHR_mesh_quantization'})
+# weld: identical corners of a flat-shaded primitive become one, and the triangle list points at it
+share = {}
+for m in gj['meshes']:
+    for p in m['primitives']:
+        for ai in list(p['attributes'].values()) + [p.get('indices')]: share[ai] = share.get(ai, 0) + 1
+for m in gj['meshes']:
+    for p in m['primitives']:
+        at = list(p['attributes'].values())
+        if 'NORMAL' in p['attributes'] or 'indices' not in p or mats[p['material']]['name'] not in FLAT or any(share[a] > 1 for a in at + [p['indices']]): continue
+        n = acc[at[0]]['count']; D = [quant.get(a) or new.get(a) or raw(a) for a in at]; W = [len(d) // n for d in D]
+        seen, mp, keep = {}, [], []
+        for i in range(n):
+            k = b''.join(d[i * w:i * w + w] for d, w in zip(D, W))
+            if k not in seen: seen[k] = len(keep); keep.append(i)
+            mp.append(seen[k])
+        ii = acc[p['indices']]; I = struct.unpack('<%d%s' % (ii['count'], {2: 'H', 4: 'I'}[CT[ii['componentType']]]), raw(p['indices']))
+        T = [t for t in ([mp[v] for v in I[j:j + 3]] for j in range(0, len(I), 3)) if len(set(t)) == 3]; J = [v for t in T for v in t]; big = len(keep) > 65535
+        for a, d, w in zip(at, D, W):
+            q = b''.join(d[i * w:i * w + w] for i in keep); acc[a]['count'] = len(keep); (quant if a in quant else new)[a] = q
+        ii.update(count=len(J), componentType=5125 if big else 5123); [ii.pop(k, None) for k in ('min', 'max')]; new[p['indices']] = struct.pack('<%d%s' % (len(J), 'I' if big else 'H'), *J)
 used = set()
 for m in gj['meshes']:
     for p in m['primitives']:

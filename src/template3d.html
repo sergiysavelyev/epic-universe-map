@@ -1236,13 +1236,17 @@ new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=rende
         if(top==='G_water'){o.material=WATER;o.receiveShadow=false}}
       else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}}});
   scene.add(root);
+  // the turning part of a spinning ride: extras spin = axis x, y, z and seconds per turn; hubs = x, height, z, start phase of each copy (modelled at the first one)
+  root.children.slice().forEach(o=>{const q=o.userData.spin,h=o.userData.hubs;if(!q||!h)return;o.traverse(c=>{if(c.isMesh)c.castShadow=false});
+    for(let i=h.length-4;i>=0;i-=4){const m=i?o.clone():o;if(i){m.position.x+=h[i]-h[0];m.position.y+=h[i+1]-h[1];m.position.z+=h[i+2]-h[2];root.add(m)}
+      const g=new THREE.Group();g.position.set(h[i],h[i+1],h[i+2]);root.add(g);g.updateMatrixWorld();g.attach(m);SPINS.push({g,ax:new THREE.Vector3(q[0],q[1],q[2]).normalize(),turn:q[3],phase:h[i+3]})}});turnRides(0);
   for(const k in trees)trees[k].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.color&&!SEASONMATS.tree.includes(m)){m.userData.c0=m.color.clone();SEASONMATS.tree.push(m)}})});
   for(const k in trees){const ix=TREES.map((t,i)=>i).filter(i=>(trees[TREES[i].kind]?TREES[i].kind:'')===k);if(!ix.length)continue;const ims=instance(trees[k],ix.map(i=>TREES[i]),(M,t)=>{const s=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(s*(0.9+t.g*0.25),s,s*(0.9+t.g*0.25)))});ix.forEach((i,n)=>{TREEIM[i]=[ims,n]})}
   if(lampP){lampP.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='bulb')BULB=m})});instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,0,l.y-CY)})}
   makeGlow();parkLoaded=true;LIGHT.key='';applySeason();shKey='';loadMsg.style.display='none';kick()},
   ev=>{if(ev.total)loadMsg.textContent=`Loading 3D park… ${Math.round(ev.loaded/ev.total*100)}%`;else loadMsg.textContent=`Loading 3D park… ${(ev.loaded/1048576).toFixed(1)} MB`},
   err=>{loadMsg.innerHTML='The 3D map didn\'t load. <button type="button" id="loadRetry" style="margin-left:8px;color:#fff;background:transparent;border:1px solid currentColor;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;font-size:14px;font-family:inherit">Try again</button>';document.getElementById('loadRetry').onclick=()=>location.reload()});
-let FOUNTIM=null;const CIRCUITS=[],TRAINS=[];
+let FOUNTIM=null;const CIRCUITS=[],TRAINS=[],SPINS=[];
 { // fountain jets
   const g=new THREE.ConeGeometry(0.28,1.6,8);g.translate(0,0.8,0);const m=new THREE.MeshPhongMaterial({color:C(0xe8f6ff),transparent:true,opacity:0.75,shininess:100});
   const im=new THREE.InstancedMesh(g,m,FOUNT.length+40);const M=new THREE.Matrix4();FOUNT.forEach((f,i)=>{M.makeTranslation(f.x-CX,0,f.y-CY);im.setMatrixAt(i,M)});im.count=FOUNT.length;scene.add(im);FOUNTIM=im}
@@ -1433,14 +1437,16 @@ function wallGeo(lines,h,th){const pos=[],nor=[];const quad=(a,b,c,d,n)=>{pos.pu
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return g}
 function addWalls(lines,h,th,col,opts){if(!lines.length)return;const m=new THREE.Mesh(wallGeo(lines,h,th),new THREE.MeshLambertMaterial(Object.assign({color:C(col),side:THREE.DoubleSide},opts||{})));m.castShadow=!(opts&&opts.transparent);m.receiveShadow=true;scene.add(m);return m}
 const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
-{ const stoneW=[],stoneB=[],planterTops=[],garden=[],rail=[],scrub=[];
+{ const stoneW=[],themed={},LW=(PACK.model&&PACK.model.lowWalls)||{},lwOf=l=>LW[Object.keys(LW).find(k=>l.includes(k))],planterTops=[],garden=[],rail=[],scrub=[];
   for(const e of EX){const c=e.p.reduce((a,q)=>[a[0]+q[0]/e.p.length,a[1]+q[1]/e.p.length],[0,0]);const land=landAt(c[0],c[1]);
     const closed=e.p.length>3&&e.p[0][0]===e.p[e.p.length-1][0]&&e.p[0][1]===e.p[e.p.length-1][1];
-    if(e.k==='RW'){(/Berk/.test(land)?stoneB:stoneW).push(e.p);if(closed&&polyArea(e.p)<400&&e.n!=='Cosmos Fountain')planterTops.push(e.p)}
-    else if(e.k==='WL'&&land)(/Berk|Universe/.test(land)?stoneB:garden).push(e.p);
+    // low walls take their land's colour from the pack (model.json lands.<land>.lowWall), else plain garden stone
+    const lw=lwOf(land);if(lw&&(e.k==='RW'||e.k==='WL'))(themed[lw]||(themed[lw]=[])).push(e.p);
+    if(e.k==='RW'){if(!lw)stoneW.push(e.p);if(closed&&polyArea(e.p)<400&&e.n!=='Cosmos Fountain')planterTops.push(e.p)}
+    else if(e.k==='WL'&&land){if(!lw)garden.push(e.p)}
     else if(e.k==='FN'&&land)rail.push(e.p);
     else if(e.k==='SC'&&e.p.length>3)scrub.push(e.p)}
-  addWalls(stoneW,0.85,0.45,0xd9cbb0);addWalls(stoneB,1.1,0.6,0x8d8577);addWalls(garden,1.8,0.35,0xcfc2a6);
+  addWalls(stoneW,0.85,0.45,0xd9cbb0);for(const c in themed)addWalls(themed[c],1.1,0.6,parseInt(c.slice(1),16));addWalls(garden,1.8,0.35,0xcfc2a6);
   addWalls(rail,1.2,0.06,0x2a302e,{transparent:true,opacity:0.6,depthWrite:false});
   const gm=new THREE.MeshLambertMaterial({color:C(0x4f7d3a)});
   for(const p of planterTops){const sh=new THREE.Shape(p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),gm);m.rotation.x=-Math.PI/2;m.position.y=0.86;m.receiveShadow=true;scene.add(m);for(let k=0;k<Math.min(14,polyArea(p)/6);k++){const bb=p.reduce((a,q)=>[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])],[1e9,1e9,-1e9,-1e9]);for(let tries=0;tries<12;tries++){const x=bb[0]+rnd2()*(bb[2]-bb[0]),y=bb[1]+rnd2()*(bb[3]-bb[1]);if(inPoly(x,y,p)){SHRUB.push([x,y,0.86,0.6+rnd2()*0.7]);break}}}}
@@ -1610,6 +1616,8 @@ function moveTrains(t){
     cars.forEach((m,j)=>{const w=(((u-j*2.7/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;
       const p=c.line.getPoint(w),q=c.line.getPoint((w+0.0015)%1);m.up.copy(c.up[a]).lerp(c.up[(a+1)%n],k-Math.floor(k)).normalize();
       p.addScaledVector(m.up,0.75);q.addScaledVector(m.up,0.75);m.position.copy(p);m.lookAt(q)})}}
+/* spinning rides turn at a steady pace while the map is moving (illustrative, not live) */
+function turnRides(t){for(const r of SPINS)r.g.quaternion.setFromAxisAngle(r.ax,((t/r.turn+r.phase)%1)*Math.PI*2)}
 let shKey='';
 /* surveyed doors and entrances from OpenStreetMap (park pack), shown when zoomed in; never drawn in red */
 const DOORS=(PACK.doors||[]).filter(d=>isFinite(d.x)&&isFinite(d.y));
@@ -1656,7 +1664,7 @@ let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;return;/* 
     else{const w=5.4*u,h=8.4*u,x0=s[0]-w/2,y0=s[1]-h/2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x0,y0,w,h,1.2*u):ctx.rect(x0,y0,w,h);ctx.fill();ctx.fillStyle='#1c1c1e';ctx.beginPath();ctx.arc(x0+w-1.6*u,s[1]+0.4*u,0.8*u,0,7);ctx.fill()}
     d._scr=[s[0],s[1]+r+18];d._r=r;DB.push([s[0]-r-2,s[1]-r-2,s[0]+r+2,s[1]+r+2])}
   ctx.restore()}
-function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0)}camUpdate();
+function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0);turnRides(ANIM.t)}camUpdate();
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();tailMarks();doorMarks();pkMarks();holdMarks();
   const order=STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);arrivedMark();const BB=badges();
@@ -3370,7 +3378,7 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
     b.innerHTML=`<h2 id="aboutH" tabindex="-1">Parkloop</h2><p class="rsub">__BUILD__</p><ul>
 <li>Not affiliated with or endorsed by any theme park.</li>
 <li>Your plans, location and progress stay on this phone.</li>
-<li>Times with ~ are estimates. Buildings, land gates, coaster hills, entrances, lawns and tree shapes are drawn to help you find your way, not exact, and a few places, like concierge desks and stroller parking, are shown at an estimated spot. Follow park signs on the day.</li>
+<li>Times with ~ are estimates. Buildings, land gates, coaster hills, entrances, turning rides, lawns and tree shapes are drawn to help you find your way, not exact, and a few places, like concierge desks and stroller parking, are shown at an estimated spot. Follow park signs on the day.</li>
 <li>GPS, the compass and AR can be a few metres off, so watch where you walk. Camera images are never saved.</li></ul>
 <p class="acred">${c.join('<br>')}</p>`;back=document.activeElement;el.hidden=false;document.getElementById('aboutH').focus()}
   function close(){if(el.hidden)return false;el.hidden=true;if(back&&back.focus)back.focus();return true}
