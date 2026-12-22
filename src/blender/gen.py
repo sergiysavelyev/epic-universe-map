@@ -789,6 +789,81 @@ def pavilion(M, ring, h, pv, pal):
     inner = [(v_.co.x, v_.co.y) for v_ in top.verts]; tmp.free()
     prism(M, inner, h, h + pv.get('attic', 1.0), [(h, h + 0.15, gd), (h + 0.15, h + pv.get('attic', 1.0), stn)], hexc(pv.get('roof', '#b9c3c9')))
 
+def stepped(M, ring, h, st, pal, seed):
+    """Building whose roof steps down towards its ends (pack special steps): list of ends, each a list of
+    [x0, y0, x1, y1, height] cut lines from the middle outwards; beyond a line the building is only that high.
+    The outline stays the OSM ring; cut lines and heights are estimates. Returns the height at a point."""
+    ref = (sum(B(e[0][0], e[0][1])[0] + B(e[0][2], e[0][3])[0] for e in st) / (2 * len(st)), sum(B(e[0][0], e[0][1])[1] + B(e[0][2], e[0][3])[1] for e in st) / (2 * len(st)))
+    ends = []
+    for e in st:
+        cs = []
+        for x0, y0, x1, y1, z in e:
+            a, b = B(x0, y0), B(x1, y1); L = math.dist(a, b); nx, ny = (b[1] - a[1]) / L, -(b[0] - a[0]) / L
+            k = nx * a[0] + ny * a[1]
+            if nx * ref[0] + ny * ref[1] > k: nx, ny, k = -nx, -ny, -k
+            cs.append((nx, ny, k, z))
+        ends.append(cs)
+    f = lambda c: (lambda q: c[0] * q[0] + c[1] * q[1] - c[2]); neg = lambda c: (lambda q: -f(c)(q))
+    parts = []; mid = ring   # (polygon, height, [(cut, height beyond it)])
+    for cs in ends: mid = clip_half(mid, f(cs[0]), 0.0)
+    parts.append((mid, h, [(cs[0], cs[0][3]) for cs in ends]))
+    for cs in ends:
+        for i, c in enumerate(cs):
+            q = clip_half(ring, neg(c), 0.0)
+            if i + 1 < len(cs): q = clip_half(q, f(cs[i + 1]), 0.0)
+            parts.append((q, c[3], [(c, None)] + ([(cs[i + 1], cs[i + 1][3])] if i + 1 < len(cs) else [])))
+    wc, bc, tc = hexc(pal['wall']), hexc(pal['base']), hexc(pal['trim']); cope = hexc(pal.get('cope', pal['trim'])); fac = pal.get('facade') or {}
+    rp = dict(pal, trim=pal.get('cope', pal['trim']))
+    bays = [(B(b[0], b[1]), b[2]) for b in pal.get('glassBays', [])]
+    for pi, (q, z, cuts) in enumerate(parts):
+        q = ccw(q); n = len(q); floors = floors_for(z, fac) if fac.get('cells') else []
+        rows = wall_rows(0, z, wc, bc, tc, fac, floors, True); rows = [(z - ST['coping'], z, cope)] + [r for r in rows if r[1] < z or r[0] < z - ST['coping']]
+        for i in range(n):
+            A, Bp = q[i], q[(i + 1) % n]; L = math.dist(A, Bp)
+            if L < 0.05: continue
+            z0 = 0.0
+            for c, low in cuts:
+                if abs(f(c)(A)) < 0.02 and abs(f(c)(Bp)) < 0.02: z0 = z if low is None else low
+            if z0 >= z: continue   # the higher neighbour draws this wall
+            wall(M, A, Bp, z0, z, [], rows)
+            if L < 1.5: continue
+            wins = [w for w in windows_for(L, z, fac, floors, seed * 1000 + pi * 100 + i) if z0 == 0 or (w[2] > z0 + 0.4 and w[3] - w[2] < 4)]
+            dx, dy = (Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L; glass = []
+            for (cx, cy), r in bays if z0 == 0 else []:   # tall glass bay: the stretch of wall within r of the point
+                t = (cx - A[0]) * dx + (cy - A[1]) * dy; d2 = r * r - (A[0] + dx * t - cx) ** 2 - (A[1] + dy * t - cy) ** 2
+                if d2 <= 0: continue
+                u0, u1 = max(0.12, t - math.sqrt(d2)), min(L - 0.12, t + math.sqrt(d2))
+                if u1 - u0 < 0.8: continue
+                wins = [w for w in wins if w[1] <= u0 - 0.1 or w[0] >= u1 + 0.1]
+                k = max(1, round((u1 - u0) / 2.6)); top = z - ST['coping'] - 0.4; m = max(1, round((top - 5.2) / 7.0))
+                glass += [(u0 + (u1 - u0) * a / k, u0 + (u1 - u0) * (a + 1) / k, 5.2 + (top - 5.2) * b / m, 5.2 + (top - 5.2) * (b + 1) / m, pal.get('bayCell', 5)) for a in range(k) for b in range(m)]
+            add_windows(M, A, Bp, wins + glass)
+        roof(M, q, z, 'flat', area(q), rp, 1.0)
+    def at(q):
+        z = h
+        for cs in ends:
+            for c in cs:
+                if f(c)(q) > 0: z = c[3]
+        return z
+    return at
+
+def vault(M, x0, y0, x1, y1, w, z, rise, col, rib, seg=10, bay=7.0):
+    """Barrel-vault glass roof standing on a flat roof (pack special vaults): panels between slim ribs, flat ends.
+    Generic shape; line, width and height are estimates."""
+    a, b = B(x0, y0), B(x1, y1); L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); v = (-u[1], u[0])
+    P = lambda s, t, k=0.0: (a[0] + u[0] * s + v[0] * (w / 2 + k) * math.cos(t), a[1] + u[1] * s + v[1] * (w / 2 + k) * math.cos(t), z + (rise + k) * math.sin(t))
+    n = max(2, round(L / bay))
+    for k in range(seg):
+        t0, t1 = math.pi * k / seg, math.pi * (k + 1) / seg; tm = (t0 + t1) / 2; nr = (v[0] * math.cos(tm), v[1] * math.cos(tm), max(0.15, math.sin(tm)))
+        for i in range(n):
+            s0, s1 = L * i / n, L * (i + 1) / n
+            M.face([P(s0, t0), P(s1, t0), P(s1, t1), P(s0, t1)], mul(col, (0.82 + 0.26 * math.sin(tm)) * (1.0 if i % 2 else 0.95)), nr)
+        for i in range(n + 1):
+            s = L * i / n; s0, s1 = max(0, s - 0.3), min(L, s + 0.3)
+            M.face([P(s0, t0, 0.15), P(s1, t0, 0.15), P(s1, t1, 0.15), P(s0, t1, 0.15)], rib, nr)
+    for s, sg in ((0, -1), (L, 1)):
+        M.face([P(s, math.pi * k / seg) for k in range(seg + 1)], mul(col, 0.7), (u[0] * sg, u[1] * sg, 0))
+
 def rib_dome(M, cx, cy, R, H, glass, rib, base, ribs=16, rings=8, foot=0.6, gm=0, rm=1):
     """Ribbed glass dome standing in a pool (pack special ribDomes): ribs flare out at the foot, glass between them,
     a small lantern and spike on top. Generic shape; size from the OSM ride outline, height estimated."""
@@ -862,7 +937,7 @@ def building(idx, f, ghost):
     L = landkey(cx, cy); name = f['n'] or e.get('ref', ''); pal = palette(L, name, idx + 1, area(p) >= ST['show'], (cx, cy))
     h = height(name, area(f['p']))
     ring = ccw([B(*v) for v in p]); holes = [ccw([B(*v) for v in thin(hl)]) for hl in e.get('holes', [])]
-    M = Mesh()
+    M = Mesh(); top_at = lambda q: h
     conv = a / max(1e-6, area(hull([tuple(v) for v in p])))
     show = a >= ST['show'] and ('facade' not in SP.get(name, {}) or 'front' in SP.get(name, {}))   # a themed front keeps the plain show box
     tiers = SP.get(name, {}).get('tiers')
@@ -894,6 +969,8 @@ def building(idx, f, ghost):
         for t in (sp_.get('castle') or {}).get('towers', []): ko.append(sq_(*B(t[0], t[1]), t[2] + 2.0))
         for bd in (sp_.get('castle') or {}).get('bodies', []): ko.append(sq_(*B(bd[0], bd[1]), max(bd[2], bd[3]) / 2 + 2.0))
         terraced(M, ring, holes, h, pal, sp_ if sp_.get('terraces') else {'terraces': {'strata': {'colors': [pal['wall']], 'grass': pal['roof']}, 'most': 0}}, idx + 1, ko)
+    elif SP.get(name, {}).get('steps'):
+        top_at = stepped(M, ring, h, SP[name]['steps'], pal, idx + 1)
     elif SP.get(name, {}).get('pavilion'):
         pavilion(M, ring, h, SP[name]['pavilion'], pal)
     else:
@@ -909,7 +986,15 @@ def building(idx, f, ghost):
         if not inside(x, y, ring) or any(inside(x, y, hl) for hl in holes): raise SystemExit(f'model.json special {name!r} {what} at {q[:2]} is outside its OSM footprint')
         return x, y
     for d in sp.get('domes', []):
-        dome(M, B(d[0], d[1]), h, d[2], d[3], hexc(sp.get('domeColor', '#c98b46')), hexc(pal['trim']))
+        dome(M, spot(d, 'dome'), top_at(B(d[0], d[1])) - 0.6, d[2], d[3], hexc(sp.get('domeColor', '#c98b46')), hexc(pal['trim']))
+    for ph in sp.get('penthouse', []):
+        # glazed block on the roof with a low hipped metal roof (x, y, length, width, height above the roof, angle)
+        x, y = spot(ph, 'penthouse'); an = math.radians(ph[5]); z0 = top_at((x, y)) - 0.6; u = (math.cos(an), math.sin(an)); sq = rect_poly((x, y), u, ph[2] / 2, ph[3] / 2)
+        prism_walls(M, sq, z0, z0 + ph[4], dict(pal, wall=sp.get('penthouseWall', '#4d6a6c'), base=pal['trim'], facade=None), False, bands=False, seed=idx)
+        hiproof(M, (x, y), u, ph[2] / 2 + 0.8, ph[3] / 2 + 0.8, z0 + ph[4], 1.6, hexc(sp.get('domeColor', '#c98b46')))
+    for vt in sp.get('vaults', []):   # x0, y0, x1, y1, width, rise
+        for q in (vt[:2], vt[2:4]): spot(q, 'vault')
+        vault(M, *vt[:5], h - 0.7, vt[5], hexc(sp.get('vaultColor', '#5fa39a')), hexc(sp.get('vaultRib', '#e9e2d0')))
     wc, tc, rc = hexc(pal['wall']), hexc(pal['trim']), hexc(pal.get('towerRoof', pal['roof'])); fire = []
     if sp.get('nightWash'): M.mat = 2   # keeps and turrets are lit with the themed front
     for t in sp.get('keeps', []):

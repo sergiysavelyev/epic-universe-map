@@ -1,0 +1,109 @@
+/* The up-and-down shape of a coaster track. Pure functions, no DOM, no 3D library.
+ * A survey map gives where a track runs but not how high it is, so a park pack can add a height profile:
+ *   z:    [[d, metres above ground], ...]  d = distance along the mapped line, from its first point
+ *   roll: [[d, degrees], ...]              extra twist along the way (a spin), on top of the banking in turns
+ * Profiles are estimates (published peak height, ride descriptions, photos); the map line itself never moves.
+ * Unit tests: tests/test_track.mjs. Inlined into the app by build.py.
+ */
+const PARKTRACK = (function () {
+  // Smooth height at distance d: a cubic through the points that never overshoots them, so a listed peak is the peak.
+  // closed: length of a closed circuit; the end then runs smoothly into the start.
+  function heightAt(z, d, closed) {
+    let p = z;
+    if (closed) {
+      d = ((d % closed) + closed) % closed;
+      const n = z.length, k = Math.min(2, n);
+      p = z.slice(n - k).map(q => [q[0] - closed, q[1]]).concat(z, z.slice(0, k).map(q => [q[0] + closed, q[1]]));
+    }
+    const n = p.length;
+    if (n === 1 || d <= p[0][0]) return p[0][1];
+    if (d >= p[n - 1][0]) return p[n - 1][1];
+    let i = 0; while (p[i + 1][0] < d) i++;
+    const slope = j => (p[j + 1][1] - p[j][1]) / Math.max(1e-6, p[j + 1][0] - p[j][0]);
+    const tan = j => {
+      if (j <= 0 || j >= n - 1) return 0;
+      const a = slope(j - 1), b = slope(j);
+      return a * b <= 0 ? 0 : 2 * a * b / (a + b);
+    };
+    const h = p[i + 1][0] - p[i][0], t = (d - p[i][0]) / h, t2 = t * t, t3 = t2 * t;
+    return (2 * t3 - 3 * t2 + 1) * p[i][1] + (t3 - 2 * t2 + t) * h * tan(i) + (3 * t2 - 2 * t3) * p[i + 1][1] + (t3 - t2) * h * tan(i + 1);
+  }
+  // Extra twist in degrees at distance d (straight lines between points, 0 outside them).
+  function rollAt(roll, d) {
+    if (!roll || !roll.length || d <= roll[0][0] || d >= roll[roll.length - 1][0]) return 0;
+    let i = 0; while (roll[i + 1][0] < d) i++;
+    const a = roll[i], b = roll[i + 1];
+    return a[1] + (b[1] - a[1]) * (d - a[0]) / Math.max(1e-6, b[0] - a[0]);
+  }
+  // The pack's settings for a mapped track line, found by its first point; null when the pack has none.
+  function specFor(coasters, line) {
+    for (const c of coasters || []) for (const t of c.tracks || [])
+      if (t.first[0] === line[0][0] && t.first[1] === line[0][1]) return { coaster: c, track: t };
+    return null;
+  }
+  // Places where two tracks cross on the map with less than `gap` metres between them.
+  // Each track: { pts: [[x, y, z], ...] }. Used by the tests to keep a profile believable.
+  function clashes(a, b, gap, same) {
+    const out = [];
+    for (let i = 1; i < a.length; i++) for (let j = same ? i + 2 : 1; j < b.length; j++) {
+      const p = a[i - 1], q = a[i], r = b[j - 1], s = b[j];
+      const dx = q[0] - p[0], dy = q[1] - p[1], ex = s[0] - r[0], ey = s[1] - r[1], den = dx * ey - dy * ex;
+      if (Math.abs(den) < 1e-9) continue;
+      const t = ((r[0] - p[0]) * ey - (r[1] - p[1]) * ex) / den, u = ((r[0] - p[0]) * dy - (r[1] - p[1]) * dx) / den;
+      if (t < 0 || t >= 1 || u < 0 || u >= 1) continue;
+      if (same && (i === 1 && j === b.length - 1)) continue;
+      const za = p[2] + t * (q[2] - p[2]), zb = r[2] + u * (s[2] - r[2]);
+      if (Math.abs(za - zb) < gap) out.push({ x: p[0] + t * dx, y: p[1] + t * dy, za, zb, i, j });
+    }
+    return out;
+  }
+  /* A closed track ready to draw: points every ~step metres, each with its height, the sideways and up directions of
+   * the rails, and the speed. x, y are map metres, z is height. The line is only smoothed enough to lose the corners of
+   * the whole-metre map points. Rails bank into turns by the speed and the bend; roll adds the pack's extra twist. */
+  function layout(line, z, roll, step) {
+    const cum = [0]; let ring = line.slice(); const a0 = ring[0], b0 = ring[ring.length - 1];
+    if (a0[0] !== b0[0] || a0[1] !== b0[1]) ring.push(a0);
+    for (let i = 1; i < ring.length; i++) cum.push(cum[i - 1] + Math.hypot(ring[i][0] - ring[i - 1][0], ring[i][1] - ring[i - 1][1]));
+    const L = cum[cum.length - 1], n = Math.max(8, Math.round(L / (step || 4))), P = [];
+    for (let k = 0, i = 0; k < n; k++) {
+      const d = L * k / n; while (cum[i + 1] <= d) i++;
+      const u = (d - cum[i]) / (cum[i + 1] - cum[i]);
+      P.push({ d, x: ring[i][0] + u * (ring[i + 1][0] - ring[i][0]), y: ring[i][1] + u * (ring[i + 1][1] - ring[i][1]), z: heightAt(z, d, L) });
+    }
+    for (let pass = 0; pass < 2; pass++) {
+      const Q = P.map((q, k) => { const a = P[(k + n - 1) % n], b = P[(k + 1) % n]; return [(a.x + 2 * q.x + b.x) / 4, (a.y + 2 * q.y + b.y) / 4]; });
+      P.forEach((q, k) => { q.x = Q[k][0]; q.y = Q[k][1]; });
+    }
+    const top = Math.max(...P.map(q => q.z)) + 3, w = Math.max(1, Math.round(8 / (L / n)));
+    const bank = P.map((q, k) => {
+      const a = P[(k + n - w) % n], b = P[(k + w) % n], h1 = Math.atan2(q.y - a.y, q.x - a.x), h2 = Math.atan2(b.y - q.y, b.x - q.x);
+      const turn = Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1)) / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y) / 2);
+      return Math.max(-1.2, Math.min(1.2, Math.atan(2 * (top - q.z) * turn)));
+    });
+    P.forEach((q, k) => {
+      const a = P[(k + n - 1) % n], b = P[(k + 1) % n]; let t = [b.x - a.x, b.y - a.y, b.z - a.z]; const m = Math.hypot(...t) || 1; t = t.map(v => v / m);
+      const f = Math.hypot(t[0], t[1]) || 1, s = [-t[1] / f, t[0] / f, 0];   // sideways, level: towards larger turn angles
+      const up = [-t[2] * t[0] / f, -t[2] * t[1] / f, f];                     // square to the track, pointing up
+      let lean = 0; for (let j = -2; j <= 2; j++) lean += bank[(k + j + n) % n] / 5;   // ease in and out of turns
+      const r = lean + rollAt(roll, q.d) * Math.PI / 180, c = Math.cos(r), e = Math.sin(r);
+      q.side = s.map((v, i) => v * c - up[i] * e); q.up = up.map((v, i) => v * c + s[i] * e); q.dir = t;
+      q.v = Math.max(6, Math.sqrt(2 * 9.8 * Math.max(0, top - q.z)));
+    });
+    return { L, n, pts: P };
+  }
+  // Seconds from the start of the lap to each point of a layout. slow: [from, to] metres run at walking pace (station).
+  function clock(lay, slow) {
+    const t = [0], ds = lay.L / lay.n;
+    const crawl = d => slow && (slow[0] <= slow[1] ? d >= slow[0] && d <= slow[1] : d >= slow[0] || d <= slow[1]);
+    for (let k = 0; k < lay.n; k++) t.push(t[k] + ds / (crawl(lay.pts[k].d) ? 3 : lay.pts[k].v));
+    return t;
+  }
+  // Distance along the lap, 0..1, at a time in seconds (laps repeat).
+  function lapAt(times, sec) {
+    const T = times[times.length - 1], s = ((sec % T) + T) % T; let a = 0, b = times.length - 1;
+    while (b - a > 1) { const m = (a + b) >> 1; if (times[m] <= s) a = m; else b = m; }
+    return (a + (s - times[a]) / Math.max(1e-6, times[b] - times[a])) / (times.length - 1);
+  }
+  return { heightAt, rollAt, specFor, clashes, layout, clock, lapAt };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = PARKTRACK;

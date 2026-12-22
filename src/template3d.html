@@ -1024,6 +1024,7 @@ const UNITS=PARKUNITS.system(navigator.languages&&navigator.languages.length?Arr
 /*__MARK_CORE__*/
 /*__ARLOOK_CORE__*/
 /*__SKY_CORE__*/
+/*__TRACK_CORE__*/
 /*__FOLLOW_CORE__*/
 </script>
 <script>
@@ -1066,7 +1067,6 @@ const POI=PTS.filter(p=>p.n&&p.k!=='r');
    ride's entrance; the exact spot is not surveyed (About says some spots are estimated) */
 let SPARK=null;function strollPark(){if(SPARK)return SPARK;const sp=PACK.strollerParking;SPARK=[];if(!sp)return SPARK;const kinds=sp.kinds||['ride'];
   for(const st of CSTOPS){const a=(PACK.attractions||[]).find(x=>x.id===st.id);if(a&&kinds.includes(a.kind)&&!(sp.skip||[]).includes(a.id))SPARK.push({id:a.id,n:a.name,xy:st.xy})}return SPARK}
-const COAST=[];for(const f of F)if(f.k==='C'){const c=cen(f.p);const star=c[0]>520&&c[0]<760&&c[1]>290&&c[1]<480&&f.ly===null;const z=star?18:f.ly===null?4:[2,9,15,21][Math.max(0,Math.min(3,f.ly))];for(let i=1;i<f.p.length;i++)COAST.push({a:f.p[i-1],b:f.p[i],z,star})}
 
 const wrap=document.getElementById('mapwrap'),cv=document.getElementById('map'),ctx=cv.getContext('2d'),glc=document.getElementById('gl');
 let W=0,H=0,DPR=1;
@@ -1240,36 +1240,58 @@ new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=rende
   makeGlow();parkLoaded=true;LIGHT.key='';applySeason();shKey='';loadMsg.style.display='none';kick()},
   ev=>{if(ev.total)loadMsg.textContent=`Loading 3D park… ${Math.round(ev.loaded/ev.total*100)}%`;else loadMsg.textContent=`Loading 3D park… ${(ev.loaded/1048576).toFixed(1)} MB`},
   err=>{loadMsg.innerHTML='The 3D map didn\'t load. <button type="button" id="loadRetry" style="margin-left:8px;color:#fff;background:transparent;border:1px solid currentColor;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;font-size:14px;font-family:inherit">Try again</button>';document.getElementById('loadRetry').onclick=()=>location.reload()});
-let FOUNTIM=null;const STARC=[],TRAINS=[];
+let FOUNTIM=null;const CIRCUITS=[],TRAINS=[];
 { // fountain jets
   const g=new THREE.ConeGeometry(0.28,1.6,8);g.translate(0,0.8,0);const m=new THREE.MeshPhongMaterial({color:C(0xe8f6ff),transparent:true,opacity:0.75,shininess:100});
   const im=new THREE.InstancedMesh(g,m,FOUNT.length+40);const M=new THREE.Matrix4();FOUNT.forEach((f,i)=>{M.makeTranslation(f.x-CX,0,f.y-CY);im.setMatrixAt(i,M)});im.count=FOUNT.length;scene.add(im);FOUNTIM=im}
+/* A whole circuit with a height profile from the park pack (PACK.coasters): a spine tube with two rails that bank into
+   the turns, on slim supports. The line is the surveyed one; heights are the pack's estimates. */
+function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layout(line,tk.z,tk.roll,4),g=new THREE.Group();
+  const V=(q,s,u)=>new THREE.Vector3(q.x-CX+q.side[0]*s+q.up[0]*u,q.z+q.side[2]*s+q.up[2]*u,q.y-CY+q.side[1]*s+q.up[1]*u);
+  const loop=(s,u)=>new THREE.CatmullRomCurve3(lay.pts.map(q=>V(q,s,u)),true,'centripetal');
+  const mt=(c,k)=>{const m=C(new THREE.Color(c));m.multiplyScalar(k||1);return new THREE.MeshStandardMaterial({color:m,metalness:0.2,roughness:0.45})};
+  const n=Math.round(lay.L/2.5),body=mt(tk.color,0.82),rail=mt(tk.color,1.08);
+  for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const o=new THREE.Mesh(new THREE.TubeGeometry(loop(s,u),n,r,sd,true),m);o.castShadow=true;g.add(o)}
+  scene.add(g);
+  CIRCUITS.push({co,tk,lay,line:loop(0,0),up:lay.pts.map(q=>new THREE.Vector3(q.up[0],q.up[2],q.up[1])),times:PARKTRACK.clock(lay,tk.slow)});return true}
+// supports of the circuits: a post every few metres, an A-frame where the track is high; none where a lower track is in the way
+function circuitPosts(){const by=new Map();for(const c of CIRCUITS){if(!by.has(c.co))by.set(c.co,[]);by.get(c.co).push(c)}
+  for(const [co,cs] of by){const legs=[],all=cs.flatMap(c=>c.lay.pts);
+    const free=(x,y,z)=>!all.some(q=>q.z<z-1.5&&Math.hypot(q.x-x,q.y-y)<2.4);
+    for(const c of cs)c.lay.pts.forEach((q,k)=>{if(k%3||q.z<2.5||q.up[2]<0.3)return;const x=q.x-q.up[0]*0.55,y=q.y-q.up[1]*0.55,z=q.z-0.9;
+      const f=Math.hypot(q.dir[0],q.dir[1])||1,sx=-q.dir[1]/f,sy=q.dir[0]/f,w=z>13?z*0.2:0;
+      for(const s of w?[-1,1]:[0]){const fx=x+sx*w*s,fy=y+sy*w*s;if(free(fx,fy,z)&&free((x+fx)/2,(y+fy)/2,z))legs.push([fx,fy,x,y,z])}});
+    if(!legs.length)continue;
+    const cg=new THREE.CylinderGeometry(0.24,0.34,1,6);cg.translate(0,0.5,0);const im=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(new THREE.Color(co.support)),metalness:0.25,roughness:0.55}),legs.length);
+    const M=new THREE.Matrix4(),Y=new THREE.Vector3(0,1,0),Q=new THREE.Quaternion();
+    legs.forEach((l,i)=>{const a=new THREE.Vector3(l[0]-CX,0,l[1]-CY),d=new THREE.Vector3(l[2]-CX,l[4],l[3]-CY).sub(a),h=d.length();Q.setFromUnitVectors(Y,d.divideScalar(h));M.compose(a,Q,new THREE.Vector3(1,h,1));im.setMatrixAt(i,M)});im.castShadow=true;scene.add(im)}}
 { // coaster tracks: tubes on steel supports
-  const sup=[],supS=[];const tg=new THREE.Group();
+  const sup=[];const tg=new THREE.Group();
   /* OSM splits a coaster into many short ways, each on its own layer, so the pieces met with gaps and height steps
      (Sergiy 2026-12-16, Wing Gliders). Ends that meet within 2.5 m now share one point and one height, and each piece
      ramps between its two end heights. Same surveyed lines; only the joins are closed. */
-  const TLK=PACK.trackLooks||[],supL=[];const TR=F.filter(f=>f.k==='C'&&f.p.length>=2).map(f=>{const c=cen(f.p);const star=c[0]>520&&c[0]<760&&c[1]>290&&c[1]<480&&f.ly===null;return {f,star,look:TLK.find(l=>Math.hypot(c[0]-l.near[0],c[1]-l.near[1])<=l.r),z:star?18:f.ly===null?4:[2,9,15,21][Math.max(0,Math.min(3,f.ly))]}});
+  const TLK=PACK.trackLooks||[],supL=[];const TR=F.filter(f=>f.k==='C'&&f.p.length>=2).map(f=>{const c=cen(f.p);return {f,spec:PARKTRACK.specFor(PACK.coasters,f.p),look:TLK.find(l=>Math.hypot(c[0]-l.near[0],c[1]-l.near[1])<=l.r),z:f.ly===null?4:[2,9,15,21][Math.max(0,Math.min(3,f.ly))]}}).filter(t=>!(t.spec&&circuit(t.f.p,t.spec)));
   const ends=[];TR.forEach((t,i)=>{const p=t.f.p;ends.push({i,e:0,x:p[0][0],y:p[0][1],z:t.z},{i,e:1,x:p[p.length-1][0],y:p[p.length-1][1],z:t.z})});
   const grp=ends.map((_,k)=>k),root=k=>{while(grp[k]!==k)k=grp[k]=grp[grp[k]];return k};
-  for(let a=0;a<ends.length;a++)for(let b=a+1;b<ends.length;b++)if(ends[a].i!==ends[b].i&&TR[ends[a].i].star===TR[ends[b].i].star&&Math.hypot(ends[a].x-ends[b].x,ends[a].y-ends[b].y)<2.5)grp[root(a)]=root(b);
+  for(let a=0;a<ends.length;a++)for(let b=a+1;b<ends.length;b++)if(ends[a].i!==ends[b].i&&Math.hypot(ends[a].x-ends[b].x,ends[a].y-ends[b].y)<2.5)grp[root(a)]=root(b);
   const J={};ends.forEach((e,k)=>{const r=root(k);(J[r]=J[r]||[]).push(e)});
   const jn=ends.map((e,k)=>{const g=J[root(k)],n=g.length;return {x:g.reduce((s,q)=>s+q.x,0)/n,y:g.reduce((s,q)=>s+q.y,0)/n,z:g.reduce((s,q)=>s+q.z,0)/n,n}});
-  for(const [ti,t] of TR.entries()){const f=t.f,star=t.star,lk=t.look,z=t.z,A=jn[ti*2],B=jn[ti*2+1];
+  for(const [ti,t] of TR.entries()){const f=t.f,lk=t.look,z=t.z,A=jn[ti*2],B=jn[ti*2+1];
     const xy=f.p.map(q=>[q[0],q[1]]);if(A.n>1)xy[0]=[A.x,A.y];if(B.n>1)xy[xy.length-1]=[B.x,B.y];
     const cum=[0];for(let i=1;i<xy.length;i++)cum.push(cum[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));const Lt=cum[cum.length-1]||1;
     const pts=xy.map((q,i)=>new THREE.Vector3(q[0]-CX,A.z+(B.z-A.z)*cum[i]/Lt,q[1]-CY));let L=0;for(let i=1;i<pts.length;i++)L+=pts[i].distanceTo(pts[i-1]);if(L<2)continue;
-    const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');if(star)STARC.push({curve,L});const geo=new THREE.TubeGeometry(curve,Math.max(4,Math.round(L/2)),0.45,6,false);
-    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial(lk?{color:C(lk.track),metalness:0,roughness:0.9}:{color:C(star?0xe0b830:0x6a747c),metalness:star?0.35:0.5,roughness:star?0.45:0.38}));mesh.castShadow=true;tg.add(mesh);
+    const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');const geo=new THREE.TubeGeometry(curve,Math.max(4,Math.round(L/2)),0.45,6,false);
+    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial(lk?{color:C(lk.track),metalness:0,roughness:0.9}:{color:C(0x6a747c),metalness:0.5,roughness:0.38}));mesh.castShadow=true;tg.add(mesh);
     /* pack trackLooks: a coaster area with its own track look (e.g. timber trestles; colours picked by eye) */
-    for(let d=4;d<L;d+=lk?(lk.every||5):10){const q=curve.getPointAt(d/L);if(q.y>(lk?1.2:3))(lk?supL:star?supS:sup).push([q.x,q.z,q.y,lk])}}
+    for(let d=4;d<L;d+=lk?(lk.every||5):10){const q=curve.getPointAt(d/L);if(q.y>(lk?1.2:3))(lk?supL:sup).push([q.x,q.z,q.y,lk])}}
   scene.add(tg);
   const cg=new THREE.CylinderGeometry(0.22,0.3,1,6);cg.translate(0,0.5,0);const im=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(0x7b8185),metalness:0.4,roughness:0.5}),Math.max(1,sup.length));const M=new THREE.Matrix4();
   sup.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(1,s[2],1));im.setMatrixAt(i,M)});im.castShadow=true;scene.add(im);
   const lks=[...new Set(supL.map(s=>s[3]))];for(const l of lks){const ss=supL.filter(s=>s[3]===l),bg=new THREE.BoxGeometry(1,1,1);bg.translate(0,0.5,0);
     const im3=new THREE.InstancedMesh(bg,new THREE.MeshStandardMaterial({color:C(l.post),metalness:0,roughness:0.95}),ss.length);
-    ss.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(0.5,s[2],0.5));im3.setMatrixAt(i,M)});im3.castShadow=true;scene.add(im3)}
-  if(supS.length){const im2=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(0xd6ad2c),metalness:0.3,roughness:0.5}),supS.length);supS.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(1.6,s[2],1.6));im2.setMatrixAt(i,M)});im2.castShadow=true;scene.add(im2)}}
+    ss.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(0.5,s[2],0.5));im3.setMatrixAt(i,M)});im3.castShadow=true;scene.add(im3)}}
+
+circuitPosts();
 
 /* ---------- your route as a ribbon on the ground ---------- */
 const routeG=new THREE.Group();scene.add(routeG);let routeKey='';
@@ -1565,10 +1587,14 @@ function danceFountains(t){if(!FOUNTIM)return;const list=FOUNT.concat(SPRAY.slic
     else h=1+0.3*Math.sin(t*2.1+i*0.7);
     _fv.set(f.x-CX,0,f.y-CY);_fs.set(1+h*0.06,h,1+h*0.06);_fm.compose(_fv,_fq,_fs);FOUNTIM.setMatrixAt(i,_fm)});FOUNTIM.instanceMatrix.needsUpdate=true}
 
-function moveTrains(t){if(!TRAINS.length){STARC.sort((a,b)=>b.L-a.L);const cg=new THREE.BoxGeometry(1.6,1.1,2.4);const cols=[0x7b3fd1,0x2f8fe0,0xc0304a,0x7b3fd1,0x2f8fe0];
-    STARC.slice(0,2).forEach((c,k)=>{const cars=[];for(let j=0;j<5;j++){const m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:C(cols[j]),emissive:C(cols[j]),emissiveIntensity:0.55,metalness:0.4,roughness:0.4}));m.castShadow=true;scene.add(m);cars.push(m)}TRAINS.push({c,cars,off:k*0.37})})}
-  for(const tr of TRAINS){const L=tr.c.L,per=L/24+6;const u0=((t/per+tr.off)%1);const vis=u0<L/(L+150);const u=u0*(L+150)/L;
-    tr.cars.forEach((m,j)=>{const u2=u-j*2.8/L;m.visible=vis&&u2>0&&u2<1;if(!m.visible)return;const p=tr.c.curve.getPointAt(u2),q=tr.c.curve.getPointAt(Math.min(1,u2+0.002));m.position.set(p.x,p.y+0.9,p.z);m.lookAt(q.x,q.y+0.9,q.z)})}}
+/* one train on each circuit; speed follows the track height, slow through the station (illustrative, not live) */
+function moveTrains(t){if(!CIRCUITS.length)return;
+  if(!TRAINS.length){const cg=new THREE.BoxGeometry(1.7,1.0,2.3);
+    CIRCUITS.forEach(c=>{const cars=c.co.cars.map(h=>{const col=C(new THREE.Color(h)),m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.35,metalness:0.3,roughness:0.4}));m.castShadow=true;scene.add(m);return m});TRAINS.push({c,cars})})}
+  for(const {c,cars} of TRAINS){const n=c.up.length,u=PARKTRACK.lapAt(c.times,t+20);
+    cars.forEach((m,j)=>{const w=(((u-j*2.7/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;
+      const p=c.line.getPoint(w),q=c.line.getPoint((w+0.0015)%1);m.up.copy(c.up[a]).lerp(c.up[(a+1)%n],k-Math.floor(k)).normalize();
+      p.addScaledVector(m.up,0.75);q.addScaledVector(m.up,0.75);m.position.copy(p);m.lookAt(q)})}}
 let shKey='';
 /* surveyed doors and entrances from OpenStreetMap (park pack), shown when zoomed in; never drawn in red */
 const DOORS=(PACK.doors||[]).filter(d=>isFinite(d.x)&&isFinite(d.y));
@@ -3328,7 +3354,7 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
     b.innerHTML=`<h2 id="aboutH" tabindex="-1">Parkloop</h2><p class="rsub">__BUILD__</p><ul>
 <li>Not affiliated with or endorsed by any theme park.</li>
 <li>Your plans, location and progress stay on this phone.</li>
-<li>Times with ~ are estimates. Buildings and entrances are drawn to help you find your way, not exact, and a few places, like concierge desks and stroller parking, are shown at an estimated spot. Follow park signs on the day.</li>
+<li>Times with ~ are estimates. Buildings, coaster hills and entrances are drawn to help you find your way, not exact, and a few places, like concierge desks and stroller parking, are shown at an estimated spot. Follow park signs on the day.</li>
 <li>GPS, the compass and AR can be a few metres off, so watch where you walk. Camera images are never saved.</li></ul>
 <p class="acred">${c.join('<br>')}</p>`;back=document.activeElement;el.hidden=false;document.getElementById('aboutH').focus()}
   function close(){if(el.hidden)return false;el.hidden=true;if(back&&back.focus)back.focus();return true}
