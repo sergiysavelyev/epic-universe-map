@@ -1,5 +1,5 @@
 {
- "_about": "Simple illustrative entrance looks: generic low-poly shapes and colours (no logos, text, characters or photos), drawn by the shared code. Spots are estimated unless at = door (an OpenStreetMap entrance). Made from photos the owner shared as visual reference only; the photos are not in the repo. xy is the entrance spot (pin and walks end there); mxy, if set, is where the shape is drawn when it stands beside the entrance.",
+ "_about": "Simple illustrative entrance looks: generic low-poly shapes and colours (no logos, text, characters or photos), drawn by the shared code. Spots are estimated unless at = door (an OpenStreetMap entrance). Made from photos the owner shared as visual reference only; the photos are not in the repo. xy is the entrance spot (pin and walks end there); style model = the entrance is already part of the 3D model (model.json), nothing extra is drawn. mxy, if set, is where the shape is drawn when it stands beside the entrance.",
  "looks": [
   {
    "stop": "ministry",
@@ -42,7 +42,7 @@
   },
   {
    "stop": "yoshi",
-   "style": "ring",
+   "style": "model",
    "w": 7.5,
    "h": 7.5,
    "d": 3,
@@ -61,7 +61,7 @@
   },
   {
    "stop": "mario",
-   "style": "keep",
+   "style": "model",
    "w": 9,
    "h": 8,
    "d": 3,

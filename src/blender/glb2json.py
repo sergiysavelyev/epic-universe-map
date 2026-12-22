@@ -7,6 +7,9 @@ It also slims the model for phones without changing what is drawn:
 - untextured meshes (NOUV) lose their texture coordinates;
 - vertex colours are stored as normalized unsigned bytes instead of shorts;
 - texture coordinates that stay inside 0..1 (the window atlas) are stored as normalized shorts;
+- building and canopy corners (nodes B###, R_*) are stored as whole steps of a 16-bit grid over the mesh (KHR_mesh_quantization,
+  finer than 3 mm for a 150 m building); the node's scale and position put them back. Ground layers keep full precision,
+  since they lie millimetres apart;
 - the buffer is repacked with only the data that is still used.
 Usage: python3 glb2json.py park.glb ../../park.json"""
 import base64, json, struct, sys
@@ -47,6 +50,21 @@ for m in gj['meshes']:
                 new[ti] = struct.pack('<%dH' % len(vals), *(round(v * 65535) for v in vals))
                 acc[ti]['componentType'] = 5123; acc[ti]['normalized'] = True
                 for k in ('min', 'max'): acc[ti].pop(k, None)
+quant = {}   # accessor -> (bytes, 8-byte stride)
+users = [n['mesh'] for n in gj['nodes'] if 'mesh' in n]
+for n in gj['nodes']:
+    if 'mesh' not in n or not (n['name'][0] in 'BR') or any(k in n for k in ('matrix', 'translation', 'rotation', 'scale')) or users.count(n['mesh']) > 1: continue
+    pos = {p['attributes']['POSITION'] for p in gj['meshes'][n['mesh']]['primitives']}; P = {}
+    for ai in pos: d = raw(ai); f = struct.unpack('<%df' % (len(d) // 4), d); P[ai] = list(zip(f[::3], f[1::3], f[2::3]))
+    lo = [min(v[i] for q in P.values() for v in q) for i in range(3)]; hi = [max(v[i] for q in P.values() for v in q) for i in range(3)]
+    s = max(max(b - a for a, b in zip(lo, hi)), 1e-3) / 65535
+    n['translation'] = lo; n['scale'] = [s] * 3
+    for ai, q in P.items():
+        iv = [tuple(round((v[i] - lo[i]) / s) for i in range(3)) for v in q]
+        quant[ai] = b''.join(struct.pack('<4H', *v, 0) for v in iv)
+        acc[ai].update(componentType=5123, min=[min(v[i] for v in iv) for i in range(3)], max=[max(v[i] for v in iv) for i in range(3)]); acc[ai].pop('normalized', None)
+if quant:
+    for k in ('extensionsUsed', 'extensionsRequired'): gj[k] = sorted(set(gj.get(k, [])) | {'KHR_mesh_quantization'})
 used = set()
 for m in gj['meshes']:
     for p in m['primitives']:
@@ -56,10 +74,11 @@ for m in gj['meshes']:
 order = sorted(used); remap = {o: i for i, o in enumerate(order)}
 out = bytearray(); views = []; accs = []
 for o in order:
-    a = dict(acc[o]); data = new.get(o) or raw(o)
+    a = dict(acc[o]); data = quant.get(o) or new.get(o) or raw(o)
     while len(out) % 4: out.append(0)
     v = {'buffer': 0, 'byteOffset': len(out), 'byteLength': len(data)}
     if a['type'] != 'SCALAR': v['target'] = 34962
+    if o in quant: v['byteStride'] = 8
     out += data; a['bufferView'] = len(views); a.pop('byteOffset', None); views.append(v); accs.append(a)
 # images live in buffer views too
 for im in gj.get('images', []):

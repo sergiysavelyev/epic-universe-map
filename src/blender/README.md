@@ -35,3 +35,9 @@ More specials (December 2026, from the owner's photos): `arch` turns a land gate
 Coaster tracks are drawn by the app, not by this script. The app joins the OSM pieces of a track into one smooth line with heights from the OSM layers; the pack's `park.json` `coasters` gives a mapped circuit its height profile, colours, supports and trains (`src/core/track.js`, tests in `tests/test_track.mjs`).
 
 Missing OSM water, planting and trees are added to `src/data.txt` with `tools/osm-check/make_nature.py`.
+
+`portal` turns a land gate into a walk-through portal on its OSM outline: `walk` (front mouth, back mouth, along the mapped walkway), `open` (tunnel width), `rings` (half-round bands from the opening outwards: width, how far it stands out, colour), `studs`, `orb`, `backRing`, `body` (`h`, colours, `rough` > 0 for rockwork), `aisles` (other mapped walks through the outline) and one landmark on top: `pipes`/`cubes`/`trees`, `lookout`, `needle` with `limbs` and `crags`, `column` (and a plain metal `frame` on the land side) or `lattice`. Shapes are generic; sizes and heights are estimates.
+
+Dressing for themed buildings: `checks`, `pyramids`, `pipes`, `ballTrees`, `palms`, `scrims`, `doorways`, `ruins`, `banners` and `coneHouse`; the field order is in `dress()` in `gen.py`. `terraces.outer` paints the backstage walls plain (layered earth stays within `strataNear`), `terraces.clear` keeps spots free. `groundPaint` paints the ground inside a mapped courtyard. All of it is illustrative and placed by eye.
+
+`ghost` marks walk-through structures (gates, unnamed upper-level buildings) so the app never takes one for the place you are at. They are drawn solid like everything else: the app itself clears a narrow band along the walk drawn now, wherever that walk passes under a building (`seePaths`, `seeThru` in `src/template3d.html`).

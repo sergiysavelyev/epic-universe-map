@@ -370,14 +370,12 @@ def roof(M, ring, h, style, a, pal, conv):
         n = len(ring); cx = sum(q[0] for q in ring) / n; cy = sum(q[1] for q in ring) / n
         rr = math.sqrt(a / math.pi); rise = pal.get('thatchRise', 1.05) * rr + 0.8; ov = pal.get('thatchOver', 0.8)
         ex = lambda q, k: (cx + (q[0] - cx) * k, cy + (q[1] - cy) * k)
-        k0 = (rr + ov) / rr; zmid = h + rise * 0.45
-        for i in range(n):
-            A, Bp = ring[i], ring[(i + 1) % n]
-            lo = [(*ex(A, k0), h - 0.35), (*ex(Bp, k0), h - 0.35)]; mid = [(*ex(Bp, 0.62), zmid), (*ex(A, 0.62), zmid)]
-            M.face(lo + mid, mul(rc, 0.94 if i % 2 else 1.0), (0, 0, 1))
-            M.face([(*ex(A, 0.70), zmid - 0.25), (*ex(Bp, 0.70), zmid - 0.25), (cx, cy, h + rise)], mul(rc, 1.06 if i % 2 else 1.0), (0, 0, 1))
-            M.face([(*ex(A, k0), h - 0.35), (*ex(Bp, k0), h - 0.35), (*ex(Bp, k0), h - 0.6), (*ex(A, k0), h - 0.6)], mul(rc, 0.7), None)
-        box(M, cx, cy, 0.25, 0.25, h + rise - 0.3, h + rise + 0.6, mul(rc, 0.75))
+        k0 = (rr + ov) / rr; prof = [(k0, h - 0.6), (k0, h - 0.3), (k0 * 0.93, h + rise * 0.25), (k0 * 0.72, h + rise * 0.52), (k0 * 0.42, h + rise * 0.74), (0.26, h + rise * 0.86), (0.24, h + rise * 0.98), (0.34, h + rise * 1.12)]
+        for (ka, za), (kb, zb) in zip(prof, prof[1:]):   # bulging thatch that narrows to a bound neck with a flared top
+            for i in range(n):
+                A, Bp = ring[i], ring[(i + 1) % n]
+                M.face([(*ex(A, ka), za), (*ex(Bp, ka), za), (*ex(Bp, kb), zb), (*ex(A, kb), zb)], mul(rc, (0.92 if i % 2 else 1.0) * (0.86 if kb == 0.24 else 1.0)), (A[0] + Bp[0] - 2 * cx, A[1] + Bp[1] - 2 * cy, 0.6))
+        M.face([(*ex(q, 0.34), h + rise * 1.12 - 0.01) for q in ring], mul(rc, 0.5), (0, 0, 1))
         STATS[style] = STATS.get(style, 0) + 1; return h + rise
     if style == 'thatch': style = 'steep'
     if style == 'steep':
@@ -603,7 +601,13 @@ def slab(M, poly, z0, z1, st, deck=None, wash=False):
     if wash: M.mat = 2
     for i in range(len(poly)): wall(M, poly[i], poly[(i + 1) % len(poly)], z0, z1, [], rows)
     M.mat = 0
-    M.face([(x, y, z1) for x, y in poly], deck or mul(hexc(st['grass']), 0.92), (0, 0, 1))
+    lo = st.get('lipOut', 0); g_ = hexc(st['grass'])
+    if lo:   # rolled grass edge that hangs a little over the wall
+        n = len(poly); cx = sum(q[0] for q in poly) / n; cy = sum(q[1] for q in poly) / n; zl = z1 - st.get('lip', .6)
+        big = [(x + (x - cx) / math.dist((x, y), (cx, cy)) * lo * 1.41, y + (y - cy) / math.dist((x, y), (cx, cy)) * lo * 1.41) for x, y in poly]
+        for i in range(n): a, b, c, d = poly[i], poly[(i + 1) % n], big[(i + 1) % n], big[i]; M.face([(*d, zl), (*c, zl), (*c, z1), (*d, z1)], g_, (d[0] + c[0] - 2 * cx, d[1] + c[1] - 2 * cy, 0))
+        poly = big
+    M.face([(x, y, z1) for x, y in poly], deck or mul(g_, 0.92), (0, 0, 1))
 
 def rect_poly(c, u, hl, hw):
     (cx, cy), (ux, uy) = c, u; vx, vy = -uy, ux
@@ -635,11 +639,6 @@ def mushroom(M, x, y, z0, r, cap, dots, stem, seg=20, rings=7):
     P = lambda a, rr, z: (x + rr * math.cos(a), y + rr * math.sin(a), z)
     drum = 0.22 * r; zc = z0 + drum
     spots = [(math.radians(a), math.radians(e)) for a, e in ((20, 30), (110, 28), (200, 32), (290, 30), (65, 62), (245, 64), (0, 88))]
-    def spotted(a, e):
-        for (sa, se) in spots:
-            d = math.acos(max(-1, min(1, math.sin(e) * math.sin(se) + math.cos(e) * math.cos(se) * math.cos(a - sa))))
-            if d < 0.36: return True
-        return False
     for k in range(seg):
         a0 = 2 * math.pi * k / seg; a1 = 2 * math.pi * (k + 1) / seg
         M.face([P(a0, r * 0.78, z0), P(a1, r * 0.78, z0), P(a1, r * 0.78, zc), P(a0, r * 0.78, zc)], mul(stem, 1.0 if k % 2 else 0.94), None)
@@ -649,8 +648,13 @@ def mushroom(M, x, y, z0, r, cap, dots, stem, seg=20, rings=7):
             q = [P(a0, r * 1.04 * math.cos(e0), zb + r * 0.82 * math.sin(e0)), P(a1, r * 1.04 * math.cos(e0), zb + r * 0.82 * math.sin(e0)),
                  P(a1, r * 1.04 * math.cos(e1), zb + r * 0.82 * math.sin(e1)), P(a0, r * 1.04 * math.cos(e1), zb + r * 0.82 * math.sin(e1))]
             if j == rings - 1: q = q[:3]
-            c = dots if spotted((a0 + a1) / 2, (e0 + e1) / 2) else cap
-            M.face(q, mul(c, (0.8 + 0.25 * math.sin(e1)) * (1.0 if k % 2 else 0.96)), None)
+            M.face(q, mul(cap, (0.8 + 0.25 * math.sin(e1)) * (1.0 if k % 2 else 0.96)), None)
+    zb = zc + 0.25   # round pale spots: patches laid just over the cap
+    for (sa, se) in spots:
+        d = Vector((math.cos(se) * math.cos(sa), math.cos(se) * math.sin(sa), math.sin(se))); t1 = d.orthogonal().normalized(); t2 = d.cross(t1); n = 14
+        S = lambda w, k: (lambda q: (x + r * 1.06 * q.x, y + r * 1.06 * q.y, zb + r * 0.84 * max(0.0, q.z)))((d * math.cos(w) + (t1 * math.cos(2 * math.pi * k / n) + t2 * math.sin(2 * math.pi * k / n)) * math.sin(w)).normalized())
+        for k in range(n):
+            M.face([S(.2, k), S(.2, k + 1), S(.40, k + 1), S(.40, k)], mul(dots, .97), tuple(d)); M.face([S(.2, k), S(.2, k + 1), S(0, 0)], dots, tuple(d))
 
 def stack(M, x, y, w, z0, top, steps, st, ang=0.0, shrink=0.72, wash=False):
     """Stepped mass of square blocks, each set back from the one below, strata walls and grass on every step
@@ -680,7 +684,12 @@ def terraced(M, ring, holes, h, pal, sp, seed, keepout=()):
     round bushes and plain coloured blocks on top. Generic shapes; the terrace heights, blocks and bushes are illustrative."""
     T = sp['terraces']; st = T['strata']; r = random.Random(seed)
     pw = dict(pal, strata=st)
-    prism_walls(M, ring, 0.0, h, pw, False, seed=seed)
+    if T.get('outer'):   # backstage side: plain painted panel walls, layered earth only near the public side (pack strataNear: x, y, radius)
+        oc = hexc(T['outer']); near = [(B(q[0], q[1]), q[2]) for q in T.get('strataNear', [])]; srows = strata_rows(0.0, h, st); rows = [(0, .6, mul(oc, .8)), (.6, h - .5, oc), (h - .5, h, mul(oc, 1.25))]
+        for i in range(len(ring)):
+            A, Bp = ring[i], ring[(i + 1) % len(ring)]; mid = ((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2); L = math.dist(A, Bp); pub = any(math.dist(mid, c) < r_ for c, r_ in near)
+            wall(M, A, Bp, 0.0, h, [] if pub else [(L * k / n_ - .1, L * k / n_ + .1, .6, h - .6, .1, mul(oc, .8)) for n_ in [max(1, round(L / 9))] for k in range(1, n_)], srows if pub else rows)
+    else: prism_walls(M, ring, 0.0, h, pw, False, seed=seed)
     for k, hl in enumerate(holes): prism_walls(M, hl[::-1], 0.0, h, pw, False, seed=seed + 50 + k)   # CW: walls face the courtyard
     loops = [[Vector((x, y, h)) for x, y in ring]] + [[Vector((x, y, h)) for x, y in hl] for hl in holes]
     flat = [v for lp in loops for v in lp]; gc = hexc(T['deck']) if T.get('deck') else mul(hexc(st['grass']), 0.9)
@@ -1021,6 +1030,113 @@ def plane(M, x, y, z, ln, ang, body, trim):
     M.face([P(-0.38 * ln, 0, r * 0.6), P(-0.5 * ln, 0, r * 0.6), P(-0.5 * ln, 0, r * 2.4)], trim, None)
     M.face([P(-0.38 * ln, 0, r * 0.6), P(-0.5 * ln, 0, r * 2.4), P(-0.5 * ln, 0, r * 0.6)], trim, None)
 
+# ---------- dressing for themed buildings (pack special keys of the same names); generic shapes, spots and sizes estimated
+def checks(M, x, y, hw, hd, z0, z1, ang, col, cell=1.5):
+    """Block with a two-tone chequer on its walls."""
+    ca, sa = math.cos(ang), math.sin(ang); q = [(x + ca * a - sa * b, y + sa * a + ca * b) for a, b in ((-hw, -hd), (hw, -hd), (hw, hd), (-hw, hd))]; dk = mul(col, .74)
+    for i in range(4):
+        A, Bp = q[i], q[(i + 1) % 4]; L = math.dist(A, Bp); n = max(1, round(L / cell)); m = max(1, round((z1 - z0) / cell)); nr = (Bp[1] - A[1], A[0] - Bp[0], 0)
+        W = lambda u, z: (A[0] + (Bp[0] - A[0]) * u, A[1] + (Bp[1] - A[1]) * u, z)
+        for a in range(n):
+            for b in range(m): za, zb = z0 + (z1 - z0) * b / m, z0 + (z1 - z0) * (b + 1) / m; M.face([W(a / n, za), W((a + 1) / n, za), W((a + 1) / n, zb), W(a / n, zb)], col if (a + b) % 2 else dk, nr)
+    M.face([(*p, z1) for p in q], mul(col, 1.08), (0, 0, 1))
+
+def pyramid(M, x, y, w, z0, z1, ang, cols, steps=3):
+    """Sand-coloured stepped pyramid with sloping sides and a flat top."""
+    ca, sa = math.cos(ang), math.sin(ang); Q = lambda i, r, z: (lambda a, b: (x + ca * a - sa * b, y + sa * a + ca * b, z))(*((-r, -r), (r, -r), (r, r), (-r, r))[i % 4])
+    for s in range(steps):
+        a, b = w / 2 * (1 - .27 * s), w / 2 * (1 - .27 * s - .2); za, zb = z0 + (z1 - z0) * s / steps, z0 + (z1 - z0) * (s + 1) / steps; c = cols[s % len(cols)]; n = w / 2 * (1 - .27 * (s + 1))
+        for i in range(4):
+            M.face([Q(i, a, za), Q(i + 1, a, za), Q(i + 1, b, zb), Q(i, b, zb)], mul(c, 1.0 if i % 2 else .9), None)
+            if s < steps - 1: M.face([Q(i, b, zb), Q(i + 1, b, zb), Q(i + 1, n, zb), Q(i, n, zb)], mul(c, 1.1), (0, 0, 1))
+        if s == steps - 1: M.face([Q(i, b, zb) for i in range(4)], mul(c, 1.1), (0, 0, 1))
+
+def ball_tree(M, x, y, z, hgt, r, leaf, trunk):
+    limb(M, (x, y, z - .3), (x, y, z + hgt), r * .2, r * .15, trunk, seg=5); bush(M, x, y, z + hgt - r * .35, r, leaf, 9, 6)
+
+def palm(M, x, y, z, hgt, seed, leaf, trunk):
+    r = random.Random(seed); tx, ty = x + r.uniform(-.7, .7), y + r.uniform(-.7, .7); limb(M, (x, y, z - .3), (tx, ty, z + hgt), .24, .15, trunk, seg=4); n = 7; a0 = r.random() * 6
+    for k in range(n):
+        a = a0 + 2 * math.pi * k / n; ca, sa = math.cos(a), math.sin(a); l1, l2 = 1.5, 2.9 + r.uniform(-.3, .3); w = .5
+        T = lambda d, s, dz: (tx + ca * d - sa * s, ty + sa * d + ca * s, z + hgt + dz); c = mul(leaf, r.uniform(.85, 1.1))
+        M.face([T(0, 0, 0), T(l1, -w, .5), T(l1, w, .5)], c, (0, 0, 1)); M.face([T(l1, -w, .5), T(l2, 0, -.7), T(l1, w, .5)], mul(c, .86), (0, 0, 1))
+
+def scrim(M, A, Bp, z0, lo_, hi_, waves, cols, seed, th=.3):
+    """Painted hill skyline standing along a roof edge: a rolling silhouette in two greens."""
+    L = math.dist(A, Bp); u = ((Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L); o = (u[1], -u[0]); r = random.Random(seed); n = max(6, round(L / 2.2)); ph = [r.random() * 6.28 for _ in range(3)]
+    for k_, (sc, back, c) in enumerate(((1.0, .5, cols[1]), (.62, .1, cols[0]))):
+        f = lambda t: z0 + (lo_ + (hi_ - lo_) * (.5 + .32 * math.sin(2 * math.pi * waves * t + ph[k_]) + .18 * math.sin(2 * math.pi * waves * 2.3 * t + ph[2]))) * sc * min(1, .35 + 6 * min(t, 1 - t))
+        P = lambda t, z, d: (A[0] + u[0] * L * t - o[0] * d, A[1] + u[1] * L * t - o[1] * d, z)
+        for i in range(n):
+            a, b = i / n, (i + 1) / n
+            M.face([P(a, z0 - .3, back), P(b, z0 - .3, back), P(b, f(b), back), P(a, f(a), back)], c, (*o, 0)); M.face([P(a, z0 - .3, back + th), P(b, z0 - .3, back + th), P(b, f(b), back + th), P(a, f(a), back + th)], mul(c, .8), (-o[0], -o[1], 0))
+            M.face([P(a, f(a), back), P(b, f(b), back), P(b, f(b), back + th), P(a, f(a), back + th)], mul(c, 1.08), (0, 0, 1))
+
+def doorway(M, x, y, n_, w, hgt, frame, dark, z=0.05, round_=True, seg=8):
+    """Dark arched doorway with a raised frame, standing just in front of a wall that faces n_."""
+    t = (-n_[1], n_[0]); hw = w / 2; zs = z + hgt - (hw if round_ else 0); P = lambda u, zz, d: (x + t[0] * u + n_[0] * d, y + t[1] * u + n_[1] * d, zz); nr = (*n_, 0)
+    prof = lambda k: [(-k, z)] + ([(k * math.cos(math.pi * (1 - i / seg)), zs + k * math.sin(math.pi * i / seg)) for i in range(seg + 1)] if round_ else [(-k, zs + k - hw), (k, zs + k - hw)]) + [(k, z)]
+    a, b = prof(hw), prof(hw + .45)
+    M.face([P(u, zz, .12) for u, zz in a], dark, nr)
+    for i in range(len(a) - 1): M.face([P(*a[i], .4), P(*a[i + 1], .4), P(*b[i + 1], .4), P(*b[i], .4)], frame, nr); M.face([P(*b[i], .4), P(*b[i + 1], .4), P(*b[i + 1], 0), P(*b[i], 0)], mul(frame, .85), None); M.face([P(*a[i], .4), P(*a[i + 1], .4), P(*a[i + 1], .1), P(*a[i], .1)], mul(frame, .7), None)
+
+def cone_house(M, x, y, z0, tiers, wc, tc, rc, sides=12):
+    """Round tower in tiers: each a stone drum (radius, top) under a flared cone skirt (overhang, rise); the last one ends in a point."""
+    P = lambda k, r, z: (x + r * math.cos(2 * math.pi * k / sides), y + r * math.sin(2 * math.pi * k / sides), z); za = z0
+    for i, (r, zt, ov, rise) in enumerate(tiers):
+        nx = tiers[i + 1][0] if i + 1 < len(tiers) else 0.0
+        for k in range(sides):
+            s = 1.0 if k % 2 else .93; nr = (math.cos(2 * math.pi * (k + .5) / sides), math.sin(2 * math.pi * (k + .5) / sides), 0)
+            M.face([P(k, r, za), P(k + 1, r, za), P(k + 1, r, zt), P(k, r, zt)], mul(wc, s), nr); M.face([P(k, r, zt), P(k + 1, r, zt), P(k + 1, r + ov, zt - .25), P(k, r + ov, zt - .25)], mul(tc, .8), None)
+            m = (r + ov) * .5 + nx * .5 - .12 * (r + ov - nx); zm = zt - .25 + rise * .42
+            M.face([P(k, r + ov, zt - .25), P(k + 1, r + ov, zt - .25), P(k + 1, m, zm), P(k, m, zm)], mul(rc, s), (*nr[:2], .5)); q = [P(k, m, zm), P(k + 1, m, zm), P(k + 1, nx, zt + rise), P(k, nx, zt + rise)]
+            M.face(q[:3] if nx == 0 else q, mul(rc, s * 1.05), (*nr[:2], .5))
+        za = zt + rise - .3
+    limb(M, (x, y, za), (x, y, za + 1.6), .12, .05, tc, seg=5)
+
+def nearest_wall(rings, q):
+    """The wall point nearest q over CCW outline and courtyard rings: (point, outward normal)."""
+    best = None
+    for j, rg in enumerate(rings):
+        for i in range(len(rg)):
+            A, Bp = rg[i], rg[(i + 1) % len(rg)]; L = math.dist(A, Bp)
+            if L < .5: continue
+            t = max(0.0, min(L, ((q[0] - A[0]) * (Bp[0] - A[0]) + (q[1] - A[1]) * (Bp[1] - A[1])) / L)); c = (A[0] + (Bp[0] - A[0]) * t / L, A[1] + (Bp[1] - A[1]) * t / L); d = math.dist(c, q); s = -1 if j else 1
+            if best is None or d < best[0]: best = (d, c, (s * (Bp[1] - A[1]) / L, -s * (Bp[0] - A[0]) / L))
+    return best[1], best[2]
+
+def dress(M, sp, ring, holes, h, spot):
+    H = lambda q, k, d: hexc(q[k]) if len(q) > k else hexc(d)
+    for q in sp.get('checks', []): x, y = spot(q, 'chequered block'); checks(M, x, y, q[2] / 2, q[3] / 2, q[4], q[5], math.radians(q[7]), hexc(q[6]))            # x, y, width, depth, bottom, top, colour, angle
+    for q in sp.get('pyramids', []): x, y = spot(q, 'pyramid'); pyramid(M, x, y, q[2], h - .2, q[3], math.radians(q[4]), [hexc(c) for c in sp.get('pyramidColors', ['#cf9860', '#b97e49'])])   # x, y, width, top, angle
+    for q in sp.get('pipes', []): x, y = spot(q, 'pipe'); pipe(M, x, y, q[2], q[3], q[4], H(q, 5, '#3fa648'), 10)                                                    # x, y, radius, bottom, top, colour
+    for i, q in enumerate(sp.get('ballTrees', [])): x, y = spot(q, 'tree'); ball_tree(M, x, y, q[2], q[3], q[4], H(q, 5, '#3f9d3a'), hexc('#8a5f3a'))             # x, y, bottom, trunk, crown radius, colour
+    for i, q in enumerate(sp.get('palms', [])): x, y = spot(q, 'palm'); palm(M, x, y, q[2], q[3], i + 5, hexc('#5f9a3f'), hexc('#8a6a48'))                         # x, y, bottom, height
+    for i, q in enumerate(sp.get('scrims', [])): scrim(M, B(q[0], q[1]), B(q[2], q[3]), h, q[4], q[5], q[6], [hexc(c) for c in sp.get('scrimColors', ['#57b84c', '#3d9a45'])], i + 2)    # along a roof edge, outside on the right: x0, y0, x1, y1, low, high, waves
+    for q in sp.get('doorways', []):   # x, y (snapped to the nearest wall), width, height, frame colour, round?, bottom
+        c, n_ = nearest_wall([ring] + list(holes), B(q[0], q[1])); doorway(M, c[0], c[1], n_, q[2], q[3], hexc(q[4]), hexc('#231f20'), q[6] if len(q) > 6 else .05, q[5] if len(q) > 5 else True)
+    for q in sp.get('ruins', []):      # x0, y0, x1, y1 along a wall, height above the ground, colours: uneven stone blocks and a round window ring
+        a, b = B(*q[:2]), B(*q[2:4]); L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); r = random.Random(int(L)); s = 0.0; an = math.atan2(u[1], u[0])
+        while s < L:
+            w = min(L - s, r.uniform(1.8, 4.2)); t = s + w / 2; z = q[4] * r.uniform(.72, 1.1); c = mul(hexc(q[5]), r.uniform(.85, 1.12)); x, y = a[0] + u[0] * t, a[1] + u[1] * t; d = r.uniform(.5, 1.0)
+            box(M, x, y, w / 2 - .04, d, .05, z, c, an); 
+            if r.random() < .55: box(M, x, y, w * .32, d + .28, z * .35, z * .62, mul(c, 1.12), an)
+            if r.random() < .4: box(M, x + u[0] * .4, y + u[1] * .4, w * .22, d * .7, z, z + r.uniform(.6, 1.6), mul(c, .94), an)
+            s += w
+        for t, R_ in q[6] if len(q) > 6 else []: hoop(M, (a[0] + u[0] * L * t, a[1] + u[1] * L * t, R_ + 1.6), R_, .75, (-u[1], u[0], 0), mul(hexc(q[5]), 1.1), 14)
+    for q in sp.get('banners', []):    # x, y, facing (degrees on the map), width, bottom, top, colour
+        x, y = B(q[0], q[1]); a = math.radians(q[2]); fx, fy = math.cos(a), math.sin(a); W = lambda s, z: (x - fy * s, y + fx * s, z); hw = q[3] / 2
+        M.face([W(-hw, q[4] + hw * .7), W(0, q[4]), W(hw, q[4] + hw * .7), W(hw, q[5]), W(-hw, q[5])], hexc(q[6]), (fx, fy, 0)); M.face([W(-hw - .2, q[5]), W(hw + .2, q[5]), W(hw + .2, q[5] + .25), W(-hw - .2, q[5] + .25)], mul(hexc(q[6]), .6), (fx, fy, 0))
+    ch = sp.get('coneHouse')
+    if ch:                             # pale castle: round tiered towers and a gate house (at, face = degrees the gate looks at)
+        wc, tc, rc = hexc(ch['wall']), hexc(ch['trim']), hexc(ch['roof'])
+        for t in ch['towers']: x, y = spot(t, 'castle tower'); cone_house(M, x, y, h - .5, t[2], wc, tc, rc)
+        for b in ch.get('halls', []):  # x, y, length, width, top, angle, roof rise
+            x, y = spot(b, 'castle hall'); an = math.radians(b[5]); sq = rect_poly((x, y), (math.cos(an), math.sin(an)), b[2] / 2, b[3] / 2)
+            for i in range(4): wall(M, sq[i], sq[(i + 1) % 4], h - .5, b[4], [], [(h - .5, b[4] - .4, wc), (b[4] - .4, b[4], tc)])
+            hiproof(M, (x, y), (math.cos(an), math.sin(an)), b[2] / 2 + .3, b[3] / 2 + .3, b[4], b[6], rc)
+        for d in ch.get('gates', []): x, y = B(d[0], d[1]); a = math.radians(d[2]); doorway(M, x, y, (math.cos(a), math.sin(a)), d[3], d[4], tc, hexc('#3a3136'), h + .02)
+
 def building(idx, f, ghost):
     p = ring_for(f)
     if len(p) < 3: return
@@ -1061,6 +1177,11 @@ def building(idx, f, ghost):
         for pk in sp_.get('peak', []): ko.append(sq_(*B(pk[0], pk[1]), pk[2] / 2 + 1.5))
         if sp_.get('mushroom'): ko.append(sq_(*B(*sp_['mushroom'][:2]), sp_['mushroom'][2] + 1.5))
         for t in (sp_.get('castle') or {}).get('towers', []): ko.append(sq_(*B(t[0], t[1]), t[2] + 2.0))
+        for t in (sp_.get('coneHouse') or {}).get('towers', []): ko.append(sq_(*B(t[0], t[1]), t[2][0][0] + 1.5))
+        for b in (sp_.get('coneHouse') or {}).get('halls', []): ko.append(sq_(*B(b[0], b[1]), max(b[2], b[3]) / 2 + 1))
+        for q in sp_.get('checks', []): ko.append(sq_(*B(q[0], q[1]), max(q[2], q[3]) / 2 + .8))
+        for q in sp_.get('pyramids', []): ko.append(sq_(*B(q[0], q[1]), q[2] / 2 + 1))
+        for q in (sp_.get('terraces') or {}).get('clear', []): ko.append(sq_(*B(q[0], q[1]), q[2]))
         for bd in (sp_.get('castle') or {}).get('bodies', []): ko.append(sq_(*B(bd[0], bd[1]), max(bd[2], bd[3]) / 2 + 2.0))
         terraced(M, ring, holes, h, pal, sp_ if sp_.get('terraces') else {'terraces': {'strata': {'colors': [pal['wall']], 'grass': pal['roof']}, 'most': 0}}, idx + 1, ko)
     elif SP.get(name, {}).get('steps'):
@@ -1148,6 +1269,7 @@ def building(idx, f, ghost):
         # stepped temple block rising out of the building (x, y, base width, top, steps, angle)
         x, y = spot(tp, 'temple'); tst = sp.get('templeStrata') or {'colors': [sp.get('wall', pal['wall'])], 'grass': pal['trim']}
         stack(M, x, y, tp[2], h - 0.5, tp[3], tp[4], tst, math.radians(tp[5] if len(tp) > 5 else 0), shrink=0.8, wash=bool(sp.get('nightWash')))
+    M.mat = 0; dress(M, sp, ring, holes, h, spot)
     if sp.get('windmill'):
         w = sp['windmill']; x, y = spot(w, 'windmill')
         fire = windmill(M, x, y, h - 0.5, w[2], w[3], w[4], hexc(sp.get('millWood', '#6b5440')), hexc(sp.get('millDark', '#3e342c')))
@@ -1158,6 +1280,165 @@ def building(idx, f, ghost):
     if sp.get('windmill') and sp.get('fire'): ex['fire'] = [v for q in fire for v in q]   # night flames (illustrative)
     return M.finish(f'B{idx:03d}', mats, ex, CB)
 
+# ---------- land gates (pack special portal)
+def ball(M, x, y, z, r, c, seg=10, rings=6): bush(M, x, y, z - r, r, c, seg, rings)
+
+def ring_arch(M, o, u, r0, r1, f, b, c, z=0.0, seg=16):
+    """Half-round band standing on the ground: o centre, u the way it faces, r0..r1 radii, f / b front and back offsets along u."""
+    v = (-u[1], u[0])
+    P = lambda t, r, d: (o[0] + v[0] * r * math.cos(t) + u[0] * d, o[1] + v[1] * r * math.cos(t) + u[1] * d, z + r * math.sin(t))
+    for k in range(seg):
+        a, e = math.pi * k / seg, math.pi * (k + 1) / seg; m = (a + e) / 2; n = (v[0] * math.cos(m), v[1] * math.cos(m), math.sin(m)); s = 1.0 if k % 2 else 0.93
+        M.face([P(a, r0, f), P(e, r0, f), P(e, r1, f), P(a, r1, f)], mul(c, s), (u[0], u[1], 0))
+        M.face([P(a, r1, f), P(e, r1, f), P(e, r1, b), P(a, r1, b)], mul(c, 0.86 * s), n)
+        M.face([P(a, r0, f), P(e, r0, f), P(e, r0, b), P(a, r0, b)], mul(c, 0.72 * s), (-n[0], -n[1], -n[2]))
+
+def shell(M, ring, levels, top, skip=None, rough=0.0, step=2.6, seed=1, cuts=()):
+    """Outside of a mass over a footprint: levels = [(z, inset, colour below this level)], first one the ground. rough > 0 jitters it
+    into rockwork; skip(x, y, z) leaves a piece out (the mouth of a passage); cuts = [(f, value)] lines where walls are split."""
+    r = random.Random(seed); pts = []; n = len(ring)
+    for i in range(n):
+        A, Bp = ring[i], ring[(i + 1) % n]; L = math.dist(A, Bp); ts = {0.0}
+        if rough: ts |= {k / max(1, round(L / step)) for k in range(max(1, round(L / step)))}
+        for f, val in cuts:
+            fa, fb = f(A) - val, f(Bp) - val
+            if fa * fb < 0: ts.add(fa / (fa - fb))
+        ts = sorted(ts); ts = [t for i_, t in enumerate(ts) if i_ == 0 or (t - ts[i_ - 1]) * L > 0.05]
+        pts += [(A[0] + (Bp[0] - A[0]) * t, A[1] + (Bp[1] - A[1]) * t) for t in ts]
+    n = len(pts); nor = []
+    for i in range(n):
+        a, b = pts[i - 1], pts[(i + 1) % n]; d = math.dist(a, b) or 1; nor.append((-(b[1] - a[1]) / d, (b[0] - a[0]) / d))   # inwards for a CCW ring
+    rows = []
+    for j, (z, ins, c) in enumerate(levels):
+        k_ = rough if 0 < j else 0
+        rows.append([(p[0] + q[0] * (ins + k_ * r.uniform(-.5, 1)), p[1] + q[1] * (ins + k_ * r.uniform(-.5, 1)), z + (k_ * r.uniform(-.6, .6) if j else 0)) for p, q in zip(pts, nor)])
+    for j in range(1, len(rows)):
+        c = levels[j][2]
+        for i in range(n):
+            k = (i + 1) % n; a, b, e, d = rows[j - 1][i], rows[j - 1][k], rows[j][k], rows[j][i]
+            if skip and skip((pts[i][0] + pts[k][0]) / 2, (pts[i][1] + pts[k][1]) / 2, (levels[j - 1][0] + levels[j][0]) / 2): continue
+            out = (-nor[i][0] - nor[k][0], -nor[i][1] - nor[k][1], 0.3)
+            for q in (((a, b, d), (b, e, d)) if rough else ((a, b, e, d),)): M.face(list(q), mul(c, r.uniform(0.86, 1.1) if rough else 1.0), out)
+    cap = [Vector(p) for p in rows[-1]]
+    for t in tessellate_polygon([[Vector((p.x, p.y, 0)) for p in cap]]): M.face([tuple(cap[i]) for i in t], mul(top, r.uniform(0.9, 1.08) if rough else 1.0), (0, 0, 1))
+
+def pipe(M, x, y, r, z0, z1, c, seg=12):
+    """Upright pipe with a wider lip and a dark mouth (generic)."""
+    P = lambda k, rr, z: (x + rr * math.cos(2 * math.pi * k / seg), y + rr * math.sin(2 * math.pi * k / seg), z); lip = min(1.1, r * 0.8); zl = z1 - lip; R_ = r * 1.22
+    for k in range(seg):
+        n = P(k + 0.5, 1, 0); n = (n[0] - x, n[1] - y, 0); s = 0.84 + 0.2 * (0.5 + 0.5 * math.cos(2 * math.pi * (k + 0.5) / seg - 0.9))
+        M.face([P(k, r, z0), P(k + 1, r, z0), P(k + 1, r, zl), P(k, r, zl)], mul(c, s), n)
+        M.face([P(k, R_, zl), P(k + 1, R_, zl), P(k + 1, R_, z1), P(k, R_, z1)], mul(c, s * 1.06), n)
+        M.face([P(k, R_, z1), P(k + 1, R_, z1), P(k + 1, r * .8, z1), P(k, r * .8, z1)], mul(c, 1.12), (0, 0, 1))
+    M.face([P(k, r * .8, z1 - 0.02) for k in range(seg)], mul(c, 0.3), (0, 0, 1))
+
+def hoop(M, c0, R, t, ax, col, seg=24):
+    """Thin round hoop: centre, radius, bar thickness, axis direction."""
+    d = Vector(ax).normalized(); a = d.orthogonal().normalized(); b = d.cross(a); c0 = Vector(c0)
+    Q = lambda k, r, h: tuple(c0 + (a * math.cos(2 * math.pi * k / seg) + b * math.sin(2 * math.pi * k / seg)) * r + d * h)
+    for k in range(seg):
+        for (r_, h0, h1, s) in ((R + t, -t, t, 1.0), (R - t, -t, t, 0.8)): M.face([Q(k, r_, h0), Q(k + 1, r_, h0), Q(k + 1, r_, h1), Q(k, r_, h1)], mul(col, s), None)
+        for h in (-t, t): M.face([Q(k, R - t, h), Q(k + 1, R - t, h), Q(k + 1, R + t, h), Q(k, R + t, h)], mul(col, 0.92), None)
+
+def lattice(M, x, y, w0, w1, z0, z1, tiers, ang, green, gold, core):
+    """Tapered square lattice tower: a dark core, corner posts, crossed bars and a gilded band at each tier (generic)."""
+    W = lambda z: w0 + (w1 - w0) * ((z - z0) / (z1 - z0)) ** 0.75; ca, sa = math.cos(ang), math.sin(ang)
+    Q = lambda i, w, z: (lambda a, b: (x + ca * a - sa * b, y + sa * a + ca * b, z))(*((-w, -w), (w, -w), (w, w), (-w, w))[i % 4])
+    zs = [z0 + (z1 - z0) * (1 - (1 - k / tiers) ** 1.15) for k in range(tiers + 1)]
+    for k in range(tiers):
+        a, b = zs[k], zs[k + 1]; wa, wb = W(a), W(b)
+        for i in range(4):
+            M.face([Q(i, wa * .8, a), Q(i + 1, wa * .8, a), Q(i + 1, wb * .8, b), Q(i, wb * .8, b)], mul(core, 1.0 if i % 2 else 0.88), None)
+            limb(M, Q(i, wa, a), Q(i, wb, b), 0.2, 0.17, green, seg=4)
+            for p, q in (((i, wa, a), (i + 1, wb, b)), ((i + 1, wa, a), (i, wb, b))): limb(M, Q(*p), Q(*q), 0.09, 0.09, mul(green, 1.15), seg=3)
+        box(M, x, y, wb + .22, wb + .22, b - .22, b + .16, gold, ang)
+
+def lookout(M, x, y, z0, z1, w, ang, wood, roof_c, crest):
+    """Timber lookout tower: splayed posts, a railed deck and a steep two-tier shingle roof with crossed finials (generic)."""
+    ca, sa = math.cos(ang), math.sin(ang); T = lambda a, b, z: (x + ca * a - sa * b, y + sa * a + ca * b, z); zd = z0 + (z1 - z0) * .5
+    c4 = ((-1, -1), (1, -1), (1, 1), (-1, 1))
+    for i, (a, b) in enumerate(c4):
+        a2, b2 = c4[(i + 1) % 4]
+        limb(M, T(a * w * 1.25, b * w * 1.25, z0 - 1), T(a * w * .85, b * w * .85, zd), .26, .2, wood, seg=5); limb(M, T(a * w * .85, b * w * .85, zd), T(a * w * .85, b * w * .85, zd + 3), .16, .16, mul(wood, 1.1), seg=4)
+        limb(M, T(a * w * 1.2, b * w * 1.2, z0 + .3), T(a2 * w * .9, b2 * w * .9, zd - .4), .1, .1, mul(wood, .85), seg=3)
+        M.face([T(a * w * 1.15, b * w * 1.15, zd + .9), T(a2 * w * 1.15, b2 * w * 1.15, zd + .9), T(a2 * w * 1.1, b2 * w * 1.1, zd), T(a * w * 1.1, b * w * 1.1, zd)], mul(wood, .8 if i % 2 else .95), None)
+        for (r0, za, r1, zb, k) in ((1.55, zd + 2.7, .75, zd + 4.6, 1.0), (1.0, zd + 4.3, .06, z1, 1.1)):
+            M.face([T(a * w * r0, b * w * r0, za), T(a2 * w * r0, b2 * w * r0, za), T(a2 * w * r1, b2 * w * r1, zb), T(a * w * r1, b * w * r1, zb)], mul(roof_c, k * (1.0 if i % 2 else .86)), None)
+    box(M, x, y, w * 1.15, w * 1.15, zd - .3, zd, mul(wood, .75), ang)
+    for s in (-1, 1):   # crossed barge boards at the top and at the eaves
+        limb(M, T(-s * .9, 0, z1 - 1.0), T(s * 1.1, 0, z1 + 1.5), .14, .05, crest, seg=4)
+        for b in (-1, 1): limb(M, T(s * w * 1.5, b * w * 1.5, zd + 2.7), T(s * w * 1.95, b * w * 1.95, zd + 3.7), .13, .04, crest, seg=4)
+
+def portal(M, name, ring, h, po, pal):
+    """Walk-through land gate (pack special portal): a mass on the OSM footprint (rock, planted hill or stone) with a round
+    tunnel along the mapped walkway, a big stepped half-round ring at its mouth with studs and an orb on top, and one
+    landmark above it. Shapes are generic, sizes, heights and colours estimated by eye from photos."""
+    (ax, ay), (bx, by) = B(*po['walk'][0]), B(*po['walk'][1]); L = math.dist((ax, ay), (bx, by)); u = ((ax - bx) / L, (ay - by) / L); v = (-u[1], u[0])   # u: out of the front mouth
+    fv = lambda q: (q[0] - ax) * v[0] + (q[1] - ay) * v[1]; fu = lambda q: (q[0] - ax) * u[0] + (q[1] - ay) * u[1]
+    ro = po.get('open', 6.8) / 2; bd = po['body']; h = bd.get('h', h); C_ = lambda k, d: hexc(bd.get(k, d)); rough = bd.get('rough', 0)
+    zc = ro + 0.5; lo = C_('low', pal['wall']); hi = C_('high', pal['wall']); top = C_('top', pal['roof']); ins = bd.get('inset', 0.0)
+    if rough: lv = [(0, 0, lo), (zc * .5, .1, lo), (zc, .3, mix(lo, hi, .5)), ((zc + h) / 2, .5 + ins * .4, hi), (h - .8, .8 + ins * .8, mix(hi, top, .5)), (h, 1.6 + ins, top)]
+    else: lv = [(0, 0, lo), (1.0, 0, mul(lo, .85)), (zc, .06, lo), (h - 1.3, .06, hi), (h - 1.3, -.3, hexc(bd.get('trim', pal['trim']))), (h - .5, -.3, hexc(bd.get('trim', pal['trim']))), (h, 0, hi)]
+    ways = [(fv, ro, zc)]   # openings in the mass: the gate's own walk, and other mapped walks that cut through its outline (pack aisles)
+    for q in po.get('aisles', []):
+        p0, p1 = B(*q['walk'][0]), B(*q['walk'][1]); L2 = math.dist(p0, p1); d2 = ((p1[0] - p0[0]) / L2, (p1[1] - p0[1]) / L2); w2 = q.get('open', 5) / 2
+        ways.append((lambda t, p0=p0, d2=d2: (t[0] - p0[0]) * -d2[1] + (t[1] - p0[1]) * d2[0], w2, w2 + .5)); c2 = hexc(po.get('tunnel', '#4a4a52'))
+        for k in range(10):
+            a, e = math.pi * k / 10, math.pi * (k + 1) / 10; V = lambda t, o: (o[0] - d2[1] * w2 * math.cos(t), o[1] + d2[0] * w2 * math.cos(t), w2 * math.sin(t))
+            M.face([V(a, p0), V(e, p0), V(e, p1), V(a, p1)], mul(c2, 1.0 if k % 2 else .9), None)
+    def skip(x, y, z): return any(abs(f((x, y))) < w and z < z_ and (i == 0 or min(math.dist((x, y), m) for m in [B(*e) for e in po['aisles'][i - 1]['walk']]) < w + 2.5) for i, (f, w, z_) in enumerate(ways))
+    shell(M, ring, lv, top, skip, rough, seed=sum(map(ord, name)), cuts=[(f, s_ * w) for f, w, z_ in ways for s_ in (-1, 1)])
+    back = po.get('back', True); u1 = 0.0; u0 = -L; seg = 12; inr = hexc(po.get('tunnel', '#4a4a52'))   # the tunnel, front mouth at 0
+    P = lambda t, r, d: (ax + v[0] * r * math.cos(t) + u[0] * d, ay + v[1] * r * math.cos(t) + u[1] * d, r * math.sin(t))
+    for k in range(seg):
+        a, e = math.pi * k / seg, math.pi * (k + 1) / seg; m = (a + e) / 2
+        M.face([P(a, ro, u1), P(e, ro, u1), P(e, ro, u0), P(a, ro, u0)], mul(inr, 1.0 if k % 2 else .9), (-v[0] * math.cos(m), -v[1] * math.cos(m), -math.sin(m)))
+    if not back: M.face([P(math.pi * k / seg, ro, u0 + .05) for k in range(seg + 1)], mul(inr, .45), (u[0], u[1], 0))
+    r = ro; R_ = po['rings']; deep = po.get('deep', 3.0)
+    for i, (w, f, c) in enumerate(R_):   # bands from the opening outwards: width, how far it stands out, colour
+        ring_arch(M, (ax, ay), u, r, r + w, f, -deep, hexc(c), seg=po.get('seg', 18)); r += w
+    fo = R_[-1][1]
+    st = po.get('studs')
+    if st:
+        for i in range(st['n']):
+            t = math.pi * (i + .5) / st['n']
+            if abs(t - math.pi / 2) < .16: continue
+            limb(M, P(t, r - .1, fo - .5), P(t, r + st.get('len', .8), fo - .5), st.get('r', .22), st.get('r', .22) * .6, hexc(st['color']), seg=4)
+    ob = po.get('orb')
+    if ob:
+        ox, oy, oz = P(math.pi / 2, r - .1, fo - .1); hoop(M, (ox, oy, oz), ob['r'] * 1.25, .2, (u[0], u[1], 0), hexc(ob.get('frame', R_[-1][2])), seg=16); ball(M, ox, oy, oz, ob['r'], hexc(ob['color']))
+    if back and po.get('backRing'):   # a plainer ring on the land side
+        w, f, c = po['backRing']; ring_arch(M, (bx, by), (-u[0], -u[1]), ro, ro + w, f, -deep, hexc(c), seg=14)
+    sign = po.get('frame')
+    if sign:   # simple metal walk-through frame in front of the land-side mouth: two posts and a cross board (no lettering)
+        c = hexc(sign['color']); d = -L - sign.get('out', 2.5); hw = sign.get('w', 6) / 2; zt = sign.get('h', 5)
+        for s in (-1, 1): x, y = ax + v[0] * hw * s + u[0] * d, ay + v[1] * hw * s + u[1] * d; box(M, x, y, .18, .18, 0, zt + .5, c, math.atan2(u[1], u[0])); ball(M, x, y, zt + .8, .34, hexc(sign.get('lamp', '#f5e6b8')), 6, 4)
+        box(M, ax + u[0] * d, ay + u[1] * d, .15, hw, zt - .9, zt, mul(c, 1.15), math.atan2(u[1], u[0]))
+    for q in po.get('pipes', []): x, y = B(q[0], q[1]); pipe(M, x, y, q[2], h - .8 if len(q) < 6 else q[5], q[3], hexc(q[4]))
+    for q in po.get('cubes', []): x, y = B(q[0], q[1]); box(M, x, y, q[2], q[2], q[3], q[3] + 2 * q[2], hexc(q[4]), math.radians(q[5] if len(q) > 5 else 0))
+    for q in po.get('trees', []): x, y = B(q[0], q[1]); limb(M, (x, y, h - 1), (x, y, h + q[3]), q[2] * .22, q[2] * .16, hexc(po.get('trunk', '#8a5f3a')), seg=5); bush(M, x, y, h + q[3] - q[2] * .4, q[2], hexc(q[4]), 8, 5)
+    for i, q in enumerate(po.get('crags', [])): x, y = B(q[0], q[1]); crag(M, x, y, q[2], h - 1.5, q[3], hexc(bd.get('high', '#8f8a7e')), top, seed=i + 3, seg=8, rings=5, lean=(q[4], -q[5]) if len(q) > 5 else (0, 0))
+    for q in po.get('limbs', []): limb(M, (*B(q[0], q[1]), q[2]), (*B(q[3], q[4]), q[5]), q[6], q[7], hexc(po.get('limbColor', '#3a332e')), seg=5)
+    if po.get('lookout'):
+        q = po['lookout']; lookout(M, *B(q['at'][0], q['at'][1]), h - .5, q['top'], q.get('w', 2), math.radians(q.get('angle', 0)), hexc(q['wood']), hexc(q['roof']), hexc(q['crest']))
+    if po.get('column'):   # single tall fluted column with a gilded capital and a plain ball finial
+        q = po['column']; x, y = B(*q['at']); c = hexc(q['stone']); g_ = hexc(q['gold']); rr = q.get('r', 1.2); zt = q['top']; s_ = 12
+        box(M, x, y, rr * 1.7, rr * 1.7, h - .3, h + 1.6, c, math.atan2(u[1], u[0])); hoop(M, (x, y, h + 1.9), rr * 1.05, .3, (0, 0, 1), mul(c, .9), 12)
+        for k in range(s_): a, e = 2 * math.pi * k / s_, 2 * math.pi * (k + 1) / s_; M.face([(x + rr * math.cos(a), y + rr * math.sin(a), h + 1.6), (x + rr * math.cos(e), y + rr * math.sin(e), h + 1.6), (x + rr * .84 * math.cos(e), y + rr * .84 * math.sin(e), zt), (x + rr * .84 * math.cos(a), y + rr * .84 * math.sin(a), zt)], mul(c, 1.0 if k % 2 else .84), None)
+        hoop(M, (x, y, zt - .5), rr * .95, .35, (0, 0, 1), g_, 12); box(M, x, y, rr * 1.35, rr * 1.35, zt, zt + .7, c, math.atan2(u[1], u[0])); ball(M, x, y, zt + 1.6, .95, g_, 10, 6); limb(M, (x, y, zt + 2.3), (x, y, zt + 4.6), .22, .03, g_, seg=5)
+    if po.get('lattice'):   # tall lattice clock-tower shape with slowly turned hoops round a globe on top
+        q = po['lattice']; x, y = B(*q['at']); an = math.atan2(u[1], u[0]); g_ = hexc(q['gold']); z1 = q['top']
+        lattice(M, x, y, q['w'][0], q['w'][1], h - .3, z1, q.get('tiers', 5), an, hexc(q['green']), g_, hexc(q['core']))
+        box(M, x, y, q['w'][1] + .8, q['w'][1] + .8, z1, z1 + .6, hexc(q['green']), an, g_); R2 = q.get('globe', 2.6); zc_ = z1 + .9 + R2; limb(M, (x, y, z1 + .5), (x, y, zc_), .3, .3, g_, seg=6)
+        for ax_ in ((u[0], u[1], .0), (v[0], v[1], .35), (.25, .2, 1)): hoop(M, (x, y, zc_), R2, .13, ax_, g_, 20)
+        ball(M, x, y, zc_, R2 * .42, mul(g_, 1.08)); limb(M, (x, y, zc_ + R2), (x, y, zc_ + R2 + 1.8), .16, .03, g_, seg=5)
+        if q.get('dial'):   # plain round dial on the front and back of the tower (no lettering)
+            for s in (1, -1):
+                zd = h + (z1 - h) * .3; d_ = q['w'][0] * .86; o_ = (x + u[0] * s * d_, y + u[1] * s * d_); n_ = 16; rr = q['dial']
+                M.face([(o_[0] + v[0] * rr * math.cos(2 * math.pi * k / n_), o_[1] + v[1] * rr * math.cos(2 * math.pi * k / n_), zd + rr * math.sin(2 * math.pi * k / n_)) for k in range(n_)], hexc('#f4ead0'), (u[0] * s, u[1] * s, 0)); hoop(M, (*o_, zd), rr, .16, (u[0], u[1], 0), g_, 16)
+    if po.get('needle'):
+        nd = po['needle']; x, y = B(nd[0], nd[1]); needle(M, x, y, h - 1, nd[2], nd[3], hexc(po.get('needleColor', '#3c3a3a')), hexc(po.get('needleBand', '#a88a52'))); ball(M, x, y, nd[2] + .5, po.get('needleBall', .8), hexc(po.get('needleBand', '#a88a52')))
+
 def skey(f):
     """Key of a building in the pack's heights/special: its name, else its OSM ref, else '@x,y' (first data.txt point)."""
     if f['n']: return f['n']
@@ -1166,12 +1447,15 @@ def skey(f):
     return '@%d,%d' % tuple(f['p'][0])
 
 def gate(idx, f):
-    """Walk-through land gate: a lintel over the OSM footprint on two pillars (drawn see-through)."""
+    """Walk-through land gate: the pack's portal or arch, else a plain lintel over the OSM footprint on two pillars."""
     p = ring_for(f); ring = ccw([B(*v) for v in p]); name = skey(f); h = height(name, area(f['p']))
     L = landkey(*f['p'][0]); pal = palette(L, name); M = Mesh(); lo = 6.0
-    if SP.get(name, {}).get('arch'):   # solid triumphal arch with the walkway through it (not see-through)
+    if SP.get(name, {}).get('arch'):   # solid triumphal arch with the walkway through it
         arch_gate(M, ring, h, SP[name]['arch'], pal)
         return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': f['n'], 'land': L, 'h': h, 'ghost': 0}, CB)
+    if SP.get(name, {}).get('portal'):
+        portal(M, name, ring, h, SP[name]['portal'], pal)
+        return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': f['n'], 'land': L, 'h': h, 'ghost': 1}, CB)
     wc = hexc(pal['wall']); tc = hexc(pal['trim']); rc = hexc(pal['roof'])
     n = len(ring)
     for i in range(n):
@@ -1200,7 +1484,7 @@ for idx, f in enumerate(blds):
     isgate = GH['gate'] in f['n'] and f['n'] not in GH.get('solidGates', [])
     ref = (foot_for(f) or {}).get('ref')
     ghost = isgate or tuple(f['p'][0]) in gfirst or (f['ly'] == GH.get('unnamedLayer') and not f['n'] and ref not in GH.get('solidRefs', []))
-    if isgate or SP.get(skey(f), {}).get('arch'): gate(idx, f)
+    if isgate or {'arch', 'portal'} & set(SP.get(skey(f), {})): gate(idx, f)
     else: building(idx, f, ghost)
 
 # ---------- ground layers (merged per material)
@@ -1286,6 +1570,20 @@ for l in LANDS:
         flat_polys('G_land_' + k, pv, 0.0, MATS['pave'], 8, tint=tuple(LP[k].get('groundTint', (1, 1, 1))))
         lawn.append(l['p']); paved += pv; continue
     flat_polys('G_land_' + k, [l['p']], 0.0, MATS['pave'], 8, tint=tuple((LP.get(k) or {}).get('groundTint', (1, 1, 1))))
+for gp in MODEL.get('groundPaint', []):   # painted ground inside a mapped courtyard (OSM inner ring) with soft patches and a chequered disc; patterns illustrative
+    from shapely.geometry import Polygon, Point
+    from shapely import affinity
+    fe = next(b for bs in FOOT.values() for b in bs if b.get('ref') == gp['ref']); hole = min((Polygon(q).buffer(0) for q in fe['holes']), key=lambda q: q.distance(Point(gp['near'])))
+    flat_polys(gp['name'], pieces(hole, 1), 0.012, MATS['pave'], 8, tint=tuple(c * 1.0 for c in hexc(gp['color'])))
+    pat = [affinity.rotate(affinity.scale(Point(q[0], q[1]).buffer(1, 5), q[2], q[3]), q[4]).intersection(hole) for q in gp.get('patches', [])]
+    if pat: flat_polys(gp['name'] + '_patch', [r_ for q in pat for r_ in pieces(q, 1)], 0.022, MATS['pave'], 8, tint=hexc(gp['patchColor']))
+    if gp.get('disc'):
+        d = gp['disc']; x, y = d['at']; A_, B_ = [], []; rs = [d['r'] * k / d['rings'] for k in range(d['rings'] + 1)]
+        for k in range(d['rings']):
+            for i in range(d['n']):
+                pt = lambda r, t: (x + r * math.cos(2 * math.pi * t / d['n']), y + r * math.sin(2 * math.pi * t / d['n']))
+                (A_ if (i + k) % 2 else B_).append([pt(rs[k], i), pt(rs[k + 1], i), pt(rs[k + 1], i + .5), pt(rs[k + 1], i + 1), pt(rs[k], i + 1)] if rs[k] else [(x, y), pt(rs[1], i), pt(rs[1], i + .5), pt(rs[1], i + 1)])
+        for nm_, qs_, c_ in (('_a', A_, d['colors'][0]), ('_b', B_, d['colors'][1])): flat_polys(gp['name'] + nm_, qs_, d.get('z', 0.095), MATS['pave'], 8, tint=hexc(c_))
 pads = []
 for f in F:   # paved ground under and just around a canopy whose pack style asks for it (illustrative)
     if f['k'] != 'R' or len(f['p']) < 4: continue
@@ -1302,21 +1600,33 @@ flat_polys('G_plaza', [f['p'] for f in F if f['k'] == 'FA'] + [[tuple(q) for q i
 flat_polys('G_play', [f['p'] for f in F if f['k'] == 'P'], 0.05, MATS['play'], 6)
 # rocks: extruded with jittered tops
 bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); col = bm.loops.layers.color.new('Col')
-for f in F:
-    if f['k'] != 'K': continue
-    p = clean(f['p'])
-    if len(p) < 3: continue
+def rock_parts():
+    """OSM rock outlines, open where a mapped walk runs through them (pack rocks.gap metres wide)."""
+    from shapely.geometry import Polygon, LineString
+    from shapely.ops import unary_union
+    walks = unary_union([LineString(f['p']).buffer(MODEL.get('rocks', {}).get('gap', 4.8) / 2, 3) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1])
+    for f in F:
+        if f['k'] != 'K' or len(clean(f['p'])) < 3: continue
+        g_ = Polygon(f['p']).buffer(0)
+        yield from ([clean(f['p'])] if not g_.intersects(walks) else pieces(g_.difference(walks), 3))
+for p in rock_parts():
     q = ccw([B(*v) for v in p]); h = 2 + R.random() * 2.5
     rc = (sum(v[0] for v in p) / len(p), sum(v[1] for v in p) / len(p))
     for rx, ry, rh in MODEL.get('rocks', {}).get('heights', []):
         if math.dist(rc, (rx, ry)) < 12: h = rh
-    vt = [bm.verts.new((x, y, h * (0.75 + 0.25 * R.random()))) for x, y in q]; vb = [bm.verts.new((x, y, 0)) for x, y in q]
-    try: bm.faces.new(vt)
-    except ValueError: pass
-    for i in range(len(q)):
-        j = (i + 1) % len(q)
-        try: bm.faces.new((vb[i], vb[j], vt[j], vt[i]))
-        except ValueError: pass
+    # boulder: edges split every 3 m, two rings that lean inwards with a little jitter
+    pts = [(A[0] + (Bp[0] - A[0]) * k / n_, A[1] + (Bp[1] - A[1]) * k / n_) for A, Bp in zip(q, q[1:] + q[:1]) for n_ in [max(1, round(math.dist(A, Bp) / 3))] for k in range(n_)]; n = len(pts)
+    ins_ = min(0.9, 0.45 * area(q) / sum(math.dist(pts[i - 1], pts[i]) for i in range(n))); nor = []
+    for i in range(n): a, b = pts[i - 1], pts[(i + 1) % n]; d = math.dist(a, b) or 1; nor.append((-(b[1] - a[1]) / d, (b[0] - a[0]) / d))
+    lay = [[bm.verts.new((x + o[0] * ins_ * k * R.uniform(.6, 1.2), y + o[1] * ins_ * k * R.uniform(.6, 1.2), h * z * (R.uniform(.82, 1.1) if z else 1))) for (x, y), o in zip(pts, nor)] for k, z in ((0, 0), (.35, .5), (1, .95))]
+    for lo_, up in zip(lay, lay[1:]):
+        for i in range(n):
+            for t in ((lo_[i], lo_[(i + 1) % n], up[i]), (lo_[(i + 1) % n], up[(i + 1) % n], up[i])): bm.faces.new(t)
+    for t in tessellate_polygon([[Vector((v.co.x, v.co.y, 0)) for v in lay[-1]]]):
+        try: fc = bm.faces.new([lay[-1][i] for i in t])
+        except ValueError: continue
+        fc.normal_update()
+        if fc.normal.z < 0: fc.normal_flip()
 for fc in bm.faces:
     for lp in fc.loops:
         lp[uv].uv = ((lp.vert.co.x + lp.vert.co.z) / 6, (lp.vert.co.y + lp.vert.co.z) / 6); k = 0.6 + 0.4 * min(1, lp.vert.co.z / 3); lp[col] = (k, k, k, 1)

@@ -1206,7 +1206,7 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,VDAY.date);if(!parkLoaded
     if(P.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cl,3));
       SEASONG.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})))}}
   // snow on the up-facing roof parts of the buildings in the decorated lands
-  if(L.snow)for(const c of BMESH){const u=c.material.userData.snow;if(!u)continue;const ud=c.userData.root&&c.userData.root.userData;if(!ud||ud.ghost)continue;
+  if(L.snow)for(const c of BMESH){const u=c.material.userData.snow;if(!u)continue;const ud=c.userData.root&&c.userData.root.userData;if(!ud)continue;
     if(ud._c===undefined){const bb=new THREE.Box3().setFromObject(c.userData.root),v=new THREE.Vector3(),z=new THREE.Vector3();bb.getCenter(v);bb.getSize(z);ud._c=[v.x+CX,v.z+CY];ud._a=z.x*z.z}if(ud._a<4000&&inL(ud._c[0],ud._c[1]))u.value=L.snow}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('ph',new THREE.Float32BufferAttribute(ph,1));
   const m=new THREE.ShaderMaterial({uniforms:{uTime:UT,uPx:{value:DPR||1}},transparent:true,depthWrite:false,
@@ -1224,7 +1224,7 @@ new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=rende
   for(const k in trees)trees[k].parent.remove(trees[k]);if(lampP)lampP.parent.remove(lampP);
   root.traverse(o=>{const ud=o.userData||{};
     if(ud.bid!==undefined){const ms=[];o.traverse(c=>{if(c.isMesh)ms.push(c)});for(const c of ms){c.material=c.material.clone();c.castShadow=true;c.receiveShadow=true;BMESH.push(c);c.userData.root=o;if(c.material.name==='MAT_building')snowable(c.material);if(c.material.name==='MAT_window')winLit(c.material);if(c.material.name==='MAT_wash'&&ud.wash){snowable(c.material);washLit(c.material,ud.wash)}}
-      if(ud.fire)addFire(ud.fire);o.userData.ms=ms;BROOT.push(o);if(ud.ghost){for(const c of ms){c.material.transparent=true;c.material.opacity=0.45;c.material.depthWrite=false;c.castShadow=false}}}
+      if(ud.fire)addFire(ud.fire);o.userData.ms=ms;BROOT.push(o);for(const c of ms)seeThru(c.material)}
     if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.map){m.map.anisotropy=aniso}}
       const top=o.parent&&o.parent.name&&o.parent.name.startsWith('G_')?o.parent.name:o.name;
       if(top.startsWith('G_')||o.name.startsWith('G_')){if(Array.isArray(o.material))o.material=o.material.map(m=>m.clone());else o.material=o.material.clone();mats.length=0;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));o.castShadow=top==='G_rock'||top==='G_bridge';o.receiveShadow=true;const off=LAYOFF[top];if(off){for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=off[0];m.polygonOffsetUnits=off[1]}}
@@ -1393,7 +1393,7 @@ const LOOKG=new THREE.Group();LOOKG.name='looks';scene.add(LOOKG);
   const arch=(w,h,ow,top)=>{const r=ow/2,hh=Math.max(0.6,Math.min(h-r-0.6,h*0.62-r*0.2));const s=new THREE.Shape();s.moveTo(-w/2,0);
     if(top==='peak'){s.lineTo(0,h)}else{s.lineTo(-w/2,h);s.lineTo(w/2,h)}s.lineTo(w/2,0);s.lineTo(r,0);s.lineTo(r,hh);s.absarc(0,hh,r,0,Math.PI,false);s.lineTo(-r,0);s.lineTo(-w/2,0);return {s,hh,r}};
   const dark='#2b2b2e';
-  const B={
+  const B={model(){},   // already part of the 3D model
     arch(o,g){const a=arch(o.w,o.h,o.w*0.55);g.add(ext(a.s,o.d,o.c[0]));g.add(box(o.w+0.6,0.5,o.d+0.4,o.c[1],0,o.h+0.25,0));g.add(box(a.r*2,a.hh+a.r,0.2,dark,0,(a.hh+a.r)/2,-o.d/2-0.1))},
     canopy(o,g){B.arch(Object.assign({},o,{c:[o.c[0],o.c[0]]}),g);for(let i=0;i<5;i++){const t=new THREE.TorusGeometry(o.w*0.62,0.12,6,18,Math.PI);const m=add(M(o.c[1]),t,0,o.h*0.55,o.d/2+0.4+i*0.55);m.scale.set(1,0.75,1);g.add(m)}
       const sh=new THREE.Shape();sh.absarc(0,0,o.w*0.62,0,Math.PI,false);const cg=new THREE.ExtrudeGeometry(sh,{depth:2.4,bevelEnabled:false,curveSegments:12});const cm=add(new THREE.MeshLambertMaterial({color:C(parseInt(o.c[1].slice(1),16)),transparent:true,opacity:0.45,side:THREE.DoubleSide}),cg,0,o.h*0.55,o.d/2+0.3);cm.scale.set(1,0.75,1);cm.castShadow=false;g.add(cm)},
@@ -1453,7 +1453,7 @@ const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
   // timber pier in the Berk lagoon
   for(const e of EX){if(e.k!=='PR')continue;const sh=new THREE.Shape(e.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:0.35,bevelEnabled:false});const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x7a5534)}));m.rotation.x=-Math.PI/2;m.position.y=0.45;m.castShadow=true;scene.add(m)}
   // cave mouths in the Berk rockwork
-  for(const e of EX){if(e.k!=='CV')continue;const g=new THREE.SphereGeometry(1.8,12,8,0,Math.PI*2,0,Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x1e1c1a)}));m.scale.set(1,1.4,0.5);m.position.set(e.p[0][0]-CX,0,e.p[0][1]-CY);scene.add(m)}
+  for(const e of EX){if(e.k!=='CV'||BLD.some(b=>b.ghost&&(inPoly(...e.p[0],b.p)||edgeD(...e.p[0],b.p)<6)))continue;/* a gate models its own openings */const g=new THREE.SphereGeometry(1.8,12,8,0,Math.PI*2,0,Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x1e1c1a)}));m.scale.set(1,1.4,0.5);m.position.set(e.p[0][0]-CX,0,e.p[0][1]-CY);scene.add(m)}
   // Astronomica: compass rose painted on the pavement (official description), with ground jets
   for(const e of EX){if(e.k!=='SP')continue;const c=e.p.reduce((a,q)=>[a[0]+q[0]/e.p.length,a[1]+q[1]/e.p.length],[0,0]);const r=Math.max(...e.p.map(q=>Math.hypot(q[0]-c[0],q[1]-c[1])));
     const cv=document.createElement('canvas');cv.width=cv.height=512;const g2=cv.getContext('2d');g2.translate(256,256);g2.fillStyle='#e9e3d6';g2.beginPath();g2.arc(0,0,250,0,7);g2.fill();
@@ -1487,14 +1487,37 @@ let _pp=null,_ppk='';function parkPathCached(){const k=(CAR?CAR.x+','+CAR.y:'')+
 function pathLen(p){let m=0;for(let i=1;i<p.length;i++)m+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return Math.round(m)}
 function saveCar(){if(!S.gps){say('Tap the locate arrow at the lower right first, wait for the blue dot, then save your car.');sayClear(6000);return}CAR={x:S.gps.x,y:S.gps.y,t:Date.now()};try{localStorage.setItem(carKey(VDAY.date),JSON.stringify(CAR))}catch(e){}_pp=null;routeKey='';occKey='';render();req();say('Car spot saved. Find › My car walks you back to it.');sayClear(5000)}
 function clearCar(){CAR=null;try{localStorage.removeItem(carKey(VDAY.date))}catch(e){}_pp=null;routeKey='';occKey='';render();req()}
-/* fade any building that hides the active walk */
-let occKey='';const OC=new THREE.Raycaster();
-function updateOcc(){const key=[cam.x,cam.y,cam.s,cam.a,cam.t,S.step,S.all,S.custom?S.custom.id:0,CAR?CAR.t:0].map(v=>typeof v==='number'?v.toFixed(2):v).join();if(key===occKey)return;occKey=key;
-  const hit=new Set();if(cam.t>0.05){for(const p of activePaths()){
-    for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6));for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n-CX,z=a[1]+(b[1]-a[1])*k/n-CY;
-      const tgt=new THREE.Vector3(x,0.3,z);const dir=tgt.clone().sub(camera.position);const dist=dir.length();dir.normalize();OC.set(camera.position,dir);OC.far=dist-0.5;
-      for(const h of OC.intersectObjects(BMESH,false)){hit.add(h.object.userData.root);break}}}}}
-  for(const r of BROOT){const ghost=r.userData.ghost;const on=hit.has(r);for(const m of r.userData.ms){const mat=m.material;const op=ghost?0.45:on?0.25:1;if(mat.opacity!==op){mat.opacity=op;mat.transparent=op<1;mat.depthWrite=op===1;mat.needsUpdate=true}m.castShadow=!ghost}}}
+/* Buildings are solid everywhere (Sergiy 2026-12-22). Only where the walk drawn right now passes under or through one
+   (a land gate, an arch, a covered passage) the part in front of the walk turns see-through, in a narrow band along it.
+   seePaths: [{r: building, pts: [[x, y], ...]}], found by looking straight down on the walk every 1.5 m. */
+let occKey='',SEEP=[];const OC=new THREE.Raycaster(),OCDOWN=new THREE.Vector3(0,-1,0);
+function seePaths(paths){const out=[],step=1.5,low=2.2,ext=9;/* about 13 m either side: the stretch the same building still hides */if(!parkLoaded||!paths.length)return out;
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const p of paths)for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}
+  const near=[];for(const m of BMESH){const g=m.geometry;m.updateWorldMatrix(true,false);if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox.clone().applyMatrix4(m.matrixWorld),a=[b.min.x+CX,b.min.z+CY,b.max.x+CX,b.max.z+CY];
+    if(a[2]>x0&&a[0]<x1&&a[3]>y0&&a[1]<y1)near.push([m,a])}
+  if(!near.length)return out;
+  for(const p of paths){const sm=[];
+    for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/step));for(let k=j>1?1:0;k<=n;k++)sm.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
+    const over=sm.map(q=>{const ms=near.filter(([,a])=>q[0]>=a[0]&&q[0]<=a[2]&&q[1]>=a[1]&&q[1]<=a[3]).map(e=>e[0]),set=new Set();if(!ms.length)return set;
+      OC.set(new THREE.Vector3(q[0]-CX,300,q[1]-CY),OCDOWN);OC.far=1e4;for(const h of OC.intersectObjects(ms,false))if(h.point.y>low)set.add(h.object.userData.root);return set});
+    for(const r of new Set(over.flatMap(q=>[...q])))for(let k=0;k<sm.length;k++){if(!over[k].has(r))continue;let e=k;while(e+1<sm.length&&over[e+1].has(r))e++;
+      // a door just inside an outline is not a passage: where the walk begins or ends under the building, it must run there for about 4 m
+      if(pathLen(sm.slice(k,e+1))>=(k===0||e===sm.length-1?4:1))out.push({r,pts:sm.slice(Math.max(0,k-ext),e+1+ext)});k=e}}
+  return out}
+const SEEN=12;   // line pieces a building can hold; longer passages are drawn with coarser pieces
+function seeThru(m){const u={n:{value:0},s:{value:Array.from({length:SEEN},()=>new THREE.Vector4())}},prev=m.onBeforeCompile,key='see|'+m.customProgramCacheKey();m.userData.see=u;m.userData.mat0={transparent:m.transparent};
+  m.customProgramCacheKey=()=>key;m.onBeforeCompile=sh=>{prev.call(m,sh);sh.uniforms.uSeeN=u.n;sh.uniforms.uSee=u.s;
+  sh.vertexShader='varying vec3 vSee;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vSee=(modelMatrix*vec4(transformed,1.0)).xyz;');
+  // the spot on the ground that this piece of the building hides from the camera: clear when the walk is there
+  sh.fragmentShader='uniform int uSeeN;uniform vec4 uSee['+SEEN+'];varying vec3 vSee;\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n  if(uSeeN>0){vec3 sd=vSee-cameraPosition;vec2 sg=sd.y<-0.001?cameraPosition.xz+sd.xz*(cameraPosition.y/-sd.y):vSee.xz;float sm=1e6;for(int i=0;i<'+SEEN+';i++){if(i>=uSeeN)break;vec2 sa=uSee[i].xy,sb=uSee[i].zw-sa,sp=sg-sa;sp-=sb*clamp(dot(sp,sb)/max(dot(sb,sb),1e-4),0.0,1.0);sm=min(sm,dot(sp,sp));}diffuseColor.a*=mix(0.16,1.0,smoothstep(2.4,4.6,sqrt(sm)));}')}}
+function thinTo(p,n){let t=0.3,q=p;while(q.length>n){q=thinLine(p,t);t*=1.6}return q}
+function thinLine(p,t){if(p.length<3)return p;const a=p[0],b=p[p.length-1],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let w=0,k=0;
+  for(let i=1;i<p.length-1;i++){const u=L?Math.max(0,Math.min(1,((p[i][0]-a[0])*dx+(p[i][1]-a[1])*dy)/L)):0,d=Math.hypot(p[i][0]-a[0]-u*dx,p[i][1]-a[1]-u*dy);if(d>w){w=d;k=i}}
+  return w<=t?[a,b]:thinLine(p.slice(0,k+1),t).concat(thinLine(p.slice(k),t).slice(1))}
+function updateOcc(){const paths=cam.t>0.05?activePaths():[],key='p'+paths.map(p=>p.map(q=>q[0].toFixed(1)+' '+q[1].toFixed(1)).join()).join(';');if(key===occKey)return;occKey=key;
+  SEEP=seePaths(paths);const by=new Map();for(const q of SEEP)by.set(q.r,(by.get(q.r)||[]).concat([q.pts]));
+  for(const r of BROOT){const runs=by.get(r)||[],seg=[];for(const p of runs.slice(0,SEEN)){const q=thinTo(p,Math.floor(SEEN/Math.min(SEEN,runs.length))+1);for(let i=1;i<q.length;i++)seg.push([q[i-1],q[i]])}
+    for(const m of r.userData.ms){const mat=m.material,u=mat.userData.see;u.n.value=seg.length;seg.forEach(([a,b],i)=>u.s.value[i].set(a[0]-CX,a[1]-CY,b[0]-CX,b[1]-CY));mat.transparent=seg.length>0||mat.userData.mat0.transparent}}}
 const TCOL={no:'#ff9500',ex:'#0a84ff',show:'#af52de',food:'#a2845e',go:'#636366'};
 function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0,q=s.xy;const g=P(q[0],q[1],0),t=P(q[0],q[1],z);
   if(st>0.05){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
@@ -3329,7 +3352,7 @@ function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -3347,7 +3370,7 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
     b.innerHTML=`<h2 id="aboutH" tabindex="-1">Parkloop</h2><p class="rsub">__BUILD__</p><ul>
 <li>Not affiliated with or endorsed by any theme park.</li>
 <li>Your plans, location and progress stay on this phone.</li>
-<li>Times with ~ are estimates. Buildings, coaster hills, entrances, lawns and tree shapes are drawn to help you find your way, not exact, and a few places, like concierge desks and stroller parking, are shown at an estimated spot. Follow park signs on the day.</li>
+<li>Times with ~ are estimates. Buildings, land gates, coaster hills, entrances, lawns and tree shapes are drawn to help you find your way, not exact, and a few places, like concierge desks and stroller parking, are shown at an estimated spot. Follow park signs on the day.</li>
 <li>GPS, the compass and AR can be a few metres off, so watch where you walk. Camera images are never saved.</li></ul>
 <p class="acred">${c.join('<br>')}</p>`;back=document.activeElement;el.hidden=false;document.getElementById('aboutH').focus()}
   function close(){if(el.hidden)return false;el.hidden=true;if(back&&back.focus)back.focus();return true}

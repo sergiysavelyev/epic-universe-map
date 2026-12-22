@@ -24,8 +24,11 @@ buf = base64.b64decode(g['buffers'][0]['uri'].split(',', 1)[1])
 CT = {5120: 'b', 5121: 'B', 5122: 'h', 5123: 'H', 5125: 'I', 5126: 'f'}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 def read(ai):
     a = g['accessors'][ai]; v = g['bufferViews'][a['bufferView']]; o = v.get('byteOffset', 0) + a.get('byteOffset', 0)
+    if v.get('byteStride'): return [struct.unpack_from('<%d%s' % (NC[a['type']], CT[a['componentType']]), buf, o + i * v['byteStride']) for i in range(a['count'])]
     n = a['count'] * NC[a['type']]; d = struct.unpack_from('<%d%s' % (n, CT[a['componentType']]), buf, o)
     k = NC[a['type']]; return [d[i:i + k] for i in range(0, n, k)]
+def corners(node, ai):   # metres: whole-number corners are put back with the node's scale and position (glb2json.py)
+    s = node.get('scale', [1, 1, 1]); t = node.get('translation', [0, 0, 0]); return [tuple(v[i] * s[i] + t[i] for i in range(3)) for v in read(ai)]
 def segd(p, a, b):
     dx, dy = b[0] - a[0], b[1] - a[1]; L2 = dx * dx + dy * dy
     t = 0 if L2 == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
@@ -47,10 +50,10 @@ for idx, f in enumerate(blds):
     USED[id(ring)] = f['n'] or 'B%03d' % idx
     gate = MODEL['ghost']['gate'] in f['n'] and f['n'] not in MODEL['ghost'].get('solidGates', [])
     sk = f['n'] or '@%d,%d' % tuple(f['p'][0])
-    if gate or {'arch', 'passage'} & set(MODEL.get('special', {}).get(sk, {})): continue   # walk-through gates and arches have their passage open at the ground
+    if gate or {'arch', 'passage', 'portal'} & set(MODEL.get('special', {}).get(sk, {})): continue   # walk-through gates and arches have their passage open at the ground
     pts = []; segs = []
     for p in g['meshes'][n['mesh']]['primitives']:
-        P = read(p['attributes']['POSITION']); I = [t[0] for t in read(p['indices'])] if 'indices' in p else list(range(len(P)))
+        P = corners(n, p['attributes']['POSITION']); I = [t[0] for t in read(p['indices'])] if 'indices' in p else list(range(len(P)))
         for t in range(0, len(I), 3):
             low = [(P[k][0] + CX, P[k][2] + CY) for k in I[t:t + 3] if abs(P[k][1]) < 0.01]
             pts += low

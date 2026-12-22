@@ -5,7 +5,7 @@
     "Harry Potter and the Battle at the Ministry": 30,
     "Le Cirque Arcanus": 20,
     "Le Cirque Arcanus Tent": 14,
-    "Mario Kart: Bowser’s Challenge": 26,
+    "Mario Kart: Bowser’s Challenge": 20,
     "Mine-Cart Madness": 12,
     "Monsters Unchained: The Frankenstein Experiment": 24,
     "The Untrainable Dragon": 18,
@@ -45,11 +45,9 @@
     ]
   ],
   "ghost": {
-    "_about": "Drawn see-through: walk-through land gates (names matching 'gate'), unnamed upper-level (layer 2) structures, and these footprints by their first data.txt point Unnamed upper-level buildings whose OSM ref is in solidRefs are drawn solid.",
+    "_about": "Walk-through structures: land gates (names matching 'gate'), unnamed upper-level (layer 2) structures and these footprints by their first data.txt point. The app never takes one for the place you are at; it draws them solid like every building and turns only the part over the walk drawn now see-through. solidRefs: unnamed upper-level buildings (OSM ref) that are ordinary buildings.",
     "gate": "Portal",
-    "solidGates": [
-      "Chronos Portal"
-    ],
+    "solidGates": [],
     "firstPoints": [],
     "unnamedLayer": "2",
     "solidRefs": [
@@ -248,9 +246,9 @@
         0.95,
         0.78
       ],
-      "_look": "Mushroom Kingdom look from the owner's photos (Dec 2026): terraces of layered tan and brown earth with grass tops, round bushes and plain coloured blocks, a spotted mushroom dome, a grey castle with rose cone roofs, a dark battlemented castle face on the kart ride building, and a jungle area with timber huts and a golden stepped temple. Colours picked by eye; generic shapes only, no characters, faces, logos or signs.",
-      "showWall": "#d3c6aa",
-      "showRoof": "#bcb6a8",
+      "_look": "Look from the owner's photos (Dec 2026): terraces of layered tan and brown earth with rolled grass tops, pale roof decks, painted hill skylines on the outer edges, chequered blocks, sand pyramids, a spotted dome, a pale castle with rose cone roofs, a dark battlemented fortress on the kart ride building, green show-building walls, and a jungle area with thatched huts and a golden stepped temple. Colours by eye; generic shapes only, no characters, faces, logos or signs.",
+      "showWall": "#3a7566",
+      "showRoof": "#cfccc2",
       "zones": [
         {
           "name": "Jungle area (Donkey Kong Country)",
@@ -374,32 +372,93 @@
   },
   "special": {
     "Chronos Portal": {
-      "wall": "#d8c08a",
+      "_about": "Main entrance gate between the turnstiles and Celestial Park: cream and gold ring, dark green lattice tower with gilded bands and turned hoops on top. Shapes generic, sizes, heights and colours estimated by eye from the owner's and news photos; the walk is the OSM footway.",
+      "wall": "#e6d6b0",
       "roof": "#e9d6a6",
       "trim": "#f6ecd2",
-      "tiers": [
-        13,
-        24
-      ],
-      "spire": 10,
       "facade": {},
-      "passage": {
+      "portal": {
         "walk": [
           [
-            628.6,
-            665
+            626.6,
+            663.4
           ],
           [
-            621.4,
-            657.8
+            623.1,
+            659.4
           ]
         ],
-        "open": 4.2,
-        "spring": 6.4,
-        "attic": 2.6,
-        "stone": "#d8c08a"
-      },
-      "_about": "Entrance tower: the mapped walk from the turnstiles (OSM footway through 627,663) runs through its ground tier. Arch size, tiers and spire are estimates from photos."
+        "open": 6.2,
+        "deep": 1.6,
+        "tunnel": "#cdbd96",
+        "rings": [
+          [
+            0.45,
+            -0.3,
+            "#a8843f"
+          ],
+          [
+            0.6,
+            0,
+            "#f1e4c0"
+          ],
+          [
+            0.5,
+            0.3,
+            "#c99e4c"
+          ],
+          [
+            0.6,
+            0.6,
+            "#f4e9cb"
+          ],
+          [
+            0.4,
+            0.85,
+            "#b98f42"
+          ]
+        ],
+        "studs": {
+          "n": 17,
+          "color": "#e0b95e",
+          "len": 0.9,
+          "r": 0.22
+        },
+        "orb": {
+          "r": 0.8,
+          "color": "#f2d27a",
+          "frame": "#b98f42"
+        },
+        "backRing": [
+          1.3,
+          0.6,
+          "#d9b866"
+        ],
+        "body": {
+          "h": 8.8,
+          "low": "#e3d3ac",
+          "high": "#ece0c0",
+          "trim": "#c99e4c",
+          "top": "#d9c79c"
+        },
+        "lattice": {
+          "at": [
+            624.85,
+            661.4
+          ],
+          "w": [
+            2.6,
+            1.35
+          ],
+          "top": 28,
+          "tiers": 5,
+          "green": "#2f6b59",
+          "core": "#24473f",
+          "gold": "#d8b25c",
+          "globe": 2.7,
+          "dial": 1.5
+        }
+      }
     },
     "Universal Helios Grand Hotel": {
       "domes": [
@@ -601,29 +660,180 @@
       "_fire": "After dark the mill glows warm and flames show on its sails, like the owner's night photo. Illustrative; flames flicker only while the map is in use."
     },
     "Dark Universe Portal": {
-      "_about": "Dark spire over the land gate (x, y, top height, base radius). Estimated from the owner's photo.",
-      "needle": [
-        311,
-        482,
-        30,
-        1.6
-      ],
-      "needleColor": "#3c3a3a",
-      "needleBand": "#a88a52"
+      "_about": "Land gate in grey rock with bare roots, and a tall tapering spire with a ball tip. Shapes generic, sizes, heights and colours estimated by eye from the owner's and news photos; the walk is the OSM footway.",
+      "portal": {
+        "walk": [
+          [
+            318.4,
+            474.7
+          ],
+          [
+            302.2,
+            484.4
+          ]
+        ],
+        "open": 6.6,
+        "deep": 3,
+        "tunnel": "#3a383c",
+        "rings": [
+          [
+            0.5,
+            -0.5,
+            "#2f2a2c"
+          ],
+          [
+            0.7,
+            0,
+            "#6b4f35"
+          ],
+          [
+            0.5,
+            0.3,
+            "#332d30"
+          ],
+          [
+            0.6,
+            0.6,
+            "#8a6a43"
+          ],
+          [
+            0.45,
+            0.9,
+            "#463a36"
+          ]
+        ],
+        "studs": {
+          "n": 15,
+          "color": "#a88a52",
+          "len": 1.0,
+          "r": 0.2
+        },
+        "orb": {
+          "r": 0.85,
+          "color": "#8a5fd0",
+          "frame": "#463a36"
+        },
+        "backRing": [
+          1.0,
+          0.5,
+          "#4a423c"
+        ],
+        "body": {
+          "h": 9.4,
+          "rough": 1.0,
+          "low": "#5f5d5b",
+          "high": "#74716c",
+          "top": "#66665c",
+          "inset": 0.8
+        },
+        "crags": [
+          [
+            302.5,
+            474.5,
+            3.6,
+            14
+          ],
+          [
+            312,
+            487.5,
+            3.8,
+            15.5
+          ],
+          [
+            316.5,
+            486.5,
+            2.8,
+            12.5
+          ]
+        ],
+        "limbs": [
+          [
+            313.5,
+            469.5,
+            0.2,
+            315.5,
+            473.8,
+            8.6,
+            0.5,
+            0.35
+          ],
+          [
+            315.5,
+            473.8,
+            8.6,
+            311,
+            477.5,
+            12.5,
+            0.35,
+            0.16
+          ],
+          [
+            322,
+            481,
+            0.2,
+            319,
+            480,
+            8.2,
+            0.5,
+            0.35
+          ],
+          [
+            319,
+            480,
+            8.2,
+            313.5,
+            480.5,
+            13,
+            0.35,
+            0.15
+          ],
+          [
+            312,
+            473,
+            8.5,
+            309,
+            478,
+            15,
+            0.35,
+            0.12
+          ],
+          [
+            308,
+            485.5,
+            8.5,
+            310.5,
+            483,
+            16,
+            0.35,
+            0.12
+          ]
+        ],
+        "limbColor": "#4a3f36",
+        "needle": [
+          311,
+          481.5,
+          31,
+          1.7
+        ],
+        "needleColor": "#3c3a3a",
+        "needleBand": "#a88a52",
+        "needleBall": 0.9
+      }
     },
     "Super Mario Land Building": {
       "_about": "OSM multipolygon relation/17619743 (ref Super Mario Land Building), drawn with its two open courtyards. Base deck 8 m and terraces are estimated; the peak (a Mount Beanpole style hill), the castle by the entrance pipe and the mushroom dome at the Toadstool Cafe point are placed from the owner's photos and park descriptions, spots and sizes estimated.",
       "terraces": {
         "strata": {
           "colors": [
-            "#dcae6a",
-            "#bf8047",
-            "#d6a35f",
-            "#b37744"
+            "#c99a62",
+            "#a8703f",
+            "#bf8c55",
+            "#99653a"
           ],
           "band": 1.0,
           "grass": "#5bb544",
-          "lip": 0.55
+          "lip": 0.55,
+          "lipOut": 0.25
         },
         "steps": [
           5.0,
@@ -631,8 +841,8 @@
           4.0
         ],
         "setback": 1.2,
-        "most": 8,
-        "tall": 3,
+        "most": 7,
+        "tall": 2,
         "minSide": 8.0,
         "share": 0.03,
         "bush": "#3f9d3a",
@@ -642,100 +852,487 @@
           "#c0652f",
           "#f2b81f"
         ],
-        "deck": "#d8ccb3",
-        "segment": 13.0
+        "deck": "#d3cdbf",
+        "segment": 13.0,
+        "outer": "#3a7566",
+        "strataNear": [
+          [
+            390,
+            702,
+            22
+          ]
+        ],
+        "clear": [
+          [
+            400,
+            695,
+            5
+          ],
+          [
+            452,
+            693,
+            6.5
+          ]
+        ]
       },
       "peak": [
         [
           415,
           693,
-          15,
-          32,
-          5,
+          16,
+          17,
+          2,
           0,
           0.8
+        ],
+        [
+          416.5,
+          694.5,
+          8,
+          33,
+          6,
+          0,
+          0.985
         ]
       ],
       "mushroom": [
-        448,
-        682,
-        5.5
+        447.6,
+        679,
+        6.2
       ],
       "capColor": "#d8443a",
       "dotColor": "#f7f2e8",
       "stemColor": "#efe2c6",
-      "castle": {
-        "wall": "#d6d3cc",
-        "trim": "#bdb8ae",
-        "roof": "#e07aa6",
-        "rise": 4.0,
-        "bodies": [
+      "nightWash": "#ffc070",
+      "_nightWash": "After dark the terraces glow warm, like the owner's night photo of the hill (colour picked by eye).",
+      "_dress": "Everything standing on the deck is illustrative and placed by eye from the owner's aerial photo: checks = chequered blocks [x, y, width, depth, bottom, top, colour, angle]; pyramids [x, y, width, top, angle]; pipes [x, y, radius, bottom, top]; ballTrees [x, y, bottom, trunk height, crown radius, colour]; scrims = painted hill skylines on outer roof edges [x0, y0, x1, y1, low, high, waves]; doorways [x, y, width, height, frame, round, bottom] snap to the nearest OSM wall.",
+      "coneHouse": {
+        "wall": "#dcdad4",
+        "trim": "#bcb8b0",
+        "roof": "#d9669a",
+        "halls": [
           [
-            463,
-            653,
-            13,
-            9,
-            17,
-            0
+            456.5,
+            647.5,
+            12,
+            8,
+            14.5,
+            135,
+            2.6
           ]
         ],
         "towers": [
           [
-            463,
-            653,
-            3.2,
-            25,
-            6
+            459.2,
+            644.6,
+            [
+              [
+                4.2,
+                15.5,
+                1.3,
+                3.0
+              ],
+              [
+                2.8,
+                21.5,
+                1.1,
+                2.6
+              ],
+              [
+                1.7,
+                26,
+                0.9,
+                6.0
+              ]
+            ]
           ],
           [
-            456.5,
-            648.5,
-            2.0,
-            19,
-            4.5
+            452.3,
+            643.3,
+            [
+              [
+                2.1,
+                15.5,
+                0.8,
+                5.0
+              ]
+            ]
           ],
           [
-            469.5,
-            648.5,
-            2.0,
-            19,
-            4.5
+            460.7,
+            651.7,
+            [
+              [
+                2.1,
+                15.5,
+                0.8,
+                5.0
+              ]
+            ]
           ],
           [
-            456.5,
-            657.5,
-            2.0,
-            19,
-            4.5
+            464.6,
+            642.2,
+            [
+              [
+                1.8,
+                18.5,
+                0.7,
+                4.4
+              ]
+            ]
           ],
           [
-            469.5,
-            657.5,
-            2.0,
-            19,
-            4.5
+            455.2,
+            638.6,
+            [
+              [
+                1.6,
+                16.5,
+                0.6,
+                3.8
+              ]
+            ]
           ]
         ],
-        "facade": {
-          "cells": [
-            6
-          ],
-          "w": 1.4,
-          "h": 2.4,
-          "bay": 3.4,
-          "floor": 4.0,
-          "sill": 1.0
-        }
+        "gates": [
+          [
+            453.6,
+            650.4,
+            225,
+            3.6,
+            5.2
+          ]
+        ]
       },
-      "nightWash": "#ffc070",
-      "_nightWash": "After dark the terraces glow warm, like the owner's night photo of the hill (colour picked by eye)."
+      "checks": [
+        [
+          469,
+          667,
+          6,
+          6,
+          8,
+          17,
+          "#2f6fc4",
+          0
+        ],
+        [
+          475.5,
+          671,
+          5.5,
+          6,
+          8,
+          13.5,
+          "#b4583a",
+          0
+        ],
+        [
+          469.5,
+          674,
+          6,
+          5,
+          8,
+          11.5,
+          "#e7b52c",
+          0
+        ],
+        [
+          479,
+          662,
+          5,
+          8,
+          8,
+          19,
+          "#2f6fc4",
+          0
+        ],
+        [
+          467,
+          689,
+          6,
+          6,
+          8,
+          15,
+          "#2f6fc4",
+          0
+        ],
+        [
+          461.5,
+          683,
+          4,
+          4,
+          8,
+          11,
+          "#b4583a",
+          0
+        ],
+        [
+          474,
+          690,
+          6,
+          5,
+          8,
+          13,
+          "#e7b52c",
+          0
+        ],
+        [
+          425,
+          643.5,
+          5.5,
+          5,
+          8,
+          14.5,
+          "#2f6fc4",
+          18
+        ],
+        [
+          418.5,
+          645.5,
+          5,
+          4.5,
+          8,
+          11.5,
+          "#b4583a",
+          18
+        ],
+        [
+          431,
+          689.5,
+          5,
+          4.5,
+          8,
+          13,
+          "#e7b52c",
+          0
+        ]
+      ],
+      "pyramids": [
+        [
+          399,
+          652.5,
+          9,
+          14.5,
+          18
+        ],
+        [
+          381.5,
+          664,
+          9,
+          16,
+          36
+        ],
+        [
+          361,
+          695.5,
+          8,
+          13.5,
+          36
+        ]
+      ],
+      "pipes": [
+        [
+          440,
+          640,
+          1.2,
+          8,
+          11
+        ],
+        [
+          473.5,
+          654,
+          1.1,
+          8,
+          10.5
+        ],
+        [
+          405,
+          703.5,
+          1.2,
+          8,
+          11
+        ],
+        [
+          438,
+          692.5,
+          1.1,
+          8,
+          12
+        ],
+        [
+          391,
+          653.5,
+          1.1,
+          8,
+          10.5
+        ]
+      ],
+      "ballTrees": [
+        [
+          410.4,
+          688.4,
+          17,
+          3.2,
+          2.1
+        ],
+        [
+          420.8,
+          688.2,
+          17,
+          2.4,
+          1.5
+        ],
+        [
+          398,
+          692.5,
+          8,
+          3.2,
+          1.9,
+          "#3f9f8d"
+        ],
+        [
+          402.5,
+          697.5,
+          8,
+          2.6,
+          1.7,
+          "#3f9f8d"
+        ],
+        [
+          399.5,
+          698.5,
+          8,
+          3.8,
+          1.6,
+          "#46a894"
+        ],
+        [
+          446,
+          641,
+          8,
+          3,
+          1.8
+        ],
+        [
+          484,
+          672,
+          8,
+          3,
+          1.8
+        ]
+      ],
+      "scrims": [
+        [
+          452,
+          628.8,
+          388.5,
+          649.6,
+          2,
+          6,
+          3
+        ],
+        [
+          386.4,
+          651.2,
+          349,
+          702.4,
+          1.5,
+          5,
+          2.5
+        ],
+        [
+          486.6,
+          686,
+          488,
+          656,
+          2,
+          6.5,
+          1.5
+        ],
+        [
+          486.2,
+          648,
+          479,
+          641,
+          2,
+          4.5,
+          1
+        ]
+      ],
+      "doorways": [
+        [
+          449,
+          653.5,
+          4,
+          5.2,
+          "#c9c4ba",
+          true
+        ],
+        [
+          443.2,
+          676,
+          3.2,
+          4.6,
+          "#efe2c6",
+          true
+        ],
+        [
+          411.5,
+          664.8,
+          5,
+          5.6,
+          "#a8703f",
+          true
+        ],
+        [
+          417.8,
+          664,
+          5,
+          5.6,
+          "#a8703f",
+          true
+        ],
+        [
+          393,
+          678.3,
+          5,
+          5.6,
+          "#a8703f",
+          true
+        ],
+        [
+          380.5,
+          694,
+          5,
+          5.6,
+          "#a8703f",
+          true
+        ],
+        [
+          424,
+          680,
+          4,
+          4.6,
+          "#5bb544",
+          false
+        ],
+        [
+          437,
+          682,
+          4,
+          4.8,
+          "#5bb544",
+          false
+        ]
+      ],
+      "facade": {}
     },
     "Mario Kart: Bowser’s Challenge": {
-      "_about": "Dark stone castle face with battlements on the land side of the ride's show building (north, toward the land) and round battlemented towers; the rest is the plain show box. Spots and heights are estimates from the owner's photo; no face, horns or character shapes.",
-      "wall": "#5e6066",
-      "trim": "#4b4c51",
-      "base": "#45464a",
-      "towerRoof": "#3d3e42",
+      "_about": "Dark stone fortress face with battlements on the land side of the ride's show building (north) and round battlemented towers, the biggest above the entrance; plain banners; the rest is the plain show box. Spots and heights are estimates from the owner's photos; no face, horns or character shapes.",
+      "wall": "#74767c",
+      "trim": "#5c5e64",
+      "base": "#55575c",
+      "towerRoof": "#4a4c51",
       "front": {
         "near": [
           445,
@@ -746,38 +1343,46 @@
       },
       "towers": [
         [
-          416,
-          711,
-          3.0,
-          31,
-          0
-        ],
-        [
-          434,
-          709,
-          3.2,
-          32,
+          452,
+          704.3,
+          4.5,
+          26,
           0
         ],
         [
           452,
-          714,
-          5.0,
-          37,
+          704.3,
+          3.0,
+          33,
+          0,
+          25.5
+        ],
+        [
+          440.6,
+          704.6,
+          2.9,
+          26,
           0
         ],
         [
-          466,
-          711,
-          3.2,
-          32,
+          463.6,
+          704.4,
+          2.9,
+          26,
           0
         ],
         [
-          476,
-          711,
-          2.6,
-          30,
+          424,
+          708.2,
+          2.5,
+          23.5,
+          0
+        ],
+        [
+          473.5,
+          709.5,
+          2.5,
+          23.5,
           0
         ]
       ],
@@ -792,7 +1397,38 @@
         "bay": 7.0,
         "floor": 7.0,
         "sill": 2.0
-      }
+      },
+      "doorways": [
+        [
+          452,
+          698.6,
+          5,
+          6.6,
+          "#4a4c52",
+          true,
+          8.02
+        ]
+      ],
+      "banners": [
+        [
+          444.2,
+          701.8,
+          90,
+          1.9,
+          10.5,
+          16,
+          "#6d4238"
+        ],
+        [
+          459.4,
+          701.5,
+          90,
+          1.9,
+          10.5,
+          16,
+          "#6d4238"
+        ]
+      ]
     },
     "Mine-Cart Madness": {
       "_about": "Golden stone temple face toward the jungle courtyard (north) with a stepped temple block and falling water at the x of the OSM waterfall node (node/12678223375); the rest is the plain show box. Spots and heights are estimates from the owner's photo.",
@@ -823,6 +1459,22 @@
           20,
           3,
           0
+        ],
+        [
+          376.5,
+          788.5,
+          7,
+          15.5,
+          2,
+          0
+        ],
+        [
+          354,
+          790.5,
+          6,
+          15,
+          2,
+          0
         ]
       ],
       "waterfall": [
@@ -848,7 +1500,62 @@
           90
         ]
       ],
-      "_barrels": "A big wooden barrel on the temple deck east of the waterfall (owner's photos; spot estimated)."
+      "_barrels": "A big wooden barrel on the temple deck east of the waterfall (owner's photos; spot estimated).",
+      "ruins": [
+        [
+          394.9,
+          730,
+          394.9,
+          770.5,
+          12.8,
+          "#7e93a8",
+          [
+            [
+              0.475,
+              3.2
+            ]
+          ]
+        ]
+      ],
+      "_ruins": "Blue-grey carved ruin wall with a round window on the plaza side, a stone dressing in front of the OSM wall [x0, y0, x1, y1, height, colour, rings]; palms stand on the roof edge [x, y, bottom, height]. Illustrative, from the owner's aerial photos.",
+      "palms": [
+        [
+          398.5,
+          732,
+          12,
+          3.5
+        ],
+        [
+          400,
+          743,
+          12,
+          4
+        ],
+        [
+          398.5,
+          756,
+          12,
+          3.5
+        ],
+        [
+          400,
+          767,
+          12,
+          4
+        ],
+        [
+          371.5,
+          785,
+          12,
+          3.2
+        ],
+        [
+          358.5,
+          785,
+          12,
+          3.4
+        ]
+      ]
     },
     "Atlantic": {
       "_about": "Octagonal glass pavilion by the water (owner's photo, Dec 2026): glass walls, a column at each corner, stone cornice with a gilded band and gilded crests, low attic. Heights and colours estimated by eye.",
@@ -1089,6 +1796,357 @@
         ],
         "r": 18
       }
+    },
+    "Super Nintendo World Portal": {
+      "_about": "Land gate on the Celestial Park side: gilded stepped ring, planted hill with bright pipes behind it; the tunnel runs into the land building. Shapes generic, sizes, heights and colours estimated by eye from the owner's and news photos; the walk is the OSM footway.",
+      "portal": {
+        "walk": [
+          [
+            461.2,
+            602.3
+          ],
+          [
+            461.2,
+            626
+          ]
+        ],
+        "open": 6.6,
+        "back": false,
+        "deep": 4,
+        "tunnel": "#3f8f55",
+        "rings": [
+          [
+            0.5,
+            -0.5,
+            "#6f4f28"
+          ],
+          [
+            0.7,
+            0,
+            "#dba84a"
+          ],
+          [
+            0.5,
+            0.3,
+            "#8a5f2e"
+          ],
+          [
+            0.6,
+            0.6,
+            "#ecc05a"
+          ],
+          [
+            0.45,
+            0.9,
+            "#9c6b30"
+          ]
+        ],
+        "studs": {
+          "n": 17,
+          "color": "#f2c64f",
+          "len": 0.8,
+          "r": 0.24
+        },
+        "orb": {
+          "r": 0.85,
+          "color": "#f6cf55",
+          "frame": "#9c6b30"
+        },
+        "body": {
+          "h": 8.6,
+          "rough": 0.35,
+          "low": "#b98046",
+          "high": "#55b044",
+          "top": "#5bb544",
+          "inset": 0.6
+        },
+        "pipes": [
+          [
+            457.2,
+            609.2,
+            1.2,
+            17,
+            "#3f7fd8"
+          ],
+          [
+            460.4,
+            611,
+            1.6,
+            21.5,
+            "#3fa648"
+          ],
+          [
+            464.2,
+            609.6,
+            1.2,
+            18.5,
+            "#f2b81f"
+          ],
+          [
+            465.2,
+            613.2,
+            1.1,
+            14.5,
+            "#3fa648"
+          ],
+          [
+            457.4,
+            614,
+            1.1,
+            14,
+            "#e2783a"
+          ]
+        ],
+        "cubes": [
+          [
+            457.2,
+            609.2,
+            0.6,
+            17.2,
+            "#f2c64f",
+            20
+          ],
+          [
+            464.2,
+            609.6,
+            0.65,
+            18.7,
+            "#3f7fd8",
+            35
+          ],
+          [
+            460.4,
+            611,
+            0.75,
+            21.8,
+            "#f2c64f",
+            45
+          ]
+        ],
+        "trees": [
+          [
+            471,
+            618,
+            1.9,
+            3.2,
+            "#3f9d3a"
+          ],
+          [
+            456.5,
+            621,
+            1.6,
+            2.6,
+            "#3f9d3a"
+          ],
+          [
+            468,
+            630,
+            2.0,
+            3.4,
+            "#469f40"
+          ]
+        ]
+      }
+    },
+    "How To Train Your Dragon: Isle of Berk Portal": {
+      "_about": "Land gate in rockwork with a timber lookout above it. Shapes generic, sizes, heights and colours estimated by eye from the owner's and news photos; the walk is the OSM footway.",
+      "portal": {
+        "walk": [
+          [
+            571.2,
+            513
+          ],
+          [
+            587.2,
+            512
+          ]
+        ],
+        "open": 6.6,
+        "deep": 3,
+        "tunnel": "#5b5149",
+        "rings": [
+          [
+            0.5,
+            -0.4,
+            "#33485c"
+          ],
+          [
+            0.7,
+            0,
+            "#4f86a8"
+          ],
+          [
+            0.6,
+            0.35,
+            "#c8643a"
+          ],
+          [
+            0.6,
+            0.65,
+            "#d9a23f"
+          ],
+          [
+            0.45,
+            0.9,
+            "#7a4d2e"
+          ]
+        ],
+        "studs": {
+          "n": 15,
+          "color": "#e0b45a",
+          "len": 0.9,
+          "r": 0.24
+        },
+        "orb": {
+          "r": 0.85,
+          "color": "#f09a3a",
+          "frame": "#7a4d2e"
+        },
+        "backRing": [
+          1.1,
+          0.6,
+          "#7a5a3c"
+        ],
+        "aisles": [
+          {
+            "walk": [
+              [
+                578.4,
+                526.5
+              ],
+              [
+                584.6,
+                523.4
+              ]
+            ],
+            "open": 5
+          }
+        ],
+        "body": {
+          "h": 9.2,
+          "rough": 0.9,
+          "low": "#857f73",
+          "high": "#8f897c",
+          "top": "#7f9450",
+          "inset": 0.6
+        },
+        "crags": [
+          [
+            577.5,
+            505.8,
+            3.6,
+            16.5
+          ],
+          [
+            583.4,
+            517.5,
+            3.4,
+            15
+          ],
+          [
+            577.6,
+            522,
+            3.0,
+            13
+          ]
+        ],
+        "lookout": {
+          "at": [
+            579.6,
+            512.6
+          ],
+          "top": 24,
+          "w": 2.0,
+          "angle": 0,
+          "wood": "#7a5638",
+          "roof": "#8f5b44",
+          "crest": "#c9a03a"
+        }
+      }
+    },
+    "The Wizarding World of Harry Potter: Ministry of Magic Portal": {
+      "_about": "Land gate in pale stone with one tall column above it and a plain green metal frame on the land side. Shapes generic, sizes, heights and colours estimated by eye from the owner's and news photos; the walk is the OSM footway.",
+      "portal": {
+        "walk": [
+          [
+            462.9,
+            350.8
+          ],
+          [
+            466.3,
+            336
+          ]
+        ],
+        "open": 6.4,
+        "deep": 2.6,
+        "tunnel": "#8d8a86",
+        "rings": [
+          [
+            0.45,
+            -0.4,
+            "#2c3f66"
+          ],
+          [
+            0.6,
+            0,
+            "#4a76b8"
+          ],
+          [
+            0.5,
+            0.3,
+            "#dccba2"
+          ],
+          [
+            0.6,
+            0.6,
+            "#3b5a94"
+          ],
+          [
+            0.45,
+            0.85,
+            "#c9b27a"
+          ]
+        ],
+        "studs": {
+          "n": 15,
+          "color": "#d8bd78",
+          "len": 0.8,
+          "r": 0.22
+        },
+        "orb": {
+          "r": 0.85,
+          "color": "#8fc3e8",
+          "frame": "#c9b27a"
+        },
+        "backRing": [
+          0.9,
+          0.35,
+          "#d9cfb8"
+        ],
+        "body": {
+          "h": 9.4,
+          "low": "#d8cdb8",
+          "high": "#e2d8c4",
+          "trim": "#c4b698",
+          "top": "#b9b2a4"
+        },
+        "column": {
+          "at": [
+            464.6,
+            343.4
+          ],
+          "top": 27,
+          "r": 1.15,
+          "stone": "#e4dac6",
+          "gold": "#cfa650"
+        },
+        "frame": {
+          "color": "#3f7a5c",
+          "w": 6.4,
+          "h": 4.6,
+          "out": 2.2
+        }
+      }
     }
   },
   "paths": {
@@ -1104,7 +2162,7 @@
       [
         323,
         489,
-        10
+        6
       ]
     ]
   },
@@ -1214,5 +2272,87 @@
         ]
       }
     ]
-  }
+  },
+  "groundPaint": [
+    {
+      "_about": "Painted paving inside the two open courtyards (OSM inner rings of relation/17619743). Green with sand-yellow patches and a chequered disc on the mapped round plaza; colours and patterns by eye from the owner's aerial photo, illustrative. The disc uses soft rose, never the route's red.",
+      "name": "G_landpaint1",
+      "ref": "Super Mario Land Building",
+      "near": [
+        433,
+        664
+      ],
+      "color": "#86c58a",
+      "patchColor": "#ecd27c",
+      "patches": [
+        [
+          425,
+          654,
+          4.5,
+          2.6,
+          40
+        ],
+        [
+          444,
+          667,
+          2.6,
+          4.5,
+          10
+        ],
+        [
+          427,
+          675,
+          4.2,
+          2.6,
+          -20
+        ],
+        [
+          438,
+          677,
+          3,
+          2,
+          30
+        ]
+      ],
+      "disc": {
+        "at": [
+          433,
+          664
+        ],
+        "r": 6.6,
+        "rings": 4,
+        "n": 18,
+        "colors": [
+          "#dfa3a3",
+          "#f4eee2"
+        ]
+      }
+    },
+    {
+      "name": "G_landpaint2",
+      "ref": "Super Mario Land Building",
+      "near": [
+        400,
+        670
+      ],
+      "color": "#86c58a",
+      "patchColor": "#ecd27c",
+      "patches": [
+        [
+          398,
+          669,
+          6,
+          2.6,
+          -35
+        ],
+        [
+          407,
+          662,
+          3,
+          2,
+          0
+        ]
+      ]
+    }
+  ]
 }
