@@ -1,7 +1,7 @@
 /* Line-skip passes core: which passes the visitor has, which rides they cover and when they can be used.
  * Pure functions, no DOM, no park names. Inlined into the app by build.py; unit-tested in tests/test_passes.mjs.
  *
- * pack.lineSkip.products = [{ id, name, kind, rides: [attraction ids], ahead?, alone?, price?: [low, high], hint? }]
+ * pack.lineSkip.products = [{ id, name, kind, rides: [attraction ids], ahead?, alone?, hint? }]
  *   kind 'booked'   you pick a return window for each ride (windowMin long); `ahead` = how many can be booked at a time
  *   kind 'anytime'  one entry to each covered ride whenever you like
  *   alone           this pass replaces the others
@@ -69,14 +69,14 @@ const PARKPASS = (function () {
   // the start of the return window to look for when the plan reaches the ride at minute t
   function windowFor(pack, t, open) { return Math.max(open || 0, Math.floor(t / 15) * 15); }
 
-  /* What each pass costs on one date, from the park's published schedule: schedule = [{ date, buy: [{ name, price, on }] }],
-   * product.scheduleName = its name there. Returns { price, on } (on false = sold out), { price: null, on: false } when the
-   * day lists other passes but not this one, or null when the schedule has no passes for that date. */
-  function offer(product, schedule, date) {
+  /* Is a pass sold out for one date, from the park's published schedule: schedule = [{ date, buy: [{ name, on }] }],
+   * product.scheduleName = its name there. Also true when the day lists other passes but not this one; false when the
+   * schedule has no passes for that date (nothing known). */
+  function soldOut(product, schedule, date) {
     const l = [].concat(...(schedule || []).filter(e => e && e.date === date && Array.isArray(e.buy)).map(e => e.buy));
-    if (!l.length || !product.scheduleName) return null;
+    if (!l.length || !product.scheduleName) return false;
     const x = l.find(b => b.name === product.scheduleName);
-    return x ? { price: Number.isFinite(x.price) ? x.price : null, on: x.on !== false } : { price: null, on: false };
+    return !x || x.on === false;
   }
 
   /* When booking opens: { days, stay, at, date }. stay = the days count from check-in (then date is null), else date is
@@ -88,6 +88,6 @@ const PARKPASS = (function () {
     return { days, stay, at: L.bookAt || '', date: stay || isNaN(d) ? null : d.toISOString().slice(0, 10) };
   }
 
-  return { has, products, covers, normalize, toggle, setAt, state, suggest, windowFor, offer, bookFrom };
+  return { has, products, covers, normalize, toggle, setAt, state, suggest, windowFor, soldOut, bookFrom };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKPASS;

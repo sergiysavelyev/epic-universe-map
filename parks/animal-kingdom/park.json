@@ -1559,7 +1559,7 @@
   "uses": "oncePerRide",
   "badge": "Lightning Lane",
   "noneBadge": "Standby",
-  "_about": "Paid line-skip passes that replaced Genie+ and FastPass. kind booked = you pick arrival windows; anytime = one entry to each covered attraction at any time. ahead = how many windows can be booked before the visit. price = low and high per person for December 2026, before tax, shown as a range because it changes by date.",
+  "_about": "Paid line-skip passes that replaced Genie+ and FastPass. kind booked = you pick arrival windows; anytime = one entry to each covered attraction at any time. ahead = how many windows can be booked before the visit.",
   "windowMin": 60,
   "lineMin": 10,
   "bookAt": "7:00 AM",
@@ -1582,10 +1582,6 @@
      "nemo",
      "feathered"
     ],
-    "price": [
-     19,
-     35
-    ],
     "hint": "Book 3 return times ahead, then one more each time you use one"
    },
    {
@@ -1596,10 +1592,6 @@
     "scheduleName": "Lightning Lane for Avatar Flight of Passage",
     "rides": [
      "fop"
-    ],
-    "price": [
-     17,
-     25
     ],
     "hint": "One return time for Avatar Flight of Passage"
    },
@@ -1619,10 +1611,6 @@
      "lionking",
      "nemo",
      "feathered"
-    ],
-    "price": [
-     159,
-     249
     ],
     "hint": "Walk up once to each, no return times. Sells out"
    }

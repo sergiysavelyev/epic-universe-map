@@ -2,7 +2,7 @@
 # Mark done from a notification, the in-app "At your stop?" notice, and nudges as notifications in the background.
 # The Android side is replaced by a fake ParkAlerts plugin that records calls. Fixed clock: Sat Dec 19 2026, Orlando.
 import asyncio,json,datetime
-from helpers import route,SEED,mday,GO
+from helpers import route,SEED,mday,GO,visit
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -40,7 +40,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=1,color_scheme='dark',timezone_id='America/New_York')
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.clock.install(time=datetime.datetime.fromisoformat("2026-12-19T11:00:00-05:00"))
-        await pg.add_init_script(SEED);await pg.add_init_script("localStorage.setItem('epicMode','standby')");await pg.add_init_script(FAKE)
+        await pg.add_init_script(SEED);await pg.add_init_script(visit('2026-12-19'));await pg.add_init_script("localStorage.setItem('epicMode','standby')");await pg.add_init_script(FAKE)
         await pg.route('**/*',r);await pg.goto(URL)
         for i in range(80):
             await pg.wait_for_timeout(400)

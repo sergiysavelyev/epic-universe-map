@@ -3,7 +3,7 @@
 # both offer a plan change (estimates), and the day's pace from your own timing scales the plan.
 # Fixed clock (Sat Dec 19 2026 in Orlando) and a mocked live feed.
 import asyncio,json,datetime
-from helpers import route,SEED,mday
+from helpers import route,SEED,mday,visit
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -39,7 +39,7 @@ async def main():
         await pg.clock.install(time=datetime.datetime.fromisoformat(T(11)))
         # a day of rides and lunch: shows have no posted wait, and the planner no longer leaves them for last (build 172)
         await pg.add_init_script("if(!localStorage.getItem('parkSetup:epic-universe'))localStorage.setItem('parkSetup:epic-universe',JSON.stringify({v:1,rides:['fyre','wing','drr','lunch','ministry','stardust','mario','yoshi','mine','carousel','monsters','werewolf'],arrival:'drive',riderIn:null}))")
-        await pg.add_init_script(SEED);await pg.add_init_script("localStorage.setItem('epicMode','standby')")
+        await pg.add_init_script(SEED);await pg.add_init_script(visit('2026-12-19'));await pg.add_init_script("localStorage.setItem('epicMode','standby')")
         await pg.route('**/*',r);await load(pg)
         hide="document.getElementById('toast').classList.remove('show')"
         await pg.evaluate(hide)

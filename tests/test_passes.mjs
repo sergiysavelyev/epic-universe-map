@@ -71,8 +71,8 @@ test('a booked stop that is not in the list still takes a slot', () => {
   assert.equal(L.suggest(pack, p, l).now.length, 3);
 });
 
-test('the price and availability on a date come from the published schedule', () => {
-  const p = { scheduleName: 'Pass A' }, s = [{ date: '2026-12-25', buy: [{ name: 'Pass A', price: 35, on: true }, { name: 'Pass B', price: 9, on: false }] }, { date: '2026-12-26', buy: [{ name: 'Pass B', price: 9, on: true }] }];
-  assert.deepEqual(L.offer(p, s, '2026-12-25'), { price: 35, on: true }); assert.deepEqual(L.offer({ scheduleName: 'Pass B' }, s, '2026-12-25'), { price: 9, on: false });
-  assert.deepEqual(L.offer(p, s, '2026-12-26'), { price: null, on: false }); assert.equal(L.offer(p, s, '2026-12-27'), null); assert.equal(L.offer({}, s, '2026-12-25'), null);
+test('sold out on a date comes from the published schedule', () => {
+  const p = { scheduleName: 'Pass A' }, s = [{ date: '2026-12-25', buy: [{ name: 'Pass A', on: true }, { name: 'Pass B', on: false }] }, { date: '2026-12-26', buy: [{ name: 'Pass B', on: true }] }];
+  assert.equal(L.soldOut(p, s, '2026-12-25'), false); assert.equal(L.soldOut({ scheduleName: 'Pass B' }, s, '2026-12-25'), true);
+  assert.equal(L.soldOut(p, s, '2026-12-26'), true); assert.equal(L.soldOut(p, s, '2026-12-27'), false); assert.equal(L.soldOut({}, s, '2026-12-25'), false);
 });

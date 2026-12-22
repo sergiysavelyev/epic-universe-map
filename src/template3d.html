@@ -1813,6 +1813,9 @@ function hoursText(h,short){const r=`${fmt(h.regOpen)} to ${fmt(h.regClose)}`;if
   const ex=(h.used||[]).map(x=>` ${x.when==='morning'?'Early entry':esc(x.label)} ${fmt(x.start)} to ${fmt(x.end)}${x.src==='usual'?' (usual timing, an estimate)':x.src==='expected'?' (not announced yet, an estimate)':''}.`).join('');
   return (h.src==='schedule'?`Park hours ${r} (the park's published schedule).`:h.src==='posted'?`Park hours ${r} (posted). Check the park's app that morning.`:`Park hours ${r} are usual hours, an estimate: the park's schedule for this date hasn't loaded. Check the park's app.`)+ex}
 const liveDay=()=>VDAY.date===TODAY();
+/* the visitor really planned this park for today. Without any visit the map still shows a sample day dated today, and
+   notices or phone alerts must never speak about that one (Sergiy 2026-12-22: "Running behind" on an empty Home) */
+function visitToday(){if(!liveDay())return false;try{return ((JSON.parse(localStorage.getItem('parkVisits')||'null')||{}).visits||[]).some(v=>v&&v.park===PACK.id&&v.date===VDAY.date)}catch(e){return false}}
 try{const h=JSON.parse(localStorage.getItem(HEREKEY)||'null');if(h&&h.key&&h.day===TODAY()&&Array.isArray(h.xy))Object.assign(ARRV,{key:h.key,xy:h.xy,day:h.day,t:-1e9,at:h.at||0})}catch(e){}
 const arriveMin=()=>PLANSETUP.arriveTime(PACK,SETUP,OPEN);
 const crowdM=T=>PLANNER.crowdM(CURVE,T);
@@ -2078,7 +2081,7 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id,was
 let GOFIRST=null,DOWNSAID=0;const LOCKG={key:'',g:null};   // DOWNSAID: when the visitor was last told their next ride went down (a plain "Plan updated" doesn't cover it for a minute)
 
 function replan(why){const r=planStandby();applyOrder(r.order);
-  if(r.changed&&why==='live'){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0&&!document.hidden&&Date.now()-DOWNSAID>60000)tell(`Plan updated: ${String(STEPS[n].short).replace(/<[^>]*>/g,'')} is now your best next ride.`,6000)}}
+  if(r.changed&&why==='live'&&visitToday()){const n=STEPS.findIndex((s,k)=>k>0&&DONE[k]===undefined);if(n>0&&!document.hidden&&Date.now()-DOWNSAID>60000)tell(`Plan updated: ${String(STEPS[n].short).replace(/<[^>]*>/g,'')} is now your best next ride.`,6000)}}
 /* ---------- nudges: "ride now, the line just dropped" and "running behind" (shown in the bottom notice) ---------- */
 let NUDGE=null,BEHINDAT=-999;
 function nudge(html,btn,fn,plain,ms){if(plain&&document.hidden&&PA&&ALERTS.tips){try{PA.notify(plain)}catch(e){}PENDNUDGE={html,btn,fn,t:Date.now()};return}
@@ -2120,8 +2123,8 @@ function orderNudge(now){const o=orderDue(now);if(!o)return false;let st={n:0,t:
   if(document.hidden){if(!(PA&&ASTAT&&ASTAT.notify))return false;try{PA.notify(t.plain)}catch(e){return false}st.n++;st.t=now;save();PENDNUDGE={html:t.h,btn:'Done',fn:()=>{st.ok=true;save()},t:Date.now()};return true}
   if(!homeUp()&&toast.classList.contains('show')&&NUDGE)return false;st.n++;st.t=now;save();
   nudge(t.h,'Done',()=>{st.ok=true;save()},null,60000);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}return true}
-setInterval(()=>{try{if(liveDay()&&!S.pre)orderNudge(nowMin())}catch(e){}},60000);
-function checkNudges(){if(S.pre||!liveDay()||(toast.classList.contains('show')))return;const now=nowMin();if(now<OPEN||now>CLOSE)return;
+setInterval(()=>{try{if(visitToday()&&!S.pre)orderNudge(nowMin())}catch(e){}},60000);
+function checkNudges(){if(S.pre||!visitToday()||(toast.classList.contains('show')))return;const now=nowMin();if(now<OPEN||now>CLOSE)return;
   try{if(orderNudge(now))return;if(slowNudge(now)||paceNudge(now))return;if(!LIVE.off&&parkOpen()&&(riseNudge(now)||dropNudge(now)))return;if(!behindNudge(now))lockNudge()}catch(e){}}
 /* ---------- slow lines ----------
    Two signals, both estimates: (1) the posted wait of your next ride climbs fast (fewer riders an hour than usual, or a crowd
@@ -2145,7 +2148,7 @@ function baseId(i){return STOPS[i]&&(STOPS[i].ref||STOPS[i].id)}
 // a standby ride line: the posted wait says something about it (not a show, meal, own place or line-skip stop)
 function standbyLine(i){const a=ATTR[baseId(i)],ci=STOPS[i]&&CIDX[STOPS[i].id],st=PLANINFO.st&&PLANINFO.st[ci];return i>0&&!!a&&a.kind==='ride'&&STEPS[i]&&STEPS[i].type==='no'&&!STEPS[i].sr&&!(st&&st.sr)}
 // called on every location fix (app open, or the day-alerts service while the app is in the background)
-function lineWatch(){if(!liveDay()||!S.gps||!parkOpen())return;const L=lineCur(),g=S.gps,now=nowMin();if(g.acc>80)return;
+function lineWatch(){if(!visitToday()||!S.gps||!parkOpen())return;const L=lineCur(),g=S.gps,now=nowMin();if(g.acc>80)return;
   const dist=k=>Math.hypot(g.x-STOPS[k].xy[0],g.y-STOPS[k].xy[1]);
   if(L.join){const k=STOPS.findIndex(s=>s.id===L.join.id);if(k<0||DONE[k]!==undefined||dist(k)>LINELEAVE_M){L.join=null;lineSave()}
     else{if(!toast.classList.contains('show'))slowNudge(now);return}}
@@ -2264,7 +2267,7 @@ function statusChanges(prev,next){const r={down:[],closed:[],up:[]};if(!LIVE.t)r
    in the background with alerts on. The clear case: the ride that was next went down, so say where to go instead. */
 function homeUp(){const h=document.getElementById('home');return !!h&&!h.hidden}
 const plainName=ci=>{const d=document.createElement('div');d.innerHTML=String(CSTEPS[ci].short);return d.textContent};
-function statusTell(ch,prevNext){if(!ch.down.length&&!ch.closed.length&&!ch.up.length)return;
+function statusTell(ch,prevNext){if((!visitToday()&&(!S.pre||homeUp()))||!ch.down.length&&!ch.closed.length&&!ch.up.length)return;
   const when=ci=>{const d=PLANINFO.det&&PLANINFO.det[ci],s=PLANINFO.st&&PLANINFO.st[ci];return d&&s&&s.availFrom!==undefined?{t:fmt(d.start),at:d.start,back:s.availFrom,posted:s.posted!==undefined}:null};
   const moved=ci=>{const w=when(ci);return w?(w.posted?`Opens again ${fmt(w.back)}${w.at-w.back>5?`, planned for ~${w.t}`:''}.`:w.at-w.back>5?`Likely back ~${fmt(w.back)} (estimate), planned for ~${w.t}.`:`Planned for ~${w.t}, when it's likely back (estimate).`):ch.closed.includes(ci)?'It goes back in your day if it reopens.':'It may not reopen before close, so it moved to the end.'};
   const nx=nextUndone(),nid=nx>0?STOPS[nx].id:null,nm=nx>0?String(STEPS[nx].short).replace(/<[^>]*>/g,''):'';
@@ -2299,7 +2302,7 @@ const ATXT={following:'Following your day',next:'Next: %s',nextWalk:'Next: %s, a
 function saveAlerts(){try{localStorage.setItem(AKEY,JSON.stringify(ALERTS))}catch(e){}}
 const dayMs=m=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()+Math.round(m*60000)};   // the same clock as nowMin()
 const msMin=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
-const alertsOn=()=>PARKALERTS.any(ALERTS)&&liveDay()&&nowMin()<=PARKALERTS.untilMin(CLOSE,AOPT);
+const alertsOn=()=>PARKALERTS.any(ALERTS)&&visitToday()&&nowMin()<=PARKALERTS.untilMin(CLOSE,AOPT);
 function alertPayload(){const left=[],items=[],P0=proj();
   for(let i=0;i<STOPS.length;i++){if(DONE[i]!==undefined)continue;const st=STOPS[i],s=STEPS[i],[lat,lon]=ll(st.xy),e={id:st.id,name:String(s.short).replace(/<[^>]*>/g,''),lat,lon,walk:i?s.walk:null};
     if(ALERTS.live){const ci=CIDX[st.id],d=PLANINFO.det&&PLANINFO.det[ci],ride=s.type==='no'||s.type==='ex';
@@ -2330,7 +2333,7 @@ async function alertsTake(){if(!PA)return;let r;try{r=await PA.takeDone()}catch(
 async function openFromCard(id){await alertsTake();if(window.HOME&&HOME.toMap)HOME.toMap();
   let i=id?STOPS.findIndex(s=>s.id===id):-1;if(i<0||DONE[i]!==undefined)i=nextUndone();if(i>0&&i!==S.step)pick(i);
   if(S.gps&&inPark(S.gps.x,S.gps.y))toMe();else focus(S.step)}
-const alertsBg=()=>!!(PA&&(ALERTS.tips||ALERTS.live)&&ASTAT&&ASTAT.running&&liveDay());
+const alertsBg=()=>!!(PA&&(ALERTS.tips||ALERTS.live)&&ASTAT&&ASTAT.running&&visitToday());
 if(PA){try{
   PA.addListener('done',()=>alertsTake());
   // at your stop with the app on screen: the same question as a notice in the app
@@ -2362,7 +2365,7 @@ async function pullSchedule(date){date=date||VDAY.date;if(!PLANSETUP.isDate(date
     if(before!==OPEN+'/'+CLOSE+'/'+HOURS.src){PLANINFO.next=undefined;replan();render();req()}};
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Array.isArray(c.list)){use(c.list);if(Date.now()-c.t<6*3600000)return}}catch(e){}
   try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/schedule/${ym.slice(0,4)}/${ym.slice(5)}`);if(!r.ok)return;const j=await r.json();
-    const list=(j.schedule||[]).filter(e=>e&&typeof e.date==='string'&&e.date.slice(0,7)===ym).map(e=>({date:e.date,type:e.type,openingTime:e.openingTime,closingTime:e.closingTime,description:typeof e.description==='string'?e.description.slice(0,60):'',...(PASSED&&Array.isArray(e.purchases)?{buy:e.purchases.map(p=>({name:String(p.name||'').slice(0,80),price:p.price&&Number.isFinite(p.price.amount)?p.price.amount/100:null,on:p.available!==false}))}:{})}));
+    const list=(j.schedule||[]).filter(e=>e&&typeof e.date==='string'&&e.date.slice(0,7)===ym).map(e=>({date:e.date,type:e.type,openingTime:e.openingTime,closingTime:e.closingTime,description:typeof e.description==='string'?e.description.slice(0,60):'',...(PASSED&&Array.isArray(e.purchases)?{buy:e.purchases.map(p=>({name:String(p.name||'').slice(0,80),on:p.available!==false}))}:{})}));
     try{localStorage.setItem(key,JSON.stringify({t:Date.now(),list}))}catch(e){}use(list)}catch(e){}}
 pullSchedule();
 /* ThemeParks.wiki caches live data for about 5 minutes, so polling more often adds nothing (their terms) */
@@ -3092,10 +3095,10 @@ function wizSkip(){const D=DRAFT;if(!D||!wizCanSkip(D))return;
    visitor lands where they started (Home or the map), the same way whether or not anything was skipped */
 function wizFinish(){const over=setupEl.classList.contains('over');try{dispatchEvent(new CustomEvent('parkplanned',{detail:{date:DRAFT&&DRAFT.date||VDAY.date,park:PACK.id}}))}catch(e){}commitSetup();setupEl.classList.remove('wiz');
   if((PLANINFO.nofit||[]).length&&!(liveDay()&&nowMin()>=CLOSE))openFit(over)}
-/* passes page: switch on the passes the group has, then enter the return time of each ride that is booked. Prices are the
-   month's range from the pack; the park's app has the day's price and the times left. */
+/* passes page: switch on the passes the group has, then enter the return time of each ride that is booked. The app
+   shows no prices (Sergiy 2026-12-22); it only says when a pass is sold out for the day. */
 function passHTML(){const D=DRAFT,L=PACK.lineSkip,P=D.pass||(D.pass=PARKPASS.normalize(PACK,null)),ids=draftIds(),dn=new Set(Object.keys(draftDone())),nm=id=>String((CSTEPS[CIDX[id]]||{}).short||(ATTR[id]||{}).name||id);let h='<div class="flist">';
-  for(const p of L.products){const on=P.on.includes(p.id);h+=`<label class="sit swrow"><span class="snm"><b>${esc(p.name)}</b><span>${esc(p.hint||'')}${passPrice(p,D.date)}</span></span><input type="checkbox" class="sw" role="switch" data-pass="${esc(p.id)}"${on?' checked':''}></label>`}
+  for(const p of L.products){const on=P.on.includes(p.id);h+=`<label class="sit swrow"><span class="snm"><b>${esc(p.name)}</b><span>${esc(p.hint||'')}${PARKPASS.soldOut(p,SCHED.list,D.date)?' · none left for this day':''}</span></span><input type="checkbox" class="sw" role="switch" data-pass="${esc(p.id)}"${on?' checked':''}></label>`}
   h+='</div>';const bk=L.products.filter(p=>p.kind==='booked'&&P.on.includes(p.id));
   if(bk.length){const sug={};if(D.date===VDAY.date&&!D.wiz)for(const x of bookList())sug[x.id]=x.t;const rows=[],left={};if(D.date===TODAY())for(const p of bk)for(const id of p.rides)left[id]=passLeft(id);
     for(const p of bk)for(const id of p.rides)if(ids.includes(id)&&!dn.has(id))rows.push(id);
@@ -3104,8 +3107,6 @@ function passHTML(){const D=DRAFT,L=PACK.lineSkip,P=D.pass||(D.pass=PARKPASS.nor
     h+='</div>';if(!rows.length)h+='<p class="snote">None of your picks use this pass.</p>'}
   if(P.on.length){const b=PARKPASS.bookFrom(PACK,D.stay,D.date);h+=`<p class="snote">Book in the ${esc(L.app||'park app')} from ${esc(b.at)}, ${b.stay?`${b.days} days before you check in`:b.date?esc(PLANSETUP.dayLabel(b.date,TODAY())):''}. ${esc(L.rules||'')}</p>`}
   return h}
-// the price on the visit's own date when the park's schedule lists it, else the pack's usual range
-function passPrice(p,date){const o=PARKPASS.offer(p,SCHED.list,date);if(o)return !o.on?' · none left for this day':o.price!==null?` · $${o.price} a person`:'';return p.price?` · $${p.price[0]} to $${p.price[1]} a person`:''}
 function linesHTML(){if(PASSED)return passHTML();const D=DRAFT,L=PACK.lineSkip,o=(v,t,d)=>`<label class="sopt"><input type="radio" name="q" value="${v}"${(D.mode==='standby')===(v==='standby')?' checked':''}><span><b>${esc(t)}</b><span>${esc(d)}</span></span></label>`;
   return `<div role="radiogroup" aria-label="Line type">${o('standby','Standby','Regular lines, in the order with the shortest waits')}${o('express',L.name,L.planHint||'')}</div>`}
 /* My day row icons: Parkloop's own set (src/core/icons.js) */

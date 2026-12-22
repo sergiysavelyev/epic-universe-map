@@ -31,6 +31,8 @@ GO="(()=>{const s=document.getElementById('setup');for(let n=0;n<12&&!s.hidden;n
 
 # My day is a hub with pages (rides, meal, stops, add, where, arrive): go to one by tapping its row.
 # In the guided first plan there is no hub: step with Next (or Back) to the page.
+# a visit on the test day: notices and phone alerts only speak about a day the visitor planned (Sergiy 2026-12-22)
+def visit(date,park='epic-universe'): return "if(!localStorage.getItem('parkVisits'))localStorage.setItem('parkVisits',JSON.stringify({v:1,visits:[{date:'%s',park:'%s'}]}))"%(date,park)
 async def mday(pg,page='hub'):
     cur=lambda: pg.evaluate("document.getElementById('setup').dataset.page||'hub'")
     c=await cur()

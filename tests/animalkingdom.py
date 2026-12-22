@@ -68,7 +68,7 @@ async def live(b):
     check('safari' in b_['now'] and d['safari'][1]>=795,'a pass is planned no earlier than the next return time on sale')
     check(st['safari'].get('until')==1005,'last safari from the feed')
     await ev("__map.openSetup()");await pg.clock.run_for(400);await pg.click('#setupBody [data-go="lines"]');await pg.clock.run_for(400);t=await ev("document.getElementById('setupBody').innerText")
-    check('$35 a person' in t and '$20 a person' in t,"the day's own prices");check('none left for this day' in t,'Premier Pass not on sale that day');check('Next return 1:15 PM' in t and 'None left today' in t,'next return times');await pg.shot('passes_live_412')
+    check('$' not in t and 'a person' not in t,'no prices on the passes page');check('none left for this day' in t,'Premier Pass not on sale that day');check('Next return 1:15 PM' in t and 'None left today' in t,'next return times');await pg.shot('passes_live_412')
     check(not pg.errs,pg.errs[:2] or 'no script errors')
 async def premier(b):
     pg=await page(b,{'width':844,'height':390},'dark','2026-12-30T07:20:00-05:00',dict(BASEP,**{"pass":{"on":["premier"],"at":{}}}));ev=pg.evaluate
