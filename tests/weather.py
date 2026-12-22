@@ -42,12 +42,18 @@ async def main():
         await pg.wait_for_timeout(4000)
         plan=await pg.evaluate("__map.planText()");print('PLAN:',plan)
         check('thunderstorms possible 1:00 PM to 3:00 PM' in plan,'weather summary from the forecast')
-        check('park forecasts' in plan,'uses the park forecast when the feed has one')
         check('Stardust Racers is down' in plan and 'likely back' in plan,'down ride is planned for after it is likely back')
         steps=await pg.evaluate("__map.STEPS.map((s,k)=>({id:__map.STOPS[k].id,time:s.time,meta:s.meta}))")
         for s in steps: print(' ',s['time'],s['id'],'|',s['meta'][:110])
+        # Mine-Cart is the only ride with a forecast in the feed (posted 30 now, forecast 20 to 80 through the day): its
+        # planned wait follows the forecast at that time (My day no longer says so in words, simplify pass 2026-12-15)
+        import re
+        fc=await pg.evaluate("Object.keys(__map.PLANINFO.st).filter(ci=>__map.PLANINFO.st[ci].fc).length");check(fc==1 and await pg.evaluate("__map.PLANINFO.fc"),f'uses the park forecast when the feed has one ({fc} ride)')
         def mins(t):
             h,m=t.split(' ')[0].split(':');h=int(h)%12+(12 if t.endswith('PM') else 0);return h*60+int(m)
+        mc=[s for s in steps if s['id']=='mine'][0];w=int(re.search(r'wait ~(\d+) min',mc['meta']).group(1));t=mins(mc['time'])/60
+        P=[(10,20),(12,60),(14,80),(16,50),(18,30),(20,20)];want=P[-1][1] if t>=20 else next(a[1]+(b[1]-a[1])*(t-a[0])/(b[0]-a[0]) for a,b in zip(P,P[1:]) if a[0]<=t<=b[0])
+        check(abs(w-want)<=5,f"Mine-Cart's planned wait at {mc['time']} is the forecast's ({w} min, forecast {want:.0f}, posted 30)")
         outdoor={'stardust','carousel','drr','wing','fyre','mine','yoshi','werewolf'}
         storm=[s['id'] for s in steps[1:] if ':' in s['time'] and 780<=mins(s['time'])<900]
         print('in the storm window:',storm)

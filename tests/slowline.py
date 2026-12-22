@@ -34,6 +34,8 @@ async def main():
         ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=1,color_scheme='dark',timezone_id='America/New_York')
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.clock.install(time=datetime.datetime.fromisoformat(T(11)))
+        # a day of rides and lunch: shows have no posted wait, and the planner no longer leaves them for last (build 172)
+        await pg.add_init_script("if(!localStorage.getItem('parkSetup:epic-universe'))localStorage.setItem('parkSetup:epic-universe',JSON.stringify({v:1,rides:['fyre','wing','drr','lunch','ministry','stardust','mario','yoshi','mine','carousel','monsters','werewolf'],arrival:'drive',riderIn:null}))")
         await pg.add_init_script(SEED);await pg.add_init_script("localStorage.setItem('epicMode','standby')")
         await pg.route('**/*',r);await load(pg)
         hide="document.getElementById('toast').classList.remove('show')"
@@ -54,21 +56,30 @@ async def main():
         check('Sat, Dec 19' in s or 'Today' in s,'My day summary shows the date')
         check(await pg.locator('#setupBody #plan a[href="https://themeparks.wiki/"]').count()==0 and 'Powered by' not in s,'My day has no data credit (About has it)')
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(300)
-        # 3) the next ride's posted wait climbs: offer another ride first
+        # 3) the next ride's posted wait climbs. a) the plan's own pick: the plan moves to another ride by itself and says so
         n=await pg.evaluate(NEXT);nid=await pg.evaluate(f"__map.STOPS[{n}].id");name=await pg.evaluate(f"__map.STEPS[{n}].title")
         print('next stop:',nid,name)
-        full=[x for x in NAMES if x.startswith(name.split(':')[0][:12])]
+        live=lambda nm:[x for x in NAMES if x.startswith(nm.split(':')[0][:12])]
+        full=live(name)
         await pg.clock.fast_forward(10*60000);await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(800);await pg.evaluate(hide)
         for x in full: W[x]=95
         await pg.clock.fast_forward(10*60000);await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(1500)
+        g=await pg.inner_text('#gpsmsg');n2=await pg.evaluate(NEXT);print('notice:',g)
+        check(await pg.evaluate(f"__map.STOPS[{n2}].id")!=nid and 'is now your best next ride' in g,'the plan moves off a ride whose line climbed, and says so')
+        # b) a ride you put first yourself stays first; the nudge names the climb and offers a better ride
+        for x in full: W[x]=30
+        mine=await pg.evaluate("(()=>{const S=__map.STOPS;for(let k=S.length-1;k>1;k--)if(__map.PACK.attractions.some(a=>a.id===S[k].id&&a.kind==='ride'))return k})()")
+        await pg.evaluate(f"void __map.moveStopTo({mine},{n2})");n=await pg.evaluate(NEXT);nid=await pg.evaluate(f"__map.STOPS[{n}].id");name=await pg.evaluate(f"__map.STEPS[{n}].title");full=live(name)
+        print('your own next stop:',nid,name)
+        await pg.clock.fast_forward(10*60000);await pg.evaluate(hide);await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(800);await pg.evaluate(hide)
+        for x in full: W[x]=95
+        await pg.clock.fast_forward(10*60000);await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(1500)
         t=await pg.inner_text('#toast');print('toast:',t.replace('\n',' | '))
-        check('Line climbing' in t and 'Up from 30 to 95 min' in t,'climbing wait nudge names the ride and the climb')
-        btn=await pg.inner_text('#toastU')
-        if btn=='Switch':
-            await pg.click('#toastU');await pg.wait_for_timeout(1200)
-            n2=await pg.evaluate(NEXT);check(await pg.evaluate(f"__map.STOPS[{n2}].id")!=nid,'Switch puts another ride first')
-        else:
-            check(btn=='Skip it' and 'Still your best next ride' in t,'when nothing beats it, the nudge says so and offers to skip')
+        check(await pg.evaluate(f"__map.STOPS[{await pg.evaluate(NEXT)}].id")==nid,'a ride you put first yourself is not moved for you')
+        check('Line climbing' in t and 'Up from 30 to 95 min' in t and 'first instead' in t,'climbing wait nudge names the ride, the climb and a better ride')
+        check(await pg.inner_text('#toastU')=='Switch','it offers Switch')
+        await pg.click('#toastU');await pg.wait_for_timeout(1200)
+        n2=await pg.evaluate(NEXT);check(await pg.evaluate(f"__map.STOPS[{n2}].id")!=nid,'Switch puts another ride first')
         await pg.evaluate(hide);n2=await pg.evaluate(NEXT)
         for x in full: W[x]=30
         await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(800);await pg.evaluate(hide)
@@ -80,7 +91,10 @@ async def main():
         f0=await pg.evaluate("__map.PLANINFO.finish")
         await pg.clock.fast_forward(40*60000);await pg.evaluate(hide);await pg.evaluate("__map.lineWatch()");await pg.wait_for_timeout(300)
         check('Slow line' not in await pg.inner_text('#toast') or not await pg.is_visible('#toast'),'40 min for a posted 30 is not called slow')
-        await pg.clock.fast_forward(15*60000);await pg.evaluate(hide);await pg.evaluate("__map.lineWatch()");await pg.wait_for_timeout(500)
+        await pg.evaluate(hide);await pg.clock.fast_forward(15*60000)
+        # (the app's own live refresh may show it first; checked and cleared in one step, so it can't land in between)
+        await pg.evaluate("(t=>{if(!(t.classList.contains('show')&&t.textContent.includes('Slow line'))){t.classList.remove('show');__map.lineWatch()}})(document.getElementById('toast'))")
+        await pg.wait_for_timeout(500)
         t=await pg.inner_text('#toast');print('toast:',t.replace('\n',' | '))
         check('Slow line' in t and 'posted 30' in t and 'estimate' in t,'slow-line nudge after 55 min, labelled an estimate')
         await pg.click('#toastU');await pg.wait_for_timeout(1500)

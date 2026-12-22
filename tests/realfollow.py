@@ -81,6 +81,14 @@ async def main():
         await ctx.set_geolocation(dict(await pg.evaluate(f"__map.toLL({xy[0]-150},{xy[1]+40})"),accuracy=6));await pg.wait_for_timeout(2000)
         ln=await pg.evaluate(f"__map.legPath({k-1}).length");print('away: line points',ln)
         check(ln==0 and await pg.evaluate("__map.hereKey()"),'150 m away (GPS drift or a walk): still no line until you mark it done')
+        # a re-plan from scratch (new picks, waits, mode) keeps the stop you are at next; only your own choice moves you on
+        # (the restart used to forget it: the plan picked another first stop, with a walk away from the line you were in)
+        sid=await pg.evaluate(f"__map.STOPS[{k}].id");first=lambda:pg.evaluate("__map.STOPS[__map.STOPS.findIndex((s,i)=>i>0&&__map.DONEID[s.id]===undefined)].id")
+        await pg.evaluate("__map.setMode('express')");m1=await first();await pg.evaluate("__map.setMode('standby')");m2=await first()
+        check(m1==sid and m2==sid and await pg.evaluate("!!__map.hereKey()"),f'planning again from scratch keeps {sid} next ({m1}, {m2})')
+        await pg.evaluate(f"void(window.__undo=__map.moveStopTo({k},{k}+1))");mv=await first()
+        check(mv!=sid and not await pg.evaluate("__map.hereKey()") and await pg.evaluate("__map.legPath(__map.S.step-1).length")>0,f'putting another stop first yourself moves you on, with a line to it ({mv})')
+        await pg.evaluate("window.__undo()");check(await first()==sid and await pg.evaluate("!!__map.hereKey()"),'Undo puts you back at the stop')
         # Home lets the screen sleep
         await pg.evaluate("HOME.goHome()");await pg.wait_for_timeout(800)
         check(await pg.evaluate("window.__wl.on")==0 and not await pg.evaluate("__map.AWAKE"),'on Home the screen can sleep again')

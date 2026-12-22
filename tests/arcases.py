@@ -1,10 +1,11 @@
-"""AR edge cases: no ground line drawn; weak GPS says the marker is rough; outside the park the distance shows."""
+"""AR edge cases: no ground line drawn; weak GPS says the marker is rough; outside the park the distance shows,
+in miles on a US phone and km elsewhere (units follow the phone's region)."""
 import asyncio,sys
 
 from helpers import route2,SEED
 from playwright.async_api import async_playwright
-async def run(b,lat,lon,acc,tag):
-    ctx=await b.new_context(viewport={'width':412,'height':915},has_touch=True,is_mobile=True,permissions=['geolocation','camera'],geolocation={'latitude':lat,'longitude':lon,'accuracy':acc})
+async def run(b,lat,lon,acc,tag,loc='en-US'):
+    ctx=await b.new_context(locale=loc,viewport={'width':412,'height':915},has_touch=True,is_mobile=True,permissions=['geolocation','camera'],geolocation={'latitude':lat,'longitude':lon,'accuracy':acc})
     pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));await pg.add_init_script(SEED);await pg.route('**/*',route2);await pg.goto('http://localhost:8765/index.html#map')
     for _ in range(80):
       await pg.wait_for_timeout(500)
@@ -21,7 +22,8 @@ async def main():
     b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream'])
     w,e1=await run(b,28.438753857145443,-81.44515765966317,50,'weak')
     o,e2=await run(b,28.4700,-81.4300,10,'outside')
+    k,e3=await run(b,28.4700,-81.4300,10,'outside, Germany','de-DE')
     await b.close()
-    ok=w['red']==0 and w['hint'].startswith('GPS is weak') and o['hint']=='' and o['red']==0 and 'away' in o['to'] and o['dest'].endswith('km') and not e1 and not e2
+    ok=w['red']==0 and w['hint'].startswith('GPS is weak') and o['hint']=='' and o['red']==0 and 'away' in o['to'] and o['dest'].endswith('2.2 mi') and k['dest'].endswith('3.5 km') and not e1 and not e2 and not e3
     print('PASS' if ok else 'FAIL');sys.exit(0 if ok else 1)
 asyncio.run(main())
