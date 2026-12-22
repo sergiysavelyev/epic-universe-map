@@ -4,7 +4,9 @@
  *
  * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, needs: [needId], food, arriveAt: minute|null }.
  * needs = access needs the group picked (pack.needs ids, e.g. stay in a wheelchair); rides whose flags
- *   clash with a need are left out, like rides the shortest rider is too short for.
+ *   clash with a need are left out.
+ * riderIn = the shortest rider's height. It only decides what is picked to begin with (heightPicks, presets): a ride
+ *   over it can still be in "rides", because parents swap or one person rides while the others wait.
  * arriveAt = when the visitor plans to reach the entrance (park local minutes); null = before opening.
  * "rides" holds every chosen stop id: rides, shows and the meal break.
  * food describes the meal break: { place: diningId|null, slot: mealSlotId, at: minute|null, ahead: bool }
@@ -30,6 +32,16 @@ const PLANSETUP = (function () {
   function fits(a, riderIn) {
     if (riderIn === null || riderIn === undefined) return true;
     return !a.minHeightIn || riderIn >= a.minHeightIn;
+  }
+
+  /* The picks after the shortest rider's height changes from `was` to `now`. Rides that stop fitting leave the picks and
+   * are remembered in `off`, so they come back once they fit again. A ride picked in spite of the old height stays.
+   * Returns { rides, off }. */
+  function heightPicks(pack, rides, off, was, now) {
+    const by = new Map(pack.attractions.map(a => [a.id, a]));
+    const ok = (id, h) => !by.has(id) || fits(by.get(id), h);
+    const gone = rides.filter(id => ok(id, was) && !ok(id, now)), back = off.filter(id => ok(id, now) && !rides.includes(id));
+    return { rides: rides.filter(id => !gone.includes(id)).concat(back), off: off.filter(id => !ok(id, now)).concat(gone) };
   }
 
   /* Access needs. pack.needs = [{ id, label, avoid: [flag] }]; an attraction's flags (from the park's own
@@ -571,7 +583,7 @@ const PLANSETUP = (function () {
     return { t0, live, late };
   }
 
-  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

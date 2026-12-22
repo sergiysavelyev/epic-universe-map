@@ -1,5 +1,5 @@
 # Adding a visit is a guided flow (Sergiy 2026-12-17): after the park, one full-screen step per category (Rides and shows,
-# Meal, Extra stops, Getting there, Lines, Alerts in the app), Next to confirm each, Skip on the optional ones. Home never
+# Meal, Extra stops, Getting there, Lines, Alerts in the app), Next to confirm each, Skip on Meal. Home never
 # flashes in between, the last step plans the day, and you land on Home whether or not stops had to be skipped.
 import asyncio,datetime,sys
 from helpers import route
@@ -47,8 +47,14 @@ async def main():
             check(await pg.inner_text('#setupH')=='Meal','back from the snack list is Meal')
             await pg.click('#setupBack');await pg.wait_for_timeout(300)
             check(await pg.inner_text('#setupH')=='Rides and shows','Back goes to the previous step')
-            await pg.click('#setupGo');await pg.wait_for_timeout(300);await pg.click('#setupSkip');await pg.wait_for_timeout(300)
+            await pg.click('#setupGo');await pg.wait_for_timeout(300)
+            # Skip only where it does something Next doesn't (Sergiy 2026-12-22: "skip and next buttons do the same thing here")
+            await pg.click('.swrow:has([data-id="lunch"])');await pg.wait_for_timeout(200)
+            check(not await pg.is_visible('#setupSkip'),'meal: switched off, there is nothing left to skip')
+            await pg.click('.swrow:has([data-id="lunch"])');await pg.wait_for_timeout(200)
+            await pg.click('#setupSkip');await pg.wait_for_timeout(300)
             check(await pg.inner_text('#setupH')=='Extra stops','Skip moves on')
+            check(await pg.inner_text('#setupGo')=='Next' and not await pg.is_visible('#setupSkip'),'extra stops: Next only, no Skip')
             # add Starbucks from Extra stops (Sergiy 2026-12-18): pick where it goes, then you're back on Extra stops with it listed
             await pg.click('[data-addstop="place"]');await pg.wait_for_timeout(300)
             await pg.fill('#sq','Starbucks');await pg.wait_for_timeout(300)

@@ -1,6 +1,6 @@
 # Ride picker, arrival modes and mid-visit re-planning.
 # Run from tests/ with the site served at :8765 (python3 -m http.server 8765 from the repo root).
-import asyncio
+import asyncio,datetime
 from helpers import mday,route2,FITOFF,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
@@ -19,7 +19,7 @@ async def main():
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         for name,vp,scheme in [('s25',{'width':412,'height':915},'dark'),('iphone',{'width':390,'height':844},'light')]:
             ctx=await b.new_context(viewport=vp,device_scale_factor=2,color_scheme=scheme,has_touch=True,is_mobile=True,timezone_id='America/New_York')
-            pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));await pg.add_init_script(FITOFF)
+            pg=await ctx.new_page();await pg.clock.install(time=datetime.datetime.fromisoformat('2026-12-22T09:30:00-05:00'));errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));await pg.add_init_script(FITOFF)
             await pg.route('**/*',route2);await pg.goto(URL);await loaded(pg)
             check(await pg.is_visible('#setup'),f'{name}: first run opens the picker')
             await pg.screenshot(path=f'picker_{name}.png')
@@ -41,7 +41,8 @@ async def main():
             await mday(pg,'rides');await pg.click('[data-preset="thrills"]');await pg.wait_for_timeout(200)
             summ=await pg.inner_text('#setupSum');check(summ.startswith('8 rides') and 'lunch' in summ,f'Big thrills summary: {summ}')
             await pg.click('[data-h="1"]');await pg.wait_for_timeout(200)  # 40-47 in
-            check(await pg.is_disabled('[data-id="stardust"]'),'48 in ride disabled for a 40 in rider')
+            # height only suggests since 2026-12-22 (tests/heightpick.py): out of the picks, but it can still be ticked
+            check(not await pg.is_checked('[data-id="stardust"]') and await pg.is_enabled('[data-id="stardust"]'),'48 in ride left out for a 40 in rider, still pickable')
             summ=await pg.inner_text('#setupSum');check(summ.startswith('5 rides'),f'height filter summary: {summ}')
             await mday(pg,'arrive');await pg.click('label.sopt:has(input[name="arr"][value="helios"])');await mday(pg,'lines');await pg.click('label.sopt:has(input[name="q"][value="standby"])');await mday(pg,'rides')
             await pg.screenshot(path=f'picker_{name}_chosen.png',full_page=False)

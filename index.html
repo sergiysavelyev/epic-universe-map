@@ -1567,7 +1567,9 @@ if (typeof module === 'object' && module.exports) module.exports = PLANNER;
  *
  * A setup is { v: 1, rides: [id], arrival: modeId, riderIn: number|null, needs: [needId], food, arriveAt: minute|null }.
  * needs = access needs the group picked (pack.needs ids, e.g. stay in a wheelchair); rides whose flags
- *   clash with a need are left out, like rides the shortest rider is too short for.
+ *   clash with a need are left out.
+ * riderIn = the shortest rider's height. It only decides what is picked to begin with (heightPicks, presets): a ride
+ *   over it can still be in "rides", because parents swap or one person rides while the others wait.
  * arriveAt = when the visitor plans to reach the entrance (park local minutes); null = before opening.
  * "rides" holds every chosen stop id: rides, shows and the meal break.
  * food describes the meal break: { place: diningId|null, slot: mealSlotId, at: minute|null, ahead: bool }
@@ -1593,6 +1595,16 @@ const PLANSETUP = (function () {
   function fits(a, riderIn) {
     if (riderIn === null || riderIn === undefined) return true;
     return !a.minHeightIn || riderIn >= a.minHeightIn;
+  }
+
+  /* The picks after the shortest rider's height changes from `was` to `now`. Rides that stop fitting leave the picks and
+   * are remembered in `off`, so they come back once they fit again. A ride picked in spite of the old height stays.
+   * Returns { rides, off }. */
+  function heightPicks(pack, rides, off, was, now) {
+    const by = new Map(pack.attractions.map(a => [a.id, a]));
+    const ok = (id, h) => !by.has(id) || fits(by.get(id), h);
+    const gone = rides.filter(id => ok(id, was) && !ok(id, now)), back = off.filter(id => ok(id, now) && !rides.includes(id));
+    return { rides: rides.filter(id => !gone.includes(id)).concat(back), off: off.filter(id => !ok(id, now)).concat(gone) };
   }
 
   /* Access needs. pack.needs = [{ id, label, avoid: [flag] }]; an attraction's flags (from the park's own
@@ -2134,7 +2146,7 @@ const PLANSETUP = (function () {
     return { t0, live, late };
   }
 
-  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;
@@ -5360,7 +5372,7 @@ try{const MK='parkSetupSplit:'+PACK.id;if(!localStorage.getItem(MK)){if(!SETUP_F
     for(const d of ds)if(!localStorage.getItem(visitSetupKey(d)))localStorage.setItem(visitSetupKey(d),t)}localStorage.setItem(MK,'1')}}catch(e){}
 // open another visit's own picks; a visit with none starts fresh (who is in the group, heights and needs, carries over)
 function loadVisitSetup(date){let saved=null;try{saved=JSON.parse(localStorage.getItem(visitSetupKey(date))||'null')}catch(e){}const r=PLANSETUP.normalize(PACK,saved),was=SETUP;
-  SETUP=r.fresh?Object.assign({},r.setup,{riderIn:was?was.riderIn:null,needs:was&&was.needs?was.needs.slice():[]}):r.setup;SETUP_FRESH=r.fresh;
+  SETUP=r.fresh?Object.assign({},r.setup,{rides:PLANSETUP.heightPicks(PACK,r.setup.rides,[],null,was?was.riderIn:null).rides,riderIn:was?was.riderIn:null,needs:was&&was.needs?was.needs.slice():[]}):r.setup;SETUP_FRESH=r.fresh;
   try{if(r.fresh)localStorage.removeItem(SETUPKEY);else localStorage.setItem(SETUPKEY,JSON.stringify(SETUP))}catch(e){}
   setHours();applyArrival();applyFood();applyAdds()}
 // a removed visit takes its picks and progress with it; the snapshot lets Undo put them back
@@ -6496,7 +6508,9 @@ const setupEl=document.getElementById('setup'),setupBody=document.getElementById
 const INTENS={gentle:'Gentle',moderate:'Some thrills',thrill:'Big thrill'};
 const IREP='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h11M15 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H6M9 21l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';let DRAFT=null;
 const hhmm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v)%60).padStart(2,'0');
-function openSetup(first,newDay){DRAFT={sr:new Set(SETUP.sr||[]),rides:new Set(SETUP.rides),arrival:SETUP.arrival,riderIn:SETUP.riderIn,needs:(SETUP.needs||[]).slice(),mode:MODE,first:!!first,date:VDAY.date,newDay:false,food:Object.assign({},SETUP.food),fsvc:'all',fres:SETUP.food.at!==null,fat:SETUP.food.at,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,extra:Object.assign({},SETUP.extra),stay:SETUP.stay,adds:(SETUP.adds||[]).slice(),flash:null,page:'hub',q:'',pend:null};if(newDay)draftNewDay();if(first&&!newDay){DRAFT.wiz=wizSteps();DRAFT.page=DRAFT.wiz[0]}setupEl.classList.toggle('wiz',!!DRAFT.wiz);dayBan.hidden=true;
+// every stop of the park that the shortest rider can do, and in off the ones too tall for them
+const allPicks=h=>PLANSETUP.heightPicks(PACK,PLANSETUP.defaults(PACK).rides,[],null,h);
+function openSetup(first,newDay){DRAFT={sr:new Set(SETUP.sr||[]),rides:new Set(SETUP.rides),hOff:SETUP_FRESH?allPicks(SETUP.riderIn).off:[],arrival:SETUP.arrival,riderIn:SETUP.riderIn,needs:(SETUP.needs||[]).slice(),mode:MODE,first:!!first,date:VDAY.date,newDay:false,food:Object.assign({},SETUP.food),fsvc:'all',fres:SETUP.food.at!==null,fat:SETUP.food.at,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,extra:Object.assign({},SETUP.extra),stay:SETUP.stay,adds:(SETUP.adds||[]).slice(),flash:null,page:'hub',q:'',pend:null};if(newDay)draftNewDay();if(first&&!newDay){DRAFT.wiz=wizSteps();DRAFT.page=DRAFT.wiz[0]}setupEl.classList.toggle('wiz',!!DRAFT.wiz);dayBan.hidden=true;
   info.classList.remove('open');pop.style.display='none';findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');closeLayers();
   setupGo.textContent=first||DRAFT.newDay?'Plan my day':'Update plan';
   setupEl.hidden=false;drawSetup();DRAFT._k=draftKey(DRAFT);DRAFT._snap=planSnap();setupBody.scrollTop=0;document.getElementById('setupH').focus()}
@@ -6549,22 +6563,22 @@ function placeOpts(m){const D=DRAFT,f=D.food,p=m.place,Dn=PACK.dining;let h='';i
     if(D.fres)h+=`<div class="frow"><label for="fat">Table at</label><input type="time" id="fat" step="300" min="${hhmm(OPEN)}" max="${hhmm(CLOSE-30)}" value="${hhmm(v)}"></div>`;
     else if(Dn.reservations)h+=`<div class="frow"><a class="flink" href="${Dn.reservations.url}" target="_blank" rel="noopener">Book a table</a></div>`}
   return h?`<div class="fopts">${h}</div>`:''}
-function draftNewDay(){DRAFT.newDay=true;DRAFT.date=VDAY.date;DRAFT.rides=new Set(PLANSETUP.defaults(PACK).rides);DRAFT.food=PLANSETUP.defaultFood(PACK);DRAFT.fres=false;DRAFT.fat=null;DRAFT.arriveAt=null;DRAFT.adds=[]}
+function draftNewDay(){DRAFT.newDay=true;DRAFT.date=VDAY.date;{const p=allPicks(DRAFT.riderIn);DRAFT.rides=new Set(p.rides);DRAFT.hOff=p.off}DRAFT.food=PLANSETUP.defaultFood(PACK);DRAFT.fres=false;DRAFT.fat=null;DRAFT.arriveAt=null;DRAFT.adds=[]}
 function draftDone(){return DRAFT&&(DRAFT.newDay||DRAFT.date!==VDAY.date)?(DRAFT.newDay&&DRAFT.date===VDAY.date?{}:loadDone(DRAFT.date)):DONEID}
-function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.attractions.filter(a=>done.has(a.id)||(DRAFT.rides.has(a.id)&&PLANSETUP.canDo(PACK,a,DRAFT.riderIn,DRAFT.needs))).map(a=>a.id)}
+function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.attractions.filter(a=>done.has(a.id)||(DRAFT.rides.has(a.id)&&!PLANSETUP.unmet(PACK,a,DRAFT.needs))).map(a=>a.id)}
 /* My day is a short hub of rows (iOS settings style); each row opens its own page inside the sheet.
    One way to do each thing: rides on Rides, the meal on Meal, any other place on Extra stops (search
    and "where in your day" stay inside the sheet, also when My day is opened from Home). */
 const SPAGE={marker:'Your marker',arlook:'Route colour',alerts:'Alerts',rides:'Rides and shows',meal:'Meal',stops:'Extra stops',add:'Add a stop',where:'Where in your day?',arrive:'Getting there',lines:'Lines'},SPARENT={add:'stops',where:'stops'};
-/* the guided steps of a visit's first plan, in order; Skip on the ones a day can do without (Sergiy 2026-12-17) */
-const WIZOPT=new Set(['meal','stops','alerts']);
+/* the guided steps of a visit's first plan, in order. Skip shows only where it does something Next doesn't: on Meal, while there is a
+   meal or snack to leave out (Sergiy 2026-12-22) */
+const wizCanSkip=D=>!!D.wiz&&D.page==='meal'&&((!!MEALID&&D.rides.has(MEALID))||D.adds.some(x=>!x.again&&isFoodAdd(x)));
 function wizSteps(){return ['rides',MEALID?'meal':null,'stops','arrive',PACK.lineSkip?'lines':null,PA?'alerts':null].filter(Boolean)}
 const wizAt=D=>D.wiz.indexOf(D.page==='add'||D.page==='where'?(D.addFood?'meal':'stops'):D.page);
 function wizNext(){const D=DRAFT;if(!D||!D.wiz)return;const i=D.wiz.indexOf(D.page);if(i>=0&&i<D.wiz.length-1){goPage(D.wiz[i+1]);return}wizFinish()}
-// Skip leaves the category out of this day: no meal or snacks, no extra stops; alerts stay as they are
-function wizSkip(){const D=DRAFT;if(!D||!D.wiz)return;
-  if(D.page==='meal'){if(MEALID)D.rides.delete(MEALID);D.adds=D.adds.filter(x=>x.again||!isFoodAdd(x))}
-  else if(D.page==='stops')D.adds=D.adds.filter(x=>x.again||isFoodAdd(x));wizNext()}
+// Skip leaves the meal and snacks out of this day
+function wizSkip(){const D=DRAFT;if(!D||!wizCanSkip(D))return;
+  if(MEALID)D.rides.delete(MEALID);D.adds=D.adds.filter(x=>x.again||!isFoodAdd(x));wizNext()}
 /* the last step plans the day. If not everything fits before close, choosing what to skip is one more step, then the
    visitor lands where they started (Home or the map), the same way whether or not anything was skipped */
 function wizFinish(){const over=setupEl.classList.contains('over');try{dispatchEvent(new CustomEvent('parkplanned',{detail:{date:DRAFT&&DRAFT.date||VDAY.date,park:PACK.id}}))}catch(e){}commitSetup();setupEl.classList.remove('wiz');
@@ -6629,15 +6643,17 @@ function hubHTML(){const D=DRAFT,v=hubVal(),nDone=Object.keys(DONEID).length;let
   if(!D.first)h+=`<div class="sday" style="margin-top:24px"><button type="button" data-newday="1" aria-pressed="${D.newDay}">${D.newDay?'Keep my progress':'Start this day over'}</button></div>`;
   h+=`<div class="hub" style="margin-top:24px">${row('about','About','Version and credits').replace('data-go="about"','data-about="1"')}</div>`;return h}
 function ridesHTML(){const D=DRAFT,done=new Set(Object.keys(draftDone()));
-  const preset=PLANSETUP.matchPreset(PACK,PACK.attractions.filter(a=>D.rides.has(a.id)&&PLANSETUP.canDo(PACK,a,D.riderIn,D.needs)).map(a=>a.id),D.riderIn,D.needs);
+  const preset=PLANSETUP.matchPreset(PACK,PACK.attractions.filter(a=>D.rides.has(a.id)&&!PLANSETUP.unmet(PACK,a,D.needs)).map(a=>a.id),D.riderIn,D.needs);
   let h=`<div class="chips" role="group" aria-label="Quick picks">${(PACK.presets||[]).map(p=>`<button type="button" data-preset="${p.id}" aria-pressed="${preset===p.id}">${esc(p.label)}</button>`).join('')}</div>`;
   h+=`<span class="slab" id="hLab">Shortest rider in your group</span><div class="chips" role="group" aria-labelledby="hLab">${(PACK.riderHeights||[]).map((r,k)=>`<button type="button" data-h="${k}" aria-pressed="${r.in===D.riderIn}">${esc(r.label)}</button>`).join('')}</div>`;
   if((PACK.needs||[]).length)h+=`<span class="slab" id="nLab">Access needs</span><div class="chips" role="group" aria-labelledby="nLab">${PACK.needs.map(n=>`<button type="button" data-need="${esc(n.id)}" aria-pressed="${D.needs.includes(n.id)}">${esc(n.label)}</button>`).join('')}</div>`;
   for(const g of PACK.lands||[]){const items=PACK.attractions.filter(a=>a.land===g.id&&a.kind!=='meal');if(!items.length)continue;h+=`<div class="sgh">${esc(g.name)}</div>`;
-    for(const a of items){const dn=done.has(a.id),tall=PLANSETUP.fits(a,D.riderIn),nd=PLANSETUP.unmet(PACK,a,D.needs),fit=tall&&!nd,on=dn||(fit&&D.rides.has(a.id));const bits=[];
+    for(const a of items){const dn=done.has(a.id),tall=PLANSETUP.fits(a,D.riderIn),nd=PLANSETUP.unmet(PACK,a,D.needs),fit=!nd,on=dn||(fit&&D.rides.has(a.id));const bits=[];
       if(a.kind==='show')bits.push('Show, about '+(a.showMin||25)+' min');else{bits.push(a.minHeightIn?a.minHeightIn+' in minimum':'Any height');if(INTENS[a.intensity])bits.push(INTENS[a.intensity]);if(a.note)bits.push(a.note)}
       const unc=(PACK.needs||[]).find(x=>D.needs.includes(x.id)&&x.unclear&&(a.flags||[]).includes(x.unclear));if(unc&&fit)bits.push(unc.unclearNote);
-      const why=dn?'Done':!tall?'Too short':nd?'Not for your group':'',n=PLANSETUP.rideTimes(D.adds,a.id),rc=PLANSETUP.rideCap(draftDone(),a.id),
+      // too tall for the shortest rider only suggests: the rest of the group can still ride (Sergiy 2026-12-22)
+      if(on&&!dn&&!tall)bits.push('Shortest rider waits');
+      const why=dn?'Done':nd?'Not for your group':!tall&&!on?'Too short':'',n=PLANSETUP.rideTimes(D.adds,a.id),rc=PLANSETUP.rideCap(draftDone(),a.id),
         left=n-(dn?1:0)-[...done].filter(x=>x.startsWith('again:'+a.id+':')).length;
       const rep=a.kind==='ride'&&on?`<button type="button" class="srep${n>1?' on':''}" data-rep="${a.id}" aria-label="${n>1?`Planned ${n} times`:'Planned once'}. Tap to ride it ${n>=rc.cap?(rc.low>1?rc.low+' times, as done so far':'once'):'once more'}">${IREP}${n>1?`<b>${n}×</b>`:''}</button>`:'';
       const srOk=a.kind==='ride'&&on&&left>0&&a.singleRider&&PACK.singleRider&&(D.mode==='standby'||n>1),sro=srOk&&D.sr.has(a.id);
@@ -6736,7 +6752,7 @@ function drawSetup(keep){const D=DRAFT,pg=D.page||'hub',y=setupBody.scrollTop;
   setupBody.innerHTML=h;if(pg==='marker')markTiles(setupBody);if(pg==='arlook')arLookTiles(setupBody);setupBody.scrollTop=y;if(keep){const f=setupBody.querySelector(keep);if(f)f.focus({preventScroll:true})}
   const fl=setupBody.querySelector('.flash');if(fl){fl.scrollIntoView({block:'center'});setTimeout(()=>fl.classList.remove('flash'),1600)}
   const ids=draftIds();document.getElementById('setupSum').textContent=PLANSETUP.summary(PACK,ids,draftFood(),D.adds);setupGo.disabled=!ids.length&&!(pg==='where'&&D.pend);
-  const sk=document.getElementById('setupSkip');sk.hidden=!(D.wiz&&WIZOPT.has(pg));
+  const sk=document.getElementById('setupSkip');sk.hidden=!wizCanSkip(D);
   if(D.wiz){const last=D.wiz.indexOf(pg)===D.wiz.length-1;setupGo.textContent=pg==='where'&&D.pend?((D.adds||[]).some(y=>y.id===D.pend.id)?'Move':'Add'):last?'Plan my day':'Next';
     setupGo.hidden=pg==='add'||(pg==='where'&&!D.pend);setupGo.disabled=pg==='rides'&&!draftIds().some(id=>id!==MEALID);return}
   if(pg==='where'&&D.pend){if(D.golab===undefined)D.golab=setupGo.textContent;setupGo.textContent=(D.adds||[]).some(y=>y.id===D.pend.id)?'Move':'Add'}
@@ -6764,9 +6780,9 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   if(b.dataset.after!==undefined){const x=pendPlace(b.dataset.after);if(!x)return;
     if(DRAFT.quick){addNow(x);return}
     goPage(isFoodAdd(x)?'meal':'stops');return}
-  if(b.dataset.newday){if(DRAFT.newDay){DRAFT.newDay=false;DRAFT.date=VDAY.date;DRAFT.rides=new Set(SETUP.rides)}else draftNewDay();setupGo.textContent=DRAFT.newDay?'Start over':'Update plan';drawSetup('[data-newday]')}
-  else if(b.dataset.preset){DRAFT.rides=new Set(PLANSETUP.presetIds(PACK,b.dataset.preset,DRAFT.riderIn,DRAFT.needs));drawSetup(`[data-preset="${b.dataset.preset}"]`)}
-  else if(b.dataset.h!==undefined){DRAFT.riderIn=PACK.riderHeights[+b.dataset.h].in;drawSetup(`[data-h="${b.dataset.h}"]`)}
+  if(b.dataset.newday){if(DRAFT.newDay){DRAFT.newDay=false;DRAFT.date=VDAY.date;DRAFT.rides=new Set(SETUP.rides);DRAFT.hOff=[]}else draftNewDay();setupGo.textContent=DRAFT.newDay?'Start over':'Update plan';drawSetup('[data-newday]')}
+  else if(b.dataset.preset){DRAFT.rides=new Set(PLANSETUP.presetIds(PACK,b.dataset.preset,DRAFT.riderIn,DRAFT.needs));DRAFT.hOff=[];drawSetup(`[data-preset="${b.dataset.preset}"]`)}
+  else if(b.dataset.h!==undefined){const h=PACK.riderHeights[+b.dataset.h].in,p=PLANSETUP.heightPicks(PACK,[...DRAFT.rides],DRAFT.hOff,DRAFT.riderIn,h);DRAFT.rides=new Set(p.rides);DRAFT.hOff=p.off;DRAFT.riderIn=h;drawSetup(`[data-h="${b.dataset.h}"]`)}
   else if(b.dataset.need){const id=b.dataset.need;DRAFT.needs=DRAFT.needs.includes(id)?DRAFT.needs.filter(x=>x!==id):DRAFT.needs.concat(id);drawSetup(`[data-need="${id}"]`)}
   else if(b.dataset.fslot){DRAFT.food.slot=b.dataset.fslot;drawSetup(`[data-fslot="${b.dataset.fslot}"]`)}
   else if(b.dataset.fsvc){DRAFT.fsvc=b.dataset.fsvc;drawSetup(`[data-fsvc="${b.dataset.fsvc}"]`)}
@@ -6780,7 +6796,7 @@ setupBody.addEventListener('change',e=>{const t=e.target;if(!DRAFT)return;
   if(t.dataset.alert){alertToggle(t.dataset.alert,t.checked);return}
   if(t.dataset.aseason){setArLook({seasonal:t.checked},'[data-aseason]');return}
   if(t.dataset.mseason){setMark({seasonal:t.checked},'[data-mseason]');return}
-  if(t.dataset.id){if(t.checked)DRAFT.rides.add(t.dataset.id);else DRAFT.rides.delete(t.dataset.id);drawSetup(`[data-id="${t.dataset.id}"]`)}
+  if(t.dataset.id){DRAFT.hOff=DRAFT.hOff.filter(x=>x!==t.dataset.id);if(t.checked)DRAFT.rides.add(t.dataset.id);else DRAFT.rides.delete(t.dataset.id);drawSetup(`[data-id="${t.dataset.id}"]`)}
   else if(t.id==='sDate'){if(PLANSETUP.isDate(t.value)){DRAFT.date=t.value;drawSetup('#sDate')}}
   else if(t.name==='arr'){const was=DRAFT.arrival;DRAFT.arrival=t.value;const ns=PLANSETUP.arrivalStay(PACK,t.value,DRAFT.stay,was);if(ns!==DRAFT.stay){DRAFT.stay=ns;DRAFT.extra=PLANSETUP.stayExtra(PACK,ns,DRAFT.extra,true);drawSetup(`[name="arr"][value="${t.value}"]`)}}
   else if(t.name==='stay'){DRAFT.stay=t.value;DRAFT.arrival=PLANSETUP.stayArrival(PACK,t.value,DRAFT.arrival);DRAFT.extra=PLANSETUP.stayExtra(PACK,t.value,DRAFT.extra,true);drawSetup(`[name="stay"][value="${t.value}"]`)}else if(t.name==='q'){DRAFT.mode=t.value;drawSetup(`[name="q"][value="${t.value}"]`)}
@@ -6806,7 +6822,7 @@ function commitSetup(live){const D=DRAFT;if(!D)return;const dayChanged=D.newDay|
     if(oldDate!==D.date&&!hasProgress(oldDate))try{localStorage.removeItem(visitSetupKey(oldDate))}catch(e){}
     if(D.newDay){try{localStorage.removeItem(carKey(D.date))}catch(e){}}loadCar(D.date);lastDone=null;toast.classList.remove('show')}
   const done=new Set(Object.keys(DONEID));
-  const rides=PACK.attractions.map(a=>a.id).filter(id=>D.rides.has(id)&&PLANSETUP.canDo(PACK,ATTR[id],D.riderIn,D.needs));
+  const rides=PACK.attractions.map(a=>a.id).filter(id=>D.rides.has(id)&&!PLANSETUP.unmet(PACK,ATTR[id],D.needs));
   const before=SETUP.rides.slice(),arrChanged=D.arrival!==SETUP.arrival,atChanged=D.arriveAt!==(Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null),modeChanged=D.mode!==MODE,first=D.first;
   const food=PLANSETUP.normalizeFood(PACK,draftFood()),foodChanged=JSON.stringify(food)!==JSON.stringify(PLANSETUP.normalizeFood(PACK,SETUP.food));
   const adds=PLANSETUP.normalizeAdds(PACK,(D.adds||[]).filter(x=>!x.again||rides.includes(x.again))),addsBefore=SETUP.adds||[],addsChanged=JSON.stringify(adds)!==JSON.stringify(addsBefore);
@@ -6897,9 +6913,9 @@ function addTo(d,adds,rides,riderIn,after){const k=addKind(d);if(!k)return {no:t
     return {adds:PLANSETUP.insertStop(adds,s,after),rides,id:s.id,msg:had?`Moved ${d.n}.`:`Added ${d.n}.`}}
   if(k==='place'){const s=PLANSETUP.placeStop(PACK,d);if(adds.some(x=>x.id===s.id))return {no:true,msg:`${d.n} is already in your day.`};
     if(adds.length>=20)return {no:true,msg:'Your day is full of extra stops. Remove one under My day first.'};return {adds:PLANSETUP.addStop(adds,s),rides,id:s.id,msg:`Added ${d.n} to your day.`}}
-  const a=ATTR[d.sid];if(!PLANSETUP.fits(a,riderIn))return {no:true,msg:`${a.name} needs riders ${a.minHeightIn} in or taller, so it isn't added for your group.`};
+  const a=ATTR[d.sid],wait=PLANSETUP.fits(a,riderIn)?'':` It needs ${a.minHeightIn} in, so your shortest rider waits.`;
   {const nd=PLANSETUP.unmet(PACK,a,SETUP.needs);if(nd)return {no:true,msg:`${a.name} doesn't suit "${nd.label}", so it isn't added. Change access needs under My day.`}}
-  if(!rides.includes(a.id))return {adds,rides:rides.concat(a.id),id:a.id,msg:`Added ${a.name} to your day.`,free:!!after};
+  if(!rides.includes(a.id))return {adds,rides:rides.concat(a.id),id:a.id,msg:`Added ${a.name} to your day.${wait}`,free:!!after};
   if(a.kind!=='ride')return {no:true,msg:`${a.name} is already in your day.`};
   const n=PLANSETUP.rideTimes(adds,a.id);if(n>=PLANSETUP.rideCap(DONEID,a.id).cap)return {no:true,msg:`${a.name} is already planned ${n} times.`};
   delete DONEID['again:'+a.id+':'+(n+1)];   // a new ride starts not done, even if a removed one with the same number was ticked

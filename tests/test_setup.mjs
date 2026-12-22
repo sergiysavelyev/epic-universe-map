@@ -34,6 +34,28 @@ test('height filter', () => {
   assert.ok(!P.fits(by.yoshi, 0)); assert.ok(P.fits(by.carousel, 0)); assert.ok(P.fits(by.show1, 0));
 });
 
+// Sergiy 2026-12-22: parents swap, or one person rides while the others wait, so height only suggests
+test('changing the shortest rider leaves out rides that stop fitting and brings them back', () => {
+  const all = P.presetIds(PACK, 'all', null);
+  const a = P.heightPicks(PACK, all, [], null, 0);
+  assert.ok(!a.rides.includes('stardust') && !a.rides.includes('yoshi') && a.rides.includes('carousel') && a.rides.includes('lunch'));
+  const b = P.heightPicks(PACK, a.rides, a.off, 0, 34);
+  assert.ok(b.rides.includes('yoshi') && !b.rides.includes('mario'));
+  const c = P.heightPicks(PACK, b.rides, b.off, 34, null);
+  assert.deepEqual([...c.rides].sort(), [...all].sort()); assert.deepEqual(c.off, []);
+});
+
+test('a ride picked in spite of the height stays picked when the height changes', () => {
+  const a = P.heightPicks(PACK, ['carousel', 'stardust'], [], 0, 34);
+  assert.deepEqual(a.rides, ['carousel', 'stardust']);
+  assert.deepEqual(P.heightPicks(PACK, a.rides, a.off, 34, 0).rides, ['carousel', 'stardust']);
+});
+
+test('a ride the visitor left out does not come back with the height', () => {
+  const a = P.heightPicks(PACK, ['carousel'], [], null, 0);
+  assert.deepEqual(P.heightPicks(PACK, a.rides, a.off, 0, null).rides, ['carousel']);
+});
+
 test('presets', () => {
   assert.equal(P.presetIds(PACK, 'all', null).length, PACK.attractions.length);
   assert.deepEqual(P.presetIds(PACK, 'none', null), []);
