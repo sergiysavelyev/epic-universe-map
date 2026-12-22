@@ -287,3 +287,17 @@ test('stops in one land stay together unless the lines really pay for walking ba
   assert.deepEqual(P.plan({ ...o(40), area, splitMin: 15 }).seq.slice(-1), ['a2']);
   assert.notDeepEqual(P.plan({ ...o(40), area, splitMin: 15 }).seq, ['a1', 'a2', 'b1', 'b2']);
 });
+
+test('a booked return window: the plan goes elsewhere first, waits for it if early and never misses it', () => {
+  const st = { a: { typ: 10, dur: 5, win: [700, 760], line: 5 }, b: { typ: 20, dur: 5 }, c: { typ: 20, dur: 5 } };
+  const r = P.plan({ ...base, todo: ['a', 'b', 'c'], st, from: k => X[k], walk: dist });
+  const d = r.det[r.seq.indexOf('a')]; assert.ok(d.start >= 700 && d.start <= 760); assert.equal(Math.round(d.end - d.start), 10);
+  assert.notEqual(r.seq[0], 'a');
+  const only = P.plan({ ...base, todo: ['a'], st, from: k => X[k], walk: dist }).det[0]; assert.equal(only.start, 700); assert.equal(only.wait, 105);
+});
+
+test('a stop that closes early goes first, and is left out when it cannot be reached in time', () => {
+  const st = { a: { typ: 0, dur: 5 }, b: { typ: 0, dur: 5 }, c: { typ: 0, dur: 20, until: 622 } };
+  const r = P.fit({ ...base, todo: ['a', 'b', 'c'], st, from: k => X[k], walk: dist }); assert.equal(r.seq[0], 'c'); assert.deepEqual(r.drop, []);
+  const r2 = P.fit({ ...base, T0: 700, todo: ['a', 'b', 'c'], st, from: k => X[k], walk: dist }); assert.deepEqual(r2.drop, ['c']); assert.deepEqual(r2.seq, ['a', 'b']);
+});

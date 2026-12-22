@@ -10,6 +10,9 @@
  *         fc = [[minute, wait], ...]: the park's own wait forecast for today, when the feed has one
  *         outdoor = closes for lightning, so storm risk counts against it
  *         availFrom = minute it is expected back (it is down now); the plan won't count on it earlier
+ *         until = last minute to join it (it closes before the park does)
+ *         win = [from, to]: a booked return window; arriving early means waiting for it, arriving late loses it
+ *         line = minutes in the pass line, used with win instead of the regular wait
  *   show: { show: { list: [start minutes], est }, dur }
  *   meal: { food: true, dur, win?, at?, typ?, base? }
  *                               win = [from, to] minutes to eat in (defaults to o.lunch),
@@ -18,6 +21,7 @@
  */
 const PLANNER = (function () {
   const WALK_M_PER_MIN = 65;
+  const LATE = 400;     // cost of reaching a stop after it closed for the day (more than any detour)
   const RES_GRACE = 10; // minutes late for a reservation before the plan counts it as missed
 
   // Typical-day crowd multiplier at minute T, from a park's [[minute, factor], ...] curve.
@@ -120,11 +124,17 @@ const PLANNER = (function () {
         const w0 = s.win ? s.win[0] : L0, w1 = s.win ? s.win[1] : L1;
         dur = s.dur || 40; if (arr < w0) pen += (w0 - arr) * 1.2; if (arr > w1) pen += (arr - w1) * 1.2;
         wait = waitAt(s, arr, crowd, curve);
+      } else if (s.win) {
+        // a booked return window: wait for it to start; getting there after it ends loses it
+        start = Math.max(arr, s.win[0], s.availFrom || 0); if (start > s.win[1]) pen += 300 + (start - s.win[1]) * 6;
+        wait = start - arr + (s.line || 0); dur = s.dur || 6;
+        if (s.outdoor && risk) pen += risk(start) * storm;
       } else {
         if (s.availFrom !== undefined && arr < s.availFrom) { start = s.availFrom; pen += 10; }
         wait = (start - arr) + waitAt(s, start, crowd, curve); dur = s.dur || 6;
         if (s.outdoor && risk) pen += risk(start) * storm;
       }
+      if (s.until !== undefined && start > s.until) pen += LATE;
       const fixedStart = s.show || (s.food && typeof s.at === 'number');
       const end = (fixedStart ? start : arr + wait) + dur; if (end > close) pen += (end - close) * 6;
       return { arr, wait, start, end, walk, wm, pen };
@@ -136,8 +146,9 @@ const PLANNER = (function () {
         if (s.food && typeof s.at === 'number') { h += (s.dur || 40) + (end > s.at + RES_GRACE ? 300 : 0); continue; }
         if (s.food) { const w1 = s.win ? s.win[1] : L1; h += (s.dur || 40) + waitAt(s, end, crowd, curve) + (end > w1 ? (end - w1) * 1.2 : 0); continue; }
         if (s.show) { h += showRest(s, end); continue; }
+        if (s.win) { h += (s.line || 0) + (s.dur || 6) + 3 + (end > s.win[1] ? 300 : 0); continue; }
         const t = s.availFrom !== undefined ? Math.max(end, s.availFrom) : end;
-        h += (t - end) + waitAt(s, t, crowd, curve) + (s.dur || 6) + 3 + (s.outdoor && risk ? risk(t) * storm : 0);
+        h += (t - end) + waitAt(s, t, crowd, curve) + (s.dur || 6) + 3 + (s.outdoor && risk ? risk(t) * storm : 0) + (s.until !== undefined && t > s.until ? LATE : 0);
       }
       return h;
     };
@@ -245,6 +256,7 @@ const PLANNER = (function () {
    *   keep: [key]   stops never left out (besides meals and stops the visitor pinned, which always stay; a walk-up
    *                 meal whose window was over before the plan starts can be left out)
    *   grace         minutes past close that still count as fitting (default 0)
+   * A stop the plan could only reach after its last entry (state until) is left out as well, unless it is in keep.
    * Returns plan()'s { seq, det } for the stops that fit, plus drop: [key] (left out, best first to bring back last)
    * and over: minutes the kept stops still run past close (0 when the day fits).
    */
@@ -253,6 +265,8 @@ const PLANNER = (function () {
     let todo = o.todo.slice(), r = plan(o);
     for (let n = 0; n < o.todo.length; n++) {
       const end = r.det.length ? r.det[r.det.length - 1].end : o.T0, over = end - o.close - grace;
+      const shut = r.seq.find((k, i) => o.st[k].until !== undefined && r.det[i].start > o.st[k].until && !keep.has(k));
+      if (shut !== undefined) { drop.push(shut); todo = todo.filter(k => k !== shut); r = plan(Object.assign({}, o, { todo, keepNext: o.keepNext === shut ? undefined : o.keepNext })); continue; }
       if (over <= 0) return Object.assign(r, { drop, over: 0 });
       const c = [];
       r.seq.forEach((k, i) => {

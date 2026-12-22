@@ -1,0 +1,348 @@
+#!/usr/bin/env python3
+"""Make a park's map data from OpenStreetMap extracts.
+
+  python3 -I tools/osm-extract/extract.py parks/<park-id> area1.osm [area2.osm ...]
+
+The .osm files are plain API downloads (https://api.openstreetmap.org/api/0.6/map?bbox=west,south,east,north).
+parks/<park-id>/osm.json says what belongs to the park (see parks/animal-kingdom/osm.json); this script holds nothing
+about any one park. It writes, all in map metres (x east, y south, the pack's geo):
+  map.txt          the map's features, one per line: KIND|name|height|layer|x,y dx,dy ... (same format as src/data.txt)
+  extra.txt        walls, fences, piers, shrubs, cave mouths, rails and unpaved vehicle tracks
+  parking.txt      parking lots, drive aisles, the main walk to the gate
+  parking.json     parking detail (lanes, kerbs, lamps, bus bays, walks to the gate)
+  footprints.json  exact building outlines for the 3D model
+  doors.json       mapped entrances
+  osm-out.json     the park boundary and every named place found, for checks and for writing the pack
+Everything is a surveyed OpenStreetMap feature. Two widths are assumed because OSM has only a centre line: footbridges
+(osm.json bridgeWidth) and raft channels (channelWidth). © OpenStreetMap contributors, ODbL.
+Needs shapely.
+"""
+import json, math, os, sys
+import xml.etree.ElementTree as ET
+from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
+from shapely.ops import linemerge, polygonize, unary_union
+from shapely.validation import make_valid
+
+PARK = sys.argv[1]; FILES = sys.argv[2:]
+CFG = json.load(open(os.path.join(PARK, 'osm.json'), encoding='utf-8'))
+G = CFG['geo']; KX = math.cos(G['lat'] * math.pi / 180) * 111320; KY = 110574
+def xy(lat, lon): return ((lon - G['lon']) * KX - G['x0'], (G['lat'] - lat) * KY - G['y0'])
+
+# ---------- read
+NODE, WAY, REL = {}, {}, {}
+for fn in FILES:
+    for e in ET.parse(fn).getroot():
+        t = {x.get('k'): x.get('v') for x in e.findall('tag')}; i = e.get('id')
+        if e.tag == 'node': NODE[i] = (xy(float(e.get('lat')), float(e.get('lon'))), t)
+        elif e.tag == 'way': WAY[i] = ([x.get('ref') for x in e.findall('nd')], t)
+        elif e.tag == 'relation': REL[i] = ([(m.get('type'), m.get('ref'), m.get('role')) for m in e.findall('member')], t)
+def line(i): return [NODE[n][0] for n in WAY[i][0] if n in NODE]
+def polys(g):
+    if g.is_empty: return []
+    if g.geom_type == 'Polygon': return [g]
+    return [p for q in getattr(g, 'geoms', []) for p in polys(q)]
+def lines(g):
+    if g.is_empty: return []
+    if g.geom_type == 'LineString': return [g]
+    return [p for q in getattr(g, 'geoms', []) for p in lines(q)]
+def ring_poly(p): return make_valid(Polygon(p)) if len(p) > 3 else Polygon()
+def rel_poly(i):
+    out = {'outer': [], 'inner': []}
+    for ty, ref, role in REL[i][0]:
+        if ty == 'way' and ref in WAY: out['inner' if role == 'inner' else 'outer'].append(LineString(line(ref)) if len(line(ref)) > 1 else None)
+    def area(ls):
+        ls = [l for l in ls if l is not None]
+        if not ls: return Polygon()
+        m = linemerge(ls) if len(ls) > 1 else ls[0]
+        return unary_union([make_valid(Polygon(l.coords)) for l in lines(m) if l.is_ring and len(l.coords) > 3] or [Polygon()])
+    return make_valid(area(out['outer']).difference(area(out['inner'])))
+FOODA = ('restaurant', 'fast_food', 'cafe', 'bar', 'pub', 'ice_cream', 'food_court')
+SKIP = set(CFG.get('drop', []))
+def closed(i): return len(WAY[i][0]) > 3 and WAY[i][0][0] == WAY[i][0][-1]
+# areas: (osm id, tags, shapely geometry); a relation's tags win over its member ways
+AREA = []; member = set()
+for i, (m, t) in REL.items():
+    if t.get('type') != 'multipolygon' or 'r' + i in SKIP: continue
+    g = rel_poly(i)
+    if not g.is_empty:
+        AREA.append(('relation/' + i, t, g))
+        member |= {ref for ty, ref, role in m if ty == 'way' and role != 'inner' and not WAY.get(ref, (0, {}))[1]}
+for i, (n, t) in WAY.items():
+    if closed(i) and t and i not in member and 'w' + i not in SKIP: AREA.append(('way/' + i, t, ring_poly(line(i))))
+
+# ---------- the park's ground
+def geom(ref): return next(g for o, t, g in AREA if o == ref)
+LAND = [(l, geom(l['osm'])) for l in CFG['lands']]
+# a part of a closed area that is open to guests moves to the land you reach it from (osm.json openParts, checked by hand)
+for m in CFG.get('openParts', []):
+    b = box(*m['box']); part = unary_union([g.intersection(b) for l, g in LAND if l.get('closed')])
+    LAND = [(l, make_valid(g.difference(b)) if l.get('closed') else make_valid(g.union(part.buffer(0.5))) if l['osm'] == m['to'] else g) for l, g in LAND]
+SITE = unary_union([g for l, g in LAND if l.get('closed')] or [Polygon()])
+INSIDE = unary_union([g for l, g in LAND])
+CLIP = INSIDE.buffer(CFG.get('reach', 60)).intersection(geom(CFG['boundary']).buffer(15)) if CFG.get('clipToBoundary', True) else INSIDE.buffer(CFG.get('reach', 60))
+CLIP = unary_union([CLIP] + [box(*b) for b in CFG.get('boxes', [])])
+FARM = CLIP.buffer(CFG.get('nature', 0))
+RN = CFG.get('rename', {})
+def name(t, o=''):
+    if o in RN: return RN[o]
+    n = (t.get('name') or '').strip().replace('’', "'"); return RN.get(n, n)
+
+# ---------- writers
+def r1(p): return [[round(a, 1), round(b, 1)] for a, b in p]
+def r2(p): return [[round(a, 2), round(b, 2)] for a, b in p]
+def ints(p, shut):
+    q = []
+    for a, b in p:
+        v = (round(a), round(b))
+        if not q or v != q[-1]: q.append(v)
+    if shut and len(q) > 1 and q[0] == q[-1]: q.pop()
+    return q
+def pack(q): return ' '.join(['%d,%d' % q[0]] + ['%d,%d' % (q[i][0] - q[i - 1][0], q[i][1] - q[i - 1][1]) for i in range(1, len(q))])
+OUT, EXTRA, FOOT, FIRST = [], [], [], set()
+def feat(k, n, p, h='', ly='', shut=True):
+    q = ints(p, shut)
+    if len(q) < (3 if shut else 2): return None
+    OUT.append('%s|%s|%s|%s|%s' % (k, n, h, ly, pack(q))); return q[0]
+def keyhole(p):
+    """A polygon with holes as one ring: each hole is joined to the outside by a slit of no width."""
+    ring = list(p.exterior.coords)[:-1]
+    for hole in sorted(p.interiors, key=lambda h: min(x for x, y in h.coords)):
+        h = list(hole.coords)[:-1]
+        a, b = min(((i, j) for i in range(len(ring)) for j in range(len(h))), key=lambda ij: math.dist(ring[ij[0]], h[ij[1]]))
+        ring = ring[:a + 1] + h[b:] + h[:b + 1] + ring[a:]
+    return ring
+def fill(k, n, g, small=6, simp=0.35, ly=''):
+    for p in polys(g):
+        if p.area < small: continue
+        s = p.simplify(simp); s = s if s.geom_type == 'Polygon' and not s.is_empty else p
+        s = Polygon(s.exterior, [h for h in s.interiors if Polygon(h).area > 8]); feat(k, n, keyhole(s), ly=ly)
+PTS = {}
+def spot(k, n, p): PTS.setdefault(k, []).append((n, p))
+
+# ---------- lands
+for l, g in LAND: feat('LAND', l['name'], max(polys(g), key=lambda p: p.area).simplify(0.5).exterior.coords)
+
+# ---------- ground: water, planting, rock, sand
+PLANT = {'forest': 'wood', 'wood': 'wood', 'grass': '', 'meadow': 'meadow', 'garden': '', 'scrub': 'wood', 'wetland': 'marsh'}
+GN = CFG.get('ground', {})
+water = [g for o, t, g in AREA if t.get('natural') == 'water' or t.get('leisure') == 'swimming_pool']
+WATER = unary_union(water).intersection(FARM) if water else Polygon()
+chan = [LineString(line(i)) for i, (n, t) in WAY.items() if t.get('roller_coaster') == 'water_track' and len(line(i)) > 1]
+if chan: WATER = unary_union([WATER] + [c.buffer(CFG.get('channelWidth', 5) / 2, 4) for c in chan])
+fill('W', '', WATER)
+for o, t, g in sorted(AREA, key=lambda a: -a[2].area):
+    k = t.get('natural') or t.get('landuse') or t.get('leisure'); g = g.intersection(FARM)
+    if g.is_empty: continue
+    if o in GN: fill('G', GN[o], g.difference(WATER)); continue
+    if k in PLANT and 'building' not in t: fill('G', PLANT[k], g.difference(WATER))
+    elif k in ('sand', 'beach'): fill('G', 'sand', g.difference(WATER))
+    elif k == 'bare_rock': fill('K', name(t, o), g)
+    elif t.get('leisure') == 'playground' and not g.intersects(SITE): fill('P', name(t, o), g)
+
+# ---------- buildings, roofs
+for o, t, g in AREA:
+    b = t.get('building')
+    if not b or b == 'no': continue
+    c = g.representative_point()
+    if not CLIP.contains(c): continue
+    shut = SITE.contains(c); n = '' if shut else name(t, o)
+    if shut and g.area < CFG.get('siteKeep', 400): continue
+    for p in polys(g):
+        if p.area < 3: continue
+        if b == 'roof': feat('R', n, p.exterior.coords); continue
+        first = feat('B', n, p.exterior.coords)
+        if first:
+            f = {'first': list(first), 'osm': o, 'ring': r2(p.exterior.coords)}
+            if p.interiors: f['holes'] = [r2(h.coords) for h in p.interiors if Polygon(h).area > 4]
+            for k in ('height', 'building:levels'):
+                if t.get(k): f[k] = t[k]
+            FOOT.append(f)
+    q = max(polys(g), key=lambda p: p.area).centroid
+    if not shut and n and t.get('shop') and t['shop'] not in ('ticket',) and n not in CFG.get('noLabel', []): spot('s', n, (q.x, q.y))
+    if not shut and n and t.get('amenity') in FOODA: spot('e', n, (q.x, q.y))
+    if t.get('amenity') == 'toilets' and not shut: spot('w', '', (q.x, q.y))
+for o, t, g in AREA:
+    if t.get('amenity') == 'toilets' and 'building' not in t and CLIP.contains(g.centroid): spot('w', '', (g.centroid.x, g.centroid.y))
+
+# ---------- walkways
+FOOTWAY = ('footway', 'pedestrian', 'path', 'steps')
+def walk(t): return t.get('highway') in FOOTWAY and t.get('foot') != 'no' and (t.get('access') not in ('no', 'private') or t.get('foot') in ('yes', 'designated'))
+OPEN = CLIP.difference(SITE.buffer(CFG.get('siteEdge', -1)))
+decks = [g for o, t, g in AREA if t.get('man_made') == 'bridge' and g.intersects(CLIP)]
+DECK = unary_union(decks) if decks else Polygon()
+for g in decks: fill('BR', '', g, ly='1')
+KEEP = set(CFG.get('walks', [])); PATHS = []
+for i, (nd, t) in WAY.items():
+    if not walk(t) or 'w' + i in SKIP or len(line(i)) < 2: continue
+    if closed(i) and (t.get('area') == 'yes' or t.get('area:highway')): fill('FA', '', ring_poly(line(i)).intersection(OPEN)); continue
+    if t.get('footway') in ('sidewalk', 'crossing', 'traffic_island') and i not in KEEP: continue   # along service roads, not a guest path
+    L = LineString(line(i)); L = L if i in KEEP else L.intersection(OPEN)
+    PATHS += [(i, t, p) for p in lines(L) if p.length >= 0.8]
+# walkways that join up; loose pieces (backstage, behind a closed area) are left out unless osm.json islands names one of their ways
+left = list(range(len(PATHS))); groups = []
+while left:
+    grp = [left.pop()]; k = 0
+    while k < len(grp):
+        near = [j for j in left if PATHS[j][2].distance(PATHS[grp[k]][2]) < 3]; grp += near; left = [j for j in left if j not in near]; k += 1
+    groups.append(grp)
+glen = lambda g: sum(PATHS[j][2].length for j in g)
+groups.sort(key=glen, reverse=True); ISL = set(CFG.get('islands', []))
+for g in groups[1:]: print('separate walkways', round(glen(g)), 'm', 'kept' if ISL & {PATHS[j][0] for j in g} else 'left out', [(PATHS[j][0], tuple(round(v) for v in PATHS[j][2].coords[0])) for j in g][:6])
+for i, t, p in [PATHS[j] for g in groups if g is groups[0] or ISL & {PATHS[j][0] for j in g} for j in sorted(g)]:
+    if True:
+        k = 'ST' if t['highway'] == 'steps' else 'F'; up = t.get('bridge') not in (None, 'no')
+        if up and not DECK.contains(p.interpolate(0.5, normalized=True)): fill('BR', '', p.buffer(CFG.get('bridgeWidth', 5) / 2, cap_style=2), ly='1')
+        feat(k, '', p.coords, h=CFG.get('wide', 5) if t['highway'] == 'pedestrian' else '', ly='1' if up else '', shut=False)
+for o, t, g in AREA:
+    if o.startswith('relation/') and walk(t): fill('FA', '', g.intersection(OPEN))
+
+# ---------- tracks, rails, walls
+# a circuit mapped in pieces is written as one line when osm.json circuits lists its ways in riding order ("-" = against the way's direction)
+JOINED = set()
+for c in CFG.get('circuits', []):
+    p = []
+    for w in c['ways']:
+        i = w.strip('-'); q = line(i)[::-1] if w.startswith('-') else line(i); JOINED.add(i); gap = math.dist(p[-1], q[0]) if p else 0
+        if gap > 0.5: raise SystemExit('circuit %s: way %s starts %.1f m from the last one' % (c['name'], i, gap))
+        p += q[1:] if p else q
+    feat('C', c['name'], p, ly=c.get('layer', ''), shut=False)
+for i, (nd, t) in WAY.items():
+    p = line(i)
+    if len(p) < 2 or 'w' + i in SKIP: continue
+    L = LineString(p)
+    if i in JOINED: continue
+    if t.get('roller_coaster') == 'track': feat('C', name(t), p, ly=t.get('layer', ''), shut=False); continue
+    k = None
+    if t.get('railway') in ('narrow_gauge', 'light_rail', 'monorail'): k = 'RL'
+    elif t.get('highway') == 'track' and name(t) in CFG.get('rideTracks', []): k = 'DR'
+    elif t.get('barrier') == 'retaining_wall': k = 'RW'
+    elif t.get('barrier') == 'wall': k = 'WL'
+    elif t.get('barrier') in ('fence', 'guard_rail', 'gard_rail'): k = 'FN'
+    elif t.get('man_made') == 'pier': k = 'PR'
+    if not k: continue
+    for q in lines(L.intersection(FARM if k in ('RL', 'DR') else INSIDE if k == 'FN' else CLIP).difference(Polygon() if k in ('RL', 'DR') else SITE.buffer(-2))):
+        if q.length > 2: EXTRA.append('%s|%s||%s' % (k, name(t) if k in ('RL', 'DR') else '', ' '.join('%d,%d' % v if j == 0 else '%d,%d' % (v[0] - w[0], v[1] - w[1]) for j, (v, w) in enumerate(zip(ints(q.coords, False), [None] + ints(q.coords, False))))))
+for o, t, g in AREA:
+    if t.get('natural') == 'scrub' and g.intersects(INSIDE):
+        for p in polys(g.intersection(CLIP)):
+            q = ints(p.exterior.coords, True); EXTRA.append('SC|||' + pack(q + q[:1]))
+
+# ---------- points
+trees, lamps = [], []
+for i, (p, t) in NODE.items():
+    if not t or 'n' + i in SKIP: continue
+    P = Point(p); n = name(t, 'node/' + i)
+    if t.get('natural') == 'tree':
+        if FARM.contains(P): trees.append(p)
+        continue
+    if not CLIP.contains(P) or SITE.contains(P): continue
+    if t.get('highway') == 'street_lamp': lamps.append(p)
+    elif t.get('amenity') in FOODA and n: spot('e', n, p)
+    elif t.get('shop') and t['shop'] != 'photo' and n and n not in CFG.get('noLabel', []): spot('s', n, p)
+    elif t.get('amenity') == 'toilets': spot('w', '', p)
+    elif t.get('amenity') == 'fountain': spot('f', '', p)
+    elif t.get('amenity') == 'parcel_locker' and n: spot('k', n, p)
+    elif t.get('amenity') == 'clinic' and n: spot('h', n, p)
+    elif t.get('tourism') == 'information' and t.get('information') == 'office' and n: spot('g', n, p)
+    elif t.get('natural') == 'cave_entrance': EXTRA.append('CV|||%d,%d' % (round(p[0]), round(p[1])))
+for k, l in PTS.items():
+    for n, p in l:
+        if n: OUT.append('.%s|%s|||%d,%d' % (k, n, round(p[0]), round(p[1])))
+many = {'t': trees, 'l': [p for p in lamps if INSIDE.buffer(25).contains(Point(p))], 'w': [p for n, p in PTS.get('w', [])], 'f': [p for n, p in PTS.get('f', [])]}
+# woodland fill: illustrative trees inside the mapped woods (OSM landuse=forest / natural=wood), on a staggered grid, kept clear of walks,
+# water, roofs, tracks and surveyed trees. Dense beside the guests' walks, thinner and larger away from them (osm.json woods).
+WD = CFG.get('woods')
+if WD:
+    import random
+    from shapely import prepared
+    rr = random.Random(11); W_ = unary_union([g.intersection(FARM) for o, t, g in AREA if PLANT.get(t.get('natural') or t.get('landuse')) == 'wood' and 'building' not in t and o not in GN]).buffer(0)
+    walks = unary_union([p for i, t, p in PATHS]); near = walks.buffer(WD.get('near', 38)); rails = [LineString(line(i)) for i, (nd, t) in WAY.items() if (t.get('railway') or name(t) in CFG.get('rideTracks', []) or t.get('roller_coaster') or t.get('highway') in ('service', 'unclassified', 'track')) and len(line(i)) > 1]
+    solid = [g.buffer(1.6) for o, t, g in AREA if 'building' in t or t.get('area') == 'yes' or (t.get('natural') or t.get('landuse')) in ('meadow', 'sand', 'wetland')]
+    ok = W_.difference(unary_union([walks.buffer(3.4), WATER.buffer(1.2), unary_union(rails).buffer(3.6)] + solid)); fine, wide = prepared.prep(ok.intersection(near)), prepared.prep(ok.buffer(-1).difference(near)); fill_ = []
+    for test, st in ((fine, WD.get('step', 6)), (wide, WD.get('wideStep', 13))):
+        x0, y0, x1, y1 = ok.bounds; j = 0; y = y0
+        while y < y1:
+            x = x0 + (st / 2 if j % 2 else 0)
+            while x < x1:
+                q = (x + rr.uniform(-.38, .38) * st, y + rr.uniform(-.38, .38) * st)
+                if test.contains(Point(q)) and all(abs(a - q[0]) > 3 or abs(b - q[1]) > 3 for a, b in trees): fill_.append(q)
+                x += st
+            y += st * .87; j += 1
+        many['y' if test is fine else 'z'] = fill_; fill_ = []
+for k, l in many.items():
+    if l: OUT.append('.%s*||||%s' % (k, ' '.join('%d,%d' % (round(a), round(b)) for a, b in l)))
+
+# ---------- doors (entrance nodes; staff and service doors left out)
+DOORS = []
+for i, (p, t) in NODE.items():
+    if t.get('entrance') and t['entrance'] not in ('service', 'staff', 'emergency') and t.get('access') not in ('private', 'no') and CLIP.contains(Point(p)):
+        DOORS.append({'osm': 'node/' + i, 'x': round(p[0], 1), 'y': round(p[1], 1), 'kind': 'main' if t['entrance'] == 'main' else 'door', 'name': name(t)})
+
+# ---------- parking and the way to the gate
+PK = CFG.get('parking', {}); LOTN = PK.get('lots', {}); lots = []; PTXT = []
+pj = {'_about': 'Parking detail from OpenStreetMap (© OpenStreetMap contributors, ODbL), made by tools/osm-extract/extract.py. Drawn as mapped; lane widths and building heights on the map are illustrative.', 'lots': [], 'roads': [], 'kerbs': [], 'grass': [], 'rows': [], 'lamps': [], 'buildings': [], 'points': [], 'walks': [], 'plazas': []}
+for o, t, g in AREA:
+    if t.get('amenity') != 'parking' or name(t, o) not in LOTN: continue
+    c = LOTN[name(t, o)]; n = c.get('name', name(t, o))
+    for p in polys(g):
+        if p.area < 300: continue
+        lots.append(p); s = p.simplify(0.5)
+        PTXT.append('PK|%s|%s' % (n, ' '.join('%d,%d' % v for v in ints(s.exterior.coords, True))))
+        for h in s.interiors:
+            if Polygon(h).area > 40: pj['grass'].append(r1(h.coords))
+    lot = {'n': n, 'osm': o}
+    if t.get('capacity', '').isdigit(): lot['capacity'] = int(t['capacity'])
+    if t.get('access') in ('permit', 'private', 'customers'): lot['access'] = t['access']
+    lot.update(c.get('set', {})); pj['lots'].append(lot)
+LOTS = unary_union(lots) if lots else Polygon(); NEAR = LOTS.buffer(60); ROADS = LOTS.buffer(PK.get('roadReach', 250))
+for i, (nd, t) in WAY.items():
+    p = line(i); hw = t.get('highway', '')
+    if len(p) < 2 or not hw or 'w' + i in SKIP: continue
+    L = LineString(p); mid = L.interpolate(0.5, normalized=True)
+    if walk(t):
+        if closed(i) and t.get('area') == 'yes': continue
+        if L.intersection(CLIP).length < 0.4 * L.length and L.distance(LOTS) < PK.get('walkReach', 90):
+            pj['walks'].append({'k': 'steps' if hw == 'steps' else 'wide' if hw == 'pedestrian' else 'foot', 'osm': 'way/' + i, 'p': r1(p)})
+        continue
+    if INSIDE.contains(mid) or t.get('access') in ('no',): continue
+    bus = hw == 'busway' or t.get('service') == 'busway'
+    if hw in ('service', 'secondary', 'unclassified', 'tertiary', 'busway', 'primary', 'secondary_link') and (bus or not t.get('access') == 'private') and L.distance(ROADS) == 0:
+        pj['roads'].append({'k': 'aisle' if t.get('service') == 'parking_aisle' else 'bus' if bus else 'lane' if hw == 'service' else 'road', 'osm': 'way/' + i, 'p': r1(p)})
+for i, (nd, t) in WAY.items():
+    p = line(i)
+    if len(p) < 2 or 'w' + i in SKIP: continue
+    m = LineString(p).interpolate(0.5, normalized=True)
+    if t.get('barrier') == 'kerb' and NEAR.contains(m): pj['kerbs'].append(r1(p))
+for o, t, g in AREA:
+    if g.is_empty or CLIP.contains(g.representative_point()) or not NEAR.contains(g.representative_point()): continue
+    if t.get('landuse') in ('grass', 'forest') or t.get('leisure') == 'garden':
+        for p in polys(g):
+            if p.area > 15: pj['grass'].append(r1(p.simplify(0.4).exterior.coords))
+    elif 'building' in t:
+        for p in polys(g): pj['buildings'].append({'osm': o, 'k': t['building'], 'p': r1(p.exterior.coords)})
+seen = [Point(p) for p in many['l']]
+for p in [NODE[i][0] for i in NODE if NODE[i][1].get('highway') == 'street_lamp']:
+    if NEAR.contains(Point(p)) and not INSIDE.buffer(25).contains(Point(p)): pj['lamps'].append(r1([p])[0])
+for i, (p, t) in NODE.items():
+    pt = None
+    if t.get('highway') == 'bus_stop' and t.get('name', '').isdigit() and t.get('access') != 'private': pt = {'k': 'bay', 'n': t['name']}
+    elif t.get('amenity') == 'taxi': pt = {'k': 'taxi', 'n': 'Taxi'}
+    elif t.get('barrier') == 'toll_booth': pt = {'k': 'toll', 'n': 'Toll plaza'}
+    if pt and 'n' + i not in SKIP and Point(p).distance(LOTS) < PK.get('pointReach', 400):
+        if t.get('toward'): pt['toward'] = [name({'name': x}) for x in t['toward'].split(';')]
+        if 'may be' in t.get('fixme', ''): pt['approx'] = True
+        pt.update({'osm': 'node/' + i, 'xy': [round(p[0], 1), round(p[1], 1)]}); pj['points'].append(pt)
+if PK.get('walk'): PTXT.append('WK|' + ' '.join('%d,%d' % v for v in ints([q for w in PK['walk'] for q in (line(w.strip('-'))[::-1] if w.startswith('-') else line(w))], False)))
+
+def dump(fn, o, **k): json.dump(o, open(os.path.join(PARK, fn), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), **k)
+def text(fn, l): open(os.path.join(PARK, fn), 'w', encoding='utf-8').write('\n'.join(l))
+order = ['LAND', 'W', 'G', 'K', 'P', 'FA', 'BR', 'F', 'ST', 'C', 'R', 'B']
+text('map.txt', sorted([l for l in OUT if l[0] != '.'], key=lambda l: order.index(l.split('|')[0])) + [l for l in OUT if l[0] == '.'])
+text('extra.txt', EXTRA); text('parking.txt', PTXT); dump('parking.json', pj)
+dump('footprints.json', {'_about': "Exact building outlines from OpenStreetMap (© OpenStreetMap contributors, ODbL) in map metres, made by tools/osm-extract/extract.py. Each is matched to a map.txt building by its first point.", 'buildings': FOOT})
+dump('doors.json', {'_about': 'Entrances mapped in OpenStreetMap. © OpenStreetMap contributors, ODbL.', 'doors': DOORS})
+named = sorted({(name(t, o), o, round(g.centroid.x), round(g.centroid.y)) for o, t, g in AREA if name(t, o) and CLIP.intersects(g) and g.area < 2e5} | {(name(t, 'node/' + i), 'node/' + i, round(p[0]), round(p[1])) for i, (p, t) in NODE.items() if name(t) and CLIP.contains(Point(p))})
+dump('osm-out.json', {'boundary': r1(polys(geom(CFG['boundary']))[0].simplify(0.5).exterior.coords), 'named': named})
+from collections import Counter
+print(Counter(l.split('|')[0] for l in OUT)); print(Counter(l.split('|')[0] for l in EXTRA)); print({k: len(v) for k, v in many.items()}, 'doors', len(DOORS)); print({k: len(v) for k, v in pj.items() if isinstance(v, list)})
+print('bytes', {f: os.path.getsize(os.path.join(PARK, f)) for f in ('map.txt', 'extra.txt', 'parking.json', 'footprints.json')})

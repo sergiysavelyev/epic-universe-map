@@ -417,3 +417,37 @@ test('an order an earlier version copied from a past visit is found, the visitor
   assert.equal(P.copiedOrder([], past), false);
   assert.equal(P.copiedOrder(['lunch', 'a'], []), false);
 });
+
+test('Animal Kingdom pack: default picks, presets, passes, posted hours and extra hours', () => {
+  const AK = JSON.parse(readFileSync(new URL('../parks/animal-kingdom/park.json', import.meta.url)));
+  AK.attractions = JSON.parse(readFileSync(new URL('../parks/animal-kingdom/attractions.json', import.meta.url))).attractions;
+  AK.dining = JSON.parse(readFileSync(new URL('../parks/animal-kingdom/dining.json', import.meta.url)));
+  const d = P.defaults(AK); assert.ok(d.rides.includes('fop') && !d.rides.includes('outpost')); assert.deepEqual(d.pass, { on: [], at: {} });
+  assert.equal(P.matchPreset(AK, d.rides, null, []), 'top');
+  assert.equal(P.presetIds(AK, 'all', null, []).length, AK.attractions.length);
+  assert.ok(P.presetIds(AK, 'animals', null, []).every(id => ['safari', 'gorilla', 'maharajah', 'train', 'feathered', 'ditrails', 'lunch'].includes(id)));
+  assert.match(P.summary(AK, ['fop', 'gorilla', 'maharajah', 'nemo'], null, []), /^1 ride, 1 show, 2 trails$/);
+  const h = P.hoursFor(AK, '2026-12-30', null, { early: true, late: true });
+  assert.equal(h.src, 'posted'); assert.equal(h.open, 450); assert.equal(h.regOpen, 480); assert.equal(h.regClose, 1200); assert.equal(h.close, 1320);
+  assert.equal(P.hoursFor(AK, '2026-12-31', null, { early: true, late: true }).close, 1200);
+  assert.equal(P.hoursFor(AK, '2027-05-05', null, null).src, 'typical');
+  const e = h.used.find(x => x.when === 'morning'), by = id => AK.attractions.find(a => a.id === id);
+  assert.ok(P.inExtra(e, by('everest'))); assert.ok(!P.inExtra(e, by('safari')));
+  const r = P.normalize(AK, { v: 1, rides: ['fop'], arrival: 'bus', pass: { on: ['single'], at: { fop: 600 } } }).setup; assert.deepEqual(r.pass, { on: ['single'], at: { fop: 600 } });
+});
+
+test('attractions that do not run all day, and shows after dark', () => {
+  assert.deepEqual(P.runs({ hours: { from: '9:00 AM', until: 'sunset+90' } }, 1050), { from: 540, until: 1140 });
+  assert.deepEqual(P.runs({}, 1050), { from: null, until: null });
+  assert.deepEqual(P.usualTimes({ times: ['10:00 AM', '1:00 PM'] }, {}), [600, 780]); assert.equal(P.usualTimes({}, {}), null);
+  assert.deepEqual(P.usualTimes({ dark: { after: 30, every: 10 } }, { sunset: 1052, close: 1120 }), [1090, 1100, 1110]);
+});
+
+test('extra hours listed as named events: only their own name counts, another event is left alone', () => {
+  const pk = { hours: { open: '8:00 AM', close: '8:00 PM' }, extraHours: [{ id: 'early', match: 'Early Entry', when: 'morning', label: 'Early entry', minutes: 30, until: '2027-12-31' }, { id: 'late', match: 'Extended Evening', when: 'evening', label: 'Evening hours', dates: { '2026-12-22': 120 } }] };
+  const e = (type, a, b, description) => ({ date: '2026-12-22', type, openingTime: `2026-12-22T${a}:00-05:00`, closingTime: `2026-12-22T${b}:00-05:00`, description });
+  const day = [e('TICKETED_EVENT', '07:30', '08:00', 'Early Entry'), e('OPERATING', '08:00', '20:00'), e('TICKETED_EVENT', '20:30', '23:30', 'Special Ticketed Event')], on = { early: true, late: true };
+  let h = P.hoursFor(pk, '2026-12-22', day, on); assert.deepEqual([h.open, h.close, h.extras.length, h.extras[0].src, h.extras[0].ticketed], [450, 1200, 1, 'schedule', false]);
+  h = P.hoursFor(pk, '2026-12-22', day.concat(e('TICKETED_EVENT', '20:00', '22:00', 'Extended Evening')), on); assert.deepEqual([h.close, h.used[1].label, h.used[1].ticketed], [1320, 'Evening hours', false]);
+  h = P.hoursFor(pk, '2026-12-22', [], on); assert.equal(h.close, 1320);
+});

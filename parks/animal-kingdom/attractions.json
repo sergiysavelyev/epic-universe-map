@@ -1,0 +1,277 @@
+{
+ "_about": "Attractions the day planner can include. minHeightIn from the park's attraction pages. rideMin, typicalWait (average posted waits from queue-times.com and parkqueuetimes.com, 2026) and trail times are estimates used when there is no live data. hours = when an attraction runs if not all day (the live feed's hours of Dec 22, 2026; on the visit day the feed's own hours are used; sunset+N = minutes after sunset, an estimate). times = show times spread between the usual first and last show (an estimate), used until the live feed has the day's times. dark = runs after dark, first show N minutes after sunset. pick false = not ticked to begin with. noun = what it is when not a ride. Which passes cover an attraction is in park.json lineSkip. flags: transfer = leave the wheelchair, drop, spin, backward, wet, loud. Checked 2026-12-22.",
+ "attractions": [
+  {
+   "id": "fop",
+   "name": "Avatar Flight of Passage",
+   "land": "pandora",
+   "kind": "ride",
+   "intensity": "thrill",
+   "minHeightIn": 44,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 70,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ]
+  },
+  {
+   "id": "navi",
+   "name": "Na'vi River Journey",
+   "land": "pandora",
+   "kind": "ride",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 40,
+   "flags": [
+    "transfer"
+   ]
+  },
+  {
+   "id": "safari",
+   "name": "Kilimanjaro Safaris",
+   "land": "africa",
+   "kind": "ride",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 20,
+   "typicalWait": 36,
+   "flags": [],
+   "hours": {
+    "until": "sunset-55"
+   },
+   "note": "Animals are most active early and late"
+  },
+  {
+   "id": "gorilla",
+   "name": "Gorilla Falls Exploration Trail",
+   "land": "africa",
+   "kind": "ride",
+   "noun": "trail",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 25,
+   "typicalWait": 0,
+   "flags": [],
+   "hours": {
+    "from": "8:15 AM",
+    "until": "sunset-70"
+   }
+  },
+  {
+   "id": "lionking",
+   "name": "Festival of the Lion King",
+   "land": "africa",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 30,
+   "times": [
+    "10:00 AM",
+    "11:00 AM",
+    "12:00 PM",
+    "1:00 PM",
+    "2:00 PM",
+    "3:00 PM",
+    "4:00 PM",
+    "5:00 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false
+  },
+  {
+   "id": "train",
+   "name": "Rafiki's Planet Watch by train",
+   "land": "watch",
+   "kind": "ride",
+   "noun": "trail",
+   "icon": "train",
+   "liveName": "Wildlife Express Train",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 70,
+   "typicalWait": 8,
+   "flags": [],
+   "hours": {
+    "from": "8:30 AM",
+    "until": "2:30 PM"
+   },
+   "note": "Train, animal care center and a Bluey show area"
+  },
+  {
+   "id": "maharajah",
+   "name": "Maharajah Jungle Trek",
+   "land": "asia",
+   "kind": "ride",
+   "noun": "trail",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 25,
+   "typicalWait": 0,
+   "flags": [],
+   "hours": {
+    "from": "8:45 AM",
+    "until": "sunset-70"
+   }
+  },
+  {
+   "id": "kali",
+   "name": "Kali River Rapids",
+   "land": "asia",
+   "kind": "ride",
+   "intensity": "moderate",
+   "minHeightIn": 38,
+   "outdoor": true,
+   "rideMin": 6,
+   "typicalWait": 20,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin",
+    "wet"
+   ],
+   "hours": {
+    "from": "9:00 AM",
+    "until": "6:00 PM"
+   },
+   "note": "You will get soaked"
+  },
+  {
+   "id": "everest",
+   "name": "Expedition Everest",
+   "land": "asia",
+   "liveName": "Expedition Everest - Legend of the Forbidden Mountain",
+   "kind": "ride",
+   "intensity": "thrill",
+   "minHeightIn": 44,
+   "outdoor": true,
+   "rideMin": 4,
+   "typicalWait": 26,
+   "flags": [
+    "transfer",
+    "drop",
+    "backward",
+    "loud"
+   ]
+  },
+  {
+   "id": "nemo",
+   "name": "Finding Nemo: The Big Blue... and Beyond!",
+   "land": "asia",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 25,
+   "times": [
+    "11:00 AM",
+    "12:00 PM",
+    "1:00 PM",
+    "2:30 PM",
+    "3:30 PM",
+    "4:30 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false
+  },
+  {
+   "id": "feathered",
+   "name": "Feathered Friends in Flight!",
+   "land": "asia",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 25,
+   "times": [
+    "10:45 AM",
+    "11:45 AM",
+    "1:45 PM",
+    "2:45 PM",
+    "3:45 PM"
+   ],
+   "flags": [],
+   "line": false
+  },
+  {
+   "id": "zootopia",
+   "name": "Zootopia: Better Zoogether!",
+   "land": "island",
+   "kind": "ride",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 12,
+   "typicalWait": 12,
+   "flags": [
+    "loud"
+   ],
+   "note": "A 3D show that runs all day inside the giant tree"
+  },
+  {
+   "id": "ditrails",
+   "name": "Discovery Island Trails",
+   "land": "island",
+   "kind": "ride",
+   "noun": "trail",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 15,
+   "typicalWait": 0,
+   "flags": [],
+   "pick": false,
+   "hours": {
+    "until": "sunset"
+   }
+  },
+  {
+   "id": "outpost",
+   "name": "Adventurers Outpost character greeting",
+   "land": "island",
+   "kind": "ride",
+   "noun": "meet",
+   "liveName": "Meet Favorite Disney Pals at Adventurers Outpost",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 32,
+   "flags": [],
+   "pick": false
+  },
+  {
+   "id": "awakenings",
+   "name": "Tree of Life Awakenings",
+   "land": "island",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 10,
+   "dark": {
+    "after": 30,
+    "every": 10
+   },
+   "flags": [],
+   "pick": false,
+   "line": false
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch break",
+   "land": null,
+   "kind": "meal",
+   "mealMin": 40
+  }
+ ]
+}

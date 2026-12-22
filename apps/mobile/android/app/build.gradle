@@ -37,12 +37,21 @@ android {
     buildTypes {
         debug {
             signingConfig signingConfigs.debug
+            // CI passes -PappPreview for a branch with apps/mobile/preview: a separate app beside the normal one
+            if (project.hasProperty('appPreview')) {
+                applicationIdSuffix '.preview'
+            }
         }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
+}
+
+// the preview app's own name on the phone
+if (project.hasProperty('appPreview')) {
+    android.sourceSets.debug.res.srcDirs += 'src/preview/res'
 }
 
 dependencies {

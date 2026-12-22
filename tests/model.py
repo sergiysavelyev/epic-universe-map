@@ -1,4 +1,4 @@
-# Checks the built 3D model (park.json) against the park pack:
+# Checks a park's built 3D model (park.json, or <park-id>.json) against its park pack:
 # - every building footprint in the model sits on its OpenStreetMap ring (footprints.json, with any courtyard holes) within 0.15 m,
 #   both ways (model corners on the OSM outline, OSM corners on the model outline);
 # - object names and extras the app relies on are there;
@@ -8,8 +8,8 @@ import base64, json, math, struct, sys, os
 PARK = sys.argv[1] if len(sys.argv) > 1 else 'parks/epic-universe'
 MODEL = json.load(open(os.path.join(PARK, 'model.json'), encoding='utf-8'))
 CX, CY = MODEL.get('origin', [520, 500])
-sys.path.insert(0, 'src'); from load import load
-F, _ = load('src/data.txt')
+sys.path.insert(0, 'src'); from load import load, source
+F, _ = load(source(PARK, 'data.txt')); PID = os.path.basename(os.path.normpath(PARK)); FILE = 'park.json' if PID == 'epic-universe' else PID + '.json'
 FOOT = {}
 HOLES = {}   # inner rings (open courtyards) of OSM multipolygons, by id of their outer ring
 for b in json.load(open(os.path.join(PARK, 'footprints.json')))['buildings']:
@@ -19,7 +19,7 @@ def pick(f):   # same rule as gen.py: rings sharing a first corner go to the out
     rs = FOOT.get(tuple(f['p'][0])); c = cen(f['p'])
     return min(rs, key=lambda r: math.dist(c, cen(r))) if rs else None
 USED = {}
-raw = open('park.json').read(); g = json.loads(raw)
+raw = open(FILE).read(); g = json.loads(raw)
 buf = base64.b64decode(g['buffers'][0]['uri'].split(',', 1)[1])
 CT = {5120: 'b', 5121: 'B', 5122: 'h', 5123: 'H', 5125: 'I', 5126: 'f'}; NC = {'SCALAR': 1, 'VEC2': 2, 'VEC3': 3, 'VEC4': 4}
 def read(ai):
@@ -74,7 +74,7 @@ for nm in ('P_tree', 'P_lamp', 'G_paths', 'G_base', 'G_water'):
     if nm not in nodes: fails.append('missing ' + nm)
 mb = len(raw) / 1e6
 print('model: %d buildings, %d triangles, %.2f MB; footprints vs OSM: worst %.2f m out, %.2f m back' % (len(blds), tris, mb, WORST[0], WORST[1]))
-if mb > 4.5: fails.append('park.json is %.2f MB, over the 4.5 MB phone budget' % mb)
+if mb > 4.5: fails.append('%s is %.2f MB, over the 4.5 MB phone budget' % (FILE, mb))
 if tris > 150000: fails.append('%d triangles, over the 150k budget' % tris)
 for x in fails: print('FAIL', x)
 print('OK' if not fails else '%d problem(s)' % len(fails))

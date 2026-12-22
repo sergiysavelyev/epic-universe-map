@@ -5,3 +5,4 @@ __pycache__/
 apps/mobile/node_modules/
 apps/mobile/www/
 !apps/mobile/android/app/src/main/res/**/*.png
+src/blender/animal-kingdom.blend

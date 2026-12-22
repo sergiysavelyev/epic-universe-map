@@ -1,0 +1,78 @@
+// Unit tests for src/core/passes.js. Run: node --test tests/test_passes.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const L = require('../src/core/passes.js');
+const pack = {
+  attractions: [{ id: 'fly', kind: 'ride' }, { id: 'boat', kind: 'ride' }, { id: 'truck', kind: 'ride' }, { id: 'raft', kind: 'ride' }, { id: 'coaster', kind: 'ride' }, { id: 'sing', kind: 'show' }, { id: 'trail', kind: 'ride' }],
+  stays: { default: 'else', options: [{ id: 'hotel', bookDays: 7 }, { id: 'else', bookDays: 3 }] },
+  lineSkip: { windowMin: 60, lineMin: 10, bookAt: '7:00 AM', bookDays: 3, products: [
+    { id: 'multi', kind: 'booked', ahead: 3, rides: ['boat', 'truck', 'raft', 'coaster', 'sing'] },
+    { id: 'single', kind: 'booked', ahead: 1, rides: ['fly'] },
+    { id: 'all', kind: 'anytime', alone: true, rides: ['fly', 'boat', 'truck', 'raft', 'coaster', 'sing'] }] }
+};
+
+test('a pack without products has no passes', () => {
+  assert.equal(L.has({ lineSkip: { name: 'Express' } }), false); assert.equal(L.has({}), false); assert.equal(L.has(pack), true);
+  assert.deepEqual(L.normalize({}, { on: ['x'] }), { on: [], at: {} });
+});
+
+test('normalize drops unknown products, uncovered rides and bad times', () => {
+  const p = L.normalize(pack, { on: ['multi', 'gone', 'multi'], at: { boat: 600, fly: 700, trail: 800, truck: 'x', raft: 9999 } });
+  assert.deepEqual(p, { on: ['multi'], at: { boat: 600 } });
+});
+
+test('a pass used on its own switches the others off and keeps no return times', () => {
+  let p = L.toggle(pack, L.normalize(pack, null), 'multi', true); p = L.toggle(pack, p, 'single', true); p = L.setAt(pack, p, 'fly', 545);
+  assert.deepEqual(p, { on: ['multi', 'single'], at: { fly: 545 } });
+  p = L.toggle(pack, p, 'all', true); assert.deepEqual(p, { on: ['all'], at: {} });
+  p = L.toggle(pack, p, 'multi', true); assert.deepEqual(p.on, ['multi']);
+  p = L.setAt(pack, p, 'boat', 600); p = L.setAt(pack, p, 'boat', null); assert.deepEqual(p.at, {});
+});
+
+test('state: anytime entry, a booked window, none', () => {
+  assert.equal(L.state(pack, { on: ['all'], at: {} }, 'fly').kind, 'anytime');
+  const b = L.state(pack, { on: ['multi'], at: { boat: 600 } }, 'boat'); assert.equal(b.kind, 'booked'); assert.deepEqual(b.win, [600, 660]); assert.equal(b.line, 10);
+  assert.equal(L.state(pack, { on: ['multi'], at: {} }, 'boat'), null);
+  assert.equal(L.state(pack, { on: ['multi'], at: {} }, 'fly'), null);
+});
+
+test('suggest: the biggest savings first, no more than can be booked ahead, done and booked rides free or take a slot', () => {
+  const list = [{ id: 'fly', save: 70 }, { id: 'boat', save: 40 }, { id: 'truck', save: 30 }, { id: 'raft', save: 5 }, { id: 'coaster', save: 25 }];
+  let s = L.suggest(pack, { on: ['multi'], at: {} }, list); assert.deepEqual(s.now, ['boat', 'truck', 'coaster']); assert.deepEqual(s.later, ['raft']);
+  s = L.suggest(pack, { on: ['multi', 'single'], at: {} }, list); assert.deepEqual(s.now, ['fly', 'boat', 'truck', 'coaster']);
+  s = L.suggest(pack, { on: ['multi'], at: { raft: 700 } }, list); assert.deepEqual(s.now, ['boat', 'truck']); assert.deepEqual(s.later, ['coaster']);
+  // boat already ridden with its booking: it is not in the list any more, so its slot is free again
+  s = L.suggest(pack, { on: ['multi'], at: { boat: 600 } }, list.filter(x => x.id !== 'boat')); assert.deepEqual(s.now, ['truck', 'coaster', 'raft']);
+  assert.deepEqual(L.suggest(pack, { on: ['all'], at: {} }, list), { now: [], later: [] });
+});
+
+test('a suggested return time starts on a quarter hour, not before the park opens', () => {
+  assert.equal(L.windowFor(pack, 612, 480), 600); assert.equal(L.windowFor(pack, 482, 480), 480); assert.equal(L.windowFor(pack, 470, 480), 480);
+});
+
+test('booking day: hotel guests count from check-in, others from the visit', () => {
+  assert.deepEqual(L.bookFrom(pack, 'hotel', '2027-01-20'), { days: 7, stay: true, at: '7:00 AM', date: null });
+  assert.deepEqual(L.bookFrom(pack, 'else', '2027-01-02'), { days: 3, stay: false, at: '7:00 AM', date: '2026-12-30' });
+});
+
+test('every park pack: products name real attractions', () => {
+  const pk = JSON.parse(readFileSync(new URL('../parks/animal-kingdom/park.json', import.meta.url))), at = JSON.parse(readFileSync(new URL('../parks/animal-kingdom/attractions.json', import.meta.url))).attractions;
+  const ids = new Set(at.map(a => a.id));
+  for (const p of pk.lineSkip.products) for (const r of p.rides) assert.ok(ids.has(r), r);
+  assert.ok(!pk.lineSkip.products.find(p => p.id === 'multi').rides.includes('fop'));
+});
+
+test('a booked stop that is not in the list still takes a slot', () => {
+  const l = [{ id: 'truck', save: 40 }, { id: 'raft', save: 30 }, { id: 'coaster', save: 20 }], p = { on: ['multi'], at: { boat: 660 } };
+  assert.deepEqual(L.suggest(pack, p, l, ['boat']), { now: ['truck', 'raft'], later: ['coaster'] });
+  assert.equal(L.suggest(pack, p, l).now.length, 3);
+});
+
+test('the price and availability on a date come from the published schedule', () => {
+  const p = { scheduleName: 'Pass A' }, s = [{ date: '2026-12-25', buy: [{ name: 'Pass A', price: 35, on: true }, { name: 'Pass B', price: 9, on: false }] }, { date: '2026-12-26', buy: [{ name: 'Pass B', price: 9, on: true }] }];
+  assert.deepEqual(L.offer(p, s, '2026-12-25'), { price: 35, on: true }); assert.deepEqual(L.offer({ scheduleName: 'Pass B' }, s, '2026-12-25'), { price: 9, on: false });
+  assert.deepEqual(L.offer(p, s, '2026-12-26'), { price: null, on: false }); assert.equal(L.offer(p, s, '2026-12-27'), null); assert.equal(L.offer({}, s, '2026-12-25'), null);
+});

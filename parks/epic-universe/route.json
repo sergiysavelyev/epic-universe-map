@@ -1,0 +1,4 @@
+{
+ "_about": "Hand rules for src/route.py. nudge: points of the first walk inside this box that land in a shop are moved step by step until they are in front of the storefronts (after the Chronos gate).",
+ "nudge": [{ "leg": 0, "box": [600, 598, 640, 655], "step": [-1.0, 0.3], "more": -1.5 }]
+}

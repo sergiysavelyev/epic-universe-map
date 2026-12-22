@@ -1,0 +1,171 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "7:15 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "fop",
+   "time": "8:00 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Avatar Flight of Passage",
+   "short": "Flight of Passage",
+   "desc": "The longest line in the park, so go first or buy a Single Pass. From the front, cross the bridge to Discovery Island and turn left for Pandora. 44 in minimum. A flying simulator with a big screen: skip it if those make you queasy.",
+   "cue": "The path at the far end of Pandora, under the floating rocks."
+  },
+  {
+   "id": "navi",
+   "time": "9:10 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Na'vi River Journey",
+   "short": "Na'vi River",
+   "desc": "A calm boat ride through a glowing forest, next door to Flight of Passage. Any height.",
+   "cue": "The low cave entrance beside the floating rocks."
+  },
+  {
+   "id": "safari",
+   "time": "10:00 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Kilimanjaro Safaris",
+   "short": "Safaris",
+   "desc": "About 20 minutes in an open truck across the savanna. Animals are most active in the first hours and near closing. Standard wheelchairs can stay on.",
+   "cue": "The big shaded entrance at the back of the Africa village."
+  },
+  {
+   "id": "gorilla",
+   "time": "10:50 AM",
+   "type": "no",
+   "badge": "Trail",
+   "title": "Gorilla Falls Exploration Trail",
+   "short": "Gorilla Falls",
+   "desc": "A walk of about half an hour past hippos, meerkats and two gorilla groups. No line. It starts where the safari lets you off.",
+   "cue": "The trail gate beside the safari exit."
+  },
+  {
+   "id": "train",
+   "time": "11:20 AM",
+   "type": "no",
+   "badge": "Trail",
+   "title": "Rafiki's Planet Watch by train",
+   "short": "Planet Watch train",
+   "desc": "A train of about 5 minutes each way to the animal care center and a play and show area. Allow an hour or more. Go before mid-afternoon: the last trains out leave around 2:30 PM.",
+   "cue": "The old-style train station in Africa."
+  },
+  {
+   "id": "lionking",
+   "time": "12:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Festival of the Lion King",
+   "short": "Lion King show",
+   "desc": "A 30 minute theater show with singing and acrobatics. Be in line about 30 minutes ahead on busy days.",
+   "cue": "The large round theater at the west side of Africa."
+  },
+  {
+   "id": "lunch",
+   "time": "12:45 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch break",
+   "short": "Lunch",
+   "desc": "Harambe Market in Africa is a good default. Order ahead in the My Disney Experience app.",
+   "cue": "The open-air market behind the Africa village."
+  },
+  {
+   "id": "maharajah",
+   "time": "1:35 PM",
+   "type": "no",
+   "badge": "Trail",
+   "title": "Maharajah Jungle Trek",
+   "short": "Jungle Trek",
+   "desc": "A walk of about 25 minutes past tigers, giant bats and an aviary. No line.",
+   "cue": "The stone gate at the end of the path past the Asia village."
+  },
+  {
+   "id": "kali",
+   "time": "2:10 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Kali River Rapids",
+   "short": "Kali River Rapids",
+   "desc": "A raft ride where most people get soaked. 38 in minimum. Lockers are across the path.",
+   "cue": "The rapids at the back of Asia, past the village."
+  },
+  {
+   "id": "everest",
+   "time": "2:45 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Expedition Everest",
+   "short": "Everest",
+   "desc": "A coaster through a mountain, partly backwards in the dark. 44 in minimum. There is no single rider line any more.",
+   "cue": "The tall mountain at the east end of Asia."
+  },
+  {
+   "id": "nemo",
+   "time": "3:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Finding Nemo: The Big Blue... and Beyond!",
+   "short": "Nemo show",
+   "desc": "A 25 minute stage musical in an indoor theater. A good rest on a hot day.",
+   "cue": "The indoor theater south of Everest, across the open plaza."
+  },
+  {
+   "id": "feathered",
+   "time": "4:15 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Feathered Friends in Flight!",
+   "short": "Bird show",
+   "desc": "A 25 minute bird show in an open-air, shaded theater.",
+   "cue": "The open-air theater on the path from Asia to Africa."
+  },
+  {
+   "id": "zootopia",
+   "time": "4:50 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Zootopia: Better Zoogether!",
+   "short": "Zootopia",
+   "desc": "A 3D show of about 10 minutes inside the giant tree. The line winds past the animal carvings at its base.",
+   "cue": "The base of the giant tree in the middle of the park."
+  },
+  {
+   "id": "ditrails",
+   "time": "5:10 PM",
+   "type": "no",
+   "badge": "Trail",
+   "title": "Discovery Island Trails",
+   "short": "Island trails",
+   "desc": "Quiet paths round the giant tree, with otters, tortoises and tropical birds.",
+   "cue": "The shaded paths beside the giant tree."
+  },
+  {
+   "id": "outpost",
+   "time": "5:30 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Adventurers Outpost character greeting",
+   "short": "Outpost greeting",
+   "desc": "An indoor character greeting with a photo stop.",
+   "cue": "The building beside the bridge from Discovery Island to Asia."
+  },
+  {
+   "id": "awakenings",
+   "time": "6:20 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Tree of Life Awakenings",
+   "short": "Tree lights",
+   "desc": "Short light shows on the giant tree, about every 10 minutes after dark.",
+   "cue": "The open space in front of the giant tree."
+  }
+ ]
+}

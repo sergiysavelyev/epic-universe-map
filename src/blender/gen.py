@@ -22,7 +22,7 @@ import bpy, bmesh, math, sys, os, json, random
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 sys.path.insert(0, '..')
-from load import load
+from load import load, source
 
 PARK = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else '../../parks/epic-universe')
 MODEL = json.load(open(os.path.join(PARK, 'model.json'), encoding='utf-8'))
@@ -34,7 +34,7 @@ if os.path.exists(fp):
     # Arcanus), so keep every ring and pick the one whose centre is nearest the data.txt outline's centre
     # an entry can also carry holes (inner rings of an OSM multipolygon: open courtyards) and ref (OSM ref of an unnamed building)
     for b in json.load(open(fp, encoding='utf-8'))['buildings']: FOOT.setdefault(tuple(b['first']), []).append(b)
-F, PTS = load('../data.txt')
+F, PTS = load(source(PARK, 'data.txt'))
 CX, CY = MODEL.get('origin', [520, 500])
 R = random.Random(3)
 ST = MODEL['style']
@@ -1284,6 +1284,100 @@ def bay(M, c, n_, w, d, top, rise, pal, seed, wash):
     e = d + 3.5; z = top - .1
     for s in (-1, 1): L.face([(s * w / 2, .4, z), (0, .4, z + rise * .86), (0, e, z + rise * .86), (s * w / 2, e, z)], mul(rc, 1.0 if s > 0 else .86), (s, 0, 1))
 
+# ---------- mountains, great trees and hanging rocks (park packs; generic shapes, heights and spots estimated unless a source says so)
+def rough(x, y, k, seed=0):
+    """Repeatable smooth noise in -1..1 (sums of sines), k = size of its features in metres."""
+    a = x / k * 6.283 + seed * 1.7; b = y / k * 6.283 + seed * 2.9
+    return (math.sin(a + 1.3 * math.sin(b * .7)) + math.sin(b * 1.1 + 1.7 * math.sin(a * .6)) + math.sin((a + b) * .8 + 1.1)) / 3
+def surface(ring, height_at, step, keep=()):
+    """Triangles over a ring (CCW, map frame) with a height for every corner. Edge corners stay on the ring; inner corners sit on a
+    staggered grid. Returns ([(x, y, z)], [triangles], [indices of the edge corners in order])."""
+    from mathutils.geometry import delaunay_2d_cdt
+    from mathutils import Vector as V
+    edge = []
+    for A, Bp in zip(ring, ring[1:] + ring[:1]):
+        n = max(1, round(math.dist(A, Bp) / step)); edge += [(A[0] + (Bp[0] - A[0]) * k / n, A[1] + (Bp[1] - A[1]) * k / n) for k in range(n)]
+    xs_ = [q[0] for q in ring]; ys_ = [q[1] for q in ring]; pts = list(edge); rr = random.Random(5); j = 0; y = min(ys_)
+    while y < max(ys_):
+        x = min(xs_) + (step / 2 if j % 2 else 0)
+        while x < max(xs_):
+            q = (x + rr.uniform(-.22, .22) * step, y + rr.uniform(-.22, .22) * step)
+            if inside(*q, ring) and min(math.dist(q, e) for e in edge) > step * .55: pts.append(q)
+            x += step
+        y += step * .87; j += 1
+    pts += [q for q in keep if inside(*q, ring)]
+    n = len(edge); vs, es, fs, *_ = delaunay_2d_cdt([V(q) for q in pts], [(i, (i + 1) % n) for i in range(n)], [], 1, 1e-4)
+    out = [(v.x, v.y, height_at(v.x, v.y)) for v in vs]; tr = []
+    for f in fs:
+        c = [sum(out[i][k] for i in f) / 3 for k in (0, 1)]
+        if inside(*c, ring): tr.append(tuple(f))
+    return out, tr, list(range(n))
+def mountain(M, ring, mt, seed=1):
+    """Rock massif on a building outline (pack special mountain). peaks: [x, y, top, spread, sharpness]; edge: height at the outline;
+    snow: height where the snow line starts; rock colours from low to high; step: size of the facets in metres."""
+    pk = [(*B(q[0], q[1]), q[2], q[3], q[4] if len(q) > 4 else 1.35) for q in mt['peaks']]; low = mt.get('edge', 6); ru = mt.get('rough', 2.2)
+    def hz(x, y):
+        d_ = min(seg_dist((x, y), ring[i - 1], ring[i]) for i in range(len(ring))); t = 0.0
+        for px, py, top, sp_, pw in pk: t = max(t, top * max(0.0, 1 - math.dist((x, y), (px, py)) / sp_) ** pw)
+        k = min(1.0, d_ / 5); base_ = low * (1 + .55 * rough(x, y, 19, seed))
+        return max(1.5, base_ * (1 - k * .15) + max(0, t - base_) * (.35 + .65 * k) + ru * k * (rough(x, y, 9, seed) + .6 * rough(x, y, 4.3, seed + 3)) * (0.4 if any(math.dist((x, y), q[:2]) < 2 for q in pk) else 1))
+    vs, tr, ed = surface(ring, hz, mt.get('step', 3.2), [q[:2] for q in pk]); cols = [hexc(c) for c in mt['rock']]; sn = mt.get('snow'); hi = max(q[2] for q in pk); rr = random.Random(seed)
+    def tone(tri):
+        z = sum(v[2] for v in tri) / 3; u = [tri[1][i] - tri[0][i] for i in range(3)]; w = [tri[2][i] - tri[0][i] for i in range(3)]
+        n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]); L_ = math.sqrt(sum(q * q for q in n)) or 1; up = abs(n[2]) / L_
+        x, y = tri[0][:2]; k = min(len(cols) - 1.001, max(0, z / hi * (len(cols) - 1) + .5 * rough(x, y, 14, seed + 7))); c = mix(cols[int(k)], cols[int(k) + 1], k - int(k)) if len(cols) > 1 else cols[0]
+        if sn and z > sn + 5 * rough(x, y, 11, seed + 1) and up > .22: c = mix(c, hexc(mt.get('snowColor', '#f3f6fa')), .93)
+        elif mt.get('moss') and up > .62 and z < mt.get('mossTop', 14) + 5 * rough(x, y, 13, seed): c = mix(c, hexc(mt['moss']), .75)
+        return mul(c, rr.uniform(.9, 1.07) * (.86 + .2 * up))
+    for f in tr: t = [vs[i] for i in f]; M.face(t, tone(t), (0, 0, 1))
+    for i, a in enumerate(ed):
+        b = ed[(i + 1) % len(ed)]; A, Bp = vs[a], vs[b]; o = (Bp[1] - A[1], A[0] - Bp[0], 0)
+        M.face([(A[0], A[1], 0), (Bp[0], Bp[1], 0), Bp, A], mul(cols[0], .82 + .16 * rr.random()), o)
+def great_tree(M, ring, gt, seed=1):
+    """A giant broad tree on a building outline (pack special greatTree): root buttresses out to the outline, a flared trunk, branches
+    and a crown of leaf clumps. at: map x, y of the trunk; h: total height; trunk: radius; crown: radius. A plain tree, nothing carved in it."""
+    x0, y0 = B(*gt['at']); H = gt['h']; tr_ = gt['trunk']; cr = gt['crown']; bark = hexc(gt.get('bark', '#9a8468')); rr = random.Random(seed); ph = [rr.uniform(0, 6.283) for _ in range(5)]
+    low = gt.get('edge', 3.5)
+    def hz(x, y):
+        d = math.dist((x, y), (x0, y0)); a = math.atan2(y - y0, x - x0); rib = .5 + .5 * math.sin(7 * a + 1.2 * math.sin(2 * a + ph[0]) + d * .06)
+        return low * (.55 + .6 * rib) + (H * .24) * max(0, min(1, 1 - (d - tr_ * .8) / (tr_ * 2.2))) ** 2.4 * (.62 + .5 * rib)
+    vs, tri, ed = surface(ring, hz, gt.get('step', 3.0)); moss = hexc(gt.get('moss', '#7f9a57'))
+    for f in tri:
+        t = [vs[i] for i in f]; z = sum(v[2] for v in t) / 3; d = math.dist(t[0][:2], (x0, y0)); M.face(t, mul(mix(moss, bark, min(1, max(0, z / low - .75) / 1.6)), rr.uniform(.88, 1.06)), (0, 0, 1))
+    for i, a in enumerate(ed):
+        b = ed[(i + 1) % len(ed)]; A, Bp = vs[a], vs[b]; M.face([(A[0], A[1], 0), (Bp[0], Bp[1], 0), Bp, A], mul(bark, .72 + .14 * rr.random()), (Bp[1] - A[1], A[0] - Bp[0], 0))
+    # trunk: a fluted column that leans out into the branches
+    n = 22; lv = [(0.10, 1.55), (.2, 1.15), (.32, .95), (.44, .9), (.54, 1.05), (.6, 1.3)]; rg = []
+    for t, k in lv: rg.append([(x0 + tr_ * k * (1 + .13 * math.sin(7 * a + ph[1] + t * 5) + .05 * math.sin(15 * a + ph[2])) * math.cos(a), y0 + tr_ * k * (1 + .13 * math.sin(7 * a + ph[1] + t * 5) + .05 * math.sin(15 * a + ph[2])) * math.sin(a), H * t) for a in (2 * math.pi * i / n for i in range(n))])
+    for lo_, up in zip(rg, rg[1:]):
+        for i in range(n):
+            j = (i + 1) % n; m = (lo_[i][0] - x0, lo_[i][1] - y0, 0); M.face([lo_[i], lo_[j], up[j]], mul(bark, rr.uniform(.86, 1.06)), m); M.face([lo_[i], up[j], up[i]], mul(bark, rr.uniform(.86, 1.06)), m)
+    lf = [hexc(c) for c in gt.get('leaf', ['#5f8f3f', '#6f9f49', '#547f38', '#7fae55'])]; k = 0
+    for nb, rad, zz, sz in gt.get('clumps', [[13, .74, .66, .27], [11, .5, .8, .29], [6, .24, .93, .25], [9, .42, .62, .22]]):   # how many, how far out, how high, size (shares of crown and height)
+        for i in range(nb):
+            a = 2 * math.pi * (i + .5 * (k % 2)) / nb + rr.uniform(-.12, .12); d = cr * rad * rr.uniform(.9, 1.1); x, y, z = x0 + d * math.cos(a), y0 + d * math.sin(a), H * zz * rr.uniform(.97, 1.03); r_ = cr * sz * rr.uniform(.88, 1.12)
+            if rad > .3 and zz < .9: limb(M, (x0 + tr_ * .7 * math.cos(a), y0 + tr_ * .7 * math.sin(a), H * .46), (x, y, z - r_ * .3), tr_ * .2, tr_ * .08, mul(bark, .95), 5)
+            bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1); c = lf[k % len(lf)]; k += 1
+            j = {v: 1 + rr.uniform(-.13, .13) for v in bm.verts}
+            for f in bm.faces:
+                q = [(x + v.co.x * r_ * j[v], y + v.co.y * r_ * j[v], min(H, z + v.co.z * r_ * .62 * j[v])) for v in f.verts]; M.face(q, mul(c, .72 + .34 * (f.calc_center_median().z + 1) / 2 + rr.uniform(-.05, .05)), tuple(f.normal))
+            bm.free()
+def hanging_rock(M, ring, hr, seed=1):
+    """A rock mass held up in the air over a mapped roof outline (pack canopy style rock): green on top, tapering underneath,
+    with roots trailing down. z: height of its rim, up: how far it rises, down: how far it hangs, root: how many roots reach the ground."""
+    z = hr.get('z', 12); up = hr.get('up', 7); dn = hr.get('down', 6); rock = hexc(hr.get('rock', '#7d8076')); green = hexc(hr.get('green', '#5f8a4a')); rr = random.Random(seed); n = len(ring); a_ = math.sqrt(area(ring)); step = max(1.6, min(4, a_ / 6))
+    k_ = min(1.4, max(.45, a_ / 16)); up *= k_; dn *= k_
+    dd = lambda x, y: min(seg_dist((x, y), ring[i - 1], ring[i]) for i in range(n)); reach = max(1.5, a_ * .28)
+    top = lambda x, y: z + up * min(1, dd(x, y) / reach) ** .7 * (1 + .35 * rough(x, y, 10, seed)); bot = lambda x, y: z - dn * min(1, dd(x, y) / reach) ** .9 * (1 + .4 * rough(x, y, 8, seed + 2))
+    for fn, want in ((top, 1), (bot, -1)):
+        vs, tri, ed = surface(ring, lambda x, y: fn(x, y) if dd(x, y) > .05 else z, step)
+        for f in tri:
+            t = [vs[i] for i in f]; u = [t[1][i] - t[0][i] for i in range(3)]; w = [t[2][i] - t[0][i] for i in range(3)]; nz = abs(u[0] * w[1] - u[1] * w[0]); nn = math.sqrt((u[1] * w[2] - u[2] * w[1]) ** 2 + (u[2] * w[0] - u[0] * w[2]) ** 2 + nz * nz) or 1
+            M.face(t, mul(mix(rock, green, .85 if nz / nn > .62 and rr.random() < .85 else .12) if want > 0 else mul(rock, .78), rr.uniform(.88, 1.08)), (0, 0, want))
+    for i in range(hr.get('roots', 4)):
+        q = ring[(i * max(1, n // max(1, hr.get('roots', 4)))) % n]; cx = sum(v[0] for v in ring) / n; cy = sum(v[1] for v in ring) / n; p0 = (q[0] + (cx - q[0]) * .25, q[1] + (cy - q[1]) * .25)
+        g = (q[0] + (q[0] - cx) * .12, q[1] + (q[1] - cy) * .12); limb(M, (*p0, z - .5), ((p0[0] + g[0]) / 2, (p0[1] + g[1]) / 2, z * .45), .34, .26, hexc(hr.get('root', '#6b6a55')), 5); limb(M, ((p0[0] + g[0]) / 2, (p0[1] + g[1]) / 2, z * .45), (*g, .1), .26, .4, hexc(hr.get('root', '#6b6a55')), 5)
+
 def props():
     """Pack props: set pieces at an entrance or beside a walk. at = map x, y; face = the way the front looks (map directions)."""
     M = Mesh()
@@ -1346,6 +1440,8 @@ def building(idx, f, ghost):
         for q in (sp_.get('terraces') or {}).get('clear', []): ko.append(sq_(*B(q[0], q[1]), q[2]))
         for bd in (sp_.get('castle') or {}).get('bodies', []): ko.append(sq_(*B(bd[0], bd[1]), max(bd[2], bd[3]) / 2 + 2.0))
         terraced(M, ring, holes, h, pal, sp_ if sp_.get('terraces') else {'terraces': {'strata': {'colors': [pal['wall']], 'grass': pal['roof']}, 'most': 0}}, idx + 1, ko)
+    elif SP.get(name, {}).get('mountain'): mountain(M, ring, SP[name]['mountain'], idx + 1)
+    elif SP.get(name, {}).get('greatTree'): great_tree(M, ring, SP[name]['greatTree'], idx + 1)
     elif SP.get(name, {}).get('steps'):
         top_at = stepped(M, ring, h, SP[name]['steps'], pal, idx + 1)
     elif SP.get(name, {}).get('pavilion'):
@@ -1770,7 +1866,10 @@ for f in F:   # paved ground under and just around a canopy whose pack style ask
         pads += pieces(Polygon(f['p']).buffer(0).buffer(pd, 4), 1)
 if pads: flat_polys('G_landpad', pads, 0.005, MATS['pave'], 8)
 if lawn: flat_polys('G_landlawn', lawn_part(lawn, paved), 0.0, MATS['grass'], 10, tint=tuple(MODEL.get('lawnTint', (0.95, 0.97, 0.92))))
-flat_polys('G_grass', [f['p'] for f in F if f['k'] == 'G'], 0.03, MATS['grass'], 10)
+GR = MODEL.get('greens', {})   # named planting (woods, meadow, dry savanna, sand) in its own tone, each a little lower than the next
+gnames = sorted({f['n'] for f in F if f['k'] == 'G' and f['n']} & set(GR), key=lambda n: GR[n].get('order', 0))
+flat_polys('G_grass', [f['p'] for f in F if f['k'] == 'G' and f['n'] not in gnames], 0.03, MATS['grass'], 10)
+for i, n in enumerate(gnames): flat_polys('G_green_' + n, [f['p'] for f in F if f['k'] == 'G' and f['n'] == n], 0.018 + 0.002 * i, MATS['pave' if GR[n].get('bare') else 'grass'], 10, tint=tuple(GR[n]['tint']))
 flat_polys('G_water', [f['p'] for f in F if f['k'] == 'W'], 0.015, MATS['water'], 20)
 # pack plazas: paved ground between mapped footways that OSM has no area for; corners are OSM footway nodes and building corners
 flat_polys('G_plaza', [f['p'] for f in F if f['k'] == 'FA'] + [[tuple(q) for q in pz['pts']] for pz in MODEL.get('plazas', [])], 0.05, MATS['pave'], 6)
@@ -1814,9 +1913,9 @@ flat_polys('G_bridge', [f['p'] for f in F if f['k'] == 'BR'], 0.6, MATS['bridge'
 
 # ---------- paths: bordered ribbons with round joins (OSM footway centre lines, width estimated)
 PW = MODEL.get('paths', {})
-def path_net(lines, w, edge, z, name, m):
+def path_net(lines, w, edge, z, name, m, core=None, border=None):
     bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); col = bm.loops.layers.color.new('Col')
-    core = hexc(PW.get('core', '#f1ebdf')); bord = hexc(PW.get('border', '#d8cfbe'))
+    core = hexc(core or PW.get('core', '#f1ebdf')); bord = hexc(border or PW.get('border', '#d8cfbe'))
     # the pave texture is cream; colours here tint it toward the path tones
     # base: the path tile's own colour
     base = hexc('#f4f1ea'); kc = tuple(min(1.0, core[i] / base[i]) for i in range(3)); kb = tuple(min(1.0, bord[i] / base[i]) for i in range(3))
@@ -1838,6 +1937,35 @@ def path_net(lines, w, edge, z, name, m):
     ob = bpy.data.objects.new(name, me); CG.objects.link(ob); ob['layer'] = name; return ob
 path_net([f['p'] for f in F if f['k'] in ('F', 'ST') and f['ly'] != '1'], PW.get('width', 3.6), PW.get('edge', 0.45), 0.06, 'G_paths', MATS['path'])
 
+# vehicle tracks and rails from the pack's extra.txt (DR unpaved ride road, RL railway): centre lines are OSM, widths estimated
+LN = {'DR': [], 'RL': []}; TK = MODEL.get('tracks', {})
+if TK:
+    for ln_ in open(source(PARK, 'extra.txt'), encoding='utf-8').read().split('\n'):
+        q_ = ln_.split('|')
+        if q_[0] in LN:
+            v_ = [tuple(map(int, c.split(','))) for c in q_[-1].split()]; o_ = [v_[0]]
+            for d_ in v_[1:]: o_.append((o_[-1][0] + d_[0], o_[-1][1] + d_[1]))
+            LN[q_[0]].append(o_)
+def smooth(p):
+    for _ in range(2): p = [p[0]] + [w for a, b in zip(p, p[1:]) for w in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))] + [p[-1]]
+    return p
+if LN['DR']: d_ = TK['road']; path_net([smooth(p) for p in LN['DR']], d_['width'], d_.get('edge', .5), 0.045, 'G_track_road', MATS['path'], d_['core'], d_['border'])
+if LN['RL']:
+    d_ = TK['rail']; RLS = [smooth(p) for p in LN['RL']]; path_net(RLS, d_['width'], .3, 0.05, 'G_track_bed', MATS['path'], d_['core'], d_['border'])
+    M = Mesh(); rc_ = hexc(d_.get('steel', '#6d6f73')); tc_ = hexc(d_.get('tie', '#6a5140')); g_ = d_.get('gauge', 1.0) / 2 + .06
+    for p in RLS:
+        q = [B(*v) for v in p]; acc = 0
+        for a, b in zip(q, q[1:]):
+            L_ = math.dist(a, b)
+            if L_ < .05: continue
+            u = ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_); nn = (-u[1], u[0])
+            for s_ in (-g_, g_): M.face([(a[0] + nn[0] * (s_ + w), a[1] + nn[1] * (s_ + w), .2) for w in (-.09, .09)] + [(b[0] + nn[0] * (s_ + w), b[1] + nn[1] * (s_ + w), .2) for w in (.09, -.09)], rc_, (0, 0, 1))
+            t = (-acc) % 1.6
+            while t < L_:
+                m = (a[0] + u[0] * t, a[1] + u[1] * t); M.face([(m[0] + nn[0] * w - u[0] * e, m[1] + nn[1] * w - u[1] * e, .14) for w, e in ((-g_ * 1.8, .14), (g_ * 1.8, .14), (g_ * 1.8, -.14), (-g_ * 1.8, -.14))], tc_, (0, 0, 1)); t += 1.6
+            acc += L_
+    M.finish('R_rails', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
+
 # ---------- ride canopies (OSM building=roof) and the carousel dome
 for f in F:
     if f['k'] != 'R' or len(f['p']) < 3: continue
@@ -1853,6 +1981,8 @@ for f in F:
             x, y = B(d[0], d[1]); rib_dome(M, x, y, d[2], d[3], hexc(sp_.get('glass', '#5a7fd0')), hexc(sp_.get('rib', '#c9a24a')), hexc(sp_.get('base', '#f1ece2')), ribs=d[4] if len(d) > 4 else 16)
         M.finish('R_carousel', [MATS['MAT_dome'], MATS['MAT_building']], {'nm': f['n']}, CB, ao=False)
         continue
+    if (pal.get('canopy') or {}).get('style') == 'rock':
+        M = Mesh(); o_ = SP.get(skey(f), {}).get('hang', {}); hanging_rock(M, p, dict(pal['canopy'], **o_), len(f['p'])); M.finish('R_rock', [MATS['MAT_building']], {'nm': f['n']}, CB, ao=False); continue
     M = Mesh(); cn = pal.get('canopy') or {}; zc = cn.get('h', 6.0); fas = hexc(cn['trim']) if 'trim' in cn else tc
     # canopy: 0.4 m deck with a trim fascia; pack canopy can colour it, raise its middle (rise) and add corner pillars
     for i in range(n):
@@ -1910,14 +2040,14 @@ for i, st_ in enumerate(MODEL.get('statues', {}).get('list', [])):
 bm = bmesh.new(); col = bm.loops.layers.color.new('Col')
 r = bmesh.ops.create_cone(bm, cap_ends=True, segments=6, radius1=0.28, radius2=0.18, depth=3.2)
 for v in r['verts']: v.co.z += 1.6
-nt = len(bm.faces)
+wood = set(bm.faces)
 for (dx, dy, dz, rr) in [(0, 0, 4.4, 1.9), (0.9, 0.5, 3.8, 1.4), (-0.8, -0.6, 3.9, 1.5), (0.2, -0.9, 5.2, 1.3), (-0.4, 0.8, 5.0, 1.2)]:
     r = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=rr)
     for v in r['verts']: v.co.x += dx; v.co.y += dy; v.co.z += dz; v.co.x += R.uniform(-.08, .08); v.co.z += R.uniform(-.08, .08)
 for i, fc in enumerate(bm.faces):
-    fc.material_index = 0 if i < nt else 1; fc.smooth = i >= nt
+    fc.material_index = 0 if fc in wood else 1; fc.smooth = fc not in wood
     for lp in fc.loops:
-        if i < nt: lp[col] = (1, 1, 1, 1)
+        if fc in wood: lp[col] = (1, 1, 1, 1)
         else:
             z = lp.vert.co.z; k = 0.55 + 0.45 * min(1, max(0, (z - 2.6) / 3.6)); g = R.uniform(-0.04, 0.04)
             lp[col] = (0.33 * k + g, 0.58 * k + g, 0.25 * k, 1)
@@ -1931,24 +2061,25 @@ def tree_shape(name, trunk, parts):
     bm = bmesh.new(); col = bm.loops.layers.color.new('Col'); rr = random.Random(len(name)); tone = {}
     r = bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=trunk[0], radius2=trunk[0] * 0.55, depth=trunk[1])
     for v in r['verts']: v.co.z += trunk[1] / 2
-    nt = len(bm.faces)
+    wood = set(bm.faces)   # by face, not by position: new faces can take slots freed by the ones before
     for q in parts:
-        n0 = len(bm.faces)
-        if q[0] == 'cone':
-            _, x, y, z0, z1, rad, c = q; k = 9; tip = bm.verts.new((x, y, z1)); low = bm.verts.new((x, y, z0 + (z1 - z0) * 0.12)); a0 = rr.random()
+        before = set(bm.faces)
+        if q[0] in ('cone', 'frond'):   # frond: the same with fewer sides, for palms
+            _, x, y, z0, z1, rad, c = q; k = 9 if q[0] == 'cone' else 4; tip = bm.verts.new((x, y, z1)); low = bm.verts.new((x, y, z0 + (z1 - z0) * 0.12)); a0 = rr.random()
             rim = [bm.verts.new((x + rad * (1 if i % 2 else 0.82) * math.cos(2 * math.pi * i / (2 * k) + a0), y + rad * (1 if i % 2 else 0.82) * math.sin(2 * math.pi * i / (2 * k) + a0), z0 + (0 if i % 2 else 0.16))) for i in range(2 * k)]
             for i in range(2 * k): bm.faces.new((rim[i], rim[(i + 1) % (2 * k)], tip)); bm.faces.new((rim[(i + 1) % (2 * k)], rim[i], low))
         else:
             _, x, y, z, rad, hh, c = q
-            r = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+            r = bmesh.ops.create_icosphere(bm, subdivisions=1 if q[0] == 'lump' else 2, radius=1)
             for v in r['verts']: j = 1 + rr.uniform(-.09, .09); v.co.x = x + v.co.x * rad * j; v.co.y = y + v.co.y * rad * j; v.co.z = z + v.co.z * hh * j
         bm.faces.ensure_lookup_table()
-        for i in range(n0, len(bm.faces)): tone[bm.faces[i]] = (hexc(c), min(v.co.z for v in bm.faces[i].verts))
+        for f in bm.faces:
+            if f not in before: tone[f] = (hexc(c), min(v.co.z for v in f.verts))
     top = max(v.co.z for v in bm.verts)
     for i, fc in enumerate(bm.faces):
-        fc.material_index = 0 if i < nt else 1; fc.smooth = i >= nt
+        fc.material_index = 0 if fc in wood else 1; fc.smooth = fc not in wood
         for lp in fc.loops:
-            if i < nt: lp[col] = (*trunk[2], 1)
+            if fc in wood: lp[col] = (*trunk[2], 1)
             else: k = 0.6 + 0.5 * lp.vert.co.z / top + rr.uniform(-.03, .03); c = tone[fc][0]; lp[col] = (min(1, c[0] * k), min(1, c[1] * k), min(1, c[2] * k), 1)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     for m in (MATS['trunk'], MATS['leaf']): me.materials.append(m)
@@ -1956,6 +2087,11 @@ def tree_shape(name, trunk, parts):
 tree_shape('P_tree_conifer', (0.24, 2.2, (1, 1, 1)), [('cone', 0, 0, 1.2, 4.0, 1.75, '#3f6b45'), ('cone', 0, 0, 2.7, 5.4, 1.4, '#41704a'), ('cone', 0, 0, 4.1, 6.7, 1.0, '#467650'), ('cone', 0, 0, 5.3, 8.0, 0.62, '#4c7d55')])
 tree_shape('P_tree_slim', (0.15, 4.6, (1, 1, 1)), [('ball', 0.1, 0, 4.3, 0.95, 1.7, '#7f9f55'), ('ball', -0.35, 0.3, 5.6, 0.75, 1.35, '#8aa95e'), ('ball', 0.3, -0.3, 6.3, 0.55, 1.1, '#93b266')])
 tree_shape('P_tree_round', (0.2, 2.8, (1, 1, 1)), [('ball', 0, 0, 4.1, 1.75, 1.65, '#5d9146'), ('ball', 0.25, 0.2, 5.0, 1.15, 1.0, '#689d4d')])
+SHAPES = {k for v in LP.values() for k in (v.get('trees') or {})} | set(MODEL.get('woods', {}).get('mix', {}))   # shapes only some parks use
+if 'acacia' in SHAPES: tree_shape('P_tree_acacia', (0.22, 4.4, (1, 1, 1)), [('ball', 0, 0, 5.0, 2.7, .62, '#8a9a4a'), ('ball', 1.3, .7, 4.5, 1.5, .5, '#7f9145'), ('ball', -1.2, -.6, 4.6, 1.4, .5, '#93a352')])
+if 'palm' in SHAPES: tree_shape('P_tree_palm', (0.16, 5.2, (1, 1, 1)), [('frond', .55 * math.cos(i * 1.0472), .55 * math.sin(i * 1.0472), 4.7 - .25 * (i % 2), 5.5, 1.35, ('#5f8f3f', '#6d9d49')[i % 2]) for i in range(6)])
+if 'wood' in SHAPES: tree_shape('P_tree_wood', (0.24, 2.6, (1, 1, 1)), [('lump', 0, 0, 4.1, 2.5, 2.0, '#4c7a38'), ('lump', 1.2, .8, 3.5, 1.6, 1.3, '#567f3c'), ('lump', -1.1, -.7, 4.9, 1.5, 1.2, '#5f8c44')])
+if 'pine' in SHAPES: tree_shape('P_tree_pine', (0.2, 5.4, (1, 1, 1)), [('lump', 0, 0, 5.9, 1.5, 1.2, '#42683a'), ('lump', .5, .3, 7.0, 1.0, .9, '#4d7541')])
 bm = bmesh.new()
 r = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.09, radius2=0.07, depth=4.2)
 for v in r['verts']: v.co.z += 2.1
@@ -1974,7 +2110,7 @@ for me in bpy.data.meshes:
         me.color_attributes.active_color = me.color_attributes[0]; me.color_attributes.render_color_index = 0
 tris = sum(sum(len(p.vertices) - 2 for p in o.data.polygons) for o in bpy.data.objects if o.type == 'MESH')
 print('objects', len(bpy.data.objects), 'buildings', len(CB.objects), 'triangles', tris, 'roofs', STATS, ERR[:3])
-bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('park.blend'), compress=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.abspath('park.blend' if os.path.basename(PARK) == 'epic-universe' else os.path.basename(PARK) + '.blend'), compress=True)
 kw = dict(filepath=os.path.abspath('park.glb'), export_format='GLB', export_extras=True, export_apply=True, export_image_format='JPEG', export_jpeg_quality=82)
 try: bpy.ops.export_scene.gltf(**kw, export_vertex_color='ACTIVE')
 except TypeError: bpy.ops.export_scene.gltf(**kw, export_colors=True)

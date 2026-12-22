@@ -1,0 +1,151 @@
+{
+ "_about": "What belongs to this park in OpenStreetMap, for tools/osm-extract/extract.py. OSM downloads of 2026-12-22 (api.openstreetmap.org), © OpenStreetMap contributors, ODbL.",
+ "geo": {
+  "lat": 28.3585,
+  "lon": -81.59,
+  "x0": -520,
+  "y0": -500
+ },
+ "boundary": "way/297441457",
+ "reach": 45,
+ "nature": 110,
+ "lands": [
+  {
+   "osm": "way/1233295044",
+   "name": "The Oasis"
+  },
+  {
+   "osm": "way/349909173",
+   "name": "Discovery Island"
+  },
+  {
+   "osm": "way/684063888",
+   "name": "Pandora"
+  },
+  {
+   "osm": "way/1232979935",
+   "name": "Africa"
+  },
+  {
+   "osm": "way/1232968199",
+   "name": "Asia"
+  },
+  {
+   "osm": "way/1233295042",
+   "name": "Rafiki's Planet Watch"
+  },
+  {
+   "osm": "way/1232968198",
+   "name": "Under construction",
+   "closed": true
+  }
+ ],
+ "ground": {},
+ "rideTracks": [
+  "Kilimanjaro Safaris"
+ ],
+ "channelWidth": 6,
+ "bridgeWidth": 6,
+ "rename": {
+  "way/325927519": "Creature Comforts",
+  "node/11905254529": "Kali River Rapids lockers",
+  "node/6426891160": "Lockers",
+  "Harambe Theatre": "Harambe Theater",
+  "Theater In The Wild": "Theater in the Wild",
+  "Expedition Everest Legend of the Forbidden Mountain": "Expedition Everest",
+  "way/146269361": "Expedition Everest",
+  "way/146269359": "Expedition Everest station",
+  "way/668089386": "Avatar Flight of Passage"
+ },
+ "parking": {
+  "lots": {
+   "Butterfly Lot": {},
+   "Peacock Lot": {},
+   "Yeti Lot": {},
+   "Giraffe Lot": {},
+   "Dinosaur Lot": {},
+   "Unicorn Lot": {},
+   "Disabled Parking Lot": {
+    "name": "Accessible parking",
+    "set": {
+     "accessible": true
+    }
+   }
+  },
+  "walk": [
+   "-816707562"
+  ]
+ },
+ "openParts": [
+  {
+   "_about": "The theatre of the Finding Nemo show and its walk stay open (reached from Asia); OSM has them inside the closed area.",
+   "box": [
+    738,
+    560,
+    860,
+    690
+   ],
+   "to": "way/1232968199"
+  }
+ ],
+ "boxes": [
+  [
+   440,
+   860,
+   600,
+   1012
+  ]
+ ],
+ "islands": [
+  "323881168",
+  "43657076",
+  "43657077"
+ ],
+ "noLabel": [
+  "Kilimanjaro Safari Cart",
+  "Kali Cart",
+  "Everest Cart",
+  "Africa Hub Cart",
+  "Tree of Life Cart",
+  "Maharajah Kiosk",
+  "Theater in the Wild Cart",
+  "Outpost Cart"
+ ],
+ "drop": [
+  "n3612277561",
+  "r3937134",
+  "w187631601",
+  "n5319961025",
+  "n8632352854"
+ ],
+ "circuits": [
+  {
+   "name": "Expedition Everest",
+   "layer": "1",
+   "ways": [
+    "1228688570",
+    "773718966",
+    "773718967",
+    "187631602",
+    "1228688571",
+    "1228688575",
+    "187631580",
+    "187631574",
+    "957958012",
+    "957958013",
+    "187631578",
+    "187631576",
+    "957958014",
+    "1228688573",
+    "957958010",
+    "1228688572"
+   ]
+  }
+ ],
+ "woods": {
+  "_about": "Illustrative trees inside mapped woods: grid step near walks and away from them, metres.",
+  "near": 38,
+  "step": 6.5,
+  "wideStep": 14
+ }
+}

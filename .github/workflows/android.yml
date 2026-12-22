@@ -5,6 +5,9 @@ name: Android test build
 # - Pushes (to main or a claude/... work branch) also refresh the "android-test" pre-release, so the
 #   newest APK has a fixed download link that opens straight on the phone:
 #   https://github.com/<owner>/<repo>/releases/download/android-test/park-day-map.apk
+# - A branch with a file apps/mobile/preview publishes to the "android-preview" pre-release instead, as a separate app
+#   ("Parkloop Preview", its own id) that installs beside the normal one, so big unfinished work never replaces the build
+#   someone is using in a park. Delete that file to ship the branch as the normal test build.
 
 on:
   push:
@@ -21,10 +24,16 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.channel.outputs.tag }}
     permissions:
       contents: read
     steps:
       - uses: actions/checkout@v6
+
+      - name: Which download this branch refreshes
+        id: channel
+        run: if [ -f apps/mobile/preview ]; then echo "tag=android-preview"; else echo "tag=android-test"; fi >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v6
         with:
@@ -45,10 +54,10 @@ jobs:
       - name: Check the published site matches src/
         run: |
           ./build.sh
-          git diff --exit-code index.html lite.html || { echo "::error::index.html or lite.html is out of date. Run ./build.sh and commit."; exit 1; }
+          git diff --exit-code -- '*.html' || { echo "::error::A built page is out of date. Run ./build.sh and commit."; exit 1; }
 
       - name: Unit tests for the shared core
-        run: node --test tests/test_arview.mjs tests/test_planner.mjs tests/test_setup.mjs tests/test_visits.mjs tests/test_crowd.mjs tests/test_live.mjs tests/test_share.mjs tests/test_alerts.mjs tests/test_names.mjs tests/test_sun.mjs tests/test_sky.mjs tests/test_follow.mjs tests/test_units.mjs tests/test_track.mjs
+        run: node --test tests/test_arview.mjs tests/test_planner.mjs tests/test_setup.mjs tests/test_visits.mjs tests/test_crowd.mjs tests/test_live.mjs tests/test_share.mjs tests/test_alerts.mjs tests/test_names.mjs tests/test_sun.mjs tests/test_sky.mjs tests/test_follow.mjs tests/test_units.mjs tests/test_track.mjs tests/test_passes.mjs
 
       - name: Live card bar rules (plain Java)
         run: |
@@ -65,7 +74,7 @@ jobs:
 
       - name: Build the APK
         working-directory: apps/mobile/android
-        run: ./gradlew assembleDebug -PappVersionCode=${{ github.run_number }} --no-daemon --stacktrace
+        run: ./gradlew assembleDebug -PappVersionCode=${{ github.run_number }} $([ -f ../preview ] && echo -PappPreview) --no-daemon --stacktrace
 
       - name: Name the APK
         run: |
@@ -92,14 +101,16 @@ jobs:
           name: park-day-map-apk-${{ github.run_number }}
           path: out
 
-      - name: Update the android-test pre-release
+      - name: Update the pre-release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.apk.outputs.tag }}
         run: |
           NOTES="Test build ${{ github.run_number }} from ${{ github.ref_name }} at commit ${{ github.sha }}. For sideloading only: signed with a public test key, not for store release."
-          if ! gh release view android-test >/dev/null 2>&1; then
-            gh release create android-test --prerelease --target "${{ github.sha }}" --title "Android test build" --notes "$NOTES"
+          TITLE="Android test build"; if [ "$TAG" = android-preview ]; then TITLE="Android preview build"; NOTES="$NOTES Installs beside the normal app as Parkloop Preview."; fi
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --prerelease --target "${{ github.sha }}" --title "$TITLE" --notes "$NOTES"
           fi
-          gh release upload android-test out/park-day-map.apk --clobber
-          gh release edit android-test --notes "$NOTES"
+          gh release upload "$TAG" out/park-day-map.apk --clobber
+          gh release edit "$TAG" --notes "$NOTES"

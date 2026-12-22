@@ -1,0 +1,151 @@
+{
+ "_about": "The park's hand-made default day: one entry per stop (ids match attractions.json, in walking order), with the texts the stop card shows. type: go arrival, ex/no ride with or without the line-skip pass, show, food. The arrival stop's texts come from park.json arrival. Times are the default plan's; the planner re-times them.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "9:00 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "drr",
+   "time": "10:00 AM",
+   "type": "no",
+   "badge": "No Express",
+   "title": "Dragon Racer's Rally",
+   "short": "Dragon Racer's Rally",
+   "desc": "At opening: through the Chronos gate, past the Luna statue, keep RIGHT through Celestial Park, take the first portal on the right into Isle of Berk, then go LEFT. Regular line. 48 in minimum. Free cubbies for bags.",
+   "cue": "Two tall dragon-riding trainer arms that lift riders up to about 67 feet, on Berk's left side after the rock portal."
+  },
+  {
+   "id": "wing",
+   "time": "10:45 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Hiccup's Wing Gliders",
+   "short": "Wing Gliders",
+   "desc": "Right next door, deeper along Berk's left side. The queue area is by Hiccup's workshop. Lockers at the ride.",
+   "cue": "The family coaster's queue area by Hiccup's workshop, just past Dragon Racer's Rally."
+  },
+  {
+   "id": "fyre",
+   "time": "11:05 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Fyre Drill",
+   "short": "Fyre Drill",
+   "desc": "Down Berk's lagoon path. Water-cannon boats: expect to get wet.",
+   "cue": "Boats on Berk's lagoon with water cannons."
+  },
+  {
+   "id": "show1",
+   "time": "11:25 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Untrainable Dragon",
+   "short": "Untrainable Dragon",
+   "desc": "Theater on Berk's right side, near the portal path. Check today's show times in the Universal app.",
+   "cue": "The large theater building on Berk's right side, along the lagoon path."
+  },
+  {
+   "id": "ministry",
+   "time": "12:15 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Harry Potter and the Battle at the Ministry",
+   "short": "Battle at the Ministry",
+   "desc": "Back out through the Berk portal, right along Celestial Park past Meteor Astropub, then the Paris street portal into Ministry of Magic.",
+   "cue": "Go through the Paris street portal, then follow the signs for the Ministry ride."
+  },
+  {
+   "id": "cirque",
+   "time": "1:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Le Cirque Arcanus",
+   "short": "Le Cirque Arcanus",
+   "desc": "A few steps away in the same Paris street. Check show times in the app.",
+   "cue": "The circus theater in the same Paris street area."
+  },
+  {
+   "id": "lunch",
+   "time": "1:45 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch (Pizza Moon is closest to your next ride)",
+   "short": "Lunch",
+   "desc": "Back through the Ministry portal and around the west side of the Cosmos Fountain. Pizza Moon sits right by the Super Nintendo World warp pipe. Any spot works; the map's Food button shows them all.",
+   "cue": "Pizza Moon, right beside the green warp pipe into Super Nintendo World."
+  },
+  {
+   "id": "mario",
+   "time": "2:30 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Mario Kart: Bowser's Challenge",
+   "short": "Mario Kart",
+   "desc": "Through the green warp pipe into Super Nintendo World. Bowser's castle is the big building. Path inside is approximate.",
+   "cue": "Bowser's castle, the biggest building in Super Nintendo World."
+  },
+  {
+   "id": "mine",
+   "time": "3:00 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Mine-Cart Madness",
+   "short": "Mine-Cart Madness",
+   "desc": "In Donkey Kong Country, at the back of Super Nintendo World.",
+   "cue": "Donkey Kong Country, at the back of Super Nintendo World."
+  },
+  {
+   "id": "yoshi",
+   "time": "3:30 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Yoshi's Adventure",
+   "short": "Yoshi's Adventure",
+   "desc": "Back toward the land's center.",
+   "cue": "Yoshi's ride, toward the middle of Super Nintendo World."
+  },
+  {
+   "id": "monsters",
+   "time": "4:15 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Monsters Unchained: The Frankenstein Experiment",
+   "short": "Monsters Unchained",
+   "desc": "Out the warp pipe, left around Celestial Park to the Dark Universe gate, then through Darkmoor village. Lockers at the ride.",
+   "cue": "Darkmoor village past the Dark Universe gate. Lockers are at the entrance."
+  },
+  {
+   "id": "werewolf",
+   "time": "5:00 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Curse of the Werewolf",
+   "short": "Curse of the Werewolf",
+   "desc": "A short walk within Dark Universe.",
+   "cue": "The coaster inside Dark Universe's village."
+  },
+  {
+   "id": "stardust",
+   "time": "5:45 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Stardust Racers",
+   "short": "Stardust Racers",
+   "desc": "Back through the Dark Universe gate, around the north side of the Cosmos Fountain. The entrance is by Meteor Astropub. Lockers are required: loose items go in them.",
+   "cue": "Meteor Astropub, which sits just outside the entrance, with the giant coaster tracks overhead."
+  },
+  {
+   "id": "carousel",
+   "time": "6:15 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Constellation Carousel",
+   "short": "Carousel",
+   "desc": "Down to the domed carousel on the lake island. After this: re-rides, character meets, shopping and the nighttime show. Check the app for its time.",
+   "cue": "The domed carousel on the island in the lake."
+  }
+ ]
+}

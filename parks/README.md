@@ -1,0 +1,18 @@
+# Park packs
+
+Every park is a folder here; the app, the planner and the 3D generator hold nothing about any one park. Epic Universe came first, so its map files still sit in `src/` and its page is `index.html` + `park.json`. Every other park keeps everything in its pack and gets its own page, `<park-id>.html` + `<park-id>.json`. All pages come from `src/template3d.html`; Home lists every park and opens the right page.
+
+## Adding a park
+
+1. **Map data.** Download the area from OpenStreetMap (`https://api.openstreetmap.org/api/0.6/map?bbox=...`), write `osm.json` (what belongs to the park), then run `python3 tools/osm-extract/extract.py parks/<id> area.osm`. Nothing is drawn that OpenStreetMap doesn't have.
+2. **Pack.** `park.json` (hours, lands, hotels and their early or late hours, arrival, line-skip products, crowd weights, live feed id), `attractions.json`, `dining.json`, `stops.json` (where each stop is) and `steps.json` (its texts). Look up everything that changes and note the source and date.
+3. **Walks.** `cd src && python3 route.py --park=<id>` writes `legs.json`, the default walks on the mapped paths.
+4. **3D model.** `model.json` (heights, colours, roof styles), then `./build.sh model <id>`. No logos, signs, characters or artwork.
+5. `./build.sh`, `python3 tests/model.py parks/<id>`, `node --test tests/test_*.mjs`, and browser tests like `tests/animalkingdom.py` and `tests/twoparks.py`.
+
+## Fields worth knowing
+
+- `lineSkip.products`: passes the visitor can buy. `kind: booked` = a return window per ride (`ahead` = how many can be held at once), `anytime` = one walk-up per ride, `alone` = replaces the others. `scheduleName` is the pass's name in the ThemeParks.wiki schedule, which gives the price for each date and whether any are left. A pack without `products` (Epic Universe) keeps the Express mode.
+- `extraHours`: `rides` or `lands` = what is open then; `match` = the name the schedule uses for these hours.
+- `attractions.json`: `hours` (`from`, `until`, a time or `sunset-55`) for what closes before the park; on the day the live feed's hours win. `times` = usual show times. `liveName` = the feed's name when it differs. `noun` (`trail`, `meet`) and `icon` for what isn't a ride. `pick: false` = not ticked to begin with.
+- `mapLook`: palette and label tweaks for one park's map.

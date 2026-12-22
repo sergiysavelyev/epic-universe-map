@@ -1,0 +1,600 @@
+{
+ "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights are estimates except the two noted in heightsNote. Colours by eye; windows are the shared generic designs. Illustrative style: no logos, signs, characters, carvings or branded detail.",
+ "heightsNote": "Metres. Published: the big mountain is just under 200 ft (60.8 m) and the giant tree 145 ft (44 m). Every other height is an estimate; buildings not listed get one from their footprint area.",
+ "heights": {
+  "Tree of Life": 44,
+  "Expedition Everest": 60.8,
+  "Expedition Everest station": 9,
+  "Avatar Flight of Passage": 20,
+  "Satu'li Canteen": 9,
+  "Harambe Theater": 15,
+  "Theater in the Wild": 16,
+  "Rainforest Cafe": 10,
+  "Tiffins": 8,
+  "Pizzafari": 7.5,
+  "Creature Comforts": 8,
+  "Flame Tree Barbecue": 7,
+  "Yak & Yeti Restaurant": 11,
+  "Kali River Rapids": 9,
+  "Island Mercantile": 9,
+  "Tusker House Restaurant": 9,
+  "Rafiki's Planet Watch": 10,
+  "Conservation Station": 7,
+  "Africa Train Station": 7,
+  "@494,686": 9,
+  "@690,844": 14,
+  "@332,485": 10,
+  "@590,754": 9
+ },
+ "defaultHeights": [
+  [
+   40,
+   3.6
+  ],
+  [
+   120,
+   4.5
+  ],
+  [
+   300,
+   5.5
+  ],
+  [
+   900,
+   7
+  ],
+  [
+   2500,
+   9
+  ],
+  [
+   1000000000000.0,
+   13
+  ]
+ ],
+ "ghost": {
+  "gate": "Portal",
+  "solidGates": [],
+  "firstPoints": [],
+  "unnamedLayer": "2",
+  "solidRefs": []
+ },
+ "style": {
+  "floor": 4.2,
+  "show": 3000,
+  "plinth": 0.6,
+  "coping": 0.35,
+  "parapet": 0.8
+ },
+ "paths": {
+  "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
+  "width": 4.2,
+  "edge": 0.4,
+  "core": "#ecdcc4",
+  "border": "#c9b190"
+ },
+ "tracks": {
+  "_about": "Ride road of the safari trucks and the railway: centre lines OSM, widths estimated.",
+  "road": {
+   "width": 4.6,
+   "edge": 0.7,
+   "core": "#c49a6a",
+   "border": "#a98455"
+  },
+  "rail": {
+   "width": 2.6,
+   "gauge": 0.95,
+   "core": "#c9bfae",
+   "border": "#a59a86",
+   "steel": "#5f6165",
+   "tie": "#7a5f48"
+  }
+ },
+ "lawnTint": [
+  0.86,
+  0.95,
+  0.78
+ ],
+ "greens": {
+  "_about": "Planting by OSM kind: woods, meadow (the savanna's dry grass), marsh, sand. order = drawn later is on top.",
+  "wood": {
+   "order": 0,
+   "tint": [
+    0.62,
+    0.78,
+    0.55
+   ]
+  },
+  "meadow": {
+   "order": 2,
+   "tint": [
+    1.0,
+    0.9,
+    0.58
+   ]
+  },
+  "marsh": {
+   "order": 1,
+   "tint": [
+    0.72,
+    0.84,
+    0.62
+   ]
+  },
+  "sand": {
+   "order": 3,
+   "tint": [
+    1.0,
+    0.9,
+    0.7
+   ],
+   "bare": true
+  }
+ },
+ "woods": {
+  "mix": {
+   "wood": 0.8,
+   "palm": 0.12,
+   "pine": 0.08
+  }
+ },
+ "lands": {
+  "": {
+   "name": "Outside the lands",
+   "wall": "#cfcabd",
+   "roof": "#a9aca6",
+   "trim": "#dedad0",
+   "glass": "#3e4a55",
+   "base": "#b7b1a4",
+   "roofStyle": "flat",
+   "roofMax": 0
+  },
+  "Oasis": {
+   "name": "The Oasis",
+   "wall": "#c9b08a",
+   "roof": "#8f7a4f",
+   "trim": "#6f8f5a",
+   "glass": "#3b372d",
+   "base": "#8a7a62",
+   "roofStyle": "steep",
+   "roofMax": 1800,
+   "roofRise": 4,
+   "roofAlt": "#7f6a45",
+   "roofAltShare": 0.4,
+   "facade": {
+    "cells": [
+     8
+    ],
+    "w": 1.8,
+    "h": 1.9,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9
+   },
+   "groundTint": [
+    0.95,
+    0.88,
+    0.76
+   ],
+   "ground": {
+    "near": 4.5,
+    "wall": 3,
+    "square": 1.5,
+    "water": 0.6,
+    "close": 2
+   },
+   "trees": {
+    "palm": 0.35,
+    "wood": 0.35
+   },
+   "canopy": {
+    "roof": "#b89a68",
+    "trim": "#7c6545",
+    "post": "#6b543b",
+    "postW": 0.35,
+    "h": 5
+   },
+   "lowWall": "#9c8f7a"
+  },
+  "Island": {
+   "name": "Discovery Island",
+   "wall": "#cf9a5b",
+   "roof": "#5f8f86",
+   "trim": "#e4c069",
+   "glass": "#33403c",
+   "base": "#7f6a54",
+   "roofStyle": "steep",
+   "roofMax": 2600,
+   "roofRise": 5,
+   "roofAlt": "#a56f4d",
+   "roofAltShare": 0.45,
+   "wallAlt": "#4f8f93",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     6,
+     8
+    ],
+    "w": 1.8,
+    "h": 2.2,
+    "bay": 4.0,
+    "floor": 4.2,
+    "sill": 0.8,
+    "shop": true
+   },
+   "groundTint": [
+    0.96,
+    0.86,
+    0.72
+   ],
+   "ground": {
+    "near": 4.5,
+    "wall": 3,
+    "square": 1.5,
+    "water": 0.6,
+    "close": 2
+   },
+   "trees": {
+    "palm": 0.2,
+    "wood": 0.4
+   },
+   "canopy": {
+    "roof": "#c98f4a",
+    "trim": "#4f8f93",
+    "post": "#6b543b",
+    "postW": 0.35,
+    "h": 4.6,
+    "rise": 1.2
+   },
+   "lowWall": "#a08c70"
+  },
+  "Pandora": {
+   "name": "Pandora",
+   "wall": "#8d9a94",
+   "roof": "#6f7d78",
+   "trim": "#a9b3a8",
+   "glass": "#2f3f45",
+   "base": "#6a726c",
+   "roofStyle": "lowhip",
+   "roofMax": 2600,
+   "roofAlt": "#7c8a7c",
+   "roofAltShare": 0.4,
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 2.6,
+    "h": 1.4,
+    "bay": 4.6,
+    "floor": 4.4,
+    "sill": 1.2
+   },
+   "showWall": "#7f8f84",
+   "showRoof": "#8c9a8e",
+   "groundTint": [
+    0.86,
+    0.83,
+    0.72
+   ],
+   "ground": {
+    "near": 4.5,
+    "wall": 3,
+    "square": 1.5,
+    "water": 0.6,
+    "canopy": 2,
+    "close": 2
+   },
+   "trees": {
+    "palm": 0.3,
+    "wood": 0.4
+   },
+   "canopy": {
+    "style": "rock",
+    "z": 13,
+    "up": 8,
+    "down": 7,
+    "rock": "#7c8278",
+    "green": "#4f8656",
+    "root": "#6d6a54",
+    "roots": 4
+   },
+   "lowWall": "#7f8576"
+  },
+  "Africa": {
+   "name": "Africa",
+   "wall": "#e2cba6",
+   "roof": "#a5794f",
+   "trim": "#c58f56",
+   "glass": "#3a2f26",
+   "base": "#a98c69",
+   "roofStyle": "steep",
+   "roofMax": 2600,
+   "roofRise": 5,
+   "roofAlt": "#8f8a6a",
+   "roofAltShare": 0.4,
+   "wallAlt": "#d9a77a",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     6,
+     14
+    ],
+    "w": 1.7,
+    "h": 2.3,
+    "bay": 3.8,
+    "floor": 4.0,
+    "sill": 0.8,
+    "shop": true
+   },
+   "showWall": "#cbb48f",
+   "showRoof": "#b6a383",
+   "groundTint": [
+    0.98,
+    0.82,
+    0.64
+   ],
+   "ground": {
+    "near": 4.5,
+    "wall": 3,
+    "square": 1.5,
+    "water": 0.3,
+    "close": 2
+   },
+   "trees": {
+    "acacia": 0.5,
+    "palm": 0.12,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#b08a55",
+    "trim": "#8a6238",
+    "post": "#6d4c2f",
+    "postW": 0.4,
+    "h": 4.6,
+    "rise": 1.6
+   },
+   "lowWall": "#c2a077"
+  },
+  "Asia": {
+   "name": "Asia",
+   "wall": "#c9965f",
+   "roof": "#7a6a58",
+   "trim": "#d8b25c",
+   "glass": "#33291f",
+   "base": "#8a7258",
+   "roofStyle": "steep",
+   "roofMax": 2600,
+   "roofRise": 5.5,
+   "roofAlt": "#5f7f7a",
+   "roofAltShare": 0.3,
+   "wallAlt": "#b8a389",
+   "wallAltShare": 0.45,
+   "facade": {
+    "cells": [
+     13,
+     8
+    ],
+    "w": 1.9,
+    "h": 2.2,
+    "bay": 3.8,
+    "floor": 4.0,
+    "sill": 0.8,
+    "shop": true
+   },
+   "showWall": "#a9a08e",
+   "showRoof": "#9a927f",
+   "groundTint": [
+    0.93,
+    0.82,
+    0.68
+   ],
+   "ground": {
+    "near": 4.5,
+    "wall": 3,
+    "square": 1.5,
+    "water": 0.3,
+    "close": 2
+   },
+   "trees": {
+    "palm": 0.15,
+    "slim": 0.25,
+    "wood": 0.35
+   },
+   "canopy": {
+    "roof": "#8f7450",
+    "trim": "#c9964a",
+    "post": "#5f4732",
+    "postW": 0.4,
+    "h": 4.8,
+    "rise": 1.8
+   },
+   "lowWall": "#a8957a"
+  },
+  "Watch": {
+   "name": "Rafiki's Planet Watch",
+   "wall": "#b9a884",
+   "roof": "#6f8a6a",
+   "trim": "#8f7450",
+   "glass": "#33403c",
+   "base": "#8a7c66",
+   "roofStyle": "steep",
+   "roofMax": 1400,
+   "roofRise": 4,
+   "facade": {
+    "cells": [
+     8
+    ],
+    "w": 2.0,
+    "h": 1.9,
+    "bay": 4.4,
+    "floor": 4.4,
+    "sill": 1.0
+   },
+   "showWall": "#b0b79a",
+   "showRoof": "#93a184",
+   "groundTint": [
+    0.95,
+    0.86,
+    0.72
+   ],
+   "ground": {
+    "near": 4.5,
+    "wall": 3,
+    "square": 1.5,
+    "water": 0.6,
+    "close": 2
+   },
+   "trees": {
+    "pine": 0.25,
+    "wood": 0.45
+   },
+   "canopy": {
+    "roof": "#a98f62",
+    "trim": "#6f8a6a",
+    "post": "#6b543b",
+    "h": 4.4
+   },
+   "lowWall": "#a08c70"
+  },
+  "construction": {
+   "name": "Under construction",
+   "wall": "#c3bcae",
+   "roof": "#a7a49b",
+   "trim": "#cfcabf",
+   "glass": "#4a4f52",
+   "base": "#aaa498",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "showWall": "#b9b3a6",
+   "showRoof": "#a9a59b",
+   "groundTint": [
+    0.8,
+    0.72,
+    0.6
+   ]
+  }
+ },
+ "special": {
+  "Tree of Life": {
+   "_about": "A giant broad tree over its OSM outline. Height 145 ft and trunk about 50 ft wide are published; crown and roots are estimates. A plain tree: nothing is carved in it.",
+   "greatTree": {
+    "at": [
+     459,
+     563
+    ],
+    "h": 44,
+    "trunk": 7.4,
+    "crown": 27,
+    "edge": 3.4,
+    "step": 3.2
+   }
+  },
+  "Expedition Everest": {
+   "_about": "Snow-capped rock massif on the OSM outline; the tallest point is the OSM peak node, its height is published, the side peaks are estimates.",
+   "mountain": {
+    "peaks": [
+     [
+      905,
+      536,
+      60.8,
+      46,
+      1.25
+     ],
+     [
+      888,
+      524,
+      44,
+      34,
+      1.3
+     ],
+     [
+      876,
+      547,
+      34,
+      28,
+      1.3
+     ],
+     [
+      913,
+      519,
+      36,
+      26,
+      1.3
+     ],
+     [
+      897,
+      558,
+      38,
+      30,
+      1.3
+     ],
+     [
+      864,
+      528,
+      20,
+      20,
+      1.2
+     ]
+    ],
+    "edge": 7,
+    "snow": 36,
+    "rough": 2.4,
+    "step": 3.4,
+    "rock": [
+     "#8b7a68",
+     "#7d7269",
+     "#8d8781",
+     "#a39e9a"
+    ],
+    "moss": "#7f8f5c",
+    "mossTop": 13
+   }
+  },
+  "Yak & Yeti Restaurant": {
+   "wall": "#c98f57",
+   "roof": "#7a5f49",
+   "trim": "#e0bd66"
+  },
+  "Rainforest Cafe": {
+   "wall": "#8f9a72",
+   "roof": "#6f8a55",
+   "trim": "#a5825a",
+   "facade": {}
+  },
+  "Avatar Flight of Passage": {
+   "facade": {}
+  },
+  "Satu'li Canteen": {
+   "wall": "#9aa39c",
+   "roof": "#7d8a84",
+   "trim": "#c2c6bb"
+  },
+  "Harambe Theater": {
+   "facade": {},
+   "wall": "#d6b688"
+  },
+  "Theater in the Wild": {
+   "wall": "#b9a27e",
+   "roof": "#7f9080",
+   "roofStyle": "lowhip",
+   "roofMax": 4000
+  },
+  "@230,844": {
+   "_about": "The long mapped roof along the queue: the tallest rock mass of the valley.",
+   "hang": {
+    "z": 15,
+    "up": 11,
+    "down": 7,
+    "roots": 9
+   }
+  },
+  "@336,914": {
+   "hang": {
+    "z": 12,
+    "up": 9,
+    "down": 6,
+    "roots": 5
+   }
+  }
+ }
+}

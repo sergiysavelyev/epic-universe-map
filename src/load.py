@@ -1,3 +1,11 @@
+import os
+def source(park, name):
+    """A park's map file. New parks keep theirs in the pack (map.txt, extra.txt, parking.txt, stops.json, legs.json);
+    the first park's still sit in src/ (data.txt and the same names)."""
+    p = os.path.join(park, 'map.txt' if name == 'data.txt' else name)
+    if os.path.exists(p): return p
+    if os.path.basename(os.path.normpath(park)) != 'epic-universe': raise SystemExit('%s has no %s' % (park, os.path.basename(p)))
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
 def load(path='data.txt'):
     feats=[];pts=[]
     for line in open(path,encoding='utf-8').read().split('\n'):

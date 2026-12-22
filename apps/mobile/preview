@@ -1,0 +1,1 @@
+This branch builds the separate preview app (see .github/workflows/android.yml). Delete this file to ship it as the normal test build.

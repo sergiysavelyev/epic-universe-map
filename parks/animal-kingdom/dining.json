@@ -1,0 +1,329 @@
+{
+ "_about": "Places to eat, located by their OpenStreetMap names. Service types from the park's dining pages and ropedropnews.com's restaurant list (checked 2026-12-22). Meal lengths and lines are estimates.",
+ "services": [
+  {
+   "id": "quick",
+   "label": "Quick service",
+   "hint": "Order at a counter or ahead in the app"
+  },
+  {
+   "id": "table",
+   "label": "Table service",
+   "hint": "Sit-down, reservations recommended"
+  },
+  {
+   "id": "snack",
+   "label": "Snacks",
+   "hint": "Carts and kiosks, little or no seating"
+  },
+  {
+   "id": "bar",
+   "label": "Bars",
+   "hint": "Drinks and light bites"
+  }
+ ],
+ "reservations": {
+  "how": "Book up to 60 days ahead on the Walt Disney World site or in the My Disney Experience app.",
+  "url": "https://disneyworld.disney.go.com/dining/"
+ },
+ "mobileOrder": {
+  "how": "Order in the My Disney Experience app, then tap I'm Here, Prepare My Order when you get there.",
+  "url": "https://disneyworld.disney.go.com/guest-services/mobile-order/"
+ },
+ "places": [
+  {
+   "id": "satuli",
+   "name": "Satu'li Canteen",
+   "osm": "Satu'li Canteen",
+   "land": "pandora",
+   "service": "quick",
+   "food": "Bowls with grains, meat or tofu",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "harambe-market",
+   "name": "Harambe Market",
+   "osm": "Harambe Market",
+   "land": "africa",
+   "service": "quick",
+   "food": "Grilled skewers, bowls and ribs",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "flame-tree",
+   "name": "Flame Tree Barbecue",
+   "osm": "Flame Tree Barbecue",
+   "land": "island",
+   "service": "quick",
+   "food": "Barbecue, with tables by the water",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "pizzafari",
+   "name": "Pizzafari",
+   "osm": "Pizzafari",
+   "land": "island",
+   "service": "quick",
+   "food": "Pizza and salads",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "yak-local",
+   "name": "Yak & Yeti Local Food Cafes",
+   "osm": "Yak & Yeti Local Foods Cafe",
+   "land": "asia",
+   "service": "quick",
+   "food": "Asian dishes",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "kusafiri",
+   "name": "Kusafiri Coffee Shop & Bakery",
+   "osm": "Kusafiri Coffee Shop & Bakery",
+   "land": "africa",
+   "service": "quick",
+   "food": "Coffee, pastries and sandwiches",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 20,
+   "typicalWait": 8,
+   "meal": false
+  },
+  {
+   "id": "tusker",
+   "name": "Tusker House",
+   "osm": "Tusker House Restaurant",
+   "land": "africa",
+   "service": "table",
+   "food": "Character buffet",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 70,
+   "typicalWait": 15
+  },
+  {
+   "id": "tiffins",
+   "name": "Tiffins",
+   "osm": "Tiffins",
+   "land": "island",
+   "service": "table",
+   "food": "Dishes from around the world",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 70,
+   "typicalWait": 15
+  },
+  {
+   "id": "yak-yeti",
+   "name": "Yak & Yeti Restaurant",
+   "osm": "Yak & Yeti Restaurant",
+   "land": "asia",
+   "service": "table",
+   "food": "Asian table service",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 70,
+   "typicalWait": 15
+  },
+  {
+   "id": "rainforest",
+   "name": "Rainforest Cafe",
+   "osm": "Rainforest Cafe",
+   "land": "oasis",
+   "service": "table",
+   "food": "American, just outside the turnstiles",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 70,
+   "typicalWait": 15
+  },
+  {
+   "id": "nomad",
+   "name": "Nomad Lounge",
+   "osm": "Nomad Lounge",
+   "land": "island",
+   "service": "bar",
+   "food": "Small plates and drinks by the water",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 45,
+   "typicalWait": 20
+  },
+  {
+   "id": "dawa",
+   "name": "Dawa Bar",
+   "osm": "Dawa Bar",
+   "land": "africa",
+   "service": "bar",
+   "food": "Drinks beside the village square",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 20,
+   "typicalWait": 8
+  },
+  {
+   "id": "starbucks",
+   "name": "Creature Comforts (Starbucks)",
+   "osm": "Creature Comforts",
+   "land": "island",
+   "service": "snack",
+   "food": "Coffee and pastries",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 10,
+   "typicalWait": 12
+  },
+  {
+   "id": "java",
+   "name": "Isle of Java",
+   "osm": "Isle of Java",
+   "land": "island",
+   "service": "snack",
+   "food": "Coffee and pastries",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "eight-spoon",
+   "name": "Eight Spoon Cafe",
+   "osm": "Eight Spoon Cafe",
+   "land": "island",
+   "service": "snack",
+   "food": "Mac and cheese, snacks",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "crocodile",
+   "name": "Smiling Crocodile",
+   "osm": "Smiling Crocodile",
+   "land": "island",
+   "service": "snack",
+   "food": "Quick bites",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "terra-treats",
+   "name": "Terra Treats",
+   "osm": "Terra Treats",
+   "land": "island",
+   "service": "snack",
+   "food": "Snacks",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "feeding",
+   "name": "The Feeding Ground",
+   "osm": "The Feeding Ground",
+   "land": "island",
+   "service": "snack",
+   "food": "Snacks",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "pongu",
+   "name": "Pongu Pongu",
+   "osm": "Pongu Pongu",
+   "land": "pandora",
+   "service": "snack",
+   "food": "Frozen drinks and pineapple rolls",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "tamu",
+   "name": "Tamu Tamu Refreshments",
+   "osm": "Tamu Tamu Refreshments",
+   "land": "africa",
+   "service": "snack",
+   "food": "Soft serve and frozen treats",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "fruit",
+   "name": "Harambe Fruit Market",
+   "osm": "Harambe Fruit Market",
+   "land": "africa",
+   "service": "snack",
+   "food": "Fruit and drinks",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "thirsty",
+   "name": "Thirsty River Bar & Trek Snacks",
+   "osm": "Thirsty River Bar & Trek Snacks",
+   "land": "asia",
+   "service": "snack",
+   "food": "Drinks and snacks by Everest",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "icecream",
+   "name": "Anandapur Ice Cream Truck",
+   "osm": "Anandapur Royal Ice Cream Truck",
+   "land": "asia",
+   "service": "snack",
+   "food": "Ice cream",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "drinkwallah",
+   "name": "Drinkwallah",
+   "osm": "Drinkwallah",
+   "land": "asia",
+   "service": "snack",
+   "food": "Cold drinks",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  }
+ ]
+}

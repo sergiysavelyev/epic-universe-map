@@ -16,11 +16,14 @@
  *   { id: 'again:<rideId>:<n>', again: rideId }            ride number n (2, 3 or 4) of a chosen ride
  *   { id: 'place:<key>', name, kind, xy: [x, y], min, dining? } any mapped place (a coffee shop, a store)
  *     min = minutes planned there (an estimate), dining = the pack's dining id when the place is one of them
+ * pass = the group's line-skip passes, { on, at } (src/core/passes.js); only for packs with lineSkip.products.
  * stay = where the group is staying (pack.stays option id, null when the pack has none). Some extra hours
  *   (early entry) come with the stay: see stayExtra.
  */
 const PLANSETUP = (function () {
   const VERSION = 1;
+  // line-skip passes (src/core/passes.js), for parks that sell more than one
+  const PASS = typeof PARKPASS !== 'undefined' ? PARKPASS : require('./passes.js');
 
   // "10:00 AM" -> 600
   function toMin(s) {
@@ -60,11 +63,13 @@ const PLANSETUP = (function () {
     return Array.isArray(list) ? [...new Set(list.filter(id => known.has(id)))] : [];
   }
 
-  // Ids a preset picks. rule: { none, intensity: [..], shows: bool, meal: bool }.
+  // Ids a preset picks. rule: { none, intensity: [..], shows: bool, meal: bool, ids: [..] (just these), picks: true (what is ticked to begin with) }.
   function presetIds(pack, presetId, riderIn, needs) {
     const p = (pack.presets || []).find(x => x.id === presetId); const rule = (p && p.rule) || {};
     if (rule.none) return [];
     return pack.attractions.filter(a => {
+      if (rule.ids && !rule.ids.includes(a.id)) return false;
+      if (rule.picks && a.pick === false) return false;
       if (a.kind === 'meal') return rule.meal !== false;
       if (unmet(pack, a, needs)) return false;
       if (a.kind === 'show') return rule.shows !== false;
@@ -89,7 +94,7 @@ const PLANSETUP = (function () {
   }
 
   function defaults(pack) {
-    return { v: VERSION, rides: pack.attractions.map(a => a.id), arrival: pack.arrival.default, riderIn: null, needs: [], food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), stay: defaultStay(pack), adds: [], keep: [], locks: {}, sr: [] };
+    return Object.assign({ v: VERSION, rides: pack.attractions.filter(a => a.pick !== false).map(a => a.id), arrival: pack.arrival.default, riderIn: null, needs: [], food: defaultFood(pack), arriveAt: null, extra: normalizeExtra(pack, null), stay: defaultStay(pack), adds: [], keep: [], locks: {}, sr: [] }, PASS.has(pack) ? { pass: PASS.normalize(pack, null) } : {});
   }
 
   function places(pack) { return (pack.dining && pack.dining.places) || []; }
@@ -166,7 +171,7 @@ const PLANSETUP = (function () {
     const arriveAt = Number.isFinite(saved.arriveAt) && saved.arriveAt >= 0 && saved.arriveAt < 1440 ? Math.round(saved.arriveAt) : null;
     const stay = normalizeStay(pack, saved.stay, arrival, saved.extra);
     const extra = stayExtra(pack, stay, normalizeExtra(pack, saved.extra), false);
-    return { setup: mealFromAdds(pack, { v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra, stay, adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), locks: normalizeLocks(saved.locks), sr: normalizeSr(pack, saved) }), fresh: false };
+    return { setup: mealFromAdds(pack, Object.assign({ v: VERSION, rides, arrival, riderIn, needs: normalizeNeeds(pack, saved.needs), food: normalizeFood(pack, saved.food), arriveAt, extra, stay, adds: normalizeAdds(pack, saved.adds), keep: normalizeKeep(saved.keep), locks: normalizeLocks(saved.locks), sr: normalizeSr(pack, saved) }, PASS.has(pack) ? { pass: PASS.normalize(pack, saved.pass) } : {})), fresh: false };
   }
   // Restaurants live under Meal, not extra stops. Older saves (and shared plans) could hold a restaurant as an
   // extra stop next to an open meal break: when the meal has no place yet, the first such restaurant becomes the
@@ -366,14 +371,15 @@ const PLANSETUP = (function () {
   // Short line for the plan card, e.g. "8 rides, 2 shows, lunch" or "..., dinner at Atlantic 6:00 PM".
   function summary(pack, ids, food, adds) {
     const by = {}; for (const a of pack.attractions) by[a.id] = a;
-    let r = 0, s = 0, m = false;
-    for (const id of ids) { const a = by[id]; if (!a) continue; if (a.kind === 'ride') r++; else if (a.kind === 'show') s++; else if (a.kind === 'meal') m = true; }
+    let r = 0, s = 0, m = false; const other = {};
+    for (const id of ids) { const a = by[id]; if (!a) continue; if (a.noun) other[a.noun] = (other[a.noun] || 0) + 1; else if (a.kind === 'ride') r++; else if (a.kind === 'show') s++; else if (a.kind === 'meal') m = true; }
     const own = (adds || []).filter(x => !x.again || ids.includes(x.again));
     r += own.filter(x => x.again).length;
     const pl = own.filter(x => !x.again);
     const parts = [];
     if (r) parts.push(r + (r === 1 ? ' ride' : ' rides'));
     if (s) parts.push(s + (s === 1 ? ' show' : ' shows'));
+    for (const n in other) parts.push(other[n] + ' ' + n + (other[n] === 1 ? '' : 's'));
     if (m) {
       const ml = meal(pack, food, null); let t = ml.label.toLowerCase();
       if (ml.place) t += ' at ' + (ml.place.short || ml.place.name);
@@ -445,7 +451,9 @@ const PLANSETUP = (function () {
     const op = day.filter(e => e.type === 'OPERATING').map(e => ({ o: localMin(e.openingTime, date), c: localMin(e.closingTime, date) }))
       .filter(x => x.o !== null && x.c !== null && x.c > x.o);
     let h;
-    if (!op.length) h = { open: toMin(ph.open), close: toMin(ph.close), src: ph.date && ph.date === date ? 'posted' : 'typical', early: null };
+    // hours the park has posted for this date (pack hours.dates: [{ from, to, open, close }]), else the usual ones
+    const pd = (ph.dates || []).find(x => x.from <= date && date <= x.to);
+    if (!op.length) h = { open: toMin((pd || ph).open), close: toMin((pd || ph).close), src: pd || (ph.date && ph.date === date) ? 'posted' : 'typical', early: null };
     else {
       const ex = day.filter(e => e.type === 'EXTRA_HOURS').map(e => localMin(e.openingTime, date)).filter(v => v !== null);
       const open = Math.min(...op.map(x => x.o)), close = Math.max(...op.map(x => x.c));
@@ -466,30 +474,53 @@ const PLANSETUP = (function () {
   /* Extra hours a park offers on one date, from the pack's rules and the day's published schedule.
    * pack.extraHours: [{ id, when: 'morning'|'evening', label, who, minutes?, until?, lands?, fromSchedule?, note? }]
    *   morning: the schedule's EXTRA_HOURS before opening, else (unless fromSchedule) `minutes` before opening up to `until`
-   *   evening: only from the schedule: EXTRA_HOURS or TICKETED_EVENT running past closing
+   *   evening: from the schedule: EXTRA_HOURS or TICKETED_EVENT running past closing; before it is loaded, from the
+   *            announced dates in the pack, dates: { 'YYYY-MM-DD': minutes after closing }
+   *   match: the schedule's own name for these hours, when it lists them as events (other events are then left alone)
+   *   lands / rides: the only lands or attractions open then (neither = everything)
    *   expected: true = after `until`, on a date with no published schedule, offer the usual timing as src 'expected'
    * Returns [{ id, when, label, who, lands, note, start, end, src: 'schedule'|'usual'|'expected', ticketed }] */
   function extrasFor(pack, date, day, h) {
     const out = [], rows = (day || []).map(e => ({ t: e.type, d: e.description || '', o: localMin(e.openingTime, date), c: localMin(e.closingTime, date) }))
       .filter(x => x.o !== null && x.c !== null && x.c > x.o);
     for (const x of pack.extraHours || []) {
-      const base = { id: x.id, when: x.when, label: x.label || x.id, who: x.who || '', whoShort: x.whoShort || '', lands: Array.isArray(x.lands) ? x.lands : null, note: x.note || '', ticketed: !!x.ticketed };
+      const base = { id: x.id, when: x.when, label: x.label || x.id, who: x.who || '', whoShort: x.whoShort || '', lands: Array.isArray(x.lands) ? x.lands : null, ...(Array.isArray(x.rides) ? { rides: x.rides } : {}), note: x.note || '', ticketed: !!x.ticketed };
       if (x.when === 'morning') {
-        const ex = rows.filter(r => r.t === 'EXTRA_HOURS' && r.o < h.open);
+        const ex = rows.filter(r => (x.match ? r.d === x.match : r.t === 'EXTRA_HOURS') && r.o < h.open);
         if (ex.length) out.push(Object.assign(base, { start: Math.min(...ex.map(r => r.o)), end: h.open, src: 'schedule' }));
         else if (!x.fromSchedule && Number.isFinite(x.minutes) && (!x.until || date <= x.until)) out.push(Object.assign(base, { start: h.open - x.minutes, end: h.open, src: 'usual' }));
         // past the announced dates, and with no published schedule for the day yet: the usual timing, labelled
         // 'expected' (not announced). A published schedule without it means none that day.
         else if (!x.fromSchedule && x.expected && Number.isFinite(x.minutes) && !rows.some(r => r.t === 'OPERATING')) out.push(Object.assign(base, { start: h.open - x.minutes, end: h.open, src: 'expected' }));
       } else if (x.when === 'evening') {
-        const ex = rows.filter(r => (r.t === 'EXTRA_HOURS' || r.t === 'TICKETED_EVENT') && r.c > h.close);
+        const ex = rows.filter(r => (x.match ? r.d === x.match : r.t === 'EXTRA_HOURS' || r.t === 'TICKETED_EVENT') && r.c > h.close);
         if (ex.length) {
           const r = ex.reduce((a, b) => b.c > a.c ? b : a);
-          out.push(Object.assign(base, { start: Math.max(h.close, r.o), end: r.c, src: 'schedule', ticketed: base.ticketed || r.t === 'TICKETED_EVENT', label: r.d || base.label }));
+          out.push(Object.assign(base, { start: Math.max(h.close, r.o), end: r.c, src: 'schedule', ticketed: base.ticketed || (!x.match && r.t === 'TICKETED_EVENT'), label: x.match ? base.label : r.d || base.label }));
+        } else if (x.dates && Number.isFinite(x.dates[date]) && !rows.some(r => r.t === 'EXTRA_HOURS' || (x.match && r.t === 'OPERATING'))) {
+          out.push(Object.assign(base, { start: h.close, end: h.close + x.dates[date], src: 'posted' }));
         }
       }
     }
     return out;
+  }
+
+  // Is this attraction open during these extra hours (one entry of extrasFor)?
+  function inExtra(x, a) { return (!x.lands || x.lands.includes(a.land)) && (!x.rides || x.rides.includes(a.id)); }
+
+  /* When an attraction runs, for one that doesn't run all day: a.hours = { from?, until? }, each "9:00 AM" or
+   * "sunset+30" / "sunset-15". until = the last entry. sunset = that day's sunset (minute) or null.
+   * Returns { from, until } (null where it follows the park). */
+  function runs(a, sunset) {
+    const at = s => { if (!s) return null; const m = String(s).match(/^sunset([+-]\d+)?$/); return m ? (Number.isFinite(sunset) ? Math.round(sunset + (+m[1] || 0)) : null) : toMin(s); };
+    const h = (a && a.hours) || {}; return { from: at(h.from), until: at(h.until) };
+  }
+  /* A show's usual start times on any date (minutes), or null when the pack has none: a.times = ["10:00 AM", ...], or
+   * a.dark = { after, every }: every so many minutes from `after` minutes past sunset until the park closes. */
+  function usualTimes(a, o) {
+    if (a && Array.isArray(a.times)) return a.times.map(toMin).filter(v => v !== null);
+    if (a && a.dark && Number.isFinite(o.sunset)) { const l = [], e = a.dark.every || 15; for (let t = Math.ceil((o.sunset + (a.dark.after || 0)) / e) * e; t <= o.close - e; t += e) l.push(t); return l; }
+    return null;
   }
 
   /* Where the visitor is staying. pack.stays = { default, options: [{ id, label, hint, extra: [extraHours ids], arrival? }] }
@@ -583,7 +614,7 @@ const PLANSETUP = (function () {
     return { t0, live, late };
   }
 
-  return { VERSION, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, inExtra, runs, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;
