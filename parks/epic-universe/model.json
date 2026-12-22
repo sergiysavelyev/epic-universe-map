@@ -10,7 +10,7 @@
     "Monsters Unchained: The Frankenstein Experiment": 24,
     "The Untrainable Dragon": 18,
     "Universal Helios Grand Hotel": 45,
-    "Mead Hall": 14,
+    "Mead Hall": 11,
     "Chronos Portal": 36,
     "How To Train Your Dragon: Isle of Berk Portal": 14,
     "Dark Universe Portal": 14,
@@ -93,19 +93,31 @@
         1,
         1,
         1
-      ]
+      ],
+      "ground": {
+        "_about": "OpenStreetMap has no surface for most of the land between the mapped walks. Paving is drawn within `near` metres of a mapped walkway, `wall` of a building and around mapped squares; the rest is lawn, as the park's own map shows it. The split is illustrative.",
+        "near": 5.5,
+        "wall": 2.5,
+        "square": 1.5,
+        "water": 2.5,
+        "close": 3
+      },
+      "trees": {
+        "round": 0.35,
+        "slim": 0.12
+      }
     },
     "Berk": {
       "name": "Isle of Berk",
-      "wall": "#a98159",
-      "roof": "#6e8f6c",
-      "trim": "#d8c4a2",
+      "wall": "#8a6547",
+      "roof": "#6f8f4c",
+      "trim": "#5f9a94",
       "glass": "#3b332d",
-      "base": "#7f6a54",
-      "roofStyle": "hip",
-      "roofMax": 2500,
-      "roofAlt": "#8a6a48",
-      "roofAltShare": 0.4,
+      "base": "#5f5146",
+      "roofStyle": "steep",
+      "roofMax": 1200,
+      "roofAlt": "#8f5b44",
+      "roofAltShare": 0.35,
       "facade": {
         "cells": [
           8
@@ -118,9 +130,33 @@
       },
       "groundTint": [
         0.93,
-        0.86,
-        0.74
-      ]
+        0.79,
+        0.68
+      ],
+      "ground": {
+        "near": 12,
+        "wall": 4,
+        "square": 2,
+        "water": 3,
+        "close": 4,
+        "canopy": 7
+      },
+      "_look": "Viking village look from news and owner photos (Dec 2026): log and plank walls, steep shingle roofs in green, brick and moss, arched timber gables with painted barge boards, warm terracotta ground, a tall mossy rock spire over the hall. Colours by eye; generic shapes only.",
+      "wallAlt": "#6f5a48",
+      "wallAltShare": 0.4,
+      "roofRise": 6,
+      "showWall": "#a9bfbd",
+      "showRoof": "#93b0a4",
+      "canopy": {
+        "roof": "#b79a6c",
+        "trim": "#7a5a3c",
+        "post": "#6b4d34",
+        "postW": 0.4
+      },
+      "trees": {
+        "conifer": 0.5,
+        "slim": 0.25
+      }
     },
     "Universe": {
       "name": "Dark Universe",
@@ -172,7 +208,18 @@
           "minL": 7
         }
       },
-      "roofRise": 8
+      "roofRise": 8,
+      "ground": {
+        "near": 9,
+        "wall": 4,
+        "square": 2,
+        "water": 3,
+        "close": 4
+      },
+      "trees": {
+        "slim": 0.3,
+        "conifer": 0.2
+      }
     },
     "World": {
       "name": "Super Nintendo World",
@@ -233,13 +280,23 @@
           "_roof": "Round huts get wide conical thatch roofs (owner's photos); others keep steep roofs.",
           "roofAltShare": 0
         }
-      ]
+      ],
+      "ground": {
+        "near": 9,
+        "wall": 4,
+        "square": 2,
+        "water": 3,
+        "close": 4
+      },
+      "trees": {
+        "round": 0.5
+      }
     },
     "Magic": {
       "name": "Ministry of Magic",
       "wall": "#e2d8c4",
       "roof": "#7f92ab",
-      "trim": "#f0e9dc",
+      "trim": "#e9e2d2",
       "glass": "#36424f",
       "base": "#b9ad98",
       "roofStyle": "mansard",
@@ -258,13 +315,41 @@
         "sill": 0.5,
         "courses": true,
         "shop": true,
-        "showFacade": true
+        "showFacade": true,
+        "houses": {
+          "_about": "Long street fronts are drawn as town houses side by side in different stone tones (illustrative, from the owner's street photos).",
+          "w": 11,
+          "walls": [
+            "#e2d8c4",
+            "#d3cabb",
+            "#ddcdb0",
+            "#cdbfb0",
+            "#dcd9d0",
+            "#c9c4ba"
+          ]
+        }
       },
       "groundTint": [
         0.93,
         0.9,
         0.86
-      ]
+      ],
+      "ground": {
+        "near": 8,
+        "wall": 3.5,
+        "square": 2,
+        "water": 3,
+        "close": 4
+      },
+      "wallAlt": "#cfc6b6",
+      "wallAltShare": 0.4,
+      "roofAlt": "#6f7f95",
+      "roofAltShare": 0.4,
+      "showWall": "#cfc9bd",
+      "showRoof": "#8f9db0",
+      "trees": {
+        "round": 0.4
+      }
     },
     "": {
       "name": "Outside the lands",
@@ -293,11 +378,28 @@
       "roof": "#e9d6a6",
       "trim": "#f6ecd2",
       "tiers": [
-        12,
+        13,
         24
       ],
       "spire": 10,
-      "facade": {}
+      "facade": {},
+      "passage": {
+        "walk": [
+          [
+            628.6,
+            665
+          ],
+          [
+            621.4,
+            657.8
+          ]
+        ],
+        "open": 4.2,
+        "spring": 6.4,
+        "attic": 2.6,
+        "stone": "#d8c08a"
+      },
+      "_about": "Entrance tower: the mapped walk from the turnstiles (OSM footway through 627,663) runs through its ground tier. Arch size, tiers and spire are estimates from photos."
     },
     "Universal Helios Grand Hotel": {
       "domes": [
@@ -835,6 +937,158 @@
       ],
       "vaultColor": "#4f9a92",
       "vaultRib": "#d9c79a"
+    },
+    "Mead Hall": {
+      "_about": "Hall inside a rocky hill with a tall mossy spire (news photos, 2025). Rock bands on the OSM outline; crags = x, y, base radius, top height, lean x, lean y. Spots and heights are estimates.",
+      "strata": {
+        "colors": [
+          "#8f897c",
+          "#857f73",
+          "#989183"
+        ],
+        "band": 2.6,
+        "grass": "#7d9150",
+        "lip": 1.4
+      },
+      "roof": "#7d9150",
+      "trim": "#7d9150",
+      "roofStyle": "flat",
+      "roofAltShare": 0,
+      "wallAltShare": 0,
+      "facade": {},
+      "crags": [
+        [
+          732,
+          478,
+          15,
+          40,
+          1,
+          -1
+        ],
+        [
+          718,
+          474,
+          9,
+          25
+        ],
+        [
+          745,
+          488,
+          9,
+          23
+        ],
+        [
+          728,
+          490,
+          8,
+          20
+        ],
+        [
+          741,
+          468,
+          8,
+          21
+        ],
+        [
+          721,
+          486,
+          7,
+          17
+        ]
+      ],
+      "gables": [
+        [
+          716,
+          470,
+          9,
+          10,
+          5,
+          "#8f5b44",
+          "#4e9a93"
+        ]
+      ],
+      "rock": "#908a7e",
+      "moss": "#7f9450"
+    },
+    "The Untrainable Dragon": {
+      "_about": "Plain show building with the shop gable of Toothless' Treasures at its OSM shop point; gable = x, y, width, height, depth, roof, barge board. Size by eye.",
+      "gables": [
+        [
+          748,
+          584,
+          12,
+          12,
+          6,
+          "#6f9a45",
+          "#b4553a"
+        ],
+        [
+          722,
+          600,
+          14,
+          13,
+          6,
+          "#6f9a45",
+          "#c9a03a"
+        ]
+      ],
+      "gableWood": "#8a6547"
+    },
+    "Spit Fyre Grill": {
+      "gables": [
+        [
+          655,
+          545,
+          13,
+          9,
+          6,
+          "#7d9150",
+          "#b4553a"
+        ]
+      ]
+    },
+    "Hooligan's Grog & Gruel": {
+      "gables": [
+        [
+          668,
+          436,
+          8,
+          8,
+          4,
+          "#7d9150",
+          "#d3a63a"
+        ]
+      ]
+    },
+    "Security Check and Turnstile": {
+      "canopy": {
+        "_about": "Sage-green pavilion roofs and dark green lattice pillars with round lamps (owner's photos). Heights and pillar spots estimated.",
+        "roof": "#8fb096",
+        "trim": "#3f6b59",
+        "post": "#7ba08a",
+        "postW": 0.35,
+        "h": 5.4,
+        "rise": 1.8,
+        "pillars": {
+          "color": "#2f5a4b",
+          "panel": "#e0893a",
+          "w": 0.7,
+          "above": 1.6,
+          "gap": 8,
+          "lamp": "#fff3d6"
+        },
+        "pad": 5
+      }
+    },
+    "Harry Potter and the Battle at the Ministry": {
+      "_about": "The ride's show building is a plain box; only the edges near its entrance door keep the street look (OSM entrance node).",
+      "front": {
+        "near": [
+          426,
+          241
+        ],
+        "r": 18
+      }
     }
   },
   "paths": {
@@ -908,5 +1162,57 @@
         ]
       ]
     }
-  ]
+  ],
+  "lawnTint": [
+    0.96,
+    0.93,
+    0.98
+  ],
+  "statues": {
+    "_about": "Two tall guardian figures standing on rock islets in the lagoon at the OSM artwork points. 40 ft tall per news reports; plain stacked shapes and colours by eye, not a likeness of any character. faces = the point they look at.",
+    "list": [
+      {
+        "at": [
+          633.24,
+          507.72
+        ],
+        "faces": [
+          600,
+          512
+        ],
+        "h": 12,
+        "rock": 4.2,
+        "base": 2.6,
+        "kind": "horned",
+        "colors": [
+          "#8f8b80",
+          "#a8683a",
+          "#a8683a",
+          "#cbb27a",
+          "#46647f"
+        ]
+      },
+      {
+        "at": [
+          630.26,
+          492.95
+        ],
+        "faces": [
+          597,
+          500
+        ],
+        "h": 12,
+        "rock": 4.2,
+        "base": 2.6,
+        "kind": "serpent",
+        "colors": [
+          "#466f92",
+          "#a7a9a3",
+          "#4f7a9c",
+          "#b98a45",
+          "#cbb27a"
+        ]
+      }
+    ]
+  }
 }

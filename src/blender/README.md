@@ -1,6 +1,6 @@
 # 3D park model
 
-`./build.sh model` (needs `pip install bpy pillow`) runs `gen.py` for the park pack and `glb2json.py`, which writes the app's `park.json`. Then run `./build.sh`, `python3 tests/model.py` and the other tests.
+`./build.sh model` (needs `pip install bpy pillow shapely`) runs `gen.py` for the park pack and `glb2json.py`, which writes the app's `park.json`. Then run `./build.sh`, `python3 tests/model.py` and the other tests.
 
 - Footprints: OpenStreetMap only (`parks/<park>/footprints.json`, `src/data.txt`). `tests/model.py` fails if a building moves more than 0.15 m off its OSM ring.
 - Heights, colours, roof styles and window rhythm: `parks/<park>/model.json` (heights estimated; the style is generic and illustrative).
@@ -30,6 +30,8 @@ More specials (December 2026, from the owner's photos): `arch` turns a land gate
 
 `steps` makes a building's roof step down towards its ends (cut lines across the OSM outline, each with a height), with `cope` (coping colour), `glassBays` (x, y, radius of tall glass stretches of the front) and `penthouse` (glazed roof block with a hipped metal roof). `vaults` puts a barrel-vault glass roof on a flat one. Heights and lines are estimates; the outline stays OSM.
 
-Coaster tracks are drawn by the app, not by this script. The pack's `park.json` `coasters` gives a mapped circuit its height profile, colours, supports and trains (`src/core/track.js`, tests in `tests/test_track.mjs`).
+`ground` on a land draws paving only near mapped walks, squares, canopies, buildings and water; the rest of the land's outline is lawn (illustrative, OSM has no surface there). `canopy` on a land or special styles OSM canopies (colours, raised middle, corner `pillars`, paved `pad`), `facade.houses` splits long street fronts into town houses in different stone tones, `passage` opens the ground tier of a stepped tower along a mapped walk, `crags` are rock spires and `gables` arched timber fronts on a building, and `statues` are tall plain-shaped figures at OSM artwork points. `trees` on a land gives the shares of the tree shapes (`conifer`, `slim`, `round`; the rest is the default tree); the app places them on the surveyed tree points.
+
+Coaster tracks are drawn by the app, not by this script. The app joins the OSM pieces of a track into one smooth line with heights from the OSM layers; the pack's `park.json` `coasters` gives a mapped circuit its height profile, colours, supports and trains (`src/core/track.js`, tests in `tests/test_track.mjs`).
 
 Missing OSM water, planting and trees are added to `src/data.txt` with `tools/osm-check/make_nature.py`.

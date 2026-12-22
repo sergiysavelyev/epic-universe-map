@@ -44,3 +44,16 @@ test('every pack profile belongs to a mapped circuit, tops out at the published 
     for (let i = 0; i < lays.length; i++) for (let j = i; j < lays.length; j++) assert.deepEqual(T.clashes(lays[i], lays[j], 2.8, i === j).map(c => [Math.round(c.x), Math.round(c.y), c.za, c.zb]), []);
   }
 });
+test('pieces of one track join into a smooth line and keep their map points', () => {
+  const c = T.chains([{ p: [[0, 0], [50, 0]], z: 4 }, { p: [[100, 1], [51, 0]], z: 15 }, { p: [[100, 0], [150, 0]], z: 4 }], 2.5);
+  assert.equal(c.length, 1); assert.ok(c[0].open); assert.deepEqual(c[0].from.slice().sort(), [0, 1, 2]);
+  assert.deepEqual(c[0].z.map(q => Math.round(q[1] * 10) / 10), [4, 4, 15, 4, 4]);
+  const l = T.layout(c[0].line, c[0].z, null, 4, c[0]).pts; let step = 0; for (let i = 1; i < l.length; i++) step = Math.max(step, Math.abs(l[i].z - l[i - 1].z));
+  assert.ok(step < 2, 'no steps at the joints'); assert.ok(Math.abs(Math.max(...l.map(q => q.z)) - 15) < 0.3);
+});
+test('a loop of pieces closes, and a switch where three tracks meet stays separate tracks', () => {
+  const loop = T.chains([{ p: [[0, 0], [40, 0]], z: 2 }, { p: [[40, 0], [40, 40]], z: 9 }, { p: [[40, 40], [0, 0]], z: 2 }], 2.5);
+  assert.equal(loop.length, 1); assert.equal(loop[0].open, false);
+  const y = T.chains([{ p: [[0, 0], [40, 0]], z: 2 }, { p: [[40, 0], [80, 10]], z: 9 }, { p: [[40, 0], [80, -10]], z: 9 }], 2.5);
+  assert.equal(y.length, 3);
+});

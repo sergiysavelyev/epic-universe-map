@@ -1,6 +1,6 @@
 """Build a park's 3D map model in Blender (headless) and export it as park.glb.
 
-Usage, from src/blender:   python3 gen.py [../../parks/<park-id>]      (needs: pip install bpy)
+Usage, from src/blender:   python3 gen.py [../../parks/<park-id>]      (needs: pip install bpy shapely)
 ./build.sh model runs this, then glb2json.py turns park.glb into the app's park.json.
 
 What comes from where:
@@ -303,10 +303,12 @@ def prism_walls(M, ring, z0, z1, pal, show, bands=True, seed=0, front=None):
     fac = pal.get('facade') or {}
     floors = floors_for(z1, fac) if fac.get('cells') else []
     rows = strata_rows(z0, z1, pal['strata']) if pal.get('strata') else wall_rows(z0, z1, wc, bc, tc, fac, floors, bands)
+    windowed = fac.get('cells') and (not show or fac.get('showFacade'))
+    if show and not front and not windowed and pal.get('showWall') and not pal.get('strata'):   # plain show building
+        sw = hexc(pal['showWall']); rows = wall_rows(z0, z1, sw, mul(sw, 0.9), mul(sw, 1.04), {}, [], bands)
     if front:
         sw = hexc(pal.get('showWall', pal['wall'])); rows_box = wall_rows(z0, z1, sw, mul(sw, 0.9), mul(sw, 1.04), {}, [], bands)
     n = len(ring)
-    windowed = fac.get('cells') and (not show or fac.get('showFacade'))
     if front and len(front) < 3: front = (front[0], front[1], False)
     for i in range(n):
         A, Bp = ring[i], ring[(i + 1) % n]
@@ -321,6 +323,16 @@ def prism_walls(M, ring, z0, z1, pal, show, bands=True, seed=0, front=None):
                 if fac.get('cells') and L > 1.5: add_windows(M, A, Bp, windows_for(L, z1, fac, floors, seed * 1000 + i))
             else:
                 wall(M, A, Bp, z0, z1, openings(L, z1, pal, True) if L > 1.5 else [], rows_box)
+            continue
+        houses = fac.get('houses')
+        if houses and windowed and L > houses['w'] * 1.5:
+            # a long street front drawn as several town houses side by side: each its own wall tone, with a joint between
+            k = max(2, round(L / houses['w'])); r = random.Random(seed * 77 + i); last = None
+            for j in range(k):
+                a, b = ((A[0] + (Bp[0] - A[0]) * t, A[1] + (Bp[1] - A[1]) * t) for t in (j / k, (j + 1) / k))
+                c = r.choice([q for q in houses['walls'] if q != last] or houses['walls']); last = c; hc = hexc(c)
+                wall(M, a, b, z0, z1, [(0, 0.12, ST['plinth'], z1 - 0.5, 0.1, mul(hc, 0.6))] if j else [], wall_rows(z0, z1, hc, bc, tc, fac, floors, bands))
+                f2 = dict(fac, cells=[r.choice(fac['cells'])]); add_windows(M, a, b, windows_for(L / k, z1, f2, floors, seed * 1000 + i * 20 + j))
             continue
         ops = openings(L, z1, pal, show and not windowed) if L > 1.5 else []
         wall(M, A, Bp, z0, z1, ops, rows)
@@ -864,6 +876,87 @@ def vault(M, x0, y0, x1, y1, w, z, rise, col, rib, seg=10, bay=7.0):
     for s, sg in ((0, -1), (L, 1)):
         M.face([P(s, math.pi * k / seg) for k in range(seg + 1)], mul(col, 0.7), (u[0] * sg, u[1] * sg, 0))
 
+def crag(M, x, y, r, z0, z1, rock, moss, seed=1, seg=11, rings=9, lean=(0, 0)):
+    """Tall rocky spire with moss on its lower and gentler parts (pack special crags): a jagged cone that narrows fast,
+    then runs up to a thin point. Generic rockwork; spot, size and height are estimates."""
+    rr = random.Random(seed); pts = []
+    for j in range(rings + 1):
+        t = j / rings; w = r * (0.10 * (1 - t) + 0.90 * (1 - t) ** 2.4) + 0.35 * (1 - t)
+        z = z0 + (z1 - z0) * (t ** 0.92)
+        pts.append([(x + lean[0] * t + w * (1 + rr.uniform(-.24, .24)) * math.cos(2 * math.pi * (k + 0.5 * (j % 2)) / seg), y + lean[1] * t + w * (1 + rr.uniform(-.24, .24)) * math.sin(2 * math.pi * (k + 0.5 * (j % 2)) / seg),
+                     z + (rr.uniform(-.35, .35) * (z1 - z0) / rings if 0 < j < rings else 0)) for k in range(seg)])
+    for j in range(rings):
+        for k in range(seg):
+            k2 = (k + 1) % seg; a, b, c, d = pts[j][k], pts[j][k2], pts[j + 1][k2], pts[j + 1][k]
+            for tri in (((a, b, d), (b, c, d)) if j % 2 == 0 else ((a, b, c), (a, c, d))):
+                m = max(0.0, 0.85 - 1.0 * (j / rings)) * (1 if rr.random() < 0.72 else 0.15) if rr.random() < 0.85 else 0.7
+                M.face(list(tri), mul(mix(rock, moss, min(1, m)), rr.uniform(0.86, 1.1)), None)
+
+def gable(M, x, y, w, h, d, face, pal_):
+    """Arched timber gable at a shop front (pack special gables): a pointed-arch gable end with a coloured barge board,
+    a shingle roof running back into the building and a dark doorway. Generic shape, no carvings or signs."""
+    fx, fy = face; tx, ty = -fy, fx; n = 7
+    prof = [(-w / 2 * (1 - (i / n) ** 1.9), h * i / n) for i in range(n + 1)]   # left edge, bottom to tip
+    P = lambda u, z, e: (x + tx * u + fx * e, y + ty * u + fy * e, max(0.02, z))
+    roofc, barge, wood, door = (hexc(pal_[k]) for k in ('roof', 'barge', 'wood', 'door'))
+    full = prof + [(-u, z) for u, z in prof[-2::-1]]
+    M.face([P(u * 0.93, z * 0.97, 0.25) for u, z in full], wood, (fx, fy, 0))
+    for i in range(1, 5):   # plank joints
+        z = h * 0.16 * i; u = w / 2 * (1 - (z / h) ** 1.9) * 0.9; M.face([P(-u, z, 0.29), P(u, z, 0.29), P(u, z + 0.12, 0.29), P(-u, z + 0.12, 0.29)], mul(wood, 0.7), (fx, fy, 0))
+    dw, dh = min(1.6, w * 0.17), min(3.4, h * 0.42)
+    M.face([P(-dw, 0.02, 0.33), P(dw, 0.02, 0.33), P(dw, dh * 0.75, 0.33), P(0, dh, 0.33), P(-dw, dh * 0.75, 0.33)], door, (fx, fy, 0))
+    for sg in (-1, 1):
+        for i in range(n):
+            (u0, z0), (u1, z1) = prof[i], prof[i + 1]; u0 *= -sg; u1 *= -sg; o = (tx * sg, ty * sg, 0.5)
+            M.face([P(u0, z0, 0.8), P(u1, z1, 0.8), P(u1, z1, -d), P(u0, z0, -d)], mul(roofc, 1.0 if i % 2 else 0.9), o)   # roof
+            iu0, iu1 = u0 * 0.84, u1 * 0.84 if i < n - 1 else 0
+            M.face([P(u0, z0, 0.85), P(u1, z1, 0.85), P(iu1, max(0, z1 - h * 0.09), 0.85), P(iu0, max(0, z0 - h * 0.05), 0.85)], mul(barge, 1.0 if i % 2 else 1.12), (fx, fy, 0))   # barge board
+    c = P(0, h, 0.6); box(M, c[0], c[1], 0.16, 0.16, h - 0.6, h + 1.3, barge)
+
+def giant(M, x, y, rockr, z, h, kind, cols, face):
+    """Tall carved-looking guardian figure on a rock islet (pack statues). Plain stacked shapes only: tapered body with
+    colour bands, a simple head, and either two horns (kind horned) or a long snout and a back fin (kind serpent).
+    Not a likeness of any character. Height from news reports (40 ft), shape and colours by eye."""
+    body, band, head, tip, metal = (hexc(c) for c in cols); a = math.atan2(face[1], face[0]); ca, sa = math.cos(a), math.sin(a)
+    G = lambda f, s: (x + ca * f - sa * s, y + sa * f + ca * s)
+    crag(M, x, y, rockr * 1.15, 0.03, z * 1.9, hexc('#8b8578'), hexc('#7c8f4e'), seed=int(x * 7) % 97, seg=9, rings=3)
+    def drum(prof, col, col2=None, seg=10, off=(0, 0)):
+        cx, cy = G(*off)
+        for i in range(len(prof) - 1):
+            (r0, z0), (r1, z1) = prof[i], prof[i + 1]
+            for k in range(seg):
+                a0, a1 = 2 * math.pi * k / seg + a, 2 * math.pi * (k + 1) / seg + a
+                M.face([(cx + r0 * math.cos(a0), cy + r0 * math.sin(a0), z0), (cx + r0 * math.cos(a1), cy + r0 * math.sin(a1), z0), (cx + r1 * math.cos(a1), cy + r1 * math.sin(a1), z1), (cx + r1 * math.cos(a0), cy + r1 * math.sin(a0), z1)], mul(col2 if col2 and i % 2 else col, 1.0 if k % 2 else 0.92), None)
+    w = h * 0.24
+    if kind == 'horned':
+        drum([(w, z), (w * 1.02, z + h * .12), (w * .98, z + h * .24), (w * .95, z + h * .36)], body, mul(body, 1.12))
+        drum([(w * .95, z + h * .36), (w * .9, z + h * .5), (w * .55, z + h * .62)], band)
+        drum([(w * .55, z + h * .60), (w * .58, z + h * .72), (w * .6, z + h * .74)], head)
+        drum([(w * .64, z + h * .74), (w * .5, z + h * .83), (w * .06, z + h * .9)], metal)
+        for sg in (-1, 1):
+            q = [G(0, sg * w * .5), G(0, sg * w * 1.05), G(0, sg * w * 1.15)]; zs = [z + h * .77, z + h * .82, z + h]
+            for (p0, p1, z0, z1, r0, r1) in ((q[0], q[1], zs[0], zs[1], .42, .34), (q[1], q[2], zs[1], zs[2], .34, .05)): limb(M, (*p0, z0), (*p1, z1), r0, r1, tip)
+            limb(M, (*G(0, sg * w * .9), z + h * .5), (*G(w * .5, sg * w * 1.15), z + h * .26), .55, .5, band)
+        limb(M, (*G(w * .75, w * 1.2), z + h * .2), (*G(w * .75, w * 1.35), z + h * .78), .28, .06, hexc('#c9ccc8'))
+        cx, cy = G(w * 1.0, -w * .75); limb(M, (cx, cy, z + h * .3), (cx + ca * .35, cy + sa * .35, z + h * .3), h * .11, h * .10, metal, seg=10)
+    else:
+        drum([(w * 1.05, z), (w * 1.0, z + h * .15), (w * .82, z + h * .32), (w * .55, z + h * .5), (w * .42, z + h * .66), (w * .46, z + h * .8), (w * .2, z + h * .88)], body, mul(body, 1.15))
+        for i in range(9):   # belly bands
+            z0 = z + h * (.04 + .07 * i); r0 = w * (1.05 - .95 * max(0, (.07 * i - .1))) * 1.0; f_ = max(w * .45, r0) + 0.06
+            M.face([(*G(f_, -w * .34), z0), (*G(f_, w * .34), z0), (*G(f_ - .1, w * .3), z0 + h * .05), (*G(f_ - .1, -w * .3), z0 + h * .05)], band, (ca, sa, 0.2))
+        limb(M, (*G(0, 0), z + h * .79), (*G(w * 1.15, 0), z + h * .81), w * .46, w * .3, head, seg=8); limb(M, (*G(w * .2, 0), z + h * .70), (*G(w * .95, 0), z + h * .70), w * .26, w * .2, tip, seg=8)
+        limb(M, (*G(0, 0), z + h * .86), (*G(-w * .1, 0), z + h), .3, .04, metal)
+        for sg in (-1, 1):   # folded fins on the back
+            M.face([(*G(-w * .5, sg * w * .5), z + h * .2), (*G(-w * 1.5, sg * w * .9), z + h * .3), (*G(-w * 1.3, sg * w * .8), z + h * .62), (*G(-w * .4, sg * w * .3), z + h * .6)], hexc('#8a5a3a'), (-ca * .2 - sa * sg, -sa * .2 + ca * sg, 0))
+            M.face([(*G(-w * .4, sg * w * .3 - .05), z + h * .6), (*G(-w * 1.3, sg * w * .8 - .05), z + h * .62), (*G(-w * 1.5, sg * w * .9 - .05), z + h * .3), (*G(-w * .5, sg * w * .5 - .05), z + h * .2)], hexc('#7a4e32'), (sa * sg, -ca * sg, 0))
+
+def limb(M, p0, p1, r0, r1, col, seg=6):
+    """Tapered round bar between two points."""
+    d = Vector(p1) - Vector(p0); d.normalize(); u = d.orthogonal().normalized(); v = d.cross(u)
+    Q = lambda p, r, k: tuple(Vector(p) + u * (r * math.cos(2 * math.pi * k / seg)) + v * (r * math.sin(2 * math.pi * k / seg)))
+    for k in range(seg): M.face([Q(p0, r0, k), Q(p0, r0, k + 1), Q(p1, r1, k + 1), Q(p1, r1, k)], mul(col, 1.0 if k % 2 else 0.92), None)
+    M.face([Q(p1, r1, k) for k in range(seg)], col, tuple(d))
+
 def rib_dome(M, cx, cy, R, H, glass, rib, base, ribs=16, rings=8, foot=0.6, gm=0, rm=1):
     """Ribbed glass dome standing in a pool (pack special ribDomes): ribs flare out at the foot, glass between them,
     a small lantern and spike on top. Generic shape; size from the OSM ride outline, height estimated."""
@@ -945,7 +1038,8 @@ def building(idx, f, ghost):
         # stepped tower: each tier set back 1 m from the one below (footprint stays the OSM ring)
         levels = [0] + tiers + [h]; cur = ring
         for i in range(len(levels) - 1):
-            prism_walls(M, cur, levels[i], levels[i + 1], pal, i == 0, bands=(i == 0))
+            if i == 0 and SP[name].get('passage'): arch_gate(M, cur, levels[1], SP[name]['passage'], pal)   # walk-through ground tier
+            else: prism_walls(M, cur, levels[i], levels[i + 1], pal, i == 0, bands=(i == 0))
             tmp = bmesh.new(); top = tmp.faces.new([tmp.verts.new((x, y, levels[i + 1])) for x, y in cur]); tmp.normal_update()
             if i < len(levels) - 2:
                 r = bmesh.ops.inset_region(tmp, faces=[top], thickness=1.0, depth=0, use_even_offset=True, use_boundary=True)
@@ -978,7 +1072,7 @@ def building(idx, f, ghost):
         prism_walls(M, ring, 0.0, h, pal, show, seed=idx + 1, front=(B(*fr['near']), fr['r'], fr.get('crenels', False)) if fr else None)
         style = pal.get('roofStyle', 'flat')
         if a > pal.get('roofMax', 0): style = 'flat'
-        rp = dict(pal, roof=pal['showRoof']) if (show and pal.get('showRoof')) else pal
+        rp = dict(pal, roof=pal['showRoof'], wall=pal.get('showWall', pal['wall'])) if (show and pal.get('showRoof')) else pal
         roof(M, ring, h, style, a, rp, conv)
     sp = SP.get(name, {})
     def spot(q, what):
@@ -992,6 +1086,18 @@ def building(idx, f, ghost):
         x, y = spot(ph, 'penthouse'); an = math.radians(ph[5]); z0 = top_at((x, y)) - 0.6; u = (math.cos(an), math.sin(an)); sq = rect_poly((x, y), u, ph[2] / 2, ph[3] / 2)
         prism_walls(M, sq, z0, z0 + ph[4], dict(pal, wall=sp.get('penthouseWall', '#4d6a6c'), base=pal['trim'], facade=None), False, bands=False, seed=idx)
         hiproof(M, (x, y), u, ph[2] / 2 + 0.8, ph[3] / 2 + 0.8, z0 + ph[4], 1.6, hexc(sp.get('domeColor', '#c98b46')))
+    for i, cg in enumerate(sp.get('crags', [])):   # x, y, base radius, top height, lean x, lean y
+        x, y = spot(cg, 'crag'); crag(M, x, y, cg[2], h - 1.0, cg[3], hexc(sp.get('rock', '#8f8a7e')), hexc(sp.get('moss', '#7f9450')), seed=idx * 10 + i, lean=(cg[4], -cg[5]) if len(cg) > 5 else (0, 0))
+    for gb in sp.get('gables', []):   # x, y (near the front), width, height, depth, [roof, barge]; snapped to the nearest wall
+        q = B(gb[0], gb[1]); best = None
+        for i in range(len(ring)):
+            A, Bp = ring[i], ring[(i + 1) % len(ring)]; L_ = math.dist(A, Bp)
+            if L_ < gb[2] * 0.6: continue
+            t = max(gb[2] * .5 if L_ > gb[2] else L_ / 2, min(L_ - gb[2] * .5 if L_ > gb[2] else L_ / 2, ((q[0] - A[0]) * (Bp[0] - A[0]) + (q[1] - A[1]) * (Bp[1] - A[1])) / L_))
+            c = (A[0] + (Bp[0] - A[0]) * t / L_, A[1] + (Bp[1] - A[1]) * t / L_); dd = math.dist(c, q)
+            if best is None or dd < best[0]: best = (dd, c, ((Bp[1] - A[1]) / L_, -(Bp[0] - A[0]) / L_))
+        if best is None: raise SystemExit(f'model.json special {name!r}: no wall for a gable at {gb[:2]}')
+        gable(M, best[1][0], best[1][1], gb[2], gb[3], gb[4], best[2], {'roof': gb[5], 'barge': gb[6], 'wood': sp.get('gableWood', pal['wall']), 'door': '#2f2620'})
     for vt in sp.get('vaults', []):   # x0, y0, x1, y1, width, rise
         for q in (vt[:2], vt[2:4]): spot(q, 'vault')
         vault(M, *vt[:5], h - 0.7, vt[5], hexc(sp.get('vaultColor', '#5fa39a')), hexc(sp.get('vaultRib', '#e9e2d0')))
@@ -1123,9 +1229,72 @@ def flat_polys(name, polys, z, m, uvscale=8.0, c=CG, extrude=0.0, tint=None, edg
 xs = [v[0] for l in LANDS for v in l['p']]; ys = [v[1] for l in LANDS for v in l['p']]
 pad = 120
 flat_polys('G_base', [[(min(xs) - pad, min(ys) - pad), (max(xs) + pad, min(ys) - pad), (max(xs) + pad, max(ys) + pad), (min(xs) - pad, max(ys) + pad)]], -0.05, MATS['ground'], 16)
+def paved_part(ring, gd):
+    """The paved part of a land (pack ground): within `near` metres of a mapped walkway, `square` of a mapped paved area,
+    `canopy` of a canopy, `wall` of a building and `edge` of water, inside the land's OSM outline, with small slivers closed. Needs shapely."""
+    from shapely.geometry import Polygon, LineString
+    from shapely.ops import unary_union
+    land = Polygon(ring).buffer(0); near = gd.get('near', 5); out = []
+    box_ = land.buffer(30)
+    for f in F:
+        q = f['p']
+        if f['k'] in ('F', 'ST') and len(q) > 1: g_ = LineString(q).buffer(near, 6)
+        elif f['k'] == 'FA' and len(q) > 2: g_ = Polygon(q).buffer(0).buffer(gd.get('square', 1), 4)
+        elif f['k'] == 'B' and len(q) > 2: g_ = Polygon(q).buffer(0).buffer(gd.get('wall', 3), 2)
+        elif f['k'] == 'R' and len(q) > 3: g_ = Polygon(q).buffer(0).buffer(gd.get('canopy', 4), 3)
+        elif f['k'] == 'W' and len(q) > 2: g_ = Polygon(q).buffer(0).buffer(gd.get('water', 0.8), 3)
+        else: continue
+        if g_.intersects(box_): out.append(g_)
+    for pz in MODEL.get('plazas', []): out.append(Polygon(pz['pts']).buffer(0).buffer(1))
+    for a in gd.get('extra', []): out.append(Polygon(a).buffer(0))   # paved areas the owner's photos show (estimated)
+    if paved: land = land.difference(unary_union([Polygon(q).buffer(0) for q in paved]))   # already paved by a land drawn before
+    c = gd.get('close', 3); g_ = unary_union(out).buffer(c, 4).buffer(-2 * c, 4).buffer(c, 4).intersection(land)
+    return pieces(g_, gd.get('min', 40))
+
+def pieces(g_, least):
+    """Simple rings (no holes) covering a shapely shape: shapes with holes are cut in two at a hole until none are left."""
+    from shapely.geometry import box as sbox
+    out = []; todo = list(getattr(g_, 'geoms', [g_]))
+    while todo:
+        a = todo.pop()
+        if a.geom_type != 'Polygon' or a.area < 0.5: continue
+        holes = [i for i in a.interiors if abs(ring_area(i.coords)) >= least]
+        if not holes:
+            r_ = [tuple(q) for q in a.exterior.simplify(0.15).coords][:-1]
+            if len(r_) > 2: out.append(r_)
+            continue
+        x0, y0, x1, y1 = a.bounds; xs_ = [q[0] for q in holes[0].coords]; m = (min(xs_) + max(xs_)) / 2
+        for bx in (sbox(x0 - 1, y0 - 1, m, y1 + 1), sbox(m, y0 - 1, x1 + 1, y1 + 1)):
+            c = a.intersection(bx); todo += list(getattr(c, 'geoms', [c]))
+    return out
+
+def ring_area(c): return sum(c[i - 1][0] * c[i][1] - c[i][0] * c[i - 1][1] for i in range(1, len(c))) / 2
+
+def lawn_part(rings, paved):
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    # land outlines overlap a little, so all lawns are merged first (no two surfaces at the same height)
+    U = lambda rs: unary_union([Polygon(q).buffer(0) for q in rs])
+    return pieces(U(rings).difference(U(paved)), 0.5)
+
+lawn = []; paved = []
 for l in LANDS:
     k = l['n'].split(' ')[-1]
+    gd = (LP.get(k) or {}).get('ground')
+    if gd:   # paving only near mapped walks, squares and buildings; the rest of the land's outline is lawn (illustrative)
+        pv = paved_part(l['p'], gd)
+        flat_polys('G_land_' + k, pv, 0.0, MATS['pave'], 8, tint=tuple(LP[k].get('groundTint', (1, 1, 1))))
+        lawn.append(l['p']); paved += pv; continue
     flat_polys('G_land_' + k, [l['p']], 0.0, MATS['pave'], 8, tint=tuple((LP.get(k) or {}).get('groundTint', (1, 1, 1))))
+pads = []
+for f in F:   # paved ground under and just around a canopy whose pack style asks for it (illustrative)
+    if f['k'] != 'R' or len(f['p']) < 4: continue
+    pd = (palette(landkey(*f['p'][0]), f['n']).get('canopy') or {}).get('pad')
+    if pd:
+        from shapely.geometry import Polygon
+        pads += pieces(Polygon(f['p']).buffer(0).buffer(pd, 4), 1)
+if pads: flat_polys('G_landpad', pads, 0.005, MATS['pave'], 8)
+if lawn: flat_polys('G_landlawn', lawn_part(lawn, paved), 0.0, MATS['grass'], 10, tint=tuple(MODEL.get('lawnTint', (0.95, 0.97, 0.92))))
 flat_polys('G_grass', [f['p'] for f in F if f['k'] == 'G'], 0.03, MATS['grass'], 10)
 flat_polys('G_water', [f['p'] for f in F if f['k'] == 'W'], 0.015, MATS['water'], 20)
 # pack plazas: paved ground between mapped footways that OSM has no area for; corners are OSM footway nodes and building corners
@@ -1164,31 +1333,17 @@ def path_net(lines, w, edge, z, name, m):
     # the pave texture is cream; colours here tint it toward the path tones
     # base: the path tile's own colour
     base = hexc('#f4f1ea'); kc = tuple(min(1.0, core[i] / base[i]) for i in range(3)); kb = tuple(min(1.0, bord[i] / base[i]) for i in range(3))
-    def strip(q, hw, zz, k):
-        for i in range(len(q) - 1):
-            a, b = q[i], q[i + 1]; L = math.dist(a, b)
-            if L < 0.05: continue
-            nx, ny = -(b[1] - a[1]) / L * hw, (b[0] - a[0]) / L * hw
-            vs = [bm.verts.new(v) for v in ((a[0] - nx, a[1] - ny, zz), (b[0] - nx, b[1] - ny, zz), (b[0] + nx, b[1] + ny, zz), (a[0] + nx, a[1] + ny, zz))]
-            try: fc = bm.faces.new(vs)
-            except ValueError: fc = None
-            if fc: FC[fc] = k
-        for i, v in enumerate(q):
-            if 0 < i < len(q) - 1:
-                a, b = q[i - 1], q[i + 1]
-                t1 = math.atan2(v[1] - a[1], v[0] - a[0]); t2 = math.atan2(b[1] - v[1], b[0] - v[0])
-                if abs((t2 - t1 + math.pi) % (2 * math.pi) - math.pi) < 0.26: continue   # straight joint: no cap needed
-            seg = 8
-            vs = [bm.verts.new((v[0] + hw * math.cos(2 * math.pi * s / seg), v[1] + hw * math.sin(2 * math.pi * s / seg), zz)) for s in range(seg)]
-            try: FC[bm.faces.new(vs)] = k
-            except ValueError: pass
-    FC = {}
-    qs = []
+    from shapely.geometry import LineString
+    from shapely.ops import unary_union
+    FC = {}; qs = []
     for p in lines:
         p = clean_line(p, 0.2)
-        if len(p) >= 2: qs.append([B(*v) for v in p])
-    for q in qs: strip(q, w / 2 + edge, z, kb)
-    for q in qs: strip(q, w / 2, z + 0.02, kc)
+        if len(p) >= 2: qs.append(LineString([B(*v) for v in p]))
+    # one merged outline per layer: clean junctions and far fewer triangles than a strip per walk
+    for hw, zz, k in ((w / 2 + edge, z, kb), (w / 2, z + 0.02, kc)):
+        for ring in pieces(unary_union([q.buffer(hw, 3) for q in qs]), 0.5):
+            try: FC[bm.faces.new([bm.verts.new((x, y, zz)) for x, y in ccw(ring)])] = k
+            except ValueError: pass
     for fc in bm.faces:
         k = FC.get(fc, (1, 1, 1))
         for lp in fc.loops: lp[uv].uv = (lp.vert.co.x / 6, lp.vert.co.y / 6); lp[col] = (k[0], k[1], k[2], 1)
@@ -1211,29 +1366,38 @@ for f in F:
             x, y = B(d[0], d[1]); rib_dome(M, x, y, d[2], d[3], hexc(sp_.get('glass', '#5a7fd0')), hexc(sp_.get('rib', '#c9a24a')), hexc(sp_.get('base', '#f1ece2')), ribs=d[4] if len(d) > 4 else 16)
         M.finish('R_carousel', [MATS['MAT_dome'], MATS['MAT_building']], {'nm': f['n']}, CB, ao=False)
         continue
-    if f['n'] == 'Constellation Carousel':
-        rad = max(math.dist((cx, cy), v) for v in p) * 0.62
-        bm = bmesh.new(); bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=12, radius=rad)
-        for v in list(bm.verts):
-            if v.co.z < 0: v.co.z = 0
-        for v in bm.verts: v.co.z = v.co.z * 0.7 + 7; v.co.x += cx; v.co.y += cy
-        M = Mesh(); M.bm = bm
-        for fc in bm.faces:
-            zc = sum(v.co.z for v in fc.verts) / len(fc.verts); fc.smooth = True
-            M.col[fc] = mix(hexc('#c9d3dc'), hexc('#d9c49a'), max(0.0, (zc - 7 - rad * 0.55) / (rad * 0.2)) if zc > 7 + rad * 0.55 else 0.0)
-        M.finish('R_carousel', [MATS['MAT_dome']], {'nm': 'Constellation Carousel'}, CB, ao=False, uvs=6)
-        M = Mesh(); seg = 32
-        ring = [(cx + rad * 0.95 * math.cos(2 * math.pi * s / seg), cy + rad * 0.95 * math.sin(2 * math.pi * s / seg)) for s in range(seg)]
-        for i in range(seg):
-            wall(M, ring[i], ring[(i + 1) % seg], 0, 7, [], [(0, 0.6, hexc('#cfc6b6')), (0.6, 6.4, hexc('#f4efe5')), (6.4, 7, hexc('#d9c49a'))])
-        M.finish('R_carousel_base', [MATS['MAT_building']], {}, CB)
-        continue
-    M = Mesh()
-    # canopy slab: 0.4 m deck at 5.6-6.0 m with a trim fascia
+    M = Mesh(); cn = pal.get('canopy') or {}; zc = cn.get('h', 6.0); fas = hexc(cn['trim']) if 'trim' in cn else tc
+    # canopy: 0.4 m deck with a trim fascia; pack canopy can colour it, raise its middle (rise) and add corner pillars
     for i in range(n):
-        wall(M, p[i], p[(i + 1) % n], 5.6, 6.0, [], [(5.6, 6.0, tc)])
-    M.face([(x, y, 6.0) for x, y in p], mix(hexc('#f4f1ea'), rc, 0.15), (0, 0, 1))
-    M.face([(x, y, 5.6) for x, y in p], mul(hexc('#f4f1ea'), 0.82), (0, 0, -1))
+        wall(M, p[i], p[(i + 1) % n], zc - 0.4, zc, [], [(zc - 0.4, zc, fas)])
+    top = hexc(cn['roof']) if 'roof' in cn else mix(hexc('#f4f1ea'), rc, 0.15); k_ = 0.42; rise = cn.get('rise', 0)
+    if rise:
+        inn = [(cx + (x - cx) * k_, cy + (y - cy) * k_) for x, y in p]
+        for i in range(n):
+            j = (i + 1) % n; M.face([(*p[i], zc), (*p[j], zc), (*inn[j], zc + rise), (*inn[i], zc + rise)], mul(top, (1.0, 0.93, 0.97)[i % 3]), (0, 0, 1))
+        M.face([(x, y, zc + rise) for x, y in inn], mul(top, 1.05), (0, 0, 1))
+    else: M.face([(x, y, zc) for x, y in p], top, (0, 0, 1))
+    M.face([(x, y, zc - 0.4) for x, y in p], mul(top, 0.82), (0, 0, -1))
+    pil = cn.get('pillars')
+    if pil:   # square pillars with a lattice panel and a round lamp, where the outline turns (from the owner's photos; spots estimated)
+        last = None
+        for i in range(n):
+            a0, a1, a2 = p[i - 1], p[i], p[(i + 1) % n]
+            if min(math.dist(a0, a1), math.dist(a1, a2)) < 3 or (last and math.dist(last, a1) < pil.get('gap', 9)): continue
+            last = a1; x, y = a1; w_ = pil.get('w', 0.7); ang = math.atan2(a2[1] - a1[1], a2[0] - a1[0]); ht = zc + pil.get('above', 1.6)
+            box(M, x, y, w_ + 0.15, w_ + 0.15, 0, 0.9, hexc(pil.get('base', '#b9b2a4')), ang)
+            box(M, x, y, w_, w_, 0.9, ht, hexc(pil['color']), ang); box(M, x, y, w_ + 0.2, w_ + 0.2, ht, ht + 0.25, mul(hexc(pil['color']), 0.85), ang)
+            pc = hexc(pil.get('panel', '#e08a3c')); dk = mul(hexc(pil['color']), 0.7); ca, sa = math.cos(ang), math.sin(ang)
+            for q_ in range(4):
+                fx, fy = ((ca, sa), (-sa, ca), (-ca, -sa), (sa, -ca))[q_]; tx, ty = -fy, fx; e_ = w_ + 0.03; hw_ = w_ * 0.62
+                Q = lambda u, z, e=0.0: (x + fx * (e_ + e) + tx * u, y + fy * (e_ + e) + ty * u, z)
+                M.face([Q(-hw_, 1.3), Q(hw_, 1.3), Q(hw_, ht - 0.4), Q(-hw_, ht - 0.4)], pc, (fx, fy, 0))
+                m_ = max(2, round((ht - 1.7) / (2 * hw_)))
+                for t in range(m_):
+                    z0_ = 1.3 + (ht - 1.7) * t / m_; z1_ = 1.3 + (ht - 1.7) * (t + 1) / m_; b_ = 0.09
+                    M.face([Q(-hw_, z0_, .02), Q(-hw_, z0_ + 2 * b_, .02), Q(hw_, z1_, .02), Q(hw_, z1_ - 2 * b_, .02)], dk, (fx, fy, 0))
+                    M.face([Q(hw_, z0_, .02), Q(hw_, z0_ + 2 * b_, .02), Q(-hw_, z1_, .02), Q(-hw_, z1_ - 2 * b_, .02)], dk, (fx, fy, 0))
+            bush(M, x, y, ht + 0.25, 0.38, hexc(pil.get('lamp', '#fff3d6')), seg=6, rings=4)
     # slim posts on a regular 6 m grid inside the canopy (layout illustrative)
     xs2 = [v[0] for v in p]; ys2 = [v[1] for v in p]; posts = []
     gx = min(xs2) + 1.5
@@ -1245,9 +1409,15 @@ for f in F:
         gx += 6.0
     if not posts: posts = [(cx, cy)]
     for (x, y) in posts:
-        s = 0.12; sq = [(x - s, y - s), (x + s, y - s), (x + s, y + s), (x - s, y + s)]
-        for i in range(4): wall(M, sq[i], sq[(i + 1) % 4], 0, 5.6, [], [(0, 5.6, hexc('#8d9096'))])
+        s = cn.get('postW', 0.24) / 2; sq = [(x - s, y - s), (x + s, y - s), (x + s, y + s), (x - s, y + s)]
+        for i in range(4): wall(M, sq[i], sq[(i + 1) % 4], 0, zc - 0.4, [], [(0, zc - 0.4, hexc(cn.get('post', '#8d9096')))])
     M.finish(f"R_{f['n'] or 'canopy'}", [MATS['MAT_building']], {'nm': f['n']}, CB)
+
+# ---------- tall figures at surveyed artwork points (pack statues)
+for i, st_ in enumerate(MODEL.get('statues', {}).get('list', [])):
+    M = Mesh(); x, y = B(*st_['at']); fx, fy = B(*st_['faces']); d_ = math.dist((fx, fy), (x, y))
+    giant(M, x, y, st_.get('rock', 4), st_.get('base', 2.5), st_['h'], st_['kind'], st_['colors'], ((fx - x) / d_, (fy - y) / d_))
+    M.finish(f'R_statue{i}', [MATS['MAT_building']], {'nm': ''}, CB)
 
 # ---------- prototypes the app instances: tree and lamp
 bm = bmesh.new(); col = bm.loops.layers.color.new('Col')
@@ -1267,6 +1437,38 @@ for i, fc in enumerate(bm.faces):
 me = bpy.data.meshes.new('P_tree'); bm.to_mesh(me); bm.free()
 for m in (MATS['trunk'], MATS['leaf']): me.materials.append(m)
 ob = bpy.data.objects.new('P_tree', me); CP.objects.link(ob); ob['proto'] = 1
+
+def tree_shape(name, trunk, parts):
+    """Another tree shape for the app (pack lands.<land>.trees picks shares): trunk (radius, height, tint) and parts,
+    cones ('cone', x, y, z0, z1, radius) or lumps ('ball', x, y, z, radius, height), each with a leaf colour."""
+    bm = bmesh.new(); col = bm.loops.layers.color.new('Col'); rr = random.Random(len(name)); tone = {}
+    r = bmesh.ops.create_cone(bm, cap_ends=True, segments=5, radius1=trunk[0], radius2=trunk[0] * 0.55, depth=trunk[1])
+    for v in r['verts']: v.co.z += trunk[1] / 2
+    nt = len(bm.faces)
+    for q in parts:
+        n0 = len(bm.faces)
+        if q[0] == 'cone':
+            _, x, y, z0, z1, rad, c = q; k = 9; tip = bm.verts.new((x, y, z1)); low = bm.verts.new((x, y, z0 + (z1 - z0) * 0.12)); a0 = rr.random()
+            rim = [bm.verts.new((x + rad * (1 if i % 2 else 0.82) * math.cos(2 * math.pi * i / (2 * k) + a0), y + rad * (1 if i % 2 else 0.82) * math.sin(2 * math.pi * i / (2 * k) + a0), z0 + (0 if i % 2 else 0.16))) for i in range(2 * k)]
+            for i in range(2 * k): bm.faces.new((rim[i], rim[(i + 1) % (2 * k)], tip)); bm.faces.new((rim[(i + 1) % (2 * k)], rim[i], low))
+        else:
+            _, x, y, z, rad, hh, c = q
+            r = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)
+            for v in r['verts']: j = 1 + rr.uniform(-.09, .09); v.co.x = x + v.co.x * rad * j; v.co.y = y + v.co.y * rad * j; v.co.z = z + v.co.z * hh * j
+        bm.faces.ensure_lookup_table()
+        for i in range(n0, len(bm.faces)): tone[bm.faces[i]] = (hexc(c), min(v.co.z for v in bm.faces[i].verts))
+    top = max(v.co.z for v in bm.verts)
+    for i, fc in enumerate(bm.faces):
+        fc.material_index = 0 if i < nt else 1; fc.smooth = i >= nt
+        for lp in fc.loops:
+            if i < nt: lp[col] = (*trunk[2], 1)
+            else: k = 0.6 + 0.5 * lp.vert.co.z / top + rr.uniform(-.03, .03); c = tone[fc][0]; lp[col] = (min(1, c[0] * k), min(1, c[1] * k), min(1, c[2] * k), 1)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    for m in (MATS['trunk'], MATS['leaf']): me.materials.append(m)
+    ob = bpy.data.objects.new(name, me); CP.objects.link(ob); ob['proto'] = 1
+tree_shape('P_tree_conifer', (0.24, 2.2, (1, 1, 1)), [('cone', 0, 0, 1.2, 4.0, 1.75, '#3f6b45'), ('cone', 0, 0, 2.7, 5.4, 1.4, '#41704a'), ('cone', 0, 0, 4.1, 6.7, 1.0, '#467650'), ('cone', 0, 0, 5.3, 8.0, 0.62, '#4c7d55')])
+tree_shape('P_tree_slim', (0.15, 4.6, (1, 1, 1)), [('ball', 0.1, 0, 4.3, 0.95, 1.7, '#7f9f55'), ('ball', -0.35, 0.3, 5.6, 0.75, 1.35, '#8aa95e'), ('ball', 0.3, -0.3, 6.3, 0.55, 1.1, '#93b266')])
+tree_shape('P_tree_round', (0.2, 2.8, (1, 1, 1)), [('ball', 0, 0, 4.1, 1.75, 1.65, '#5d9146'), ('ball', 0.25, 0.2, 5.0, 1.15, 1.0, '#689d4d')])
 bm = bmesh.new()
 r = bmesh.ops.create_cone(bm, cap_ends=True, segments=8, radius1=0.09, radius2=0.07, depth=4.2)
 for v in r['verts']: v.co.z += 2.1

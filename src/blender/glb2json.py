@@ -6,6 +6,7 @@ It also slims the model for phones without changing what is drawn:
   flat from the face itself (GLTFLoader sets flatShading when a mesh has no normals);
 - untextured meshes (NOUV) lose their texture coordinates;
 - vertex colours are stored as normalized unsigned bytes instead of shorts;
+- texture coordinates that stay inside 0..1 (the window atlas) are stored as normalized shorts;
 - the buffer is repacked with only the data that is still used.
 Usage: python3 glb2json.py park.glb ../../park.json"""
 import base64, json, struct, sys
@@ -39,6 +40,13 @@ for m in gj['meshes']:
             vals = struct.unpack('<%dH' % n, d)
             new[ci] = bytes(min(255, (v * 255 + 32767) // 65535) for v in vals)
             acc[ci]['componentType'] = 5121; acc[ci]['normalized'] = True
+        ti = p['attributes'].get('TEXCOORD_0')
+        if ti is not None and acc[ti]['componentType'] == 5126 and ti not in new:
+            d = raw(ti); vals = struct.unpack('<%df' % (len(d) // 4), d)
+            if min(vals) >= 0 and max(vals) <= 1:
+                new[ti] = struct.pack('<%dH' % len(vals), *(round(v * 65535) for v in vals))
+                acc[ti]['componentType'] = 5123; acc[ti]['normalized'] = True
+                for k in ('min', 'max'): acc[ti].pop(k, None)
 used = set()
 for m in gj['meshes']:
     for p in m['primitives']:

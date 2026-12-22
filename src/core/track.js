@@ -57,39 +57,74 @@ const PARKTRACK = (function () {
     }
     return out;
   }
-  /* A closed track ready to draw: points every ~step metres, each with its height, the sideways and up directions of
-   * the rails, and the speed. x, y are map metres, z is height. The line is only smoothed enough to lose the corners of
-   * the whole-metre map points. Rails bank into turns by the speed and the bend; roll adds the pack's extra twist. */
-  function layout(line, z, roll, step) {
-    const cum = [0]; let ring = line.slice(); const a0 = ring[0], b0 = ring[ring.length - 1];
-    if (a0[0] !== b0[0] || a0[1] !== b0[1]) ring.push(a0);
+  /* A track ready to draw: points every ~step metres, each with its height, the sideways and up directions of the rails,
+   * and the speed. x, y are map metres, z is height. The line is only smoothed enough to lose the corners of the
+   * whole-metre map points. Rails bank into turns by the speed and the bend; roll adds the pack's extra twist.
+   * opt.open: a line with two ends instead of a circuit; opt.bank: the steepest banking, in radians. */
+  function layout(line, z, roll, step, opt) {
+    const open = !!(opt && opt.open), most = (opt && opt.bank) || 1.2;
+    const cum = [0], ring = line.slice(), a0 = ring[0], b0 = ring[ring.length - 1];
+    if (!open && (a0[0] !== b0[0] || a0[1] !== b0[1])) ring.push(a0);
     for (let i = 1; i < ring.length; i++) cum.push(cum[i - 1] + Math.hypot(ring[i][0] - ring[i - 1][0], ring[i][1] - ring[i - 1][1]));
-    const L = cum[cum.length - 1], n = Math.max(8, Math.round(L / (step || 4))), P = [];
-    for (let k = 0, i = 0; k < n; k++) {
-      const d = L * k / n; while (cum[i + 1] <= d) i++;
-      const u = (d - cum[i]) / (cum[i + 1] - cum[i]);
-      P.push({ d, x: ring[i][0] + u * (ring[i + 1][0] - ring[i][0]), y: ring[i][1] + u * (ring[i + 1][1] - ring[i][1]), z: heightAt(z, d, L) });
+    const L = cum[cum.length - 1], n = Math.max(open ? 1 : 8, Math.round(L / (step || 4))), N = open ? n + 1 : n, P = [];
+    const at = k => open ? Math.max(0, Math.min(N - 1, k)) : ((k % n) + n) % n;
+    for (let k = 0, i = 0; k < N; k++) {
+      const d = L * k / n; while (i < ring.length - 2 && cum[i + 1] <= d) i++;
+      const u = Math.min(1, (d - cum[i]) / Math.max(1e-9, cum[i + 1] - cum[i]));
+      P.push({ d, x: ring[i][0] + u * (ring[i + 1][0] - ring[i][0]), y: ring[i][1] + u * (ring[i + 1][1] - ring[i][1]), z: heightAt(z, d, open ? 0 : L) });
     }
     for (let pass = 0; pass < 2; pass++) {
-      const Q = P.map((q, k) => { const a = P[(k + n - 1) % n], b = P[(k + 1) % n]; return [(a.x + 2 * q.x + b.x) / 4, (a.y + 2 * q.y + b.y) / 4]; });
+      const Q = P.map((q, k) => { if (open && (!k || k === N - 1)) return [q.x, q.y]; const a = P[at(k - 1)], b = P[at(k + 1)]; return [(a.x + 2 * q.x + b.x) / 4, (a.y + 2 * q.y + b.y) / 4]; });
       P.forEach((q, k) => { q.x = Q[k][0]; q.y = Q[k][1]; });
     }
     const top = Math.max(...P.map(q => q.z)) + 3, w = Math.max(1, Math.round(8 / (L / n)));
     const bank = P.map((q, k) => {
-      const a = P[(k + n - w) % n], b = P[(k + w) % n], h1 = Math.atan2(q.y - a.y, q.x - a.x), h2 = Math.atan2(b.y - q.y, b.x - q.x);
+      const a = P[at(k - w)], b = P[at(k + w)]; if (a === q || b === q) return 0;
+      const h1 = Math.atan2(q.y - a.y, q.x - a.x), h2 = Math.atan2(b.y - q.y, b.x - q.x);
       const turn = Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1)) / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y) / 2);
-      return Math.max(-1.2, Math.min(1.2, Math.atan(2 * (top - q.z) * turn)));
+      return Math.max(-most, Math.min(most, Math.atan(2 * (top - q.z) * turn)));
     });
     P.forEach((q, k) => {
-      const a = P[(k + n - 1) % n], b = P[(k + 1) % n]; let t = [b.x - a.x, b.y - a.y, b.z - a.z]; const m = Math.hypot(...t) || 1; t = t.map(v => v / m);
+      const a = P[at(k - 1)], b = P[at(k + 1)]; let t = [b.x - a.x, b.y - a.y, b.z - a.z]; const m = Math.hypot(...t) || 1; t = t.map(v => v / m);
       const f = Math.hypot(t[0], t[1]) || 1, s = [-t[1] / f, t[0] / f, 0];   // sideways, level: towards larger turn angles
       const up = [-t[2] * t[0] / f, -t[2] * t[1] / f, f];                     // square to the track, pointing up
-      let lean = 0; for (let j = -2; j <= 2; j++) lean += bank[(k + j + n) % n] / 5;   // ease in and out of turns
+      let lean = 0; for (let j = -2; j <= 2; j++) lean += bank[at(k + j)] / 5;   // ease in and out of turns
       const r = lean + rollAt(roll, q.d) * Math.PI / 180, c = Math.cos(r), e = Math.sin(r);
       q.side = s.map((v, i) => v * c - up[i] * e); q.up = up.map((v, i) => v * c + s[i] * e); q.dir = t;
       q.v = Math.max(6, Math.sqrt(2 * 9.8 * Math.max(0, top - q.z)));
     });
-    return { L, n, pts: P };
+    return { L, n, open, pts: P };
+  }
+  /* A survey map cuts one track into many short lines, each on its own level. chains() puts them back together: lines
+   * whose ends meet within `gap` metres (and only two of them) become one long line, with a height knot in the middle of
+   * each piece, so the track rises and falls smoothly instead of stepping at every joint. The map lines do not move.
+   * pieces: [{ p: [[x, y], ...], z }]; returns [{ line, z: [[d, height], ...], open, from: [piece index, ...] }]. */
+  function chains(pieces, gap) {
+    const ends = []; pieces.forEach((t, i) => { const p = t.p; ends.push({ i, e: 0, q: p[0] }, { i, e: 1, q: p[p.length - 1] }); });
+    const grp = ends.map((_, k) => k), root = k => { while (grp[k] !== k) k = grp[k] = grp[grp[k]]; return k; };
+    for (let a = 0; a < ends.length; a++) for (let b = a + 1; b < ends.length; b++)
+      if (ends[a].i !== ends[b].i && Math.hypot(ends[a].q[0] - ends[b].q[0], ends[a].q[1] - ends[b].q[1]) < gap) grp[root(a)] = root(b);
+    const J = {}; ends.forEach((e, k) => { (J[root(k)] = J[root(k)] || []).push(k); });
+    const mean = (ks, f) => ks.reduce((s, k) => s + f(ends[k]), 0) / ks.length;
+    const node = ends.map((e, k) => { const g = J[root(k)]; return { x: mean(g, q => q.q[0]), y: mean(g, q => q.q[1]), z: mean(g, q => pieces[q.i].z), next: g.length === 2 && ends[g[0]].i !== ends[g[1]].i ? g[g[0] === k ? 1 : 0] : -1 }; });
+    const used = pieces.map(() => false), out = [];
+    const walk = start => {   // start = the end we enter the first piece by
+      const seq = []; let k = start;
+      while (k >= 0 && !used[ends[k].i]) { used[ends[k].i] = true; seq.push(k); k = node[k ^ 1].next; }
+      const closed = k === start && seq.length > 1, line = [], z = []; let d = 0;
+      const add = q => { const l = line[line.length - 1]; if (l) { const s = Math.hypot(q[0] - l[0], q[1] - l[1]); if (s < 0.01) return; d += s; } line.push(q); };
+      seq.forEach((s, n) => {
+        const t = pieces[ends[s].i], p = ends[s].e ? t.p.slice().reverse() : t.p.slice(); p[0] = [node[s].x, node[s].y]; p[p.length - 1] = [node[s ^ 1].x, node[s ^ 1].y];
+        const d0 = d; if (!n && !closed) z.push([0, node[s].z]);
+        p.forEach(add); if (d - d0 > 0.5) z.push([(d0 + d) / 2, t.z]);
+      });
+      const last = seq[seq.length - 1] ^ 1; if (!closed) z.push([d, node[last].z]);
+      const zz = z.filter((q, n) => !n || q[0] - z[n - 1][0] > 0.05);
+      if (line.length > 1) out.push({ line, z: zz, open: !closed, from: seq.map(s => ends[s].i) });
+    };
+    ends.forEach((e, k) => { if (!used[e.i] && node[k].next < 0) walk(k); });
+    ends.forEach((e, k) => { if (!used[e.i]) walk(k); });
+    return out;
   }
   // Seconds from the start of the lap to each point of a layout. slow: [from, to] metres run at walking pace (station).
   function clock(lay, slow) {
@@ -104,6 +139,6 @@ const PARKTRACK = (function () {
     while (b - a > 1) { const m = (a + b) >> 1; if (times[m] <= s) a = m; else b = m; }
     return (a + (s - times[a]) / Math.max(1e-6, times[b] - times[a])) / (times.length - 1);
   }
-  return { heightAt, rollAt, specFor, clashes, layout, clock, lapAt };
+  return { heightAt, rollAt, specFor, clashes, layout, chains, clock, lapAt };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PARKTRACK;

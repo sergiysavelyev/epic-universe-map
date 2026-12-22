@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Rebuild the site from src/. Run from the repo root.
 #   ./build.sh          -> rebuild index.html and lite.html (website only; the app ships just the 3D map) from the templates and data
-#   ./build.sh model    -> also regenerate the Blender park model from the park pack (needs: pip install bpy pillow;
+#   ./build.sh model    -> also regenerate the Blender park model from the park pack (needs: pip install bpy pillow shapely;
 #                          ground textures: python3 textures.py in src/blender)
 #   ./build.sh app      -> build the offline web bundle for the mobile app into apps/mobile/www
 #                          (needs: cd apps/mobile && npm ci, for the pinned three.js)

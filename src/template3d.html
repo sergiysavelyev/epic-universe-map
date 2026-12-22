@@ -1061,6 +1061,8 @@ for(const f of F){if(f.p.length<3)continue;const c=cen(f.p),L=landOf(c[0],c[1]),
   else if(f.k==='R'){ROOF.push({p:f.p,h:f.n==='Constellation Carousel'?11:6,c,n:f.n})}
   else if(f.k==='K'){ROCK.push({p:f.p,h:2+rnd()*2,c})}}
 const TREES=PTS.filter(p=>p.k==='t').map(p=>({x:p.x,y:p.y,r:2.4+rnd()*1.4,h:4.5+rnd()*2.5,g:rnd()}));
+// tree shape by land (pack model.json lands.<land>.trees: { shape: share }; the shapes are illustrative, the spots are surveyed)
+for(const [i,t] of TREES.entries()){const mix=((PACK.model&&PACK.model.trees)||{})[landOf(t.x,t.y)]||{};let u=(i*0.61803)%1;t.kind='';for(const k in mix){if(u<mix[k]){t.kind=k;break}u-=mix[k]}}
 const LAMPS=PTS.filter(p=>p.k==='l'),FOUNT=PTS.filter(p=>p.k==='f'),WC=PTS.filter(p=>p.k==='w');
 const POI=PTS.filter(p=>p.n&&p.k!=='r');
 /* stroller parking: the park says it is at the entrance of every ride (pack strollerParking), so it is drawn beside each
@@ -1081,7 +1083,7 @@ const camera=new THREE.PerspectiveCamera(FOV,1,1,8000);
 scene.add(new THREE.HemisphereLight(C(0xdfeefc),C(0x7d8b6c),0.62));
 const sun=new THREE.DirectionalLight(C(0xfff0d8),1.05);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.35;scene.add(sun);scene.add(sun.target);
 const SUNDIR=new THREE.Vector3(-0.62,1.05,-0.38).normalize();
-const far=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshLambertMaterial({color:C(0x9fb18c)}));far.rotation.x=-Math.PI/2;far.position.y=-0.3;scene.add(far);
+const far=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshLambertMaterial({color:C(0x9ebd86)}));far.rotation.x=-Math.PI/2;far.position.y=-0.3;scene.add(far);
 const _v=new THREE.Vector3();
 function P(x,y,z){_v.set(x-CX,z||0,y-CY).project(camera);if(_v.z>1||_v.z<-1)return [-9999,-9999,_v.z];return [(_v.x+1)/2*W,(1-_v.y)/2*H,_v.z]}
 function depth(x,y){_v.set(x-CX,0,y-CY).project(camera);return -_v.z}
@@ -1142,12 +1144,13 @@ let NIGHTW=0;const NIGHTG=C(0x7f93c8);  // night: ground and trees cool toward m
 function seasonTint(){const L=SEASON&&SEASON_LOOK[SEASON.style];  // frost/dusk tint; the glow is dimmed at night so the ground never lights up
   SEASONMATS.base.forEach(m=>{const u=m.userData;m.color.copy(u.c0);if(m.emissive)m.emissive.copy(u.e0);if(L){m.color.lerp(u.c0.clone().multiply(C(L.mul)),u.sw);if(m.emissive)m.emissive.lerp(C(L.emi),u.sw*(NIGHT?0.15:1))}if(NIGHTW>0)m.color.lerp(m.color.clone().multiply(NIGHTG),NIGHTW)});
   SEASONMATS.tree.forEach(m=>{m.color.copy(m.userData.c0);if(L)m.color.lerp(C(L.tree),L.treeMix);if(NIGHTW>0)m.color.lerp(m.color.clone().multiply(NIGHTG),NIGHTW*0.8)})}
-let TREEIM=[],FIRHID=null;
+let TREEIM=[],FIRHID=null;   // TREEIM[i]: [its instanced meshes, its number in them]; tree shapes differ by land (pack trees)
+const treeGet=(i,M)=>TREEIM[i][0][0].getMatrixAt(TREEIM[i][1],M),treeSet=(i,M)=>{for(const im of TREEIM[i][0]){im.setMatrixAt(TREEIM[i][1],M);im.instanceMatrix.needsUpdate=true}};
 // seasonal snow: up-facing parts of a building (roofs, ledges) turn white by userData.snow (0 to 1); flat-shaded normal in view space
 function snowable(m){const u={value:0};m.userData.snow=u;m.onBeforeCompile=sh=>{sh.uniforms.uSnow=u;sh.fragmentShader='uniform float uSnow;\n'+sh.fragmentShader.replace('#include <normal_fragment_begin>',
   '#include <normal_fragment_begin>\n  if(uSnow>0.0){float upk=dot(normal,normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.93,0.95,0.98),uSnow*smoothstep(0.55,0.85,upk));}')}}
 function seasonClear(){if(SEASONG){scene.remove(SEASONG);SEASONG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()});SEASONG=null}
-  if(FIRHID){for(const im of TREEIM){for(const [i,M] of FIRHID)im.setMatrixAt(i,M);im.instanceMatrix.needsUpdate=true}FIRHID=null}
+  if(FIRHID){for(const [i,M] of FIRHID)treeSet(i,M);FIRHID=null}
   for(const c of BMESH)if(c.material.userData.snow)c.material.userData.snow.value=0}
 function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,VDAY.date);if(!parkLoaded)return;const L=SEASON&&SEASON_LOOK[SEASON.style];
   seasonClear();seasonTint();
@@ -1158,8 +1161,7 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,VDAY.date);if(!parkLoaded
   SEASONG=new THREE.Group();SEASONG.name='season';
   // decorated firs: every third tree in the decorated lands (the real tree's spot and size), only for the winter look
   const firT=[];if(L.firs&&TREEIM.length){FIRHID=[];const Z=new THREE.Matrix4().makeScale(0,0,0),M0=new THREE.Matrix4();
-    TREES.forEach((t,i)=>{if(i%3||!inL(t.x,t.y))return;firT.push(t);TREEIM[0].getMatrixAt(i,M0);FIRHID.push([i,M0.clone()]);for(const im of TREEIM)im.setMatrixAt(i,Z)});
-    for(const im of TREEIM)im.instanceMatrix.needsUpdate=true;
+    TREES.forEach((t,i)=>{if(i%3||!inL(t.x,t.y))return;firT.push(t);treeGet(i,M0);FIRHID.push([i,M0.clone()]);treeSet(i,Z)});
     if(firT.length){const parts=[],put=(g,c)=>{if(g.index)g=g.toNonIndexed();const n=g.attributes.position.count,a=new Float32Array(n*3),cl=C(c);for(let k=0;k<n;k++){a[k*3]=cl.r;a[k*3+1]=cl.g;a[k*3+2]=cl.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g)};
       const tr=new THREE.CylinderGeometry(0.22,0.3,1.2,6);tr.translate(0,0.6,0);put(tr,0x7a5a3a);
       [[2.4,2.6,1.6],[1.9,2.3,3.0],[1.35,2.0,4.3],[0.8,1.6,5.4]].forEach(([r,h,y],k)=>{const g=new THREE.ConeGeometry(r,h,9);g.translate(0,y,0);put(g,k%2?0x3f9160:0x46a06a)});
@@ -1217,16 +1219,16 @@ const LAYOFF={G_base:[1,1],G_grass:[-1,-1],G_water:[-2,-2],G_plaza:[-3,-3],G_pla
 function instance(proto,list,mk){proto.updateMatrixWorld(true);const meshes=[],out=[];proto.traverse(o=>{if(o.isMesh)meshes.push(o)});
   for(const m of meshes){const im=new THREE.InstancedMesh(m.geometry,m.material,list.length);im.castShadow=true;im.receiveShadow=true;const M=new THREE.Matrix4();
     list.forEach((it,i)=>{mk(M,it,i);im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;scene.add(im);out.push(im)}return out}
-new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=renderer.capabilities.getMaxAnisotropy();let tree=null,lampP=null;
-  root.traverse(o=>{if(o.name==='P_tree')tree=o;if(o.name==='P_lamp')lampP=o});
-  if(tree)tree.parent.remove(tree);if(lampP)lampP.parent.remove(lampP);
+new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=renderer.capabilities.getMaxAnisotropy();const trees={};let lampP=null;
+  root.traverse(o=>{if(o.userData.proto&&o.name.startsWith('P_tree'))trees[o.name.slice(7)||'']=o;if(o.name==='P_lamp')lampP=o});
+  for(const k in trees)trees[k].parent.remove(trees[k]);if(lampP)lampP.parent.remove(lampP);
   root.traverse(o=>{const ud=o.userData||{};
     if(ud.bid!==undefined){const ms=[];o.traverse(c=>{if(c.isMesh)ms.push(c)});for(const c of ms){c.material=c.material.clone();c.castShadow=true;c.receiveShadow=true;BMESH.push(c);c.userData.root=o;if(c.material.name==='MAT_building')snowable(c.material);if(c.material.name==='MAT_window')winLit(c.material);if(c.material.name==='MAT_wash'&&ud.wash){snowable(c.material);washLit(c.material,ud.wash)}}
       if(ud.fire)addFire(ud.fire);o.userData.ms=ms;BROOT.push(o);if(ud.ghost){for(const c of ms){c.material.transparent=true;c.material.opacity=0.45;c.material.depthWrite=false;c.castShadow=false}}}
     if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.map){m.map.anisotropy=aniso}}
       const top=o.parent&&o.parent.name&&o.parent.name.startsWith('G_')?o.parent.name:o.name;
       if(top.startsWith('G_')||o.name.startsWith('G_')){if(Array.isArray(o.material))o.material=o.material.map(m=>m.clone());else o.material=o.material.clone();mats.length=0;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));o.castShadow=top==='G_rock'||top==='G_bridge';o.receiveShadow=true;const off=LAYOFF[top];if(off){for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=off[0];m.polygonOffsetUnits=off[1]}}
-        if(top==='G_base'){for(const m of mats){m.color=C(0xa7b892)}}{const sw=top==='G_base'||top==='G_grass'||top.startsWith('G_land')?1:top==='G_plaza'||top==='G_paths'?0.5:0;if(sw)for(const m of mats){if(!m.color)continue;m.userData.c0=m.color.clone();m.userData.e0=m.emissive?m.emissive.clone():null;m.userData.sw=sw;SEASONMATS.base.push(m);wetable(m,top==='G_plaza'||top==='G_paths'||top==='G_play'?1:0.4)}}
+        if(top==='G_base'){for(const m of mats){m.color=C(0xa6c48c)}}{const sw=top==='G_base'||top==='G_grass'||top.startsWith('G_land')?1:top==='G_plaza'||top==='G_paths'?0.5:0;if(sw)for(const m of mats){if(!m.color)continue;m.userData.c0=m.color.clone();m.userData.e0=m.emissive?m.emissive.clone():null;m.userData.sw=sw;SEASONMATS.base.push(m);wetable(m,top==='G_plaza'||top==='G_paths'||top==='G_play'?1:0.4)}}
         // the endless ground plane wears the park ground's material (same tile phase, no vertex colours), so where
         // the two overlap or z-fight far away on a phone's depth buffer nothing changes colour while the map moves
         if(top==='G_base'&&!far.userData.base){const uv=far.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*750,uv.getY(i)*750);uv.needsUpdate=true;far.userData.base=1;
@@ -1234,8 +1236,8 @@ new THREE.GLTFLoader().load('park.json',g=>{const root=g.scene;const aniso=rende
         if(top==='G_water'){o.material=WATER;o.receiveShadow=false}}
       else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}}});
   scene.add(root);
-  if(tree)tree.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.color){m.userData.c0=m.color.clone();SEASONMATS.tree.push(m)}})});
-  if(tree)TREEIM=instance(tree,TREES,(M,t,i)=>{const s=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(s*(0.9+t.g*0.25),s,s*(0.9+t.g*0.25)))});
+  for(const k in trees)trees[k].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.color&&!SEASONMATS.tree.includes(m)){m.userData.c0=m.color.clone();SEASONMATS.tree.push(m)}})});
+  for(const k in trees){const ix=TREES.map((t,i)=>i).filter(i=>(trees[TREES[i].kind]?TREES[i].kind:'')===k);if(!ix.length)continue;const ims=instance(trees[k],ix.map(i=>TREES[i]),(M,t)=>{const s=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(s*(0.9+t.g*0.25),s,s*(0.9+t.g*0.25)))});ix.forEach((i,n)=>{TREEIM[i]=[ims,n]})}
   if(lampP){lampP.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='bulb')BULB=m})});instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,0,l.y-CY)})}
   makeGlow();parkLoaded=true;LIGHT.key='';applySeason();shKey='';loadMsg.style.display='none';kick()},
   ev=>{if(ev.total)loadMsg.textContent=`Loading 3D park… ${Math.round(ev.loaded/ev.total*100)}%`;else loadMsg.textContent=`Loading 3D park… ${(ev.loaded/1048576).toFixed(1)} MB`},
@@ -1246,51 +1248,35 @@ let FOUNTIM=null;const CIRCUITS=[],TRAINS=[];
   const im=new THREE.InstancedMesh(g,m,FOUNT.length+40);const M=new THREE.Matrix4();FOUNT.forEach((f,i)=>{M.makeTranslation(f.x-CX,0,f.y-CY);im.setMatrixAt(i,M)});im.count=FOUNT.length;scene.add(im);FOUNTIM=im}
 /* A whole circuit with a height profile from the park pack (PACK.coasters): a spine tube with two rails that bank into
    the turns, on slim supports. The line is the surveyed one; heights are the pack's estimates. */
-function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layout(line,tk.z,tk.roll,4),g=new THREE.Group();
+function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layout(line,tk.z,tk.roll,4,tk),shut=!tk.open,wd=!!co.wood,g=new THREE.Group();
   const V=(q,s,u)=>new THREE.Vector3(q.x-CX+q.side[0]*s+q.up[0]*u,q.z+q.side[2]*s+q.up[2]*u,q.y-CY+q.side[1]*s+q.up[1]*u);
-  const loop=(s,u)=>new THREE.CatmullRomCurve3(lay.pts.map(q=>V(q,s,u)),true,'centripetal');
-  const mt=(c,k)=>{const m=C(new THREE.Color(c));m.multiplyScalar(k||1);return new THREE.MeshStandardMaterial({color:m,metalness:0.2,roughness:0.45})};
-  const n=Math.round(lay.L/2.5),body=mt(tk.color,0.82),rail=mt(tk.color,1.08);
-  for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const o=new THREE.Mesh(new THREE.TubeGeometry(loop(s,u),n,r,sd,true),m);o.castShadow=true;g.add(o)}
+  const loop=(s,u)=>new THREE.CatmullRomCurve3(lay.pts.map(q=>V(q,s,u)),shut,'centripetal');
+  const mt=(c,k)=>{const m=C(new THREE.Color(c));m.multiplyScalar(k||1);return new THREE.MeshStandardMaterial({color:m,metalness:wd?0:0.2,roughness:wd?0.9:0.45})};
+  const n=Math.max(2,Math.round(lay.L/2.5)),body=mt(tk.color,0.82),rail=mt(tk.color,1.08);
+  for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const o=new THREE.Mesh(new THREE.TubeGeometry(loop(s,u),n,r,sd,shut),m);o.castShadow=true;g.add(o)}
   scene.add(g);
-  CIRCUITS.push({co,tk,lay,line:loop(0,0),up:lay.pts.map(q=>new THREE.Vector3(q.up[0],q.up[2],q.up[1])),times:PARKTRACK.clock(lay,tk.slow)});return true}
+  CIRCUITS.push({co,tk,lay,line:loop(0,0),up:lay.pts.map(q=>new THREE.Vector3(q.up[0],q.up[2],q.up[1])),times:PARKTRACK.clock(lay,tk.slow)})}
 // supports of the circuits: a post every few metres, an A-frame where the track is high; none where a lower track is in the way
 function circuitPosts(){const by=new Map();for(const c of CIRCUITS){if(!by.has(c.co))by.set(c.co,[]);by.get(c.co).push(c)}
   for(const [co,cs] of by){const legs=[],all=cs.flatMap(c=>c.lay.pts);
     const free=(x,y,z)=>!all.some(q=>q.z<z-1.5&&Math.hypot(q.x-x,q.y-y)<2.4);
-    for(const c of cs)c.lay.pts.forEach((q,k)=>{if(k%3||q.z<2.5||q.up[2]<0.3)return;const x=q.x-q.up[0]*0.55,y=q.y-q.up[1]*0.55,z=q.z-0.9;
+    const gap=Math.max(1,Math.round((co.every||12)/4));
+    for(const c of cs)c.lay.pts.forEach((q,k)=>{if(k%gap||q.z<(co.wood?1.2:2.5)||q.up[2]<0.3)return;const x=q.x-q.up[0]*0.55,y=q.y-q.up[1]*0.55,z=q.z-0.9;
       const f=Math.hypot(q.dir[0],q.dir[1])||1,sx=-q.dir[1]/f,sy=q.dir[0]/f,w=z>13?z*0.2:0;
       for(const s of w?[-1,1]:[0]){const fx=x+sx*w*s,fy=y+sy*w*s;if(free(fx,fy,z)&&free((x+fx)/2,(y+fy)/2,z))legs.push([fx,fy,x,y,z])}});
     if(!legs.length)continue;
-    const cg=new THREE.CylinderGeometry(0.24,0.34,1,6);cg.translate(0,0.5,0);const im=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(new THREE.Color(co.support)),metalness:0.25,roughness:0.55}),legs.length);
+    const cg=co.wood?new THREE.BoxGeometry(0.5,1,0.5):new THREE.CylinderGeometry(0.24,0.34,1,6);cg.translate(0,0.5,0);const im=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(new THREE.Color(co.support)),metalness:co.wood?0:0.25,roughness:co.wood?0.95:0.55}),legs.length);
     const M=new THREE.Matrix4(),Y=new THREE.Vector3(0,1,0),Q=new THREE.Quaternion();
     legs.forEach((l,i)=>{const a=new THREE.Vector3(l[0]-CX,0,l[1]-CY),d=new THREE.Vector3(l[2]-CX,l[4],l[3]-CY).sub(a),h=d.length();Q.setFromUnitVectors(Y,d.divideScalar(h));M.compose(a,Q,new THREE.Vector3(1,h,1));im.setMatrixAt(i,M)});im.castShadow=true;scene.add(im)}}
-{ // coaster tracks: tubes on steel supports
-  const sup=[];const tg=new THREE.Group();
-  /* OSM splits a coaster into many short ways, each on its own layer, so the pieces met with gaps and height steps
-     (Sergiy 2026-12-16, Wing Gliders). Ends that meet within 2.5 m now share one point and one height, and each piece
-     ramps between its two end heights. Same surveyed lines; only the joins are closed. */
-  const TLK=PACK.trackLooks||[],supL=[];const TR=F.filter(f=>f.k==='C'&&f.p.length>=2).map(f=>{const c=cen(f.p);return {f,spec:PARKTRACK.specFor(PACK.coasters,f.p),look:TLK.find(l=>Math.hypot(c[0]-l.near[0],c[1]-l.near[1])<=l.r),z:f.ly===null?4:[2,9,15,21][Math.max(0,Math.min(3,f.ly))]}}).filter(t=>!(t.spec&&circuit(t.f.p,t.spec)));
-  const ends=[];TR.forEach((t,i)=>{const p=t.f.p;ends.push({i,e:0,x:p[0][0],y:p[0][1],z:t.z},{i,e:1,x:p[p.length-1][0],y:p[p.length-1][1],z:t.z})});
-  const grp=ends.map((_,k)=>k),root=k=>{while(grp[k]!==k)k=grp[k]=grp[grp[k]];return k};
-  for(let a=0;a<ends.length;a++)for(let b=a+1;b<ends.length;b++)if(ends[a].i!==ends[b].i&&Math.hypot(ends[a].x-ends[b].x,ends[a].y-ends[b].y)<2.5)grp[root(a)]=root(b);
-  const J={};ends.forEach((e,k)=>{const r=root(k);(J[r]=J[r]||[]).push(e)});
-  const jn=ends.map((e,k)=>{const g=J[root(k)],n=g.length;return {x:g.reduce((s,q)=>s+q.x,0)/n,y:g.reduce((s,q)=>s+q.y,0)/n,z:g.reduce((s,q)=>s+q.z,0)/n,n}});
-  for(const [ti,t] of TR.entries()){const f=t.f,lk=t.look,z=t.z,A=jn[ti*2],B=jn[ti*2+1];
-    const xy=f.p.map(q=>[q[0],q[1]]);if(A.n>1)xy[0]=[A.x,A.y];if(B.n>1)xy[xy.length-1]=[B.x,B.y];
-    const cum=[0];for(let i=1;i<xy.length;i++)cum.push(cum[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));const Lt=cum[cum.length-1]||1;
-    const pts=xy.map((q,i)=>new THREE.Vector3(q[0]-CX,A.z+(B.z-A.z)*cum[i]/Lt,q[1]-CY));let L=0;for(let i=1;i<pts.length;i++)L+=pts[i].distanceTo(pts[i-1]);if(L<2)continue;
-    const curve=new THREE.CatmullRomCurve3(pts,false,'centripetal');const geo=new THREE.TubeGeometry(curve,Math.max(4,Math.round(L/2)),0.45,6,false);
-    const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial(lk?{color:C(lk.track),metalness:0,roughness:0.9}:{color:C(0x6a747c),metalness:0.5,roughness:0.38}));mesh.castShadow=true;tg.add(mesh);
-    /* pack trackLooks: a coaster area with its own track look (e.g. timber trestles; colours picked by eye) */
-    for(let d=4;d<L;d+=lk?(lk.every||5):10){const q=curve.getPointAt(d/L);if(q.y>(lk?1.2:3))(lk?supL:sup).push([q.x,q.z,q.y,lk])}}
-  scene.add(tg);
-  const cg=new THREE.CylinderGeometry(0.22,0.3,1,6);cg.translate(0,0.5,0);const im=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(0x7b8185),metalness:0.4,roughness:0.5}),Math.max(1,sup.length));const M=new THREE.Matrix4();
-  sup.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(1,s[2],1));im.setMatrixAt(i,M)});im.castShadow=true;scene.add(im);
-  const lks=[...new Set(supL.map(s=>s[3]))];for(const l of lks){const ss=supL.filter(s=>s[3]===l),bg=new THREE.BoxGeometry(1,1,1);bg.translate(0,0.5,0);
-    const im3=new THREE.InstancedMesh(bg,new THREE.MeshStandardMaterial({color:C(l.post),metalness:0,roughness:0.95}),ss.length);
-    ss.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0],0,s[1]),new THREE.Quaternion(),new THREE.Vector3(0.5,s[2],0.5));im3.setMatrixAt(i,M)});im3.castShadow=true;scene.add(im3)}}
-
+{ /* Coaster tracks. A circuit with a pack height profile (PACK.coasters) uses it; every other track gets its heights from the
+     map levels (OSM layer), joined into one smooth line per track. Pack trackLooks: a coaster area with its own track look. */
+  const LV=[2,9,15,21],TLK=PACK.trackLooks||[],PLAIN={support:'#7b8185'},LOOK=new Map(TLK.map(l=>[l,{support:l.post,every:l.every||5,wood:true}]));
+  const rest=[];for(const f of F){if(f.k!=='C'||f.p.length<2)continue;const sp=PARKTRACK.specFor(PACK.coasters,f.p);
+    if(sp)circuit(f.p,sp);else rest.push({p:f.p,z:f.ly===null?4:LV[Math.max(0,Math.min(3,f.ly))],c:cen(f.p)})}
+  const lookAt=c=>TLK.find(l=>Math.hypot(c[0]-l.near[0],c[1]-l.near[1])<=l.r);
+  for(const part of [null,...TLK]){const ps=rest.filter(t=>(lookAt(t.c)||null)===part);
+    for(const c of PARKTRACK.chains(ps,2.5)){let L=0;for(let i=1;i<c.line.length;i++)L+=Math.hypot(c.line[i][0]-c.line[i-1][0],c.line[i][1]-c.line[i-1][1]);if(L<2)continue;
+      circuit(c.line,{coaster:part?LOOK.get(part):PLAIN,track:{color:part?part.track:'#5f6870',z:c.z,open:c.open,bank:0.7}})}}}
 circuitPosts();
 
 /* ---------- your route as a ribbon on the ground ---------- */
@@ -1472,7 +1458,7 @@ const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
     const m=new THREE.Mesh(new THREE.CircleGeometry(r,48),new THREE.MeshLambertMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5}));m.rotation.x=-Math.PI/2;m.position.set(c[0]-CX,0.06,c[1]-CY);m.receiveShadow=true;scene.add(m);
     for(let k=0;k<16;k++){const a=k/16*Math.PI*2;SPRAY.push({x:c[0]+Math.sin(a)*r*0.72,y:c[1]-Math.cos(a)*r*0.72,ph:k*0.39,sp:true})}}
   // statues on stone plinths at the surveyed artwork points (generic figures; Luna and Helios are named)
-  const arts=PTS.filter(p=>p.k==='a');const pl=new THREE.CylinderGeometry(1.4,1.7,2.2,16);pl.translate(0,1.1,0);const fig=new THREE.CylinderGeometry(0.35,0.55,3.2,10);fig.translate(0,3.8,0);const hd=new THREE.SphereGeometry(0.42,12,10);hd.translate(0,5.7,0);const ring=new THREE.TorusGeometry(1.2,0.09,8,32);ring.rotateX(Math.PI/2.6);ring.translate(0,5.2,0);
+  const big=(PACK.model&&PACK.model.statues)||[],arts=PTS.filter(p=>p.k==='a'&&!big.some(q=>Math.hypot(q[0]-p.x,q[1]-p.y)<3));const pl=new THREE.CylinderGeometry(1.4,1.7,2.2,16);pl.translate(0,1.1,0);const fig=new THREE.CylinderGeometry(0.35,0.55,3.2,10);fig.translate(0,3.8,0);const hd=new THREE.SphereGeometry(0.42,12,10);hd.translate(0,5.7,0);const ring=new THREE.TorusGeometry(1.2,0.09,8,32);ring.rotateX(Math.PI/2.6);ring.translate(0,5.2,0);
   const stone=new THREE.MeshStandardMaterial({color:C(0xd8cdb6),roughness:0.85}),bronze=new THREE.MeshStandardMaterial({color:C(0xb68a3c),metalness:0.65,roughness:0.35});
   for(const a of arts){const g=new THREE.Group();for(const [geo,mat] of [[pl,stone],[fig,bronze],[hd,bronze],[ring,bronze]]){const m=new THREE.Mesh(geo,mat);m.castShadow=true;g.add(m)}g.position.set(a.x-CX,0,a.y-CY);g.rotation.y=rnd2()*6.28;scene.add(g)}
 }
@@ -1588,9 +1574,9 @@ function danceFountains(t){if(!FOUNTIM)return;const list=FOUNT.concat(SPRAY.slic
     _fv.set(f.x-CX,0,f.y-CY);_fs.set(1+h*0.06,h,1+h*0.06);_fm.compose(_fv,_fq,_fs);FOUNTIM.setMatrixAt(i,_fm)});FOUNTIM.instanceMatrix.needsUpdate=true}
 
 /* one train on each circuit; speed follows the track height, slow through the station (illustrative, not live) */
-function moveTrains(t){if(!CIRCUITS.length)return;
+function moveTrains(t){
   if(!TRAINS.length){const cg=new THREE.BoxGeometry(1.7,1.0,2.3);
-    CIRCUITS.forEach(c=>{const cars=c.co.cars.map(h=>{const col=C(new THREE.Color(h)),m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.35,metalness:0.3,roughness:0.4}));m.castShadow=true;scene.add(m);return m});TRAINS.push({c,cars})})}
+    CIRCUITS.forEach(c=>{if(!c.co.cars||c.lay.open)return;const cars=c.co.cars.map(h=>{const col=C(new THREE.Color(h)),m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.35,metalness:0.3,roughness:0.4}));m.castShadow=true;scene.add(m);return m});TRAINS.push({c,cars})})}
   for(const {c,cars} of TRAINS){const n=c.up.length,u=PARKTRACK.lapAt(c.times,t+20);
     cars.forEach((m,j)=>{const w=(((u-j*2.7/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;
       const p=c.line.getPoint(w),q=c.line.getPoint((w+0.0015)%1);m.up.copy(c.up[a]).lerp(c.up[(a+1)%n],k-Math.floor(k)).normalize();
@@ -3354,7 +3340,7 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
     b.innerHTML=`<h2 id="aboutH" tabindex="-1">Parkloop</h2><p class="rsub">__BUILD__</p><ul>
 <li>Not affiliated with or endorsed by any theme park.</li>
 <li>Your plans, location and progress stay on this phone.</li>
-<li>Times with ~ are estimates. Buildings, coaster hills and entrances are drawn to help you find your way, not exact, and a few places, like concierge desks and stroller parking, are shown at an estimated spot. Follow park signs on the day.</li>
+<li>Times with ~ are estimates. Buildings, coaster hills, entrances, lawns and tree shapes are drawn to help you find your way, not exact, and a few places, like concierge desks and stroller parking, are shown at an estimated spot. Follow park signs on the day.</li>
 <li>GPS, the compass and AR can be a few metres off, so watch where you walk. Camera images are never saved.</li></ul>
 <p class="acred">${c.join('<br>')}</p>`;back=document.activeElement;el.hidden=false;document.getElementById('aboutH').focus()}
   function close(){if(el.hidden)return false;el.hidden=true;if(back&&back.focus)back.focus();return true}
