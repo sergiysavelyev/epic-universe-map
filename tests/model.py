@@ -72,6 +72,11 @@ for m in g['meshes']:
         tris += a['count'] // 3
 for nm in ('P_tree', 'P_lamp', 'G_paths', 'G_base', 'G_water'):
     if nm not in nodes: fails.append('missing ' + nm)
+# open-air seating (pack `stands`): the top row is really there, above its mapped outline
+SEATS = [(v[0] + CX, v[2] + CY, v[1]) for p in (g['meshes'][nodes['R_props']['mesh']]['primitives'] if MODEL.get('stands') else []) for v in corners(nodes['R_props'], p['attributes']['POSITION'])]
+for st in MODEL.get('stands', []):
+    top = st['rows'] * st['rise']; near = [v for v in SEATS if abs(v[2] - top) < .02 and ringd(v[:2], st['outline']) < 12 and min(q[0] for q in st['outline']) <= v[0] <= max(q[0] for q in st['outline'])]
+    if len(near) < 20: fails.append('seating at %s: only %d corners at the top row (%.1f m)' % (st['front'][0], len(near), top))
 mb = len(raw) / 1e6
 print('model: %d buildings, %d triangles, %.2f MB; footprints vs OSM: worst %.2f m out, %.2f m back' % (len(blds), tris, mb, WORST[0], WORST[1]))
 if mb > 4.5: fails.append('%s is %.2f MB, over the 4.5 MB phone budget' % (FILE, mb))

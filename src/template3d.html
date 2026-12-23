@@ -1262,8 +1262,8 @@ function instance(proto,list,mk){proto.updateMatrixWorld(true);const meshes=[],o
 new THREE.GLTFLoader().load('__PARK_MODEL__',g=>{const root=g.scene;const aniso=renderer.capabilities.getMaxAnisotropy();const trees={};let lampP=null;
   root.traverse(o=>{if(o.userData.proto&&o.name.startsWith('P_tree'))trees[o.name.slice(7)||'']=o;if(o.name==='P_lamp')lampP=o});
   for(const k in trees)trees[k].parent.remove(trees[k]);if(lampP)lampP.parent.remove(lampP);
-  // flat ground layers come without texture coordinates: one tile covers uvs metres of the map (glb2json.py)
-  root.traverse(o=>{const m=o.isMesh&&(o.userData.uvs||(o.parent&&o.parent.userData.uvs));if(!m||o.geometry.attributes.uv)return;const p=o.geometry.attributes.position,t=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){t[i*2]=p.getX(i)/m;t[i*2+1]=1+p.getZ(i)/m}o.geometry.setAttribute('uv',new THREE.BufferAttribute(t,2))});
+  // flat ground layers come without texture coordinates and upward normals: one tile covers uvs metres of the map (glb2json.py)
+  root.traverse(o=>{const m=o.isMesh&&(o.userData.uvs||(o.parent&&o.parent.userData.uvs));if(!m||o.geometry.attributes.uv)return;const p=o.geometry.attributes.position,t=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){t[i*2]=p.getX(i)/m;t[i*2+1]=1+p.getZ(i)/m}o.geometry.setAttribute('uv',new THREE.BufferAttribute(t,2));if(!o.geometry.attributes.normal){const n=new Float32Array(p.count*3);for(let i=1;i<n.length;i+=3)n[i]=1;o.geometry.setAttribute('normal',new THREE.BufferAttribute(n,3))}});
   root.traverse(o=>{const ud=o.userData||{};
     if(ud.bid!==undefined){const ms=[];o.traverse(c=>{if(c.isMesh)ms.push(c)});for(const c of ms){c.material=c.material.clone();c.castShadow=true;c.receiveShadow=true;BMESH.push(c);c.userData.root=o;if(c.material.name==='MAT_window')winLit(c.material);if(c.material.name==='MAT_wash'&&ud.wash)washLit(c.material,ud.wash)}
       if(ud.fire)addFire(ud.fire);o.userData.ms=ms;BROOT.push(o);for(const c of ms)seeThru(c.material)}

@@ -5,7 +5,8 @@ It also slims the model for phones without changing what is drawn:
 - flat-shaded meshes (materials listed in FLAT) lose their NORMAL attribute; three.js then shades them
   flat from the face itself (GLTFLoader sets flatShading when a mesh has no normals);
 - untextured meshes (NOUV) lose their texture coordinates, and so do ground layers whose texture lies flat over the
-  map: the node says how many metres one tile covers (extras.uvs) and the app fills them in;
+  map: the node says how many metres one tile covers (extras.uvs) and the app fills them in, together with the
+  normals of layers that face straight up everywhere;
 - vertex colours are stored as normalized unsigned bytes instead of shorts, and normals as signed bytes;
 - texture coordinates that stay inside 0..1 (the window atlas) are stored as normalized shorts;
 - building and canopy corners (nodes B###, R_*) are stored as whole steps of a 16-bit grid over the mesh (KHR_mesh_quantization,
@@ -73,6 +74,8 @@ for n in gj['nodes']:
     if ok and s_:
         n.setdefault('extras', {})['uvs'] = s_
         for q in ps: q.pop('TEXCOORD_0')
+        if all(new.get(q.get('NORMAL'), b'x') == struct.pack('<4b', 0, 127, 0, 0) * acc[q['NORMAL']]['count'] for q in ps if 'NORMAL' in q):   # and it all faces up
+            for q in ps: q.pop('NORMAL', None)
 for n in gj['nodes']:
     if 'mesh' not in n or not (n['name'][0] in 'BR') or any(k in n for k in ('matrix', 'translation', 'rotation', 'scale')) or users.count(n['mesh']) > 1: continue
     pos = {p['attributes']['POSITION'] for p in gj['meshes'][n['mesh']]['primitives']}; P = {}

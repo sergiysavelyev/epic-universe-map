@@ -1410,7 +1410,7 @@ def surface(ring, height_at, step, keep=()):
     return out, tr, list(range(n))
 def mountain(M, ring, mt, seed=1):
     """Rock massif on a building outline (pack special mountain). peaks: [x, y, top, spread, sharpness]; edge: height at the outline;
-    snow: height where the snow line starts; rock colours from low to high; step: size of the facets in metres."""
+    snow: height where the snow line starts, or [from, to] for streaks that grow denser with height; rock colours from low to high; step: size of the facets in metres."""
     pk = [(*B(q[0], q[1]), q[2], q[3], q[4] if len(q) > 4 else 1.35) for q in mt['peaks']]; low = mt.get('edge', 6); ru = mt.get('rough', 2.2); cl = mt.get('columns')
     def hz(x, y):
         d_ = min(seg_dist((x, y), ring[i - 1], ring[i]) for i in range(len(ring))); t = 0.0
@@ -1429,7 +1429,9 @@ def mountain(M, ring, mt, seed=1):
         z = sum(v[2] for v in tri) / 3; u = [tri[1][i] - tri[0][i] for i in range(3)]; w = [tri[2][i] - tri[0][i] for i in range(3)]
         n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]); L_ = math.sqrt(sum(q * q for q in n)) or 1; up = abs(n[2]) / L_
         x, y = tri[0][:2]; k = min(len(cols) - 1.001, max(0, z / hi * (len(cols) - 1) + .5 * rough(x, y, 14, seed + 7))); c = mix(cols[int(k)], cols[int(k) + 1], k - int(k)) if len(cols) > 1 else cols[0]
-        if sn and z > sn + 5 * rough(x, y, 11, seed + 1) and up > .22: c = mix(c, hexc(mt.get('snowColor', '#f3f6fa')), .93)
+        if isinstance(sn, list): snowy = (z - sn[0]) / (sn[1] - sn[0]) + .55 * rough(x, y, 7, seed + 1) + .25 * rough(x, y, 3.1, seed + 5) > .5   # [from, to]: streaks from the first height, all white above the second
+        else: snowy = sn and z > sn + 5 * rough(x, y, 11, seed + 1) and up > .22
+        if snowy: c = mix(c, hexc(mt.get('snowColor', '#f3f6fa')), .93)
         elif mt.get('moss') and up > .62 and z < mt.get('mossTop', 14) + 5 * rough(x, y, 13, seed): c = mix(c, hexc(mt['moss']), .75)
         return mul(c, rr.uniform(.9, 1.07) * (.86 + .2 * up))
     for f in tr: t = [vs[i] for i in f]; M.face(t, tone(t), (0, 0, 1))
@@ -1532,12 +1534,86 @@ def vines(M, sets, col, green):
                 pts.append((a[0] + (b[0] - a[0]) * t + nx * off, a[1] + (b[1] - a[1]) * t + ny * off, max(.05, a[2] + (b[2] - a[2]) * t - sg * w + dz * (1 - abs(2 * t - 1)))))
             for m, (p, q) in enumerate(zip(pts, pts[1:])): limb(M, p, q, r0 * (1.15 - .5 * abs(2 * m / N - 1) ** 2 * .6), r0 * (1.15 - .5 * abs(2 * (m + 1) / N - 1) ** 2 * .6), mul(green if rr.random() < .22 else col, rr.uniform(.8, 1.15)), 4)
 
+def pieces(g_, least, tiny=0.5, tol=0.15):
+    """Simple rings (no holes) covering a shapely shape: shapes with holes are cut in two at a hole until none are left."""
+    from shapely.geometry import box as sbox
+    out = []; todo = list(getattr(g_, 'geoms', [g_]))
+    while todo:
+        a = todo.pop()
+        if a.geom_type != 'Polygon' or a.area < tiny: continue
+        holes = [i for i in a.interiors if abs(ring_area(i.coords)) >= least]
+        if not holes:
+            r_ = [tuple(q) for q in a.exterior.simplify(tol).coords][:-1]
+            if len(r_) > 2: out.append(r_)
+            continue
+        x0, y0, x1, y1 = a.bounds; xs_ = [q[0] for q in holes[0].coords]; m = (min(xs_) + max(xs_)) / 2
+        for bx in (sbox(x0 - 1, y0 - 1, m, y1 + 1), sbox(m, y0 - 1, x1 + 1, y1 + 1)):
+            c = a.intersection(bx); todo += list(getattr(c, 'geoms', [c]))
+    return out
+
+def ring_area(c): return sum(c[i - 1][0] * c[i][1] - c[i][0] * c[i - 1][1] for i in range(1, len(c))) / 2
+
+def stands(M, st):
+    """Open-air seating on a mapped outline (pack `stands`): rows step up away from the front line to a level deck at the back.
+    outline, front: map x, y; rows, depth, rise: number and size of the steps; lower: how many rows are stone, the rest are timber benches;
+    aisles: [from, to] middle lines of the stairs; keep: walks left free (keepWidth from their middle); rail, wall: handrails and the back wall."""
+    from shapely.geometry import Polygon, LineString, Point
+    from shapely.ops import unary_union
+    P = lambda q: [B(*v) for v in q]; fr = P(st['front']); far = 60
+    ext = lambda a, b: (a[0] + (a[0] - b[0]) / math.dist(a, b) * far, a[1] + (a[1] - b[1]) / math.dist(a, b) * far)
+    F = LineString([ext(fr[0], fr[1])] + fr + [ext(fr[-1], fr[-2])]); near = lambda d: F.buffer(max(d, .001), cap_style=2, join_style=2, mitre_limit=4); dist = lambda q: F.distance(Point(q))
+    O = Polygon(P(st['outline'])).buffer(0)
+    if st.get('keep'): O = O.difference(unary_union([LineString(P(q)).buffer(st.get('keepWidth', 1.3)) for q in st['keep']]))
+    O = max(getattr(O, 'geoms', [O]), key=lambda g: g.area)
+    n, dp, rs, lo = st['rows'], st['depth'], st['rise'], st.get('lower', 0); c = {k: hexc(v) for k, v in st['colors'].items()}
+    al = [l for l in (O.intersection(LineString(P(q))) for q in st.get('aisles', [])) if l.geom_type == 'LineString' and l.length > 1]; A = unary_union([a.buffer(st.get('aisleWidth', 1.5) / 2, cap_style=3) for a in al]) if al else Polygon()
+    S = O.difference(A); A = A.intersection(O)
+    def top(g, z, col):
+        for r in pieces(g, 0.01, 0.02, 0.02): M.face([(x, y, z) for x, y in r], col, (0, 0, 1))
+    def rise(g, d, z0, z1, col):   # the upright front of a step: the part of the line at distance d inside g
+        ln = near(d).exterior.intersection(g.buffer(-.01))
+        for l in getattr(ln, 'geoms', [ln]):
+            q = list(l.coords) if l.geom_type == 'LineString' else []
+            for a, b in zip(q, q[1:]):
+                if math.dist(a, b) < .05: continue
+                w = (a[1] - b[1], b[0] - a[0]); e = .1 / math.dist(a, b); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                if dist((m[0] + w[0] * e, m[1] + w[1] * e)) > dist(m): w = (-w[0], -w[1])   # it faces the front line
+                M.face([(*a, z0), (*b, z0), (*b, z1), (*a, z1)], col, (*w, 0))
+    for k in range(n):
+        d = k * dp; z = (k + 1) * rs; stone = k < lo; seat = near(d + dp * .45).difference(near(d)); foot = near(d + dp).difference(near(d + dp * .45))
+        top(S.intersection(seat), z, c['stoneSeat' if stone else 'woodSeat']); top(S.intersection(foot), z, c['stoneFoot' if stone else 'woodFoot'])
+        rise(S, d, z - rs, z, c['stone' if stone else 'wood'])
+        for h in (0, 1):               # two steps of the stairs to every row of seats
+            top(A.intersection(near(d + dp * (h + 1) / 2).difference(near(d + dp * h / 2))), z - rs * (1 - h) / 2, c['stair']); rise(A, d + dp * h / 2, z - rs + rs * h / 2, z - rs * (1 - h) / 2, mul(c['stair'], .74))
+    H = n * rs; top(O.difference(near(n * dp)), H, c['deck'])
+    # sides and back: a stone wall from the ground up to the steps, with a low parapet around the deck
+    ring = list(O.exterior.coords); pr = st.get('parapet', .8)
+    if sarea(ring[:-1]) < 0: ring = ring[::-1]
+    for a, b in zip(ring, ring[1:]):
+        L = math.dist(a, b); da, db = dist(a), dist(b)
+        if L < .02: continue
+        cut = [0, *sorted(t for t in ((k * dp / 2 - da) / (db - da) for k in range(2 * n + 1)) if .001 < t < .999), 1] if abs(da - db) > .3 else [0, 1]
+        for t0, t1 in zip(cut, cut[1:]):
+            u, v = ((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for t in (t0, t1)); e = dist(((u[0] + v[0]) / 2, (u[1] + v[1]) / 2))
+            if e < .02: continue
+            z = min(H, (math.floor(e / dp) + 1) * rs); z += pr if e >= n * dp - .1 else 0; o = (b[1] - a[1], a[0] - b[0], 0)
+            if math.dist(u, v) < .05: continue
+            M.face([(*u, 0), (*v, 0), (*v, z), (*u, z)], c['wall'], o)
+            if e >= n * dp - .1:
+                an = math.atan2(v[1] - u[1], v[0] - u[0]); g = (-o[0] / L * .16, -o[1] / L * .16); box(M, (u[0] + v[0]) / 2 + g[0], (u[1] + v[1]) / 2 + g[1], math.dist(u, v) / 2, .16, H, z, c['wall'], an, c['stoneSeat'])
+    for l in al:                        # a handrail up one side of every flight of stairs
+        p, q = l.coords[0], l.coords[-1]; L = l.length; u = ((q[0] - p[0]) / L, (q[1] - p[1]) / L); w = st.get('aisleWidth', 1.5) / 2
+        Z = lambda t: min(H, max(0, dist((p[0] + u[0] * t, p[1] + u[1] * t)) / dp * rs)); R = lambda t, h: (p[0] + u[0] * t - u[1] * w, p[1] + u[1] * t + u[0] * w, Z(t) + h); m = max(1, round(L / 3))
+        limb(M, R(.3, 1), R(L, 1), .05, .05, c['rail'], 4)
+        for i in range(m + 1): t = .3 + (L - .3) * i / m; limb(M, R(t, 0), R(t, 1), .045, .045, c['rail'], 4)
+
 def props():
     """Pack props: set pieces at an entrance or beside a walk. at = map x, y; face = the way the front looks (map directions)."""
     M = Mesh()
     for p in MODEL.get('props', []):
         x, y = B(*p['at']); fc = p.get('face', [0, 1]); L = facing(M, x, y, (fc[0], -fc[1]))
         for q in p['parts']: part(L, q)
+    for st in MODEL.get('stands', []): stands(M, st)
     vn = MODEL.get('vines')
     if vn: V_ = Mesh(); vines(V_, vn['sets'], hexc(vn['color']), hexc(vn['green'])); [waterfall(V_, *B(w[0], w[1]), w[2], .1, w[3], w[4], hexc('#bfe6f2'), hexc('#f2fbff')) for w in vn.get('falls', [])]; V_.finish('R_vines', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
     if MODEL.get('props'): M.finish('R_props', [MATS['MAT_building']], {'nm': ''}, CB)
@@ -1963,25 +2039,6 @@ def paved_part(ring, gd):
     if paved: land = land.difference(unary_union([Polygon(q).buffer(0) for q in paved]))   # already paved by a land drawn before
     c = gd.get('close', 3); g_ = unary_union(out).buffer(c, 4).buffer(-2 * c, 4).buffer(c, 4).intersection(land)
     return pieces(g_, gd.get('min', 40))
-
-def pieces(g_, least):
-    """Simple rings (no holes) covering a shapely shape: shapes with holes are cut in two at a hole until none are left."""
-    from shapely.geometry import box as sbox
-    out = []; todo = list(getattr(g_, 'geoms', [g_]))
-    while todo:
-        a = todo.pop()
-        if a.geom_type != 'Polygon' or a.area < 0.5: continue
-        holes = [i for i in a.interiors if abs(ring_area(i.coords)) >= least]
-        if not holes:
-            r_ = [tuple(q) for q in a.exterior.simplify(0.15).coords][:-1]
-            if len(r_) > 2: out.append(r_)
-            continue
-        x0, y0, x1, y1 = a.bounds; xs_ = [q[0] for q in holes[0].coords]; m = (min(xs_) + max(xs_)) / 2
-        for bx in (sbox(x0 - 1, y0 - 1, m, y1 + 1), sbox(m, y0 - 1, x1 + 1, y1 + 1)):
-            c = a.intersection(bx); todo += list(getattr(c, 'geoms', [c]))
-    return out
-
-def ring_area(c): return sum(c[i - 1][0] * c[i][1] - c[i][0] * c[i - 1][1] for i in range(1, len(c))) / 2
 
 def lawn_part(rings, paved):
     from shapely.geometry import Polygon
