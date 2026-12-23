@@ -5,7 +5,7 @@
   "Tree of Life": 44,
   "Expedition Everest": 60.8,
   "Avatar Flight of Passage": 20,
-  "Satu'li Canteen": 9,
+  "Satu'li Canteen": 4.6,
   "Harambe Theater": 15,
   "Theater in the Wild": 16,
   "Rainforest Cafe": 10,
@@ -24,7 +24,9 @@
   "@690,844": 14,
   "@332,485": 10,
   "@590,754": 9,
-  "@867,486": 20
+  "@867,486": 20,
+  "@275,798": 4.4,
+  "@295,774": 3.2
  },
  "defaultHeights": [
   [
@@ -84,7 +86,7 @@
   "rail": {
    "width": 2.6,
    "gauge": 0.95,
-   "tieGap": 3.2,
+   "tieGap": 2.6,
    "core": "#c9bfae",
    "border": "#a59a86",
    "steel": "#5f6165",
@@ -597,9 +599,37 @@
    "noTrim": true
   },
   "Satu'li Canteen": {
-   "wall": "#9aa39c",
-   "roof": "#7d8a84",
-   "trim": "#c2c6bb"
+   "_about": "Converted mess hall: a low half-barrel metal roof over the dining hall and a smaller one over the shaded seats, flat kitchen block behind. From written descriptions; line, width and height are estimates.",
+   "wall": "#a59a85",
+   "roof": "#8e8b80",
+   "trim": "#7a7466",
+   "base": "#80786a",
+   "roofStyle": "flat",
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "vaults": [
+    [
+     276.6,
+     741,
+     276.6,
+     786,
+     24,
+     6.2
+    ],
+    [
+     248.5,
+     781.2,
+     263.2,
+     781.2,
+     7.4,
+     2.7
+    ]
+   ],
+   "vaultColor": "#8c9186",
+   "vaultRib": "#6b6257",
+   "vaultBay": 5,
+   "vaultPatch": "#9a6a48"
   },
   "Harambe Theater": {
    "facade": {},
@@ -846,6 +876,41 @@
      "#d3ab7c"
     ]
    }
+  },
+  "@275,798": {
+   "_about": "Shop and drink stand: a low concrete block with a thin roof slab; the painted front and straw awnings are props (windtraders).",
+   "wall": "#a89c86",
+   "roof": "#8f897a",
+   "trim": "#c9bda2",
+   "base": "#7f7666",
+   "roofStyle": "flat",
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@295,774": {
+   "_about": "Shaded seats beside the canteen, same curved roof; shape and height are estimates.",
+   "wall": "#6f695c",
+   "roof": "#8c9186",
+   "trim": "#6b6257",
+   "roofStyle": "flat",
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "vaults": [
+    [
+     299.6,
+     764.2,
+     300.6,
+     772.8,
+     9.6,
+     3.0
+    ]
+   ],
+   "vaultColor": "#8c9186",
+   "vaultRib": "#6b6257",
+   "vaultBay": 4.5,
+   "vaultPatch": "#9a6a48"
   }
  },
  "vines": {

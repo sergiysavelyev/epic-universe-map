@@ -870,17 +870,17 @@ def stepped(M, ring, h, st, pal, seed):
         return z
     return at
 
-def vault(M, x0, y0, x1, y1, w, z, rise, col, rib, seg=10, bay=7.0):
+def vault(M, x0, y0, x1, y1, w, z, rise, col, rib, seg=10, bay=7.0, patch=None):
     """Barrel-vault glass roof standing on a flat roof (pack special vaults): panels between slim ribs, flat ends.
     Generic shape; line, width and height are estimates."""
     a, b = B(x0, y0), B(x1, y1); L = math.dist(a, b); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); v = (-u[1], u[0])
     P = lambda s, t, k=0.0: (a[0] + u[0] * s + v[0] * (w / 2 + k) * math.cos(t), a[1] + u[1] * s + v[1] * (w / 2 + k) * math.cos(t), z + (rise + k) * math.sin(t))
-    n = max(2, round(L / bay))
+    n = max(2, round(L / bay)); rr = random.Random(round(L * w))   # patch: weathered panels in a second colour
     for k in range(seg):
         t0, t1 = math.pi * k / seg, math.pi * (k + 1) / seg; tm = (t0 + t1) / 2; nr = (v[0] * math.cos(tm), v[1] * math.cos(tm), max(0.15, math.sin(tm)))
         for i in range(n):
             s0, s1 = L * i / n, L * (i + 1) / n
-            M.face([P(s0, t0), P(s1, t0), P(s1, t1), P(s0, t1)], mul(col, (0.82 + 0.26 * math.sin(tm)) * (1.0 if i % 2 else 0.95)), nr)
+            M.face([P(s0, t0), P(s1, t0), P(s1, t1), P(s0, t1)], mul(mix(col, patch, rr.choice((0, 0, .12, .22, .4))) if patch else col, (0.82 + 0.26 * math.sin(tm)) * (1.0 if i % 2 else 0.95)), nr)
         for i in range(n + 1):
             s = L * i / n; s0, s1 = max(0, s - 0.3), min(L, s + 0.3)
             M.face([P(s0, t0, 0.15), P(s1, t0, 0.15), P(s1, t1, 0.15), P(s0, t1, 0.15)], rib, nr)
@@ -1283,6 +1283,17 @@ def part(M, q):
         A, Z_, sg, n, cs, sz = a; P = lambda t: tuple(A[j] + (Z_[j] - A[j]) * t - (sg * 4 * t * (1 - t) if j == 2 else 0) for j in range(3))
         for i in range(n):
             p, q = P((i + .12) / n), P((i + .88) / n); M.face([p, q, (q[0], q[1], q[2] - sz), (p[0], p[1], p[2] - sz)], c(cs[i % len(cs)]), (0, -1, 0)); M.face([p, q, (q[0], q[1], q[2] - sz), (p[0], p[1], p[2] - sz)], c(cs[i % len(cs)]), (0, 1, 0))
+    elif k == 'thatch':                                                                                          # x0, x1, back y, front y, back z, front z, colour: straw awning with a ragged front edge
+        x0, x1, yb, yf, zb, zf, col = *a[:6], c(a[6]); n = max(3, round((x1 - x0) / 1.05)); rr = random.Random(round((x0 + x1 + zb) * 7)); X = lambda i: x0 + (x1 - x0) * i / n
+        for i in range(n):
+            t = mul(col, rr.uniform(.8, 1.12)); d = rr.uniform(.25, .75); m = (X(i) + X(i + 1)) / 2
+            M.face([(X(i), yb, zb), (X(i + 1), yb, zb), (X(i + 1), yf, zf), (X(i), yf, zf)], t, (0, -.4, 1))
+            M.face([(X(i), yf, zf), (X(i + 1), yf, zf), (m, yf - .15, zf - d)], mul(t, .85), (0, -1, .1))
+            M.face([(X(i), yb, zb - .12), (X(i + 1), yb, zb - .12), (X(i + 1), yf, zf - .12), (X(i), yf, zf - .12)], mul(col, .5), (0, 0, -1))
+    elif k == 'paint':                                                                                           # [[x, z]...], y, width, colour: painted ribbon on a wall, straight pieces
+        for (xa, za), (xb, zb) in zip(a[0], a[0][1:]):
+            L = math.hypot(xb - xa, zb - za) or 1; u, w = (xb - xa) / L * a[2] * .2, (zb - za) / L * a[2] * .2; dx, dz = -(zb - za) / L * a[2] / 2, (xb - xa) / L * a[2] / 2
+            M.face([(xa - u - dx, a[1], za - w - dz), (xb + u - dx, a[1], zb + w - dz), (xb + u + dx, a[1], zb + w + dz), (xa - u + dx, a[1], za - w + dz)], c(a[3]), (0, -1, 0))
     elif k == 'copies':                                                                                          # [[dx, dy, dz]...], parts
         for d in a[0]: [part(Local(M, ((1, 0, 0), (0, 1, 0), (0, 0, 1)), tuple(d)), w) for w in a[1]]
     elif k == 'mirror': [(part(M, w), part(Local(M, ((-1, 0, 0), (0, 1, 0), (0, 0, 1)), (0, 0, 0)), w)) for w in a[0]]   # parts drawn on both sides of the middle
@@ -1625,7 +1636,7 @@ def building(idx, f, ghost):
         gable(M, best[1][0], best[1][1], gb[2], gb[3], gb[4], best[2], {'roof': gb[5], 'barge': gb[6], 'wood': sp.get('gableWood', pal['wall']), 'door': '#2f2620'})
     for vt in sp.get('vaults', []):   # x0, y0, x1, y1, width, rise
         for q in (vt[:2], vt[2:4]): spot(q, 'vault')
-        vault(M, *vt[:5], h - 0.7, vt[5], hexc(sp.get('vaultColor', '#5fa39a')), hexc(sp.get('vaultRib', '#e9e2d0')))
+        vault(M, *vt[:5], h - 0.7, vt[5], hexc(sp.get('vaultColor', '#5fa39a')), hexc(sp.get('vaultRib', '#e9e2d0')), bay=sp.get('vaultBay', 7.0), patch=hexc(sp['vaultPatch']) if sp.get('vaultPatch') else None)
     wc, tc, rc = hexc(pal['wall']), hexc(pal['trim']), hexc(pal.get('towerRoof', pal['roof'])); fire = []
     if sp.get('nightWash'): M.mat = 2   # keeps and turrets are lit with the themed front
     for t in sp.get('keeps', []):

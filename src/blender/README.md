@@ -57,3 +57,7 @@ Roofs over the whole outline: `roofStyle: hipped` slopes the roof up from every 
 More parts for `props.json` pieces: `pagoda` (`[x, y, width, z, tiers, tier height, wall, roof, trim]`), `flags` (`[from, to, sag, count, colours, size]`) and `turn` with a quarter or free angle. `clear` (metres) keeps the app's illustrative trees out of the space in front of a piece. Rails take `tieGap`, the distance between ties: wider gaps save a lot of data on a long railway.
 
 `glb2json.py` stores normals as signed bytes and drops mesh names; the app reads both the old and the new form.
+
+Curved-roof halls and straw awnings (first used by Animal Kingdom's Pandora): `vaults` on a flat roof can take `vaultBay` (metres between ribs) and `vaultPatch` (a second colour for weathered panels). `props.json` parts `thatch` (`[x0, x1, back y, front y, back z, front z, colour]`, a straw awning with a ragged edge) and `paint` (`[[[x, z]...], y, width, colour]`, a painted ribbon on a wall).
+
+Ground layers whose texture lies flat over the map are stored without texture coordinates: `glb2json.py` notes the tile size on the node (`extras.uvs`) and the app fills them in. This saves about 0.3 MB on a large park.

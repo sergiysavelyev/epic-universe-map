@@ -4,7 +4,8 @@ embedded as base64. The artifact viewer and some static hosts won't serve .glb, 
 It also slims the model for phones without changing what is drawn:
 - flat-shaded meshes (materials listed in FLAT) lose their NORMAL attribute; three.js then shades them
   flat from the face itself (GLTFLoader sets flatShading when a mesh has no normals);
-- untextured meshes (NOUV) lose their texture coordinates;
+- untextured meshes (NOUV) lose their texture coordinates, and so do ground layers whose texture lies flat over the
+  map: the node says how many metres one tile covers (extras.uvs) and the app fills them in;
 - vertex colours are stored as normalized unsigned bytes instead of shorts, and normals as signed bytes;
 - texture coordinates that stay inside 0..1 (the window atlas) are stored as normalized shorts;
 - building and canopy corners (nodes B###, R_*) are stored as whole steps of a 16-bit grid over the mesh (KHR_mesh_quantization,
@@ -61,6 +62,17 @@ for m in gj['meshes']:
         new[ni] = b''.join(struct.pack('<4b', *(max(-127, min(127, round(v * 127))) for v in f[i:i + 3]), 0) for i in range(0, len(f), 3))
         acc[ni].update(componentType=5120, normalized=True); [acc[ni].pop(k, None) for k in ('min', 'max')]
 users = [n['mesh'] for n in gj['nodes'] if 'mesh' in n]
+# ground layers whose texture is laid flat over the map (u = x / s, v = 1 + z / s): the app works these out from the corners
+for n in gj['nodes']:
+    if 'mesh' not in n or not n['name'].startswith('G_') or any(k in n for k in ('matrix', 'translation', 'rotation', 'scale')) or users.count(n['mesh']) > 1: continue
+    ps = [p['attributes'] for p in gj['meshes'][n['mesh']]['primitives']]; s_ = None; ok = all('TEXCOORD_0' in q and acc[q['TEXCOORD_0']]['componentType'] == 5126 and q['TEXCOORD_0'] not in new for q in ps)
+    for q in ps if ok else []:
+        d = raw(q['POSITION']); P = struct.unpack('<%df' % (len(d) // 4), d); d = raw(q['TEXCOORD_0']); T = struct.unpack('<%df' % (len(d) // 4), d)
+        if s_ is None: x, t = max(zip(P[::3], T[::2]), key=lambda v: abs(v[0])); s_ = round(x / t, 3) if t else 0
+        ok = ok and s_ > 0 and all(abs(x / s_ - u) < 2e-3 and abs(1 + z / s_ - v) < 2e-3 for x, z, u, v in zip(P[::3], P[2::3], T[::2], T[1::2]))
+    if ok and s_:
+        n.setdefault('extras', {})['uvs'] = s_
+        for q in ps: q.pop('TEXCOORD_0')
 for n in gj['nodes']:
     if 'mesh' not in n or not (n['name'][0] in 'BR') or any(k in n for k in ('matrix', 'translation', 'rotation', 'scale')) or users.count(n['mesh']) > 1: continue
     pos = {p['attributes']['POSITION'] for p in gj['meshes'][n['mesh']]['primitives']}; P = {}
