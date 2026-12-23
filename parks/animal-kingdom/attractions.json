@@ -4,6 +4,7 @@
   {
    "id": "fop",
    "name": "Avatar Flight of Passage",
+   "icon": "flight",
    "land": "pandora",
    "kind": "ride",
    "intensity": "thrill",
@@ -152,6 +153,7 @@
   {
    "id": "everest",
    "name": "Expedition Everest",
+   "icon": "mountain",
    "land": "asia",
    "liveName": "Expedition Everest - Legend of the Forbidden Mountain",
    "kind": "ride",

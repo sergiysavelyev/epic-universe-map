@@ -1759,7 +1759,7 @@ function prePins(){const sel=pop.style.display==='block'?PRE.sel:'';for(const a 
   for(const a of PRE.pins.slice().sort((p,q)=>depth(p.xy[0],p.xy[1])-depth(q.xy[0],q.xy[1]))){const on=a.id===sel,z=st>0.05?(on?20:14):0,g=P(a.xy[0],a.xy[1],0),t=P(a.xy[0],a.xy[1],z),r=on?17:12;if(g[0]===-9999||t[0]===-9999)continue;
     if(z){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=a.kind==='show'?TCOL.show:TCOL.ex;ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
-    const k=r*1.45/PARKICON.GRID;ctx.save();ctx.translate(t[0]-r*0.725,t[1]-r*0.725);ctx.scale(k,k);ctx.strokeStyle='#fff';ctx.lineWidth=on?3.4:4;ctx.lineCap='round';ctx.lineJoin='round';for(const q of ICP(a.kind))ctx.stroke(q);ctx.restore();
+    const k=r*1.45/PARKICON.GRID;ctx.save();ctx.translate(t[0]-r*0.725,t[1]-r*0.725);ctx.scale(k,k);ctx.strokeStyle='#fff';ctx.lineWidth=on?3.4:4;ctx.lineCap='round';ctx.lineJoin='round';for(const q of ICP(a.ic))ctx.stroke(q);ctx.restore();
     a._pc=[t[0],t[1],r+6];a._scr=[t[0],t[1]-r-4];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,a.id]);const lv=liveText(preLive(a));if(lv)BQ.push({i:a.id,lv,x:t[0],y:t[1],r,on})}}
 // today's live waits, only while the park is open now (after close every ride would just say Closed)
 function preLive(a){return LIVE.t&&!LIVE.off&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')&&LIVE.map[norm(a.title)]||null}
@@ -1784,7 +1784,7 @@ function preview(on){on=!!on;if(on===S.pre)return;
   const lay=v=>{for(const k in PRELAY){S[k]=v[k];const b=document.getElementById(PRELAY[k]);if(b)b.setAttribute('aria-pressed',S[k])}};
   if(on){resetView();PRE.keep={cam:Object.assign({},cam),fitted,follow,paused:PAUSED,wantMe,lay:{food:S.food,shop:S.shop,wc:S.wc,stroll:S.stroll,all:S.all}};
     setFollow(false);PAUSED=0;wantMe=false;S.pre=true;
-    PRE.pins=(PACK.attractions||[]).filter(a=>(a.kind==='ride'||a.kind==='show')&&CIDX[a.id]!==undefined).map(a=>{const ci=CIDX[a.id];return {id:a.id,kind:a.noun?a.icon||a.noun:a.kind,title:CSTEPS[ci].title,short:String(CSTEPS[ci].short).replace(/<[^>]*>/g,''),xy:CSTOPS[ci].xy}});
+    PRE.pins=(PACK.attractions||[]).filter(a=>(a.kind==='ride'||a.kind==='show')&&CIDX[a.id]!==undefined).map(a=>{const ci=CIDX[a.id];return {id:a.id,kind:a.kind,ic:a.icon||a.noun||a.kind,title:CSTEPS[ci].title,short:String(CSTEPS[ci].short).replace(/<[^>]*>/g,''),xy:CSTOPS[ci].xy}});
     lay(Object.assign({},PRE.keep.lay,{all:false}))}
   else{resetView();const K=PRE.keep;S.pre=false;PRE.sel='';PRE.pins=[];TW=null;lay(K.lay);const a=cam.a;Object.assign(cam,K.cam);if(headOn)cam.a=a;fitted=K.fitted;PAUSED=K.paused;wantMe=K.wantMe;setFollow(K.follow)}
   document.documentElement.classList.toggle('pre',on);document.getElementById('tilt').textContent=cam.t>0.05?'2D':'3D';comp();routeKey='';occKey='';
@@ -2232,7 +2232,7 @@ function setMode(m){MODE=PASSED?'standby':m;try{localStorage.setItem(MODEKEY,MOD
   PLANINFO.next=undefined;replan();render();focus(S.step)}
 function stat(shift){return shift>2?`<span class="late">${shift} min behind plan</span>`:shift<-2?`<span class="early">${-shift} min ahead</span>`:'on plan'}
 // stop strip icons: Parkloop's own set (src/core/icons.js)
-const CAPI={ride:PARKICON.inner('ride'),show:PARKICON.inner('show'),food:PARKICON.inner('food'),shop:PARKICON.inner('shop'),place:PARKICON.inner('place'),start:PARKICON.inner('start'),trail:PARKICON.inner('trail'),train:PARKICON.inner('train'),safari:PARKICON.inner('safari'),boat:PARKICON.inner('boat'),meet:PARKICON.inner('meet')};
+const CAPI=Object.fromEntries(PARKICON.NAMES.map(n=>[n,PARKICON.inner(n)]));
 const stripEl=document.getElementById('strip');let stripKey='';
 // own stops show what they are: a coffee or a bar is food, a store is a shop (Sergiy 2026-12-16)
 function capKind(k){const x=STEPS[k],id=STOPS[k]&&STOPS[k].id;if(k===0)return 'start';if(id&&id.indexOf('place:')===0)return x.cat||'place';return x.type==='show'?'show':x.type==='food'?'food':x.type==='go'?'place':CAPI[(ATTR[id]||{}).icon||(ATTR[id]||{}).noun]?(ATTR[id].icon||ATTR[id].noun):'ride'}
@@ -3145,7 +3145,7 @@ const SICO={marker:'<g fill="none" stroke="currentColor" stroke-width="2" stroke
 /* Share the day with the group: plain text through the phone's share sheet (Capacitor Share in the app, Web Share in a
    browser, else the clipboard). Nothing is uploaded by this app and no account is needed; live posted waits stay out. */
 function dayShareText(withFile){const stops=STEPS.map((s,k)=>({time:DONE[k]!==undefined?fmt(DONE[k]):s.time,name:k===0?(ARR?ARR.label:s.short):s.short,
-    kind:k===0?'start':s.own?'own':s.type==='show'?'show':s.type==='food'?'food':'ride',done:DONE[k]!==undefined}));
+    kind:k===0?'start':s.own?'own':s.type==='show'?'show':s.type==='food'?'food':'ride',icon:capKind(k),done:DONE[k]!==undefined}));
   return PARKSHARE.dayText({park:PACK.name,date:PLANSETUP.dayLabel(VDAY.date,TODAY())+(PLANSETUP.dayLabel(VDAY.date,TODAY())===VDAY.date?'':' ('+VDAY.date+')'),hours:hoursText(HOURS,true)+(HOURS.src==='typical'?' (usual hours)':''),stops,
     mode:MODE==='standby'?'Smart standby plan':(PACK.lineSkip?PACK.lineSkip.name:'Fixed')+' plan',file:withFile?'The plan file is attached: open it with Parkloop to get this day on your phone.':'',credit:'Planned with Parkloop, not affiliated with any theme park.'})}
 /* the plan itself, as a small file a friend opens in their Parkloop (PARKSHARE.planFile). Your access needs, rider height,

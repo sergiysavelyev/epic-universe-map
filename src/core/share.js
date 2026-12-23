@@ -3,7 +3,7 @@
  * Live posted waits are left out on purpose (the live-data provider's terms don't allow passing the data on).
  * Unit tests: tests/test_share.mjs. Inlined into the app by build.py.
  *
- * d = { park, date (label), hours, stops: [{ time, name, kind, done, note }], mode, file (a line about the attached plan file), credit }
+ * d = { park, date (label), hours, stops: [{ time, name, kind, icon?, done, note }], mode, file (a line about the attached plan file), credit }
  *
  * Plan files: the whole plan goes in a small file sent along with the text (no account, no server).
  *   planFile(plan) -> file text (JSON);  readPlanFile(text) -> plan or null (untrusted input: checked and capped)
@@ -16,6 +16,8 @@
  */
 const PARKSHARE = (function () {
   const ICON = { ride: '🎢', show: '🎭', food: '🍴', own: '📍', start: '🚩' };
+  // a ride's own icon (src/core/icons.js) where an emoji fits; the rest use the ride emoji
+  const RIDE = { boat: '🚤', waterboat: '🚤', carousel: '🎠', kart: '🏎️', safari: '🚙', train: '🚂', trail: '🐾', meet: '👋', mountain: '🏔️' };
   const clean = s => String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
 
   function dayText(d) {
@@ -25,7 +27,7 @@ const PARKSHARE = (function () {
     out.push('');
     for (const s of d.stops || []) {
       if (!s || !s.name) continue;
-      const t = clean(s.time), ic = ICON[s.kind] || '•';
+      const t = clean(s.time), ic = (s.kind === 'ride' && RIDE[s.icon]) || ICON[s.kind] || '•';
       out.push(`${t ? t + '  ' : ''}${ic} ${clean(s.name)}${s.done ? ' ✓' : ''}${s.note ? ' (' + clean(s.note) + ')' : ''}`);
     }
     out.push('');

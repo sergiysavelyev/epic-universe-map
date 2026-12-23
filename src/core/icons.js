@@ -22,6 +22,31 @@ const P = {
   safari: '<path d="M4 11h31M7 11v18M16 11v11M25 11v11M34 11v11"/><path d="M4 22h30l6 1.500a4 4 0 0 1 3.500 4V34H40M4 22v12h4M18 34h12"/><circle cx="13" cy="35" r="5"/><circle cx="35" cy="35" r="5"/><path d="M4 28h30"/>',
   // a small boat on two waves
   boat: '<path d="M6 25h36l-4.500 9.500a3 3 0 0 1-2.700 1.500H13.200a3 3 0 0 1-2.700-1.500z"/><path d="M14 25v-6a2 2 0 0 1 2-2h7v8M27 25v-5a2 2 0 0 1 2-2h5v7"/><path d="M4 42c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
+  // ride kinds (Sergiy 2026-12-23: each ride's icon shows what kind of ride it is; the pack picks one with "icon", see parks/README.md)
+  // a boat with a water cannon (interactive boat ride)
+  waterboat: '<path d="M3 28h31l-4 8a3 3 0 0 1-2.700 1.700H10.200a3 3 0 0 1-2.700-1.700z"/><path d="M8 28v-5a4 4 0 0 1 8 0v5"/><circle cx="12" cy="13.500" r="3.200"/><path d="M23 28v-6l7-4M21.500 22l3.500 1"/><path d="M32.500 15.500C34 7 42.500 6 43.500 14"/><path d="M43.500 20c-1.700 2.500-2.300 3.400-2.300 4.600a2.300 2.300 0 0 0 4.600 0c0-1.200-.6-2.100-2.300-4.600z"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
+  // a carousel: scalloped canopy, poles, two seats, the platform
+  carousel: '<path d="M24 4v3M24 7 6 17h36z"/><path d="M6 17v2a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0v-2"/><path d="M24 23v16M13 23v16M35 23v16"/><path d="M8.500 29q4.500 4 9 0M30.500 32q4.500 4 9 0"/><path d="M5 39h38M9 43h30"/>',
+  // a mine cart on a sloping rail
+  minecart: '<path d="M9 20h30l-4 12.500H13z"/><path d="M6.500 20h35M11 26h26"/><circle cx="17.500" cy="9.500" r="3.200"/><circle cx="30.500" cy="9.500" r="3.200"/><path d="M12.500 20v-1a5 4 0 0 1 10 0v1M25.500 20v-1a5 4 0 0 1 10 0v1"/><circle cx="17.500" cy="36.200" r="3.300"/><circle cx="30.500" cy="36.200" r="3.300"/><path d="M4 40h40M10 40v4M24 40v4M38 40v4"/>',
+  // a kart from the side: driver, wheel, big tyres
+  kart: '<path d="M4 31v-6h8l3-7M18 31h11M41 31h3v-3l-9-5h-9l-3 4h-8"/><path d="M29 23l-3-5"/><circle cx="19" cy="12" r="4.500"/><circle cx="12" cy="33" r="5.500"/><circle cx="35" cy="33" r="5.500"/><path d="M19 17l1.500 5h5"/>',
+  // a round car on a raised track (slow tour, never stops)
+  tour: '<path d="M9 18h30v5a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8z"/><circle cx="18" cy="10" r="3.500"/><circle cx="30" cy="10" r="3.500"/><path d="M13 18a5 4 0 0 1 10 0M25 18a5 4 0 0 1 10 0"/><path d="M4 35h40M4 39h40M13 39v5M35 39v5"/>',
+  // a robot arm carrying a row of seats
+  robotarm: '<path d="M4 43h16M7 43l2-7h6l2 7"/><path d="M12 32.500V17M14.500 13 25 9"/><circle cx="12" cy="14" r="3.500"/><path d="M34 13V9h-9M23.500 14h21"/><circle cx="29" cy="20" r="2.800"/><circle cx="39" cy="20" r="2.800"/><path d="M24.500 32v-3a4.500 4 0 0 1 9 0v3M34.500 32v-3a4.500 4 0 0 1 9 0v3M23 32h22"/><path d="M26 37a14 6 0 0 0 16 0"/>',
+  // a cabin that moves every way
+  cabin: '<rect x="12" y="12" width="24" height="24" rx="3"/><circle cx="19" cy="21" r="2.600"/><circle cx="29" cy="21" r="2.600"/><path d="M14.500 36v-5a4.500 4 0 0 1 9 0v5M24.500 36v-5a4.500 4 0 0 1 9 0v5"/><path d="M20.500 5.500 24 2l3.500 3.500M20.500 42.500 24 46l3.500-3.500M5.500 20.500 2 24l3.500 3.500M42.500 20.500 46 24l-3.500 3.500"/>',
+  // a coaster car that turns on its track
+  spincoaster: '<path d="M13 25h22l-2.500 7h-17z"/><path d="M15 25v-4a4 4 0 0 1 8 0v4M25 25v-4a4 4 0 0 1 8 0v4"/><path d="M4 40q20-6 40 0M4 44.500q20-6 40 0"/><path d="M40 21C40 11 33 5.500 24 5.500S8 11 8 20"/><path d="M4.500 16.500 8 21l4.500-3.500"/>',
+  // a winged coaster car on its track
+  glider: '<path d="M10 23h26l6 4-4 5H14z"/><path d="M28 23 6 6c13-2 25 4 30 17M15 13c5 0 10 3 13 10"/><circle cx="38" cy="16" r="3.300"/><path d="M3 41q21-6 42-3M8 40v5M24 37.500V45M40 37.500V45"/>',
+  // a swinging arm on a tower, with a winged seat at its end
+  skyarm: '<path d="M13 45 22 27l9 18M9 45h26M17 37h10"/><circle cx="22" cy="24" r="3.200"/><path d="M24.500 21.500 33 13.500M19.500 26.500 15 31"/><circle cx="36" cy="11" r="3.500"/><path d="M33 8 23 5l7 9zM39 14l4 9.500-9-6z"/><path d="M8 26A15 15 0 0 1 17 11M12.500 10l5 .7-1.700 4.800"/>',
+  // a winged mount with a rider, over the clouds (flight simulator)
+  flight: '<path d="M3 11c9-2 16 2 21 11 5-9 12-13 21-11-3.500 2-5 5-5.500 8.500-6-1-10.500 2-12.500 7.500l-3 7-3-7c-2-5.500-6.500-8.500-12.500-7.500C8 16 6.500 13 3 11z"/><path d="M22 18l2-4.500 2 4.500"/><path d="M4 43h11a3.700 3.700 0 0 0 .3-7.400 5.500 5.500 0 0 0-9.800-.8M44 43H33a3.700 3.700 0 0 1-.3-7.400 5.500 5.500 0 0 1 9.800-.8"/>',
+  // a coaster car climbing a mountain
+  mountain: '<path d="M19 18 28 4l6 9 3-3 8.500 17"/><path d="M23.500 11l4 3 3-2.500 3.500 2"/><path d="M3 28.500c6-3.500 14-3.500 20 1.500s12 7 22 6"/><path d="M9 26.700V44M20 28.500V44M31 34.800V44M41 36.500V44M3 44h42"/><path d="M5 16.500h9l4 5v2.500H5z"/>',
   // a train from the front on its rails
   train: '<path d="M13 9h22a4 4 0 0 1 4 4v18a5 5 0 0 1-5 5H14a5 5 0 0 1-5-5V13a4 4 0 0 1 4-4z"/><path d="M9 25h30M24 14v11M13.500 14h21"/><circle cx="16" cy="30.500" r="1.800"/><circle cx="32" cy="30.500" r="1.800"/><path d="M16 36l-5 7M32 36l5 7M13.500 40h21M20 5h8"/>',
   // a smile (character greetings)
