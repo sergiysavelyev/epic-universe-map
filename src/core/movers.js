@@ -3,6 +3,8 @@
  *   line   [[x, y], ...] map metres, from OpenStreetMap (tools/osm-extract/movers.py); loop: the end joins the start
  *   speed  metres a second between stops; stops: [{ at: [x, y], wait: seconds }] = where the front stands still
  *   units  how many run; first: metres along the line where the first one starts (the others follow at even gaps)
+ *   heights { at: [x, y], z: [[metres from it, height], ...] } for a line that climbs, such as a cable car (z when it is level)
+ *   fade   [x, y] = where the line leaves the map: vehicles shrink away over the last metres and grow back on the way in
  *   cars   [[shape, length], ...] front to back; the shapes are plain blocks and cylinders (movers.json `shapes`)
  * Speeds and waits are illustrative: this shows how the ride moves, not where a real vehicle is.
  * Unit tests: tests/test_movers.mjs. Inlined into the app by build.py.
@@ -56,12 +58,22 @@ const PARKMOVERS = (() => {
     const T0 = m.first ? lerp(plan.knots, m.first % plan.path.L, 1, 0) : 0, s = T0 + t + n * plan.T / (m.units || 1);
     return lerp(plan.knots, ((s % plan.T) + plan.T) % plan.T, 0, 1);
   }
-  // Every car of unit n at t seconds: { shape, x, y, dx, dy } = its middle and the way it points (it stands on the line at two points).
+  // How high a vehicle runs at a point, and how much of it shows near the edge of the map.
+  function height(m, x, y) {
+    const h = m.heights; if (!h) return m.z || 0;
+    const d = Math.hypot(x - h.at[0], y - h.at[1]), k = h.z, n = k.length;
+    if (d <= k[0][0]) return k[0][1];
+    for (let i = 1; i < n; i++) if (d <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (d - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
+    return k[n - 1][1];
+  }
+  const shown = (m, x, y) => m.fade ? Math.max(0.001, Math.min(1, (Math.hypot(x - m.fade[0], y - m.fade[1]) - 6) / 14)) : 1;
+  // Every car of unit n at t seconds: { shape, x, y, z, k, dx, dy } = its middle, height, size share and the way it points (it stands on the line at two points).
   function cars(plan, m, n, t) {
     let d = front(plan, m, n, t); const out = [];
     for (const [shape, len] of m.cars) {
       const a = at(plan.path, d - len * 0.2), b = at(plan.path, d - len * 0.8), l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
-      out.push({ shape, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, dx: (a[0] - b[0]) / l, dy: (a[1] - b[1]) / l }); d -= len;
+      const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+      out.push({ shape, x, y, z: height(m, x, y), k: shown(m, x, y), dx: (a[0] - b[0]) / l, dy: (a[1] - b[1]) / l }); d -= len;
     }
     return out;
   }

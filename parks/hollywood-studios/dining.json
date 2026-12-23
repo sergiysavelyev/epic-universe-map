@@ -1,0 +1,380 @@
+{
+ "_about": "Places to eat, located by their OpenStreetMap names. Service types from the park's dining pages, disneyparknerds.com's restaurant list and the live feed (checked 2026-12-23); mobile order from allears.net's list and the park's pages, so check it in the park's app. Meal lengths and lines are estimates.",
+ "services": [
+  {
+   "id": "quick",
+   "label": "Quick service",
+   "hint": "Order at a counter or ahead in the app"
+  },
+  {
+   "id": "table",
+   "label": "Table service",
+   "hint": "Sit-down, reservations recommended"
+  },
+  {
+   "id": "snack",
+   "label": "Snacks",
+   "hint": "Carts and kiosks, little or no seating"
+  },
+  {
+   "id": "bar",
+   "label": "Bars",
+   "hint": "Drinks and light bites"
+  }
+ ],
+ "reservations": {
+  "how": "Book up to 60 days ahead on the Walt Disney World site or in the My Disney Experience app.",
+  "url": "https://disneyworld.disney.go.com/dining/"
+ },
+ "mobileOrder": {
+  "how": "Order in the My Disney Experience app, then tap I'm Here, Prepare My Order when you get there.",
+  "url": "https://disneyworld.disney.go.com/guest-services/mobile-order/"
+ },
+ "places": [
+  {
+   "id": "backlot",
+   "name": "Backlot Express",
+   "osm": "Backlot Express",
+   "land": "echo",
+   "food": "Burgers, sandwiches and salads",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "docking",
+   "name": "Docking Bay 7 Food and Cargo",
+   "osm": "Docking Bay 7 Food and Cargo",
+   "land": "galaxy",
+   "food": "Bowls, ribs and chicken",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "woody",
+   "name": "Woody's Lunch Box",
+   "osm": "Woody's Lunch Box",
+   "land": "toystory",
+   "food": "Sandwiches and potato barrels, outdoor tables",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "abc",
+   "name": "ABC Commissary",
+   "osm": "ABC Commissary",
+   "land": "commissary",
+   "food": "Burgers, tacos and bowls, indoor tables",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "rosies",
+   "name": "Rosie's All-American Café",
+   "osm": "Rosie's All-American Café",
+   "land": "sunset",
+   "food": "Burgers and chicken, shaded tables",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "fairfax",
+   "name": "Fairfax Fare",
+   "osm": "Fairfax Fare",
+   "land": "sunset",
+   "food": "Bowls and hot dogs, shaded tables",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "catalina",
+   "name": "Catalina Eddie's",
+   "osm": "Catalina Eddie's",
+   "land": "sunset",
+   "food": "Pizza and salads, shaded tables",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "ronto",
+   "name": "Ronto Roasters",
+   "osm": "Ronto Roasters",
+   "land": "galaxy",
+   "food": "Meat or plant-based wraps",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 20,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "dockside",
+   "name": "Dockside Diner",
+   "osm": "Dockside Diner",
+   "land": "echo",
+   "food": "Quick bites from a boat on Echo Lake",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 20,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "scifi",
+   "name": "Sci-Fi Dine-In Theater",
+   "osm": "Sci-Fi Dine-In Theater",
+   "land": "commissary",
+   "food": "Burgers and shakes in a drive-in setting",
+   "service": "table",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 70,
+   "typicalWait": 15
+  },
+  {
+   "id": "primetime",
+   "name": "50's Prime Time Café",
+   "osm": "50's Prime Time Café",
+   "land": "echo",
+   "food": "Home-style comfort food",
+   "service": "table",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 70,
+   "typicalWait": 15
+  },
+  {
+   "id": "derby",
+   "name": "The Hollywood Brown Derby",
+   "osm": "The Hollywood Brown Derby",
+   "land": "hollywood",
+   "food": "Steaks, fish and Cobb salad",
+   "service": "table",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 70,
+   "typicalWait": 15
+  },
+  {
+   "id": "vine",
+   "name": "Hollywood & Vine",
+   "osm": "Hollywood & Vine",
+   "land": "echo",
+   "food": "Character meals",
+   "service": "table",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 70,
+   "typicalWait": 15
+  },
+  {
+   "id": "rodeo",
+   "name": "Roundup Rodeo BBQ",
+   "osm": "Roundup Rodeo BBQ",
+   "land": "toystory",
+   "food": "Family-style barbecue",
+   "service": "table",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 70,
+   "typicalWait": 15
+  },
+  {
+   "id": "oga",
+   "name": "Oga's Cantina",
+   "osm": "Oga's Cantina",
+   "land": "galaxy",
+   "food": "Drinks and small bites, standing tables",
+   "service": "bar",
+   "reservations": true,
+   "mobileOrder": false,
+   "mealMin": 40,
+   "typicalWait": 15
+  },
+  {
+   "id": "baseline",
+   "name": "BaseLine Tap House",
+   "osm": "BaseLine Tap House",
+   "land": "grand",
+   "food": "Local drinks, pretzels and boards",
+   "service": "bar",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 40,
+   "typicalWait": 15
+  },
+  {
+   "id": "derbylounge",
+   "name": "Brown Derby Lounge",
+   "osm": "Brown Derby Lounge",
+   "land": "hollywood",
+   "food": "Drinks and small plates outside",
+   "service": "bar",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 40,
+   "typicalWait": 15
+  },
+  {
+   "id": "tunein",
+   "name": "Tune-In Lounge",
+   "osm": "Tune-In Lounge",
+   "land": "echo",
+   "food": "Drinks and comfort food at the bar",
+   "service": "bar",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 40,
+   "typicalWait": 15
+  },
+  {
+   "id": "trolley",
+   "name": "The Trolley Car Café (Starbucks)",
+   "osm": "The Trolley Car Café",
+   "land": "hollywood",
+   "food": "Coffee and pastries",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 10,
+   "typicalWait": 12
+  },
+  {
+   "id": "bakery",
+   "name": "Neighborhood Bakery",
+   "osm": "Neighborhood Bakery",
+   "land": "pixar",
+   "food": "Cookies and milk",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "swedish",
+   "name": "FØØD by Swedish Chef",
+   "osm": "FØØD by Swedish Chef",
+   "land": "sunset",
+   "food": "Snacks beside the coaster",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "milk",
+   "name": "Milk Stand",
+   "osm": "Milk Stand",
+   "land": "galaxy",
+   "food": "Frozen blue and green milk drinks",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "katsaka",
+   "name": "Kat Saka's Kettle",
+   "osm": "Kat Saka's Kettle",
+   "land": "galaxy",
+   "food": "Sweet and spicy popcorn",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "epiceats",
+   "name": "Epic Eats",
+   "osm": "Epic Eats",
+   "land": "echo",
+   "food": "Funnel cakes and soft serve",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "scoops",
+   "name": "Hollywood Scoops",
+   "osm": "Hollywood Scoops",
+   "land": "sunset",
+   "food": "Ice cream",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "anaheim",
+   "name": "Anaheim Produce",
+   "osm": "Anaheim Produce",
+   "land": "sunset",
+   "food": "Pretzels, fruit and drinks",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "icecold",
+   "name": "Ice Cold Hydraulics",
+   "osm": "Ice Cold Hydraulics",
+   "land": "hollywood",
+   "food": "Drinks and snacks",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  },
+  {
+   "id": "joffreys",
+   "name": "Joffrey's Coffee",
+   "osm": "Joffrey's",
+   "land": "sunset",
+   "food": "Coffee and donuts",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": false,
+   "mealMin": 10,
+   "typicalWait": 8
+  }
+ ]
+}

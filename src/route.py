@@ -14,6 +14,20 @@ def nid(p):
 def edge(a,b,f=1.0):
     d=math.dist(a,b)*f; i,j=nid(a),nid(b)
     adj[i].append((j,d)); adj[j].append((i,d))
+# pack solidGaps: the edge of a plaza and the short steps between walkways never go through a building's wall
+SOLID=[]
+if json.load(open(PARKDIR+'park.json',encoding='utf-8')).get('solidGaps'):
+    SOLID=[(min(x for x,y in f['p']),min(y for x,y in f['p']),max(x for x,y in f['p']),max(y for x,y in f['p']),f['p']) for f in F if f['k']=='B' and len(f['p'])>2]
+def walled(a,b):
+    o=lambda p,q,r:(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
+    for x0,y0,x1,y1,p in SOLID:
+        if x1<min(a[0],b[0]) or x0>max(a[0],b[0]) or y1<min(a[1],b[1]) or y0>max(a[1],b[1]): continue
+        for c,d in zip(p,p[1:]+p[:1]):
+            if o(c,d,a)*o(c,d,b)<0 and o(a,b,c)*o(a,b,d)<0: return True
+        for t in(.3,.7):   # also when it only touches a corner on its way in
+            x,y=a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t
+            if sum((c[1]>y)!=(d[1]>y) and x<(d[0]-c[0])*(y-c[1])/(d[1]-c[1])+c[0] for c,d in zip(p,p[1:]+p[:1]))%2: return True
+    return False
 for f in F:
     if f['k'] in('F','ST','FA'):
         p=f['p']
@@ -21,14 +35,18 @@ for f in F:
             # subdivide long segments so snapping works
             n=max(1,int(math.dist(a,b)//6))
             pts=[(round(a[0]+(b[0]-a[0])*t/n,1),round(a[1]+(b[1]-a[1])*t/n,1)) for t in range(n+1)]
-            for u,v in zip(pts,pts[1:]): edge(u,v)
+            for u,v in zip(pts,pts[1:]):
+                if f['k']!='FA' or not walled(u,v): edge(u,v)
 coords=list(nodes.keys())
 # bridge small gaps between separate ways
 import itertools
+grid={}
+for i,a in enumerate(coords): grid.setdefault((a[0]//9,a[1]//9),[]).append(i)
 for i,a in enumerate(coords):
-    for b in coords[i+1:]:
-        d=math.dist(a,b)
-        if 0<d<9: edge(a,b,1.3)
+    gx,gy=a[0]//9,a[1]//9
+    for j in sorted(j for dx in(-1,0,1) for dy in(-1,0,1) for j in grid.get((gx+dx,gy+dy),()) if j>i):
+        d=math.dist(a,coords[j])
+        if 0<d<9 and not walled(a,coords[j]): edge(a,coords[j],1.3)
 def near(pt):
     return min(nodes,key=lambda q:math.dist(q,pt))
 def dij(s,t):

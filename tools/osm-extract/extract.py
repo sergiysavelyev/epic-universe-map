@@ -20,7 +20,7 @@ Needs shapely.
 import json, math, os, sys
 import xml.etree.ElementTree as ET
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
-from shapely.ops import linemerge, polygonize, unary_union
+from shapely.ops import linemerge, polygonize, substring, unary_union
 from shapely.validation import make_valid
 
 PARK = sys.argv[1]; FILES = sys.argv[2:]
@@ -159,13 +159,13 @@ for o, t, g in AREA:
             FOOT.append(f)
     q = max(polys(g), key=lambda p: p.area).centroid
     if not shut and n and t.get('shop') and t['shop'] not in ('ticket',) and n not in CFG.get('noLabel', []): spot('s', n, (q.x, q.y))
-    if not shut and n and t.get('amenity') in FOODA: spot('e', n, (q.x, q.y))
+    if not shut and n and t.get('amenity') in FOODA and n not in CFG.get('noLabel', []): spot('e', n, (q.x, q.y))
     if t.get('amenity') == 'toilets' and not shut: spot('w', '', (q.x, q.y))
 for o, t, g in AREA:
     if t.get('amenity') == 'toilets' and 'building' not in t and CLIP.contains(g.centroid): spot('w', '', (g.centroid.x, g.centroid.y))
 
-# ---------- walkways
-FOOTWAY = ('footway', 'pedestrian', 'path', 'steps')
+# ---------- walkways (osm.json streets: true adds the park's car-free streets, OSM highway=living_street)
+FOOTWAY = ('footway', 'pedestrian', 'path', 'steps') + (('living_street',) if CFG.get('streets') else ())
 def walk(t): return t.get('highway') in FOOTWAY and t.get('foot') != 'no' and (t.get('access') not in ('no', 'private') or t.get('foot') in ('yes', 'designated'))
 OPEN = CLIP.difference(SITE.buffer(CFG.get('siteEdge', -1)))
 decks = [g for o, t, g in AREA if t.get('man_made') == 'bridge' and g.intersects(CLIP)]
@@ -192,7 +192,7 @@ for i, t, p in [PATHS[j] for g in groups if g is groups[0] or ISL & {PATHS[j][0]
     if True:
         k = 'ST' if t['highway'] == 'steps' else 'F'; up = t.get('bridge') not in (None, 'no')
         if up and not DECK.contains(p.interpolate(0.5, normalized=True)): fill('BR', '', p.buffer(CFG.get('bridgeWidth', 5) / 2, cap_style=2), ly='1')
-        feat(k, '', p.coords, h=CFG.get('wide', 5) if t['highway'] == 'pedestrian' else '', ly='1' if up else '', shut=False)
+        feat(k, '', p.coords, h=CFG.get('wide', 5) if t['highway'] in ('pedestrian', 'living_street') else '', ly='1' if up else '', shut=False)
 for o, t, g in AREA:
     if o.startswith('relation/') and walk(t): fill('FA', '', g.intersection(OPEN))
 
@@ -237,7 +237,7 @@ for i, (p, t) in NODE.items():
         continue
     if not CLIP.contains(P) or SITE.contains(P): continue
     if t.get('highway') == 'street_lamp': lamps.append(p)
-    elif t.get('amenity') in FOODA and n: spot('e', n, p)
+    elif t.get('amenity') in FOODA and n and n not in CFG.get('noLabel', []): spot('e', n, p)
     elif t.get('shop') and t['shop'] != 'photo' and n and n not in CFG.get('noLabel', []): spot('s', n, p)
     elif t.get('amenity') == 'toilets': spot('w', '', p)
     elif t.get('amenity') == 'fountain': spot('f', '', p)
@@ -332,7 +332,10 @@ for i, (p, t) in NODE.items():
         if t.get('toward'): pt['toward'] = [name({'name': x}) for x in t['toward'].split(';')]
         if 'may be' in t.get('fixme', ''): pt['approx'] = True
         pt.update({'osm': 'node/' + i, 'xy': [round(p[0], 1), round(p[1], 1)]}); pj['points'].append(pt)
-if PK.get('walk'): PTXT.append('WK|' + ' '.join('%d,%d' % v for v in ints([q for w in PK['walk'] for q in (line(w.strip('-'))[::-1] if w.startswith('-') else line(w))], False)))
+if PK.get('walk'):   # walkCut: [from, to], the part of that line between the spots nearest to these two points
+    wk = [q for w in PK['walk'] for q in (line(w.strip('-'))[::-1] if w.startswith('-') else line(w))]
+    if PK.get('walkCut'): L_ = LineString(wk); wk = list(substring(L_, *(L_.project(Point(q)) for q in PK['walkCut'])).coords)
+    PTXT.append('WK|' + ' '.join('%d,%d' % v for v in ints(wk, False)))
 
 def dump(fn, o, **k): json.dump(o, open(os.path.join(PARK, fn), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), **k)
 def text(fn, l): open(os.path.join(PARK, fn), 'w', encoding='utf-8').write('\n'.join(l))

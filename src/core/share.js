@@ -17,7 +17,7 @@
 const PARKSHARE = (function () {
   const ICON = { ride: '🎢', show: '🎭', food: '🍴', own: '📍', start: '🚩' };
   // a ride's own icon (src/core/icons.js) where an emoji fits; the rest use the ride emoji
-  const RIDE = { boat: '🚤', waterboat: '🚤', carousel: '🎠', kart: '🏎️', safari: '🚙', train: '🚂', trail: '🐾', meet: '👋', mountain: '🏔️' };
+  const RIDE = { boat: '🚤', waterboat: '🚤', carousel: '🎠', kart: '🏎️', safari: '🚙', train: '🚂', trail: '🐾', meet: '👋', mountain: '🏔️', saucer: '🛸', cockpit: '🚀', rover: '🚀', engine: '🚂', shooter: '🎯', pencil: '✏️', exhibit: '🖼️', film: '🎬' };
   const clean = s => String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
 
   function dayText(d) {

@@ -1,0 +1,211 @@
+{
+ "_about": "What belongs to this park in OpenStreetMap, for tools/osm-extract/extract.py. OSM downloads of 2026-12-23 (api.openstreetmap.org), © OpenStreetMap contributors, ODbL.",
+ "geo": {
+  "lat": 28.3575,
+  "lon": -81.5597,
+  "x0": -520,
+  "y0": -500
+ },
+ "boundary": "way/806728401",
+ "reach": 45,
+ "nature": 60,
+ "streets": true,
+ "lands": [
+  {
+   "osm": "way/1233540035",
+   "name": "Hollywood Boulevard"
+  },
+  {
+   "osm": "way/1233540038",
+   "name": "Echo Lake"
+  },
+  {
+   "osm": "way/1233540036",
+   "name": "Commissary Lane"
+  },
+  {
+   "osm": "way/1233540037",
+   "name": "Grand Avenue"
+  },
+  {
+   "osm": "way/805933756",
+   "name": "Star Wars: Galaxy's Edge"
+  },
+  {
+   "osm": "way/806342585",
+   "name": "Toy Story Land"
+  },
+  {
+   "osm": "way/1233540040",
+   "name": "Pixar Plaza"
+  },
+  {
+   "osm": "way/1233540034",
+   "name": "Walt Disney Studios Lot"
+  },
+  {
+   "osm": "way/1233540039",
+   "name": "Sunset Boulevard"
+  },
+  {
+   "osm": "way/1416883582",
+   "name": "Under construction",
+   "closed": true
+  }
+ ],
+ "ground": {},
+ "rename": {
+  "50's Prime Time Cafe": "50's Prime Time Café",
+  "Fantasmic": "Fantasmic!",
+  "node/2985093314": "",
+  "node/3476275547": "",
+  "way/295048237": "Fantasmic!",
+  "Voyage of the Little Mermaid": "The Little Mermaid",
+  "Disney Junior Dance Party!": "Disney Jr. Mickey Mouse Clubhouse Live!",
+  "Unfairly Ever After": "Disney Villains: Unfairly Ever After",
+  "Commissionary Lane": "Commissary Lane",
+  "Grand Avenure": "Grand Avenue",
+  "Sunset Ranch Souvineers and Gifts": "Sunset Ranch Souvenirs and Gifts",
+  "Fairfax Faire": "Fairfax Fare",
+  "Indiana Jone Adventure Outpost": "Indiana Jones Adventure Outpost",
+  "Millenium Falcon": "",
+  "way/805842482": "",
+  "Tie Echelon": "",
+  "Mickey and Minnie's Runaway Railway": "Mickey & Minnie's Runaway Railway",
+  "Star Tours: The Adventures Continue": "Star Tours",
+  "Starbucks": "The Trolley Car Café",
+  "Ice Cold": "Ice Cold Hydraulics",
+  "Oasis Canteen": "Epic Eats",
+  "Min and Bill's Dockside Diner": "Dockside Diner",
+  "The Twilight Zone Tower of Terror": "Tower of Terror",
+  "Millennium Falcon: Smugglers Run": "Smugglers Run",
+  "Star Wars: Rise of the Resistance": "Rise of the Resistance",
+  "Beauty and the Beast - Live on Stage": "",
+  "Rock 'n' Roller Coaster Starring The Muppets": "Rock 'n' Roller Coaster",
+  "Indiana Jones Epic Stunt Spectacular!": "Indiana Jones Epic Stunt Spectacular",
+  "Hollywood and Vine": "Hollywood & Vine",
+  "The Hollywood Brown Derby Lounge": "Brown Derby Lounge",
+  "Jewls of Bith": "Jewels of Bith",
+  "Joffrey's Coffee": "Joffrey's",
+  "The Magic of Disney Animation": "The Magic of Disney Animation",
+  "Once Upon a Studio Theater": "",
+  "Cast Costuming": "",
+  "Chiller Energy Plant": "",
+  "Custodial Offices and Materials Storage": "",
+  "Imagineering": "",
+  "Groundskeeping and Holiday Decorations": "",
+  "Feature Animation Building": "",
+  "Take 5 Cast Cafeteria": "",
+  "Walt Disney World Maintenance Base": "",
+  "Concessions": "",
+  "Jedi Training: Trials of the Temple": "",
+  "Star Wars: A Galactic Spectacular": "",
+  "Starring Rolls Cafe": "",
+  "Pixar Place": "Pixar Plaza",
+  "Guest Services": "",
+  "way/357021883": "FØØD by Swedish Chef",
+  "way/664699424": "Neighborhood Bakery",
+  "node/5297001978": "",
+  "Disney's Hollywood Studios Station": "Skyliner station",
+  "Hollywood Studios Dock": "Boat dock",
+  "Hollywood Studios Ticket Booths": "",
+  "Security Check": "Security",
+  "Hollywood Studios Lockers": "Lockers",
+  "Upcoming Monsters Inc Rollercoaster": ""
+ },
+ "parking": {
+  "lots": {
+   "Mickey Mouse Lot": {
+    "name": "Mickey Lot"
+   },
+   "Minnie Mouse Lot": {
+    "name": "Minnie Lot"
+   },
+   "Olaf Lot": {},
+   "Jessie Lot": {}
+  },
+  "walk": [
+   "1212484144"
+  ],
+  "walkCut": [
+   [
+    880,
+    360
+   ],
+   [
+    699,
+    392
+   ]
+  ]
+ },
+ "drop": [
+  "n5325196268",
+  "w689007949",
+  "n7690621632",
+  "n3130527468",
+  "n2985376956",
+  "w685772992",
+  "w685772993",
+  "w685772994",
+  "w685772995",
+  "w685772996",
+  "w685772997",
+  "w685772998",
+  "w685772999",
+  "n1588964718",
+  "n5217716952",
+  "n2985381503",
+  "n2417938563"
+ ],
+ "noLabel": [
+  "Disney Vacation Club Information Booth",
+  "Truck",
+  "Peevy's Polar Pipeline"
+ ],
+ "circuits": [
+  {
+   "name": "Slinky Dog Dash",
+   "layer": "1",
+   "ways": [
+    "751717116",
+    "1294595151",
+    "1294595160",
+    "1294595158",
+    "798615126",
+    "1294595156",
+    "1294595155",
+    "1294595157",
+    "1294595154",
+    "685772990",
+    "1294595159",
+    "1294595153",
+    "1294595152",
+    "685772991"
+   ]
+  }
+ ],
+ "islands": [
+  "357027209",
+  "676954063",
+  "548287733",
+  "719565890",
+  "1159560657",
+  "1393183215",
+  "340524903",
+  "823706847"
+ ],
+ "boxes": [
+  [
+   585,
+   245,
+   800,
+   560
+  ],
+  [
+   790,
+   -80,
+   965,
+   215
+  ]
+ ]
+}

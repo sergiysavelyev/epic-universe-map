@@ -31,7 +31,14 @@ for (const park of fs.readdirSync(new URL('../parks/', import.meta.url))) {
       assert.ok(m.osm.length && m.line.length > 10, m.id); for (const [s] of m.cars) assert.ok(d.shapes[s], s);
       const p = M.plan(m); for (const s of m.stops || []) { const q = M.at(p.path, M.nearest(p.path, s.at)); assert.ok(Math.hypot(q[0] - s.at[0], q[1] - s.at[1]) < 4, `${m.id} stop ${s.at}`); }
       const L = m.cars.reduce((a, c) => a + c[1], 0); assert.ok(L * (m.units || 1) < p.path.L / 2, m.id);
-      for (let i = 1; i < m.line.length; i++) assert.ok(Math.hypot(m.line[i][0] - m.line[i - 1][0], m.line[i][1] - m.line[i - 1][1]) < 160, m.id);
+      for (let i = 1; i < m.line.length; i++) assert.ok(Math.hypot(m.line[i][0] - m.line[i - 1][0], m.line[i][1] - m.line[i - 1][1]) < 320, m.id);
     }
   });
 }
+
+test('a cable car climbs from its station and shrinks away where the line leaves the map', () => {
+  const m = { line: [[0, 0], [50, 0], [100, 0], [150, 0]], units: 1, speed: 5, heights: { at: [0, 0], z: [[0, 1], [40, 11]] }, fade: [150, 0], cars: [['a', 2]] }, p = M.plan(m);
+  const at = t => M.cars(p, m, 0, t)[0];
+  assert.ok(Math.abs(at(4.2).z - 6) < 0.6, 'half way up'); assert.equal(at(20).z, 11); assert.equal(at(20).k, 1); assert.ok(at(29.5).k < 0.05, 'gone at the edge');
+  assert.equal(M.cars(M.plan({ ...m, heights: null, z: 0.2 }), { ...m, heights: null, z: 0.2 }, 0, 4)[0].z, 0.2);
+});

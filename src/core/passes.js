@@ -5,6 +5,7 @@
  *   kind 'booked'   you pick a return window for each ride (windowMin long); `ahead` = how many can be booked at a time
  *   kind 'anytime'  one entry to each covered ride whenever you like
  *   alone           this pass replaces the others
+ *   groups          [{ name, max, rides }]: no more than max picks from these rides until the first pass has been used
  * lineSkip.lineMin = minutes in the pass line (an estimate), windowMin = length of a return window.
  *
  * A visitor's passes are { on: [product ids], at: { attractionId: minute } }: at = the start of a booked return window
@@ -40,13 +41,18 @@ const PARKPASS = (function () {
     return normalize(pack, { on: pass.on, at });
   }
 
-  /* The return times still to use of the pass that covers this attraction, without its own: { product, ahead, held, full }.
-   * used(id) = true for a booking that no longer takes a slot (ride done, or its window is over). Each booked pass counts
-   * only its own rides. null when no booked pass covers it. */
-  function slots(pack, pass, id, used) {
+  // the group rule that keeps this ride out: enough of its group is held and no pass has been used yet
+  function groupFull(p, id, heldIds, anyUsed) { return (!anyUsed && (p.groups || []).find(g => g.rides.includes(id) && heldIds.filter(x => g.rides.includes(x)).length >= g.max)) || null; }
+
+  /* The return times still to use of the pass that covers this attraction, without its own: { product, ahead, held, group, full }.
+   * used(id) = true for a booking that no longer takes a slot (ride done, or its window is over); done(id) = true once the
+   * pass was used for it, which ends the group rule. Each booked pass counts only its own rides. group = the group with no
+   * pick left. null when no booked pass covers it. */
+  function slots(pack, pass, id, used, done) {
     const p = covers(pack, pass, id); if (!p || p.kind !== 'booked') return null;
-    const ahead = p.ahead || 1, held = Object.keys(pass.at || {}).filter(x => x !== id && p.rides.includes(x) && okMin(pass.at[x]) && !(used && used(x))).length;
-    return { product: p, ahead, held, full: held >= ahead };
+    const ahead = p.ahead || 1, mine = Object.keys(pass.at || {}).filter(x => x !== id && p.rides.includes(x) && okMin(pass.at[x])), held = mine.filter(x => !(used && used(x)));
+    const group = groupFull(p, id, held, !!done && mine.some(x => done(x)));
+    return { product: p, ahead, held: held.length, group, full: held.length >= ahead || !!group };
   }
   /* A typed return time as a time the pass can be used: a morning time from before the park opens that fits 12 hours later
    * was meant as PM (a phone's clock starts at AM). null when the park is closed then. */
@@ -54,12 +60,13 @@ const PARKPASS = (function () {
     if (!okMin(min)) return null; const inside = m => m >= open && m < close;
     return inside(min) ? min : min < 720 && inside(min + 720) ? min + 720 : null;
   }
-  /* Enter a return time. o: { open, close, used }. Returns { pass, why }: why = null (entered), 'closed' (the park is not
-   * open then) or 'full' (as many are booked as the pass holds at once); the pass is unchanged in both. */
+  /* Enter a return time. o: { open, close, used, done }. Returns { pass, why }: why = null (entered), 'closed' (the park is
+   * not open then), 'full' (as many are booked as the pass holds at once) or 'group' (no pick left from its group); the pass
+   * is unchanged in all three. */
   function book(pack, pass, id, min, o) {
-    const s = slots(pack, pass, id, o && o.used); if (!s) return { pass, why: null };
+    const s = slots(pack, pass, id, o && o.used, o && o.done); if (!s) return { pass, why: null };
     const t = clock(min, o.open, o.close); if (t === null) return { pass, why: 'closed' };
-    if (s.full && !okMin((pass.at || {})[id])) return { pass, why: 'full' };
+    if (s.full && !okMin((pass.at || {})[id])) return { pass, why: s.held >= s.ahead ? 'full' : 'group' };
     return { pass: setAt(pack, pass, id, t), why: null };
   }
   // return times saved before the park's hours were checked: put right where PM was meant, else left out
@@ -85,10 +92,11 @@ const PARKPASS = (function () {
     const now = [], later = [], left = new Set((list || []).map(x => x.id));
     for (const p of products(pack)) {
       if (p.kind !== 'booked' || !(pass.on || []).includes(p.id)) continue;
-      const open = Object.keys(pass.at || {}).filter(id => p.rides.includes(id) && (left.has(id) || (held || []).includes(id))).length;
+      const mine = Object.keys(pass.at || {}).filter(id => p.rides.includes(id)), open = mine.filter(id => left.has(id) || (held || []).includes(id)), used = open.length < mine.length;
       const c = (list || []).filter(x => p.rides.includes(x.id) && !okMin((pass.at || {})[x.id]) && x.save > 0).sort((a, b) => b.save - a.save);
-      const n = Math.max(0, (p.ahead || 1) - open);
-      now.push(...c.slice(0, n)); later.push(...c.slice(n));
+      const n = Math.max(0, (p.ahead || 1) - open.length), got = [];
+      for (const x of c) if (got.length < n && !groupFull(p, x.id, open.concat(got.map(y => y.id)), used)) got.push(x); else later.push(x);
+      now.push(...got);
     }
     const by = l => l.sort((a, b) => b.save - a.save).map(x => x.id);
     return { now: by(now), later: by(later) };

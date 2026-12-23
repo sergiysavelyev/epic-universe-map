@@ -1,0 +1,436 @@
+{
+ "_about": "Attractions the day planner can include. minHeightIn from the park's attraction pages. rideMin and typicalWait (average posted waits from queue-times.com, 2026; greetings, films and exhibits are our estimate) are used when there is no live data. times = the show times touringplans.com lists for January 2, 2027, used until the live feed has the day's times; they change by day, and Fantasmic! plays once on shorter days. hours = when an attraction runs if not all day (the live feed's hours of Dec 23, 2026). pick false = not ticked to begin with. noun = what it is when not a ride. Which passes cover an attraction is in park.json lineSkip. singleRider = the live feed lists a single rider line. flags: transfer = leave the wheelchair (Toy Story Mania! and Runaway Railway take standard wheelchairs), drop, spin, inversion, loud. Checked 2026-12-23.",
+ "attractions": [
+  {
+   "id": "slinky",
+   "name": "Slinky Dog Dash",
+   "land": "toystory",
+   "kind": "ride",
+   "icon": "slinkycoaster",
+   "intensity": "moderate",
+   "minHeightIn": 38,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 61,
+   "flags": [
+    "transfer",
+    "drop"
+   ]
+  },
+  {
+   "id": "saucers",
+   "name": "Alien Swirling Saucers",
+   "land": "toystory",
+   "kind": "ride",
+   "icon": "saucer",
+   "intensity": "gentle",
+   "minHeightIn": 32,
+   "outdoor": false,
+   "rideMin": 3,
+   "typicalWait": 16,
+   "flags": [
+    "transfer",
+    "spin"
+   ]
+  },
+  {
+   "id": "mania",
+   "name": "Toy Story Mania!",
+   "land": "toystory",
+   "kind": "ride",
+   "icon": "shooter",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 8,
+   "typicalWait": 30,
+   "flags": [
+    "spin"
+   ],
+   "note": "A ride through carnival games in 3D glasses"
+  },
+  {
+   "id": "railway",
+   "name": "Mickey & Minnie's Runaway Railway",
+   "land": "hollywood",
+   "kind": "ride",
+   "icon": "engine",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 33,
+   "flags": [],
+   "liveName": "Mickey & Minnie's Runaway Railway"
+  },
+  {
+   "id": "rise",
+   "name": "Star Wars: Rise of the Resistance",
+   "land": "galaxy",
+   "kind": "ride",
+   "icon": "rover",
+   "intensity": "moderate",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 18,
+   "typicalWait": 45,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ],
+   "singleRider": true
+  },
+  {
+   "id": "falcon",
+   "name": "Millennium Falcon: Smugglers Run",
+   "land": "galaxy",
+   "kind": "ride",
+   "icon": "cockpit",
+   "intensity": "moderate",
+   "minHeightIn": 38,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 27,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ],
+   "singleRider": true,
+   "singleRiderNote": "Single riders usually sit in the back as engineers."
+  },
+  {
+   "id": "startours",
+   "name": "Star Tours",
+   "land": "echo",
+   "kind": "ride",
+   "icon": "cabin",
+   "intensity": "moderate",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 7,
+   "typicalWait": 8,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ],
+   "liveName": "Star Tours – The Adventures Continue"
+  },
+  {
+   "id": "tower",
+   "name": "The Twilight Zone Tower of Terror",
+   "land": "sunset",
+   "kind": "ride",
+   "icon": "droptower",
+   "intensity": "thrill",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 29,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ],
+   "liveName": "The Twilight Zone™ Tower of Terror"
+  },
+  {
+   "id": "rnrc",
+   "name": "Rock 'n' Roller Coaster",
+   "land": "sunset",
+   "kind": "ride",
+   "icon": "loopcoaster",
+   "intensity": "thrill",
+   "minHeightIn": 48,
+   "outdoor": false,
+   "rideMin": 4,
+   "typicalWait": 41,
+   "flags": [
+    "transfer",
+    "drop",
+    "inversion",
+    "loud"
+   ],
+   "liveName": "Rock ’n’ Roller Coaster Starring The Muppets",
+   "singleRider": true
+  },
+  {
+   "id": "frozen",
+   "name": "Frozen Sing-Along Celebration",
+   "land": "echo",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 30,
+   "times": [
+    "9:30 AM",
+    "10:30 AM",
+    "11:30 AM",
+    "12:30 PM",
+    "1:30 PM",
+    "2:30 PM",
+    "3:30 PM",
+    "4:30 PM",
+    "5:30 PM",
+    "6:30 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "liveName": "For the First Time in Forever: A Frozen Sing-Along Celebration"
+  },
+  {
+   "id": "indy",
+   "name": "Indiana Jones Epic Stunt Spectacular!",
+   "land": "echo",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 30,
+   "times": [
+    "10:45 AM",
+    "12:00 PM",
+    "1:15 PM",
+    "3:15 PM",
+    "4:30 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "liveName": "Indiana Jones™ Epic Stunt Spectacular!"
+  },
+  {
+   "id": "beauty",
+   "name": "Beauty and the Beast: Live on Stage",
+   "land": "sunset",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 30,
+   "times": [
+    "11:00 AM",
+    "1:00 PM",
+    "2:00 PM",
+    "4:00 PM",
+    "5:15 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "liveName": "Beauty and the Beast – Live on Stage"
+  },
+  {
+   "id": "mermaid",
+   "name": "The Little Mermaid: A Musical Adventure",
+   "land": "lot",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 17,
+   "times": [
+    "10:00 AM",
+    "10:35 AM",
+    "11:10 AM",
+    "11:45 AM",
+    "12:20 PM",
+    "12:55 PM",
+    "1:30 PM",
+    "2:05 PM",
+    "2:40 PM",
+    "3:15 PM",
+    "3:50 PM",
+    "4:25 PM",
+    "5:00 PM",
+    "5:35 PM",
+    "6:10 PM",
+    "6:45 PM",
+    "7:20 PM",
+    "7:55 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "liveName": "The Little Mermaid – A Musical Adventure"
+  },
+  {
+   "id": "villains",
+   "name": "Disney Villains: Unfairly Ever After",
+   "land": "sunset",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 20,
+   "times": [
+    "10:30 AM",
+    "11:10 AM",
+    "11:50 AM",
+    "12:30 PM",
+    "1:10 PM",
+    "1:50 PM",
+    "2:30 PM",
+    "3:10 PM",
+    "3:50 PM",
+    "4:30 PM",
+    "5:10 PM",
+    "5:50 PM",
+    "6:30 PM",
+    "7:10 PM",
+    "7:50 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false
+  },
+  {
+   "id": "disneyjr",
+   "name": "Disney Jr. Mickey Mouse Clubhouse Live!",
+   "land": "lot",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 20,
+   "times": [
+    "10:15 AM",
+    "11:15 AM",
+    "12:15 PM",
+    "1:15 PM",
+    "3:05 PM",
+    "3:55 PM",
+    "4:45 PM",
+    "5:35 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "pick": false
+  },
+  {
+   "id": "fantasmic",
+   "name": "Fantasmic!",
+   "land": "sunset",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 30,
+   "times": [
+    "8:00 PM",
+    "9:30 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "note": "On an outdoor lake. Be seated 30 to 45 minutes early on busy nights"
+  },
+  {
+   "id": "animation",
+   "name": "The Magic of Disney Animation",
+   "land": "lot",
+   "kind": "ride",
+   "noun": "exhibit",
+   "icon": "pencil",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 40,
+   "typicalWait": 0,
+   "flags": [],
+   "hours": {
+    "from": "10:00 AM",
+    "until": "6:30 PM"
+   },
+   "note": "Drawing class, a short film, character greetings and a play area"
+  },
+  {
+   "id": "presents",
+   "name": "Walt Disney Presents",
+   "land": "lot",
+   "kind": "ride",
+   "noun": "exhibit",
+   "icon": "show",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 20,
+   "typicalWait": 0,
+   "flags": [],
+   "pick": false,
+   "hours": {
+    "until": "6:00 PM"
+   }
+  },
+  {
+   "id": "shorts",
+   "name": "Mickey Shorts Theater",
+   "land": "echo",
+   "kind": "ride",
+   "noun": "film",
+   "icon": "show",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 12,
+   "typicalWait": 5,
+   "flags": [],
+   "pick": false,
+   "liveName": "Vacation Fun - An Original Animated Short with Mickey & Minnie"
+  },
+  {
+   "id": "olaf",
+   "name": "Meet Olaf at Celebrity Spotlight",
+   "land": "echo",
+   "kind": "ride",
+   "noun": "meet",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "flags": [],
+   "pick": false
+  },
+  {
+   "id": "redcarpet",
+   "name": "Meet Disney Stars at Red Carpet Dreams",
+   "land": "commissary",
+   "kind": "ride",
+   "noun": "meet",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 35,
+   "flags": [],
+   "pick": false
+  },
+  {
+   "id": "edna",
+   "name": "Meet Edna Mode at the Edna Mode Experience",
+   "land": "pixar",
+   "kind": "ride",
+   "noun": "meet",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 15,
+   "flags": [],
+   "pick": false
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch break",
+   "land": null,
+   "kind": "meal",
+   "mealMin": 40
+  }
+ ]
+}

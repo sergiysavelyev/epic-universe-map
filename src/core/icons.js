@@ -27,6 +27,28 @@ const P = {
   waterboat: '<path d="M3 28h31l-4 8a3 3 0 0 1-2.700 1.700H10.200a3 3 0 0 1-2.700-1.700z"/><path d="M8 28v-5a4 4 0 0 1 8 0v5"/><circle cx="12" cy="13.500" r="3.200"/><path d="M23 28v-6l7-4M21.500 22l3.500 1"/><path d="M32.500 15.500C34 7 42.500 6 43.500 14"/><path d="M43.500 20c-1.700 2.500-2.300 3.400-2.300 4.600a2.300 2.300 0 0 0 4.600 0c0-1.200-.6-2.100-2.300-4.600z"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
   // a carousel: scalloped canopy, poles, two seats, the platform
   carousel: '<path d="M24 4v3M24 7 6 17h36z"/><path d="M6 17v2a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0v-2"/><path d="M24 23v16M13 23v16M35 23v16"/><path d="M8.500 29q4.500 4 9 0M30.500 32q4.500 4 9 0"/><path d="M5 39h38M9 43h30"/>',
+  // a little coaster car on a stretched spring, over low humps
+  slinkycoaster: '<path d="M4 41c5 0 6-9 11-9s6 9 11 9 6-9 11-9 4 3 7 5"/><path d="M4 45h40"/><path d="M6 27v-7a3 3 0 0 1 3-3h3v10zM42 27v-7a3 3 0 0 0-3-3h-3v10z"/><path d="M12 24.500c0-9 4-9 4 0s4 9 4 0 4-9 4 0 4 9 4 0 4-9 4 0 4 9 4 0"/><circle cx="9" cy="10.500" r="3"/><circle cx="39" cy="10.500" r="3"/>',
+  // two small saucers swinging round on a turning plate
+  saucer: '<path d="M4 23c0-3 4-5 9.500-5S23 20 23 23s-4 5-9.500 5S4 26 4 23zM25 31c0-3 4-5 9.500-5s9.500 2 9.500 5-4 5-9.500 5-9.500-2-9.500-5z"/><path d="M8.500 18.500a5 6 0 0 1 10 0M29.500 26.500a5 6 0 0 1 10 0"/><path d="M27 8.500c7-1.500 13 1.500 15.500 7.500M44 10.500l-1 6-5.500-2M21 42c-7 1.500-13-1-15.500-6.500M4 41l1-6 5.500 2"/>',
+  // a target and a toy cannon (shooting ride)
+  shooter: '<circle cx="31" cy="16" r="12"/><circle cx="31" cy="16" r="7"/><circle cx="31" cy="16" r="2"/><path d="M4 40l3-9 13-6 4 8-13 6z"/><path d="M19 29l5-2.500M9 39l2 5h6l-1-7"/>',
+  // a small steam engine with a puff of smoke
+  engine: '<path d="M5 35V22h21v-9h15v22"/><path d="M23 9.500h21M30 17.500h7v7h-7zM9 22v-6M6.500 16h7M13.500 16v6"/><path d="M4 35h40"/><circle cx="12" cy="38.500" r="3.500"/><circle cx="22" cy="38.500" r="3.500"/><circle cx="35" cy="37" r="5"/><path d="M8 11.500a3 3 0 0 1 1-5.500 4 4 0 0 1 7.500-1 3.200 3.200 0 0 1 1 6"/>',
+  // an open ride pod seen from the front, free of rails
+  rover: '<path d="M8 30l3-11a3 3 0 0 1 3-2h20a3 3 0 0 1 3 2l3 11v6a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z"/><path d="M8 30h32M12 34h5M31 34h5"/><circle cx="18" cy="10" r="3.500"/><circle cx="30" cy="10" r="3.500"/><path d="M15.500 24h17"/><path d="M4 43.500c4-2.500 6 2.500 10 0s6 2.500 10 0 6 2.500 10 0 6 2.500 10 0"/>',
+  // a round cockpit window with two pilots' seats
+  cockpit: '<circle cx="24" cy="18" r="14"/><circle cx="24" cy="18" r="5"/><path d="M24 4v9M24 23v9M10 18h9M29 18h9M14.100 8.100l6.400 6.400M27.500 21.500l6.400 6.400M33.900 8.100l-6.400 6.400M20.500 21.500l-6.400 6.400"/><path d="M8 44v-7a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v7M29 44v-7a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v7M4 44h40"/>',
+  // a lift car dropping down its shaft
+  droptower: '<path d="M10 44V6h28v38M6 44h36M10 6l14-3.500L38 6"/><rect x="15" y="16" width="18" height="15" rx="1.500"/><path d="M24 16v15M24 5v11"/><path d="M20 35.500l4 4.500 4-4.500"/><path d="M18.500 11l0-1M29.500 11l0-1"/>',
+  // a vertical loop with a car and a music note
+  loopcoaster: '<path d="M3 42h13c9 0 17-6 17-16a11 11 0 0 0-22 0c0 10 8 16 17 16h17"/><path d="M8 44.500h8M32 44.500h8"/><path d="M17 11.500l7-3 3 4.500-7 3z"/><path d="M38 17V6l6-1.500v10"/><circle cx="36" cy="17" r="2"/><circle cx="42" cy="14.500" r="2"/>',
+  // a pencil drawing a curve (drawing class, animation)
+  pencil: '<path d="M30 7l9 9-20 20-11 3 3-12z"/><path d="M26 11l9 9M11 27l8 9"/><path d="M8 39l3-1"/><path d="M22 43c4-3 7-3 10-1s7 1 11-2"/>',
+  // a framed picture (exhibits)
+  exhibit: '<path d="M24 4l-9 8M24 4l9 8"/><rect x="6" y="12" width="36" height="28" rx="2"/><rect x="11" y="17" width="26" height="18"/><path d="M11 32l8-8 6 6 4-4 8 7"/><circle cx="29.500" cy="21.500" r="2"/>',
+  // a film clapper
+  film: '<rect x="6" y="20" width="36" height="22" rx="2"/><path d="M6 20l-1-6 35-7 1.500 6.500z"/><path d="M13 12.500l5 5M22 10.500l5 5M31 8.800l5 5"/><path d="M20 26l9 5-9 5z"/>',
   // a mine cart on a sloping rail
   minecart: '<path d="M9 20h30l-4 12.500H13z"/><path d="M6.500 20h35M11 26h26"/><circle cx="17.500" cy="9.500" r="3.200"/><circle cx="30.500" cy="9.500" r="3.200"/><path d="M12.500 20v-1a5 4 0 0 1 10 0v1M25.500 20v-1a5 4 0 0 1 10 0v1"/><circle cx="17.500" cy="36.200" r="3.300"/><circle cx="30.500" cy="36.200" r="3.300"/><path d="M4 40h40M10 40v4M24 40v4M38 40v4"/>',
   // a kart from the side: driver, wheel, big tyres

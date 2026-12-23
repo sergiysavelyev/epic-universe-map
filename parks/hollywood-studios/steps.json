@@ -1,0 +1,241 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "8:15 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "slinky",
+   "time": "9:00 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Slinky Dog Dash",
+   "short": "Slinky Dog",
+   "desc": "A family coaster with two launches, and the longest line in the park. 38 in minimum. Go first, or book it as your top ride.",
+   "cue": "The gate of giant toy blocks and sticks at the back of Toy Story Land."
+  },
+  {
+   "id": "saucers",
+   "time": "10:00 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Alien Swirling Saucers",
+   "short": "Saucers",
+   "desc": "Small saucers that whip from side to side on turning tables. 32 in minimum.",
+   "cue": "The purple and orange gate, just before the way to Galaxy's Edge."
+  },
+  {
+   "id": "mania",
+   "time": "10:30 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Toy Story Mania!",
+   "short": "Toy Story Mania",
+   "desc": "A ride through carnival games: you aim and shoot in 3D glasses. Any height.",
+   "cue": "The striped carnival awning on the east side of Toy Story Land, left of the exit path."
+  },
+  {
+   "id": "falcon",
+   "time": "11:15 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Millennium Falcon: Smugglers Run",
+   "short": "Smugglers Run",
+   "desc": "Six people fly a ship together; each has a job. 38 in minimum. There is a single rider line.",
+   "cue": "Behind the full-size ship. The entrance is on its left, at the round tower."
+  },
+  {
+   "id": "rise",
+   "time": "12:00 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Star Wars: Rise of the Resistance",
+   "short": "Rise",
+   "desc": "About 18 minutes in several scenes, with one short drop. 40 in minimum. It stops now and then, so go early.",
+   "cue": "The round gun turret on the forest side. Standby goes in left of it, Lightning Lane right."
+  },
+  {
+   "id": "startours",
+   "time": "1:00 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Star Tours",
+   "short": "Star Tours",
+   "desc": "A motion simulator with changing scenes. 40 in minimum. Usually one of the shortest lines.",
+   "cue": "Under the giant tree trunks and tree houses, beside the tall walker."
+  },
+  {
+   "id": "indy",
+   "time": "1:15 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Indiana Jones Epic Stunt Spectacular!",
+   "short": "Stunt show",
+   "desc": "A 30 minute stunt show with fire and explosions in a big covered theater.",
+   "cue": "The log frame with netting between Echo Lake and the theater."
+  },
+  {
+   "id": "lunch",
+   "time": "2:00 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch break",
+   "short": "Lunch",
+   "desc": "Backlot Express and ABC Commissary have indoor tables. Order ahead in the My Disney Experience app.",
+   "cue": "Commissary Lane, between the Chinese-style theater and Echo Lake."
+  },
+  {
+   "id": "frozen",
+   "time": "2:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Frozen Sing-Along Celebration",
+   "short": "Frozen show",
+   "desc": "A 30 minute sing-along in an air-conditioned theater.",
+   "cue": "The long silver canopy with blue columns; the line starts at its west corner."
+  },
+  {
+   "id": "railway",
+   "time": "3:15 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Mickey & Minnie's Runaway Railway",
+   "short": "Runaway Railway",
+   "desc": "A trackless ride through a cartoon, good for all ages. Any height.",
+   "cue": "The big Chinese-style theater at the end of Hollywood Boulevard."
+  },
+  {
+   "id": "presents",
+   "time": "4:00 PM",
+   "type": "no",
+   "badge": "Exhibit",
+   "title": "Walt Disney Presents",
+   "short": "Walt exhibit",
+   "desc": "Models, sketches and a short film about Walt Disney. No line.",
+   "cue": "The doors opposite the big theater, on the way to Toy Story Land."
+  },
+  {
+   "id": "mermaid",
+   "time": "4:25 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Little Mermaid: A Musical Adventure",
+   "short": "Mermaid show",
+   "desc": "A 17 minute stage show with puppets and black light.",
+   "cue": "The long rounded canopy on the left of the studio courtyard."
+  },
+  {
+   "id": "disneyjr",
+   "time": "4:45 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Disney Jr. Mickey Mouse Clubhouse Live!",
+   "short": "Disney Jr. show",
+   "desc": "A 20 minute dance show for young children.",
+   "cue": "The canopy on the right of the studio courtyard."
+  },
+  {
+   "id": "animation",
+   "time": "5:10 PM",
+   "type": "no",
+   "badge": "Exhibit",
+   "title": "The Magic of Disney Animation",
+   "short": "Animation",
+   "desc": "Drawing class, a short film, character greetings and a play area, all indoors.",
+   "cue": "The tall blue cone between two round towers at the end of the courtyard."
+  },
+  {
+   "id": "rnrc",
+   "time": "5:50 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Rock 'n' Roller Coaster",
+   "short": "Rock coaster",
+   "desc": "A fast launch into three loops in the dark, with loud music. 48 in minimum. There is a single rider line.",
+   "cue": "The giant guitar at the end of Sunset Boulevard, to the left."
+  },
+  {
+   "id": "villains",
+   "time": "6:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Disney Villains: Unfairly Ever After",
+   "short": "Villains show",
+   "desc": "A 20 minute indoor show.",
+   "cue": "The pale green theater past the guitar courtyard."
+  },
+  {
+   "id": "tower",
+   "time": "7:00 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "The Twilight Zone Tower of Terror",
+   "short": "Tower of Terror",
+   "desc": "A haunted hotel lift that drops again and again. 40 in minimum.",
+   "cue": "The tall pink hotel at the end of Sunset Boulevard, through the stone gate."
+  },
+  {
+   "id": "beauty",
+   "time": "7:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Beauty and the Beast: Live on Stage",
+   "short": "Beauty show",
+   "desc": "A 30 minute musical in a covered outdoor theater.",
+   "cue": "The arched theater halfway up Sunset Boulevard, on the right."
+  },
+  {
+   "id": "olaf",
+   "time": "7:40 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Olaf at Celebrity Spotlight",
+   "short": "Olaf",
+   "desc": "An indoor character greeting with a photo stop.",
+   "cue": "The doors beside the film theater near Echo Lake."
+  },
+  {
+   "id": "shorts",
+   "time": "7:45 PM",
+   "type": "no",
+   "badge": "Film",
+   "title": "Mickey Shorts Theater",
+   "short": "Mickey short",
+   "desc": "A 10 minute cartoon in a small theater. A good place to cool down.",
+   "cue": "The rounded corner building on the south side of Echo Lake."
+  },
+  {
+   "id": "redcarpet",
+   "time": "7:50 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Disney Stars at Red Carpet Dreams",
+   "short": "Red Carpet",
+   "desc": "An indoor character greeting with two rooms.",
+   "cue": "On Commissary Lane, across from the food court."
+  },
+  {
+   "id": "edna",
+   "time": "7:55 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Edna Mode at the Edna Mode Experience",
+   "short": "Edna",
+   "desc": "An indoor character greeting.",
+   "cue": "The west side of Pixar Plaza."
+  },
+  {
+   "id": "fantasmic",
+   "time": "8:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Fantasmic!",
+   "short": "Fantasmic!",
+   "desc": "A 30 minute night show with water, fire and boats. Be seated 30 to 45 minutes early on busy nights.",
+   "cue": "The outdoor amphitheater up the hill from Sunset Boulevard, right of the Tower of Terror."
+  }
+ ]
+}

@@ -1,0 +1,1544 @@
+{
+ "_about": "Park pack for Disney's Hollywood Studios. Facts checked 2026-12-23 against the sources named in each block; re-check before relying on them. Names are used only to say which place is meant: no logos, artwork, photos or characters.",
+ "id": "hollywood-studios",
+ "name": "Disney's Hollywood Studios",
+ "shortName": "Hollywood Studios",
+ "place": "Lake Buena Vista, Florida",
+ "icon": {
+  "glyph": "clapper",
+  "bg": "#1f4e79",
+  "fg": "#ffd9a0",
+  "_note": "Generic film clapperboard, drawn by the app (no park logos or artwork). Colours are our own."
+ },
+ "timeZone": "America/New_York",
+ "geo": {
+  "lat": 28.3575,
+  "lon": -81.5597,
+  "x0": -520,
+  "y0": -500,
+  "_note": "Origin of the map grid (local metres, x east, y south): x = (lon - lon0) * kx - x0."
+ },
+ "gate": {
+  "xy": [
+   636,
+   428
+  ],
+  "_note": "Map point used for \"you are N km from the park entrance\": the plaza in front of the turnstiles."
+ },
+ "bounds": {
+  "x": [
+   120,
+   810
+  ],
+  "y": [
+   0,
+   980
+  ],
+  "_note": "The mapped area (guest side) in map metres, a little past the security check: inside it the location dot is followed."
+ },
+ "boundary": {
+  "osm": "way/806728401",
+  "_note": "The park grounds (tourism=theme_park) from OpenStreetMap, in map metres.",
+  "p": [
+   [
+    337.5,
+    1020.0
+   ],
+   [
+    377.3,
+    994.9
+   ],
+   [
+    374.5,
+    987.5
+   ],
+   [
+    377.1,
+    980.8
+   ],
+   [
+    397.0,
+    969.4
+   ],
+   [
+    402.3,
+    970.0
+   ],
+   [
+    415.2,
+    963.4
+   ],
+   [
+    419.7,
+    960.4
+   ],
+   [
+    420.7,
+    955.2
+   ],
+   [
+    500.3,
+    908.1
+   ],
+   [
+    503.2,
+    907.5
+   ],
+   [
+    536.3,
+    888.3
+   ],
+   [
+    639.2,
+    826.0
+   ],
+   [
+    651.3,
+    821.6
+   ],
+   [
+    649.4,
+    816.7
+   ],
+   [
+    658.1,
+    815.1
+   ],
+   [
+    662.2,
+    823.1
+   ],
+   [
+    677.4,
+    848.0
+   ],
+   [
+    752.3,
+    802.9
+   ],
+   [
+    750.4,
+    799.5
+   ],
+   [
+    760.4,
+    793.2
+   ],
+   [
+    762.7,
+    787.6
+   ],
+   [
+    769.4,
+    763.9
+   ],
+   [
+    771.0,
+    748.9
+   ],
+   [
+    769.2,
+    745.0
+   ],
+   [
+    765.0,
+    742.3
+   ],
+   [
+    779.5,
+    694.4
+   ],
+   [
+    775.9,
+    693.4
+   ],
+   [
+    780.3,
+    676.4
+   ],
+   [
+    773.2,
+    672.9
+   ],
+   [
+    771.2,
+    670.2
+   ],
+   [
+    770.4,
+    620.0
+   ],
+   [
+    764.3,
+    620.0
+   ],
+   [
+    764.2,
+    592.7
+   ],
+   [
+    758.3,
+    592.9
+   ],
+   [
+    757.0,
+    576.7
+   ],
+   [
+    749.4,
+    566.2
+   ],
+   [
+    731.9,
+    555.7
+   ],
+   [
+    730.4,
+    545.2
+   ],
+   [
+    727.2,
+    534.9
+   ],
+   [
+    621.9,
+    428.2
+   ],
+   [
+    619.6,
+    427.3
+   ],
+   [
+    617.3,
+    427.4
+   ],
+   [
+    594.8,
+    404.1
+   ],
+   [
+    592.3,
+    402.9
+   ],
+   [
+    588.2,
+    398.8
+   ],
+   [
+    588.2,
+    396.0
+   ],
+   [
+    587.3,
+    394.3
+   ],
+   [
+    583.0,
+    389.8
+   ],
+   [
+    583.5,
+    387.8
+   ],
+   [
+    582.2,
+    385.0
+   ],
+   [
+    584.1,
+    383.1
+   ],
+   [
+    583.9,
+    376.4
+   ],
+   [
+    581.5,
+    376.4
+   ],
+   [
+    581.4,
+    375.3
+   ],
+   [
+    585.7,
+    375.1
+   ],
+   [
+    585.4,
+    366.0
+   ],
+   [
+    573.2,
+    365.9
+   ],
+   [
+    573.2,
+    364.1
+   ],
+   [
+    610.2,
+    343.6
+   ],
+   [
+    624.2,
+    318.7
+   ],
+   [
+    641.6,
+    301.0
+   ],
+   [
+    643.2,
+    297.6
+   ],
+   [
+    645.1,
+    282.0
+   ],
+   [
+    648.3,
+    267.4
+   ],
+   [
+    649.4,
+    264.7
+   ],
+   [
+    652.4,
+    261.9
+   ],
+   [
+    656.5,
+    260.2
+   ],
+   [
+    660.0,
+    256.4
+   ],
+   [
+    662.9,
+    243.9
+   ],
+   [
+    669.6,
+    231.6
+   ],
+   [
+    671.1,
+    213.3
+   ],
+   [
+    676.8,
+    212.7
+   ],
+   [
+    676.0,
+    168.7
+   ],
+   [
+    684.4,
+    156.5
+   ],
+   [
+    724.4,
+    145.9
+   ],
+   [
+    726.8,
+    128.5
+   ],
+   [
+    760.3,
+    112.9
+   ],
+   [
+    781.5,
+    100.8
+   ],
+   [
+    789.1,
+    89.0
+   ],
+   [
+    808.4,
+    66.7
+   ],
+   [
+    844.0,
+    16.9
+   ],
+   [
+    835.5,
+    14.9
+   ],
+   [
+    814.0,
+    19.5
+   ],
+   [
+    792.9,
+    21.7
+   ],
+   [
+    722.3,
+    14.6
+   ],
+   [
+    699.0,
+    8.4
+   ],
+   [
+    627.4,
+    -4.4
+   ],
+   [
+    612.0,
+    -4.3
+   ],
+   [
+    598.5,
+    -2.4
+   ],
+   [
+    592.3,
+    0.6
+   ],
+   [
+    586.0,
+    5.4
+   ],
+   [
+    573.9,
+    23.4
+   ],
+   [
+    569.9,
+    27.0
+   ],
+   [
+    565.6,
+    27.1
+   ],
+   [
+    559.4,
+    25.3
+   ],
+   [
+    556.3,
+    22.2
+   ],
+   [
+    553.8,
+    18.4
+   ],
+   [
+    546.7,
+    27.4
+   ],
+   [
+    534.2,
+    34.5
+   ],
+   [
+    523.3,
+    36.0
+   ],
+   [
+    510.1,
+    42.9
+   ],
+   [
+    505.3,
+    71.1
+   ],
+   [
+    417.6,
+    71.2
+   ],
+   [
+    417.5,
+    73.3
+   ],
+   [
+    398.8,
+    73.3
+   ],
+   [
+    398.9,
+    70.0
+   ],
+   [
+    386.4,
+    69.8
+   ],
+   [
+    381.5,
+    90.2
+   ],
+   [
+    377.3,
+    103.2
+   ],
+   [
+    370.5,
+    115.8
+   ],
+   [
+    355.0,
+    133.7
+   ],
+   [
+    324.0,
+    160.8
+   ],
+   [
+    311.9,
+    169.7
+   ],
+   [
+    295.7,
+    179.8
+   ],
+   [
+    281.6,
+    186.9
+   ],
+   [
+    213.5,
+    213.4
+   ],
+   [
+    172.9,
+    231.0
+   ],
+   [
+    138.2,
+    549.5
+   ],
+   [
+    131.4,
+    803.5
+   ],
+   [
+    120.5,
+    883.7
+   ],
+   [
+    119.6,
+    902.6
+   ],
+   [
+    121.0,
+    915.8
+   ],
+   [
+    121.4,
+    939.6
+   ],
+   [
+    124.6,
+    950.2
+   ],
+   [
+    187.7,
+    997.1
+   ],
+   [
+    234.5,
+    1025.3
+   ],
+   [
+    287.9,
+    1049.3
+   ],
+   [
+    309.5,
+    1036.5
+   ],
+   [
+    321.5,
+    1027.8
+   ],
+   [
+    337.5,
+    1020.0
+   ]
+  ]
+ },
+ "parkingWalks": true,
+ "live": {
+  "provider": "themeparks.wiki",
+  "name": "ThemeParks.wiki",
+  "entityId": "288747d1-8b4f-4a64-867e-ea7c9b27bad8"
+ },
+ "hours": {
+  "open": "9:00 AM",
+  "close": "9:00 PM",
+  "note": "Usual winter hours, used when the live schedule is not available. Check the park's app that morning.",
+  "dates": [
+   {
+    "from": "2026-12-23",
+    "to": "2026-12-23",
+    "open": "9:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2026-12-24",
+    "to": "2026-12-26",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2026-12-27",
+    "to": "2026-12-30",
+    "open": "8:30 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2026-12-31",
+    "to": "2026-12-31",
+    "open": "9:00 AM",
+    "close": "11:59 PM"
+   },
+   {
+    "from": "2027-01-01",
+    "to": "2027-01-02",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-01-03",
+    "to": "2027-01-03",
+    "open": "8:30 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-01-04",
+    "to": "2027-01-04",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-01-05",
+    "to": "2027-01-05",
+    "open": "9:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-01-06",
+    "to": "2027-01-31",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   }
+  ],
+  "source": "The park's published schedule as listed by ThemeParks.wiki, through January 19, 2027; later days in January are assumed the same",
+  "checked": "2026-12-23"
+ },
+ "coasters": [
+  {
+   "near": [
+    215,
+    650
+   ],
+   "support": "#d9a94a",
+   "cars": [
+    "#8a5a33",
+    "#b9bec4",
+    "#b9bec4",
+    "#b9bec4",
+    "#8a5a33"
+   ],
+   "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground]. Peak 50 ft published (Wikipedia, 2026-11); the other heights are estimates that follow the mapped layers, set so crossing tracks stay clear; the track dips under the queue walk where the map has it covered.",
+   "tracks": [
+    {
+     "first": [
+      194,
+      601
+     ],
+     "color": "#d9772b",
+     "slow": [
+      790,
+      839
+     ],
+     "z": [
+      [
+       0,
+       3
+      ],
+      [
+       25,
+       3.5
+      ],
+      [
+       48,
+       9
+      ],
+      [
+       65,
+       9.5
+      ],
+      [
+       80,
+       8.5
+      ],
+      [
+       108,
+       4.5
+      ],
+      [
+       138,
+       8
+      ],
+      [
+       165,
+       12.5
+      ],
+      [
+       188,
+       11
+      ],
+      [
+       209,
+       10
+      ],
+      [
+       236,
+       8
+      ],
+      [
+       260,
+       6
+      ],
+      [
+       278,
+       5.5
+      ],
+      [
+       305,
+       7
+      ],
+      [
+       330,
+       4.5
+      ],
+      [
+       364,
+       3
+      ],
+      [
+       382,
+       2
+      ],
+      [
+       395,
+       1.2
+      ],
+      [
+       411,
+       0.7
+      ],
+      [
+       419,
+       -2.3
+      ],
+      [
+       431,
+       -2.3
+      ],
+      [
+       440,
+       0.7
+      ],
+      [
+       453,
+       1
+      ],
+      [
+       500,
+       4
+      ],
+      [
+       533,
+       11
+      ],
+      [
+       566,
+       8.5
+      ],
+      [
+       606,
+       15
+      ],
+      [
+       642,
+       8
+      ],
+      [
+       656,
+       6
+      ],
+      [
+       680,
+       8
+      ],
+      [
+       710,
+       4
+      ],
+      [
+       733,
+       6.5
+      ],
+      [
+       752,
+       5
+      ],
+      [
+       796,
+       3
+      ],
+      [
+       839,
+       3
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "closedWalks": [],
+ "solidGaps": true,
+ "strollerParking": {
+  "_about": "Stroller parking is outside the attractions; the park moves the areas around. The app draws it beside each ride's entrance; the exact spot is estimated.",
+  "kinds": [
+   "ride"
+  ]
+ },
+ "rideWalk": {
+  "_about": "Walking inside a ride for the day's walked total: the line, the walk to the ride vehicle and the exit, never the ride itself. Queue paths are not surveyed, so it is an estimate: k x the square root of the ride building's floor area (OSM outline), between min and max metres; outdoor = a ride with no building of its own.",
+  "k": 2.5,
+  "min": 60,
+  "max": 500,
+  "outdoor": 150
+ },
+ "mobileOrder": {
+  "app": "My Disney Experience app",
+  "prepare": "I'm Here, Prepare My Order",
+  "leadMin": 30,
+  "_note": "Order in the app, pick an arrival window, then tap I'm Here, Prepare My Order at the restaurant (disneyworld.disney.go.com mobile order pages). leadMin is our estimate."
+ },
+ "lunchWindow": [
+  "11:00 AM",
+  "2:00 PM"
+ ],
+ "mealSlots": [
+  {
+   "id": "lunch",
+   "label": "Lunch",
+   "window": [
+    "11:00 AM",
+    "2:00 PM"
+   ],
+   "hint": "11 AM to 2 PM, placed where it fits best"
+  },
+  {
+   "id": "early",
+   "label": "Early lunch",
+   "window": [
+    "10:30 AM",
+    "11:30 AM"
+   ],
+   "hint": "10:30 to 11:30 AM, ahead of the lunch rush"
+  },
+  {
+   "id": "late",
+   "label": "Late lunch",
+   "window": [
+    "1:30 PM",
+    "3:00 PM"
+   ],
+   "hint": "1:30 to 3 PM, after the lunch rush"
+  },
+  {
+   "id": "dinner",
+   "label": "Dinner",
+   "window": [
+    "4:30 PM",
+    "7:00 PM"
+   ],
+   "hint": "4:30 to 7 PM"
+  }
+ ],
+ "crowdCurve": [
+  [
+   510,
+   0.5
+  ],
+  [
+   540,
+   0.65
+  ],
+  [
+   570,
+   0.85
+  ],
+  [
+   630,
+   1.0
+  ],
+  [
+   720,
+   1.08
+  ],
+  [
+   780,
+   1.08
+  ],
+  [
+   840,
+   1.05
+  ],
+  [
+   900,
+   1.0
+  ],
+  [
+   960,
+   0.95
+  ],
+  [
+   1020,
+   0.9
+  ],
+  [
+   1080,
+   0.82
+  ],
+  [
+   1140,
+   0.72
+  ],
+  [
+   1200,
+   0.6
+  ],
+  [
+   1260,
+   0.45
+  ]
+ ],
+ "typicalDownMin": 30,
+ "weather": {
+  "provider": "nws",
+  "name": "US National Weather Service",
+  "short": "NWS forecast",
+  "note": "Hourly forecast for the park area. Thunderstorm and rain chances feed the planner's storm risk; this is an estimate, not the park's own call."
+ },
+ "lands": [
+  {
+   "id": "hollywood",
+   "name": "Hollywood Boulevard",
+   "hub": true
+  },
+  {
+   "id": "echo",
+   "name": "Echo Lake",
+   "hub": true
+  },
+  {
+   "id": "sunset",
+   "name": "Sunset Boulevard"
+  },
+  {
+   "id": "lot",
+   "name": "Walt Disney Studios Lot"
+  },
+  {
+   "id": "pixar",
+   "name": "Pixar Plaza"
+  },
+  {
+   "id": "toystory",
+   "name": "Toy Story Land"
+  },
+  {
+   "id": "galaxy",
+   "name": "Star Wars: Galaxy's Edge"
+  },
+  {
+   "id": "grand",
+   "name": "Grand Avenue"
+  },
+  {
+   "id": "commissary",
+   "name": "Commissary Lane"
+  }
+ ],
+ "lineSkip": {
+  "id": "lightning",
+  "name": "Lightning Lane",
+  "plan": "Lightning Lane plan",
+  "uses": "oncePerRide",
+  "badge": "Lightning Lane",
+  "noneBadge": "Standby",
+  "_about": "Paid line-skip passes that replaced Genie+ and FastPass. kind booked = you pick arrival windows; anytime = one entry to each covered attraction at any time. ahead = how many windows can be booked before the visit. groups = no more than max picks from these rides until the first pass has been used.",
+  "windowMin": 60,
+  "lineMin": 10,
+  "bookAt": "7:00 AM",
+  "bookDays": 3,
+  "app": "My Disney Experience app",
+  "rules": "One entry per attraction. Not refundable, but a return time can be changed until it starts. Passes work in regular park hours, not in early entry or evening hours.",
+  "products": [
+   {
+    "id": "multi",
+    "name": "Multi Pass",
+    "kind": "booked",
+    "ahead": 3,
+    "scheduleName": "Lightning Lane Multi Pass",
+    "groups": [
+     {
+      "name": "top ride",
+      "max": 1,
+      "rides": [
+       "slinky",
+       "railway",
+       "falcon",
+       "rnrc"
+      ]
+     }
+    ],
+    "rides": [
+     "slinky",
+     "railway",
+     "falcon",
+     "rnrc",
+     "mania",
+     "tower",
+     "saucers",
+     "startours",
+     "frozen",
+     "indy",
+     "beauty",
+     "mermaid",
+     "disneyjr"
+    ],
+    "hint": "Book 3 return times ahead, one of them a top ride, then one more each time you use one"
+   },
+   {
+    "id": "single",
+    "name": "Single Pass",
+    "kind": "booked",
+    "ahead": 1,
+    "scheduleName": "Lightning Lane for Star Wars: Rise of the Resistance",
+    "rides": [
+     "rise"
+    ],
+    "hint": "One return time for Rise of the Resistance"
+   },
+   {
+    "id": "premier",
+    "name": "Premier Pass",
+    "kind": "anytime",
+    "alone": true,
+    "scheduleName": "Lightning Lane Premier Pass",
+    "rides": [
+     "slinky",
+     "railway",
+     "falcon",
+     "rnrc",
+     "mania",
+     "tower",
+     "saucers",
+     "startours",
+     "frozen",
+     "indy",
+     "beauty",
+     "mermaid",
+     "disneyjr",
+     "rise"
+    ],
+    "hint": "Walk up once to each, no return times. Sells out"
+   }
+  ],
+  "source": [
+   "https://disneyworld.disney.go.com/lightning-lane-passes/",
+   "https://ziggyknowsdisney.com/hollywood-studios-lightning-lane/",
+   "https://www.disneyfoodblog.com (Hollywood Studios Lightning Lane strategy, 2026-11-20)",
+   "Pass names per date: ThemeParks.wiki schedule"
+  ],
+  "checked": "2026-12-23"
+ },
+ "singleRider": {
+  "name": "Single rider",
+  "factor": 0.33,
+  "factorNote": "When the park posts no single rider wait, the plan assumes about a third of the standby wait (a rough rule from Disney Tourist Blog; it varies widely and sometimes saves little).",
+  "split": "Your group rides separately: single riders fill empty seats and are not seated together.",
+  "closes": "The park closes single rider lines when they get too long or when standby is short.",
+  "sources": [
+   "https://themeparkshark.com/guides/epic-universe-rides-ranked (updated 2026-11-28)",
+   "https://www.disneytouristblog.com/single-rider-lines-epic-universe-universal-orlando/ (updated 2025-09-06)",
+   "ThemeParks.wiki live SINGLE_RIDER queues (2026-12-13: Battle at the Ministry, Mine-Cart Madness, Curse of the Werewolf listed, no posted waits)"
+  ],
+  "checked": "2026-12-13"
+ },
+ "riderHeights": [
+  {
+   "in": null,
+   "label": "Everyone 48 in+"
+  },
+  {
+   "in": 40,
+   "label": "40 to 47 in"
+  },
+  {
+   "in": 38,
+   "label": "38 or 39 in"
+  },
+  {
+   "in": 32,
+   "label": "32 to 37 in"
+  },
+  {
+   "in": 0,
+   "label": "Under 32 in"
+  }
+ ],
+ "needs": [
+  {
+   "id": "chair",
+   "label": "Stay in wheelchair",
+   "avoid": [
+    "transfer"
+   ]
+  },
+  {
+   "id": "calm",
+   "label": "No drops or spins",
+   "avoid": [
+    "drop",
+    "spin",
+    "inversion",
+    "backward"
+   ]
+  },
+  {
+   "id": "dry",
+   "label": "Stay dry",
+   "avoid": [
+    "wet"
+   ]
+  },
+  {
+   "id": "quiet",
+   "label": "No loud effects",
+   "avoid": [
+    "loud"
+   ]
+  }
+ ],
+ "needsSource": {
+  "name": "Walt Disney World's guide for guests with mobility disabilities, and TouringPlans' wheelchair lists for this park",
+  "url": "https://disneyworld.disney.go.com/guest-services/guests-with-disabilities/",
+  "checked": "2026-12-23"
+ },
+ "presets": [
+  {
+   "id": "all",
+   "label": "Everything",
+   "rule": {}
+  },
+  {
+   "id": "top",
+   "label": "Top picks",
+   "rule": {
+    "picks": true
+   }
+  },
+  {
+   "id": "thrills",
+   "label": "Big thrills",
+   "rule": {
+    "intensity": [
+     "thrill",
+     "moderate"
+    ],
+    "shows": false
+   }
+  },
+  {
+   "id": "little",
+   "label": "Little ones",
+   "rule": {
+    "ids": [
+     "saucers",
+     "mania",
+     "railway",
+     "disneyjr",
+     "mermaid",
+     "frozen",
+     "animation",
+     "olaf",
+     "lunch"
+    ]
+   }
+  },
+  {
+   "id": "none",
+   "label": "Clear",
+   "rule": {
+    "none": true
+   }
+  }
+ ],
+ "arrival": {
+  "default": "drive",
+  "beforeOpenMin": 45,
+  "modes": [
+   {
+    "id": "drive",
+    "label": "Drive and park",
+    "hint": "Free for Disney hotel guests. Trams run from the far lots. Save your car spot.",
+    "car": true,
+    "route": "lots",
+    "title": "Parking to security",
+    "short": "Security",
+    "cue": "The long curved security canopy, with the turquoise entrance towers beyond it.",
+    "desc": "Park where you are sent and note the lot and row. Walk or take the tram to the front, then go through security and to the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~7 min from the middle of the lots, or the tram · doors open {open}",
+    "walk": 7
+   },
+   {
+    "id": "bus",
+    "label": "Disney bus",
+    "hint": "Free buses from the Disney hotels that have no Skyliner or boat, from about 45 min before opening.",
+    "from": [
+     776,
+     440
+    ],
+    "title": "Bus stops to security",
+    "short": "Security",
+    "cue": "The long curved security canopy, with the turquoise entrance towers beyond it.",
+    "desc": "Disney buses stop at the bays east of the entrance. Follow the walk to security, then the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus bays · doors open {open}",
+    "walk": 3
+   },
+   {
+    "id": "skyliner",
+    "label": "Skyliner",
+    "hint": "Gondolas from Pop Century, Art of Animation, Caribbean Beach and Riviera. They stop in lightning. Closed January 24 to 30, 2027, with buses instead.",
+    "from": [
+     774,
+     344
+    ],
+    "title": "Skyliner to security",
+    "short": "Security",
+    "cue": "The long curved security canopy, with the turquoise entrance towers beyond it.",
+    "desc": "From Pop Century, Art of Animation and Riviera you change at Caribbean Beach. The station is beside the lake, a short walk from security. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the station · doors open {open}",
+    "walk": 2
+   },
+   {
+    "id": "boat",
+    "label": "Boat",
+    "hint": "Friendship boats from BoardWalk, Yacht Club, Beach Club, Swan and Dolphin. The full round takes about 30 min.",
+    "from": [
+     665,
+     264
+    ],
+    "title": "Boat dock to security",
+    "short": "Security",
+    "cue": "The long curved security canopy, with the turquoise entrance towers beyond it.",
+    "desc": "The boat stops at the dock north of the entrance. Follow the lakeside walk to security, then the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the dock · doors open {open}",
+    "walk": 3
+   },
+   {
+    "id": "walk",
+    "label": "Walk from the hotel",
+    "hint": "A waterside path from BoardWalk, Swan and Dolphin (~15 to 20 min), Yacht and Beach Club (~20 to 25 min).",
+    "from": [
+     656,
+     284
+    ],
+    "title": "Path to security",
+    "short": "Security",
+    "cue": "The long curved security canopy, with the turquoise entrance towers beyond it.",
+    "desc": "The waterside path from the hotels reaches the park by the boat dock. Follow it to security, then the turnstiles. The park opens at {open}.",
+    "meta": "The last ~{min} min are on this map · doors open {open}",
+    "walk": 3
+   },
+   {
+    "id": "shuttle",
+    "label": "Hotel shuttle",
+    "hint": "Partner hotels run their own shuttles. Check the times and the return spot with the hotel.",
+    "title": "Shuttle to security",
+    "short": "Security",
+    "cue": "The long curved security canopy, with the turquoise entrance towers beyond it.",
+    "desc": "Your hotel's shuttle drops you near the front of the park. Ask the driver where the return leaves from. Go through security, then the turnstiles. The park opens at {open}.",
+    "meta": "Shuttle drop-off to security: a short walk, not drawn · doors open {open}",
+    "walk": 5
+   },
+   {
+    "id": "rideshare",
+    "label": "Rideshare or drop-off",
+    "hint": "Dropped off near the main entrance. No parking.",
+    "title": "Drop-off to security",
+    "short": "Security",
+    "cue": "The long curved security canopy, with the turquoise entrance towers beyond it.",
+    "desc": "Rideshare and drop-off cars stop near the main entrance. Follow the signs to security, then the turnstiles. The park opens at {open}.",
+    "meta": "Drop-off to security: a short walk, not drawn · doors open {open}",
+    "walk": 5
+   }
+  ]
+ },
+ "stays": {
+  "_about": "Where the group is staying. extra = extraHours ids that come with the stay; bookDays = how many days before the stay Lightning Lane passes can be booked. Walking minutes: notesfromneverland.com; boat, Skyliner and bus: allears.net and wdwnt.com guides. Hotel lists for early entry: Disney's early theme park entry page and dismornings.com (dates through 2027).",
+  "default": "elsewhere",
+  "checked": "2026-12-23",
+  "options": [
+   {
+    "id": "boardwalk",
+    "label": "BoardWalk, Yacht Club or Beach Club",
+    "hint": "Walk ~15 to 25 min, or the boat",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "walk",
+    "bookDays": 7
+   },
+   {
+    "id": "swan",
+    "label": "Swan, Dolphin or Swan Reserve",
+    "hint": "Partner hotels with early entry and the evening hours: walk ~15 to 20 min, or the boat",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "walk",
+    "bookDays": 7
+   },
+   {
+    "id": "riviera",
+    "label": "Riviera Resort",
+    "hint": "Skyliner, with a change at Caribbean Beach",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "skyliner",
+    "bookDays": 7
+   },
+   {
+    "id": "skyliner",
+    "label": "Pop Century, Art of Animation or Caribbean Beach",
+    "hint": "Skyliner to the front of the park",
+    "extra": [
+     "early"
+    ],
+    "arrival": "skyliner",
+    "bookDays": 7
+   },
+   {
+    "id": "deluxe",
+    "label": "Other Disney deluxe or villa resort",
+    "hint": "Animal Kingdom Lodge, Contemporary, Polynesian, Grand Floridian, Wilderness Lodge, Old Key West, Saratoga Springs, and Shades of Green: bus",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "bus",
+    "bookDays": 7
+   },
+   {
+    "id": "disney",
+    "label": "Other Disney value or moderate resort",
+    "hint": "All-Star, Coronado Springs, Port Orleans, Fort Wilderness: bus",
+    "extra": [
+     "early"
+    ],
+    "arrival": "bus",
+    "bookDays": 7
+   },
+   {
+    "id": "partner",
+    "label": "Another partner hotel",
+    "hint": "Four Seasons, Waldorf Astoria, Signia, Hilton Buena Vista Palace, Hilton Lake Buena Vista, Drury Plaza, DoubleTree, Holiday Inn, Renaissance, Wyndham Garden, Wyndham Lake Buena Vista",
+    "extra": [
+     "early"
+    ],
+    "arrival": "shuttle",
+    "bookDays": 3
+   },
+   {
+    "id": "elsewhere",
+    "label": "Somewhere else",
+    "hint": "Home, a day trip or another hotel",
+    "bookDays": 3
+   }
+  ]
+ },
+ "extraHours": [
+  {
+   "id": "early",
+   "match": "Early Entry",
+   "when": "morning",
+   "label": "Early entry",
+   "minutes": 30,
+   "until": "2027-12-31",
+   "who": "Guests of Disney hotels and of the listed partner hotels, with a valid ticket",
+   "whoShort": "Disney and partner hotel guests",
+   "rides": [
+    "slinky",
+    "rise",
+    "rnrc",
+    "railway",
+    "mania",
+    "tower",
+    "falcon",
+    "saucers",
+    "startours"
+   ],
+   "note": "30 minutes before opening, every day. All nine rides run; Lightning Lanes open with the park.",
+   "source": "https://disneyworld.disney.go.com/guest-services/early-theme-park-entry/, resortsgal.com (ride list) and dismornings.com (2027 hotel list)",
+   "checked": "2026-12-23"
+  },
+  {
+   "id": "late",
+   "match": "Extended Evening",
+   "when": "evening",
+   "label": "Evening hours",
+   "fromSchedule": true,
+   "dates": {
+    "2027-03-03": 120
+   },
+   "who": "Guests of Disney deluxe and villa resorts, Swan, Dolphin, Swan Reserve and Shades of Green",
+   "whoShort": "deluxe hotel guests",
+   "rides": [
+    "slinky",
+    "rise",
+    "rnrc",
+    "railway",
+    "mania",
+    "tower",
+    "falcon",
+    "saucers"
+   ],
+   "note": "Two hours after closing on some dates. Only these rides run.",
+   "source": "Extended Evening Hours date for March 3, 2027 listed by blogmickey.com (December 2026); the live schedule wins when it lists more",
+   "checked": "2026-12-23"
+  }
+ ],
+ "crowdModel": {
+  "_about": "Crowd estimate weights for any date (1-10, 5 = this pack's typical waits). Day-of-week and month weights are our reading of general Walt Disney World crowd calendars, not a count for this park. School breaks: Orange County Public Schools 2026-27 calendar as listed by floridaschoolcalendar.com. All values are estimates; re-check yearly.",
+  "base": 5,
+  "dow": [
+   0.2,
+   0.4,
+   0.2,
+   -0.2,
+   -0.2,
+   0,
+   0.3
+  ],
+  "month": [
+   0,
+   0.5,
+   0.8,
+   0.5,
+   -0.2,
+   0.2,
+   0,
+   -1,
+   -1.5,
+   0,
+   0.2,
+   0.3
+  ],
+  "holidays": {
+   "thanksgivingWeek": 1.5,
+   "easterWeek": 1.5,
+   "longWeekend": 1.0,
+   "holiday": 0.3
+  },
+  "periods": [
+   {
+    "name": "Christmas and New Year holidays",
+    "from": "12-19",
+    "to": "01-03",
+    "add": 2.5
+   },
+   {
+    "name": "spring break season",
+    "from": "03-07",
+    "to": "04-12",
+    "add": 1.0
+   }
+  ],
+  "schoolBreaks": [
+   {
+    "name": "Orlando school break",
+    "add": 0.5,
+    "ranges": [
+     [
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     [
+      "2026-12-21",
+      "2027-01-04"
+     ],
+     [
+      "2027-01-18",
+      "2027-01-18"
+     ],
+     [
+      "2027-02-15",
+      "2027-02-15"
+     ],
+     [
+      "2027-03-12",
+      "2027-03-19"
+     ],
+     [
+      "2027-04-23",
+      "2027-04-23"
+     ]
+    ]
+   }
+  ],
+  "hours": {
+   "typicalMin": 600,
+   "perHour": 0.4,
+   "max": 1.2
+  },
+  "weather": {
+   "rainPop": 60,
+   "rainAdd": -0.7,
+   "thunderAdd": -0.5
+  }
+ },
+ "holidays": "us",
+ "seasons": [
+  {
+   "id": "holidays-2026",
+   "name": "Holiday season",
+   "from": "2026-11-08",
+   "to": "2027-01-06",
+   "style": "winter",
+   "lands": [
+    "hollywood",
+    "echo",
+    "sunset",
+    "commissary",
+    "grand",
+    "toystory"
+   ],
+   "note": "Holiday decor at the entrance, on Hollywood and Sunset Boulevards, round Echo Lake and in Toy Story Land.",
+   "source": "laughingplace.com holiday decoration photos; the dates are our estimate from the holiday event calendar",
+   "checked": "2026-12-23"
+  }
+ ],
+ "lotGo": {}
+}

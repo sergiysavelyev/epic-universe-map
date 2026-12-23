@@ -1,0 +1,2044 @@
+{
+ "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights are estimates except those in heightsNote. Colours by eye from photos (look only); windows are the shared generic designs. Illustrative style: no logos, signs, characters or branded detail; red stays reserved for the route.",
+ "heightsNote": "Metres. Published: the hotel tower is 199 ft (60.7 m) to its top. The show mountain (18 m) is tagged in OSM. Every other height is an estimate; buildings not listed get one from their footprint area.",
+ "heights": {
+  "Tower of Terror": 12,
+  "@475,216": 30,
+  "@475,229": 17,
+  "@479,214": 46,
+  "@485,218": 52.6,
+  "@467,209": 5,
+  "Rock 'n' Roller Coaster": 16,
+  "@435,251": 0.7,
+  "FØØD by Swedish Chef": 4,
+  "Disney Villains: Unfairly Ever After": 13,
+  "@396,219": 10,
+  "Theater of the Stars": 13,
+  "@586,276": 9,
+  "@606,288": 9,
+  "Fantasmic!": 18,
+  "Mickey & Minnie's Runaway Railway": 15,
+  "@419,586": 8,
+  "@437,598": 5,
+  "@414,600": 6,
+  "Hyperion Theater": 13,
+  "Mickey Shorts Theater": 10,
+  "@579,653": 8,
+  "@570,674": 7,
+  "ABC Commissary": 9,
+  "Sci-Fi Dine-In Theater": 10,
+  "@534,706": 9,
+  "@524,711": 10,
+  "Star Tours": 14,
+  "@621,702": 3.4,
+  "Backlot Express": 8.5,
+  "Indiana Jones Adventure Outpost": 5,
+  "Epic Eats": 4,
+  "Dockside Diner": 3,
+  "Dinosaur Gertie's Ice Cream of Extinction": 0.3,
+  "@640,504": 11,
+  "@529,518": 8.5,
+  "@542,464": 10.5,
+  "The Trolley Car Café": 8,
+  "Oscar's Super Service": 9,
+  "Ice Cold Hydraulics": 4,
+  "Crossroads of the World": 4.6,
+  "Sid Cahuenga's One-of-a-Kind": 5,
+  "@616,459": 8.5,
+  "@613,424": 8,
+  "@588,399": 8,
+  "@529,417": 9.5,
+  "@527,409": 10,
+  "@537,417": 5,
+  "@468,496": 10,
+  "Disney Jr. Mickey Mouse Clubhouse Live!": 11,
+  "@478,426": 8.5,
+  "@505,309": 6,
+  "The Little Mermaid": 11,
+  "The Magic of Disney Animation": 9.6,
+  "Walt Disney Presents": 9,
+  "@360,396": 11,
+  "Toy Story Mania!": 13,
+  "@331,667": 8,
+  "Roundup Rodeo BBQ": 9,
+  "@280,731": 6.5,
+  "Slinky Dog Dash": 7,
+  "@209,751": 5,
+  "@255,591": 3.5,
+  "@259,592": 4,
+  "@263,594": 3.2,
+  "@280,620": 1.2,
+  "@177,661": 3,
+  "@179,641": 1.5,
+  "@242,670": 1.5,
+  "@405,617": 8,
+  "Neighborhood Bakery": 5,
+  "Joffrey's": 3.2,
+  "Disney Vacation Club Information Booth": 3.4,
+  "Smugglers Run": 15,
+  "@261,921": 11,
+  "@227,855": 9,
+  "@220,905": 8,
+  "@283,867": 9,
+  "@269,825": 8,
+  "@244,839": 6,
+  "@234,838": 9,
+  "@240,836": 7,
+  "@268,833": 6,
+  "@233,842": 1.2,
+  "@232,846": 1,
+  "@201,890": 3,
+  "@337,864": 9,
+  "@340,810": 10,
+  "@342,831": 6,
+  "@292,882": 7.5,
+  "Rise of the Resistance": 16,
+  "@445,791": 3.2,
+  "@444,786": 2.6,
+  "@417,813": 3,
+  "@429,811": 3,
+  "@419,771": 3.4,
+  "@420,760": 3,
+  "@610,391": 3.4,
+  "@615,396": 3.4,
+  "@621,402": 3.4,
+  "@626,407": 3.4,
+  "Skyliner station": 6.5,
+  "@710,372": 4,
+  "Projector Tower North": 8,
+  "Projector Tower South": 8,
+  "@482,570": 3,
+  "@478,591": 3,
+  "@424,505": 2.6,
+  "@434,495": 3,
+  "@430,498": 4,
+  "@536,640": 5,
+  "@540,655": 3,
+  "@542,645": 3
+ },
+ "defaultHeights": [
+  [
+   40,
+   3.4
+  ],
+  [
+   120,
+   4.2
+  ],
+  [
+   300,
+   5.5
+  ],
+  [
+   900,
+   7.5
+  ],
+  [
+   2500,
+   9.5
+  ],
+  [
+   1000000000000.0,
+   12
+  ]
+ ],
+ "ghost": {
+  "gate": "Portal",
+  "solidGates": [],
+  "firstPoints": [],
+  "unnamedLayer": "2",
+  "solidRefs": []
+ },
+ "style": {
+  "floor": 4.2,
+  "show": 1400,
+  "plinth": 0.6,
+  "coping": 0.35,
+  "parapet": 0.9
+ },
+ "paths": {
+  "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
+  "width": 4.2,
+  "edge": 0.4,
+  "core": "#ecdfd0",
+  "border": "#c9b6a0"
+ },
+ "lawnTint": [
+  0.9,
+  0.98,
+  0.82
+ ],
+ "woods": {
+  "mix": {
+   "wood": 0.7,
+   "palm": 0.15,
+   "pine": 0.15
+  }
+ },
+ "lands": {
+  "": {
+   "name": "Outside the lands",
+   "wall": "#d3cdc0",
+   "roof": "#b3b5b0",
+   "trim": "#dedad0",
+   "glass": "#3e4a55",
+   "base": "#b7b1a4",
+   "roofStyle": "flat",
+   "roofMax": 0
+  },
+  "Hollywood Boulevard": {
+   "name": "Hollywood Boulevard",
+   "wall": "#efc9b4",
+   "roof": "#c9b8a6",
+   "trim": "#f7efe2",
+   "glass": "#3a4752",
+   "base": "#b98f7c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#f1e3c4",
+   "wallAltShare": 0.45,
+   "roofAlt": "#b9aa9b",
+   "roofAltShare": 0.4,
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#e6d2bd",
+   "showRoof": "#c4bbae",
+   "trees": {
+    "tallpalm": 0.65,
+    "palm": 0.1,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#4fb0ac",
+    "trim": "#f4f1e8",
+    "post": "#e9e4d8",
+    "postW": 0.3,
+    "h": 4.6
+   }
+  },
+  "Sunset Boulevard": {
+   "name": "Sunset Boulevard",
+   "wall": "#f0dcb9",
+   "roof": "#c4794f",
+   "trim": "#e8b88a",
+   "glass": "#3a4752",
+   "base": "#b98a68",
+   "roofStyle": "hipped",
+   "roofMax": 900,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#e9c7a4",
+   "wallAltShare": 0.4,
+   "roofPitch": 0.5,
+   "roofRise": 3.2,
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#ddd0ba",
+   "showRoof": "#bdb6a8",
+   "trees": {
+    "tallpalm": 0.45,
+    "palm": 0.15,
+    "wood": 0.2
+   },
+   "canopy": {
+    "roof": "#5f8a6a",
+    "trim": "#e9dcc0",
+    "post": "#7d6650",
+    "postW": 0.28,
+    "h": 3.8,
+    "rise": 0.8
+   }
+  },
+  "Echo Lake": {
+   "name": "Echo Lake",
+   "wall": "#f2e2c6",
+   "roof": "#b9b0a2",
+   "trim": "#7fb7b2",
+   "glass": "#3a4752",
+   "base": "#c2a78c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#e7c9b0",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#ddd3c2",
+   "showRoof": "#bdb7ab",
+   "trees": {
+    "tallpalm": 0.35,
+    "palm": 0.15,
+    "wood": 0.25
+   },
+   "canopy": {
+    "roof": "#8a6d4c",
+    "trim": "#6d5238",
+    "post": "#6b4f36",
+    "postW": 0.35,
+    "h": 5.2,
+    "rise": 1.2
+   }
+  },
+  "Commissary Lane": {
+   "name": "Commissary Lane",
+   "wall": "#e6ddcd",
+   "roof": "#b5b1a8",
+   "trim": "#a9b3b8",
+   "glass": "#3a4752",
+   "base": "#a79f92",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#d6ccba",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     10,
+     11
+    ],
+    "w": 2.2,
+    "h": 1.9,
+    "bay": 4.6,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#d9d0c1",
+   "showRoof": "#b9b5ab",
+   "trees": {
+    "palm": 0.35,
+    "wood": 0.25
+   },
+   "canopy": {
+    "roof": "#c9d2d6",
+    "trim": "#8f9ba1",
+    "post": "#7f8a90",
+    "postW": 0.25,
+    "h": 4.2
+   }
+  },
+  "Grand Avenue": {
+   "name": "Grand Avenue",
+   "wall": "#b9785a",
+   "roof": "#a59d93",
+   "trim": "#dccfb8",
+   "glass": "#3a4752",
+   "base": "#7d6a5e",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#cdbfa8",
+   "wallAltShare": 0.45,
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#cfc4b2",
+   "showRoof": "#b3aea4",
+   "trees": {
+    "palm": 0.3,
+    "wood": 0.3
+   },
+   "canopy": {
+    "roof": "#7b8f86",
+    "trim": "#d9cdb7",
+    "post": "#5f564c",
+    "postW": 0.28,
+    "h": 4.2
+   }
+  },
+  "Star Wars: Galaxy's Edge": {
+   "name": "Star Wars: Galaxy's Edge",
+   "wall": "#bfa98a",
+   "roof": "#9f9382",
+   "trim": "#8a7c6a",
+   "glass": "#3a3d3c",
+   "base": "#8f7f6a",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.86,
+    0.79,
+    0.68
+   ],
+   "lowWall": "#a7967c",
+   "wallAlt": "#b79a78",
+   "wallAltShare": 0.35,
+   "facade": {},
+   "showWall": "#a9a397",
+   "showRoof": "#9a958b",
+   "trees": {
+    "wood": 0.55,
+    "slim": 0.1
+   },
+   "canopy": {
+    "roof": "#9c6f4a",
+    "trim": "#7a5638",
+    "post": "#5f5144",
+    "postW": 0.3,
+    "h": 4.2,
+    "rise": 0.6
+   }
+  },
+  "Toy Story Land": {
+   "name": "Toy Story Land",
+   "wall": "#7fb6d9",
+   "roof": "#e8b04a",
+   "trim": "#f2d25a",
+   "glass": "#3a4752",
+   "base": "#4f8fbf",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.93,
+    0.84,
+    0.66
+   ],
+   "lowWall": "#d9b36a",
+   "facade": {},
+   "showWall": "#d6cfbf",
+   "showRoof": "#bcb8ae",
+   "trees": {
+    "wood": 0.4,
+    "slim": 0.15,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#f0b63f",
+    "trim": "#4f9ed0",
+    "post": "#7bbf5a",
+    "postW": 0.4,
+    "h": 4.6,
+    "rise": 0.8
+   }
+  },
+  "Pixar Plaza": {
+   "name": "Pixar Plaza",
+   "wall": "#b5694a",
+   "roof": "#aaa59b",
+   "trim": "#e2d6bf",
+   "glass": "#3a4752",
+   "base": "#8a5a44",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "facade": {
+    "cells": [
+     10,
+     4
+    ],
+    "w": 1.9,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#d8cbb6",
+   "showRoof": "#b9b4a9",
+   "trees": {
+    "palm": 0.2,
+    "wood": 0.3
+   },
+   "canopy": {
+    "roof": "#d9a35a",
+    "trim": "#8a5a44",
+    "post": "#6f5a4c",
+    "postW": 0.28,
+    "h": 4.2
+   }
+  },
+  "Walt Disney Studios Lot": {
+   "name": "Walt Disney Studios Lot",
+   "wall": "#f3e6c5",
+   "roof": "#c0b8aa",
+   "trim": "#d99a63",
+   "glass": "#3a4752",
+   "base": "#c4845a",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#efdcb4",
+   "wallAltShare": 0.3,
+   "facade": {
+    "cells": [
+     11,
+     10
+    ],
+    "w": 2.4,
+    "h": 1.8,
+    "bay": 5.0,
+    "floor": 4.2,
+    "sill": 0.9
+   },
+   "showWall": "#f0e3c4",
+   "showRoof": "#c3bcae",
+   "trees": {
+    "tallpalm": 0.2,
+    "wood": 0.4
+   },
+   "canopy": {
+    "roof": "#5b6066",
+    "trim": "#8a9096",
+    "post": "#7c8288",
+    "postW": 0.28,
+    "h": 4.4
+   }
+  },
+  "construction": {
+   "name": "Under construction",
+   "wall": "#c3bcae",
+   "roof": "#a7a49b",
+   "trim": "#cfcabf",
+   "glass": "#4a4f52",
+   "base": "#aaa498",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "showWall": "#b9b3a6",
+   "showRoof": "#a9a59b",
+   "groundTint": [
+    0.8,
+    0.72,
+    0.6
+   ]
+  }
+ },
+ "special": {
+  "Tower of Terror": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "_about": "Spanish-revival hotel tower. 199 ft (60.7 m) in all is published; every step in between is an estimate. Corner turrets, tiled roofs, the dark broken middle and the entry pavilion are props (tower).",
+   "wall": "#d9a188",
+   "roof": "#b9714c",
+   "trim": "#e6bfa3",
+   "base": "#a9765f",
+   "showWall": "#d9a188",
+   "showRoof": "#a98574",
+   "roofStyle": "flat"
+  },
+  "@475,216": {
+   "wall": "#d9a188",
+   "wallAlt": null,
+   "roof": "#a98574",
+   "roofAlt": null,
+   "trim": "#e6bfa3",
+   "base": "#a9765f",
+   "roofStyle": "flat",
+   "noTrim": true,
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.5,
+    "h": 2.1,
+    "bay": 5.2,
+    "floor": 5.0,
+    "sill": 0.9
+   }
+  },
+  "@475,229": {
+   "wall": "#dba58c",
+   "wallAlt": null,
+   "roof": "#c0744a",
+   "roofAlt": null,
+   "trim": "#e6bfa3",
+   "base": "#a9765f",
+   "roofStyle": "hipped",
+   "roofPitch": 0.6,
+   "noTrim": true,
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.5,
+    "h": 2.1,
+    "bay": 5.0,
+    "floor": 5.0,
+    "sill": 0.9
+   }
+  },
+  "@479,214": {
+   "wall": "#d9a188",
+   "wallAlt": null,
+   "roof": "#a98574",
+   "roofAlt": null,
+   "trim": "#e6bfa3",
+   "base": "#a9765f",
+   "roofStyle": "flat",
+   "noTrim": true,
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.4,
+    "h": 2.2,
+    "bay": 5.0,
+    "floor": 5.2,
+    "sill": 0.9
+   }
+  },
+  "@485,218": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#e0b096",
+   "trim": "#e6bfa3",
+   "base": "#d9a188",
+   "roof": "#b9714c",
+   "roofStyle": "flat",
+   "noTrim": true,
+   "domes": [
+    [
+     490,
+     220,
+     4.6,
+     1.0
+    ]
+   ],
+   "domeColor": "#c0744a"
+  },
+  "Rock 'n' Roller Coaster": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#7d8390",
+   "roof": "#8d929b",
+   "trim": "#aeb4bf",
+   "base": "#5f6570",
+   "showWall": "#7d8390",
+   "showRoof": "#959aa2"
+  },
+  "@435,251": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#e9e6df",
+   "roof": "#e9e6df",
+   "trim": "#d9d4c9",
+   "base": "#8d929b"
+  },
+  "Disney Villains: Unfairly Ever After": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a9cdb8",
+   "roof": "#b4bab2",
+   "trim": "#e6eee6",
+   "base": "#7fa690",
+   "showWall": "#a9cdb8"
+  },
+  "@396,219": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#74507f",
+   "roof": "#8d7a92",
+   "trim": "#b9a6c4",
+   "base": "#5a3d64",
+   "roofStyle": "flat"
+  },
+  "Theater of the Stars": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "_about": "Open-air theatre with a covered hall. No clear photo of its front was found; the nested arches (beauty) are an estimate.",
+   "wall": "#ead9bd",
+   "roof": "#8f9c9a",
+   "trim": "#c9b08c",
+   "base": "#a98c70",
+   "roofStyle": "flat",
+   "vaults": [
+    [
+     556,
+     312,
+     592,
+     297,
+     30,
+     5
+    ]
+   ],
+   "vaultColor": "#93a5a6",
+   "vaultRib": "#d9ccb2",
+   "vaultBay": 8
+  },
+  "Fantasmic!": {
+   "_about": "The show mountain on its island: 18 m is its OSM height, the shape is an estimate.",
+   "mountain": {
+    "peaks": [
+     [
+      667,
+      82,
+      18,
+      16,
+      0.9
+     ],
+     [
+      671,
+      72,
+      14,
+      12,
+      1
+     ],
+     [
+      673,
+      92,
+      13,
+      12,
+      1
+     ],
+     [
+      659,
+      68,
+      9,
+      10,
+      1
+     ],
+     [
+      671,
+      104,
+      7,
+      8,
+      1
+     ]
+    ],
+    "edge": 2.5,
+    "rough": 1.6,
+    "step": 2.0,
+    "rock": [
+     "#7d6a58",
+     "#8d7a66",
+     "#9a8873",
+     "#6f6152",
+     "#a3937f"
+    ],
+    "moss": "#6f8a50",
+    "mossTop": 9
+   }
+  },
+  "Mickey & Minnie's Runaway Railway": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "_about": "Film palace: pale walls with a tall tiered roof over the entrance (props: railway); the ride box behind stays plain.",
+   "wall": "#c9c5a4",
+   "roof": "#8f9482",
+   "trim": "#a8a67c",
+   "base": "#8a8468",
+   "showWall": "#d5cbb2",
+   "showRoof": "#b3ada0",
+   "front": {
+    "near": [
+     427,
+     580
+    ],
+    "r": 31,
+    "top": 5.6,
+    "depth": 1.2,
+    "plain": 5
+   }
+  },
+  "@419,586": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c9c5a4",
+   "roof": "#6f7a68",
+   "trim": "#a8a67c",
+   "base": "#8a8468"
+  },
+  "Hyperion Theater": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#e9edf0",
+   "roof": "#b7bcc0",
+   "trim": "#7f9fbf",
+   "base": "#8fa3b3",
+   "showWall": "#e9edf0"
+  },
+  "Mickey Shorts Theater": {
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 2.6,
+    "h": 1.6,
+    "bay": 5.0,
+    "floor": 4.2,
+    "sill": 0.9
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d9d6d0",
+   "roof": "#b4b3af",
+   "trim": "#8f9aa3",
+   "base": "#9a9994"
+  },
+  "ABC Commissary": {
+   "wall": "#ece3d2",
+   "wallAlt": null,
+   "trim": "#8fa9b5",
+   "base": "#a79f92"
+  },
+  "Sci-Fi Dine-In Theater": {
+   "wall": "#b9b4c0",
+   "wallAlt": null,
+   "trim": "#7a7f96",
+   "base": "#7f7a86",
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 2.6,
+    "h": 1.5,
+    "bay": 5.4,
+    "floor": 4.2,
+    "sill": 0.9
+   }
+  },
+  "@524,711": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a9a8a2",
+   "roof": "#9a9994",
+   "trim": "#c5c3bb",
+   "base": "#85847f"
+  },
+  "Star Tours": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#93a1ab",
+   "roof": "#a3a8aa",
+   "trim": "#c2ccd2",
+   "base": "#77848d",
+   "showWall": "#93a1ab",
+   "showRoof": "#a9adae"
+  },
+  "@621,702": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c9ab7f",
+   "roof": "#b3956c",
+   "trim": "#a98c64",
+   "base": "#a98c64"
+  },
+  "Backlot Express": {
+   "wall": "#b7694e",
+   "wallAlt": null,
+   "trim": "#d9ccb4",
+   "base": "#7d5a4b",
+   "facade": {
+    "cells": [
+     11,
+     10
+    ],
+    "w": 2.6,
+    "h": 2.0,
+    "bay": 5.0,
+    "floor": 4.2,
+    "sill": 0.9
+   }
+  },
+  "Indiana Jones Epic Stunt Spectacular": {
+   "canopy": {
+    "roof": "#8d8263",
+    "trim": "#6b5a40",
+    "post": "#5d4a35",
+    "postW": 0.5,
+    "h": 9,
+    "rise": 3.2
+   }
+  },
+  "@603,589": {
+   "canopy": {
+    "roof": "#9a7b4f",
+    "trim": "#6b4f33",
+    "post": "#5d4a35",
+    "postW": 0.4,
+    "h": 4.6,
+    "rise": 1.4
+   }
+  },
+  "@608,573": {
+   "canopy": {
+    "roof": "#9a7b4f",
+    "trim": "#6b4f33",
+    "post": "#5d4a35",
+    "postW": 0.4,
+    "h": 4.6,
+    "rise": 1.2
+   }
+  },
+  "Indiana Jones Adventure Outpost": {
+   "wall": "#b08d5c",
+   "wallAlt": null,
+   "roof": "#8a6d43",
+   "trim": "#6b4f33",
+   "base": "#7a6144",
+   "roofStyle": "hipped",
+   "roofMax": 900,
+   "roofPitch": 0.7,
+   "facade": {
+    "cells": [
+     8
+    ],
+    "w": 1.8,
+    "h": 1.9,
+    "bay": 4,
+    "floor": 4.2,
+    "sill": 0.9
+   }
+  },
+  "Epic Eats": {
+   "wall": "#b08d5c",
+   "roof": "#8a6d43",
+   "trim": "#6b4f33",
+   "roofStyle": "hipped",
+   "roofMax": 900,
+   "facade": {}
+  },
+  "Dockside Diner": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "_about": "The tramp steamer moored on the lake: hull on its OSM outline; cabin, funnel and masts are props (steamer).",
+   "wall": "#e6e3da",
+   "roof": "#b89468",
+   "trim": "#f4f1e8",
+   "base": "#7b3a45",
+   "plinth": 1.1
+  },
+  "Dinosaur Gertie's Ice Cream of Extinction": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8fa9a0",
+   "roof": "#8fa9a0",
+   "trim": "#8fa9a0",
+   "base": "#8fa9a0"
+  },
+  "@542,464": {
+   "wall": "#f0bfae",
+   "wallAlt": null,
+   "trim": "#fbf4e8",
+   "base": "#a7685a",
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   }
+  },
+  "The Trolley Car Café": {
+   "wall": "#b7694e",
+   "wallAlt": null,
+   "trim": "#e6d8bd",
+   "base": "#7d5348"
+  },
+  "Oscar's Super Service": {
+   "wall": "#f4efe2",
+   "wallAlt": null,
+   "trim": "#6fb7b0",
+   "base": "#8fbdb8",
+   "roof": "#c9c4b8"
+  },
+  "Crossroads of the World": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f4efe2",
+   "trim": "#6fa9cf",
+   "base": "#c9bda8",
+   "roof": "#d9d2c3"
+  },
+  "Sid Cahuenga's One-of-a-Kind": {
+   "wall": "#c9a06d",
+   "wallAlt": null,
+   "roof": "#7d6a55",
+   "trim": "#8a5f40",
+   "base": "#8a7058",
+   "roofStyle": "hipped",
+   "roofMax": 900,
+   "roofPitch": 0.6,
+   "facade": {
+    "cells": [
+     8
+    ],
+    "w": 1.8,
+    "h": 1.9,
+    "bay": 4,
+    "floor": 4.2,
+    "sill": 0.9
+   }
+  },
+  "@616,459": {
+   "wall": "#f2e6cf",
+   "wallAlt": null,
+   "trim": "#58b3ae",
+   "base": "#c9b79c"
+  },
+  "@613,424": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#58b3ae",
+   "trim": "#f7f3ea",
+   "roof": "#e9e4d8",
+   "base": "#3f8f8b"
+  },
+  "@588,399": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#58b3ae",
+   "trim": "#f7f3ea",
+   "roof": "#e9e4d8",
+   "base": "#3f8f8b"
+  },
+  "@529,417": {
+   "wall": "#e6b685",
+   "wallAlt": null,
+   "trim": "#c9865c",
+   "base": "#b98a68"
+  },
+  "@527,409": {
+   "wall": "#ecc3a6",
+   "wallAlt": null,
+   "trim": "#f4ead6",
+   "base": "#a97a60"
+  },
+  "@468,496": {
+   "wall": "#f0e0bd",
+   "wallAlt": null,
+   "roof": "#c0b8aa",
+   "trim": "#c98a5c",
+   "base": "#a9785a",
+   "roofStyle": "flat"
+  },
+  "@640,504": {
+   "wall": "#f3e8d2",
+   "wallAlt": null,
+   "trim": "#7fb7b2",
+   "base": "#c2a78c",
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   }
+  },
+  "@529,518": {
+   "wall": "#efcfae",
+   "wallAlt": null,
+   "trim": "#7fb7b2",
+   "base": "#b98f74"
+  },
+  "@478,426": {
+   "wall": "#efd9b4",
+   "wallAlt": null,
+   "trim": "#c98a5c",
+   "base": "#a9785a",
+   "roofStyle": "flat"
+  },
+  "@505,309": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8c7a6",
+   "trim": "#a98f6c",
+   "roof": "#9a8a72",
+   "base": "#8f7f68",
+   "roofStyle": "flat"
+  },
+  "The Little Mermaid": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f3e6c5",
+   "roof": "#c0b8aa",
+   "trim": "#d99a63",
+   "base": "#c4845a"
+  },
+  "Disney Jr. Mickey Mouse Clubhouse Live!": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f3e6c5",
+   "roof": "#c0b8aa",
+   "trim": "#d99a63",
+   "base": "#c4845a"
+  },
+  "The Magic of Disney Animation": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f4e2b0",
+   "roof": "#c0b8aa",
+   "trim": "#f8efd8",
+   "base": "#b9704f",
+   "showWall": "#f4e2b0",
+   "showRoof": "#c3bcae"
+  },
+  "Walt Disney Presents": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f0bda6",
+   "roof": "#c4b8ab",
+   "trim": "#fbeee0",
+   "base": "#c98f7a",
+   "showWall": "#f0bda6",
+   "showRoof": "#c4b8ab"
+  },
+  "Toy Story Mania!": {
+   "wall": "#dccfb8",
+   "roof": "#c9c3b5",
+   "trim": "#4f9ed0",
+   "base": "#a98f74",
+   "facade": {}
+  },
+  "@331,667": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#4f9ed0",
+   "trim": "#f2d25a",
+   "base": "#3d7fae",
+   "roof": "#e9e1cd"
+  },
+  "Roundup Rodeo BBQ": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f2cf57",
+   "trim": "#4f9ed0",
+   "base": "#d98a3f",
+   "roof": "#e3c48a",
+   "noTrim": true
+  },
+  "@280,731": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#7fb6d9",
+   "trim": "#e8edf0",
+   "base": "#5f97bb",
+   "roof": "#c9a26a"
+  },
+  "Slinky Dog Dash": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#7bbf6a",
+   "trim": "#f2d25a",
+   "base": "#4f9ed0",
+   "roof": "#d9a35a"
+  },
+  "@209,751": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#6f5aa8",
+   "trim": "#7ecf5a",
+   "base": "#4f3f80",
+   "roof": "#8d7cc0"
+  },
+  "Alien Swirling Saucers": {
+   "canopy": {
+    "roof": "#6f5aa8",
+    "trim": "#f08a35",
+    "post": "#7ecf5a",
+    "postW": 0.5,
+    "h": 6.4,
+    "rise": 1.6
+   }
+  },
+  "@213,727": {
+   "canopy": {
+    "roof": "#8d7cc0",
+    "trim": "#7ecf5a",
+    "post": "#6f5aa8",
+    "postW": 0.35,
+    "h": 4.2
+   }
+  },
+  "@249,740": {
+   "canopy": {
+    "roof": "#8d7cc0",
+    "trim": "#7ecf5a",
+    "post": "#6f5aa8",
+    "postW": 0.35,
+    "h": 4.4
+   }
+  },
+  "@299,636": {
+   "canopy": {
+    "roof": "#f2c14a",
+    "trim": "#4f9ed0",
+    "post": "#7bbf5a",
+    "postW": 0.45,
+    "h": 4.8,
+    "rise": 1.4
+   }
+  },
+  "@255,591": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f2d25a",
+   "trim": "#4f9ed0",
+   "roof": "#4f9ed0",
+   "base": "#4f9ed0"
+  },
+  "@259,592": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#4f9ed0",
+   "trim": "#f2d25a",
+   "roof": "#7bbf5a",
+   "base": "#7bbf5a"
+  },
+  "@263,594": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f08a35",
+   "trim": "#f2d25a",
+   "roof": "#f2d25a",
+   "base": "#7bbf5a"
+  },
+  "@280,620": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#e8a54a",
+   "trim": "#7bbf5a",
+   "roof": "#7bbf5a",
+   "base": "#4f9ed0"
+  },
+  "Smugglers Run": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "_about": "Port hangar behind the parked ship: round tower, hangar mouth and rock spires (props: smugglers); the dome beside the tower is mapped in OSM.",
+   "wall": "#a9a79f",
+   "roof": "#a19f97",
+   "trim": "#8a8880",
+   "base": "#85837b",
+   "showWall": "#a9a79f",
+   "showRoof": "#a5a39b",
+   "rock": "#8a8f92",
+   "moss": "#7a8478",
+   "crags": [
+    [
+     345,
+     908,
+     5.5,
+     27,
+     1,
+     1
+    ],
+    [
+     352,
+     914,
+     6.5,
+     33,
+     -1,
+     0
+    ],
+    [
+     360,
+     921,
+     5,
+     25,
+     1,
+     1
+    ],
+    [
+     368,
+     935,
+     5.5,
+     28,
+     0,
+     1
+    ],
+    [
+     338,
+     912,
+     4,
+     21,
+     -1,
+     1
+    ]
+   ]
+  },
+  "@227,855": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b8a68a",
+   "roof": "#a59a86",
+   "trim": "#8a7c6a",
+   "base": "#8f7f6a",
+   "domes": [
+    [
+     282.8,
+     888.9,
+     11,
+     0.3,
+     0.38
+    ],
+    [
+     258.5,
+     877.5,
+     5.4,
+     0.3,
+     0.45
+    ],
+    [
+     289.2,
+     884.8,
+     2,
+     0.8,
+     0.8
+    ]
+   ],
+   "domeColor": "#9c988c",
+   "noTrim": true
+  },
+  "@283,867": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c2ab8a",
+   "roof": "#a99b84",
+   "trim": "#8a7c6a",
+   "base": "#8f7f6a",
+   "domes": [
+    [
+     310.3,
+     870.6,
+     8.1,
+     0.3,
+     0.4
+    ],
+    [
+     289.8,
+     830,
+     4.4,
+     0.3,
+     0.5
+    ],
+    [
+     268.9,
+     852.6,
+     3.3,
+     0.3,
+     0.6
+    ]
+   ],
+   "domeColor": "#a3a097",
+   "rock": "#8f9294",
+   "crags": [
+    [
+     298,
+     864,
+     4,
+     19,
+     0,
+     0
+    ],
+    [
+     292,
+     859,
+     3.4,
+     16,
+     1,
+     0
+    ]
+   ]
+  },
+  "@337,864": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b87a4f",
+   "roof": "#a08a72",
+   "trim": "#8a7c6a",
+   "base": "#80664f",
+   "domes": [
+    [
+     334.9,
+     846.3,
+     8.4,
+     0.3,
+     0.35
+    ],
+    [
+     342.3,
+     840,
+     2.1,
+     0.8,
+     0.7
+    ]
+   ],
+   "domeColor": "#8f9a9c",
+   "rock": "#8a8f92",
+   "crags": [
+    [
+     384,
+     852,
+     5,
+     24,
+     1,
+     0
+    ],
+    [
+     387,
+     860,
+     5.5,
+     28,
+     0,
+     1
+    ],
+    [
+     378,
+     868,
+     4,
+     19,
+     0,
+     0
+    ]
+   ]
+  },
+  "@340,810": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b39f80",
+   "roof": "#a0937e",
+   "trim": "#8a7c6a",
+   "base": "#8a7a63",
+   "rock": "#8f9294",
+   "crags": [
+    [
+     318,
+     804,
+     4.5,
+     23,
+     0,
+     0
+    ],
+    [
+     332,
+     808,
+     5,
+     27,
+     1,
+     0
+    ]
+   ]
+  },
+  "@220,905": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a9a397",
+   "roof": "#9a958b",
+   "trim": "#7f7a70",
+   "base": "#85807a"
+  },
+  "@261,921": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a9a397",
+   "roof": "#9a958b",
+   "trim": "#7f7a70",
+   "base": "#85807a"
+  },
+  "@244,839": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f9294",
+   "roof": "#85888a",
+   "trim": "#6f7274",
+   "base": "#6f7274"
+  },
+  "@234,838": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#4f7a66",
+   "roof": "#6a8a7c",
+   "trim": "#c9b48a",
+   "base": "#3f6353"
+  },
+  "@240,836": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d9d4c9",
+   "roof": "#c2bdb2",
+   "trim": "#b07a4f",
+   "base": "#a39e93"
+  },
+  "@292,882": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c2ab8a",
+   "roof": "#a99b84",
+   "trim": "#8a7c6a",
+   "base": "#8f7f6a"
+  },
+  "Rise of the Resistance": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "_about": "Cliff camp in the woods: rocky front at the entrance, plain ride box behind; the turret and gantry are props (rise).",
+   "wall": "#a39c8e",
+   "roof": "#a39e93",
+   "trim": "#928b7e",
+   "base": "#857e72",
+   "showWall": "#a9a294",
+   "showRoof": "#a5a096",
+   "rock": "#a3937c",
+   "moss": "#6f8a50",
+   "crags": [
+    [
+     478,
+     782,
+     4.5,
+     20,
+     0,
+     0
+    ],
+    [
+     482,
+     790,
+     5,
+     23,
+     1,
+     0
+    ],
+    [
+     481,
+     804,
+     4.5,
+     19,
+     0,
+     1
+    ],
+    [
+     470,
+     806,
+     3.5,
+     15,
+     0,
+     0
+    ],
+    [
+     447,
+     840,
+     4,
+     17,
+     0,
+     0
+    ],
+    [
+     440,
+     850,
+     5,
+     20,
+     0,
+     0
+    ]
+   ]
+  },
+  "@445,791": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a9a08e",
+   "trim": "#8a8374",
+   "roof": "#9a9384",
+   "base": "#857e70"
+  },
+  "@610,391": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f4f1e8",
+   "trim": "#58b3ae",
+   "roof": "#e9e4d8",
+   "base": "#58b3ae"
+  },
+  "@615,396": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f4f1e8",
+   "trim": "#58b3ae",
+   "roof": "#e9e4d8",
+   "base": "#58b3ae"
+  },
+  "@621,402": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f4f1e8",
+   "trim": "#58b3ae",
+   "roof": "#e9e4d8",
+   "base": "#58b3ae"
+  },
+  "@626,407": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f4f1e8",
+   "trim": "#58b3ae",
+   "roof": "#e9e4d8",
+   "base": "#58b3ae"
+  },
+  "@639,423": {
+   "canopy": {
+    "roof": "#4fb0ac",
+    "trim": "#f7f3ea",
+    "post": "#f4f1e8",
+    "postW": 0.4,
+    "h": 5.0
+   }
+  },
+  "Security": {
+   "canopy": {
+    "roof": "#4fb0ac",
+    "trim": "#f7f3ea",
+    "post": "#f4f1e8",
+    "postW": 0.4,
+    "h": 4.6
+   }
+  },
+  "Skyliner station": {
+   "wall": "#efe6d3",
+   "trim": "#d98a5a",
+   "base": "#c2a78c",
+   "roof": "#5f9aa3",
+   "roofStyle": "hipped",
+   "roofMax": 2000,
+   "roofPitch": 0.35,
+   "roofRise": 4,
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 4.2,
+    "h": 3.6,
+    "bay": 5.0,
+    "floor": 5.0,
+    "sill": 0.9
+   }
+  },
+  "@668,267": {
+   "canopy": {
+    "roof": "#5f9aa3",
+    "trim": "#efe6d3",
+    "post": "#e9e0cc",
+    "postW": 0.35,
+    "h": 4.0,
+    "rise": 1.2
+   }
+  },
+  "@406,199": {
+   "canopy": {
+    "roof": "#c9d6cc",
+    "trim": "#7fa690",
+    "post": "#74507f",
+    "postW": 0.4,
+    "h": 4.8
+   }
+  },
+  "@420,571": {
+   "canopy": {
+    "roof": "#c9c5a4",
+    "trim": "#7b3a45",
+    "post": "#7b3a45",
+    "postW": 0.5,
+    "h": 5.2
+   }
+  },
+  "@421,431": {
+   "canopy": {
+    "roof": "#5b6066",
+    "trim": "#d9d3c3",
+    "post": "#d9d3c3",
+    "postW": 0.35,
+    "h": 4.6
+   }
+  },
+  "@607,714": {
+   "canopy": {
+    "roof": "#7d5a3c",
+    "trim": "#5f452f",
+    "post": "#7a5236",
+    "postW": 1.6,
+    "h": 8.5
+   }
+  }
+ },
+ "stands": [
+  {
+   "_about": "Fantasmic! seating around the lagoon. Outline: OSM way 295048237 (amphitheatre) up to its mapped upper walk; stairs: the OSM steps. Rows and heights are estimates, kept low so the walk behind stays in view.",
+   "outline": [
+    [
+     631.6,
+     50
+    ],
+    [
+     628.5,
+     46.7
+    ],
+    [
+     615.3,
+     32.5
+    ],
+    [
+     611.7,
+     28.1
+    ],
+    [
+     606.6,
+     37.5
+    ],
+    [
+     600.6,
+     47.5
+    ],
+    [
+     596,
+     54
+    ],
+    [
+     592.8,
+     70
+    ],
+    [
+     590.6,
+     84
+    ],
+    [
+     593.6,
+     104
+    ],
+    [
+     600.6,
+     119.5
+    ],
+    [
+     612,
+     134.5
+    ],
+    [
+     623,
+     144.5
+    ],
+    [
+     639,
+     152.5
+    ],
+    [
+     656,
+     156
+    ],
+    [
+     658.6,
+     133.3
+    ],
+    [
+     641,
+     128.4
+    ],
+    [
+     628,
+     117
+    ],
+    [
+     622.6,
+     107.5
+    ],
+    [
+     619,
+     98
+    ],
+    [
+     616,
+     86
+    ],
+    [
+     618,
+     75.5
+    ],
+    [
+     621.5,
+     64.5
+    ],
+    [
+     626,
+     55.5
+    ]
+   ],
+   "front": [
+    [
+     634,
+     49
+    ],
+    [
+     626,
+     56
+    ],
+    [
+     621,
+     65
+    ],
+    [
+     618,
+     76
+    ],
+    [
+     616,
+     86
+    ],
+    [
+     619,
+     98
+    ],
+    [
+     623,
+     108
+    ],
+    [
+     629,
+     117
+    ],
+    [
+     638,
+     125
+    ],
+    [
+     648,
+     130
+    ],
+    [
+     659,
+     133.4
+    ]
+   ],
+   "rows": 13,
+   "depth": 1.9,
+   "rise": 0.24,
+   "lower": 13,
+   "aisleWidth": 1.5,
+   "aisles": [
+    [
+     [
+      626,
+      56
+     ],
+     [
+      606,
+      38
+     ]
+    ],
+    [
+     [
+      621,
+      65
+     ],
+     [
+      597,
+      54
+     ]
+    ],
+    [
+     [
+      618,
+      76
+     ],
+     [
+      594,
+      70
+     ]
+    ],
+    [
+     [
+      616,
+      86
+     ],
+     [
+      590,
+      87
+     ]
+    ],
+    [
+     [
+      619,
+      98
+     ],
+     [
+      592,
+      104
+     ]
+    ],
+    [
+     [
+      623,
+      108
+     ],
+     [
+      600,
+      120
+     ]
+    ],
+    [
+     [
+      629,
+      117
+     ],
+     [
+      611,
+      136
+     ]
+    ],
+    [
+     [
+      638,
+      125
+     ],
+     [
+      624,
+      146
+     ]
+    ],
+    [
+     [
+      648,
+      130
+     ],
+     [
+      639,
+      154
+     ]
+    ]
+   ],
+   "colors": {
+    "stone": "#a9a59b",
+    "stoneSeat": "#cfcabd",
+    "stoneFoot": "#b3aea2",
+    "wood": "#7c8a94",
+    "woodSeat": "#b7c2c9",
+    "woodFoot": "#a5aeb3",
+    "stair": "#c2bcae",
+    "deck": "#cbc5b8",
+    "wall": "#a39c8e",
+    "rail": "#4a4f55"
+   }
+  }
+ ]
+}

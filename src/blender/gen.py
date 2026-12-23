@@ -131,8 +131,9 @@ def hull(ps):
 LANDS = [f for f in F if f['k'] == 'LAND']
 def landkey(x, y):
     for l in LANDS:
-        if inside(x, y, l['p']): return l['n'].split(' ')[-1]
+        if inside(x, y, l['p']): return lkey(l['n'])
     return ''
+def lkey(n): return n if n in MODEL['lands'] else n.split(' ')[-1]   # a land's key in model.json: its whole name, else the last word
 def colls(n):
     c = bpy.data.collections.new(n); scene.collection.children.link(c); return c
 CB = colls('COL_Buildings'); CG = colls('COL_Ground'); CP = colls('COL_Props')
@@ -144,7 +145,8 @@ class Mesh:
         self.bm = bmesh.new(); self.col = {}; self.uv = {}; self.mat = 0   # material slot for faces added without one
     def face(self, vs, c, want=None, uv=None, mat=None):
         bm = self.bm
-        if want is not None and len(vs) >= 3:
+        if len(vs) < 3: return None   # a roof level that has shrunk to a line
+        if want is not None:
             ax, ay, az = (vs[1][i] - vs[0][i] for i in range(3)); bx, by, bz = (vs[2][i] - vs[0][i] for i in range(3))
             n = (ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)
             if n[0] * want[0] + n[1] * want[1] + n[2] * want[2] < 0:
@@ -578,9 +580,9 @@ def foot_for(f):
     c = (sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
     return min(es, key=lambda e: math.dist(c, (sum(q[0] for q in e['ring']) / len(e['ring']), sum(q[1] for q in e['ring']) / len(e['ring']))))
 
-def dome(M, c, z0, r, drum, col, trim, seg=16, rings=6):
-    """Generic roof dome (pack special domes): a short drum, a ribbed hemisphere and a small finial."""
-    cx, cy = c
+def dome(M, c, z0, r, drum, col, trim, flat=1.0, seg=16, rings=6):
+    """Generic roof dome (pack special domes): a short drum, a ribbed hemisphere and a small finial. flat < 1: a low dome without the finial."""
+    cx, cy = c; rz = r * flat
     P = lambda a, rr, z: (cx + rr * math.cos(a), cy + rr * math.sin(a), z)
     for k in range(seg):
         a0 = 2 * math.pi * k / seg; a1 = 2 * math.pi * (k + 1) / seg
@@ -588,10 +590,11 @@ def dome(M, c, z0, r, drum, col, trim, seg=16, rings=6):
         M.face([P(a0, r * 0.92, z0 + drum), P(a1, r * 0.92, z0 + drum), P(a1, r, z0 + drum + 0.35), P(a0, r, z0 + drum + 0.35)], mul(trim, 0.9), None)
         for j in range(rings):
             e0 = math.pi / 2 * j / rings; e1 = math.pi / 2 * (j + 1) / rings; zb = z0 + drum + 0.35
-            q = [P(a0, r * math.cos(e0), zb + r * math.sin(e0)), P(a1, r * math.cos(e0), zb + r * math.sin(e0)), P(a1, r * math.cos(e1), zb + r * math.sin(e1)), P(a0, r * math.cos(e1), zb + r * math.sin(e1))]
+            q = [P(a0, r * math.cos(e0), zb + rz * math.sin(e0)), P(a1, r * math.cos(e0), zb + rz * math.sin(e0)), P(a1, r * math.cos(e1), zb + rz * math.sin(e1)), P(a0, r * math.cos(e1), zb + rz * math.sin(e1))]
             if j == rings - 1: q = q[:3]
             shade = (0.78 + 0.3 * math.sin(e1)) * (1.0 if k % 2 else 0.93)
             M.face(q, mul(col, shade), None)
+    if flat < 1: return
     top = z0 + drum + 0.35 + r
     for k in range(6):
         a0 = 2 * math.pi * k / 6; a1 = 2 * math.pi * (k + 1) / 6
@@ -1294,6 +1297,18 @@ def part(M, q):
         for (xa, za), (xb, zb) in zip(a[0], a[0][1:]):
             L = math.hypot(xb - xa, zb - za) or 1; u, w = (xb - xa) / L * a[2] * .2, (zb - za) / L * a[2] * .2; dx, dz = -(zb - za) / L * a[2] / 2, (xb - xa) / L * a[2] / 2
             M.face([(xa - u - dx, a[1], za - w - dz), (xb + u - dx, a[1], zb + w - dz), (xb + u + dx, a[1], zb + w + dz), (xa - u + dx, a[1], za - w + dz)], c(a[3]), (0, -1, 0))
+    elif k == 'plate':                                                                                           # [[x, z]...], front y, back y, colour, edge colour: a flat cut-out standing upright
+        p, y0, y1, col = a[0], a[1], a[2], c(a[3]); ed = c(g(4, a[3])); n = len(p); sg = 1 if sarea([tuple(v) for v in p]) > 0 else -1
+        M.face([(x, y0, z) for x, z in p], col, (0, -1, 0)); M.face([(x, y1, z) for x, z in p], mul(col, .85), (0, 1, 0))
+        for (xa, za), (xb, zb) in zip(p, p[1:] + p[:1]): M.face([(xa, y0, za), (xb, y0, zb), (xb, y1, zb), (xa, y1, za)], mul(ed, .92), ((zb - za) * sg, 0, -(xb - xa) * sg))
+    elif k == 'hips':                                                                                            # x, y, [[width, depth, z]...], colour, top colour: a body or roof that narrows in steps, like a sweeping hipped roof
+        x, y, lv, col = a[0], a[1], a[2], c(a[3]); R4 = lambda w, d, z: [(x - w / 2, y - d / 2, z), (x + w / 2, y - d / 2, z), (x + w / 2, y + d / 2, z), (x - w / 2, y + d / 2, z)]
+        for u, v in zip(lv, lv[1:]):
+            A, C_ = R4(*u), R4(*v)
+            for j in range(4):
+                nr = ((0, -1), (1, 0), (0, 1), (-1, 0))[j]; run = ((u[1] - v[1]) if j % 2 == 0 else (u[0] - v[0])) / 2; dz = v[2] - u[2]
+                M.face([A[j], A[(j + 1) % 4], C_[(j + 1) % 4], C_[j]], mul(col, (1, .92, .95, .88)[j]), (nr[0] * abs(dz), nr[1] * abs(dz), run * (1 if dz >= 0 else -1) + 1e-4))
+        if min(lv[-1][:2]) > .05: M.face(R4(*lv[-1]), mul(c(g(4, a[3])), 1.05), (0, 0, 1))
     elif k == 'copies':                                                                                          # [[dx, dy, dz]...], parts
         for d in a[0]: [part(Local(M, ((1, 0, 0), (0, 1, 0), (0, 0, 1)), tuple(d)), w) for w in a[1]]
     elif k == 'mirror': [(part(M, w), part(Local(M, ((-1, 0, 0), (0, 1, 0), (0, 0, 1)), (0, 0, 0)), w)) for w in a[0]]   # parts drawn on both sides of the middle
@@ -1693,7 +1708,7 @@ def building(idx, f, ghost):
         if not inside(x, y, ring) or any(inside(x, y, hl) for hl in holes): raise SystemExit(f'model.json special {name!r} {what} at {q[:2]} is outside its OSM footprint')
         return x, y
     for d in sp.get('domes', []):
-        dome(M, spot(d, 'dome'), top_at(B(d[0], d[1])) - 0.6, d[2], d[3], hexc(sp.get('domeColor', '#c98b46')), hexc(pal['trim']))
+        dome(M, spot(d, 'dome'), top_at(B(d[0], d[1])) - 0.6, d[2], d[3], hexc(sp.get('domeColor', '#c98b46')), hexc(pal['trim']), d[4] if len(d) > 4 else 1.0)
     for ph in sp.get('penthouse', []):
         # glazed block on the roof with a low hipped metal roof (x, y, length, width, height above the roof, angle)
         x, y = spot(ph, 'penthouse'); an = math.radians(ph[5]); z0 = top_at((x, y)) - 0.6; u = (math.cos(an), math.sin(an)); sq = rect_poly((x, y), u, ph[2] / 2, ph[3] / 2)
@@ -2050,7 +2065,7 @@ def lawn_part(rings, paved):
 
 lawn = []; paved = []
 for l in LANDS:
-    k = l['n'].split(' ')[-1]
+    k = lkey(l['n'])
     gd = (LP.get(k) or {}).get('ground')
     if gd:   # paving only near mapped walks, squares and buildings; the rest of the land's outline is lawn (illustrative)
         pv = paved_part(l['p'], gd)
@@ -2306,6 +2321,7 @@ tree_shape('P_tree_round', (0.2, 2.8, (1, 1, 1)), [('ball', 0, 0, 4.1, 1.75, 1.6
 SHAPES = {k for v in LP.values() for k in (v.get('trees') or {})} | set(MODEL.get('woods', {}).get('mix', {}))   # shapes only some parks use
 if 'acacia' in SHAPES: tree_shape('P_tree_acacia', (0.22, 4.4, (1, 1, 1)), [('ball', 0, 0, 5.0, 2.7, .62, '#8a9a4a'), ('ball', 1.3, .7, 4.5, 1.5, .5, '#7f9145'), ('ball', -1.2, -.6, 4.6, 1.4, .5, '#93a352')])
 if 'palm' in SHAPES: tree_shape('P_tree_palm', (0.16, 5.2, (1, 1, 1)), [('frond', .55 * math.cos(i * 1.0472), .55 * math.sin(i * 1.0472), 4.7 - .25 * (i % 2), 5.5, 1.35, ('#5f8f3f', '#6d9d49')[i % 2]) for i in range(6)])
+if 'tallpalm' in SHAPES: tree_shape('P_tree_tallpalm', (0.15, 10.6, (1, 1, 1)), [('frond', .6 * math.cos(i * 1.0472), .6 * math.sin(i * 1.0472), 9.8 - .3 * (i % 2), 11, 1.5, ('#5f8f3f', '#6d9d49')[i % 2]) for i in range(6)])
 if 'wood' in SHAPES: tree_shape('P_tree_wood', (0.24, 2.6, (1, 1, 1)), [('lump', 0, 0, 4.1, 2.5, 2.0, '#4c7a38'), ('lump', 1.2, .8, 3.5, 1.6, 1.3, '#567f3c'), ('lump', -1.1, -.7, 4.9, 1.5, 1.2, '#5f8c44')])
 if 'pine' in SHAPES: tree_shape('P_tree_pine', (0.2, 5.4, (1, 1, 1)), [('lump', 0, 0, 5.9, 1.5, 1.2, '#42683a'), ('lump', .5, .3, 7.0, 1.0, .9, '#4d7541')])
 bm = bmesh.new()

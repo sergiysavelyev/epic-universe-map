@@ -1,0 +1,21 @@
+{
+ "_about": "Places the park lists that OpenStreetMap has no point for. approx entries are labelled approximate in the app.",
+ "names": {},
+ "approx": [
+  {
+   "n": "Stroller & wheelchair rental",
+   "k": "b",
+   "xy": [
+    572,
+    402
+   ],
+   "where": "at Oscar's Super Service, on the right just inside the entrance",
+   "sources": [
+    "https://disneyworld.disney.go.com/guest-services/stroller-rentals/",
+    "https://disneyworld.disney.go.com/guest-services/wheelchair-rentals/",
+    "Building: OpenStreetMap way/294876146 (Oscar's Super Service); the counter inside it is estimated"
+   ],
+   "checked": "2026-12-23"
+  }
+ ]
+}

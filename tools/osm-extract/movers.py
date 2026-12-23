@@ -1,7 +1,10 @@
 """Fills the lines of a park's moving vehicles (parks/<park>/movers.json) from OpenStreetMap downloads.
 Each mover lists its OSM ways (`osm`); this joins them end to end, in map metres, and writes `line`. Vehicles never leave the mapped line.
+Optional for a line that is used both ways (a cable car, a ferry): `clip` [x0, y0, x1, y1] keeps the part inside the map,
+`pair` metres = how far each direction runs beside the mapped line; the result is one loop, out on one side and back on the other.
 Usage: python3 movers.py <park-id> <file.osm> [more.osm ...]     © OpenStreetMap contributors, ODbL."""
 import json, math, os, sys, xml.etree.ElementTree as ET
+from shapely.geometry import LineString, box
 HERE = os.path.dirname(os.path.abspath(__file__)); PARK = os.path.join(HERE, '..', '..', 'parks', sys.argv[1])
 G = json.load(open(os.path.join(PARK, 'osm.json'), encoding='utf-8'))['geo']; KX = math.cos(G['lat'] * math.pi / 180) * 111320; KY = 110574
 N, W = {}, {}
@@ -14,6 +17,11 @@ for m in M['movers']:
     parts = [[N[r] for r in W[str(w)]] for w in m['osm']]; line = parts.pop(0); gaps = []
     while parts:   # the next way is the one that starts nearest to where the line ends (one-way ways keep their direction)
         i = min(range(len(parts)), key=lambda i: math.dist(line[-1], parts[i][0])); q = parts.pop(i); gaps.append(round(math.dist(line[-1], q[0]), 1)); line += q[1:] if gaps[-1] < .5 else q
+    if m.get('clip'):
+        cut = LineString(line).intersection(box(*m['clip'])); cut = max(getattr(cut, 'geoms', [cut]), key=lambda g: g.length); line = [(round(x, 1), round(y, 1)) for x, y in cut.coords]
+    if m.get('pair'):   # out on the right, back on the left
+        out, back = LineString(line).offset_curve(-m['pair']), LineString(line).offset_curve(m['pair'])
+        line = [(round(x, 1), round(y, 1)) for x, y in list(out.coords) + list(back.coords)[::-1]]
     m['loop'] = math.dist(line[0], line[-1]) < 40
     if math.dist(line[0], line[-1]) < .5: line.pop()
     m['line'] = [list(p) for p in line]

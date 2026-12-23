@@ -7,7 +7,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0f24">
 <title>Parkloop: Epic Universe Day Map</title>
 <script>/* one page per park: the app opens on the page of today's visit, else the next one (visits: parkVisits on this device) */
-(function(){var P={"animal-kingdom":"animal-kingdom.html","epic-universe":"index.html"},me='epic-universe';try{if(!location.hash&&!sessionStorage.getItem('parkGo')){var d=new Date(),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),
+(function(){var P={"animal-kingdom":"animal-kingdom.html","epic-universe":"index.html","hollywood-studios":"hollywood-studios.html"},me='epic-universe';try{if(!location.hash&&!sessionStorage.getItem('parkGo')){var d=new Date(),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),
   v=(((JSON.parse(localStorage.getItem('parkVisits')||'null')||{}).visits)||[]).filter(function(x){return x&&x.date>=t&&P[x.park]}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
   if(v.length&&!v.some(function(x){return x.date===v[0].date&&x.park===me})){location.replace(P[v[0].park]);return}}}catch(e){}
   if(location.hash!=='#map')document.documentElement.classList.add('boot')})()</script>
@@ -1591,6 +1591,7 @@ if (typeof module === 'object' && module.exports) module.exports = PLANNER;
  *   kind 'booked'   you pick a return window for each ride (windowMin long); `ahead` = how many can be booked at a time
  *   kind 'anytime'  one entry to each covered ride whenever you like
  *   alone           this pass replaces the others
+ *   groups          [{ name, max, rides }]: no more than max picks from these rides until the first pass has been used
  * lineSkip.lineMin = minutes in the pass line (an estimate), windowMin = length of a return window.
  *
  * A visitor's passes are { on: [product ids], at: { attractionId: minute } }: at = the start of a booked return window
@@ -1626,13 +1627,18 @@ const PARKPASS = (function () {
     return normalize(pack, { on: pass.on, at });
   }
 
-  /* The return times still to use of the pass that covers this attraction, without its own: { product, ahead, held, full }.
-   * used(id) = true for a booking that no longer takes a slot (ride done, or its window is over). Each booked pass counts
-   * only its own rides. null when no booked pass covers it. */
-  function slots(pack, pass, id, used) {
+  // the group rule that keeps this ride out: enough of its group is held and no pass has been used yet
+  function groupFull(p, id, heldIds, anyUsed) { return (!anyUsed && (p.groups || []).find(g => g.rides.includes(id) && heldIds.filter(x => g.rides.includes(x)).length >= g.max)) || null; }
+
+  /* The return times still to use of the pass that covers this attraction, without its own: { product, ahead, held, group, full }.
+   * used(id) = true for a booking that no longer takes a slot (ride done, or its window is over); done(id) = true once the
+   * pass was used for it, which ends the group rule. Each booked pass counts only its own rides. group = the group with no
+   * pick left. null when no booked pass covers it. */
+  function slots(pack, pass, id, used, done) {
     const p = covers(pack, pass, id); if (!p || p.kind !== 'booked') return null;
-    const ahead = p.ahead || 1, held = Object.keys(pass.at || {}).filter(x => x !== id && p.rides.includes(x) && okMin(pass.at[x]) && !(used && used(x))).length;
-    return { product: p, ahead, held, full: held >= ahead };
+    const ahead = p.ahead || 1, mine = Object.keys(pass.at || {}).filter(x => x !== id && p.rides.includes(x) && okMin(pass.at[x])), held = mine.filter(x => !(used && used(x)));
+    const group = groupFull(p, id, held, !!done && mine.some(x => done(x)));
+    return { product: p, ahead, held: held.length, group, full: held.length >= ahead || !!group };
   }
   /* A typed return time as a time the pass can be used: a morning time from before the park opens that fits 12 hours later
    * was meant as PM (a phone's clock starts at AM). null when the park is closed then. */
@@ -1640,12 +1646,13 @@ const PARKPASS = (function () {
     if (!okMin(min)) return null; const inside = m => m >= open && m < close;
     return inside(min) ? min : min < 720 && inside(min + 720) ? min + 720 : null;
   }
-  /* Enter a return time. o: { open, close, used }. Returns { pass, why }: why = null (entered), 'closed' (the park is not
-   * open then) or 'full' (as many are booked as the pass holds at once); the pass is unchanged in both. */
+  /* Enter a return time. o: { open, close, used, done }. Returns { pass, why }: why = null (entered), 'closed' (the park is
+   * not open then), 'full' (as many are booked as the pass holds at once) or 'group' (no pick left from its group); the pass
+   * is unchanged in all three. */
   function book(pack, pass, id, min, o) {
-    const s = slots(pack, pass, id, o && o.used); if (!s) return { pass, why: null };
+    const s = slots(pack, pass, id, o && o.used, o && o.done); if (!s) return { pass, why: null };
     const t = clock(min, o.open, o.close); if (t === null) return { pass, why: 'closed' };
-    if (s.full && !okMin((pass.at || {})[id])) return { pass, why: 'full' };
+    if (s.full && !okMin((pass.at || {})[id])) return { pass, why: s.held >= s.ahead ? 'full' : 'group' };
     return { pass: setAt(pack, pass, id, t), why: null };
   }
   // return times saved before the park's hours were checked: put right where PM was meant, else left out
@@ -1671,10 +1678,11 @@ const PARKPASS = (function () {
     const now = [], later = [], left = new Set((list || []).map(x => x.id));
     for (const p of products(pack)) {
       if (p.kind !== 'booked' || !(pass.on || []).includes(p.id)) continue;
-      const open = Object.keys(pass.at || {}).filter(id => p.rides.includes(id) && (left.has(id) || (held || []).includes(id))).length;
+      const mine = Object.keys(pass.at || {}).filter(id => p.rides.includes(id)), open = mine.filter(id => left.has(id) || (held || []).includes(id)), used = open.length < mine.length;
       const c = (list || []).filter(x => p.rides.includes(x.id) && !okMin((pass.at || {})[x.id]) && x.save > 0).sort((a, b) => b.save - a.save);
-      const n = Math.max(0, (p.ahead || 1) - open);
-      now.push(...c.slice(0, n)); later.push(...c.slice(n));
+      const n = Math.max(0, (p.ahead || 1) - open.length), got = [];
+      for (const x of c) if (got.length < n && !groupFull(p, x.id, open.concat(got.map(y => y.id)), used)) got.push(x); else later.push(x);
+      now.push(...got);
     }
     const by = l => l.sort((a, b) => b.save - a.save).map(x => x.id);
     return { now: by(now), later: by(later) };
@@ -2800,7 +2808,7 @@ if (typeof module === 'object' && module.exports) module.exports = PARKALERTS;
 const PARKSHARE = (function () {
   const ICON = { ride: '🎢', show: '🎭', food: '🍴', own: '📍', start: '🚩' };
   // a ride's own icon (src/core/icons.js) where an emoji fits; the rest use the ride emoji
-  const RIDE = { boat: '🚤', waterboat: '🚤', carousel: '🎠', kart: '🏎️', safari: '🚙', train: '🚂', trail: '🐾', meet: '👋', mountain: '🏔️' };
+  const RIDE = { boat: '🚤', waterboat: '🚤', carousel: '🎠', kart: '🏎️', safari: '🚙', train: '🚂', trail: '🐾', meet: '👋', mountain: '🏔️', saucer: '🛸', cockpit: '🚀', rover: '🚀', engine: '🚂', shooter: '🎯', pencil: '✏️', exhibit: '🖼️', film: '🎬' };
   const clean = s => String(s == null ? '' : s).replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim();
 
   function dayText(d) {
@@ -3084,6 +3092,28 @@ const P = {
   waterboat: '<path d="M3 28h31l-4 8a3 3 0 0 1-2.700 1.700H10.200a3 3 0 0 1-2.700-1.700z"/><path d="M8 28v-5a4 4 0 0 1 8 0v5"/><circle cx="12" cy="13.500" r="3.200"/><path d="M23 28v-6l7-4M21.500 22l3.500 1"/><path d="M32.500 15.500C34 7 42.500 6 43.500 14"/><path d="M43.500 20c-1.700 2.500-2.300 3.400-2.300 4.600a2.300 2.300 0 0 0 4.600 0c0-1.200-.6-2.100-2.300-4.600z"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
   // a carousel: scalloped canopy, poles, two seats, the platform
   carousel: '<path d="M24 4v3M24 7 6 17h36z"/><path d="M6 17v2a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0v-2"/><path d="M24 23v16M13 23v16M35 23v16"/><path d="M8.500 29q4.500 4 9 0M30.500 32q4.500 4 9 0"/><path d="M5 39h38M9 43h30"/>',
+  // a little coaster car on a stretched spring, over low humps
+  slinkycoaster: '<path d="M4 41c5 0 6-9 11-9s6 9 11 9 6-9 11-9 4 3 7 5"/><path d="M4 45h40"/><path d="M6 27v-7a3 3 0 0 1 3-3h3v10zM42 27v-7a3 3 0 0 0-3-3h-3v10z"/><path d="M12 24.500c0-9 4-9 4 0s4 9 4 0 4-9 4 0 4 9 4 0 4-9 4 0 4 9 4 0"/><circle cx="9" cy="10.500" r="3"/><circle cx="39" cy="10.500" r="3"/>',
+  // two small saucers swinging round on a turning plate
+  saucer: '<path d="M4 23c0-3 4-5 9.500-5S23 20 23 23s-4 5-9.500 5S4 26 4 23zM25 31c0-3 4-5 9.500-5s9.500 2 9.500 5-4 5-9.500 5-9.500-2-9.500-5z"/><path d="M8.500 18.500a5 6 0 0 1 10 0M29.500 26.500a5 6 0 0 1 10 0"/><path d="M27 8.500c7-1.500 13 1.500 15.500 7.500M44 10.500l-1 6-5.500-2M21 42c-7 1.500-13-1-15.500-6.500M4 41l1-6 5.500 2"/>',
+  // a target and a toy cannon (shooting ride)
+  shooter: '<circle cx="31" cy="16" r="12"/><circle cx="31" cy="16" r="7"/><circle cx="31" cy="16" r="2"/><path d="M4 40l3-9 13-6 4 8-13 6z"/><path d="M19 29l5-2.500M9 39l2 5h6l-1-7"/>',
+  // a small steam engine with a puff of smoke
+  engine: '<path d="M5 35V22h21v-9h15v22"/><path d="M23 9.500h21M30 17.500h7v7h-7zM9 22v-6M6.500 16h7M13.500 16v6"/><path d="M4 35h40"/><circle cx="12" cy="38.500" r="3.500"/><circle cx="22" cy="38.500" r="3.500"/><circle cx="35" cy="37" r="5"/><path d="M8 11.500a3 3 0 0 1 1-5.500 4 4 0 0 1 7.500-1 3.200 3.200 0 0 1 1 6"/>',
+  // an open ride pod seen from the front, free of rails
+  rover: '<path d="M8 30l3-11a3 3 0 0 1 3-2h20a3 3 0 0 1 3 2l3 11v6a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2z"/><path d="M8 30h32M12 34h5M31 34h5"/><circle cx="18" cy="10" r="3.500"/><circle cx="30" cy="10" r="3.500"/><path d="M15.500 24h17"/><path d="M4 43.500c4-2.500 6 2.500 10 0s6 2.500 10 0 6 2.500 10 0 6 2.500 10 0"/>',
+  // a round cockpit window with two pilots' seats
+  cockpit: '<circle cx="24" cy="18" r="14"/><circle cx="24" cy="18" r="5"/><path d="M24 4v9M24 23v9M10 18h9M29 18h9M14.100 8.100l6.400 6.400M27.500 21.500l6.400 6.400M33.900 8.100l-6.400 6.400M20.500 21.500l-6.400 6.400"/><path d="M8 44v-7a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v7M29 44v-7a3 3 0 0 1 3-3h5a3 3 0 0 1 3 3v7M4 44h40"/>',
+  // a lift car dropping down its shaft
+  droptower: '<path d="M10 44V6h28v38M6 44h36M10 6l14-3.500L38 6"/><rect x="15" y="16" width="18" height="15" rx="1.500"/><path d="M24 16v15M24 5v11"/><path d="M20 35.500l4 4.500 4-4.500"/><path d="M18.500 11l0-1M29.500 11l0-1"/>',
+  // a vertical loop with a car and a music note
+  loopcoaster: '<path d="M3 42h13c9 0 17-6 17-16a11 11 0 0 0-22 0c0 10 8 16 17 16h17"/><path d="M8 44.500h8M32 44.500h8"/><path d="M17 11.500l7-3 3 4.500-7 3z"/><path d="M38 17V6l6-1.500v10"/><circle cx="36" cy="17" r="2"/><circle cx="42" cy="14.500" r="2"/>',
+  // a pencil drawing a curve (drawing class, animation)
+  pencil: '<path d="M30 7l9 9-20 20-11 3 3-12z"/><path d="M26 11l9 9M11 27l8 9"/><path d="M8 39l3-1"/><path d="M22 43c4-3 7-3 10-1s7 1 11-2"/>',
+  // a framed picture (exhibits)
+  exhibit: '<path d="M24 4l-9 8M24 4l9 8"/><rect x="6" y="12" width="36" height="28" rx="2"/><rect x="11" y="17" width="26" height="18"/><path d="M11 32l8-8 6 6 4-4 8 7"/><circle cx="29.500" cy="21.500" r="2"/>',
+  // a film clapper
+  film: '<rect x="6" y="20" width="36" height="22" rx="2"/><path d="M6 20l-1-6 35-7 1.500 6.500z"/><path d="M13 12.500l5 5M22 10.500l5 5M31 8.800l5 5"/><path d="M20 26l9 5-9 5z"/>',
   // a mine cart on a sloping rail
   minecart: '<path d="M9 20h30l-4 12.500H13z"/><path d="M6.500 20h35M11 26h26"/><circle cx="17.500" cy="9.500" r="3.200"/><circle cx="30.500" cy="9.500" r="3.200"/><path d="M12.500 20v-1a5 4 0 0 1 10 0v1M25.500 20v-1a5 4 0 0 1 10 0v1"/><circle cx="17.500" cy="36.200" r="3.300"/><circle cx="30.500" cy="36.200" r="3.300"/><path d="M4 40h40M10 40v4M24 40v4M38 40v4"/>',
   // a kart from the side: driver, wheel, big tyres
@@ -3920,6 +3950,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PARKTRACK;
  *   line   [[x, y], ...] map metres, from OpenStreetMap (tools/osm-extract/movers.py); loop: the end joins the start
  *   speed  metres a second between stops; stops: [{ at: [x, y], wait: seconds }] = where the front stands still
  *   units  how many run; first: metres along the line where the first one starts (the others follow at even gaps)
+ *   heights { at: [x, y], z: [[metres from it, height], ...] } for a line that climbs, such as a cable car (z when it is level)
+ *   fade   [x, y] = where the line leaves the map: vehicles shrink away over the last metres and grow back on the way in
  *   cars   [[shape, length], ...] front to back; the shapes are plain blocks and cylinders (movers.json `shapes`)
  * Speeds and waits are illustrative: this shows how the ride moves, not where a real vehicle is.
  * Unit tests: tests/test_movers.mjs. Inlined into the app by build.py.
@@ -3973,12 +4005,22 @@ const PARKMOVERS = (() => {
     const T0 = m.first ? lerp(plan.knots, m.first % plan.path.L, 1, 0) : 0, s = T0 + t + n * plan.T / (m.units || 1);
     return lerp(plan.knots, ((s % plan.T) + plan.T) % plan.T, 0, 1);
   }
-  // Every car of unit n at t seconds: { shape, x, y, dx, dy } = its middle and the way it points (it stands on the line at two points).
+  // How high a vehicle runs at a point, and how much of it shows near the edge of the map.
+  function height(m, x, y) {
+    const h = m.heights; if (!h) return m.z || 0;
+    const d = Math.hypot(x - h.at[0], y - h.at[1]), k = h.z, n = k.length;
+    if (d <= k[0][0]) return k[0][1];
+    for (let i = 1; i < n; i++) if (d <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (d - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
+    return k[n - 1][1];
+  }
+  const shown = (m, x, y) => m.fade ? Math.max(0.001, Math.min(1, (Math.hypot(x - m.fade[0], y - m.fade[1]) - 6) / 14)) : 1;
+  // Every car of unit n at t seconds: { shape, x, y, z, k, dx, dy } = its middle, height, size share and the way it points (it stands on the line at two points).
   function cars(plan, m, n, t) {
     let d = front(plan, m, n, t); const out = [];
     for (const [shape, len] of m.cars) {
       const a = at(plan.path, d - len * 0.2), b = at(plan.path, d - len * 0.8), l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
-      out.push({ shape, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, dx: (a[0] - b[0]) / l, dy: (a[1] - b[1]) / l }); d -= len;
+      const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+      out.push({ shape, x, y, z: height(m, x, y), k: shown(m, x, y), dx: (a[0] - b[0]) / l, dy: (a[1] - b[1]) / l }); d -= len;
     }
     return out;
   }
@@ -4673,7 +4715,7 @@ const LANDS=F.filter(f=>f.k==='LAND');
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
 function cen(p){let x=0,y=0;for(const q of p){x+=q[0];y+=q[1]}return [x/p.length,y/p.length]}
 function area(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]+p[i][0])*(p[j][1]-p[i][1]);return Math.abs(a/2)}
-function landOf(x,y){for(const l of LANDS)if(inPoly(x,y,l.p))return l.n.split(':')[0].split(' ').slice(-1)[0];return ''}
+function landOf(x,y){for(const l of LANDS)if(inPoly(x,y,l.p))return ((PACK.model&&PACK.model.trees)||{})[l.n]?l.n:l.n.split(':')[0].split(' ').slice(-1)[0];return ''}
 /* the park's own map looks (pack mapLook): building colours by land, which building names are food places, one-off
    wall and roof colours, roof heights, and the long name parts left out of map labels */
 const MLOOK=PACK.mapLook||{},PAL=Object.assign({'':['#d3cabb','#9a948a','#d8dccd']},MLOOK.palette||{});
@@ -5506,9 +5548,10 @@ function moverGeo(parts){const P=[],Cl=[],m=new THREE.Matrix4(),add=(g,hex)=>{if
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cl,3));g.computeVertexNormals();g.computeBoundingBox();return g}
 {const mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:0.85,metalness:0}),sm=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.24,depthWrite:false}),geo={};
   for(const m of PACK.movers||[]){const plan=PARKMOVERS.plan(m);for(let n=0;n<(m.units||1);n++)MOVERS.push({m,plan,n,objs:m.cars.map(([s])=>{const g=geo[s]=geo[s]||moverGeo(PACK.moverShapes[s]),o=new THREE.Mesh(g,mat),b=g.boundingBox;o.receiveShadow=true;o.scale.setScalar(m.scale||1);
+    if(m.heights){scene.add(o);return o}   // up in the air: no patch on the ground
     // a soft patch under it instead of a cast shadow: the shadow map is only redrawn when the view changes
     const w=b.max.x-b.min.x,l=b.max.z-b.min.z,q=new THREE.Mesh(m.spin?new THREE.CircleGeometry(w*0.56,18):new THREE.PlaneGeometry(w*1.12,l*1.03),sm);q.rotation.x=-Math.PI/2;q.position.set(0,0.06,(b.max.z+b.min.z)/2);q.renderOrder=1;o.add(q);scene.add(o);return o})})}}
-function moveVehicles(t){for(const {m,plan,n,objs} of MOVERS)PARKMOVERS.cars(plan,m,n,t).forEach((c,i)=>{const o=objs[i];o.position.set(c.x-CX,(m.z||0)+(m.bob?m.bob*Math.sin(t*1.7+n*2):0),c.y-CY);o.rotation.y=m.spin?t/m.spin*6.2832+n:Math.atan2(-c.dx,-c.dy)})}
+function moveVehicles(t){for(const {m,plan,n,objs} of MOVERS)PARKMOVERS.cars(plan,m,n,t).forEach((c,i)=>{const o=objs[i];if(m.fade)o.scale.setScalar((m.scale||1)*c.k);o.position.set(c.x-CX,c.z+(m.bob?m.bob*Math.sin(t*1.7+n*2):0),c.y-CY);o.rotation.y=m.spin?t/m.spin*6.2832+n:Math.atan2(-c.dx,-c.dy)})}
 moveVehicles(0);
 /* spinning rides turn at a steady pace while the map is moving (illustrative, not live) */
 function turnRides(t){for(const r of SPINS)r.g.quaternion.setFromAxisAngle(r.ax,((t/r.turn+r.phase)%1)*Math.PI*2)}
@@ -6254,10 +6297,10 @@ let GR=null;
 function buildGraph(){const nodes=[],adj=[],key=new Map();
   const nid=(x,y)=>{const k=Math.round(x*2)+','+Math.round(y*2);let i=key.get(k);if(i===undefined){i=nodes.length;key.set(k,i);nodes.push([x,y]);adj.push([])}return i};
   const edge=(a,b,f)=>{if(a===b)return;const d=Math.hypot(nodes[a][0]-nodes[b][0],nodes[a][1]-nodes[b][1])*(f||1);adj[a].push([b,d]);adj[b].push([a,d])};
-  const line=p=>{for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j];const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6));let pv=nid(a[0],a[1]);for(let k=1;k<=n;k++){const c=nid(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n);edge(pv,c);pv=c}}};
-  for(const f of F)if(f.k==='F'||f.k==='ST'||f.k==='FA')line(f.p);for(const L of LEGS)line(L.path);for(const a of AISLES)line(a);line(WALK);if(PACK.parkingWalks)for(const w of PKD.walks||[])line(w.p);
+  const line=(p,solid)=>{for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j];const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6));let pv=nid(a[0],a[1]);for(let k=1;k<=n;k++){const c=nid(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n);if(!solid||!walled(nodes[pv],nodes[c]))edge(pv,c);pv=c}}};
+  for(const f of F)if(f.k==='F'||f.k==='ST'||f.k==='FA')line(f.p,PACK.solidGaps&&f.k==='FA');for(const L of LEGS)line(L.path);for(const a of AISLES)line(a);line(WALK);if(PACK.parkingWalks)for(const w of PKD.walks||[])line(w.p);
   const cs=9,G=new Map();nodes.forEach((p,i)=>{const k=Math.floor(p[0]/cs)+','+Math.floor(p[1]/cs);if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
-  nodes.forEach((p,i)=>{const gx=Math.floor(p[0]/cs),gy=Math.floor(p[1]/cs);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of G.get((gx+dx)+','+(gy+dy))||[]){if(j<=i)continue;const d=Math.hypot(p[0]-nodes[j][0],p[1]-nodes[j][1]);if(d>0&&d<9)edge(i,j,1.3)}});
+  nodes.forEach((p,i)=>{const gx=Math.floor(p[0]/cs),gy=Math.floor(p[1]/cs);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of G.get((gx+dx)+','+(gy+dy))||[]){if(j<=i)continue;const d=Math.hypot(p[0]-nodes[j][0],p[1]-nodes[j][1]);if(d>0&&d<9&&!(PACK.solidGaps&&walled(p,nodes[j])))edge(i,j,1.3)}});
   /* walkways the park keeps closed (pack closedWalks): e.g. the centre gate between the security canopies at the main
      entrance is shut when guests leave, so walks out go round the sides (Sergiy 2026-12-20). Costly, not removed, so a
      route still exists if nothing else connects. */
@@ -6271,6 +6314,10 @@ function buildGraph(){const nodes=[],adj=[],key=new Map();
    dashed because no surveyed path backs it. TAILS: destination 'x,y' -> where the mapped part ends. */
 const TAILS=new Map(),tailK=q=>Math.round(q[0]*2)+','+Math.round(q[1]*2);
 const segX=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]);return o(c,d,a)*o(c,d,b)<0&&o(a,b,c)*o(a,b,d)<0};
+// does a short step go through a building's wall? (pack solidGaps: the edge of a plaza and the short steps between walkways then never do)
+function walled(a,b){const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
+  for(const B of BLD){const p=B.p;if(!B.wb){let u=[1e9,1e9,-1e9,-1e9];for(const q of p)u=[Math.min(u[0],q[0]),Math.min(u[1],q[1]),Math.max(u[2],q[0]),Math.max(u[3],q[1])];B.wb=u}
+    const w=B.wb;if(w[2]<x0||w[0]>x1||w[3]<y0||w[1]>y1)continue;for(let i=0,j=p.length-1;i<p.length;j=i++)if(segX(a,b,p[j],p[i]))return true;for(const t of [.3,.7])if(inPoly(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,p))return true}return false}
 function clearLine(a,b){const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=Math.min(a[1],b[1]),y1=Math.max(a[1],b[1]);
   for(const B of BLD){if(B.ghost)continue;if(!B.bb){let u=[1e9,1e9,-1e9,-1e9];for(const q of B.p)u=[Math.min(u[0],q[0]),Math.min(u[1],q[1]),Math.max(u[2],q[0]),Math.max(u[3],q[1])];B.bb=u}
     const bb=B.bb;if(bb[2]<x0||bb[0]>x1||bb[3]<y0||bb[1]>y1)continue;const own=inPoly(b[0],b[1],B.p);if(!own&&inPoly(a[0],a[1],B.p))return false;
@@ -6961,14 +7008,15 @@ function wizFinish(){const over=setupEl.classList.contains('over');try{dispatchE
 const draftHrs=()=>{const h=hoursFor(DRAFT.date,DRAFT.extra);return {open:h.regOpen,close:h.regClose}};
 // a booking that no longer takes a slot: ridden, not in the day any more, or its window is over
 function passUsed(){const dn=draftDone(),ids=new Set(draftIds()),w=PACK.lineSkip.windowMin||60,now=DRAFT.date===TODAY()?nowMin():-1;return id=>dn[id]!==undefined||!ids.has(id)||now>((DRAFT.pass.at||{})[id]||0)+w+15}
-function passTime(id,min){const r=PARKPASS.book(PACK,DRAFT.pass,id,min,Object.assign({used:passUsed()},draftHrs()));DRAFT.pass=r.pass;DRAFT.ptErr=r.why==='closed'?id:null}
-function passHTML(){const D=DRAFT,L=PACK.lineSkip,H=draftHrs(),P=D.pass=PARKPASS.tidy(PACK,D.pass,H.open,H.close),used=passUsed(),ids=draftIds(),dn=new Set(Object.keys(draftDone())),nm=id=>String((CSTEPS[CIDX[id]]||{}).short||(ATTR[id]||{}).name||id);let h='<div class="flist">';
+function passDone(){const dn=draftDone();return id=>dn[id]!==undefined}
+function passTime(id,min){const r=PARKPASS.book(PACK,DRAFT.pass,id,min,Object.assign({used:passUsed(),done:passDone()},draftHrs()));DRAFT.pass=r.pass;DRAFT.ptErr=r.why==='closed'?id:null}
+function passHTML(){const D=DRAFT,L=PACK.lineSkip,H=draftHrs(),P=D.pass=PARKPASS.tidy(PACK,D.pass,H.open,H.close),used=passUsed(),wasUsed=passDone(),ids=draftIds(),dn=new Set(Object.keys(draftDone())),nm=id=>String((CSTEPS[CIDX[id]]||{}).short||(ATTR[id]||{}).name||id);let h='<div class="flist">';
   for(const p of L.products){const on=P.on.includes(p.id);h+=`<label class="sit swrow"><span class="snm"><b>${esc(p.name)}</b><span>${esc(p.hint||'')}${PARKPASS.soldOut(p,SCHED.list,D.date)?' · none left for this day':''}</span></span><input type="checkbox" class="sw" role="switch" data-pass="${esc(p.id)}"${on?' checked':''}></label>`}
   h+='</div>';const bk=L.products.filter(p=>p.kind==='booked'&&P.on.includes(p.id));
   if(bk.length){const sug={};if(D.date===VDAY.date&&!D.wiz)for(const x of bookList())sug[x.id]=x.t;const rows=[],left={};if(D.date===TODAY())for(const p of bk)for(const id of p.rides)left[id]=passLeft(id);
     for(const p of bk)for(const id of p.rides)if(ids.includes(id)&&!dn.has(id))rows.push(id);
     h+=`<div class="sgh">Return times you booked</div><div class="flist">`;
-    for(const id of rows){const v=P.at[id],sl=PARKPASS.slots(PACK,P,id,used),full=sl.full&&v===undefined,show=(ATTR[id]||{}).kind==='show';h+=`<div class="sit swrow prow${full?' off':''}"><label class="snm" for="pt-${esc(id)}"><b>${esc(nm(id))}</b><span${D.ptErr===id||(v!==undefined&&sl.held>=sl.ahead)?' class="bad"':''}>${D.ptErr===id?`Park open ${hrange([H.open,H.close])}`:v!==undefined&&sl.held>=sl.ahead?`${esc(sl.product.name)} holds ${sl.ahead} at a time`:full?'After you use one':v!==undefined?(show?`Show at ${fmt(v)}`:hrange([v,v+(L.windowMin||60)])):left[id]&&!left[id].on?'None left today':left[id]?`Next return ${fmt(left[id].at)}`:sug[id]!==undefined?`Look for ~${fmt(sug[id])}`:show?'Show time':'Not booked'}</span></label><input type="time" id="pt-${esc(id)}" data-pt="${esc(id)}"${full?' disabled':''} step="300" value="${v!==undefined?hhmm(v):''}">${v!==undefined?`<button type="button" class="srep" data-ptx="${esc(id)}" aria-label="Clear the return time for ${esc(nm(id))}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`:''}</div>`}
+    for(const id of rows){const v=P.at[id],sl=PARKPASS.slots(PACK,P,id,used,wasUsed),over=v!==undefined&&(sl.held>=sl.ahead||sl.group),lim=sl.group&&sl.held<sl.ahead?`${sl.group.max} ${esc(sl.group.name)} until you use one`:'',full=sl.full&&v===undefined,show=(ATTR[id]||{}).kind==='show';h+=`<div class="sit swrow prow${full?' off':''}"><label class="snm" for="pt-${esc(id)}"><b>${esc(nm(id))}</b><span${D.ptErr===id||over?' class="bad"':''}>${D.ptErr===id?`Park open ${hrange([H.open,H.close])}`:over?lim||`${esc(sl.product.name)} holds ${sl.ahead} at a time`:full?lim||'After you use one':v!==undefined?(show?`Show at ${fmt(v)}`:hrange([v,v+(L.windowMin||60)])):left[id]&&!left[id].on?'None left today':left[id]?`Next return ${fmt(left[id].at)}`:sug[id]!==undefined?`Look for ~${fmt(sug[id])}`:show?'Show time':'Not booked'}</span></label><input type="time" id="pt-${esc(id)}" data-pt="${esc(id)}"${full?' disabled':''} step="300" value="${v!==undefined?hhmm(v):''}">${v!==undefined?`<button type="button" class="srep" data-ptx="${esc(id)}" aria-label="Clear the return time for ${esc(nm(id))}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`:''}</div>`}
     h+='</div>';if(!rows.length)h+='<p class="snote">None of your picks use this pass.</p>'}
   if(P.on.length){const b=PARKPASS.bookFrom(PACK,D.stay,D.date);h+=`<p class="snote">Book in the ${esc(L.app||'park app')} from ${esc(b.at)}, ${b.stay?`${b.days} days before you check in`:b.date?esc(PLANSETUP.dayLabel(b.date,TODAY())):''}. ${esc(L.rules||'')}</p>`}
   return h}
@@ -7501,7 +7549,7 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
 <script>
 /* ---------- Home: the calendar of park days. UI only; visit rules live in PARKVISITS (src/core/visits.js) ---------- */
 {
-const PARKS=[{"id":"animal-kingdom","name":"Disney's Animal Kingdom","short":"Animal Kingdom","place":"Lake Buena Vista, Florida","icon":{"glyph":"acacia","bg":"#8a3f1d","fg":"#ffd27a"},"timeZone":"America/New_York","map":true,"page":"animal-kingdom.html"},{"id":"epic-universe","name":"Universal Epic Universe","short":"Epic Universe","place":"Orlando, Florida","icon":{"glyph":"orbit","bg":"#26305f","fg":"#f2c75c"},"timeZone":"America/New_York","map":true}],M=window.__map,PK=M?M.PACK:null;
+const PARKS=[{"id":"animal-kingdom","name":"Disney's Animal Kingdom","short":"Animal Kingdom","place":"Lake Buena Vista, Florida","icon":{"glyph":"acacia","bg":"#8a3f1d","fg":"#ffd27a"},"timeZone":"America/New_York","map":true,"page":"animal-kingdom.html"},{"id":"epic-universe","name":"Universal Epic Universe","short":"Epic Universe","place":"Orlando, Florida","icon":{"glyph":"orbit","bg":"#26305f","fg":"#f2c75c"},"timeZone":"America/New_York","map":true},{"id":"hollywood-studios","name":"Disney's Hollywood Studios","short":"Hollywood Studios","place":"Lake Buena Vista, Florida","icon":{"glyph":"clapper","bg":"#1f4e79","fg":"#ffd9a0"},"timeZone":"America/New_York","map":true,"page":"hollywood-studios.html"}],M=window.__map,PK=M?M.PACK:null;
 const VKEY='parkVisits',SEEDKEY='parkVisitsSeeded';
 const $=id=>document.getElementById(id),home=$('home'),vis=$('hVis'),page=$('hPage'),pageB=$('hPageB'),hToast=$('hToast');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7532,6 +7580,7 @@ try{if(PK&&PK.legacy&&!localStorage.getItem(SEEDKEY)){const lg=JSON.parse(localS
 /* park icons: generic glyphs drawn here (no logos or artwork); each park pack picks a glyph and its colours */
 const GLYPH={
   acacia:(f)=>`<circle cx="33" cy="17" r="6" fill="#fff" opacity=".55"/><path d="M7 22c1-6 8-9 16-9s15 3 17 8c.6 1.800-1 2.800-3 2.400-9-1.600-18-1.600-27 .4-2 .4-3.300-.4-3-1.800z" fill="${f}"/><path d="M24 39c.6-6 .2-10-1-14M24.600 32c2-3 4-5 6.500-7.500M23.600 30c-2-2.500-4-4-6-5.500" fill="none" stroke="${f}" stroke-width="2.600" stroke-linecap="round"/><path d="M8 39.500h32" stroke="${f}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`,
+  clapper:(f)=>`<path d="M9 21h30v17.500a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="${f}"/><g transform="rotate(-13 9 21)"><path d="M9 12.500h30V21H9z" fill="#fff"/><path d="M13 12.500h5.500L23 21h-5.500zM24 12.500h5.500L34 21h-5.500z" fill="${f}"/></g><path d="M21 26l8.500 5-8.500 5z" fill="#fff" opacity=".9"/><circle cx="37.500" cy="8" r="1.300" fill="#fff" opacity=".8"/>`,
   orbit:(f)=>`<g transform="rotate(-22 24 25)"><path d="M7.5 25a16.5 5.6 0 0 1 33 0" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><circle cx="24" cy="25" r="9.6" fill="${f}"/><circle cx="21" cy="21.6" r="3.2" fill="#fff" opacity=".35"/><path d="M7.5 25a16.5 5.6 0 0 0 33 0" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round"/></g><path d="M36.5 7.5l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#fff" opacity=".8"/>`,
   wheel:(f)=>`<circle cx="24" cy="21" r="12" fill="none" stroke="${f}" stroke-width="2.4"/><g stroke="${f}" stroke-width="1.6">${[0,45,90,135].map(a=>{const c=(12*Math.cos(a*Math.PI/180)).toFixed(1),s=(12*Math.sin(a*Math.PI/180)).toFixed(1);return `<path d="M24 21l${c} ${s}M24 21l${-c} ${-s}"/>`}).join('')}</g><path d="M24 21l-7 17M24 21l7 17" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="21" r="2.6" fill="${f}"/>`,
   coaster:(f)=>`<path d="M6 36c5 0 6-22 12-22s5 22 10 22 6-14 9-14 4 14 5 14" fill="none" stroke="${f}" stroke-width="2.8" stroke-linecap="round"/><path d="M6 39h36" stroke="${f}" stroke-width="2" opacity=".6"/><path d="M18 16v20M28 30v6M37 24v12" stroke="${f}" stroke-width="1.4" opacity=".6"/>`};

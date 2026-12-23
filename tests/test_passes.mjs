@@ -59,10 +59,12 @@ test('booking day: hotel guests count from check-in, others from the visit', () 
 });
 
 test('every park pack: products name real attractions', () => {
-  const pk = JSON.parse(readFileSync(new URL('../parks/animal-kingdom/park.json', import.meta.url))), at = JSON.parse(readFileSync(new URL('../parks/animal-kingdom/attractions.json', import.meta.url))).attractions;
-  const ids = new Set(at.map(a => a.id));
-  for (const p of pk.lineSkip.products) for (const r of p.rides) assert.ok(ids.has(r), r);
-  assert.ok(!pk.lineSkip.products.find(p => p.id === 'multi').rides.includes('fop'));
+  for (const [id, single] of [['animal-kingdom', 'fop'], ['hollywood-studios', 'rise']]) {
+    const pk = JSON.parse(readFileSync(new URL(`../parks/${id}/park.json`, import.meta.url))), at = JSON.parse(readFileSync(new URL(`../parks/${id}/attractions.json`, import.meta.url))).attractions;
+    const ids = new Set(at.map(a => a.id));
+    for (const p of pk.lineSkip.products) { for (const r of p.rides) assert.ok(ids.has(r), r); for (const g of p.groups || []) for (const r of g.rides) assert.ok(p.rides.includes(r), r); }
+    assert.ok(!pk.lineSkip.products.find(p => p.id === 'multi').rides.includes(single));
+  }
 });
 
 test('a booked stop that is not in the list still takes a slot', () => {
@@ -93,4 +95,24 @@ test('return times only while the park is open; a morning slip becomes the after
   const pk = { lineSkip: { products: [{ id: 'multi', kind: 'booked', ahead: 3, rides: ['a', 'b'] }] } };
   assert.equal(L.book(pk, { on: ['multi'], at: {} }, 'a', 1300, { open: 480, close: 1200 }).why, 'closed');
   assert.deepEqual(L.tidy(pk, { on: ['multi'], at: { a: 150, b: 660 } }, 480, 1200).at, { a: 870, b: 660 });
+});
+
+test('groups: only so many picks from one group until the first pass has been used', () => {
+  const pk = { lineSkip: { products: [{ id: 'multi', kind: 'booked', ahead: 3, groups: [{ name: 'top ride', max: 1, rides: ['a', 'b'] }], rides: ['a', 'b', 'c', 'd', 'e'] }] } }, H = { open: 480, close: 1200 };
+  let p = L.book(pk, { on: ['multi'], at: {} }, 'a', 600, H).pass;
+  const no = L.book(pk, p, 'b', 700, H); assert.equal(no.why, 'group'); assert.deepEqual(no.pass, p);
+  const s = L.slots(pk, p, 'b'); assert.equal(s.full, true); assert.equal(s.group.max, 1); assert.equal(L.slots(pk, p, 'c').full, false); assert.equal(L.slots(pk, p, 'c').group, null);
+  assert.equal(L.book(pk, p, 'a', 660, H).pass.at.a, 660);   // moving the one you have is fine
+  assert.equal(L.book(pk, p, 'c', 700, H).why, null);
+  const done = { used: id => id === 'a', done: id => id === 'a' }; assert.equal(L.book(pk, p, 'b', 700, Object.assign({}, H, done)).why, null);
+  // a booking whose time ran out frees its place, but the group rule only ends with a used pass
+  const two = { on: ['multi'], at: { a: 600, c: 500 } }; assert.equal(L.book(pk, two, 'b', 700, Object.assign({ used: id => id === 'c' }, H)).why, 'group');
+});
+
+test('groups in the suggested bookings', () => {
+  const pk = { lineSkip: { products: [{ id: 'multi', kind: 'booked', ahead: 3, groups: [{ name: 'top ride', max: 1, rides: ['a', 'b'] }], rides: ['a', 'b', 'c', 'd', 'e'] }] } };
+  const l = [{ id: 'a', save: 60 }, { id: 'b', save: 50 }, { id: 'c', save: 30 }, { id: 'd', save: 20 }, { id: 'e', save: 10 }];
+  assert.deepEqual(L.suggest(pk, { on: ['multi'], at: {} }, l), { now: ['a', 'c', 'd'], later: ['b', 'e'] });
+  assert.deepEqual(L.suggest(pk, { on: ['multi'], at: { b: 600 } }, l).now, ['c', 'd']);
+  assert.deepEqual(L.suggest(pk, { on: ['multi'], at: { a: 600 } }, l.slice(1)).now, ['b', 'c', 'd']);   // a was used: the rule is over
 });
