@@ -48,13 +48,17 @@
  "bridgeWidth": 6,
  "rename": {
   "way/325927519": "Creature Comforts",
+  "way/43472668": "Kilimanjaro Safaris",
+  "way/45041645": "Kilimanjaro Safaris",
+  "way/117364700": "Kilimanjaro Safaris",
+  "way/43599044": "Kilimanjaro Safaris",
   "node/11905254529": "Kali River Rapids lockers",
   "node/6426891160": "Lockers",
   "Harambe Theatre": "Harambe Theater",
   "Theater In The Wild": "Theater in the Wild",
   "Expedition Everest Legend of the Forbidden Mountain": "Expedition Everest",
   "way/146269361": "Expedition Everest",
-  "way/146269359": "Expedition Everest station",
+  "way/146269359": "",
   "way/668089386": "Avatar Flight of Passage"
  },
  "parking": {

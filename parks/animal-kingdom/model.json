@@ -4,7 +4,6 @@
  "heights": {
   "Tree of Life": 44,
   "Expedition Everest": 60.8,
-  "Expedition Everest station": 9,
   "Avatar Flight of Passage": 20,
   "Satu'li Canteen": 9,
   "Harambe Theater": 15,
@@ -24,7 +23,8 @@
   "@494,686": 9,
   "@690,844": 14,
   "@332,485": 10,
-  "@590,754": 9
+  "@590,754": 9,
+  "@867,486": 20
  },
  "defaultHeights": [
   [
@@ -84,6 +84,7 @@
   "rail": {
    "width": 2.6,
    "gauge": 0.95,
+   "tieGap": 3.2,
    "core": "#c9bfae",
    "border": "#a59a86",
    "steel": "#5f6165",
@@ -156,9 +157,9 @@
    "trim": "#6f8f5a",
    "glass": "#3b372d",
    "base": "#8a7a62",
-   "roofStyle": "steep",
-   "roofMax": 1800,
-   "roofRise": 4,
+   "roofStyle": "hipped",
+   "roofMax": 9000,
+   "roofRise": 6,
    "roofAlt": "#7f6a45",
    "roofAltShare": 0.4,
    "facade": {
@@ -194,7 +195,8 @@
     "postW": 0.35,
     "h": 5
    },
-   "lowWall": "#9c8f7a"
+   "lowWall": "#9c8f7a",
+   "roofPitch": 0.55
   },
   "Island": {
    "name": "Discovery Island",
@@ -203,9 +205,9 @@
    "trim": "#e4c069",
    "glass": "#33403c",
    "base": "#7f6a54",
-   "roofStyle": "steep",
-   "roofMax": 2600,
-   "roofRise": 5,
+   "roofStyle": "hipped",
+   "roofMax": 9000,
+   "roofRise": 6,
    "roofAlt": "#a56f4d",
    "roofAltShare": 0.45,
    "wallAlt": "#4f8f93",
@@ -246,7 +248,8 @@
     "h": 4.6,
     "rise": 1.2
    },
-   "lowWall": "#a08c70"
+   "lowWall": "#a08c70",
+   "roofPitch": 0.55
   },
   "Pandora": {
    "name": "Pandora",
@@ -255,8 +258,8 @@
    "trim": "#a9b3a8",
    "glass": "#2f3f45",
    "base": "#6a726c",
-   "roofStyle": "lowhip",
-   "roofMax": 2600,
+   "roofStyle": "hipped",
+   "roofMax": 9000,
    "roofAlt": "#7c8a7c",
    "roofAltShare": 0.4,
    "facade": {
@@ -306,7 +309,9 @@
     ],
     "green": "#457539",
     "root": "#4f4232"
-   }
+   },
+   "roofPitch": 0.3,
+   "roofRise": 3
   },
   "Africa": {
    "name": "Africa",
@@ -315,9 +320,9 @@
    "trim": "#c58f56",
    "glass": "#3a2f26",
    "base": "#a98c69",
-   "roofStyle": "steep",
-   "roofMax": 2600,
-   "roofRise": 5,
+   "roofStyle": "hipped",
+   "roofMax": 9000,
+   "roofRise": 6,
    "roofAlt": "#8f8a6a",
    "roofAltShare": 0.4,
    "wallAlt": "#d9a77a",
@@ -361,7 +366,8 @@
     "h": 4.6,
     "rise": 1.6
    },
-   "lowWall": "#c2a077"
+   "lowWall": "#c2a077",
+   "roofPitch": 0.55
   },
   "Asia": {
    "name": "Asia",
@@ -370,9 +376,9 @@
    "trim": "#d8b25c",
    "glass": "#33291f",
    "base": "#8a7258",
-   "roofStyle": "steep",
-   "roofMax": 2600,
-   "roofRise": 5.5,
+   "roofStyle": "hipped",
+   "roofMax": 9000,
+   "roofRise": 7,
    "roofAlt": "#5f7f7a",
    "roofAltShare": 0.3,
    "wallAlt": "#b8a389",
@@ -416,7 +422,8 @@
     "h": 4.8,
     "rise": 1.8
    },
-   "lowWall": "#a8957a"
+   "lowWall": "#a8957a",
+   "roofPitch": 0.7
   },
   "Watch": {
    "name": "Rafiki's Planet Watch",
@@ -425,9 +432,9 @@
    "trim": "#8f7450",
    "glass": "#33403c",
    "base": "#8a7c66",
-   "roofStyle": "steep",
-   "roofMax": 1400,
-   "roofRise": 4,
+   "roofStyle": "hipped",
+   "roofMax": 9000,
+   "roofRise": 6,
    "facade": {
     "cells": [
      8
@@ -462,7 +469,8 @@
     "post": "#6b543b",
     "h": 4.4
    },
-   "lowWall": "#a08c70"
+   "lowWall": "#a08c70",
+   "roofPitch": 0.55
   },
   "construction": {
    "name": "Under construction",
@@ -505,54 +513,69 @@
       905,
       536,
       60.8,
-      46,
-      1.25
+      41,
+      1.0
      ],
      [
-      888,
-      524,
-      44,
-      34,
-      1.3
+      892,
+      526,
+      53,
+      31,
+      1.05
      ],
      [
-      876,
-      547,
-      34,
-      28,
-      1.3
+      883,
+      542,
+      41,
+      27,
+      1.1
+     ],
+     [
+      874,
+      551,
+      31,
+      22,
+      1.1
+     ],
+     [
+      915,
+      520,
+      42,
+      25,
+      1.05
+     ],
+     [
+      899,
+      557,
+      43,
+      27,
+      1.1
      ],
      [
       913,
-      519,
-      36,
-      26,
-      1.3
+      548,
+      49,
+      24,
+      1.05
      ],
      [
-      897,
-      558,
-      38,
-      30,
-      1.3
-     ],
-     [
-      864,
-      528,
-      20,
-      20,
-      1.2
+      863,
+      527,
+      23,
+      19,
+      1.1
      ]
     ],
     "edge": 7,
-    "snow": 36,
-    "rough": 2.4,
-    "step": 3.4,
+    "snow": 42,
+    "rough": 3.4,
+    "step": 2.9,
     "rock": [
-     "#8b7a68",
-     "#7d7269",
-     "#8d8781",
-     "#a39e9a"
+     "#80583f",
+     "#8f6549",
+     "#9c7458",
+     "#8d705d",
+     "#a08c80"
     ],
     "moss": "#7f8f5c",
     "mossTop": 13
@@ -580,13 +603,21 @@
   },
   "Harambe Theater": {
    "facade": {},
-   "wall": "#d6b688"
+   "wall": "#d6b688",
+   "roof": "#a98a58",
+   "trim": "#7a5a3c",
+   "wallAlt": null,
+   "roofAlt": null
   },
   "Theater in the Wild": {
-   "wall": "#b9a27e",
-   "roof": "#7f9080",
-   "roofStyle": "lowhip",
-   "roofMax": 4000
+   "wall": "#4f8f9c",
+   "roof": "#5f8f94",
+   "trim": "#d8c08a",
+   "facade": {},
+   "showWall": "#4f8f9c",
+   "showRoof": "#5f9aa0",
+   "wallAlt": null,
+   "roofAlt": null
   },
   "@230,844": {
    "_about": "The mapped roof along the queue: the cliff in front of the ride building. Upright rock columns; heights are estimates.",
@@ -764,6 +795,56 @@
     "foot": 0.95,
     "seg": 10,
     "moss": 3
+   }
+  },
+  "Kali River Rapids": {
+   "wall": "#a9785a",
+   "roof": "#6b5247",
+   "trim": "#d8b25c",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "Rafiki's Planet Watch": {
+   "wall": "#8fb3a2",
+   "roof": "#7f8f78",
+   "trim": "#c98f4a",
+   "facade": {},
+   "showWall": "#8fb3a2",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@867,486": {
+   "_about": "The old fortress in front of the mountain that the lift climbs through; shape and height estimated from photos.",
+   "mountain": {
+    "edge": 13,
+    "columns": [
+     4.6,
+     8
+    ],
+    "step": 2.1,
+    "rough": 0.8,
+    "peaks": [
+     [
+      861,
+      490,
+      24,
+      22,
+      0.35
+     ],
+     [
+      867,
+      498,
+      20,
+      14,
+      0.4
+     ]
+    ],
+    "rock": [
+     "#a87c55",
+     "#b98a5e",
+     "#c79a6c",
+     "#d3ab7c"
+    ]
    }
   }
  },

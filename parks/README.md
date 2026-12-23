@@ -18,3 +18,5 @@ Every park is a folder here; the app, the planner and the 3D generator hold noth
 - `mapLook`: palette and label tweaks for one park's map.
 - `attractions[].icon`: a glyph from `src/core/icons.js` when the ride is not a coaster (`safari`, `boat`, `train`, `show`).
 - `places.json` `approx`: park-listed places OSM has no point for, such as stroller rental (`k: b`), with sources and a check date.
+- `movers.json` (optional): vehicles that move along mapped lines, such as safari trucks, a train and rafts. List the OSM ways in `osm`, then `python3 tools/osm-extract/movers.py <id> area.osm` fills `line`. `units`, `speed` (m/s), `stops` (`at`, `wait` in seconds), `cars` (shape and length) and `spin` are illustrative, never live positions. Shapes are plain blocks in `shapes`. They stand still with reduced motion. Logic: `src/core/movers.js`.
+- No snow or frost on a park where it does not snow: the winter look only adds lights, garlands and trees.

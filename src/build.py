@@ -27,6 +27,7 @@ t=t.replace('/*__MARK_CORE__*/',open('core/markers.js',encoding='utf-8').read())
 t=t.replace('/*__ARLOOK_CORE__*/',open('core/arlooks.js',encoding='utf-8').read())
 t=t.replace('/*__SKY_CORE__*/',open('core/sky.js',encoding='utf-8').read())
 t=t.replace('/*__TRACK_CORE__*/',open('core/track.js',encoding='utf-8').read())
+t=t.replace('/*__MOVERS_CORE__*/',open('core/movers.js',encoding='utf-8').read())
 t=t.replace('/*__FOLLOW_CORE__*/',open('core/follow.js',encoding='utf-8').read())
 # Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
 PARKDIR='../parks/%s/'%PARKID
@@ -54,9 +55,10 @@ for d in sorted(os.listdir('../parks')):
     PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),icon=ic,timeZone=pk['timeZone'],map=pk['id']==PACK['id'] or has_map(os.path.join('../parks',d)),**({} if pk['id']==PACK['id'] else {'page':page_of(pk)['html']})))
 # 3D model settings the app needs (estimated building heights, for labels on top of the model)
 if os.path.exists(PARKDIR+'model.json'):
-    MD=json.load(open(PARKDIR+'model.json',encoding='utf-8'));PACK['model']={k:MD[k] for k in ('heights','defaultHeights') if k in MD};PACK['model']['trees']={k:v['trees'] for k,v in (MD.get('lands') or {}).items() if v.get('trees')};PACK['model']['lowWalls']={k:v['lowWall'] for k,v in (MD.get('lands') or {}).items() if v.get('lowWall')};PR=json.load(open(PARKDIR+'props.json',encoding='utf-8')) if os.path.exists(PARKDIR+'props.json') else {};PACK['model']['statues']=[q['at'] for q in (MD.get('statues') or {}).get('list',[])]+[q['at'] for q in PR.get('props',[]) if q.get('artwork')];PACK['model']['ghostFirst']=(MD.get('ghost') or {}).get('firstPoints',[])
+    MD=json.load(open(PARKDIR+'model.json',encoding='utf-8'));PACK['model']={k:MD[k] for k in ('heights','defaultHeights') if k in MD};PACK['model']['trees']={k:v['trees'] for k,v in (MD.get('lands') or {}).items() if v.get('trees')};PACK['model']['lowWalls']={k:v['lowWall'] for k,v in (MD.get('lands') or {}).items() if v.get('lowWall')};PR=json.load(open(PARKDIR+'props.json',encoding='utf-8')) if os.path.exists(PARKDIR+'props.json') else {};PACK['model']['statues']=[q['at'] for q in (MD.get('statues') or {}).get('list',[])]+[q['at'] for q in PR.get('props',[]) if q.get('artwork')];PACK['model']['clear']=[[round(q['at'][i]+q.get('face',[0,1])[i]*q['clear']*0.55,1) for i in (0,1)]+[q['clear']] for q in PR.get('props',[]) if q.get('clear')];PACK['model']['ghostFirst']=(MD.get('ghost') or {}).get('firstPoints',[])
     # special shapes have no flat roofline: seasonal lights are laid over a great tree's crown and left off rock and plain ride boxes
     PACK['model']['bigTrees']={k:[*v['greatTree']['at'],v['greatTree']['h'],v['greatTree']['crown']] for k,v in (MD.get('special') or {}).items() if v.get('greatTree')};PACK['model']['noTrim']=[k for k,v in (MD.get('special') or {}).items() if v.get('mountain') or v.get('greatTree') or v.get('noTrim')]
+    if os.path.exists(PARKDIR+'movers.json'): MV=json.load(open(PARKDIR+'movers.json',encoding='utf-8'));PACK['movers']=[{k:v for k,v in m.items() if k not in ('osm','name')} for m in MV['movers']];PACK['moverShapes']=MV['shapes']
     if MD.get('woods'): PACK['model']['woods']=MD['woods'].get('mix',{})
 # Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's
 # centre or a point), never by hand. The build stops if a name is missing from the map data.

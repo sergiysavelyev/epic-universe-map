@@ -5,7 +5,7 @@ It also slims the model for phones without changing what is drawn:
 - flat-shaded meshes (materials listed in FLAT) lose their NORMAL attribute; three.js then shades them
   flat from the face itself (GLTFLoader sets flatShading when a mesh has no normals);
 - untextured meshes (NOUV) lose their texture coordinates;
-- vertex colours are stored as normalized unsigned bytes instead of shorts;
+- vertex colours are stored as normalized unsigned bytes instead of shorts, and normals as signed bytes;
 - texture coordinates that stay inside 0..1 (the window atlas) are stored as normalized shorts;
 - building and canopy corners (nodes B###, R_*) are stored as whole steps of a 16-bit grid over the mesh (KHR_mesh_quantization,
   finer than 3 mm for a 150 m building); the node's scale and position put them back. Ground layers keep full precision,
@@ -13,7 +13,7 @@ It also slims the model for phones without changing what is drawn:
 - corners of flat-shaded meshes that agree in place, colour and window coordinates are stored once (no normals, so nothing shows);
 - the buffer is repacked with only the data that is still used.
 Usage: python3 glb2json.py park.glb ../../park.json"""
-import base64, json, struct, sys
+import base64, json, math, struct, sys
 FLAT = {'MAT_building', 'MAT_window', 'MAT_wash'}   # flat-shaded: no normals
 NOUV = {'MAT_building', 'MAT_wash'}     # vertex colours only: no texture coordinates
 src, dst = sys.argv[1], sys.argv[2]
@@ -52,6 +52,14 @@ for m in gj['meshes']:
                 acc[ti]['componentType'] = 5123; acc[ti]['normalized'] = True
                 for k in ('min', 'max'): acc[ti].pop(k, None)
 quant = {}   # accessor -> (bytes, 8-byte stride)
+small = set()   # normals as signed bytes, 4-byte stride
+for m in gj['meshes']:
+    for p in m['primitives']:
+        ni = p['attributes'].get('NORMAL')
+        if ni is None or acc[ni]['componentType'] != 5126 or ni in small: continue
+        d = raw(ni); f = struct.unpack('<%df' % (len(d) // 4), d); small.add(ni)
+        new[ni] = b''.join(struct.pack('<4b', *(max(-127, min(127, round(v * 127))) for v in f[i:i + 3]), 0) for i in range(0, len(f), 3))
+        acc[ni].update(componentType=5120, normalized=True); [acc[ni].pop(k, None) for k in ('min', 'max')]
 users = [n['mesh'] for n in gj['nodes'] if 'mesh' in n]
 for n in gj['nodes']:
     if 'mesh' not in n or not (n['name'][0] in 'BR') or any(k in n for k in ('matrix', 'translation', 'rotation', 'scale')) or users.count(n['mesh']) > 1: continue
@@ -64,7 +72,7 @@ for n in gj['nodes']:
         iv = [tuple(round((v[i] - lo[i]) / s) for i in range(3)) for v in q]
         quant[ai] = b''.join(struct.pack('<4H', *v, 0) for v in iv)
         acc[ai].update(componentType=5123, min=[min(v[i] for v in iv) for i in range(3)], max=[max(v[i] for v in iv) for i in range(3)]); acc[ai].pop('normalized', None)
-if quant:
+if quant or small:
     for k in ('extensionsUsed', 'extensionsRequired'): gj[k] = sorted(set(gj.get(k, [])) | {'KHR_mesh_quantization'})
 # weld: identical corners of a flat-shaded primitive become one, and the triangle list points at it
 share = {}
@@ -100,6 +108,7 @@ for o in order:
     v = {'buffer': 0, 'byteOffset': len(out), 'byteLength': len(data)}
     if a['type'] != 'SCALAR': v['target'] = 34962
     if o in quant: v['byteStride'] = 8
+    elif o in small: v['byteStride'] = 4
     out += data; a['bufferView'] = len(views); a.pop('byteOffset', None); views.append(v); accs.append(a)
 # images live in buffer views too
 for im in gj.get('images', []):
@@ -112,6 +121,12 @@ for m in gj['meshes']:
         p['attributes'] = {k: remap[v] for k, v in p['attributes'].items()}
         if 'indices' in p: p['indices'] = remap[p['indices']]
 gj['accessors'], gj['bufferViews'] = accs, views
+for a in accs:   # bounds of ground layers need no more than a tenth of a millimetre
+    for k, f in (('min', math.floor), ('max', math.ceil)):
+        if a['componentType'] == 5126 and k in a: a[k] = [f(v * 1e4) / 1e4 for v in a[k]]
+for n in gj['nodes']:
+    if n.get('name', '')[:1] in 'BR' and 'translation' in n: n['translation'] = [round(v, 5) for v in n['translation']]; n['scale'] = [float('%.9g' % v) for v in n['scale']]
+for m in gj['meshes']: m.pop('name', None)
 gj['buffers'] = [{'byteLength': len(out), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(bytes(out)).decode()}]
 json.dump(gj, open(dst, 'w'), separators=(',', ':'))
 print('wrote', dst, round(len(open(dst).read())/1e6, 2), 'MB')

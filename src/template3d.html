@@ -1048,6 +1048,7 @@ const UNITS=PARKUNITS.system(navigator.languages&&navigator.languages.length?Arr
 /*__ARLOOK_CORE__*/
 /*__SKY_CORE__*/
 /*__TRACK_CORE__*/
+/*__MOVERS_CORE__*/
 /*__FOLLOW_CORE__*/
 </script>
 <script>
@@ -1090,7 +1091,9 @@ for(const f of F){if(f.p.length<3)continue;const c=cen(f.p),L=landOf(c[0],c[1]),
 const TREES=PTS.filter(p=>p.k==='t').map(p=>({x:p.x,y:p.y,r:2.4+rnd()*1.4,h:4.5+rnd()*2.5,g:rnd()}));
 // trees inside mapped woods (y near the walks, z further away): the woods are surveyed, each tree's spot and shape is illustrative
 const WOODMIX=(PACK.model&&PACK.model.woods)||{};
-for(const p of PTS)if(p.k==='y'||p.k==='z'){const far=p.k==='z',g=rnd();TREES.push({x:p.x,y:p.y,r:far?5:3.5,h:(far?9:7)+rnd()*4,g,wide:far?1.45:1.05,wood:far?2:1})}
+// none of these illustrative trees stands over an entrance piece (pack props clear) or a line that ride vehicles run on (pack movers)
+const OPENAIR=((PACK.model||{}).clear||[]).concat((PACK.movers||[]).flatMap(m=>{const out=[];m.line.forEach((a,i)=>{const b=m.line[(i+1)%m.line.length],n=i===m.line.length-1&&!m.loop?0:Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let k=0;k<n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,6.5])});return out}));
+for(const p of PTS)if((p.k==='y'||p.k==='z')&&!OPENAIR.some(q=>Math.abs(q[0]-p.x)<q[2]&&Math.abs(q[1]-p.y)<q[2]&&Math.hypot(q[0]-p.x,q[1]-p.y)<q[2])){const far=p.k==='z',g=rnd();TREES.push({x:p.x,y:p.y,r:far?5:3.5,h:(far?9:7)+rnd()*4,g,wide:far?1.45:1.05,wood:far?2:1})}
 // tree shape by land (pack model.json lands.<land>.trees: { shape: share }; the shapes are illustrative, the spots are surveyed)
 for(const [i,t] of TREES.entries()){const mix=t.wood?WOODMIX:((PACK.model&&PACK.model.trees)||{})[landOf(t.x,t.y)]||{};let u=(i*0.61803)%1;t.kind='';for(const k in mix){if(u<mix[k]){t.kind=k;break}u-=mix[k]}}
 const LAMPS=PTS.filter(p=>p.k==='l'),FOUNT=PTS.filter(p=>p.k==='f'),WC=PTS.filter(p=>p.k==='w');
@@ -1158,11 +1161,12 @@ void main(){vec2 p=vW.xz;float px=length(fwidth(p));float amp=0.32;float e=0.2;
   gl_FragColor=linearToOutputTexel(vec4(col,0.96));}`});
 /* ---------- park model, trees, lamps, fountains, coasters ---------- */
 /* seasonal look: when the park runs a seasonal event on the visit date (pack.seasons, from the park's
-   announcements), the map changes a little: a frostier or duskier ground and small twinkling lights in the
+   announcements), the map changes a little: a warmer or duskier ground and small twinkling lights in the
    decorated lands' trees. Lights never use red (red is the route); they twinkle only while the map animates. */
-// map touches per season style (no red: red is the visitor's route). snow: white on up-facing roof parts; roof: bulbs along rooflines;
+// map touches per season style (no red: red is the visitor's route). No snow, frost or white roofs: these parks are in
+// Florida (Sergiy, 2026-12-22); winter is lights, wreaths, garlands and decorated firs. roof: bulbs along rooflines;
 // bunting: fans on facades under the rooflines; garland: green swags with gold bulbs; wreaths: a green ring on each lamp post; firs: some trees become decorated firs
-const SEASON_LOOK={winter:{lights:[0xfff1c2,0xffd166,0xbfe3ff,0x9ee6a8],mul:0xe4eeff,emi:0x1c2430,tree:0xeaf2ff,treeMix:0.16,treeLights:1,snow:0.85,roof:[0xfff1c2,0xffd166],wreaths:1,firs:1,garland:1},
+const SEASON_LOOK={winter:{lights:[0xfff1c2,0xffd166,0xbfe3ff,0x9ee6a8],mul:0xffffff,emi:0x000000,tree:0xffffff,treeMix:0,treeLights:1,roof:[0xfff1c2,0xffd166],wreaths:1,firs:1,garland:1},
   patriotic:{lights:[0x4a7dff,0xffffff,0xffd166],mul:0xffffff,emi:0x000000,tree:0xffffff,treeMix:0,treeLights:1,roof:[0x4a7dff,0xffffff,0xffd166],bunting:[0x2f5fd0,0xf7f7f2,0xf2c14e]},
   civic:{lights:[0xfff1c2,0xffd166],mul:0xffffff,emi:0x000000,tree:0xffffff,treeMix:0,bunting:[0xf7f7f2,0xf2c14e]},
   autumn:{lights:[0xffb347,0xffd166,0xfff1c2],mul:0xfff2df,emi:0x120a02,tree:0xd8893a,treeMix:0.42,treeLights:1,roof:[0xffb347,0xffd166],bunting:[0xd8893a,0xf2c14e,0xf4e3c1]},
@@ -1172,17 +1176,13 @@ const SEASONMATS={base:[],tree:[]};
 const TREEBLOBS=[[0,0,4.4,1.9],[0.9,0.5,3.8,1.4],[-0.8,-0.6,3.9,1.5],[0.2,-0.9,5.2,1.3],[-0.4,0.8,5.0,1.2]];let SEASON=null,SEASONG=null;
 function packLand(x,y){const n=landAt(x,y);if(!n)return '';const l=(PACK.lands||[]).find(l=>n.includes(l.name));return l?l.id:''}
 let NIGHTW=0;const NIGHTG=C(0x7f93c8);  // night: ground and trees cool toward moonlit blue-grey (never dark green)
-function seasonTint(){const L=SEASON&&SEASON_LOOK[SEASON.style];  // frost/dusk tint; the glow is dimmed at night so the ground never lights up
+function seasonTint(){const L=SEASON&&SEASON_LOOK[SEASON.style];  // season tint; the glow is dimmed at night so the ground never lights up
   SEASONMATS.base.forEach(m=>{const u=m.userData;m.color.copy(u.c0);if(m.emissive)m.emissive.copy(u.e0);if(L){m.color.lerp(u.c0.clone().multiply(C(L.mul)),u.sw);if(m.emissive)m.emissive.lerp(C(L.emi),u.sw*(NIGHT?0.15:1))}if(NIGHTW>0)m.color.lerp(m.color.clone().multiply(NIGHTG),NIGHTW)});
   SEASONMATS.tree.forEach(m=>{m.color.copy(m.userData.c0);if(L)m.color.lerp(C(L.tree),L.treeMix);if(NIGHTW>0)m.color.lerp(m.color.clone().multiply(NIGHTG),NIGHTW*0.8)})}
 let TREEIM=[],FIRHID=null;   // TREEIM[i]: [its instanced meshes, its number in them]; tree shapes differ by land (pack trees)
 const treeGet=(i,M)=>TREEIM[i][0][0].getMatrixAt(TREEIM[i][1],M),treeSet=(i,M)=>{for(const im of TREEIM[i][0]){im.setMatrixAt(TREEIM[i][1],M);im.instanceMatrix.needsUpdate=true}};
-// seasonal snow: up-facing parts of a building (roofs, ledges) turn white by userData.snow (0 to 1); flat-shaded normal in view space
-function snowable(m){const u={value:0};m.userData.snow=u;m.onBeforeCompile=sh=>{sh.uniforms.uSnow=u;sh.fragmentShader='uniform float uSnow;\n'+sh.fragmentShader.replace('#include <normal_fragment_begin>',
-  '#include <normal_fragment_begin>\n  if(uSnow>0.0){float upk=dot(normal,normalize((viewMatrix*vec4(0.0,1.0,0.0,0.0)).xyz));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.93,0.95,0.98),uSnow*smoothstep(0.55,0.85,upk));}')}}
 function seasonClear(){if(SEASONG){scene.remove(SEASONG);SEASONG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()});SEASONG=null}
-  if(FIRHID){for(const [i,M] of FIRHID)treeSet(i,M);FIRHID=null}
-  for(const c of BMESH)if(c.material.userData.snow)c.material.userData.snow.value=0}
+  if(FIRHID){for(const [i,M] of FIRHID)treeSet(i,M);FIRHID=null}}
 /* spots for the lights on a giant tree's crown: strings that wind round it, each bulb where a line from outside to the trunk
    first meets the leaves, so it sits on the model whatever its shape */
 const TREEPTS={};
@@ -1205,7 +1205,7 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
     if(firT.length){const parts=[],put=(g,c)=>{if(g.index)g=g.toNonIndexed();const n=g.attributes.position.count,a=new Float32Array(n*3),cl=C(c);for(let k=0;k<n;k++){a[k*3]=cl.r;a[k*3+1]=cl.g;a[k*3+2]=cl.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g)};
       const tr=new THREE.CylinderGeometry(0.22,0.3,1.2,6);tr.translate(0,0.6,0);put(tr,0x7a5a3a);
       [[2.4,2.6,1.6],[1.9,2.3,3.0],[1.35,2.0,4.3],[0.8,1.6,5.4]].forEach(([r,h,y],k)=>{const g=new THREE.ConeGeometry(r,h,9);g.translate(0,y,0);put(g,k%2?0x3f9160:0x46a06a)});
-      [[2.45,0.35,0.9],[1.95,0.3,2.25],[1.4,0.28,3.4]].forEach(([r,h,y])=>{const g=new THREE.ConeGeometry(r*0.62,h,9,1,true);g.translate(0,y+h,0);put(g,0xf2f5f8)});
+      [[2.45,0.35,0.9],[1.95,0.3,2.25],[1.4,0.28,3.4]].forEach(([r,h,y])=>{const g=new THREE.ConeGeometry(r*0.62,h,9,1,true);g.translate(0,y+h,0);put(g,0xe0b04a)});
       const st=new THREE.OctahedronGeometry(0.42);st.translate(0,6.45,0);put(st,0xffd166);
       let N=0;for(const g of parts)N+=g.attributes.position.count;const P=new Float32Array(N*3),Nn=new Float32Array(N*3),Cc=new Float32Array(N*3);let o=0;
       for(const g of parts){P.set(g.attributes.position.array,o*3);Nn.set(g.attributes.normal.array,o*3);Cc.set(g.attributes.color.array,o*3);o+=g.attributes.position.count}
@@ -1248,9 +1248,6 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
                 tri(p(r1,a0),p(r1,a1),p(r0,a1),bc[band]);if(r0>0.01)tri(p(r1,a0),p(r0,a1),p(r0,a0),bc[band])}}}}}}
     if(P.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cl,3));
       SEASONG.add(new THREE.Mesh(g,new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide})))}}
-  // snow on the up-facing roof parts of the buildings in the decorated lands
-  if(L.snow)for(const c of BMESH){const u=c.material.userData.snow;if(!u)continue;const ud=c.userData.root&&c.userData.root.userData;if(!ud||MT[ud.nm])continue;   // leaves stay green
-    if(ud._c===undefined){const bb=new THREE.Box3().setFromObject(c.userData.root),v=new THREE.Vector3(),z=new THREE.Vector3();bb.getCenter(v);bb.getSize(z);ud._c=[v.x+CX,v.z+CY];ud._a=z.x*z.z}if(ud._a<4000&&inL(ud._c[0],ud._c[1]))u.value=L.snow}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setAttribute('ph',new THREE.Float32BufferAttribute(ph,1));
   const m=new THREE.ShaderMaterial({uniforms:{uTime:UT,uPx:{value:DPR||1}},transparent:true,depthWrite:false,
     vertexShader:`attribute vec3 color;attribute float ph;uniform float uTime;uniform float uPx;varying vec3 vC;varying float vA;
@@ -1266,7 +1263,7 @@ new THREE.GLTFLoader().load('__PARK_MODEL__',g=>{const root=g.scene;const aniso=
   root.traverse(o=>{if(o.userData.proto&&o.name.startsWith('P_tree'))trees[o.name.slice(7)||'']=o;if(o.name==='P_lamp')lampP=o});
   for(const k in trees)trees[k].parent.remove(trees[k]);if(lampP)lampP.parent.remove(lampP);
   root.traverse(o=>{const ud=o.userData||{};
-    if(ud.bid!==undefined){const ms=[];o.traverse(c=>{if(c.isMesh)ms.push(c)});for(const c of ms){c.material=c.material.clone();c.castShadow=true;c.receiveShadow=true;BMESH.push(c);c.userData.root=o;if(c.material.name==='MAT_building')snowable(c.material);if(c.material.name==='MAT_window')winLit(c.material);if(c.material.name==='MAT_wash'&&ud.wash){snowable(c.material);washLit(c.material,ud.wash)}}
+    if(ud.bid!==undefined){const ms=[];o.traverse(c=>{if(c.isMesh)ms.push(c)});for(const c of ms){c.material=c.material.clone();c.castShadow=true;c.receiveShadow=true;BMESH.push(c);c.userData.root=o;if(c.material.name==='MAT_window')winLit(c.material);if(c.material.name==='MAT_wash'&&ud.wash)washLit(c.material,ud.wash)}
       if(ud.fire)addFire(ud.fire);o.userData.ms=ms;BROOT.push(o);for(const c of ms)seeThru(c.material)}
     if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.map){m.map.anisotropy=aniso}}
       const top=o.parent&&o.parent.name&&o.parent.name.startsWith('G_')?o.parent.name:o.name;
@@ -1662,6 +1659,23 @@ function moveTrains(t){
     cars.forEach((m,j)=>{const w=(((u-j*2.7/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;
       const p=c.line.getPoint(w),q=c.line.getPoint((w+0.0015)%1);m.up.copy(c.up[a]).lerp(c.up[(a+1)%n],k-Math.floor(k)).normalize();
       p.addScaledVector(m.up,0.75);q.addScaledVector(m.up,0.75);m.position.copy(p);m.lookAt(q)})}}
+/* vehicles on mapped lines: ride trucks, a train, rafts (pack movers, src/core/movers.js; illustrative, not live) */
+const MOVERS=[];
+function moverGeo(parts){const P=[],Cl=[],m=new THREE.Matrix4(),add=(g,hex)=>{if(g.index)g=g.toNonIndexed();const c=C(new THREE.Color(hex)),a=g.attributes.position.array;for(let i=0;i<a.length;i+=3){P.push(a[i],a[i+1],a[i+2]);Cl.push(c.r,c.g,c.b)}};
+  // shape frame: x right, y forward, z up; here x right, y up, -z forward
+  for(const [k,x,y,z,...r] of parts){let g;
+    if(k==='box'){g=new THREE.BoxGeometry(r[0],r[2],r[1]);g.translate(x,z+r[2]/2,-y);add(g,r[3])}
+    else if(k==='post'){g=new THREE.CylinderGeometry(r[0],r[0],r[1],r[3]||8);g.translate(x,z+r[1]/2,-y);add(g,r[2])}
+    else if(k==='tube'){g=new THREE.CylinderGeometry(r[0],r[0],r[1],10);g.applyMatrix4(m.makeRotationX(Math.PI/2));g.translate(x,z,-y);add(g,r[2])}
+    else if(k==='wheel'){g=new THREE.CylinderGeometry(r[0],r[0],r[1],8);g.applyMatrix4(m.makeRotationZ(Math.PI/2));g.translate(x,z,-y);add(g,r[2])}
+    else if(k==='ring'){g=new THREE.TorusGeometry(r[0],r[1],6,14);g.applyMatrix4(m.makeRotationX(Math.PI/2));g.translate(x,z,-y);add(g,r[2])}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(Cl,3));g.computeVertexNormals();g.computeBoundingBox();return g}
+{const mat=new THREE.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:0.85,metalness:0}),sm=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.24,depthWrite:false}),geo={};
+  for(const m of PACK.movers||[]){const plan=PARKMOVERS.plan(m);for(let n=0;n<(m.units||1);n++)MOVERS.push({m,plan,n,objs:m.cars.map(([s])=>{const g=geo[s]=geo[s]||moverGeo(PACK.moverShapes[s]),o=new THREE.Mesh(g,mat),b=g.boundingBox;o.receiveShadow=true;o.scale.setScalar(m.scale||1);
+    // a soft patch under it instead of a cast shadow: the shadow map is only redrawn when the view changes
+    const w=b.max.x-b.min.x,l=b.max.z-b.min.z,q=new THREE.Mesh(m.spin?new THREE.CircleGeometry(w*0.56,18):new THREE.PlaneGeometry(w*1.12,l*1.03),sm);q.rotation.x=-Math.PI/2;q.position.set(0,0.06,(b.max.z+b.min.z)/2);q.renderOrder=1;o.add(q);scene.add(o);return o})})}}
+function moveVehicles(t){for(const {m,plan,n,objs} of MOVERS)PARKMOVERS.cars(plan,m,n,t).forEach((c,i)=>{const o=objs[i];o.position.set(c.x-CX,(m.z||0)+(m.bob?m.bob*Math.sin(t*1.7+n*2):0),c.y-CY);o.rotation.y=m.spin?t/m.spin*6.2832+n:Math.atan2(-c.dx,-c.dy)})}
+moveVehicles(0);
 /* spinning rides turn at a steady pace while the map is moving (illustrative, not live) */
 function turnRides(t){for(const r of SPINS)r.g.quaternion.setFromAxisAngle(r.ax,((t/r.turn+r.phase)%1)*Math.PI*2)}
 let shKey='';
@@ -1710,7 +1724,7 @@ let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;return;/* 
     else{const w=5.4*u,h=8.4*u,x0=s[0]-w/2,y0=s[1]-h/2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x0,y0,w,h,1.2*u):ctx.rect(x0,y0,w,h);ctx.fill();ctx.fillStyle='#1c1c1e';ctx.beginPath();ctx.arc(x0+w-1.6*u,s[1]+0.4*u,0.8*u,0,7);ctx.fill()}
     d._scr=[s[0],s[1]+r+18];d._r=r;DB.push([s[0]-r-2,s[1]-r-2,s[0]+r+2,s[1]+r+2])}
   ctx.restore()}
-function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0);turnRides(ANIM.t)}camUpdate();
+function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0);turnRides(ANIM.t);moveVehicles(ANIM.t)}camUpdate();
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();tailMarks();doorMarks();pkMarks();holdMarks();
   const order=S.pre?[]:STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);if(S.pre)prePins();arrivedMark();const BB=badges();
@@ -3529,7 +3543,7 @@ function dayList(){return STEPS.map((x,k)=>({k,time:DONE[k]!==undefined?fmt(DONE
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={MOVERS,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>

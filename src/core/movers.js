@@ -1,0 +1,70 @@
+/* Vehicles that run along a mapped line: ride trucks, a railway, rafts. Pure functions, no DOM, no 3D library.
+ * A park pack lists them in parks/<park>/movers.json:
+ *   line   [[x, y], ...] map metres, from OpenStreetMap (tools/osm-extract/movers.py); loop: the end joins the start
+ *   speed  metres a second between stops; stops: [{ at: [x, y], wait: seconds }] = where the front stands still
+ *   units  how many run; first: metres along the line where the first one starts (the others follow at even gaps)
+ *   cars   [[shape, length], ...] front to back; the shapes are plain blocks and cylinders (movers.json `shapes`)
+ * Speeds and waits are illustrative: this shows how the ride moves, not where a real vehicle is.
+ * Unit tests: tests/test_movers.mjs. Inlined into the app by build.py.
+ */
+const PARKMOVERS = (() => {
+  // The line with its corners rounded the way the model rounds its roads and rails (two rounds of corner cutting).
+  function round(p, loop) {
+    for (let k = 0; k < 2; k++) {
+      const q = loop ? [] : [p[0]], n = p.length;
+      for (let i = 0; i < (loop ? n : n - 1); i++) { const a = p[i], b = p[(i + 1) % n]; q.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); }
+      if (!loop) q.push(p[n - 1]);
+      p = q;
+    }
+    return p;
+  }
+  function path(line, loop) {
+    const p = round(line, loop); if (loop) p.push(p[0]);
+    const d = [0]; for (let i = 1; i < p.length; i++) d.push(d[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+    return { p, d, L: d[d.length - 1], loop: !!loop };
+  }
+  // The point d metres along the line (laps repeat on a loop; an open line ends at its ends).
+  function at(path, d) {
+    const { p, d: D, L } = path; d = path.loop ? ((d % L) + L) % L : Math.max(0, Math.min(L, d));
+    let a = 0, b = D.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (D[m] <= d) a = m; else b = m; }
+    const t = (d - D[a]) / Math.max(1e-9, D[b] - D[a]);
+    return [p[a][0] + (p[b][0] - p[a][0]) * t, p[a][1] + (p[b][1] - p[a][1]) * t];
+  }
+  function nearest(path, q) {
+    let best = [Infinity, 0];
+    for (let i = 1; i < path.p.length; i++) {
+      const a = path.p[i - 1], b = path.p[i], ux = b[0] - a[0], uy = b[1] - a[1], l = ux * ux + uy * uy || 1e-9, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * ux + (q[1] - a[1]) * uy) / l));
+      const s = Math.hypot(a[0] + ux * t - q[0], a[1] + uy * t - q[1]); if (s < best[0]) best = [s, path.d[i - 1] + Math.sqrt(l) * t];
+    }
+    return best[1];
+  }
+  // A lap as [seconds, metres] knots: it eases off before a stop, stands, and eases away again.
+  function plan(m) {
+    const pa = path(m.line, m.loop), v = m.speed || 5, brake = Math.min(v * v / 1.2, pa.L / 8), stops = (m.stops || []).map(s => ({ d: nearest(pa, s.at), wait: s.wait || 0 })).sort((a, b) => a.d - b.d), k = [[0, 0]];
+    const go = (d, speed) => { const l = k[k.length - 1]; if (d > l[1] + 1e-6) k.push([l[0] + (d - l[1]) / speed, d]); };
+    for (const s of stops) {
+      go(s.d - brake, v); for (let i = 3; i >= 0; i--) go(s.d - brake * i * i / 16, v * (2 * i + 1.6) / 9);
+      const l = k[k.length - 1]; k.push([l[0] + s.wait, l[1]]);
+      for (let i = 1; i <= 4; i++) go(Math.min(pa.L, s.d + brake * i * i / 16), v * (2 * i - 0.4) / 9);
+    }
+    go(pa.L, v);
+    return { path: pa, knots: k, T: k[k.length - 1][0] };
+  }
+  const lerp = (k, x, i, o) => { let a = 0, b = k.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (k[m][i] <= x) a = m; else b = m; } return k[a][o] + (k[b][o] - k[a][o]) * (x - k[a][i]) / Math.max(1e-9, k[b][i] - k[a][i]); };
+  // Metres along the lap of the front of unit n at t seconds.
+  function front(plan, m, n, t) {
+    const T0 = m.first ? lerp(plan.knots, m.first % plan.path.L, 1, 0) : 0, s = T0 + t + n * plan.T / (m.units || 1);
+    return lerp(plan.knots, ((s % plan.T) + plan.T) % plan.T, 0, 1);
+  }
+  // Every car of unit n at t seconds: { shape, x, y, dx, dy } = its middle and the way it points (it stands on the line at two points).
+  function cars(plan, m, n, t) {
+    let d = front(plan, m, n, t); const out = [];
+    for (const [shape, len] of m.cars) {
+      const a = at(plan.path, d - len * 0.2), b = at(plan.path, d - len * 0.8), l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
+      out.push({ shape, x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, dx: (a[0] - b[0]) / l, dy: (a[1] - b[1]) / l }); d -= len;
+    }
+    return out;
+  }
+  return { path, at, nearest, plan, front, cars };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = PARKMOVERS;

@@ -1,0 +1,25 @@
+"""Fills the lines of a park's moving vehicles (parks/<park>/movers.json) from OpenStreetMap downloads.
+Each mover lists its OSM ways (`osm`); this joins them end to end, in map metres, and writes `line`. Vehicles never leave the mapped line.
+Usage: python3 movers.py <park-id> <file.osm> [more.osm ...]     © OpenStreetMap contributors, ODbL."""
+import json, math, os, sys, xml.etree.ElementTree as ET
+HERE = os.path.dirname(os.path.abspath(__file__)); PARK = os.path.join(HERE, '..', '..', 'parks', sys.argv[1])
+G = json.load(open(os.path.join(PARK, 'osm.json'), encoding='utf-8'))['geo']; KX = math.cos(G['lat'] * math.pi / 180) * 111320; KY = 110574
+N, W = {}, {}
+for f in sys.argv[2:]:
+    for e in ET.parse(f).getroot():
+        if e.tag == 'node': N[e.get('id')] = (round((float(e.get('lon')) - G['lon']) * KX - G['x0'], 1), round((G['lat'] - float(e.get('lat'))) * KY - G['y0'], 1))
+        elif e.tag == 'way' and (e.get('id') not in W): W[e.get('id')] = [q.get('ref') for q in e.findall('nd')]
+P = os.path.join(PARK, 'movers.json'); M = json.load(open(P, encoding='utf-8'))
+for m in M['movers']:
+    parts = [[N[r] for r in W[str(w)]] for w in m['osm']]; line = parts.pop(0); gaps = []
+    while parts:   # the next way is the one that starts nearest to where the line ends (one-way ways keep their direction)
+        i = min(range(len(parts)), key=lambda i: math.dist(line[-1], parts[i][0])); q = parts.pop(i); gaps.append(round(math.dist(line[-1], q[0]), 1)); line += q[1:] if gaps[-1] < .5 else q
+    m['loop'] = math.dist(line[0], line[-1]) < 40
+    if math.dist(line[0], line[-1]) < .5: line.pop()
+    m['line'] = [list(p) for p in line]
+    print(m['id'], len(line), 'points', round(sum(math.dist(a, b) for a, b in zip(line, line[1:]))), 'm, gaps', gaps, 'loop', m['loop'])
+    if max(gaps + [0]) > 12: raise SystemExit('ways do not join')
+s = json.dumps(M, ensure_ascii=False, indent=1)
+import re
+s = re.sub(r'\[\s+([^\[\]{}]*?)\s+\]', lambda k: '[' + re.sub(r'\s+', ' ', k[1]) + ']', s)   # short lists on one line
+open(P, 'w', encoding='utf-8').write(s + '\n')

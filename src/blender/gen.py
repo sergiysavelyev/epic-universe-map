@@ -379,6 +379,7 @@ def roof(M, ring, h, style, a, pal, conv):
         M.face([(*ex(q, 0.34), h + rise * 1.12 - 0.01) for q in ring], mul(rc, 0.5), (0, 0, 1))
         STATS[style] = STATS.get(style, 0) + 1; return h + rise
     if style == 'thatch': style = 'steep'
+    if style == 'hipped' and full_roof(M, ring, h, a, pal): STATS[style] = STATS.get(style, 0) + 1; return h
     if style == 'steep':
         if steep_roof(M, ring, h, a, pal): STATS[style] = STATS.get(style, 0) + 1; return h
         tries = []
@@ -1224,7 +1225,7 @@ def part(M, q):
         n = len(a[4]); L = lambda t: [u + (v - u) * t for u, v in zip(a[0], a[1])]
         for i in range(n): limb(M, L(i / n), L((i + 1) / n), a[2] + (a[3] - a[2]) * i / n, a[2] + (a[3] - a[2]) * (i + 1) / n, c(a[4][i]), g(5, 6))
     elif k == 'ball': ball(M, a[0], a[1], a[2], a[3], c(a[4]), g(5, 8), g(6, 5))                                   # x, y, z, radius, colour
-    elif k == 'turn': lathe(M, a[0], a[1], a[2], c(a[3]), g(4, 12))                                                # x, y, [[radius, z]...], [colours], sides
+    elif k == 'turn': lathe(M, a[0], a[1], a[2], c(a[3]), g(4, 12), math.radians(g(5, 0)))   # x, y, [[radius, z]...], [colours], sides, turn
     elif k == 'sheet': M.face([tuple(v) for v in a[0]], c(a[1]), (0, -1, 0))                                       # corners, colour
     elif k == 'cloth':                                                                                           # x, y, width, bottom, top, colour, border: hanging cloth
         x, y, w, z0, z1 = a[:5]
@@ -1264,6 +1265,24 @@ def part(M, q):
             for i in range(n):
                 x = x0 + (x1 - x0) * (i + .5) / n; M.face([(x - w / 2 - .22, y, z - .2), (x + w / 2 + .22, y, z - .2), (x + w / 2 + .22, y, z + h_ + .22), (x - w / 2 - .22, y, z + h_ + .22)], c(a[7]), (0, -1, 0))
                 for s in (-1, 1): e = s * w * .27; M.face([(x + e - w * .22, y - .03, z), (x + e + w * .22, y - .03, z), (x + e + w * .22, y - .03, z + h_), (x + e - w * .22, y - .03, z + h_)], c(a[8]), (0, -1, 0))
+    elif k == 'pagoda':                                                                                          # x, y, width, bottom, tiers, tier height, wall, roof, trim: roofs in tiers with a spire
+        x, y, w, z, n, th = a[:6]; wc, rf, tr = c(a[6]), c(a[7]), c(a[8])
+        for i in range(n):
+            u = w * (1 - .27 * i); box(M, x, y, u / 2, u / 2, z, z + th * .62, wc)
+            for s_ in range(4):   # dark openings on every side
+                t_ = s_ * math.pi / 2; q = lambda e, v: (x + math.cos(t_) * e - math.sin(t_) * (-u / 2 - .04), y + math.sin(t_) * e + math.cos(t_) * (-u / 2 - .04), v)
+                for e in (-u * .26, u * .26): M.face([q(e - u * .11, z + th * .1), q(e + u * .11, z + th * .1), q(e + u * .11, z + th * .5), q(e - u * .11, z + th * .5)], mul(rf, .55), (math.sin(t_), -math.cos(t_), 0))
+            z += th * .62; e0, e1, zt = u / 2 + u * .2, u * .73 / 2 if i < n - 1 else .12, z + th * (.38 if i < n - 1 else .8)
+            box(M, x, y, e0, e0, z - .12, z + .04, tr); em = (e0 + e1) / 2; zm = z + (zt - z) * .36   # a roof that sweeps up
+            for (ra, za), (rb, zb) in (((e0, z + .04), (em, zm)), ((em, zm), (e1, zt))):
+                A = [(x - ra, y - ra, za), (x + ra, y - ra, za), (x + ra, y + ra, za), (x - ra, y + ra, za)]; C_ = [(x - rb, y - rb, zb), (x + rb, y - rb, zb), (x + rb, y + rb, zb), (x - rb, y + rb, zb)]
+                for j in range(4): M.face([A[j], A[(j + 1) % 4], C_[(j + 1) % 4], C_[j]], mul(rf, 1 - .06 * (j % 2)), (0, 0, 1))
+            z = zt - .05
+        lathe(M, x, y, [(.3, z), (.34, z + .4), (.1, z + .7), (0, z + 1.7)], [tr], 6)
+    elif k == 'flags':                                                                                           # from, to, sag, count, colours, size: little flags on a sagging line
+        A, Z_, sg, n, cs, sz = a; P = lambda t: tuple(A[j] + (Z_[j] - A[j]) * t - (sg * 4 * t * (1 - t) if j == 2 else 0) for j in range(3))
+        for i in range(n):
+            p, q = P((i + .12) / n), P((i + .88) / n); M.face([p, q, (q[0], q[1], q[2] - sz), (p[0], p[1], p[2] - sz)], c(cs[i % len(cs)]), (0, -1, 0)); M.face([p, q, (q[0], q[1], q[2] - sz), (p[0], p[1], p[2] - sz)], c(cs[i % len(cs)]), (0, 1, 0))
     elif k == 'copies':                                                                                          # [[dx, dy, dz]...], parts
         for d in a[0]: [part(Local(M, ((1, 0, 0), (0, 1, 0), (0, 0, 1)), tuple(d)), w) for w in a[1]]
     elif k == 'mirror': [(part(M, w), part(Local(M, ((-1, 0, 0), (0, 1, 0), (0, 0, 1)), (0, 0, 0)), w)) for w in a[0]]   # parts drawn on both sides of the middle
@@ -1285,6 +1304,72 @@ def bay(M, c, n_, w, d, top, rise, pal, seed, wash):
     for s in (-1, 1): L.face([(s * w / 2, .4, z), (0, .4, z + rise * .86), (0, e, z + rise * .86), (s * w / 2, e, z)], mul(rc, 1.0 if s > 0 else .86), (s, 0, 1))
 
 # ---------- mountains, great trees and hanging rocks (park packs; generic shapes, heights and spots estimated unless a source says so)
+def shrink(ring, d):
+    """The outline moved inwards by d on every side, with sharp corners: a list of rings (it can fall apart in several)."""
+    from shapely.geometry import Polygon
+    g = Polygon(ring).buffer(-d, join_style='mitre', mitre_limit=20) if d else Polygon(ring)
+    return [[tuple(q) for q in p.exterior.coords[:-1]] if p.exterior.is_ccw else [tuple(q) for q in p.exterior.coords[:-1]][::-1] for p in getattr(g, 'geoms', [g]) if p.area > 0.02]
+
+def full_roof(M, ring, h, a, pal):
+    """One pitched roof over the whole outline (pack roofStyle 'hipped'): every wall has its own slope and the slopes meet in hips,
+    valleys and ridges, so no flat deck shows. roofPitch = rise per metre inwards, roofRise = where a wide building levels off."""
+    from mathutils.geometry import delaunay_2d_cdt
+    r0 = ccw(thin(ring, min(0.7, 0.35 + a / 4000))); rc = hexc(pal['roof']); tc = hexc(pal['trim']); pitch = pal.get('roofPitch', 0.55); most = pal.get('roofRise', 6.0) / pitch
+    if len(r0) < 3 or abs(area(r0) - area(ring)) > 0.08 * area(ring): r0 = ccw(ring)
+    if len(r0) < len(ring): M.face([(x, y, h) for x, y in ring], mul(rc, 0.8), (0, 0, 1))   # closes the slivers where the roof line is simpler than the wall
+    Z = lambda d: h + 0.02 + d * pitch
+    def slope(poly, d0, d1):   # one roof plane: tone by the way it faces
+        (x0, y0, _), (x1, y1, _) = poly[0], poly[1]; L = math.dist((x0, y0), (x1, y1)) or 1
+        M.face(poly, mul(rc, 1.0 + 0.09 * ((y1 - y0) / L * -0.6 + (x1 - x0) / L * 0.8)), (0, 0, 1))
+    def moved(r, dd):   # where each corner of r goes when all sides move in by dd
+        out = []; n = len(r)
+        for i in range(n):
+            a_, b_, c_ = r[i - 1], r[i], r[(i + 1) % n]; u = (b_[0] - a_[0], b_[1] - a_[1]); v = (c_[0] - b_[0], c_[1] - b_[1]); lu, lv = math.hypot(*u), math.hypot(*v)
+            if lu < 1e-9 or lv < 1e-9: return None
+            n0 = (-u[1] / lu, u[0] / lu); n1 = (-v[1] / lv, v[0] / lv); k = 1 + n0[0] * n1[0] + n0[1] * n1[1]
+            if k < 1e-3: return None
+            out.append((b_[0] + (n0[0] + n1[0]) / k * dd, b_[1] + (n0[1] + n1[1]) / k * dd))
+        return out
+    def same(r, dd):   # the moved outline when no corner has met another yet, else None
+        m = moved(r, dd); g = shrink(r, dd)
+        if not m or len(g) != 1 or len(clean(g[0], 0.01)) != len(clean(m, 0.01)): return None
+        return m if all(min(math.dist(q, w) for w in g[0]) < 0.02 for q in m) and abs(area(m) - area(g[0])) < 0.05 else None
+    todo = [(r0, 0.0, 0)]
+    while todo:
+        r, d, deep = todo.pop(); left = most - d
+        if left <= 0.05 or deep > 60: M.face([(x, y, Z(d)) for x, y in r], mul(rc, 1.05), (0, 0, 1)); continue
+        lo, hi = 0.0, left
+        if same(r, left): lo = left
+        else:
+            for _ in range(16):
+                md = (lo + hi) / 2
+                if same(r, md): lo = md
+                else: hi = md
+        cur = r
+        if lo > 0.03:
+            m = same(r, lo) or moved(r, lo); n = len(r)
+            for i in range(n):
+                j = (i + 1) % n; q = [(*r[i], Z(d)), (*r[j], Z(d)), (*m[j], Z(d + lo)), (*m[i], Z(d + lo))]
+                if math.dist(m[i], m[j]) < 0.02: q = q[:3]
+                slope(q, d, d + lo)
+            cur = clean(m, 0.02); d += lo
+        if most - d <= 0.05: todo.append((cur, d, deep + 1)); continue
+        if len(cur) < 3 or area(cur) < 0.05: continue
+        if lo > 0.03 and same(cur, 0.05): todo.append((cur, d, deep + 1)); continue   # corners only merged: the slopes go straight on
+        # corners meet here: a narrow strip is filled with triangles up to the outline(s) that go on from there
+        st = 0.08; parts = shrink(cur, st); pts = [Vector(q) for q in cur]; ed = [(i, (i + 1) % len(cur)) for i in range(len(cur))]; hs = [Z(d)] * len(cur)
+        parts = [clean(p, 0.02) for p in parts]; parts = [p for p in parts if len(p) >= 3 and area(p) > 0.05]
+        for p in parts: b0 = len(pts); pts += [Vector(q) for q in p]; hs += [Z(d + st)] * len(p); ed += [(b0 + i, b0 + (i + 1) % len(p)) for i in range(len(p))]
+        vs, _, fs, ov, *_ = delaunay_2d_cdt(pts, ed, [], 1, 1e-5)
+        for f_ in fs:
+            c = [sum(vs[i][k] for i in f_) / len(f_) for k in (0, 1)]
+            if not inside(*c, cur) or any(inside(*c, p) for p in parts): continue
+            M.face([(vs[i][0], vs[i][1], max(hs[o] for o in ov[i]) if ov[i] else Z(d)) for i in f_], rc, (0, 0, 1))
+        todo += [(p, d + st, deep + 1) for p in parts]
+    for A, Bp in zip(r0, r0[1:] + r0[:1]):   # eave board
+        M.face([(*A, h + 0.02), (*Bp, h + 0.02), (*Bp, h - 0.32), (*A, h - 0.32)], mul(tc, 0.9), (Bp[1] - A[1], A[0] - Bp[0], 0))
+    return True
+
 def rough(x, y, k, seed=0):
     """Repeatable smooth noise in -1..1 (sums of sines), k = size of its features in metres."""
     a = x / k * 6.283 + seed * 1.7; b = y / k * 6.283 + seed * 2.9
@@ -2012,7 +2097,7 @@ def smooth(p):
 if LN['DR']: d_ = TK['road']; path_net([smooth(p) for p in LN['DR']], d_['width'], d_.get('edge', .5), 0.045, 'G_track_road', MATS['path'], d_['core'], d_['border'])
 if LN['RL']:
     d_ = TK['rail']; RLS = [smooth(p) for p in LN['RL']]; path_net(RLS, d_['width'], .3, 0.05, 'G_track_bed', MATS['path'], d_['core'], d_['border'])
-    M = Mesh(); rc_ = hexc(d_.get('steel', '#6d6f73')); tc_ = hexc(d_.get('tie', '#6a5140')); g_ = d_.get('gauge', 1.0) / 2 + .06
+    M = Mesh(); rc_ = hexc(d_.get('steel', '#6d6f73')); tc_ = hexc(d_.get('tie', '#6a5140')); g_ = d_.get('gauge', 1.0) / 2 + .06; ts_ = d_.get('tieGap', 1.6)
     for p in RLS:
         q = [B(*v) for v in p]; acc = 0
         for a, b in zip(q, q[1:]):
@@ -2020,9 +2105,9 @@ if LN['RL']:
             if L_ < .05: continue
             u = ((b[0] - a[0]) / L_, (b[1] - a[1]) / L_); nn = (-u[1], u[0])
             for s_ in (-g_, g_): M.face([(a[0] + nn[0] * (s_ + w), a[1] + nn[1] * (s_ + w), .2) for w in (-.09, .09)] + [(b[0] + nn[0] * (s_ + w), b[1] + nn[1] * (s_ + w), .2) for w in (.09, -.09)], rc_, (0, 0, 1))
-            t = (-acc) % 1.6
+            t = (-acc) % ts_
             while t < L_:
-                m = (a[0] + u[0] * t, a[1] + u[1] * t); M.face([(m[0] + nn[0] * w - u[0] * e, m[1] + nn[1] * w - u[1] * e, .14) for w, e in ((-g_ * 1.8, .14), (g_ * 1.8, .14), (g_ * 1.8, -.14), (-g_ * 1.8, -.14))], tc_, (0, 0, 1)); t += 1.6
+                m = (a[0] + u[0] * t, a[1] + u[1] * t); M.face([(m[0] + nn[0] * w - u[0] * e, m[1] + nn[1] * w - u[1] * e, .14) for w, e in ((-g_ * 1.8, .14), (g_ * 1.8, .14), (g_ * 1.8, -.14), (-g_ * 1.8, -.14))], tc_, (0, 0, 1)); t += ts_
             acc += L_
     M.finish('R_rails', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
 
