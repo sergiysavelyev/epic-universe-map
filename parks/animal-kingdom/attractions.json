@@ -211,6 +211,7 @@
   {
    "id": "zootopia",
    "name": "Zootopia: Better Zoogether!",
+   "building": "Tree of Life",
    "land": "island",
    "kind": "ride",
    "icon": "show",

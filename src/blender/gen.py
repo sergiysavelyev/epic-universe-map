@@ -1626,12 +1626,13 @@ def props():
         M.finish(f'R_spin{i}', [MATS['MAT_building']], {'nm': '', 'spin': [round(v, 4) for v in (n[0], n[2], -n[1], r.get('turn', 9))], 'hubs': [round(v, 3) for q in S_ for v in (q[0], r['hub'], -q[1], q[2])]}, CB, ao=False)
 
 def building(idx, f, ghost):
+    no = idx + sum(idx >= k for k in MODEL.get('seedSkips', []))   # tones follow the building's number; a building that left the list keeps its number (seedSkips)
     p = ring_for(f)
     if len(p) < 3: return
     a = area(p); cx = sum(v[0] for v in f['p']) / len(f['p']); cy = sum(v[1] for v in f['p']) / len(f['p'])
     e = foot_for(f) or {}
     # an unnamed OSM building can be styled by its OSM ref (special and heights keys)
-    L = landkey(cx, cy); name = f['n'] or e.get('ref', '') or skey(f); pal = palette(L, name, idx + 1, area(p) >= ST['show'], (cx, cy))
+    L = landkey(cx, cy); name = f['n'] or e.get('ref', '') or skey(f); pal = palette(L, name, no + 1, area(p) >= ST['show'], (cx, cy))
     h = height(name, area(f['p']))
     ring = ccw([B(*v) for v in p]); holes = [ccw([B(*v) for v in thin(hl)]) for hl in e.get('holes', [])]
     M = Mesh(); top_at = lambda q: h
@@ -1671,17 +1672,17 @@ def building(idx, f, ghost):
         for q in sp_.get('pyramids', []): ko.append(sq_(*B(q[0], q[1]), q[2] / 2 + 1))
         for q in (sp_.get('terraces') or {}).get('clear', []): ko.append(sq_(*B(q[0], q[1]), q[2]))
         for bd in (sp_.get('castle') or {}).get('bodies', []): ko.append(sq_(*B(bd[0], bd[1]), max(bd[2], bd[3]) / 2 + 2.0))
-        terraced(M, ring, holes, h, pal, sp_ if sp_.get('terraces') else {'terraces': {'strata': {'colors': [pal['wall']], 'grass': pal['roof']}, 'most': 0}}, idx + 1, ko)
-    elif SP.get(name, {}).get('mountain'): mountain(M, ring, SP[name]['mountain'], idx + 1)
-    elif SP.get(name, {}).get('greatTree'): great_tree(M, ring, SP[name]['greatTree'], idx + 1)
+        terraced(M, ring, holes, h, pal, sp_ if sp_.get('terraces') else {'terraces': {'strata': {'colors': [pal['wall']], 'grass': pal['roof']}, 'most': 0}}, no + 1, ko)
+    elif SP.get(name, {}).get('mountain'): mountain(M, ring, SP[name]['mountain'], no + 1)
+    elif SP.get(name, {}).get('greatTree'): great_tree(M, ring, SP[name]['greatTree'], no + 1)
     elif SP.get(name, {}).get('steps'):
-        top_at = stepped(M, ring, h, SP[name]['steps'], pal, idx + 1)
+        top_at = stepped(M, ring, h, SP[name]['steps'], pal, no + 1)
     elif SP.get(name, {}).get('pavilion'):
         pavilion(M, ring, h, SP[name]['pavilion'], pal)
     else:
         fr = SP.get(name, {}).get('front'); body = ring
         if fr and fr.get('top'): body, top_at = set_back(M, ring, h, fr, pal, idx)   # the themed front is lower than the show box behind it
-        else: prism_walls(M, ring, 0.0, h, pal, show, seed=idx + 1, front=(B(*fr['near']), fr['r'], fr.get('crenels', False)) if fr else None)
+        else: prism_walls(M, ring, 0.0, h, pal, show, seed=no + 1, front=(B(*fr['near']), fr['r'], fr.get('crenels', False)) if fr else None)
         style = pal.get('roofStyle', 'flat')
         if a > pal.get('roofMax', 0): style = 'flat'
         rp = dict(pal, roof=pal['showRoof'], wall=pal.get('showWall', pal['wall'])) if (show and pal.get('showRoof')) else pal
@@ -1696,10 +1697,10 @@ def building(idx, f, ghost):
     for ph in sp.get('penthouse', []):
         # glazed block on the roof with a low hipped metal roof (x, y, length, width, height above the roof, angle)
         x, y = spot(ph, 'penthouse'); an = math.radians(ph[5]); z0 = top_at((x, y)) - 0.6; u = (math.cos(an), math.sin(an)); sq = rect_poly((x, y), u, ph[2] / 2, ph[3] / 2)
-        prism_walls(M, sq, z0, z0 + ph[4], dict(pal, wall=sp.get('penthouseWall', '#4d6a6c'), base=pal['trim'], facade=None), False, bands=False, seed=idx)
+        prism_walls(M, sq, z0, z0 + ph[4], dict(pal, wall=sp.get('penthouseWall', '#4d6a6c'), base=pal['trim'], facade=None), False, bands=False, seed=no)
         hiproof(M, (x, y), u, ph[2] / 2 + 0.8, ph[3] / 2 + 0.8, z0 + ph[4], 1.6, hexc(sp.get('domeColor', '#c98b46')))
     for i, cg in enumerate(sp.get('crags', [])):   # x, y, base radius, top height, lean x, lean y
-        x, y = spot(cg, 'crag'); crag(M, x, y, cg[2], h - 1.0, cg[3], hexc(sp.get('rock', '#8f8a7e')), hexc(sp.get('moss', '#7f9450')), seed=idx * 10 + i, lean=(cg[4], -cg[5]) if len(cg) > 5 else (0, 0))
+        x, y = spot(cg, 'crag'); crag(M, x, y, cg[2], h - 1.0, cg[3], hexc(sp.get('rock', '#8f8a7e')), hexc(sp.get('moss', '#7f9450')), seed=no * 10 + i, lean=(cg[4], -cg[5]) if len(cg) > 5 else (0, 0))
     for gb in sp.get('gables', []):   # x, y (near the front), width, height, depth, [roof, barge]; snapped to the nearest wall
         q = B(gb[0], gb[1]); best = None
         for i in range(len(ring)):
@@ -1720,7 +1721,7 @@ def building(idx, f, ghost):
         x, y = spot(t, 'keep'); hw = t[2] / 2; ang = math.radians(t[5] if len(t) > 5 else 0)
         ca, sa = math.cos(ang), math.sin(ang)
         sq = ccw([(x + ca * u - sa * v, y + sa * u + ca * v) for u, v in ((-hw, -hw), (hw, -hw), (hw, hw), (-hw, hw))])
-        prism_walls(M, sq, top_at((x, y)) - 1.0, t[3], dict(pal, facade=dict(pal.get('facade') or {}, door=None)), False, seed=idx + 7)
+        prism_walls(M, sq, top_at((x, y)) - 1.0, t[3], dict(pal, facade=dict(pal.get('facade') or {}, door=None)), False, seed=no + 7)
         for i in range(4):
             A, Bp = sq[i], sq[(i + 1) % 4]; e = 0.35
             ex = lambda P: (P[0] + (P[0] - x) * e / hw, P[1] + (P[1] - y) * e / hw)
@@ -1732,7 +1733,7 @@ def building(idx, f, ghost):
         x, y = spot(t, 'tower'); tower(M, x, y, t[2], t[5] if len(t) > 5 else top_at((x, y)) - 1.0, t[3], t[4], wc, tc, rc)
     M.mat = 0
     for i, q in enumerate(sp.get('bays', [])):   # x, y (snapped to the nearest wall), width, depth, eaves, gable rise, [wall colour]
-        c, n_ = nearest_wall([ring], B(q[0], q[1])); bay(M, c, n_, q[2], q[3], q[4], q[5], dict(pal, wall=q[6]) if len(q) > 6 else pal, idx * 50 + i, bool(sp.get('nightWash')))
+        c, n_ = nearest_wall([ring], B(q[0], q[1])); bay(M, c, n_, q[2], q[3], q[4], q[5], dict(pal, wall=q[6]) if len(q) > 6 else pal, no * 50 + i, bool(sp.get('nightWash')))
     for q in sp.get('balconies', []):   # x, y (snapped), width, floor height: timber balcony on brackets
         c, n_ = nearest_wall([ring], B(q[0], q[1])); L_ = facing(M, c[0], c[1], n_); w_, z_, tb = q[2] / 2, q[3], hexc(sp.get('balconyWood', '#3d342d'))
         box(L_, 0, -.8, w_, .85, z_ - .3, z_, tb); box(L_, 0, -1.55, w_, .07, z_ + .85, z_ + 1.05, tb)
@@ -1756,7 +1757,7 @@ def building(idx, f, ghost):
         for bd in cs.get('bodies', []):
             x, y = spot(bd, 'castle body'); ang = math.radians(bd[5] if len(bd) > 5 else 0)
             sq = rect_poly((x, y), (math.cos(ang), math.sin(ang)), bd[2] / 2, bd[3] / 2)
-            prism_walls(M, sq, z0, bd[4], dict(pal, wall=cs['wall'], base=cs['wall'], trim=cs['trim'], facade=cs.get('facade') or {}, strata=None), False, seed=idx + 3)
+            prism_walls(M, sq, z0, bd[4], dict(pal, wall=cs['wall'], base=cs['wall'], trim=cs['trim'], facade=cs.get('facade') or {}, strata=None), False, seed=no + 3)
             hiproof(M, (x, y), (math.cos(ang), math.sin(ang)), bd[2] / 2 + 0.4, bd[3] / 2 + 0.4, bd[4], cs.get('rise', 3.5), cr)
         for t in cs.get('towers', []):
             x, y = spot(t, 'castle tower'); tower(M, x, y, t[2], z0, t[3], t[4], cw, ct, cr, sides=10)

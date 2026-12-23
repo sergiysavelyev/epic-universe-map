@@ -34,6 +34,11 @@ async def scene(b):
     pg=await page(b,{'width':412,'height':915},'dark','2026-12-22T12:20:00-05:00',dict(BASEP,rides=RIDES),live=False);ev=pg.evaluate
     await pg.wait_for_function("__map.scene&&__map.scene.getObjectByName('season')",timeout=60000)
     s=await ev("Object.fromEntries(__map.STOPS.map(s=>[s.id,s.xy]))");dx=s['navi'][0]-s['fop'][0];check(dx>35,f'Flight of Passage is well to the right of Na\'vi River, seen walking in from the north ({dx:.0f} m)')
+    # Sergiy 2026-12-23: the two show entrances stand where you walk in, and the stops belong to the right buildings
+    near=lambda q,w:min(math.dist(q,(a[0]+(b_[0]-a[0])*t/10,a[1]+(b_[1]-a[1])*t/10)) for a,b_ in zip(w,w[1:]) for t in range(11))
+    s={q['id']:q['xy'] for q in json.load(open('../parks/animal-kingdom/stops.json'))}
+    z,m=near(s['zootopia'],[(517.5,618.6),(507.3,613.3)]),near(s['nemo'],[(773.6,613.7),(767.8,611.7)]);check(z<2 and m<4,f'Zootopia and Nemo stops stand at the start of their mapped queue walks ({z:.1f} m, {m:.1f} m)')
+    bl=await ev("([z,n])=>[['zootopia','Zootopia',z],['nemo','Nemo show',n]].map(([i,name,xy])=>(__map.stopBld({key:'s'+i,xy,name})||{}).n)",[s['zootopia'],s['nemo']]);check(bl==['Tree of Life','Theater in the Wild'],f'their buildings: {bl}')
     r=await ev("""(()=>{const M=__map,T=M.THREE||window.THREE,o=[];let tree=null;M.scene.traverse(c=>{if(c.userData&&c.userData.nm==='Tree of Life')tree=tree||c});const ms=[];tree.traverse(c=>{if(c.isMesh)ms.push(c)});
       const V=[];for(const m of ms){m.updateWorldMatrix(true,false);const p=m.geometry.attributes.position,v=new T.Vector3();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);V.push([v.x,v.y,v.z])}}
       const bb=new T.Box3().setFromObject(tree),pts=[];M.scene.getObjectByName('season').traverse(c=>{if(c.isPoints||(c.geometry&&c.geometry.attributes.ph)){const p=c.geometry.attributes.position;for(let i=0;i<p.count;i++){const q=[p.getX(i),p.getY(i),p.getZ(i)];if(q[1]>18&&q[0]>bb.min.x-3&&q[0]<bb.max.x+3&&q[2]>bb.min.z-3&&q[2]<bb.max.z+3)pts.push(q)}}});

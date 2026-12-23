@@ -7,7 +7,7 @@
   "Avatar Flight of Passage": 20,
   "Satu'li Canteen": 4.6,
   "Harambe Theater": 15,
-  "Theater in the Wild": 16,
+  "Theater in the Wild": 8.6,
   "Rainforest Cafe": 10,
   "Tiffins": 8,
   "Pizzafari": 7.5,
@@ -703,14 +703,17 @@
    "roofAlt": null
   },
   "Theater in the Wild": {
-   "wall": "#4f8f9c",
-   "roof": "#5f8f94",
-   "trim": "#d8c08a",
+   "wall": "#b7c597",
+   "roof": "#8b8371",
+   "trim": "#8a6a4c",
    "facade": {},
-   "showWall": "#4f8f9c",
-   "showRoof": "#5f9aa0",
+   "showWall": "#b7c597",
+   "showRoof": "#8b8371",
    "wallAlt": null,
-   "roofAlt": null
+   "roofAlt": null,
+   "_about": "Curved sage-green walls with a brown edge, after the owner's photo; the painted front on the round plaza is a prop (nemo).",
+   "base": "#8a6a4c",
+   "roofRise": 3.5
   },
   "@230,844": {
    "_about": "The mapped roof along the queue: the cliff in front of the ride building. Upright rock columns; heights are estimates.",
@@ -996,6 +999,17 @@
    "base": "#a5654a",
    "roofStyle": "flat",
    "facade": {}
+  },
+  "@509,615": {
+   "_about": "Shelter at the start of the tree show's queue; posts and height estimated from the owner's photo.",
+   "canopy": {
+    "roof": "#7d6a58",
+    "trim": "#5b4636",
+    "post": "#6a5038",
+    "postW": 0.3,
+    "h": 3.9,
+    "rise": 1.0
+   }
   }
  },
  "vines": {
@@ -1521,5 +1535,8 @@
    600,
    9
   ]
+ ],
+ "seedSkips": [
+  55
  ]
 }

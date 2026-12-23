@@ -139,7 +139,7 @@ for o, t, g in sorted(AREA, key=lambda a: -a[2].area):
     elif k == 'bare_rock': fill('K', name(t, o), g)
     elif t.get('leisure') == 'playground' and not g.intersects(SITE): fill('P', name(t, o), g)
 
-# ---------- buildings, roofs
+# ---------- buildings, roofs (osm.json shelters: buildings a mapped walk runs under, drawn as a roof on posts)
 for o, t, g in AREA:
     b = t.get('building')
     if not b or b == 'no': continue
@@ -149,7 +149,7 @@ for o, t, g in AREA:
     if shut and g.area < CFG.get('siteKeep', 400): continue
     for p in polys(g):
         if p.area < 3: continue
-        if b == 'roof': feat('R', n, p.exterior.coords); continue
+        if b == 'roof' or o.split('/')[-1] in CFG.get('shelters', {}): feat('R', n, p.exterior.coords); continue
         first = feat('B', n, p.exterior.coords)
         if first:
             f = {'first': list(first), 'osm': o, 'ring': r2(p.exterior.coords)}

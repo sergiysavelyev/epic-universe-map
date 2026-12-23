@@ -56,6 +56,8 @@ Roofs over the whole outline: `roofStyle: hipped` slopes the roof up from every 
 
 More parts for `props.json` pieces: `pagoda` (`[x, y, width, z, tiers, tier height, wall, roof, trim]`), `flags` (`[from, to, sag, count, colours, size]`) and `turn` with a quarter or free angle. `clear` (metres) keeps the app's illustrative trees out of the space in front of a piece. Rails take `tieGap`, the distance between ties: wider gaps save a lot of data on a long railway.
 
+`seedSkips` in `model.json` lists building numbers (their place in the pack's map) that left the list, for example because a building became a roof on posts (`shelters` in `osm.json`). The buildings after them then keep their wall and roof tones.
+
 Open-air seating (`stands` in `model.json`, first used by Animal Kingdom; the outline comes from an OSM `theatre:type=amphi` way, rows and heights are estimates): `outline`, `front` (the line nearest the water or stage; the rows step up away from it), `rows`, `depth`, `rise`, `lower` (how many rows are stone, the rest are timber), `aisles` (middle lines of the stairs), `keep` (mapped walks left free) and `colors`. A level deck fills what is left of the outline at the back. `clear` in `model.json` (`[x, y, r]`) keeps the app's illustrative trees off it. A mountain's `snow` can also be `[from, to]`: streaks of white paint that grow denser with height.
 
 `glb2json.py` stores normals as signed bytes and drops mesh names; the app reads both the old and the new form.

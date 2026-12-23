@@ -92,6 +92,9 @@
    "to": "way/1232968199"
   }
  ],
+ "shelters": {
+  "295712443": "The shelter at the start of the queue for the show inside the giant tree: the mapped queue walk (way 295879961) runs under it."
+ },
  "boxes": [
   [
    440,
