@@ -88,9 +88,9 @@ async def main():
                 check(await pg.is_visible('#home') and await pg.evaluate("location.hash")!='#map','after skipping you stay on Home')
                 check('Skipped' in await pg.inner_text('#hToastT'),'with an Undo note on Home')
             else: check(True,'everything fits')
-            # the note sits above Add a visit
-            t=await pg.evaluate("(()=>{const a=document.getElementById('hToast').getBoundingClientRect(),b=document.getElementById('hAddV').getBoundingClientRect();return [a.bottom,b.top]})()")
-            check(t[0]<=t[1]+1,f'the note does not cover Add a visit {t}')
+            # on a planned day Add a visit is up beside the month; the note stays at the bottom, clear of it
+            t=await pg.evaluate("(()=>{const a=document.getElementById('hToast').getBoundingClientRect(),b=document.getElementById('hAddV').getBoundingClientRect();return [b.bottom,a.top||innerHeight,a.bottom,innerHeight]})()")
+            check(t[0]<t[1] and t[2]<=t[3],f'the note does not cover Add a visit {t}')
             await pg.screenshot(path=f'guided_home_{w}.png')
             # the arrival card no longer says "doors open" once the park is open
             await pg.click('#hVis .tlh [data-open]');await pg.wait_for_timeout(1500);await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(500)

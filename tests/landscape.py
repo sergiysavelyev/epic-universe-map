@@ -32,6 +32,7 @@ async def main():
             # Home: week on the left, the day's timeline on the right
             wk,vis,add=await rect(pg,'#hWeek'),await rect(pg,'#hVis'),await rect(pg,'#hAddV')
             ok(wk['r']<=vis['l']+1 and add['r']<=vis['l']+1,f'{W}: Home shows the week and Add a visit beside the timeline')
+            pk=await rect(pg,'#hPeek');ok(pk['r']<=vis['l']+1 and add['b']<=pk['t'] and pk['b']<=H and pk['h']>=44 and add['h']>=44,f'{W}: Add a visit and Preview stay small in the left column')
             ok(vis['h']>H*0.6,f'{W}: timeline gets most of the height ({vis["h"]:.0f}px)')
             # the days run down the left side (Sergiy 2026-12-20), today first, and scroll up and down
             dd=await pg.evaluate("""(()=>{const wd=document.querySelector('#hWeek .wd'),b=[...wd.children].map(x=>x.getBoundingClientRect());return {col:getComputedStyle(wd).flexDirection,first:wd.children[0].dataset.day,down:b[1].top>b[0].top+20&&Math.abs(b[1].left-b[0].left)<2,scroll:wd.scrollHeight>wd.clientHeight*3,w:wd.getBoundingClientRect().width}})()""")

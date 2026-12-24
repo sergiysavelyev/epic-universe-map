@@ -66,8 +66,16 @@ async def novisit(b):
 
 async def withvisit(b):
     pg,errs=await start(b,{'width':412,'height':915},native=True);await add(pg,'2026-12-22')
-    r=await pg.evaluate("['hPeek','hAddV'].map(i=>{const r=document.getElementById(i).getBoundingClientRect();return [r.width,r.height]})")
-    check(r[0][0]<=56 and r[1][0]>300 and not await pg.locator('#hPeek .pt').is_visible(),f'with a visit it is one small icon {r}')
+    # a day with a visit: two small icons beside the month, the plus over the pencil, no bottom row (Sergiy 2026-12-24)
+    r=await pg.evaluate("['#hPeek','#hAddV','#hVis .ved','#hWeek .mpk','#hWeek .wd b','#hVis'].map(q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(Math.round)})")
+    pk,ad,ved,mon,num,vis=r
+    check(all(b[2]-b[0]==44 and b[3]-b[1]==44 for b in (pk,ad)) and not await pg.locator('#hPeek .pt').is_visible() and not await pg.locator('#hAddV .vt').is_visible(),f'with a visit both are small icons {pk} {ad}')
+    check(mon[2]<pk[0] and pk[2]<=ad[0] and ad[2]==ved[2] and ad[3]<=num[1],f'they sit beside the month, clear of the days, the plus over the pencil {r}')
+    check(vis[3]==915,f'the plan runs to the bottom of the screen {vis}')
+    await pg.evaluate("document.getElementById('hVis').scrollTop=1e5");await pg.wait_for_timeout(200)
+    check(await pg.evaluate("(()=>{const l=[...document.querySelectorAll('#hVis .tl>li')].pop().getBoundingClientRect();return l.bottom<=innerHeight-12})()"),'the last stop scrolls clear of the edge')
+    await pg.click('#hAddV');await pg.wait_for_timeout(600);check(await pg.inner_text('#hPageH')=='Pick a day' and 'Preview' not in await pg.inner_text('#hPage'),'the plus opens the calendar, with no Preview in it')
+    await pg.evaluate("history.back()");await pg.wait_for_timeout(600)
     await pg.click('#hVis .vgo');await ready(pg);await pg.evaluate("__map.pick(3)");await pg.wait_for_timeout(500)
     await pg.evaluate("Object.assign(__map.cam,{x:300,y:300,s:2.2,t:0});__map.S.shop=true;__map.req()")
     ST="JSON.stringify({c:__map.cam,s:__map.S.step,v:__map.VDAY,o:__map.STOPS.map(x=>x.id),f:__map.S.food,h:__map.S.shop,w:__map.S.wc,a:__map.S.all,b:document.getElementById('now').innerText})"

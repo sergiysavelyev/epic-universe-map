@@ -638,7 +638,7 @@ body{background:var(--bg)}
 #setupBody .sit.flash{animation:flashRow 1.6s ease-out}
 @keyframes flashRow{0%,40%{background:color-mix(in srgb,var(--act) 18%,transparent)}100%{background:transparent}}
 @media (prefers-reduced-motion:reduce){#setupBody .sit.flash{animation:none;background:color-mix(in srgb,var(--act) 12%,transparent)}}
-/* home: visits sit in the middle and grow outwards; Add a visit stays at the bottom */
+/* home: the picked day fills the screen; Add a visit is at the bottom of a free day and a small plus on a planned one */
 #home{overflow:hidden}
 #home .hmid{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding:4px 0}
 /* the week and the park name stay put; only the day's stops scroll under them */
@@ -651,15 +651,29 @@ body{background:var(--bg)}
 /* empty home: one clear action, filled in the accent */
 #home .hmid:has(.hvis:empty)~.hact .vadd{background:var(--act);color:var(--onact)}
 #home .hmid:has(.hvis:empty)~.hact .vadd .plus{background:rgba(255,255,255,.22)}
-/* bottom row: Add a visit, and Preview a park (the map with no visit). On a day with a visit the preview is only a small
-   map icon beside Add a visit; on a day with nothing planned it has room for its name (Sergiy 2026-12-22) */
+/* bottom row, on a day with nothing planned: Add a visit, and Preview a park (the map with no visit) */
 #home .hact{flex:none;display:flex;gap:8px;margin-top:8px}
 #home .vadd{flex:1 1 0;min-width:0;min-height:52px;flex-direction:row;margin:0;gap:10px}
 #home .peek{flex:none;width:52px;min-height:52px;padding:0;display:flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:var(--rp);background:var(--fill);color:var(--actink);font-size:16px;font-weight:600;white-space:nowrap}
-#home .peek .pt{display:none}#home .peek:active{transform:scale(.98)}
+#home .peek:active{transform:scale(.98)}
 #home .hmid:has(.hvis:empty)~.hact .peek{flex:1 1 0;width:auto;min-width:0}
-#home .hmid:has(.hvis:empty)~.hact .peek .pt{display:inline}
 #home .vadd .plus{width:30px;height:30px}#home .vadd .plus svg{width:18px;height:18px}
+/* a day with a visit keeps the eye on its plan (Sergiy 2026-12-24): no bottom row, the stops run to the edge of the screen,
+   and Add a visit is a small plus beside the month, over the pencil, with Preview a park as a small map icon next to it */
+#home .hmid:has(.hvis:not(:empty))~.hact .vt,#home .hmid:has(.hvis:not(:empty))~.hact .pt{display:none}
+#home .hmid:has(.hvis:not(:empty))~.hact .plus{background:transparent;color:var(--actink)}
+@media not all and (orientation:landscape) and (max-height:560px){
+#home .hwrap{position:relative}
+#home .hwrap:has(.hvis:not(:empty)){padding-bottom:0}
+#home .hmid:has(.hvis:not(:empty)){padding-bottom:0}
+#home .hvis .tlv:last-child{padding-bottom:max(16px,env(safe-area-inset-bottom))}
+#home .hmid:has(.hvis:not(:empty))~.hact{margin:0}
+#home .hmid:has(.hvis:not(:empty))~.hact button{position:absolute;z-index:4;top:calc(max(12px,env(safe-area-inset-top)) - 6px);right:16px;width:44px;height:44px;min-width:44px;min-height:44px;padding:4px;background:var(--fill) content-box}
+#home .hmid:has(.hvis:not(:empty))~.hact .peek{right:62px}
+#home .hmid:has(.hvis:not(:empty))~.hact .plus{width:36px;height:36px}
+#home .hmid:has(.hvis:not(:empty))~.hact svg{width:20px;height:20px}
+#home:has(.hvis:not(:empty))~#hToast{bottom:max(16px,env(safe-area-inset-bottom))}
+}
 #home .hfoot{margin:0;padding-top:12px}
 /* bottom dock (design pass, build 55+): one tab bar within thumb reach, the stop bar above it.
    Type scale: 12 / 14 / 16 / 28 px, weights 400 and 600, spacing on a 4 px grid. */
@@ -889,7 +903,7 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 #home .hweek .wd>button{flex:0 0 auto;height:48px;padding:0;flex-direction:row;justify-content:center;gap:4px;scroll-snap-align:start}
 #home .hweek .wd>button b{flex:none}#home .hweek .wd .wl{width:14px;text-align:center}
 #home .hweek .wd i{left:auto;right:0;bottom:2px;margin-left:0}
-#home .vadd .vt,#home .hmid:has(.hvis:empty)~.hact .peek .pt{display:none}#home .vadd{padding:0;gap:0}
+#home .vadd .vt,#home .peek .pt{display:none}#home .vadd{padding:0;gap:0}
 #home .hmid .hvis{grid-column:2;grid-row:1/3;padding-top:4px}
 #home .hempty{grid-column:2;grid-row:1/3}
 #home .hact{grid-column:1;grid-row:2;flex-direction:column;gap:6px}
