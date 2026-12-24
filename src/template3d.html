@@ -1117,7 +1117,10 @@ const camera=new THREE.PerspectiveCamera(FOV,1,1,8000);
 scene.add(new THREE.HemisphereLight(C(0xdfeefc),C(0x7d8b6c),0.62));
 const sun=new THREE.DirectionalLight(C(0xfff0d8),1.05);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0005;sun.shadow.normalBias=0.35;scene.add(sun);scene.add(sun.target);
 const SUNDIR=new THREE.Vector3(-0.62,1.05,-0.38).normalize();
-const far=new THREE.Mesh(new THREE.PlaneGeometry(12000,12000),new THREE.MeshLambertMaterial({color:C(0x9ebd86)}));far.rotation.x=-Math.PI/2;far.position.y=-0.3;scene.add(far);
+// the endless ground; open where the pack has a track running below ground (model.json trenches)
+const far=new THREE.Mesh((()=>{const dug=(PACK.model||{}).dug||[];if(!dug.length)return new THREE.PlaneGeometry(12000,12000);
+  const E=6000,sh=new THREE.Shape([[-E,-E],[E,-E],[E,E],[-E,E]].map(q=>new THREE.Vector2(...q)));for(const r of dug)sh.holes.push(new THREE.Path(r.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY)))));
+  const g=new THREE.ShapeGeometry(sh),p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,(p.getX(i)+E)/(2*E),(p.getY(i)+E)/(2*E));return g})(),new THREE.MeshLambertMaterial({color:C(0x9ebd86)}));far.rotation.x=-Math.PI/2;far.position.y=-0.3;scene.add(far);
 const _v=new THREE.Vector3();
 function P(x,y,z){_v.set(x-CX,z||0,y-CY).project(camera);if(_v.z>1||_v.z<-1)return [-9999,-9999,_v.z];return [(_v.x+1)/2*W,(1-_v.y)/2*H,_v.z]}
 function depth(x,y){_v.set(x-CX,0,y-CY).project(camera);return -_v.z}
@@ -1179,7 +1182,7 @@ let NIGHTW=0;const NIGHTG=C(0x7f93c8);  // night: ground and trees cool toward m
 function seasonTint(){const L=SEASON&&SEASON_LOOK[SEASON.style];  // season tint; the glow is dimmed at night so the ground never lights up
   SEASONMATS.base.forEach(m=>{const u=m.userData;m.color.copy(u.c0);if(m.emissive)m.emissive.copy(u.e0);if(L){m.color.lerp(u.c0.clone().multiply(C(L.mul)),u.sw);if(m.emissive)m.emissive.lerp(C(L.emi),u.sw*(NIGHT?0.15:1))}if(NIGHTW>0)m.color.lerp(m.color.clone().multiply(NIGHTG),NIGHTW)});
   SEASONMATS.tree.forEach(m=>{m.color.copy(m.userData.c0);if(L)m.color.lerp(C(L.tree),L.treeMix);if(NIGHTW>0)m.color.lerp(m.color.clone().multiply(NIGHTG),NIGHTW*0.8)})}
-let TREEIM=[],FIRHID=null;   // TREEIM[i]: [its instanced meshes, its number in them]; tree shapes differ by land (pack trees)
+let TREEIM=[],trees_={},FIRHID=null;   // TREEIM[i]: [its instanced meshes, its number in them]; tree shapes differ by land (pack trees)
 const treeGet=(i,M)=>TREEIM[i][0][0].getMatrixAt(TREEIM[i][1],M),treeSet=(i,M)=>{for(const im of TREEIM[i][0]){im.setMatrixAt(TREEIM[i][1],M);im.instanceMatrix.needsUpdate=true}};
 function seasonClear(){if(SEASONG){scene.remove(SEASONG);SEASONG.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&o.material.dispose)o.material.dispose()});SEASONG=null}
   if(FIRHID){for(const [i,M] of FIRHID)treeSet(i,M);FIRHID=null}}
@@ -1215,7 +1218,14 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
         for(let k=0;k<14;k++){const lv=rnd2(),y=1.2+lv*4.0,r=(2.4-lv*1.9)*0.92+0.08,a=rnd2()*6.283;bulb(t.x-CX+Math.cos(a)*r*sc,y*sc,t.y-CY+Math.sin(a)*r*sc,k,oc.map(h=>C(h)))}});
       SEASONG.add(fm)}}
   // string lights on the outside of each other tree crown (crown blobs as in the model's P_tree), kept only where no other blob hides them
-  if(L.treeLights)TREES.forEach((tr,ti)=>{if(!inL(tr.x,tr.y)||(FIRHID&&ti%3===0))return;const s=tr.h/5.6,sx=s*(0.9+tr.g*0.25),th=tr.g*6.28,co=Math.cos(th),si=Math.sin(th);
+  // other tree shapes: bulbs sit on that shape's own leaves, and wind up the trunk of a palm
+  const OWN={},own=(k,ims)=>{if(OWN[k])return OWN[k];const low=m=>{m.geometry.computeBoundingBox();return m.geometry.boundingBox.min.y},ms=ims.slice().sort((a,b)=>low(a)-low(b)),out=[];
+    if(k.includes('palm')){const b=ms[0].geometry.boundingBox;for(let i=0;i<16;i++){const u=(i+1)/17,a=i*1.5,r=b.max.x*(1-u*0.45)+0.05;out.push([Math.cos(a)*r,b.max.y*(0.08+u*0.8),Math.sin(a)*r])}}
+    else{const g=ms[ms.length-1].geometry,p=g.attributes.position,ix=g.index,n=(ix?ix.count:p.count)/3,at=i=>ix?ix.getX(i):i;for(let i=0;i<48;i++){const t=Math.floor((i+0.5)*n/48)*3,q=[0,0,0];for(let j=0;j<3;j++){const v=at(t+j);q[0]+=p.getX(v)/3;q[1]+=p.getY(v)/3;q[2]+=p.getZ(v)/3}out.push([q[0]*1.03,q[1],q[2]*1.03])}}
+    return OWN[k]=out};
+  if(L.treeLights&&TREEIM.length){const M=new THREE.Matrix4(),v=new THREE.Vector3();TREES.forEach((tr,ti)=>{if(!tr.kind||!trees_[tr.kind]||!inL(tr.x,tr.y)||(FIRHID&&ti%3===0)||!TREEIM[ti])return;treeGet(ti,M);const P=own(tr.kind,TREEIM[ti][0]),st=P.length>16?3:1;
+    for(let k=ti%st,n=0;k<P.length;k+=st,n++){v.set(...P[k]).applyMatrix4(M);bulb(v.x,v.y,v.z,n)}})}
+  if(L.treeLights)TREES.forEach((tr,ti)=>{if(!inL(tr.x,tr.y)||(FIRHID&&ti%3===0)||(tr.kind&&trees_[tr.kind]))return;const s=tr.h/5.6,sx=s*(0.9+tr.g*0.25),th=tr.g*6.28,co=Math.cos(th),si=Math.sin(th);
     const B=TREEBLOBS.map(b=>[b[0],b[2],-b[1],b[3]]);let n=0;
     for(let k=0;k<40&&n<16;k++){const b=B[Math.floor(rnd2()*B.length)],a=rnd2()*6.283,e=rnd2()*1.3-0.35,r=b[3]*1.05;
       const lx=b[0]+Math.cos(a)*Math.cos(e)*r,ly=b[1]+Math.sin(e)*r,lz=b[2]+Math.sin(a)*Math.cos(e)*r;
@@ -1283,6 +1293,7 @@ new THREE.GLTFLoader().load('__PARK_MODEL__',g=>{const root=g.scene;const aniso=
     for(let i=h.length-4;i>=0;i-=4){const m=i?o.clone():o;if(i){m.position.x+=h[i]-h[0];m.position.y+=h[i+1]-h[1];m.position.z+=h[i+2]-h[2];root.add(m)}
       const g=new THREE.Group();g.position.set(h[i],h[i+1],h[i+2]);root.add(g);g.updateMatrixWorld();g.attach(m);SPINS.push({g,ax:new THREE.Vector3(q[0],q[1],q[2]).normalize(),turn:q[3],phase:h[i+3]})}});turnRides(0);
   for(const k in trees)trees[k].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.color&&!SEASONMATS.tree.includes(m)){m.userData.c0=m.color.clone();SEASONMATS.tree.push(m)}})});
+  trees_=trees;
   for(const far of [0,1])for(const k in trees){const ix=TREES.map((t,i)=>i).filter(i=>(trees[TREES[i].kind]?TREES[i].kind:'')===k&&(TREES[i].wood===2)===!!far);if(!ix.length)continue;const ims=instance(trees[k],ix.map(i=>TREES[i]),(M,t)=>{const s=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(s*(0.9+t.g*0.25)*(t.wide||1),s,s*(0.9+t.g*0.25)*(t.wide||1)))});ix.forEach((i,n)=>{TREEIM[i]=[ims,n]});if(far)for(const m of ims){m.castShadow=false;m.receiveShadow=false}/* woods away from the walks: no shadows, to save the phone's battery */}
   if(lampP){lampP.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='bulb')BULB=m})});instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,0,l.y-CY)})}
   makeGlow();parkLoaded=true;LIGHT.key='';applySeason();shKey='';loadMsg.style.display='none';kick()},
@@ -1479,17 +1490,21 @@ function wallGeo(lines,h,th){const pos=[],nor=[];const quad=(a,b,c,d,n)=>{pos.pu
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return g}
 function addWalls(lines,h,th,col,opts){if(!lines.length)return;const m=new THREE.Mesh(wallGeo(lines,h,th),new THREE.MeshLambertMaterial(Object.assign({color:C(col),side:THREE.DoubleSide},opts||{})));m.castShadow=!(opts&&opts.transparent);m.receiveShadow=true;scene.add(m);return m}
 const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
-{ const stoneW=[],themed={},LW=(PACK.model&&PACK.model.lowWalls)||{},lwOf=l=>LW[Object.keys(LW).find(k=>l.includes(k))],planterTops=[],garden=[],rail=[],scrub=[];
+{ const stoneW=[],themed={},LW=(PACK.model&&PACK.model.lowWalls)||{},lwOf=l=>LW[Object.keys(LW).find(k=>l.includes(k))],planterTops=[],garden=[],rail=[],railed={},RL=(PACK.model&&PACK.model.rails)||{},scrub=[];
   for(const e of EX){const c=e.p.reduce((a,q)=>[a[0]+q[0]/e.p.length,a[1]+q[1]/e.p.length],[0,0]);const land=landAt(c[0],c[1]);
     const closed=e.p.length>3&&e.p[0][0]===e.p[e.p.length-1][0]&&e.p[0][1]===e.p[e.p.length-1][1];
     // low walls take their land's colour from the pack (model.json lands.<land>.lowWall), else plain garden stone
     const lw=lwOf(land);if(lw&&(e.k==='RW'||e.k==='WL'))(themed[lw]||(themed[lw]=[])).push(e.p);
     if(e.k==='RW'){if(!lw)stoneW.push(e.p);if(closed&&polyArea(e.p)<400&&!(MLOOK.noPlanter||[]).includes(e.n))planterTops.push(e.p)}
     else if(e.k==='WL'&&land){if(!lw)garden.push(e.p)}
-    else if(e.k==='FN'&&land)rail.push(e.p);
+    else if(e.k==='FN'&&land){const c=RL[Object.keys(RL).find(k=>land.includes(k))];if(c)(railed[c]||(railed[c]=[])).push(e.p);else rail.push(e.p)}
     else if(e.k==='SC'&&e.p.length>3)scrub.push(e.p)}
   addWalls(stoneW,0.85,0.45,0xd9cbb0);for(const c in themed)addWalls(themed[c],1.1,0.6,parseInt(c.slice(1),16));addWalls(garden,1.8,0.35,0xcfc2a6);
   addWalls(rail,1.2,0.06,0x2a302e,{transparent:true,opacity:0.6,depthWrite:false});
+  // a land with its own rail colour (model.json lands.<land>.rail) gets thin railings: two rails on posts
+  for(const c in railed){const col=parseInt(c.slice(1),16);for(const y of [0.55,1.05]){const m=addWalls(railed[c],0.07,0.07,col);if(m)m.position.y=y}
+    const at=[];for(const p of railed[c])for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++)at.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
+    const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05,0.05,1.15,5).translate(0,0.575,0),new THREE.MeshLambertMaterial({color:C(col)}),at.length),mx=new THREE.Matrix4();at.forEach((q,i)=>im.setMatrixAt(i,mx.makeTranslation(q[0]-CX,0,q[1]-CY)));im.instanceMatrix.needsUpdate=true;scene.add(im)}
   const gm=new THREE.MeshLambertMaterial({color:C(0x4f7d3a)});
   for(const p of planterTops){const sh=new THREE.Shape(p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),gm);m.rotation.x=-Math.PI/2;m.position.y=0.86;m.receiveShadow=true;scene.add(m);for(let k=0;k<Math.min(14,polyArea(p)/6);k++){const bb=p.reduce((a,q)=>[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])],[1e9,1e9,-1e9,-1e9]);for(let tries=0;tries<12;tries++){const x=bb[0]+rnd2()*(bb[2]-bb[0]),y=bb[1]+rnd2()*(bb[3]-bb[1]);if(inPoly(x,y,p)){SHRUB.push([x,y,0.86,0.6+rnd2()*0.7]);break}}}}
   for(const p of scrub){const a=polyArea(p),bb=p.reduce((a,q)=>[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])],[1e9,1e9,-1e9,-1e9]);const n=Math.min(60,Math.ceil(a*0.45));for(let k=0;k<n*3&&n>0;k++){const x=bb[0]+rnd2()*(bb[2]-bb[0]),y=bb[1]+rnd2()*(bb[3]-bb[1]);if(inPoly(x,y,p))SHRUB.push([x,y,0,0.7+rnd2()*0.9])}}

@@ -66,6 +66,20 @@ for idx, f in enumerate(blds):
     WORST[0] = max(WORST[0], out); WORST[1] = max(WORST[1], worst_back)
     if out > 0.15 or worst_back > 0.15:
         fails.append('B%03d %s off its OSM ring: %.2f m out, %.2f m back' % (idx, f['n'] or '(unnamed)', out, worst_back))
+# trenches (tracks below ground): no ground lies over the open part, and the covered part has a deck to walk on
+def inp(x, y, r): return sum((r[i - 1][1] > y) != (r[i][1] > y) and x < (r[i - 1][0] - r[i][0]) * (y - r[i][1]) / (r[i - 1][1] - r[i][1]) + r[i][0] for i in range(len(r))) % 2 == 1
+if MODEL.get('trenches'):
+    GT = []
+    for n in g['nodes']:
+        if not n['name'].startswith('G_') or 'mesh' not in n: continue
+        for p in g['meshes'][n['mesh']]['primitives']:
+            P = corners(n, p['attributes']['POSITION']); I = [t[0] for t in read(p['indices'])] if 'indices' in p else list(range(len(P)))
+            GT += [(n['name'], [(P[k][0] + CX, P[k][2] + CY) for k in I[t:t + 3]], max(P[k][1] for k in I[t:t + 3])) for t in range(0, len(I), 3)]
+    for tr in MODEL['trenches']:
+        for a, b in zip(tr['line'], tr['line'][1:]):
+            x, y = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2; over = [(n, z) for n, q, z in GT if inp(x, y, q)]; cov = any(inp(x, y, c) for c in tr.get('cover', []))
+            if cov and not any(z > 0 for _, z in over): fails.append('trench: no deck over its covered part at %d,%d' % (x, y))
+            if not cov and over: fails.append('trench: %s lies over the open part at %d,%d' % (over[0][0], x, y))
 for m in g['meshes']:
     for p in m['primitives']:
         a = g['accessors'][p['indices']] if 'indices' in p else g['accessors'][p['attributes']['POSITION']]

@@ -1692,6 +1692,7 @@ def building(idx, f, ghost):
     elif SP.get(name, {}).get('greatTree'): great_tree(M, ring, SP[name]['greatTree'], no + 1)
     elif SP.get(name, {}).get('steps'):
         top_at = stepped(M, ring, h, SP[name]['steps'], pal, no + 1)
+    elif SP.get(name, {}).get('archHall'): arch_hall(M, ring, SP[name]['archHall'], no + 1)
     elif SP.get(name, {}).get('pavilion'):
         pavilion(M, ring, h, SP[name]['pavilion'], pal)
     else:
@@ -1958,6 +1959,73 @@ def portal(M, name, ring, h, po, pal):
     if po.get('needle'):
         nd = po['needle']; x, y = B(nd[0], nd[1]); needle(M, x, y, h - 1, nd[2], nd[3], hexc(po.get('needleColor', '#3c3a3a')), hexc(po.get('needleBand', '#a88a52'))); ball(M, x, y, nd[2] + .5, po.get('needleBall', .8), hexc(po.get('needleBand', '#a88a52')))
 
+def arch_hall(M, ring, hall, no):
+    """Open-air theatre under one wide arched roof (pack special archHall): lattice arches carry the roof from low piers on both sides,
+    a cloth screen with a scalloped lower edge hangs in the front arch, bench rows face a stage house with nested arches. No solid side walls.
+    at: map x, y of the front's middle; face: the way the front looks (map); half: half the span; foot, top: heights of the arch at its ends and
+    crown; depth: length of the roof; ribs: number of arches; screen: [half width, lower edge, scallop depth, scallops]; cloths: plain
+    [x, z0, z1, width, colour] hangings on the screen; stage: [front, back, from x, to x, height]; bands: [[outer radius, colour], ...]."""
+    fc = hall['face']; L = facing(M, *B(*hall['at']), (fc[0], -fc[1])); c = {k: hexc(v) for k, v in hall['colors'].items()}
+    hs, ft, tp, D = hall['half'], hall['foot'], hall['top'], hall['depth']; rise = tp - ft; Rr = (hs * hs + rise * rise) / (2 * rise); am = math.asin(min(1, hs / Rr))
+    if rise > hs: am = math.pi - am
+    P = lambda t, y, r=0.0: ((Rr - r) * math.sin(t), y, tp - Rr + (Rr - r) * math.cos(t))
+    zx = lambda x, r=0.0: tp - Rr + math.sqrt(max(0, (Rr - r) ** 2 - x * x))   # height of the arch (r below its top) at x
+    M.face([(x, y, .07) for x, y in ring], c['floor'], (0, 0, 1)); G0 = .03   # the floor slab is the building's OSM outline; everything else stands on it
+    for A, Bp in zip(ring, ring[1:] + ring[:1]): M.face([(*A, 0), (*Bp, 0), (*Bp, .07), (*A, .07)], c['floor'], (Bp[1] - A[1], A[0] - Bp[0], 0))
+    n = 24; T = [am * (2 * i / n - 1) for i in range(n + 1)]; rows = max(2, round(D / 6)); th = .35; dp = hall.get('rib', 1.0); over = .7
+    for a, b in zip(T, T[1:]):
+        m = (a + b) / 2; up = (math.sin(m), 0, math.cos(m))
+        for j in range(rows):
+            y0, y1 = -over + (D + 2 * over) * j / rows, -over + (D + 2 * over) * (j + 1) / rows
+            L.face([P(a, y0), P(b, y0), P(b, y1), P(a, y1)], mul(c['roof'], 1.0 if j % 2 else .95), up)
+        L.face([P(a, -over, th), P(b, -over, th), P(b, D + over, th), P(a, D + over, th)], c['under'], tuple(-v for v in up))
+        for y, s in ((-over, -1), (D + over, 1)): L.face([P(a, y), P(b, y), P(b, y, th), P(a, y, th)], c['edge'], (0, s, 0))
+    for t, s in ((-am, -1), (am, 1)): L.face([P(t, -over), P(t, D + over), P(t, D + over, th), P(t, -over, th)], c['edge'], (s, 0, -.3))
+    nr = hall['ribs']
+    for k in range(nr):   # lattice arches: two chords and a zigzag between them
+        y = D * k / (nr - 1); w = .16; first = k in (0, nr - 1); step = 1 if first else 2
+        for r0, r1 in ((th, th + .22), (th + dp - .22, th + dp)):
+            for a, b in zip(T[::step], T[step::step]):
+                m = (a + b) / 2; up = (math.sin(m), 0, math.cos(m))
+                for s in (-1, 1): L.face([P(a, y + s * w, r0), P(b, y + s * w, r0), P(b, y + s * w, r1), P(a, y + s * w, r1)], c['rib'], (0, s, 0))
+                L.face([P(a, y - w, r1), P(b, y - w, r1), P(b, y + w, r1), P(a, y + w, r1)], mul(c['rib'], .8), tuple(-v for v in up))
+        nz = 44 if first else 22
+        for i in range(nz):
+            a, b = am * (2 * i / nz - 1), am * (2 * (i + 1) / nz - 1); r0, r1 = ((th + .2, th + dp - .2) if i % 2 else (th + dp - .2, th + .2)); e = .09 / Rr
+            for s in (-1, 1): L.face([P(a - e, y + s * w * .6, r0), P(a + e, y + s * w * .6, r0), P(b + e, y + s * w * .6, r1), P(b - e, y + s * w * .6, r1)], mul(c['rib'], .92), (0, s, 0))
+        for s in (-1, 1): box(L, s * (hs - .35), y, .75, .6, G0, ft + .15, c['pier'])
+    for i in range(1, 6):   # ties along the roof between the arches
+        x, _, z = P(am * (i / 3 - 1), 0, th + .3); limb(L, (x, 0, z), (x, D, z), .1, .1, mul(c['rib'], .85), 4)
+    if hall.get('screen'):
+        W, zb, sag, ns = hall['screen']; ns_ = ns * 6; low = lambda x: zb + .9 * (x / W) ** 2 - sag * abs(math.sin(math.pi * ns * (x + W) / (2 * W)))
+        X = [W * (2 * i / ns_ - 1) for i in range(ns_ + 1)]; r = th + dp - .1
+        for i, (a, b) in enumerate(zip(X, X[1:])):
+            q = [(a, .35, min(low(a), zx(a, r))), (b, .35, min(low(b), zx(b, r))), (b, .35, zx(b, r)), (a, .35, zx(a, r))]
+            for s in (-1, 1): L.face([(v[0], v[1] + s * .04, v[2]) for v in q], mul(c['screen'], (1.0 if i % 6 else .95) * (1 if s < 0 else .7)), (0, s, 0))
+        for x, z0, z1, w, col in hall.get('cloths', []): box(L, x, .16, w / 2, .05, z0, z1, hexc(col))
+    if hall.get('stage'):
+        y0, y1, x0, x1, hh = hall['stage']
+        box(L, (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2, G0, hh, c['stage'], top=c['stageTop'])
+        for s, q in ((0, (x0, x1, y0, y0 + .4)), (0, (x0, x1, y1 - .4, y1)), (1, (x0, x0 + .4, y0, y1)), (1, (x1 - .4, x1, y0, y1))): box(L, (q[0] + q[1]) / 2, (q[2] + q[3]) / 2, (q[1] - q[0]) / 2, (q[3] - q[2]) / 2, hh, hh + .5, mul(c['stage'], .93))
+        bd = hall['bands']; zf = hall.get('deck', 1.0); inner = hall['curtain'][0]
+        for i, (r1, col) in enumerate(bd):   # nested arches, each a step further back
+            r0 = bd[i + 1][0] if i + 1 < len(bd) else inner; ring_arch(L, (0, y0), (0, -1), r0, r1, 1.9 - i * .4, 0, hexc(col), zf, 18)
+        seg = 14; cu = hexc(hall['curtain'][1])
+        for i in range(seg):
+            a, b = inner * math.cos(math.pi * (1 - i / seg)), inner * math.cos(math.pi * (1 - (i + 1) / seg)); g = lambda x: zf + math.sqrt(max(0, inner * inner - x * x))
+            L.face([(a, y0 - .12, zf), (b, y0 - .12, zf), (b, y0 - .12, g(b)), (a, y0 - .12, g(a))], mul(cu, 1.0 if i % 2 else .8), (0, -1, 0))
+        box(L, 0, y0 - 3, bd[0][0] + 1, 3, G0, zf, c['pier'], top=c['deck'])
+        ys = y0 - 8.5; nb = 0
+        while ys > 5.5 and nb < 14:   # bench rows, bent towards the stage
+            w = min(hs - 4.5, hall.get('bench', 14))
+            for a, b in ((-w, -w / 3 - .7), (-w / 3 + .7, w / 3 - .7), (w / 3 + .7, w)):
+                yb = lambda x: ys - 3.2 * (1 - (x / w) ** 2) + 3.2
+                for z, d_ in ((.55, .25), (1.0, .06)):
+                    q = [(a, yb(a) - (.3 if z > .9 else 0)), (b, yb(b) - (.3 if z > .9 else 0))]
+                    L.face([(q[0][0], q[0][1] - d_, z), (q[1][0], q[1][1] - d_, z), (q[1][0], q[1][1] + d_, z), (q[0][0], q[0][1] + d_, z)], c['bench'], (0, 0, 1))
+                    L.face([(q[0][0], q[0][1] - d_, z - .35), (q[1][0], q[1][1] - d_, z - .35), (q[1][0], q[1][1] - d_, z), (q[0][0], q[0][1] - d_, z)], mul(c['bench'], .8), (0, -1, 0))
+            ys -= 2.4; nb += 1
+
 def skey(f):
     """Key of a building in the pack's heights/special: its name, else its OSM ref, else '@x,y' (first data.txt point)."""
     if f['n']: return f['n']
@@ -2008,10 +2076,78 @@ for idx, f in enumerate(blds):
 
 props()
 
+# ---------- ground opened over a ride track that runs below it (pack trenches)
+def trench_frames(t):
+    """Left and right edge of an open trench along its mapped line: [(left, right, floor height)] in map x, y, a step every 2 m or less."""
+    ln = [t['line'][0]]
+    for p, q in zip(t['line'], t['line'][1:]):
+        n = max(1, math.ceil(math.dist(p[:2], q[:2]) / 2)); ln += [[p[i] + (q[i] - p[i]) * k / n for i in range(3)] for k in range(1, n + 1)]
+    out = []; hw = t['half']
+    for i, p in enumerate(ln):
+        a, b = ln[max(0, i - 1)], ln[min(len(ln) - 1, i + 1)]; L_ = math.dist(a[:2], b[:2]) or 1; n = (-(b[1] - a[1]) / L_, (b[0] - a[0]) / L_)
+        out.append(((p[0] + n[0] * hw, p[1] + n[1] * hw), (p[0] - n[0] * hw, p[1] - n[1] * hw), p[2]))
+    return out
+def trench_cut():
+    """The ground left out over the trenches (map frame), without their covered parts; None when the park has none."""
+    if not MODEL.get('trenches'): return None
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    out = []
+    for t in MODEL['trenches']:
+        fr = trench_frames(t); g_ = unary_union([Polygon([a[0], b[0], b[1], a[1]]).buffer(.01) for a, b in zip(fr, fr[1:])])
+        for c in t.get('cover', []): g_ = g_.difference(Polygon(c).buffer(0))
+        out.append(g_)
+    return unary_union(out)
+CUT = trench_cut()
+def opened(polys):
+    """Ground outlines (map frame) without the trenches."""
+    if CUT is None: return polys
+    from shapely.geometry import Polygon
+    out = []
+    for p in polys:
+        g_ = Polygon(p).buffer(0) if len(p) > 2 else None
+        out += pieces(g_.difference(CUT), 0.3, .05, .02) if g_ is not None and g_.intersects(CUT) else [p]
+    return out
+def trenches():
+    """Walls, floor, coping, a fence and tunnel mouths of the open trenches. line: [x, y, floor height] along the mapped track; half: half the
+    width; cover: map outlines (a mapped bridge) where the ground stays closed and the track runs through a tunnel. Depths and widths are estimates."""
+    from shapely.geometry import Polygon, Point
+    M = Mesh(); P3 = lambda q, z: (*B(*q), z)
+    for t in MODEL.get('trenches', []):
+        fr = trench_frames(t); c = {k: hexc(v) for k, v in t['colors'].items()}; cov = [Polygon(q).buffer(0) for q in t.get('cover', [])]; top = .1; acc = 0
+        for i, (a, b) in enumerate(zip(fr, fr[1:])):
+            mid = Point(sum(q[0] for q in (*a[:2], *b[:2])) / 4, sum(q[1] for q in (*a[:2], *b[:2])) / 4); dark = any(g_.contains(mid) for g_ in cov); k = .35 if dark else 1.0
+            M.face([P3(a[0], a[2]), P3(b[0], b[2]), P3(b[1], b[2]), P3(a[1], a[2])], mul(c['floor'], k), (0, 0, 1))
+            for s in (0, 1):
+                A, Bp = a[s], b[s]; o = (a[1 - s][0] - A[0], a[1 - s][1] - A[1]); iw = B(A[0] + o[0], A[1] + o[1]); w = (iw[0] - B(*A)[0], iw[1] - B(*A)[1], 0); L_ = math.hypot(*o); e = (-o[0] / L_, -o[1] / L_)
+                M.face([P3(A, a[2]), P3(Bp, b[2]), P3(Bp, top), P3(A, top)], mul(c['wall'], k * (1.0 if i % 2 else .95)), w)
+                if dark: continue
+                A2, B2 = (A[0] + e[0] * .35, A[1] + e[1] * .35), (Bp[0] + e[0] * .35, Bp[1] + e[1] * .35)   # coping and its outer face
+                M.face([P3(A, top + .14), P3(Bp, top + .14), P3(B2, top + .14), P3(A2, top + .14)], c['cope'], (0, 0, 1)); M.face([P3(A, top), P3(Bp, top), P3(Bp, top + .14), P3(A, top + .14)], mul(c['cope'], .85), w); M.face([P3(A2, 0), P3(B2, 0), P3(B2, top + .14), P3(A2, top + .14)], mul(c['cope'], .85), (-w[0], -w[1], 0))
+                am, bm_ = B(A[0] + e[0] * .18, A[1] + e[1] * .18), B(Bp[0] + e[0] * .18, Bp[1] + e[1] * .18)   # fence on the coping
+                for z in (.65, 1.15): limb(M, (*am, z), (*bm_, z), .045, .045, c['rail'], 3)
+                if i % 2 == 0: limb(M, (*am, top), (*am, 1.2), .06, .06, c['post'], 4)
+            if dark: M.face([P3(a[0], -.2), P3(b[0], -.2), P3(b[1], -.2), P3(a[1], -.2)], mul(c['wall'], .3), (0, 0, -1))
+        for q in t.get('cover', []):   # tunnel mouths: a beam under the edge of the deck and a fence along it, where the outline crosses the trench
+            from shapely.geometry import LineString
+            band = unary([Polygon([a[0], b[0], b[1], a[1]]).buffer(.01) for a, b in zip(fr, fr[1:])]).buffer(.35)
+            for A, Bp in zip(q, q[1:] + q[:1]):
+                g_ = LineString([A, Bp]).intersection(band)
+                if g_.is_empty or g_.length < 2 * t['half'] * .8 or g_.geom_type != 'LineString': continue
+                p0, p1 = B(*g_.coords[0]), B(*g_.coords[-1]); L_ = math.dist(p0, p1); an = math.atan2(p1[1] - p0[1], p1[0] - p0[0]); m = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
+                box(M, *m, L_ / 2, .22, -.55, .28, c['portal'], an)
+                for z in (.7, 1.2): limb(M, (*p0, z), (*p1, z), .045, .045, c['rail'], 3)
+                for k in range(4): x, y = p0[0] + (p1[0] - p0[0]) * k / 3, p0[1] + (p1[1] - p0[1]) * k / 3; limb(M, (x, y, .2), (x, y, 1.25), .06, .06, c['post'], 4)
+    if MODEL.get('trenches'): M.finish('R_trench', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
+def unary(gs):
+    from shapely.ops import unary_union
+    return unary_union(gs)
+trenches()
+
 # ---------- ground layers (merged per material)
 def flat_polys(name, polys, z, m, uvscale=8.0, c=CG, extrude=0.0, tint=None, edge=None):
     bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); col = bm.loops.layers.color.new('Col'); EDGE = set()
-    for p in polys:
+    for p in (opened(polys) if name != 'G_bridge' else polys):
         p = clean(p)
         if len(p) < 3: continue
         q = ccw([B(*v) for v in p])
@@ -2138,10 +2274,18 @@ for fc in bm.faces:
 me = bpy.data.meshes.new('G_rock'); bm.to_mesh(me); bm.free(); me.materials.append(MATS['rock'])
 ob = bpy.data.objects.new('G_rock', me); CG.objects.link(ob); ob['layer'] = 'rock'
 # bridges: deck with a darker fascia edge
-flat_polys('G_bridge', [f['p'] for f in F if f['k'] == 'BR'], 0.6, MATS['bridge'], 6, extrude=0.4, edge=(0.72, 0.7, 0.68))
+def over_trench(p):
+    from shapely.geometry import Polygon
+    return any(Polygon(c).buffer(0).intersection(Polygon(p).buffer(0)).area > .5 * abs(ring_area(p + p[:1])) for t in MODEL.get('trenches', []) for c in t.get('cover', []))
+flat_polys('G_bridge', [f['p'] for f in F if f['k'] == 'BR' and not over_trench(f['p'])], 0.6, MATS['bridge'], 6, extrude=0.4, edge=(0.72, 0.7, 0.68))
+if MODEL.get('trenches'): flat_polys('G_bridge_flush', opened([f['p'] for f in F if f['k'] == 'BR' and over_trench(f['p'])]), -0.35, MATS['bridge'], 6, extrude=0.45, edge=(0.72, 0.7, 0.68))   # the ground is open under it, so its deck is level with the walk
 
 # ---------- paths: bordered ribbons with round joins (OSM footway centre lines, width estimated)
 PW = MODEL.get('paths', {})
+def affinity_b(g_):
+    """A map-frame shape in Blender's frame."""
+    from shapely.ops import transform
+    return transform(lambda x, y: tuple(zip(*(B(a, b) for a, b in zip(x, y)))), g_)
 def path_net(lines, w, edge, z, name, m, core=None, border=None):
     bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); col = bm.loops.layers.color.new('Col')
     core = hexc(core or PW.get('core', '#f1ebdf')); bord = hexc(border or PW.get('border', '#d8cfbe'))
@@ -2156,7 +2300,9 @@ def path_net(lines, w, edge, z, name, m, core=None, border=None):
         if len(p) >= 2: qs.append(LineString([B(*v) for v in p]))
     # one merged outline per layer: clean junctions and far fewer triangles than a strip per walk
     for hw, zz, k in ((w / 2 + edge, z, kb), (w / 2, z + 0.02, kc)):
-        for ring in pieces(unary_union([q.buffer(hw, 3) for q in qs]), 0.5):
+        net = unary_union([q.buffer(hw, 3) for q in qs])
+        if CUT is not None: net = net.difference(affinity_b(CUT))
+        for ring in pieces(net, 0.5):
             try: FC[bm.faces.new([bm.verts.new((x, y, zz)) for x, y in ccw(ring)])] = k
             except ValueError: pass
     for fc in bm.faces:

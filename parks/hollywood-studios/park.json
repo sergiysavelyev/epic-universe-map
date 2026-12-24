@@ -641,15 +641,15 @@
     215,
     650
    ],
-   "support": "#d9a94a",
+   "support": "#f2c12e",
    "cars": [
-    "#8a5a33",
-    "#b9bec4",
-    "#b9bec4",
-    "#b9bec4",
-    "#8a5a33"
+    "#a8642e",
+    "#f0a83c",
+    "#f0a83c",
+    "#f0a83c",
+    "#a8642e"
    ],
-   "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground]. Peak 50 ft published (Wikipedia, 2026-11); the other heights are estimates that follow the mapped layers, set so crossing tracks stay clear; the track dips under the queue walk where the map has it covered.",
+   "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground]. Peak 50 ft published (Wikipedia, 2026-11); the other heights are estimates that follow the mapped layers, set so crossing tracks stay clear; the track runs in an open trench (model.json trenches) where OpenStreetMap has it one level below ground, and through a short tunnel under the mapped entry bridge.",
    "tracks": [
     {
      "first": [
@@ -724,35 +724,43 @@
       ],
       [
        364,
-       3
+       3.2
       ],
       [
-       382,
-       2
+       376,
+       2.4
       ],
       [
-       395,
-       1.2
+       388,
+       0.7
+      ],
+      [
+       400,
+       -1.2
       ],
       [
        411,
-       0.7
+       -2.9
       ],
       [
-       419,
-       -2.3
+       418,
+       -3.3
       ],
       [
        431,
-       -2.3
+       -3.3
       ],
       [
        440,
-       0.7
+       -2.2
       ],
       [
-       453,
-       1
+       452,
+       0
+      ],
+      [
+       464,
+       1.2
       ],
       [
        500,
