@@ -58,3 +58,19 @@ test('seed: an earlier version\'s planned day becomes a visit once', () => {
   const has = V.add(e, '2026-12-25', 'a');
   assert.equal(V.seed(has, 'a', { date: '2026-12-19' }, '2026-12-10', false).visits.length, 1, 'never over existing visits');
 });
+
+test('a saved day line comes back as it was, with stops marked done since', () => {
+  const row = { k: 1, id: 'a', time: '9:00 AM', short: 'Ride A', col: '#ff9500', kind: 'ride', done: false, meta: 'x', walk: 4, free: 6, min: 20, nofit: false, ended: false, locked: true };
+  const rows = [row, { ...row, k: 2, id: 'b', done: true, locked: false }, { ...row, k: 3, id: 'c', locked: false, nofit: true }, { ...row, k: 4, id: 'd', locked: false, ended: true }];
+  const saved = JSON.parse(JSON.stringify(V.saveLine(rows, { hrs: 'h', close: '9 PM', sum: '4 rides' })));
+  assert.deepEqual([saved.hrs, saved.close, saved.sum], ['h', '9 PM', '4 rides']);
+  assert.deepEqual(V.readLine(saved, {}, String), rows);
+  const r = V.readLine(saved, { a: 600, b: 500, c: 610 }, m => 't' + m);
+  assert.deepEqual([r[0].done, r[0].time, r[0].locked], [true, 't600', false]);
+  assert.equal(r[1].time, '9:00 AM', 'a stop saved as done keeps its time');
+  assert.equal(r[2].done, false, 'a stop that does not fit is never shown as done');
+  // lines saved by build 215 and earlier: no ids, free time or marks
+  assert.deepEqual(V.readLine({ l: [{ t: '8 AM', n: 'S', c: '#1', k: 'start', d: 0, m: '', w: 0, min: 0, s: 0 }] }, { a: 1 }, String)[0],
+    { k: 0, id: undefined, time: '8 AM', short: 'S', col: '#1', kind: 'start', done: false, meta: '', walk: 0, free: 0, min: 30, nofit: false, ended: false, locked: false });
+  assert.deepEqual(V.readLine(null), []);
+});

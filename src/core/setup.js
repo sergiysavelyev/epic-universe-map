@@ -158,6 +158,25 @@ const PLANSETUP = (function () {
     return saved.single === true ? ok : [];
   }
 
+  /* Who is in the group (shortest rider, access needs) is the same in every park, but each pack has its own height steps and
+   * needs. group = { riderIn, needs } as last set by the visitor in any park.
+   * groupFor: that group in this pack's terms. A height between two steps takes the lower one, so no ride is promised that
+   * the shortest rider may be too small for. */
+  function groupFor(pack, group) {
+    const g = group || {}, hs = (pack.riderHeights || []).map(h => h.in).filter(h => h !== null).sort((a, b) => b - a);
+    const h = Number.isFinite(g.riderIn) ? hs.find(x => x <= g.riderIn) : undefined;
+    return { riderIn: h === undefined ? null : h, needs: normalizeNeeds(pack, g.needs) };
+  }
+  // The group after this park's setup was saved. It changes only where the visitor changed it, so a height or need that
+  // this pack can only show roughly (or not at all) is not lost for the other parks.
+  function groupNext(pack, group, setup) {
+    const g = { riderIn: group && Number.isFinite(group.riderIn) ? group.riderIn : null, needs: group && Array.isArray(group.needs) ? group.needs.slice() : [] };
+    const here = groupFor(pack, g), known = new Set((pack.needs || []).map(n => n.id)), needs = setup.needs || [];
+    if (setup.riderIn !== here.riderIn) g.riderIn = setup.riderIn;
+    if (needs.slice().sort().join() !== here.needs.slice().sort().join()) g.needs = g.needs.filter(n => !known.has(n)).concat(needs);
+    return g;
+  }
+
   // Validate a saved setup against the pack: drop unknown ids, fall back to defaults.
   // Returns { setup, fresh } where fresh means nothing usable was saved (show the picker).
   function normalize(pack, saved) {
@@ -615,6 +634,6 @@ const PLANSETUP = (function () {
   }
 
   return { VERSION, inExtra, runs, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
-    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
+    places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, groupFor, groupNext, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

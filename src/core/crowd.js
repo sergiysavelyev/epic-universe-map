@@ -49,6 +49,11 @@ const PARKCROWD = (function () {
   /* Estimate a date's crowd.
    * model: the park pack's crowdModel; sig: { hoursMin?, rain?: { pop, thunder } } (both optional)
    * Returns { level 1-10, score, word, reasons: [text] } (reasons: the biggest effects, largest first) */
+  // Before a park is picked: the average of the parks' own estimates for the date, the same whichever park is open.
+  function overall(models, date) {
+    const l = (models || []).map(m => estimate(m, date).level); if (!l.length) return null;
+    const level = Math.round(l.reduce((a, b) => a + b, 0) / l.length); return { level, word: word(level) };
+  }
   function estimate(model, date, sig) {
     const M = model || {}, y = +date.slice(0, 4), w = dow(date), parts = [];
     const add = (v, text) => { if (v) parts.push({ v, text }); };
@@ -102,6 +107,6 @@ const PARKCROWD = (function () {
     return { pop: Math.round(ps.reduce((s, p) => s + (p.pop || 0), 0) / ps.length), thunder: ps.filter(p => p.thunder && p.pop >= 40).length >= 2 };
   }
 
-  return { VERSION, usHolidays, easter, nthDow, estimate, word, live, rainFor };
+  return { overall, VERSION, usHolidays, easter, nthDow, estimate, word, live, rainFor };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKCROWD;

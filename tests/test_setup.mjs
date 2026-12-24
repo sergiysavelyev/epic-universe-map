@@ -451,3 +451,15 @@ test('extra hours listed as named events: only their own name counts, another ev
   h = P.hoursFor(pk, '2026-12-22', day.concat(e('TICKETED_EVENT', '20:00', '22:00', 'Extended Evening')), on); assert.deepEqual([h.close, h.used[1].label, h.used[1].ticketed], [1320, 'Evening hours', false]);
   h = P.hoursFor(pk, '2026-12-22', [], on); assert.equal(h.close, 1320);
 });
+
+test('the group goes along to a park with other height steps and needs, and nothing is lost', () => {
+  const A = { riderHeights: [{ in: null }, { in: 40 }, { in: 34 }, { in: 0 }], needs: [{ id: 'chair' }, { id: 'dry' }] };
+  const B = { riderHeights: [{ in: null }, { in: 38 }, { in: 0 }], needs: [{ id: 'dry' }] };
+  const g = P.groupNext(A, null, { riderIn: 40, needs: ['chair', 'dry'] });
+  assert.deepEqual(g, { riderIn: 40, needs: ['chair', 'dry'] });
+  assert.deepEqual(P.groupFor(B, g), { riderIn: 38, needs: ['dry'] }, 'the lower step, never a taller one');
+  assert.deepEqual(P.groupFor(A, { riderIn: 38 }), { riderIn: 34, needs: [] });
+  assert.deepEqual(P.groupNext(B, g, { riderIn: 38, needs: ['dry'] }), g, 'saving an untouched setup in B keeps the exact answer');
+  assert.deepEqual(P.groupNext(B, g, { riderIn: null, needs: [] }), { riderIn: null, needs: ['chair'] }, 'a change in B counts, for what B asks about');
+  assert.deepEqual(P.groupFor(A, null), { riderIn: null, needs: [] });
+});

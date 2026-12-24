@@ -89,6 +89,23 @@ const PARKVISITS = (function () {
     return s;
   }
 
-  return { VERSION, isDate, normalize, add, update, remove, find, on, upcoming, past, current, monthGrid, addMonths, daysBetween, seed };
+  /* A day's line as Home last drew it, kept so that Home can show it while another park's page is open.
+   * rows = [{ k, id, time, short, col, kind, done, meta, walk, free, min, nofit, ended, locked }], head = { hrs, close, sum }. */
+  function saveLine(rows, head) {
+    return Object.assign({ v: 2 }, head, { l: (rows || []).map(x => Object.assign(
+      { t: x.time, n: x.short, c: x.col, k: x.kind, d: x.done ? 1 : 0, m: x.meta, w: x.walk || 0, f: x.free || 0, min: x.min || 0, s: x.k, id: x.id },
+      x.nofit ? { x: 1 } : x.ended ? { x: 2 } : {}, x.locked ? { lk: 1 } : {})) });
+  }
+  // The rows back again. done = { stopId: minute } as saved for that visit: a stop marked done since then shows as done.
+  function readLine(line, done, fmt) {
+    const dn = done || {};
+    return ((line && line.l) || []).map(o => {
+      const at = o.id !== undefined ? dn[o.id] : undefined, now = Number.isFinite(at) && !o.x;
+      return { k: o.s, id: o.id, time: now && !o.d && fmt ? fmt(at) : String(o.t), short: String(o.n), col: o.c, kind: o.k, done: !!o.d || now, meta: String(o.m || ''),
+        walk: o.w || 0, free: o.f || 0, min: o.min || 30, nofit: o.x === 1, ended: o.x === 2, locked: !!o.lk && !now };
+    });
+  }
+
+  return { saveLine, readLine, VERSION, isDate, normalize, add, update, remove, find, on, upcoming, past, current, monthGrid, addMonths, daysBetween, seed };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKVISITS;
