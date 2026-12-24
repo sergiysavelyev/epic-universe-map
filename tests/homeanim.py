@@ -19,6 +19,7 @@ PICK="""d=>{document.querySelector('#hWeek [data-day="'+d+'"]').click();
   return {far:!!document.querySelector('#hVis [data-far]'),n:li.length,stops:li.filter(x=>x.querySelector('.pill')).length,
     fade:li.map(e=>{const a=an(e,'tlIn');return a?a.effect.getTiming().delay:null}),
     grow:li.map(e=>{const a=an(e.querySelector('.pill')||e.querySelector('i'),'tlGrow');return a?a.effect.getTiming().delay:null}),
+    gaps:li.filter(x=>x.matches('.gap')).map(x=>x.textContent.trim()+'|'+x.style.height),
     last:li.length?+getComputedStyle(li[li.length-1]).opacity:1}}"""
 def built(a):
     f=a['fade'];return a['stops']>=5 and None not in f and None not in a['grow'] and f==sorted(f) and f[-1]-f[0]>600 and a['last']<.1
@@ -39,11 +40,15 @@ async def run(b,vp,scheme,motion='no-preference'):
         await pg.click('#hVis .vgo');await ready(page);await pg.evaluate("document.getElementById('lyHome').click()");await pg.wait_for_timeout(1800)
     await pg.goto(BASE+HS+'.html');await ready(HS)
     await pick('2026-12-29');await go(AK)          # opens the other park once, so both days have a saved line
+    seen={}
     for here in (AK,HS):
         if here==HS: await pick('2026-12-28');await go(HS)
         own,other=(('2026-12-29',AK),('2026-12-28',HS)) if here==AK else (('2026-12-28',HS),('2026-12-29',AK))
         for d,p in (other,own,other):             # the page's own day is open already, so start with the other one
             a=await pick(d);nm=f'on the {here} page, {p}'
+            # the walk and free time between stops read the same on both parks' pages
+            if p in seen: check(a['gaps']==seen[p],f"{w} {nm}: same walks and free time as before ({[g for g in a['gaps'] if g[0]!='|'][:4]})")
+            seen[p]=a['gaps'];check(any(' min|' in g for g in a['gaps']),f'{w} {nm}: walking minutes show')
             check(a['far']==(p!=here) and a['stops']>=5,f"{w} {nm}: the day shows ({a['stops']} stops, saved line {a['far']})")
             if motion=='reduce': check(not any(x is not None for x in a['fade']+a['grow']),f'{w} {nm}: stays still with reduced motion');continue
             check(built(a),f"{w} {nm}: the line builds top to bottom (delays {a['fade'][:3]}..{a['fade'][-1:]}, last row {a['last']})")
