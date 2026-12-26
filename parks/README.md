@@ -8,7 +8,7 @@ Every park is a folder here; the app, the planner and the 3D generator hold noth
 2. **Pack.** `park.json` (hours, lands, hotels and their early or late hours, arrival, line-skip products, crowd weights, live feed id), `attractions.json`, `dining.json`, `stops.json` (where each stop is) and `steps.json` (its texts). Look up everything that changes and note the source and date.
 3. **Walks.** `cd src && python3 route.py --park=<id>` writes `legs.json`, the default walks on the mapped paths.
 4. **3D model.** `model.json` (heights, colours, roof styles), then `./build.sh model <id>`. No logos, signs, characters or artwork.
-5. `./build.sh`, `python3 tests/model.py parks/<id>`, `python3 tests/placement.py parks/<id>` (roofs and fronts line up with the mapped walls), `node --test tests/test_*.mjs`, and browser tests like `tests/animalkingdom.py` and `tests/twoparks.py`.
+5. `./build.sh`, `python3 tests/model.py parks/<id>`, `python3 tests/placement.py parks/<id>` (roofs and fronts line up with the mapped walls), `python3 tests/clean3d.py parks/<id>` (no flickering faces, posts on walkways or misplaced doors), `node --test tests/test_*.mjs`, and browser tests like `tests/animalkingdom.py` and `tests/twoparks.py`.
 
 ## Fields worth knowing
 

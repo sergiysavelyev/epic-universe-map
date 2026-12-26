@@ -966,7 +966,7 @@
         679,
         6.2
       ],
-      "capColor": "#d8443a",
+      "capColor": "#cf7038",
       "dotColor": "#f7f2e8",
       "stemColor": "#efe2c6",
       "nightWash": "#ffc070",
@@ -2512,7 +2512,7 @@
     "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
     "width": 3.6,
     "edge": 0.45,
-    "core": "#f3efe7",
+    "core": "#e8e1d3",
     "border": "#d3c8b4"
   },
   "rocks": {

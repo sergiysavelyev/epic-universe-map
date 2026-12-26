@@ -141,5 +141,5 @@ for d in sorted(os.listdir('../parks')):
     f=os.path.join('../parks',d,'park.json')
     if os.path.isfile(f) and has_map(os.path.join('../parks',d)): q=json.load(open(f,encoding='utf-8'));PAGES[q['id']]=page_of(q)['html']
 out=out.replace('__PAGES__',json.dumps(PAGES,separators=(',',':'))).replace('__PARK_ID__',PACK['id']).replace('__PARK_SHORT__',PACK.get('shortName',PACK['name'])).replace('__PARK_NAME__',PACK['name']).replace('__PARK_MODEL__',page_of(PACK)['model'])
-open(OUT,'w',encoding='utf-8').write(out)
+open(OUT,'w',encoding='utf-8',newline='\n').write(out)   # the same bytes on Windows as on the build server
 print('built',len(out))

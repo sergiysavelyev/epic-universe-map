@@ -1,5 +1,5 @@
 # Window atlas for the 3D model: original, procedurally drawn, generic window designs (no signs, text,
-# logos or characters). 1024 x 1024 px, a 4 x 4 grid of 256 px cells; gen.py maps each window quad onto
+# logos or characters). 1024 x 1024 px, a 4 x 4 grid of 256 px cells, the last one split in four small doors (16 to 19); gen.py maps each window quad onto
 # one cell (CELLS below must match the cell numbers used in the park's model.json).
 # Each design is drawn at its real proportions, then fitted into its square cell (the quad restores them).
 from PIL import Image, ImageDraw, ImageFilter
@@ -169,9 +169,44 @@ def door():
     d.rectangle([0, 312, 220, 320], fill=(96, 92, 86))
     return im
 
+def glass_door():
+    # 2.4 x 2.7 m glazed double door with a fanlight and pull handles
+    W, H = 240, 270; im = Image.new('RGB', (W, H), (92, 88, 82)); d = ImageDraw.Draw(im)
+    glass(d, (12, 10, 228, 56), tint=(56, 72, 90), sky=(150, 176, 196), bars=(2, 1), frame=(92, 88, 82), fw=8)
+    for x0, x1 in ((12, 117), (123, 228)): glass(d, (x0, 68, x1, 262), tint=(58, 70, 80), sky=(156, 178, 190), frame=(92, 88, 82), fw=10); d.rectangle([x0 + 6, 236, x1 - 6, 258], fill=(112, 108, 100))
+    for x in (106, 129): d.rectangle([x, 140, x + 5, 190], fill=(214, 210, 200))
+    return im
+
+def timber_door():
+    # 2.2 x 2.7 m panelled timber double door in a plain timber frame
+    W, H = 220, 270; im = Image.new('RGB', (W, H), (84, 58, 38)); d = ImageDraw.Draw(im)
+    for x0, x1 in ((14, 107), (113, 206)):
+        d.rectangle([x0, 14, x1, 266], fill=(126, 86, 54), outline=(66, 44, 28), width=4)
+        for y0, y1 in ((28, 108), (122, 186), (200, 252)): d.rectangle([x0 + 14, y0, x1 - 14, y1], fill=(106, 71, 44), outline=(72, 48, 30), width=4)
+        glass(d, (x0 + 16, 30, x1 - 16, 106), tint=(50, 54, 56), sky=(126, 138, 140), bars=(2, 2), frame=(92, 62, 40), fw=5)
+    for x in (96, 118): d.rectangle([x, 146, x + 6, 170], fill=(196, 170, 110))
+    return im
+
+def steel_door():
+    # 1.3 x 2.3 m plain service door
+    W, H = 130, 230; im = Image.new('RGB', (W, H), (104, 106, 106)); d = ImageDraw.Draw(im)
+    d.rectangle([9, 9, 121, 230], fill=(142, 146, 146)); d.rectangle([9, 9, 121, 14], fill=(86, 88, 90)); d.rectangle([14, 200, 116, 226], fill=(166, 168, 168))
+    d.rectangle([98, 116, 112, 122], fill=(60, 62, 64)); d.line([(9, 14), (9, 230)], fill=(86, 88, 90), width=3)
+    return im
+
+def display():
+    # 3.2 x 3.2 m shop window without a door: transom and three panes above a panelled stall riser
+    W, H = 320, 320; im = Image.new('RGB', (W, H), (70, 66, 62)); d = ImageDraw.Draw(im)
+    glass(d, (14, 14, 306, 80), tint=(56, 72, 90), sky=(150, 176, 196), bars=(4, 1), frame=(70, 66, 62), fw=8)
+    glass(d, (14, 92, 306, 266), tint=(70, 76, 80), sky=(170, 186, 196), bars=(3, 1), frame=(70, 66, 62), fw=8)
+    for k in range(3): d.rectangle([24 + k * 98, 226, 96 + k * 98, 258], fill=(150, 128, 96)); d.rectangle([20 + k * 98, 276, 100 + k * 98, 308], fill=(90, 84, 78))
+    return im
+
 CELLS = {0: paris((112, 138, 120)), 1: paris((128, 74, 68)), 2: paris((92, 112, 132), balcony=True), 3: paris((226, 216, 196)),
          4: hotel(), 5: strip(), 6: celestial(), 7: shop(), 8: berk(), 9: gothic(), 10: square(), 11: ribbon(),
          12: mullion(), 13: balcony(), 14: door()}
 for k, im in CELLS.items(): cell(k, im)
+# four small designs share the last cell (gen.py cells 16 to 19), 128 px each
+for k, im in enumerate((glass_door(), timber_door(), steel_door(), display())): atlas.paste(im.resize((128, 128), Image.LANCZOS), (768 + 128 * (k % 2), 768 + 128 * (k // 2)))
 atlas.save('tex/windows.jpg', quality=88)
-print('window atlas: %d designs' % len(CELLS))
+print('window atlas: %d designs' % (len(CELLS) + 4))

@@ -50,6 +50,9 @@ def hexc(h):
     h = h.lstrip('#'); return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
 def mul(c, k): return (c[0] * k, c[1] * k, c[2] * k)
 def mix(a, b, t): return tuple(a[i] * (1 - t) + b[i] * t for i in range(3))
+def soft(c, top=0.8):
+    """A pale roof kept below white: a big flat deck in full sun would glare and lose its edges."""
+    k = max(c); return c if k <= top else tuple(v * top / k for v in c)
 
 # ---------- materials
 MATS = {}
@@ -142,7 +145,7 @@ class Mesh:
     """bmesh with a per-face colour: faces are added with a colour, loop colours are filled at the end,
     darkened a little toward the ground (contact shading)."""
     def __init__(self):
-        self.bm = bmesh.new(); self.col = {}; self.uv = {}; self.mat = 0   # material slot for faces added without one
+        self.bm = bmesh.new(); self.id = self.bm.faces.layers.int.new('id'); self.col = []; self.uv = {}; self.mat = 0   # material slot for faces added without one
     def face(self, vs, c, want=None, uv=None, mat=None):
         bm = self.bm
         if len(vs) < 3: return None   # a roof level that has shrunk to a line
@@ -153,23 +156,31 @@ class Mesh:
                 vs = vs[::-1]; uv = uv[::-1] if uv else uv
         try: f = bm.faces.new([bm.verts.new(v) for v in vs])
         except ValueError: return None
-        f.smooth = False; f.material_index = self.mat if mat is None else mat; self.col[f] = c
-        if uv: self.uv[f] = uv
+        f.smooth = False; f.material_index = self.mat if mat is None else mat; f[self.id] = len(self.col); self.col.append(c)   # by number: a face can change while faces are joined
+        if uv: self.uv[f[self.id]] = uv
         return f
+    def join(self):
+        """Neighbouring faces in one plane and one colour become one face: the same picture from fewer triangles."""
+        bm = self.bm; bm.normal_update(); I = self.id
+        same = lambda a, b: a.material_index == b.material_index and a[I] not in self.uv and b[I] not in self.uv and a.normal.dot(b.normal) > .99999 and max(abs(p - q) for p, q in zip(self.col[a[I]], self.col[b[I]])) < .004
+        ed = [e for e in bm.edges if len(e.link_faces) == 2 and same(*e.link_faces)]; es = set(ed)
+        for e in bm.edges: e.smooth = e in es
+        if ed: bmesh.ops.dissolve_limit(bm, angle_limit=.002, use_dissolve_boundaries=False, verts=list({v for e in ed for v in e.verts}), edges=ed, delimit={'SHARP', 'MATERIAL'})
     def finish(self, name, mats, props=None, col=None, ao=True, uvs=0):
         bm = self.bm
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
+        if not uvs: self.join()
         cl = bm.loops.layers.color.new('Col'); ul = bm.loops.layers.uv.new('UVMap') if (uvs or self.uv) else None
         for f in bm.faces:
-            c = self.col.get(f, (1, 1, 1))
+            c = self.col[f[self.id]]; uv = self.uv.get(f[self.id])
             for lp in f.loops:
                 z = lp.vert.co.z; k = (0.74 + 0.26 * min(1.0, max(0.0, z) / 3.0)) if ao else 1.0
                 lp[cl] = (c[0] * k, c[1] * k, c[2] * k, 1.0)
-            if f in self.uv:
-                for lp, t in zip(f.loops, self.uv[f]): lp[ul].uv = t
+            if uv:
+                for lp, t in zip(f.loops, uv): lp[ul].uv = t
             elif ul and uvs:
                 for lp in f.loops: lp[ul].uv = ((lp.vert.co.x + lp.vert.co.y * 0.3) / uvs, (lp.vert.co.z + lp.vert.co.y * 0.7) / uvs)
-        me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+        bm.faces.layers.int.remove(self.id); me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
         if me.color_attributes:
             me.color_attributes.active_color = me.color_attributes[0]; me.color_attributes.render_color_index = 0
         for m in mats: me.materials.append(m)
@@ -177,6 +188,7 @@ class Mesh:
         for k, v in (props or {}).items(): ob[k] = v
         return ob
 
+DOORS = {'on': False, 'plan': [], 'walk': None}   # doors of the building being drawn (plan_doors) and the walkway points
 # ---------- facade: one wall edge, split into rows, with recessed openings (glass back + 4 reveals)
 def wall(M, A, Bp, z0, z1, ops, rows):
     """A,Bp: edge ends (outward normal = right of A->B for a CCW ring). ops: (u0,u1,za,zb,depth,colour).
@@ -209,8 +221,11 @@ def wall(M, A, Bp, z0, z1, ops, rows):
         M.face([P(u1, za), P(u1, za, dp), P(u1, zb, dp), P(u1, zb)], mul(rv, 0.85), (-dx, -dy, 0))
 
 def cell_uv(k):
-    """UVs (bottom-left, bottom-right, top-right, top-left) of atlas cell k in the 4 x 4 window atlas."""
-    e = 0.004; cx, cy = k % 4, k // 4
+    """UVs (bottom-left, bottom-right, top-right, top-left) of atlas cell k in the 4 x 4 window atlas; 16 to 19 are the four
+    quarters of its last cell (doors and the shop window, see windows.py)."""
+    e = 0.004
+    if k > 15: a, b = (6 + k % 2) / 8, (6 + (k - 16) // 2) / 8; return [(u, 1 - v) for u, v in ((a + e, b + .125 - e), (a + .125 - e, b + .125 - e), (a + .125 - e, b + e), (a + e, b + e))]
+    cx, cy = k % 4, k // 4
     u0, u1 = cx / 4 + e, (cx + 1) / 4 - e; v1, v0 = 1 - cy / 4 - e, 1 - (cy + 1) / 4 + e
     return [(u0, v0), (u1, v0), (u1, v1), (u0, v1)]
 
@@ -256,7 +271,7 @@ def windows_for(L, h, fac, floors, seed):
     the ground floor can be shopfronts, one floor can use its own design (a balcony row), and tall
     buildings can have vertical glass bays every few bays."""
     wins = []; r = random.Random(seed); cells = fac['cells']
-    top = h - ST['coping'] - 0.5; pl = fac.get('plinth', ST['plinth']); dr = fac.get('door')
+    top = h - ST['coping'] - 0.5; pl = fac.get('plinth', ST['plinth'])
     for (k, z, fh) in floors:
         if k == 0 and fac.get('shop'):
             w, wh, bay, cl, z0 = 3.2, 3.2, max(fac['bay'], 4.2), [7], pl + 0.05
@@ -275,18 +290,30 @@ def windows_for(L, h, fac, floors, seed):
                 if k == 1:   # one tall glass bay from the first floor up
                     sw = strip['w']; wins.append((c - sw / 2, c + sw / 2, z0, top - 0.3, strip['cell']))
                 continue
-            if k == 0 and dr and L >= dr.get('minL', 7) and i == n // 2:
-                # one door in the middle of the ground floor of each long wall (generic design, spot illustrative)
-                wins.append((c - dr['w'] / 2, c + dr['w'] / 2, 0.02, min(dr['h'], top), dr['cell'])); continue
             wins.append((c - w / 2, c + w / 2, z0, z1, cl[r.randrange(len(cl))] if len(cl) > 1 else cl[0]))
     return wins
 
-def add_windows(M, A, Bp, wins):
+def add_windows(M, A, Bp, wins, z0=0.0):
     """Flat window quads 5 cm in front of the wall, textured from the atlas (frames, bars, shutters,
-    reveal shadow and glass reflection are painted, which costs one quad per window)."""
+    reveal shadow and glass reflection are painted, which costs one quad per window). Shop windows go only where guests
+    walk past, a door takes the place of the window behind it, and a wall nobody walks past keeps fewer windows."""
     L = math.dist(A, Bp)
     dx, dy = (Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L; o = (dy, -dx)
     def P(u, z): return (A[0] + dx * u + o[0] * 0.05, A[1] + dy * u + o[1] * 0.05, z)
+    if z0 > 0: wins = [w for w in wins if w[2] > z0 + 0.3]   # a block that rises out of a roof: nothing below it
+    elif DOORS['on']:
+        at = lambda u: (A[0] + dx * u, A[1] + dy * u); seen = [walk_near(at(L * t), o) is not None for t in ((.5,) if L < 4 else (.15, .5, .85))]; keep = []
+        gaps = [(u - d['w'] / 2 - .15, u + d['w'] / 2 + .15) for d in DOORS['plan'] for u in [(d['at'][0] - A[0]) * dx + (d['at'][1] - A[1]) * dy] if abs((d['at'][0] - A[0]) * o[0] + (d['at'][1] - A[1]) * o[1]) < .2 and d['n'][0] * o[0] + d['n'][1] * o[1] > .9 and -d['w'] < u < L + d['w']]
+        low = sorted({w[0] for w in wins if w[2] < 3})
+        for w in wins:
+            if w[2] < 3:
+                if any(w[0] < b_ and w[1] > a_ for a_, b_ in gaps): continue
+                if w[4] == 7:
+                    if walk_near(at((w[0] + w[1]) / 2), o) is None: continue
+                    w = (*w[:4], 19)
+                elif not any(seen) and low.index(w[0]) % 2: continue
+            keep.append(w)
+        wins = keep
     for (u0, u1, z0, z1, k) in wins:
         M.face([P(u0, z0), P(u1, z0), P(u1, z1), P(u0, z1)], (1, 1, 1), (o[0], o[1], 0), cell_uv(k), 1)
 
@@ -323,7 +350,7 @@ def prism_walls(M, ring, z0, z1, pal, show, bands=True, seed=0, front=None):
                 wall(M, A, Bp, z0, z1, [], rows)
                 if front[2] and L > 2.0: merlons(M, A, Bp, z1, tc)
                 M.mat = 0
-                if fac.get('cells') and L > 1.5: add_windows(M, A, Bp, windows_for(L, z1, fac, floors, seed * 1000 + i))
+                if fac.get('cells') and L > 1.5: add_windows(M, A, Bp, windows_for(L, z1, fac, floors, seed * 1000 + i), z0)
             else:
                 wall(M, A, Bp, z0, z1, openings(L, z1, pal, True) if L > 1.5 else [], rows_box)
             continue
@@ -335,11 +362,11 @@ def prism_walls(M, ring, z0, z1, pal, show, bands=True, seed=0, front=None):
                 a, b = ((A[0] + (Bp[0] - A[0]) * t, A[1] + (Bp[1] - A[1]) * t) for t in (j / k, (j + 1) / k))
                 c = r.choice([q for q in houses['walls'] if q != last] or houses['walls']); last = c; hc = hexc(c)
                 wall(M, a, b, z0, z1, [(0, 0.12, ST['plinth'], z1 - 0.5, 0.1, mul(hc, 0.6))] if j else [], wall_rows(z0, z1, hc, bc, tc, fac, floors, bands))
-                f2 = dict(fac, cells=[r.choice(fac['cells'])]); add_windows(M, a, b, windows_for(L / k, z1, f2, floors, seed * 1000 + i * 20 + j))
+                f2 = dict(fac, cells=[r.choice(fac['cells'])]); add_windows(M, a, b, windows_for(L / k, z1, f2, floors, seed * 1000 + i * 20 + j), z0)
             continue
         ops = openings(L, z1, pal, show and not windowed) if L > 1.5 else []
         wall(M, A, Bp, z0, z1, ops, rows)
-        if windowed and L > 1.5: add_windows(M, A, Bp, windows_for(L, z1, fac, floors, seed * 1000 + i))
+        if windowed and L > 1.5: add_windows(M, A, Bp, windows_for(L, z1, fac, floors, seed * 1000 + i), z0)
 
 # ---------- buildings
 HT = MODEL['heights']; GH = MODEL['ghost']; LP = MODEL['lands']; SP = MODEL.get('special', {})
@@ -403,6 +430,7 @@ def roof(M, ring, h, style, a, pal, conv):
                 tmp.free(); STATS[style] = STATS.get(style, 0) + 1; return h + dp
         except Exception as e: ERR.append(repr(e))
         tmp.free()
+    rc = soft(rc)
     # flat roof: parapet ring (coping colour), inner parapet walls, roof deck lowered behind it
     tmp = bmesh.new(); vs = [tmp.verts.new((x, y, h)) for x, y in ring]
     try:
@@ -782,7 +810,7 @@ def arch_gate(M, ring, h, ar, pal):
             for vv in (-hw - 1.1, hw + 1.1):
                 x, y, _ = P(uu + sg * 0.18, vv, 0); box(M, x, y, 0.2, 0.45, 1.0, zc - 0.6, mul(st, 1.06), ang=math.atan2(u[1], u[0]))
     for vv in (-hw, hw):   # passage side walls up to the springing
-        M.face([P(u0, vv, 0.02), P(u1, vv, 0.02), P(u1, vv, spring), P(u0, vv, spring)], mul(st, 0.78), None)
+        w_ = vv - math.copysign(.03, vv); M.face([P(u0, w_, 0.02), P(u1, w_, 0.02), P(u1, w_, spring), P(u0, w_, spring)], mul(st, 0.78), None)
 
 def pavilion(M, ring, h, pv, pal):
     """Glass pavilion (pack special pavilion): glass walls between slim mullions, a column at each corner and a stone
@@ -863,7 +891,7 @@ def stepped(M, ring, h, st, pal, seed):
                 wins = [w for w in wins if w[1] <= u0 - 0.1 or w[0] >= u1 + 0.1]
                 k = max(1, round((u1 - u0) / 2.6)); top = z - ST['coping'] - 0.4; m = max(1, round((top - 5.2) / 7.0))
                 glass += [(u0 + (u1 - u0) * a / k, u0 + (u1 - u0) * (a + 1) / k, 5.2 + (top - 5.2) * b / m, 5.2 + (top - 5.2) * (b + 1) / m, pal.get('bayCell', 5)) for a in range(k) for b in range(m)]
-            add_windows(M, A, Bp, wins + glass)
+            add_windows(M, A, Bp, wins + glass, z0)
         roof(M, q, z, 'flat', area(q), rp, 1.0)
     def at(q):
         z = h
@@ -1166,7 +1194,8 @@ def set_back(M, ring, h, fr, pal, idx):
         else: z = h if box_.distance(Point(mid)) < .3 else top; wall(M, A, Bp, 0, z, openings(L, z, pal, True) if L > 1.5 else [], plain(0, z))
     for i in range(len(bx)):   # the box walls that rise behind the strip
         A, Bp = bx[i], bx[(i + 1) % len(bx)]; mid = Point((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2)
-        if outer.distance(mid) > .3 or outer.distance(Point(A)) > .3 or outer.distance(Point(Bp)) > .3: wall(M, A, Bp, top - .5, h, [], plain(top - .5, h))
+        if outer.distance(mid) > .3 or outer.distance(Point(A)) > .3 or outer.distance(Point(Bp)) > .3:   # 4 cm back, so a stretch that follows an outer wall never flickers against it
+            L = math.dist(A, Bp); ix, iy = -(Bp[1] - A[1]) / L * .04, (Bp[0] - A[0]) / L * .04; wall(M, (A[0] + ix, A[1] + iy), (Bp[0] + ix, Bp[1] + iy), top - .5, h, [], plain(top - .5, h))
     rc = hexc(fr.get('roof', pal['roof']))
     for g in getattr(low, 'geoms', [low]):
         if g.area < 1 or g.geom_type != 'Polygon': continue
@@ -1216,6 +1245,7 @@ def bow_roof(M, x, y, z, w, d, rise, t, col, edge, seg=6):
         for sg in (-1, 1): M.face([(a, y + sg * d / 2, za), (b, y + sg * d / 2, zb), (b, y + sg * d / 2, zb + t), (a, y + sg * d / 2, za + t)], edge, (0, sg, 0))
     for i in (0, seg): a, za = f(i); M.face([(a, y - d / 2, za), (a, y + d / 2, za), (a, y + d / 2, za + t), (a, y - d / 2, za + t)], mul(edge, .85), (1 if i else -1, 0, 0))
 
+PAINT = [0]
 def part(M, q):
     """One part of a set piece. Every length in metres, in the piece's own frame (see Local); colours are hex."""
     k, *a = q; c = lambda v: [hexc(x) for x in v] if isinstance(v, list) else hexc(v); g = lambda i, d: a[i] if len(a) > i else d
@@ -1294,9 +1324,10 @@ def part(M, q):
             M.face([(X(i), yf, zf), (X(i + 1), yf, zf), (m, yf - .15, zf - d)], mul(t, .85), (0, -1, .1))
             M.face([(X(i), yb, zb - .12), (X(i + 1), yb, zb - .12), (X(i + 1), yf, zf - .12), (X(i), yf, zf - .12)], mul(col, .5), (0, 0, -1))
     elif k == 'paint':                                                                                           # [[x, z]...], y, width, colour: painted ribbon on a wall, straight pieces
-        for (xa, za), (xb, zb) in zip(a[0], a[0][1:]):
-            L = math.hypot(xb - xa, zb - za) or 1; u, w = (xb - xa) / L * a[2] * .2, (zb - za) / L * a[2] * .2; dx, dz = -(zb - za) / L * a[2] / 2, (xb - xa) / L * a[2] / 2
-            M.face([(xa - u - dx, a[1], za - w - dz), (xb + u - dx, a[1], zb + w - dz), (xb + u + dx, a[1], zb + w + dz), (xa - u + dx, a[1], za - w + dz)], c(a[3]), (0, -1, 0))
+        PAINT[0] = (PAINT[0] + 1) % 6   # ribbons that cross lie one over the other, they never flicker
+        for n_, ((xa, za), (xb, zb)) in enumerate(zip(a[0], a[0][1:])):
+            yp = a[1] - PAINT[0] * .024 - n_ % 2 * .012; L = math.hypot(xb - xa, zb - za) or 1; u, w = (xb - xa) / L * a[2] * .2, (zb - za) / L * a[2] * .2; dx, dz = -(zb - za) / L * a[2] / 2, (xb - xa) / L * a[2] / 2
+            M.face([(xa - u - dx, yp, za - w - dz), (xb + u - dx, yp, zb + w - dz), (xb + u + dx, yp, zb + w + dz), (xa - u + dx, yp, za - w + dz)], c(a[3]), (0, -1, 0))
     elif k == 'plate':                                                                                           # [[x, z]...], front y, back y, colour, edge colour: a flat cut-out standing upright
         p, y0, y1, col = a[0], a[1], a[2], c(a[3]); ed = c(g(4, a[3])); n = len(p); sg = 1 if sarea([tuple(v) for v in p]) > 0 else -1
         M.face([(x, y0, z) for x, z in p], col, (0, -1, 0)); M.face([(x, y1, z) for x, z in p], mul(col, .85), (0, 1, 0))
@@ -1390,9 +1421,12 @@ def full_roof(M, ring, h, a, pal):
         for f_ in fs:
             c = [sum(vs[i][k] for i in f_) / len(f_) for k in (0, 1)]
             if not inside(*c, cur) or any(inside(*c, p) for p in parts): continue
-            M.face([(vs[i][0], vs[i][1], max(hs[o] for o in ov[i]) if ov[i] else Z(d)) for i in f_], rc, (0, 0, 1))
+            t3 = [(vs[i][0], vs[i][1], max(hs[o] for o in ov[i]) if ov[i] else Z(d)) for i in f_]; (ax, ay, az), (bx, by, bz) = [[t3[k][j] - t3[0][j] for j in range(3)] for k in (1, 2)]
+            nx, ny, nz = ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx; ln = math.hypot(nx, ny) * (1 if nz > 0 else -1) or 1   # the same tone as the slope it belongs to, else it shows as a stripe
+            M.face(t3, mul(rc, 1.0 + (0.09 * (nx / ln * -0.6 - ny / ln * 0.8) if abs(ln) > 1e-9 and abs(nz) < 60 * abs(ln) else 0)), (0, 0, 1))
         todo += [(p, d + st, deep + 1) for p in parts]
-    for A, Bp in zip(r0, r0[1:] + r0[:1]):   # eave board
+    e0 = [q if math.dist(q, w) < .3 else w for q, w in zip(moved(r0, -.05) or r0, r0)]   # the eave board stands 5 cm proud of the wall, so the two never share a plane and flicker
+    for A, Bp in zip(e0, e0[1:] + e0[:1]):   # eave board
         M.face([(*A, h + 0.02), (*Bp, h + 0.02), (*Bp, h - 0.32), (*A, h - 0.32)], mul(tc, 0.9), (Bp[1] - A[1], A[0] - Bp[0], 0))
     return True
 
@@ -1492,6 +1526,7 @@ def great_tree(M, ring, gt, seed=1):
     for lo_, up in zip(rg, rg[1:]):
         for i in range(n):
             j = (i + 1) % n; m = (lo_[i][0] - x0, lo_[i][1] - y0, 0); M.face([lo_[i], lo_[j], up[j]], mul(bark, rr.uniform(.86, 1.06)), m); M.face([lo_[i], up[j], up[i]], mul(bark, rr.uniform(.86, 1.06)), m)
+    top_ = lambda z: z if z < H - 4 else H - 4 * math.exp(-(z - H + 4) / 4)   # the crown rounds off below the published height, it is not cut flat
     lf = [hexc(c) for c in gt.get('leaf', ['#5f8f3f', '#6f9f49', '#547f38', '#7fae55'])]; k = 0
     for nb, rad, zz, sz in gt.get('clumps', [[13, .74, .66, .27], [11, .5, .8, .29], [6, .24, .93, .25], [9, .42, .62, .22]]):   # how many, how far out, how high, size (shares of crown and height)
         for i in range(nb):
@@ -1500,7 +1535,7 @@ def great_tree(M, ring, gt, seed=1):
             bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1); c = lf[k % len(lf)]; k += 1
             j = {v: 1 + rr.uniform(-.13, .13) for v in bm.verts}
             for f in bm.faces:
-                q = [(x + v.co.x * r_ * j[v], y + v.co.y * r_ * j[v], min(H, z + v.co.z * r_ * .62 * j[v])) for v in f.verts]; M.face(q, mul(c, .72 + .34 * (f.calc_center_median().z + 1) / 2 + rr.uniform(-.05, .05)), tuple(f.normal))
+                q = [(x + v.co.x * r_ * j[v], y + v.co.y * r_ * j[v], top_(z + v.co.z * r_ * .62 * j[v])) for v in f.verts]; M.face(q, mul(c, .72 + .34 * (f.calc_center_median().z + 1) / 2 + rr.uniform(-.05, .05)), tuple(f.normal))
             bm.free()
 def ray_out(ring, c, a):
     """Distance from c to the ring in direction a (the farthest crossing)."""
@@ -1633,8 +1668,8 @@ def stands(M, st):
             if e < .02: continue
             z = min(H, (math.floor(e / dp) + 1) * rs); z += pr if e >= n * dp - .1 else 0; o = (b[1] - a[1], a[0] - b[0], 0)
             if math.dist(u, v) < .05: continue
-            M.face([(*u, 0), (*v, 0), (*v, z), (*u, z)], c['wall'], o)
-            if e >= n * dp - .1:
+            back = e >= n * dp - .1; zw = H if back else z; M.face([(*u, 0), (*v, 0), (*v, zw), (*u, zw)], c['wall'], o)   # behind the deck the parapet box carries on above the wall, never in front of it
+            if back:
                 an = math.atan2(v[1] - u[1], v[0] - u[0]); g = (-o[0] / L * .16, -o[1] / L * .16); box(M, (u[0] + v[0]) / 2 + g[0], (u[1] + v[1]) / 2 + g[1], math.dist(u, v) / 2, .16, H, z, c['wall'], an, c['stoneSeat'])
     for l in al:                        # a handrail up one side of every flight of stairs
         p, q = l.coords[0], l.coords[-1]; L = l.length; u = ((q[0] - p[0]) / L, (q[1] - p[1]) / L); w = st.get('aisleWidth', 1.5) / 2
@@ -1741,6 +1776,158 @@ def props():
         for q in r['parts']: part(L, q)
         M.finish(f'R_spin{i}', [MATS['MAT_building']], {'nm': '', 'spin': [round(v, 4) for v in (n[0], n[2], -n[1], r.get('turn', 9))], 'hubs': [round(v, 3) for q in S_ for v in (q[0], r['hub'], -q[1], q[2])]}, CB, ao=False)
 
+# ---------- doors: which walls guests walk past, and where each building's doors go
+DOOR = {'glass': (16, 2.4, 2.7), 'timber': (17, 2.2, 2.7), 'steel': (18, 1.3, 2.3), 'stone': (14, 2.2, 3.2), 'shop': (7, 3.2, 3.3)}   # atlas cell, width, height
+SEE = 18.0   # metres: a wall this close to a mapped walkway or square, with nothing in between, is one guests see up close
+def walk_setup():
+    """Points along the mapped guest walkways and squares, and every building outline, both in Blender's frame."""
+    from mathutils.kdtree import KDTree
+    from shapely.geometry import Polygon, Point
+    from shapely.strtree import STRtree
+    bs = [f for f in F if f['k'] == 'B' and len(ring_for(f)) > 2]; solid = [f for f in bs if not (GH['gate'] in f['n'] and f['n'] not in GH.get('solidGates', [])) and not {'portal', 'arch', 'passage'} & set(SP.get(skey(f), {}))]
+    polys = [Polygon([B(*v) for v in ring_for(f)]).buffer(0) for f in solid]; tree = STRtree(polys); pts = []
+    for f in F:
+        if f['k'] in ('F', 'ST') and f['ly'] != '1':
+            for a, b in zip(f['p'], f['p'][1:]): n = max(1, round(math.dist(a, b) / 1.5)); pts += [B(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n) for k in range(n + 1)]
+    for q in [f['p'] for f in F if f['k'] == 'FA'] + [z['pts'] for z in MODEL.get('plazas', [])]:
+        x0, x1 = min(v[0] for v in q), max(v[0] for v in q); y0, y1 = min(v[1] for v in q), max(v[1] for v in q)
+        pts += [B(*v) for v in q] + [B(x, y) for x in range(int(x0), int(x1) + 1, 2) for y in range(int(y0), int(y1) + 1, 2) if inside(x, y, q)]
+    pts = [q for q in pts if not len(tree.query(Point(q), predicate='within'))]
+    kd = KDTree(len(pts)); [kd.insert((*q, 0), i) for i, q in enumerate(pts)]; kd.balance()
+    water = [Polygon([B(*v) for v in f['p']]).buffer(0) for f in F if f['k'] == 'W' and len(f['p']) > 2]
+    DOORS.update(walk=kd, tree=tree, polys=polys, water=STRtree(water), seen={})
+def walk_near(p, n):
+    """Distance from a wall point to the nearest walkway point in front of that wall (n: the way it faces) with no building between, or None."""
+    from shapely.geometry import LineString
+    if not DOORS['walk']: walk_setup()
+    key = (round(p[0], 1), round(p[1], 1), round(n[0], 2), round(n[1], 2))
+    if key not in DOORS['seen']:
+        res = None; tried = 0
+        for co, i, d in sorted(DOORS['walk'].find_range((*p, 0), SEE), key=lambda q: q[2]):
+            u = (co[0] - p[0], co[1] - p[1])
+            if u[0] * n[0] + u[1] * n[1] < max(.3, d * .34): continue
+            if not len(DOORS['tree'].query(LineString([(p[0] + n[0] * .3, p[1] + n[1] * .3), (co[0], co[1])]), predicate='intersects')): res = d; break
+            tried += 1
+            if tried > 14: break
+        DOORS['seen'][key] = res
+    return DOORS['seen'][key]
+def off_walk(posts, p, keep=1.5):
+    """Posts of a canopy moved off the mapped walkways: `keep` metres from their middle line, still under the canopy p, or left out when there is no such spot (at least two stay)."""
+    from shapely.geometry import Polygon, Point, LineString
+    from shapely.ops import unary_union
+    if 'lines' not in DOORS: DOORS['lines'] = unary_union([LineString([B(*v) for v in f['p']]) for f in F if f['k'] in ('F', 'ST') and f['ly'] != '1' and len(f['p']) > 1])
+    g = Polygon(p).buffer(0); ln = DOORS['lines'].intersection(g.buffer(keep)); out = []; lost = []
+    if ln.is_empty: return posts
+    ok = lambda q, k: g.buffer(-.25).contains(Point(q)) and ln.distance(Point(q)) >= k and all(math.dist(q, o) > 1.6 for o in out)
+    for x, y in posts:
+        if ln.distance(Point(x, y)) >= keep: out.append((x, y)); continue
+        c = [q for kp in (keep, 1.1, .8) for r in (.4, .8, 1.2, 1.6, 2, 2.5, 3) for k in range(12) for q in [(x + r * math.cos(k * math.pi / 6), y + r * math.sin(k * math.pi / 6))] if ok(q, kp)]   # a roof hardly wider than its walk: at least at its edge
+        out.append(c[0]) if c else lost.append((x, y))
+    if len(out) < 2:   # a small roof over a bending walk: up to four posts along its edge, as far apart as they go
+        ins = g.buffer(-.3); edge = [e.interpolate(k * .5) for e in [q.exterior for q in getattr(ins, 'geoms', [ins]) if not q.is_empty] for k in range(int(e.length * 2) + 1)]
+        edge = [(q.x, q.y) for q in edge if ln.distance(q) >= .8]
+        while edge and len(out) < 4:
+            q = max(edge, key=lambda v: min((math.dist(v, o) for o in out), default=9))
+            if out and min(math.dist(q, o) for o in out) < 2: break
+            out.append(q)
+    return out if len(out) > 1 else out + lost
+def part_of(ring):
+    """How many bigger building outlines this outline mostly lies inside."""
+    from shapely.geometry import Polygon
+    if not DOORS['walk']: walk_setup()
+    g = Polygon(ring).buffer(0); return sum(DOORS['polys'][i].area > g.area * 1.05 and DOORS['polys'][i].intersection(g).area > .6 * g.area for i in DOORS['tree'].query(g))
+def clear_front(p, n, w):
+    """Room to open a door: no other building and no water in the metre in front of the wall."""
+    from shapely.geometry import Point
+    return not any(len(t.query(Point(p[0] + n[0] * e - n[1] * s, p[1] + n[1] * e + n[0] * s), predicate='within')) for t in (DOORS['tree'], DOORS['water']) for s in (-w / 2, 0, w / 2) for e in (.5, 1.1))
+def set_doors():
+    """Spots that already have an entrance of their own, in Blender's frame: pack props with a door, gable or portal, and the looks the app draws."""
+    out = []
+    for p in MODEL.get('props', []):
+        if any(q[0] in ('door', 'gable') for q in p['parts']): out.append(B(*p['at']))
+    f = os.path.join(PARK, 'looks.json')
+    if os.path.exists(f):
+        out += [B(*q['xy']) for q in json.load(open(f, encoding='utf-8'))['looks'] if 'xy' in q]
+    return out
+def plan_doors(f, ring, holes, name, sp, h, pal, a):
+    """The doors of one building: [{at, n, w, h, cell, kind, src}] in Blender's frame. First the doors mapped in OpenStreetMap, snapped to the
+    wall; then one for each place inside it (shop, restaurant, restrooms) and one where the building meets the walkway, on walls that
+    guests walk past (spots estimated); a plain service door goes on a wall at the back."""
+    if any(k in sp for k in ('sphere', 'mountain', 'greatTree', 'pavilion', 'archHall', 'passage', 'portal', 'arch')) or h < 2.6 or sp.get('noDoors') or not DOORS['on']: return []
+    if DOORS['walk'] is None: walk_setup()
+    if 'osm' not in DOORS:
+        q = os.path.join(PARK, 'doors.json'); DOORS['osm'] = [d for d in json.load(open(q, encoding='utf-8'))['doors'] if d['kind'] in ('door', 'main')] if os.path.exists(q) else []
+        DOORS['set'] = set_doors(); DOORS['poi'] = [(k, n, B(x, y)) for k, n, x, y in PTS if k in ('e', 's', 'w')]
+    fac = pal.get('facade') or {}; E = []; lows = [[B(*v) for v in q['ring']] for q in sp.get('low', [])]   # low bases under a set piece have no wall for a door
+    for rg in [ring] + [hl[::-1] for hl in holes]:
+        for A, Bp in zip(rg, rg[1:] + rg[:1]):
+            L = math.dist(A, Bp)
+            if L > 1.1 and not any(inside((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2, q) or min(seg_dist(((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2), u, v) for u, v in zip(q, q[1:] + q[:1])) < .4 for q in lows): E.append((A, Bp, L, ((Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L)))
+    if not E: return []
+    has = [B(q[0], q[1]) for k in ('doorways', 'gables') for q in sp.get(k, [])] + [B(q[0], q[1]) for q in (sp.get('coneHouse') or {}).get('gates', [])] + [q for q in DOORS['set'] if min(seg_dist(q, e[0], e[1]) for e in E) < 14]
+    block = [(B(q[0], q[1]), q[2] / 2 + .6) for q in sp.get('bays', [])] + [(B(q[0], q[1]), q[2] + .6) for q in sp.get('towers', [])]
+    style = pal.get('door') or ('timber' if set(fac.get('cells') or []) & {8, 13} else 'glass'); out = []; small = a < 34
+    if fac.get('door'): style = 'stone'
+    def put(e, u, kind, src, st=None):
+        A, Bp, L, d = e; n = (d[1], -d[0]); st = st or style; cell, w, hh = DOOR[st]
+        if kind == 'main' and st in ('glass', 'timber'): w *= 1.3; hh += .2
+        if w > L - .3: st = 'steel' if st == 'shop' else st; cell, w, hh = DOOR[st]; w = min(w, L - .3)
+        if w < .8: return False
+        hh = min(hh, h - .35); u = max(w / 2 + .15, min(L - w / 2 - .15, u)); c = (A[0] + d[0] * u, A[1] + d[1] * u)
+        gap = 1.5 if kind != 'service' else 4
+        if any(math.dist(c, q['at']) < (q['w'] + w) / 2 + gap for q in out) or any(math.dist(c, q) < r for q, r in block): return False
+        if src != 'osm' and (any(math.dist(c, q) < 9 for q in has) or not clear_front(c, n, w)): return False
+        out.append({'at': c, 'n': n, 'w': w, 'h': hh, 'cell': cell, 'kind': kind, 'src': src, 'ang': math.atan2(d[1], d[0])}); return True
+    for d in DOORS['osm']:
+        q = B(d['x'], d['y']); e = min(E, key=lambda e: seg_dist(q, e[0], e[1])); r = seg_dist(q, e[0], e[1])
+        if r > 2.5 or any(math.dist(q, v) < 4 for v in has): continue
+        if any(seg_dist(q, u, v) < r - .05 for g in DOORS['polys'] for rg in [list(g.exterior.coords)] if abs(rg[0][0] - q[0]) < 200 and abs(rg[0][1] - q[1]) < 200 for u, v in zip(rg, rg[1:])): continue   # another building's wall is nearer
+        for e in sorted((v for v in E if seg_dist(q, v[0], v[1]) <= 2.5), key=lambda v: seg_dist(q, v[0], v[1])):   # a door mapped where two buildings touch goes on the nearest wall with room in front of it
+            u = min(max((q[0] - e[0][0]) * e[3][0] + (q[1] - e[0][1]) * e[3][1], 0), e[2]); n = (e[3][1], -e[3][0]); c = (e[0][0] + e[3][0] * u, e[0][1] + e[3][1] * u)
+            if clear_front(c, n, .3) and put(e, u, d['kind'], 'osm'): break
+    # bays on walls guests walk past: (distance to the walkway, edge, position along it)
+    bays = []
+    for e in E:
+        A, Bp, L, d = e; b = max(fac.get('bay', 4.4), 4.2); parts = max(2, round(L / fac['houses']['w'])) if fac.get('houses') and L > fac['houses']['w'] * 1.5 else 1; l = L / parts; n = max(1, int((l - .6) // b))
+        for j in range(parts):
+            for i in range(n):
+                u = l * j + l / 2 + (i - (n - 1) / 2) * b; k = walk_near((A[0] + d[0] * u, A[1] + d[1] * u), (d[1], -d[0]))
+                if k is not None: bays.append((k + (3 if L < 2.6 else 0), e, u))
+    spot_ = lambda q: (q[1][0][0] + q[1][3][0] * q[2], q[1][0][1] + q[1][3][1] * q[2]); shop = bool(fac.get('shop')) and h > 4.4; est = 'shop' if shop and not small else None
+    if small:
+        food = [q for q in DOORS['poi'] if q[0] in 'es' and (inside(*q[2], ring) or min(seg_dist(q[2], e[0], e[1]) for e in E) < 3)]
+        for q in sorted(bays, key=lambda q: q[0]):
+            if out or has and min(math.dist(spot_(q), v) for v in has) < 9: break
+            if food and q[1][2] > 2:   # a counter with a hatch, towards the walkway
+                w = min(2.6, q[1][2] - .7); c = spot_(q); A, Bp, L, d = q[1]; c = (A[0] + d[0] * L / 2, A[1] + d[1] * L / 2) if L < 5 else c
+                if clear_front(c, (d[1], -d[0]), w): out.append({'at': c, 'n': (d[1], -d[0]), 'w': w, 'h': min(2.35, h - .5), 'cell': -1, 'kind': 'hatch', 'src': 'est', 'ang': math.atan2(d[1], d[0])}); break
+            elif put(q[1], q[2], 'door', 'est'): break
+    else:
+        for k, nm, q in DOORS['poi']:
+            if not bays or not (inside(*q, ring) or min(seg_dist(q, e[0], e[1]) for e in E) < 2.5): continue
+            for b in sorted(bays, key=lambda b: math.dist(spot_(b), q) + b[0] * .5)[:3]:
+                if any(math.dist(spot_(b), o['at']) < 7 for o in out) or math.dist(spot_(b), q) > 30 or put(b[1], b[2], 'door', 'est', est if k != 'w' else None): break
+        far = 26 if shop else 45
+        for b in sorted(bays, key=lambda b: b[0] - min(3, b[1][2] / 4)):   # nearest to the walkway first; a long front gets another one now and then
+            if any(math.dist(spot_(b), v) < far for v in [o['at'] for o in out] + has): continue
+            put(b[1], b[2], 'door', 'est', est)
+    if a > 20 and (not small or not out):   # one plain service door at the back
+        for e in sorted(E, key=lambda e: -e[2]):
+            A, Bp, L, d = e; n = (d[1], -d[0])
+            if L < 2.2 or any(walk_near((A[0] + d[0] * L * t, A[1] + d[1] * L * t), n) is not None for t in (.15, .5, .85)): continue
+            if put(e, L * .3 if L > 8 else L / 2, 'service', 'est', 'steel'): break
+    return out
+def draw_doors(M, plan, pal):
+    """Each door is one painted quad that reaches the ground; main doors get a flat canopy, a counter gets a hatch, a ledge and an awning."""
+    tc = hexc(pal['trim'])
+    for q in plan:
+        (x, y), n, w, hh = q['at'], q['n'], q['w'] / 2, q['h']; t = (-n[1], n[0]); P = lambda u, z, e: (x + t[0] * u + n[0] * e, y + t[1] * u + n[1] * e, z)
+        if q['cell'] < 0:
+            M.face([P(-w, 1.0, .06), P(w, 1.0, .06), P(w, hh, .06), P(-w, hh, .06)], hexc('#2b2723'), (*n, 0)); box(M, *P(0, 0, .2)[:2], w + .15, .22, .9, 1.02, mul(tc, .9), q['ang'])
+            M.face([P(-w - .2, hh + .35, .04), P(w + .2, hh + .35, .04), P(w + .2, hh - .1, .95), P(-w - .2, hh - .1, .95)], tc, (*n, 1)); continue
+        M.face([P(-w, .02, .07), P(w, .02, .07), P(w, hh, .07), P(-w, hh, .07)], (1, 1, 1), (*n, 0), cell_uv(q['cell']) if t[0] * math.cos(q['ang']) + t[1] * math.sin(q['ang']) > 0 else [cell_uv(q['cell'])[i] for i in (1, 0, 3, 2)], 1)
+        if q['kind'] == 'main': box(M, *P(0, 0, .75)[:2], w + .5, .75, hh + .25, hh + .5, tc, q['ang'])
+
 def building(idx, f, ghost):
     no = idx + sum(idx >= k for k in MODEL.get('seedSkips', []))   # tones follow the building's number; a building that left the list keeps its number (seedSkips)
     p = ring_for(f)
@@ -1751,7 +1938,9 @@ def building(idx, f, ghost):
     L = landkey(cx, cy); name = f['n'] or e.get('ref', '') or skey(f); pal = palette(L, name, no + 1, area(p) >= ST['show'], (cx, cy))
     h = height(name, area(f['p']))
     ring = ccw([B(*v) for v in p]); holes = [ccw([B(*v) for v in thin(hl)]) for hl in e.get('holes', [])]
-    M = Mesh(); top_at = lambda q: h
+    inn = 0 if e.get('holes') is not None else min(3, int(part_of(ring)))
+    if inn: ring = ccw(shrink([B(*v) for v in e.get('ring', p)], -.01 - .035 * inn)[0]); h += .3 * inn   # a part mapped inside a bigger outline stands 4 cm proud and a little higher, so two walls or two flat roofs never share a plane and flicker
+    M = Mesh(); top_at = lambda q: h; DOORS['plan'] = plan_doors(f, ring, holes, name, SP.get(name, {}), h, pal, a)
     conv = a / max(1e-6, area(hull([tuple(v) for v in p])))
     show = a >= ST['show'] and ('facade' not in SP.get(name, {}) or 'front' in SP.get(name, {}))   # a themed front keeps the plain show box
     tiers = SP.get(name, {}).get('tiers')
@@ -1882,7 +2071,7 @@ def building(idx, f, ghost):
     if sp.get('mushroom'):
         m_ = sp['mushroom']; x, y = spot(m_, 'mushroom')
         if sp.get('nightWash'): M.mat = 0
-        mushroom(M, x, y, h - 0.5, m_[2], hexc(sp.get('capColor', '#d8443a')), hexc(sp.get('dotColor', '#f6f1e6')), hexc(sp.get('stemColor', '#efe4cc')))
+        mushroom(M, x, y, h - 0.5, m_[2], hexc(sp.get('capColor', '#cf7038')), hexc(sp.get('dotColor', '#f6f1e6')), hexc(sp.get('stemColor', '#efe4cc')))
         if sp.get('nightWash'): M.mat = 2
     if sp.get('castle'):
         # castle on the building: round keep and turrets with cone roofs and a body with a hipped roof (generic shapes)
@@ -1901,7 +2090,7 @@ def building(idx, f, ghost):
         # x, y, z (base), radius, length, angle; estimated
         x, y = spot(br, 'barrel'); barrel(M, x, y, br[2], br[3], br[4], math.radians(br[5]), hexc(sp.get('barrelWood', '#8a5a30')), hexc(sp.get('barrelHoop', '#3e3a36')))
     if sp.get('plane'):
-        pl = sp['plane']; x, y = B(pl[0], pl[1]); plane(M, x, y, pl[2], pl[3], math.radians(pl[4]), hexc(sp.get('planeColor', '#f4f4f2')), hexc(sp.get('planeTrim', '#c23b2c')))
+        pl = sp['plane']; x, y = B(pl[0], pl[1]); plane(M, x, y, pl[2], pl[3], math.radians(pl[4]), hexc(sp.get('planeColor', '#f4f4f2')), hexc(sp.get('planeTrim', '#b5643c')))
     for tp in sp.get('temple', []):
         # stepped temple block rising out of the building (x, y, base width, top, steps, angle)
         x, y = spot(tp, 'temple'); tst = sp.get('templeStrata') or {'colors': [sp.get('wall', pal['wall'])], 'grass': pal['trim']}
@@ -1910,10 +2099,11 @@ def building(idx, f, ghost):
     if sp.get('windmill'):
         w = sp['windmill']; x, y = spot(w, 'windmill')
         fire = windmill(M, x, y, h - 0.5, w[2], w[3], w[4], hexc(sp.get('millWood', '#6b5440')), hexc(sp.get('millDark', '#3e342c')))
-    M.mat = 0
+    M.mat = 0; draw_doors(M, DOORS['plan'], pal)
     mats = [MATS['MAT_building'], MATS['MAT_window']] + ([MATS['MAT_wash']] if sp.get('nightWash') else [])
     ex = {'bid': idx, 'nm': f['n'], 'land': L, 'h': h, 'ghost': 1 if ghost else 0}
     if sp.get('nightWash'): ex['wash'] = sp['nightWash']
+    if DOORS['plan']: ex['doors'] = [v for q in DOORS['plan'] for v in (round(q['at'][0], 1), round(-q['at'][1], 1), round(math.degrees(math.atan2(-q['n'][1], q['n'][0]))), ('door', 'main', 'hatch', 'service').index(q['kind']) + (10 if q['src'] == 'osm' else 0))]   # for the tests: x, y (from the model's middle), facing (degrees on the map), kind (+10: mapped in OpenStreetMap)
     if sp.get('windmill') and sp.get('fire'): ex['fire'] = [v for q in fire for v in q]   # night flames (illustrative)
     return M.finish(f'B{idx:03d}', mats, ex, CB)
 
@@ -2140,7 +2330,8 @@ def arch_hall(M, ring, hall, no):
                 for z, d_ in ((.55, .25), (1.0, .06)):
                     q = [(a, yb(a) - (.3 if z > .9 else 0)), (b, yb(b) - (.3 if z > .9 else 0))]
                     L.face([(q[0][0], q[0][1] - d_, z), (q[1][0], q[1][1] - d_, z), (q[1][0], q[1][1] + d_, z), (q[0][0], q[0][1] + d_, z)], c['bench'], (0, 0, 1))
-                    L.face([(q[0][0], q[0][1] - d_, z - .35), (q[1][0], q[1][1] - d_, z - .35), (q[1][0], q[1][1] - d_, z), (q[0][0], q[0][1] - d_, z)], mul(c['bench'], .8), (0, -1, 0))
+                    zl = z - .35 if z > .9 else G0   # the seat stands on the floor
+                    L.face([(q[0][0], q[0][1] - d_, zl), (q[1][0], q[1][1] - d_, zl), (q[1][0], q[1][1] - d_, z), (q[0][0], q[0][1] - d_, z)], mul(c['bench'], .8), (0, -1, 0))
             ys -= 2.4; nb += 1
 
 def skey(f):
@@ -2183,7 +2374,7 @@ def gate(idx, f):
     return M.finish(f'B{idx:03d}', [MATS['MAT_building']], {'bid': idx, 'nm': f['n'], 'land': L, 'h': h, 'ghost': 1}, CB)
 
 blds = [f for f in F if f['k'] == 'B' and len(f['p']) > 2]
-gfirst = {tuple(x) for x in GH.get('firstPoints', [])}
+gfirst = {tuple(x) for x in GH.get('firstPoints', [])}; DOORS['on'] = True
 for idx, f in enumerate(blds):
     isgate = GH['gate'] in f['n'] and f['n'] not in GH.get('solidGates', [])
     ref = (foot_for(f) or {}).get('ref')
@@ -2264,7 +2455,7 @@ trenches()
 # ---------- ground layers (merged per material)
 def flat_polys(name, polys, z, m, uvscale=8.0, c=CG, extrude=0.0, tint=None, edge=None):
     bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); col = bm.loops.layers.color.new('Col'); EDGE = set()
-    for p in (opened(polys) if name != 'G_bridge' else polys):
+    for p in opened(polys):
         p = clean(p)
         if len(p) < 3: continue
         q = ccw([B(*v) for v in p])
@@ -2394,7 +2585,27 @@ ob = bpy.data.objects.new('G_rock', me); CG.objects.link(ob); ob['layer'] = 'roc
 def over_trench(p):
     from shapely.geometry import Polygon
     return any(Polygon(c).buffer(0).intersection(Polygon(p).buffer(0)).area > .5 * abs(ring_area(p + p[:1])) for t in MODEL.get('trenches', []) for c in t.get('cover', []))
-flat_polys('G_bridge', [f['p'] for f in F if f['k'] == 'BR' and not over_trench(f['p'])], 0.6, MATS['bridge'], 6, extrude=0.4, edge=(0.72, 0.7, 0.68))
+BRS = [f['p'] for f in F if f['k'] == 'BR' and not over_trench(f['p'])]
+flat_polys('G_bridge', BRS, 0.055, MATS['bridge'], 6)   # level with the walks, so the path and the route run over it
+def bridge_edges():
+    """A low kerb along the sides of each bridge deck that look onto water, away from the walks that cross it."""
+    from shapely.geometry import Polygon, LineString, Point
+    from shapely.ops import unary_union
+    if not BRS: return
+    water = unary_union([Polygon(f['p']).buffer(0) for f in F if f['k'] == 'W' and len(f['p']) > 2]); decks = unary_union([Polygon(q).buffer(0) for q in BRS]); walks = unary_union([LineString(f['p']) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1]).buffer(2.6); M = Mesh(); c = (0.72, 0.7, 0.68)
+    for q in BRS:
+        q = ccw(clean(q))
+        for A, Bp in zip(q, q[1:] + q[:1]):
+            L = math.dist(A, Bp)
+            if L < 1.5: continue
+            u = ((Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L); o = (u[1], -u[0])
+            side = LineString([(v[0] + o[0] * .5, v[1] + o[1] * .5) for v in (A, Bp)]).intersection(water).difference(decks).difference(walks)
+            for g in getattr(side, 'geoms', [side]):
+                if g.length < 1.5: continue
+                a, b = g.coords[0], g.coords[-1]; x, y = B((a[0] + b[0]) / 2 - o[0] * .65, (a[1] + b[1]) / 2 - o[1] * .65); box(M, x, y, g.length / 2, .15, -.02, .4, c, math.atan2(-u[1], u[0]))
+    if M.bm.faces: M.finish('R_bridge', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
+    else: M.bm.free()
+bridge_edges()
 if MODEL.get('trenches'): flat_polys('G_bridge_flush', opened([f['p'] for f in F if f['k'] == 'BR' and over_trench(f['p'])]), -0.35, MATS['bridge'], 6, extrude=0.45, edge=(0.72, 0.7, 0.68))   # the ground is open under it, so its deck is level with the walk
 
 # ---------- paths: bordered ribbons with round joins (OSM footway centre lines, width estimated)
@@ -2487,7 +2698,7 @@ for f in F:
     # canopy: 0.4 m deck with a trim fascia; pack canopy can colour it, raise its middle (rise) and add corner pillars
     for i in range(n):
         wall(M, p[i], p[(i + 1) % n], zc - 0.4, zc, [], [(zc - 0.4, zc, fas)])
-    top = hexc(cn['roof']) if 'roof' in cn else mix(hexc('#f4f1ea'), rc, 0.15); k_ = 0.42; rise = cn.get('rise', 0)
+    top = hexc(cn['roof']) if 'roof' in cn else mix(hexc('#f4f1ea'), rc, 0.15); top = soft(top, .84); k_ = 0.42; rise = cn.get('rise', 0)
     if rise:
         inn = [(cx + (x - cx) * k_, cy + (y - cy) * k_) for x, y in p]
         for i in range(n):
@@ -2529,7 +2740,15 @@ for f in F:
         g_ = Polygon(p).buffer(0); r_ = list(g_.minimum_rotated_rectangle.exterior.coords)[:4]; k_ = 0 if math.dist(r_[0], r_[1]) >= math.dist(r_[1], r_[2]) else 1; r_ = r_[k_:] + r_[:k_]
         L_, W_ = math.dist(r_[0], r_[1]), math.dist(r_[1], r_[2]); m_ = max(1, round((L_ - 1.6) / cn['rows'])); e_ = min(.8, W_ / 4); P_ = lambda u, v: (r_[0][0] + (r_[1][0] - r_[0][0]) * u / L_ + (r_[3][0] - r_[0][0]) * v / W_, r_[0][1] + (r_[1][1] - r_[0][1]) * u / L_ + (r_[3][1] - r_[0][1]) * v / W_)
         posts = [q for i in range(m_ + 1) for v in (e_, W_ - e_) for q in [P_(.8 + (L_ - 1.6) * i / m_, v)] if g_.contains(Point(q))]
+    if len(posts) < 4 and abs(area(p)) > 12 and not cn.get('rows') and not pil:   # a canopy too small for the grid stands on posts near its corners, not on one in the middle
+        from shapely.geometry import Polygon, Point
+        g_ = Polygon(p).buffer(0); r_ = list(g_.minimum_rotated_rectangle.exterior.coords)[:4]; mx_, my_ = sum(q[0] for q in r_) / 4, sum(q[1] for q in r_) / 4; got = []
+        for x, y in r_:
+            d_ = math.dist((x, y), (mx_, my_)); f_ = next((f_ for f_ in range(9, 40, 3) if g_.buffer(-.3).contains(Point(x + (mx_ - x) * f_ / 10 / d_, y + (my_ - y) * f_ / 10 / d_)) and f_ / 10 < d_ * .7), None)
+            if f_: got.append((x + (mx_ - x) * f_ / 10 / d_, y + (my_ - y) * f_ / 10 / d_))
+        if len(got) > 2: posts = got
     if not posts: posts = [(cx, cy)]
+    if not pil: posts = off_walk(posts, p)
     for (x, y) in posts:
         s = cn.get('postW', 0.24) / 2; sq = [(x - s, y - s), (x + s, y - s), (x + s, y + s), (x - s, y + s)]
         for i in range(4): wall(M, sq[i], sq[(i + 1) % 4], 0, zc - 0.4, [], [(0, zc - 0.4, hexc(cn.get('post', '#8d9096')))])
@@ -2540,6 +2759,27 @@ for i, st_ in enumerate(MODEL.get('statues', {}).get('list', [])):
     M = Mesh(); x, y = B(*st_['at']); fx, fy = B(*st_['faces']); d_ = math.dist((fx, fy), (x, y))
     giant(M, x, y, st_.get('rock', 4), st_.get('base', 2.5), st_['h'], st_['kind'], st_['colors'], ((fx - x) / d_, (fy - y) / d_))
     M.finish(f'R_statue{i}', [MATS['MAT_building']], {'nm': ''}, CB)
+
+# ---------- room for the trees: how wide a crown can grow at each mapped tree before it runs into a building, a canopy or a set piece
+def tree_room():
+    """[x, y, room in decimetres, ...] for trees with less than 5 m of room (0: the spot itself is built over); the app draws those crowns
+    narrower, or leaves the tree out. The spots stay as they are on the map."""
+    from mathutils.bvhtree import BVHTree
+    from shapely.geometry import Point
+    vs, fs = [], []
+    for o in CB.objects:
+        if o.name.startswith(('R_cable', 'R_rails', 'R_trench', 'R_bridge')): continue
+        b0 = len(vs); vs += [v.co[:] for v in o.data.vertices]; fs += [[b0 + i for i in q.vertices] for q in o.data.polygons]
+    tree = BVHTree.FromPolygons(vs, fs); out = []
+    for k, n, x, y in PTS:
+        if k not in 'tyz' or not k: continue
+        q = B(x, y); r = min((tree.find_nearest((*q, z), 5.0)[3] or 5.0) for z in (2.2, 4.4, 6.4))
+        if r > .3 and tree.ray_cast((*q, .3), (0, 0, 1), 9)[3] is not None: r = 0.0   # under a roof
+        if len(DOORS['tree'].query(Point(q), predicate='within')): r = 0.0
+        if r < 4.9: out += [x, y, round(r * 10)]
+    return out
+if not DOORS['walk']: walk_setup()
+ROOM = tree_room()
 
 # ---------- prototypes the app instances: tree and lamp
 bm = bmesh.new(); col = bm.loops.layers.color.new('Col')
@@ -2558,7 +2798,7 @@ for i, fc in enumerate(bm.faces):
             lp[col] = (0.33 * k + g, 0.58 * k + g, 0.25 * k, 1)
 me = bpy.data.meshes.new('P_tree'); bm.to_mesh(me); bm.free()
 for m in (MATS['trunk'], MATS['leaf']): me.materials.append(m)
-ob = bpy.data.objects.new('P_tree', me); CP.objects.link(ob); ob['proto'] = 1
+ob = bpy.data.objects.new('P_tree', me); CP.objects.link(ob); ob['proto'] = 1; ob['room'] = ROOM
 
 def tree_shape(name, trunk, parts):
     """Another tree shape for the app (pack lands.<land>.trees picks shares): trunk (radius, height, tint) and parts,

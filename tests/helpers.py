@@ -1,5 +1,7 @@
-import json
-LOC={'three.min.js':'/tmp/node_modules/three/build/three.min.js','GLTFLoader.js':'/tmp/node_modules/three/examples/js/loaders/GLTFLoader.js'}
+import json,os
+# three.js r128 from /tmp/node_modules, else the app's own copy (cd apps/mobile && npm ci)
+THREE=next((d for d in ('/tmp/node_modules/three',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../apps/mobile/node_modules/three')) if os.path.isdir(d)),'/tmp/node_modules/three')
+LOC={'three.min.js':THREE+'/build/three.min.js','GLTFLoader.js':THREE+'/examples/js/loaders/GLTFLoader.js'}
 async def route(r):
     u=r.request.url
     for k,v in LOC.items():

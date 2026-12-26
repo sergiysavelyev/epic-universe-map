@@ -24,6 +24,7 @@ async def main():
             for _ in range(80):
                 await pg.wait_for_timeout(500)
                 if not await pg.is_visible('#loadmsg'): break
+            await pg.wait_for_timeout(4000)   # the map's first frames are drawn: a busy page drops the first swipe
             cdp = await ctx.new_cdp_session(pg)
             st = lambda: pg.evaluate("(()=>{const c=document.getElementById('info').classList;return c.contains('full')?'full':c.contains('open')?'open':'closed'})()")
             bar = await pg.evaluate("(()=>{const r=document.getElementById('now').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]})()")

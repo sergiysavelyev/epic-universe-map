@@ -5940,7 +5940,7 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
   SEASONG=new THREE.Group();SEASONG.name='season';
   // decorated firs: every third tree in the decorated lands (the real tree's spot and size), only for the winter look
   const firT=[];if(L.firs&&TREEIM.length){FIRHID=[];const Z=new THREE.Matrix4().makeScale(0,0,0),M0=new THREE.Matrix4();
-    TREES.forEach((t,i)=>{if(i%3||!inL(t.x,t.y))return;firT.push(t);treeGet(i,M0);FIRHID.push([i,M0.clone()]);treeSet(i,Z)});
+    TREES.forEach((t,i)=>{if(i%3||!TREEIM[i]||!inL(t.x,t.y))return;firT.push(t);treeGet(i,M0);FIRHID.push([i,M0.clone()]);treeSet(i,Z)});
     if(firT.length){const parts=[],put=(g,c)=>{if(g.index)g=g.toNonIndexed();const n=g.attributes.position.count,a=new Float32Array(n*3),cl=C(c);for(let k=0;k<n;k++){a[k*3]=cl.r;a[k*3+1]=cl.g;a[k*3+2]=cl.b}g.setAttribute('color',new THREE.BufferAttribute(a,3));parts.push(g)};
       const tr=new THREE.CylinderGeometry(0.22,0.3,1.2,6);tr.translate(0,0.6,0);put(tr,0x7a5a3a);
       [[2.4,2.6,1.6],[1.9,2.3,3.0],[1.35,2.0,4.3],[0.8,1.6,5.4]].forEach(([r,h,y],k)=>{const g=new THREE.ConeGeometry(r,h,9);g.translate(0,y,0);put(g,k%2?0x3f9160:0x46a06a)});
@@ -5950,7 +5950,7 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
       for(const g of parts){P.set(g.attributes.position.array,o*3);Nn.set(g.attributes.normal.array,o*3);Cc.set(g.attributes.color.array,o*3);o+=g.attributes.position.count}
       const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.BufferAttribute(P,3));fg.setAttribute('normal',new THREE.BufferAttribute(Nn,3));fg.setAttribute('color',new THREE.BufferAttribute(Cc,3));
       const fm=new THREE.InstancedMesh(fg,new THREE.MeshPhongMaterial({vertexColors:true,flatShading:true,shininess:0}),firT.length);fm.castShadow=true;fm.receiveShadow=true;const M=new THREE.Matrix4();
-      const oc=[0xffd166,0xe9eef5,0x7fb3ff];firT.forEach((t,i)=>{const sc=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(sc,sc,sc));fm.setMatrixAt(i,M);
+      const oc=[0xffd166,0xe9eef5,0x7fb3ff];firT.forEach((t,i)=>{const sc=t.h/5.6*(t.fit||1);M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(sc,sc,sc));fm.setMatrixAt(i,M);
         for(let k=0;k<14;k++){const lv=rnd2(),y=1.2+lv*4.0,r=(2.4-lv*1.9)*0.92+0.08,a=rnd2()*6.283;bulb(t.x-CX+Math.cos(a)*r*sc,y*sc,t.y-CY+Math.sin(a)*r*sc,k,oc.map(h=>C(h)))}});
       SEASONG.add(fm)}}
   // string lights on the outside of each other tree crown (crown blobs as in the model's P_tree), kept only where no other blob hides them
@@ -5961,7 +5961,7 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
     return OWN[k]=out};
   if(L.treeLights&&TREEIM.length){const M=new THREE.Matrix4(),v=new THREE.Vector3();TREES.forEach((tr,ti)=>{if(!tr.kind||!trees_[tr.kind]||!inL(tr.x,tr.y)||(FIRHID&&ti%3===0)||!TREEIM[ti])return;treeGet(ti,M);const P=own(tr.kind,TREEIM[ti][0]),st=P.length>16?3:1;
     for(let k=ti%st,n=0;k<P.length;k+=st,n++){v.set(...P[k]).applyMatrix4(M);bulb(v.x,v.y,v.z,n)}})}
-  if(L.treeLights)TREES.forEach((tr,ti)=>{if(!inL(tr.x,tr.y)||(FIRHID&&ti%3===0)||(tr.kind&&trees_[tr.kind]))return;const s=tr.h/5.6,sx=s*(0.9+tr.g*0.25),th=tr.g*6.28,co=Math.cos(th),si=Math.sin(th);
+  if(L.treeLights)TREES.forEach((tr,ti)=>{if(tr.fit===0||!inL(tr.x,tr.y)||(FIRHID&&ti%3===0)||(tr.kind&&trees_[tr.kind]))return;const ft=tr.fit||1,s=tr.h/5.6*(0.55+0.45*ft),sx=tr.h/5.6*(0.9+tr.g*0.25)*(tr.wide||1)*ft,th=tr.g*6.28,co=Math.cos(th),si=Math.sin(th);
     const B=TREEBLOBS.map(b=>[b[0],b[2],-b[1],b[3]]);let n=0;
     for(let k=0;k<40&&n<16;k++){const b=B[Math.floor(rnd2()*B.length)],a=rnd2()*6.283,e=rnd2()*1.3-0.35,r=b[3]*1.05;
       const lx=b[0]+Math.cos(a)*Math.cos(e)*r,ly=b[1]+Math.sin(e)*r,lz=b[2]+Math.sin(a)*Math.cos(e)*r;
@@ -6001,7 +6001,7 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
     fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-0.5;float r=dot(d,d);if(r>0.25)discard;float a=smoothstep(0.25,0.0,r);gl_FragColor=vec4(vC*(0.9+0.6*a),a*vA);}`});
   const pts=new THREE.Points(g,m);pts.renderOrder=3;SEASONG.add(pts);scene.add(SEASONG);req()}
 const BMESH=[],BROOT=[];let parkLoaded=false;const loadMsg=document.getElementById('loadmsg');
-const LAYOFF={G_base:[1,1],G_grass:[-1,-1],G_green:[-1.5,-1.5],G_track:[-3.5,-3.5],G_water:[-2,-2],G_plaza:[-3,-3],G_play:[-3,-3],G_paths:[-4,-4]};
+const LAYOFF={G_base:[1,1],G_grass:[-1,-1],G_green:[-1.5,-1.5],G_track:[-3.5,-3.5],G_water:[-2,-2],G_plaza:[-3,-3],G_bridge:[-3.6,-3.6],G_play:[-3,-3],G_paths:[-4,-4]};
 function instance(proto,list,mk){proto.updateMatrixWorld(true);const meshes=[],out=[];proto.traverse(o=>{if(o.isMesh)meshes.push(o)});
   for(const m of meshes){const im=new THREE.InstancedMesh(m.geometry,m.material,list.length);im.castShadow=true;im.receiveShadow=true;const M=new THREE.Matrix4();
     list.forEach((it,i)=>{mk(M,it,i);im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;scene.add(im);out.push(im)}return out}
@@ -6015,8 +6015,8 @@ new THREE.GLTFLoader().load('epcot.json',g=>{const root=g.scene;const aniso=rend
       if(ud.fire)addFire(ud.fire);o.userData.ms=ms;BROOT.push(o);for(const c of ms)seeThru(c.material)}
     if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.map){m.map.anisotropy=aniso}}
       const top=o.parent&&o.parent.name&&o.parent.name.startsWith('G_')?o.parent.name:o.name;
-      if(top.startsWith('G_')||o.name.startsWith('G_')){if(Array.isArray(o.material))o.material=o.material.map(m=>m.clone());else o.material=o.material.clone();mats.length=0;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));o.castShadow=top==='G_rock'||top==='G_bridge';o.receiveShadow=true;const off=LAYOFF[top]||LAYOFF[top.split('_').slice(0,2).join('_')];if(off){for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=off[0];m.polygonOffsetUnits=off[1]}}
-        if(top==='G_base'){for(const m of mats){m.color=C(0xa6c48c)}}{const sw=top==='G_base'||top==='G_grass'||top.startsWith('G_land')||top.startsWith('G_green')?1:top==='G_plaza'||top==='G_paths'||top.startsWith('G_track')?0.5:0;if(sw)for(const m of mats){if(!m.color)continue;m.userData.c0=m.color.clone();m.userData.e0=m.emissive?m.emissive.clone():null;m.userData.sw=sw;SEASONMATS.base.push(m);wetable(m,top==='G_plaza'||top==='G_paths'||top==='G_play'?1:0.4)}}
+      if(top.startsWith('G_')||o.name.startsWith('G_')){if(Array.isArray(o.material))o.material=o.material.map(m=>m.clone());else o.material=o.material.clone();mats.length=0;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));o.castShadow=top==='G_rock';o.receiveShadow=true;const off=LAYOFF[top]||LAYOFF[top.split('_').slice(0,2).join('_')];if(off){for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=off[0];m.polygonOffsetUnits=off[1]}}
+        if(top==='G_base'){for(const m of mats){m.color=C(0xa6c48c)}}{const sw=top==='G_base'||top==='G_grass'||top.startsWith('G_land')||top.startsWith('G_green')?1:top==='G_plaza'||top==='G_paths'||top.startsWith('G_bridge')||top.startsWith('G_track')?0.5:0;if(sw)for(const m of mats){if(!m.color)continue;m.userData.c0=m.color.clone();m.userData.e0=m.emissive?m.emissive.clone():null;m.userData.sw=sw;SEASONMATS.base.push(m);wetable(m,top==='G_plaza'||top==='G_paths'||top==='G_play'||top.startsWith('G_bridge')?1:0.4)}}
         // the endless ground plane wears the park ground's material (same tile phase, no vertex colours), so where
         // the two overlap or z-fight far away on a phone's depth buffer nothing changes colour while the map moves
         if(top==='G_base'&&!far.userData.base){const uv=far.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*750,uv.getY(i)*750);uv.needsUpdate=true;far.userData.base=1;
@@ -6030,9 +6030,12 @@ new THREE.GLTFLoader().load('epcot.json',g=>{const root=g.scene;const aniso=rend
       const g=new THREE.Group();g.position.set(h[i],h[i+1],h[i+2]);root.add(g);g.updateMatrixWorld();g.attach(m);SPINS.push({g,ax:new THREE.Vector3(q[0],q[1],q[2]).normalize(),turn:q[3],phase:h[i+3],ride:(PACK.spins||[])[+(o.name.match(/^R_spin(\d+)/)||[])[1]]||null})}});turnRides(0);
   for(const k in trees)trees[k].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.color&&!SEASONMATS.tree.includes(m)){m.userData.c0=m.color.clone();SEASONMATS.tree.push(m)}})});
   trees_=trees;
-  for(const far of [0,1])for(const k in trees){const ix=TREES.map((t,i)=>i).filter(i=>(trees[TREES[i].kind]?TREES[i].kind:'')===k&&(TREES[i].wood===2)===!!far);if(!ix.length)continue;const ims=instance(trees[k],ix.map(i=>TREES[i]),(M,t)=>{const s=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(s*(0.9+t.g*0.25)*(t.wide||1),s,s*(0.9+t.g*0.25)*(t.wide||1)))});ix.forEach((i,n)=>{TREEIM[i]=[ims,n]});if(far)for(const m of ims){m.castShadow=false;m.receiveShadow=false}/* woods away from the walks: no shadows, to save the phone's battery */}
+  // crowns keep clear of walls, canopies and set pieces: the model says how much room (decimetres) the trees beside them have; one with none is left out
+  {const R=(trees['']&&trees[''].userData.room)||[],room=new Map();for(let i=0;i<R.length;i+=3)room.set(R[i]+','+R[i+1],R[i+2]/10);
+    for(const t of TREES){const r=room.get(t.x+','+t.y);if(r===undefined)continue;const tall=/palm|slim|conifer/.test(t.kind),c=(tall?1.5:2.5)*t.h/5.6*(0.9+t.g*0.25)*(t.wide||1);t.fit=r<0.9?0:Math.min(1,Math.max(0.45,r/c))}}
+  for(const far of [0,1])for(const k in trees){const ix=TREES.map((t,i)=>i).filter(i=>TREES[i].fit!==0&&(trees[TREES[i].kind]?TREES[i].kind:'')===k&&(TREES[i].wood===2)===!!far);if(!ix.length)continue;const ims=instance(trees[k],ix.map(i=>TREES[i]),(M,t)=>{const s=t.h/5.6,w=s*(0.9+t.g*0.25)*(t.wide||1)*(t.fit||1),hi=s*(0.55+0.45*(t.fit||1));M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(w,hi,w))});ix.forEach((i,n)=>{TREEIM[i]=[ims,n]});if(far)for(const m of ims){m.castShadow=false;m.receiveShadow=false}/* woods away from the walks: no shadows, to save the phone's battery */}
   if(lampP){lampP.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='bulb')BULB=m})});instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,0,l.y-CY)})}
-  makeGlow();parkLoaded=true;LIGHT.key='';applySeason();shKey='';loadMsg.style.display='none';kick()},
+  trackMouths();makeGlow();parkLoaded=true;LIGHT.key='';applySeason();shKey='';loadMsg.style.display='none';kick()},
   ev=>{if(ev.total)loadMsg.textContent=`Loading 3D park… ${Math.round(ev.loaded/ev.total*100)}%`;else loadMsg.textContent=`Loading 3D park… ${(ev.loaded/1048576).toFixed(1)} MB`},
   err=>{loadMsg.innerHTML='The 3D map didn\'t load. <button type="button" id="loadRetry" style="margin-left:8px;color:#fff;background:transparent;border:1px solid currentColor;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;font-size:14px;font-family:inherit">Try again</button>';document.getElementById('loadRetry').onclick=()=>location.reload()});
 let FOUNTIM=null;const CIRCUITS=[],TRAINS=[],SPINS=[];
@@ -6053,6 +6056,15 @@ function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layou
   else for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const o=new THREE.Mesh(new THREE.TubeGeometry(loop(s,u),n,r,sd,shut),m);o.castShadow=true;g.add(o)}
   scene.add(g);
   CIRCUITS.push({co,tk,lay,line:loop(0,0),up:lay.pts.map(q=>new THREE.Vector3(q.up[0],q.up[2],q.up[1])),times:PARKTRACK.clock(lay,tk.slow)})}
+// a dark opening where a track runs into or out of a building (its size is estimated): a grid of rays along the track finds the wall or rock
+function trackMouths(){const P=[],by=new Map(),R=new THREE.Raycaster(),X=new THREE.Vector3(),D=new THREE.Vector3();for(const m of BMESH){const k=m.userData.root.userData.bid;(by.get(k)||by.set(k,[]).get(k)).push(m);m.updateWorldMatrix(true,false)}
+  for(const c of CIRCUITS){const Q=c.lay.pts,N=Q.length,hw=(c.tk.deck||1.5)/2+0.9;for(let i=0;i<(c.tk.open?N-1:N);i++){const a=Q[i],b=Q[(i+1)%N],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l<0.1)continue;
+    BLD.forEach((B,k)=>{const ms=by.get(k);if(!ms||B.ghost)return;for(let j=0;j<B.p.length;j++){const u=B.p[j],v=B.p[(j+1)%B.p.length],ex=v[0]-u[0],ey=v[1]-u[1],d=dx*ey-dy*ex;if(Math.abs(d)<0.2*l*Math.hypot(ex,ey))continue;
+      const s=((u[0]-a.x)*ey-(u[1]-a.y)*ex)/d,t=((u[0]-a.x)*dy-(u[1]-a.y)*dx)/d;if(s<0||s>=1||t<0||t>1)continue;
+      const x=a.x+dx*s,y=a.y+dy*s,z=a.z+(b.z-a.z)*s,o=inPoly(x+dx/l*0.3,y+dy/l*0.3,B.p)?1:-1,ux=dx/l*o,uy=dy/l*o,C=6,W=4,top=ms[0].userData.root.userData.h||B.h,z0=Math.max(0.02,z-1.3),z1=Math.min(z+2.5,top-0.3),H=[];if(z1-z0<1)continue;D.set(ux,0,uy);
+      for(let r=0;r<W;r++)for(let q=0;q<C;q++){const w=(q/(C-1)*2-1)*hw;X.set(x-CX-uy*w-ux*4,z0+(z1-z0)*r/(W-1),y-CY+ux*w-uy*4);R.set(X,D);R.far=9;const f=R.intersectObjects(ms,false)[0];H.push(f?[f.point.x-ux*0.09,f.point.y,f.point.z-uy*0.09,f.distance]:null)}
+      for(let r=0;r<W-1;r++)for(let q=0;q<C-1;q++){const e=[H[r*C+q],H[r*C+q+1],H[r*C+C+q+1],H[r*C+C+q]];if(e.some(f=>!f))continue;const ds=e.map(f=>f[3]);if(Math.max(...ds)-Math.min(...ds)>2.5)continue;for(const n of [0,1,2,0,2,3])P.push(e[n][0],e[n][1],e[n][2])}}})}}
+  if(!P.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:C(0x15171a),side:THREE.DoubleSide}));m.name='mouths';scene.add(m)}
 // supports of the circuits: a post every few metres, an A-frame where the track is high; none where a lower track is in the way
 function circuitPosts(){const by=new Map();for(const c of CIRCUITS){if(!by.has(c.co))by.set(c.co,[]);by.get(c.co).push(c)}
   for(const [co,cs] of by){const legs=[],all=cs.flatMap(c=>c.lay.pts);
@@ -6069,10 +6081,18 @@ function circuitPosts(){const by=new Map();for(const c of CIRCUITS){if(!by.has(c
      map levels (OSM layer), joined into one smooth line per track. Pack trackLooks: a coaster area with its own track look. */
   const LV=[2,9,15,21],TLK=PACK.trackLooks||[],PLAIN={support:'#7b8185'},LOOK=new Map(TLK.map(l=>[l,{support:l.post,every:l.every||5,wood:true}]));
   const rest=[];for(const f of F){if(f.k!=='C'||f.p.length<2)continue;const sp=PARKTRACK.specFor(PACK.coasters,f.p);
-    if(sp)circuit(f.p,sp);else rest.push({p:f.p,z:f.ly===null?4:LV[Math.max(0,Math.min(3,f.ly))],c:cen(f.p)})}
+    if(sp){circuit(f.p,sp);continue}
+    // a track that runs into a building goes in under its eaves, not through the roof
+    let z=f.ly===null?4:LV[Math.max(0,Math.min(3,f.ly))];for(const b of BLD)if(!b.ghost&&z>b.h-3.6&&f.p.some((q,i)=>inPoly(q[0],q[1],b.p)||(i&&inPoly((q[0]+f.p[i-1][0])/2,(q[1]+f.p[i-1][1])/2,b.p))))z=Math.max(1.2,b.h-3.6);
+    rest.push({p:f.p,z,c:cen(f.p)})}
+  const tips=rest.flatMap(t=>[t.p[0],t.p[t.p.length-1]]),loose=q=>tips.filter(e=>Math.hypot(e[0]-q[0],e[1]-q[1])<3).length<2&&!BLD.some(b=>inPoly(q[0],q[1],b.p));
   const lookAt=c=>TLK.find(l=>Math.hypot(c[0]-l.near[0],c[1]-l.near[1])<=l.r);
   for(const part of [null,...TLK]){const ps=rest.filter(t=>(lookAt(t.c)||null)===part);
     for(const c of PARKTRACK.chains(ps,2.5)){let L=0;for(let i=1;i<c.line.length;i++)L+=Math.hypot(c.line[i][0]-c.line[i-1][0],c.line[i][1]-c.line[i-1][1]);if(L<2)continue;
+      if(c.open)for(const e of [0,1]){const n=c.line.length-1,q=c.line[e*n],r=c.line[e?n-1:1],z=c.z[e*(c.z.length-1)];if(!loose(q))continue;
+        // a mapped end just short of a building runs on into its wall; one in the open comes down to the ground instead of stopping in mid-air
+        const l=Math.hypot(q[0]-r[0],q[1]-r[1]),go=[1,2,3,4,5].find(k=>BLD.some(b=>!b.ghost&&inPoly(q[0]+(q[0]-r[0])/l*k,q[1]+(q[1]-r[1])/l*k,b.p)));
+        if(go){c.line[e*n]=[q[0]+(q[0]-r[0])/l*(go+1),q[1]+(q[1]-r[1])/l*(go+1)];if(e)z[0]+=go+1;else for(const w of c.z.slice(1))w[0]+=go+1}else z[1]=Math.min(z[1],1.2)}
       circuit(c.line,{coaster:part?LOOK.get(part):PLAIN,track:{color:part?part.track:'#5f6870',z:c.z,open:c.open,bank:0.7}})}}}
 circuitPosts();
 
@@ -6609,22 +6629,36 @@ function wallGeo(lines,h,th){const pos=[],nor=[];const quad=(a,b,c,d,n)=>{pos.pu
     quad([A[0],h,A[1]],[B[0],h,B[1]],[C2[0],h,C2[1]],[D[0],h,D[1]],[0,1,0])}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));return g}
 function addWalls(lines,h,th,col,opts){if(!lines.length)return;const m=new THREE.Mesh(wallGeo(lines,h,th),new THREE.MeshLambertMaterial(Object.assign({color:C(col),side:THREE.DoubleSide},opts||{})));m.castShadow=!(opts&&opts.transparent);m.receiveShadow=true;scene.add(m);return m}
+// open water: more than 1.5 m from the bank
+const WATERS=F.filter(f=>f.k==='W'&&f.p.length>2),afloat=(x,y)=>WATERS.some(f=>inPoly(x,y,f.p)&&edgeD(x,y,f.p)>1.5);
+// a mapped wall or fence is open where a mapped walkway runs through it (a gate, or a bridge over a canal wall)
+const WAYS=F.filter(f=>(f.k==='F'||f.k==='ST')&&f.p.length>1).map(f=>({p:f.p,w:2.6,b:[Math.min(...f.p.map(q=>q[0])),Math.min(...f.p.map(q=>q[1])),Math.max(...f.p.map(q=>q[0])),Math.max(...f.p.map(q=>q[1]))]}));
+const DECKS=F.filter(f=>f.k==='BR'&&f.p.length>2);
+function gapped(p){const X=p.map(q=>q[0]),Y=p.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y),near=WAYS.filter(f=>f.b[0]<=x1&&f.b[2]>=x0&&f.b[1]<=y1&&f.b[3]>=y0);if(!near.length&&!DECKS.length)return [p];
+  const D=[0];for(let i=1;i<p.length;i++)D.push(D[i-1]+Math.hypot(X[i]-X[i-1],Y[i]-Y[i-1]));const cut=[];
+  for(const f of near)for(let i=1;i<p.length;i++)for(let j=1;j<f.p.length;j++){const a=p[i-1],b=p[i],u=f.p[j-1],v=f.p[j],dx=b[0]-a[0],dy=b[1]-a[1],ex=v[0]-u[0],ey=v[1]-u[1],d=dx*ey-dy*ex,L=Math.hypot(dx,dy),M=Math.hypot(ex,ey);if(!L||!M||Math.abs(d)<0.2*L*M)continue;
+    const t=((u[0]-a[0])*ey-(u[1]-a[1])*ex)/d,s=((u[0]-a[0])*dy-(u[1]-a[1])*dx)/d;if(t<0||t>1||s<0||s>1)continue;const h=f.w*L*M/Math.abs(d);cut.push([D[i-1]+t*L-h,D[i-1]+t*L+h])}
+  for(const f of DECKS)for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],T=[0,1];for(let j=0;j<f.p.length;j++){const u=f.p[j],v=f.p[(j+1)%f.p.length],dx=b[0]-a[0],dy=b[1]-a[1],ex=v[0]-u[0],ey=v[1]-u[1],d=dx*ey-dy*ex;if(Math.abs(d)<1e-6)continue;const t=((u[0]-a[0])*ey-(u[1]-a[1])*ex)/d,s=((u[0]-a[0])*dy-(u[1]-a[1])*dx)/d;if(t>0&&t<1&&s>=0&&s<=1)T.push(t)}
+    T.sort((q,r)=>q-r);for(let k=1;k<T.length;k++){const m=(T[k-1]+T[k])/2,L=D[i]-D[i-1];if((T[k]-T[k-1])*L>0.05&&inPoly(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,f.p))cut.push([D[i-1]+T[k-1]*L,D[i-1]+T[k]*L])}}
+  if(!cut.length)return [p];cut.sort((a,b)=>a[0]-b[0]);const out=[],end=D[D.length-1],at=d=>{let i=1;while(i<p.length-1&&D[i]<d)i++;const t=(d-D[i-1])/((D[i]-D[i-1])||1);return [X[i-1]+(X[i]-X[i-1])*t,Y[i-1]+(Y[i]-Y[i-1])*t]};
+  let from=0;for(const [a,b] of [...cut,[end,end]]){if(a-from>0.4)out.push([at(from),...p.filter((q,i)=>D[i]>from+0.01&&D[i]<Math.min(a,end)-0.01),at(Math.min(a,end))]);from=Math.max(from,b)}return out}
 const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
-{ const stoneW=[],themed={},LW=(PACK.model&&PACK.model.lowWalls)||{},lwOf=l=>LW[Object.keys(LW).find(k=>l.includes(k))],planterTops=[],garden=[],rail=[],railed={},RL=(PACK.model&&PACK.model.rails)||{},scrub=[];
+{ const stoneW=[],themed={},LW=(PACK.model&&PACK.model.lowWalls)||{},lwOf=l=>LW[Object.keys(LW).find(k=>l.includes(k))],planterTops=[],garden=[],low=[],railed={},RL=(PACK.model&&PACK.model.rails)||{},scrub=[];
   for(const e of EX){const c=e.p.reduce((a,q)=>[a[0]+q[0]/e.p.length,a[1]+q[1]/e.p.length],[0,0]);const land=landAt(c[0],c[1]);
     const closed=e.p.length>3&&e.p[0][0]===e.p[e.p.length-1][0]&&e.p[0][1]===e.p[e.p.length-1][1];
     // low walls take their land's colour from the pack (model.json lands.<land>.lowWall), else plain garden stone
-    const lw=lwOf(land);if(lw&&(e.k==='RW'||e.k==='WL'))(themed[lw]||(themed[lw]=[])).push(e.p);
-    if(e.k==='RW'){if(!lw)stoneW.push(e.p);if(closed&&polyArea(e.p)<400&&!(MLOOK.noPlanter||[]).includes(e.n))planterTops.push(e.p)}
-    else if(e.k==='WL'&&land){if(!lw)garden.push(e.p)}
-    else if(e.k==='FN'&&land){const c=RL[Object.keys(RL).find(k=>land.includes(k))];if(c)(railed[c]||(railed[c]=[])).push(e.p);else rail.push(e.p)}
+    // a wall mapped out in open water is a breakwater or the edge of a float: drawn low
+    if((e.k==='RW'||e.k==='WL')&&e.p.every((q,i)=>afloat(q[0],q[1])&&(!i||afloat((q[0]+e.p[i-1][0])/2,(q[1]+e.p[i-1][1])/2)))){low.push(e.p);continue}
+    const lw=lwOf(land);if(lw&&(e.k==='RW'||e.k==='WL'))(themed[lw]||(themed[lw]=[])).push(...gapped(e.p));
+    if(e.k==='RW'){if(!lw)stoneW.push(...gapped(e.p));if(closed&&polyArea(e.p)<400&&!(MLOOK.noPlanter||[]).includes(e.n))planterTops.push(e.p)}
+    else if(e.k==='WL'&&land){if(!lw)garden.push(...gapped(e.p))}
+    else if(e.k==='FN'&&land){const c=RL[Object.keys(RL).find(k=>land.includes(k))]||'#5d655c';(railed[c]||(railed[c]=[])).push(...gapped(e.p))}
     else if(e.k==='SC'&&e.p.length>3)scrub.push(e.p)}
-  addWalls(stoneW,0.85,0.45,0xd9cbb0);for(const c in themed)addWalls(themed[c],1.1,0.6,parseInt(c.slice(1),16));addWalls(garden,1.8,0.35,0xcfc2a6);
-  addWalls(rail,1.2,0.06,0x2a302e,{transparent:true,opacity:0.6,depthWrite:false});
-  // a land with its own rail colour (model.json lands.<land>.rail) gets thin railings: two rails on posts
+  addWalls(low,0.3,0.5,0x9a8f7c);addWalls(stoneW,0.85,0.45,0xd9cbb0);for(const c in themed)addWalls(themed[c],1.1,0.6,parseInt(c.slice(1),16));addWalls(garden,1.8,0.35,0xcfc2a6);
+  // mapped fences are thin railings, two rails on posts, in the land's rail colour (model.json lands.<land>.rail) or a plain grey-green
   for(const c in railed){const col=parseInt(c.slice(1),16);for(const y of [0.55,1.05]){const m=addWalls(railed[c],0.07,0.07,col);if(m)m.position.y=y}
-    const at=[];for(const p of railed[c])for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2));for(let k=0;k<n;k++)at.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
-    const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.05,0.05,1.15,5).translate(0,0.575,0),new THREE.MeshLambertMaterial({color:C(col)}),at.length),mx=new THREE.Matrix4();at.forEach((q,i)=>im.setMatrixAt(i,mx.makeTranslation(q[0]-CX,0,q[1]-CY)));im.instanceMatrix.needsUpdate=true;scene.add(im)}
+    const at=[];for(const p of railed[c])for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2.4));for(let k=0;k<n;k++)at.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
+    const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06,0.06,1.15,4,1,true).translate(0,0.575,0),new THREE.MeshLambertMaterial({color:C(col)}),at.length),mx=new THREE.Matrix4();at.forEach((q,i)=>im.setMatrixAt(i,mx.makeTranslation(q[0]-CX,0,q[1]-CY)));im.instanceMatrix.needsUpdate=true;scene.add(im)}
   const gm=new THREE.MeshLambertMaterial({color:C(0x4f7d3a)});
   for(const p of planterTops){const sh=new THREE.Shape(p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),gm);m.rotation.x=-Math.PI/2;m.position.y=0.86;m.receiveShadow=true;scene.add(m);for(let k=0;k<Math.min(14,polyArea(p)/6);k++){const bb=p.reduce((a,q)=>[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])],[1e9,1e9,-1e9,-1e9]);for(let tries=0;tries<12;tries++){const x=bb[0]+rnd2()*(bb[2]-bb[0]),y=bb[1]+rnd2()*(bb[3]-bb[1]);if(inPoly(x,y,p)){SHRUB.push([x,y,0.86,0.6+rnd2()*0.7]);break}}}}
   for(const p of scrub){const a=polyArea(p),bb=p.reduce((a,q)=>[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])],[1e9,1e9,-1e9,-1e9]);const n=Math.min(60,Math.ceil(a*0.45));for(let k=0;k<n*3&&n>0;k++){const x=bb[0]+rnd2()*(bb[2]-bb[0]),y=bb[1]+rnd2()*(bb[3]-bb[1]);if(inPoly(x,y,p))SHRUB.push([x,y,0,0.7+rnd2()*0.9])}}
@@ -6634,9 +6668,9 @@ const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
   SHRUB.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0]-CX,s[2],s[1]-CY),new THREE.Quaternion(),new THREE.Vector3(s[3],s[3]*0.8,s[3]));im.setMatrixAt(i,M);const flower=rnd2()<0.18;col.copy(C(flower?[0xd9568a,0xf2c14e,0xe8e2f0,0x9b6fd0][Math.floor(rnd2()*4)]:cols[Math.floor(rnd2()*4)]));im.setColorAt(i,col)});
   if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;scene.add(im);
   // timber pier in the Berk lagoon
-  for(const e of EX){if(e.k!=='PR')continue;const sh=new THREE.Shape(e.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:0.35,bevelEnabled:false});const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x7a5534)}));m.rotation.x=-Math.PI/2;m.position.y=0.45;m.castShadow=true;scene.add(m)}
+  for(const e of EX){if(e.k!=='PR')continue;if(e.p.length<3){const m=addWalls([e.p],0.35,2,0x7a5534);if(m)m.position.y=0.45;continue}/* a pier mapped as a line: a gangway, width estimated */const sh=new THREE.Shape(e.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:0.35,bevelEnabled:false});const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x7a5534)}));m.rotation.x=-Math.PI/2;m.position.y=0.45;m.castShadow=true;scene.add(m)}
   // cave mouths in the Berk rockwork
-  for(const e of EX){if(e.k!=='CV'||BLD.some(b=>b.ghost&&(inPoly(...e.p[0],b.p)||edgeD(...e.p[0],b.p)<6)))continue;/* a gate models its own openings */const g=new THREE.SphereGeometry(1.8,12,8,0,Math.PI*2,0,Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x1e1c1a)}));m.scale.set(1,1.4,0.5);m.position.set(e.p[0][0]-CX,0,e.p[0][1]-CY);scene.add(m)}
+  for(const e of EX){if(e.k!=='CV'||BLD.some(b=>b.ghost&&(inPoly(...e.p[0],b.p)||edgeD(...e.p[0],b.p)<6)))continue;/* a gate models its own openings; one with no rock or wall beside it would be a black lump on the ground */if(![...BLD,...ROCK].some(b=>edgeD(...e.p[0],b.p)<1.5))continue;const g=new THREE.SphereGeometry(1.8,12,8,0,Math.PI*2,0,Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x1e1c1a)}));m.scale.set(1,1.4,0.5);m.position.set(e.p[0][0]-CX,0,e.p[0][1]-CY);scene.add(m)}
   // Astronomica: compass rose painted on the pavement (official description), with ground jets
   for(const e of EX){if(e.k!=='SP')continue;const c=e.p.reduce((a,q)=>[a[0]+q[0]/e.p.length,a[1]+q[1]/e.p.length],[0,0]);const r=Math.max(...e.p.map(q=>Math.hypot(q[0]-c[0],q[1]-c[1])));
     const cv=document.createElement('canvas');cv.width=cv.height=512;const g2=cv.getContext('2d');g2.translate(256,256);g2.fillStyle='#e9e3d6';g2.beginPath();g2.arc(0,0,250,0,7);g2.fill();
