@@ -673,7 +673,19 @@ body{background:var(--bg)}
 #home .hmid:has(.hvis:not(:empty))~.hact .plus{width:36px;height:36px}
 #home .hmid:has(.hvis:not(:empty))~.hact svg{width:20px;height:20px}
 #home:has(.hvis:not(:empty))~#hToast{bottom:max(16px,env(safe-area-inset-bottom))}
+/* visits only (Sergiy 2026-12-26): the filter icon keeps the corner, on a free day too; the other two move one place left */
+#home .hact .only{position:absolute;z-index:4;top:calc(max(12px,env(safe-area-inset-top)) - 6px);right:16px}
+#home .hmid:has(.hvis:not(:empty))~.hact:has(.only:not([hidden])) .vadd{right:62px}
+#home .hmid:has(.hvis:not(:empty))~.hact:has(.only:not([hidden])) .peek{right:108px}
+#home .hwrap:has(.only:not([hidden])) .hweek .wh{padding-right:136px}
 }
+#home .hact .only{flex:none;width:44px;height:44px;min-width:44px;min-height:44px;padding:4px;border:0;border-radius:22px;background:var(--fill) content-box;color:var(--actink);display:grid;place-items:center}
+#home .hact .only[hidden]{display:none}
+#home .hact .only[aria-pressed=true]{background:var(--act) content-box!important;color:var(--onact)}
+/* the row with visits only: a month name before its days; no snapping, so the first month name stays in view */
+#home .hweek .wd.vo{scroll-snap-type:none}
+.hweek .wd.vo>button{flex:0 0 49px}
+.hweek .wd .ml{flex:none;min-width:44px;box-sizing:border-box;padding:18px 0 0 6px;display:flex;align-items:center;justify-content:flex-end;font-size:14px;font-weight:600;color:var(--actink);white-space:nowrap}
 #home .hfoot{margin:0;padding-top:12px}
 /* bottom dock (design pass, build 55+): one tab bar within thumb reach, the stop bar above it.
    Type scale: 12 / 14 / 16 / 28 px, weights 400 and 600, spacing on a 4 px grid. */
@@ -908,6 +920,9 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 #home .hempty{grid-column:2;grid-row:1/3}
 #home .hact{grid-column:1;grid-row:2;flex-direction:column;gap:6px}
 #home .vadd,#home .peek,#home .hmid:has(.hvis:empty)~.hact .peek{flex:none;width:100%;min-height:44px}
+#home .hact .only{width:100%;padding:0;background:var(--fill);border-radius:var(--rp)}#home .hact .only[aria-pressed=true]{background:var(--act)!important}
+#home .hweek .wd.vo>button{flex:0 0 auto}
+#home .hweek .wd .ml{min-width:0;height:28px;padding:0;justify-content:center;font-size:13px}
 #hToast{left:max(16px,env(safe-area-inset-left));right:auto;width:min(360px,calc(100vw - 32px));margin:0;box-sizing:border-box}
 /* full-screen pages (pick a day, edit a visit): wider column, shorter calendar days so a month fits */
 .hpage .pin{position:relative;max-width:720px;padding-left:calc(max(16px,env(safe-area-inset-left)) + 52px);padding-right:max(16px,env(safe-area-inset-right))}
@@ -1010,7 +1025,7 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 <section id="home" aria-label="Your park days" hidden>
   <div class="hwrap">
     <div class="hmid"><div class="hweek" id="hWeek"></div><div class="hvis" id="hVis" role="list" aria-label="Your day"></div><div class="hempty">Nothing planned this day</div></div>
-    <div class="hact"><button id="hAddV" class="vadd" type="button" aria-label="Add a visit"><span class="plus" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="vt">Add a visit</span></button><button id="hPeek" class="peek" type="button" aria-label="Preview a park"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.8 9 4.5l6 2.5 5.5-2.3v12.5L15 19.5 9 17l-5.5 2.3zM9 4.5V17M15 7v12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="pt">Preview</span></button></div>
+    <div class="hact"><button id="hAddV" class="vadd" type="button" aria-label="Add a visit"><span class="plus" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><span class="vt">Add a visit</span></button><button id="hPeek" class="peek" type="button" aria-label="Preview a park"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 6.8 9 4.5l6 2.5 5.5-2.3v12.5L15 19.5 9 17l-5.5 2.3zM9 4.5V17M15 7v12.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span class="pt">Preview</span></button><button id="hOnly" class="only" type="button" aria-label="Only days with visits" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7.5 12h9M10.5 17h3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
   </div>
 </section>
 <section id="hPage" class="hpage" role="dialog" aria-modal="true" aria-labelledby="hPageH" hidden><div class="pin"><div class="pbar"><button id="hBack" class="pback" type="button" aria-label="Back to the calendar"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div id="hPageB"></div></div></section>
@@ -7543,6 +7558,17 @@ const PARKVISITS = (function () {
   function upcoming(state, today) { return normalize(state).visits.filter(x => x.date >= today); }
   function past(state, today) { return normalize(state).visits.filter(x => x.date < today).reverse(); }
 
+  // The days with visits from a date on, by month: [{ month: 'YYYY-MM', days: ['YYYY-MM-DD'] }]
+  function byMonth(state, from) {
+    const out = [];
+    for (const { date } of upcoming(state, from)) {
+      const month = date.slice(0, 7), last = out[out.length - 1];
+      if (!last || last.month !== month) out.push({ month, days: [date] });
+      else if (last.days[last.days.length - 1] !== date) last.days.push(date);
+    }
+    return out;
+  }
+
   // The visit to open when the app starts on the map: today's, else the next one, else the latest past one.
   function current(state, today, park) {
     const v = normalize(state).visits.filter(x => !park || x.park === park);
@@ -7601,7 +7627,7 @@ const PARKVISITS = (function () {
     });
   }
 
-  return { saveLine, readLine, VERSION, isDate, normalize, add, update, remove, find, on, upcoming, past, current, monthGrid, addMonths, daysBetween, seed };
+  return { saveLine, readLine, VERSION, isDate, normalize, add, update, remove, find, on, upcoming, byMonth, past, current, monthGrid, addMonths, daysBetween, seed };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKVISITS;
 
@@ -7739,19 +7765,29 @@ const TIC={start:1,ride:1,show:1,food:1,place:1};
 const WDAYS=126;
 // WKFAR: the last day of a month picked on the month drum, so the strip reaches it; WKMON: the month in view
 let WKFAR=null,WKMON=null;
-function drawWeek(){const t=today(),sel=selDay(),n=Math.max(WDAYS,PARKVISITS.daysBetween(t,sel)+7,WKFAR&&WKFAR>t?PARKVISITS.daysBetween(t,WKFAR)+1:0,...PARKVISITS.upcoming(V,t).map(v=>PARKVISITS.daysBetween(t,v.date)+7)),days=Array.from({length:n},(_,i)=>addDay(t,i));
+/* visits only (Sergiy 2026-12-26): the row shows just the days with visits, by month. The icon is there when visits fall in
+   more than one month. Kept while the app is open (each park is its own page), so a new start shows every day */
+let VONLY=false;try{VONLY=sessionStorage.getItem('homeVisitsOnly')==='1'}catch(e){}
+function setOnly(on){VONLY=on;try{if(on)sessionStorage.setItem('homeVisitsOnly','1');else sessionStorage.removeItem('homeVisitsOnly')}catch(e){}}
+// before each draw: show or hide the icon, and keep a day with a visit picked while the filter is on
+function syncOnly(){const g=PARKVISITS.byMonth(V,today()),b=$('hOnly');if(VONLY&&g.length<2)setOnly(false);b.hidden=g.length<2;b.setAttribute('aria-pressed',VONLY);
+  if(VONLY){const ds=g.flatMap(x=>x.days),s=selDay();if(!ds.includes(s)){SEL=ds.find(d=>d>s)||ds[ds.length-1];WK=SEL}}}
+const MSHORT=new Intl.DateTimeFormat('en-US',{month:'short',timeZone:'UTC'}),
+  monShort=k=>MSHORT.format(U(k+'-01'))+(ymN(ymOf(k+'-01'))-ymN(ymOf(today()))>11?' ’'+k.slice(2,4):'');
+function drawWeek(){const t=today(),sel=selDay(),n=VONLY?0:Math.max(WDAYS,PARKVISITS.daysBetween(t,sel)+7,WKFAR&&WKFAR>t?PARKVISITS.daysBetween(t,WKFAR)+1:0,...PARKVISITS.upcoming(V,t).map(v=>PARKVISITS.daysBetween(t,v.date)+7)),days=Array.from({length:n},(_,i)=>addDay(t,i));
   const old=$('hWeek').querySelector('.wd'),sl=old?old.scrollLeft:0,st=old?old.scrollTop:0;
-  let h=`<div class="wh"><h2>${mpkHTML(WKMON||ymOf(t),ymOf(t))}</h2></div><div class="wd" role="group" aria-label="Pick a day">`;
-  for(const d of days){const vs=PARKVISITS.on(V,d);h+=`<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}><span class="wl">${'SMTWTFS'[U(d).getUTCDay()]}</span><b>${+d.slice(8)}</b><i>${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</i></button>`}
+  let h=`<div class="wh"><h2>${VONLY?'Visits':mpkHTML(WKMON||ymOf(t),ymOf(t))}</h2></div><div class="wd${VONLY?' vo':''}" role="group" aria-label="Pick a day">`;
+  const cell=d=>{const vs=PARKVISITS.on(V,d);return `<button type="button" data-day="${d}" class="${d===sel?'sel':''}${d===t?' td':''}" aria-label="${esc(dLong(d))}${vs.length?': '+esc(vs.map(v=>parkOf(v.park).short).join(' and ')):''}"${d===sel?' aria-pressed="true"':''}><span class="wl">${'SMTWTFS'[U(d).getUTCDay()]}</span><b>${+d.slice(8)}</b><i>${vs.slice(0,2).map(v=>icon(parkOf(v.park))).join('')}</i></button>`};
+  h+=VONLY?PARKVISITS.byMonth(V,t).map(g=>`<span class="ml" aria-hidden="true">${monShort(g.month)}</span>`+g.days.map(cell).join('')).join(''):days.map(cell).join('');
   $('hWeek').innerHTML=h+'</div>';const wd=$('hWeek').querySelector('.wd');wd.scrollLeft=sl;wd.scrollTop=st;
   const go=WK||(!old?sel:null);if(go)WK=wkShow(wd,go,!old)?null:go;weekHead()}
 // the strip runs across in portrait and down the left side with the phone held sideways (Sergiy 2026-12-20)
 const wkV=wd=>getComputedStyle(wd).flexDirection==='column',wkAx=(wd,b)=>wkV(wd)?{p:b.offsetTop,z:b.offsetHeight,L:wd.scrollTop,W:wd.clientHeight,S:wd.scrollHeight,k:'top'}:{p:b.offsetLeft,z:b.offsetWidth,L:wd.scrollLeft,W:wd.clientWidth,S:wd.scrollWidth,k:'left'};
 // scroll a day into the strip: the days from today stay at the start while they fit, a later day comes in first
 function wkShow(wd,d,first){const b=wd.querySelector(`[data-day="${d}"]`);if(!b||!b.offsetWidth)return false;const a=wkAx(wd,b);
-  if(a.p>=a.L-1&&a.p+a.z<=a.L+a.W+1&&!first)return true;wd.scrollTo({[a.k]:a.p+a.z<=a.W?0:a.p});return true}
+  if(a.p>=a.L-1&&a.p+a.z<=a.L+a.W+1&&!first)return true;const m=b.previousElementSibling,p=m&&m.className==='ml'?wkAx(wd,m).p:a.p;wd.scrollTo({[a.k]:a.p+a.z<=a.W?0:p});return true}
 // the month over the strip follows the days in view; ‹ is off at today
-function weekHead(){const wd=$('hWeek').querySelector('.wd');if(!wd||!wd.firstElementChild)return;const bs=wd.children,a=wkAx(wd,bs[0]),z=a.z||1,i0=Math.round(a.L/z),mid=bs[Math.min(bs.length-1,i0+Math.floor(Math.round(a.W/z)/2))];
+function weekHead(){const wd=$('hWeek').querySelector('.wd');if(VONLY||!wd||!wd.firstElementChild)return;const bs=wd.children,a=wkAx(wd,bs[0]),z=a.z||1,i0=Math.round(a.L/z),mid=bs[Math.min(bs.length-1,i0+Math.floor(Math.round(a.W/z)/2))];
   // the selected day names the month while it is in view (Sergiy 2026-12-22: Dec 29 selected, but it said January), else the middle day
   const sb=wd.querySelector('.sel'),sa=sb&&wkAx(wd,sb),inV=sa&&sa.p>=a.L-1&&sa.p+sa.z<=a.L+a.W+1;WKMON=ymOf(inV?sb.dataset.day:mid?mid.dataset.day:today());const mb=$('hWeek').querySelector('.mpk'),ht=monTitle(WKMON)+IC.down;
   if(mb&&mb.innerHTML!==ht){mb.innerHTML=ht;mb.setAttribute('aria-label',`${MNAME.format(new Date(Date.UTC(WKMON.y,WKMON.m-1,1)))} ${WKMON.y}, pick a month`)}}
@@ -7875,7 +7911,7 @@ vis.addEventListener('touchmove',e=>{if(DRAG&&e.cancelable)e.preventDefault()},{
 vis.addEventListener('contextmenu',e=>{if(e.target.closest('.tl li'))e.preventDefault()});
 // a tap outside the day line also ends editing
 document.addEventListener('pointerdown',e=>{if(EDITK&&!home.hidden&&!vis.contains(e.target))editOff()},true);
-function draw(){drawWeek();drawVisits()}
+function draw(){syncOnly();drawWeek();drawVisits()}
 
 /* full-screen pages over home: add a visit (day, then park), edit a visit */
 let PG=null;
@@ -7957,6 +7993,7 @@ page.addEventListener('change',async e=>{if(e.target.id!=='hImport')return;const
 swipeAway(page,{dir:'right',onClose:()=>{if(PG&&PG.kind==='add'&&PG.date)pageBack();else{page.classList.remove('in');closePage()}}});
 $('hAddV').onclick=()=>{const d=SEL&&SEL>=today()&&!PARKVISITS.on(V,SEL).length?SEL:null;openPage({kind:'add',date:d})};
 $('hPeek').onclick=()=>openPage({kind:'preview'});
+$('hOnly').onclick=()=>{const s=selDay();setOnly(!VONLY);WK=s;syncOnly();if(selDay()!==s){tlBuild();EDITK=null}draw();requestAnimationFrame(nowView)};
 
 let toastT=0,toastFn=null;
 function say(t,btn,fn,ms){$('hToastT').textContent=t;const b=$('hToastB');b.textContent=btn||'';b.hidden=!btn;toastFn=fn||null;hToast.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>hToast.classList.remove('show'),ms||6000)}
@@ -7966,7 +8003,7 @@ vis.addEventListener('click',e=>{if(LPX){LPX=false;e.preventDefault();return}con
   if(b.dataset.lock!==undefined&&M&&M.lockStopAt){const r=M.lockStopAt(+b.dataset.lock);EDITK=null;buzz();draw();if(r)say(r.msg,r.btn,()=>{r.fn();draw()},r.btn==='Unlock'?10000:6000);return}
   if(b.dataset.x!==undefined&&M&&M.dropStopAt){const li=b.closest('li'),name=li?li.querySelector('b').textContent:'',undo=M.dropStopAt(+b.dataset.x);buzz();draw();if(undo)say(`Removed ${name}. The rest of your day is re-timed.`,'Undo',()=>{undo();draw()});return}
   if(EDITK)return;if(b.dataset.open&&b.dataset.fit&&M&&M.openFit){const v=PARKVISITS.find(V,b.dataset.open);if(v&&away(v.park))hop(v.park,{do:'fit',date:v.date});else if(v){M.openDay(v.date);M.openFit(true)}}else if(b.dataset.far){const v=PARKVISITS.find(V,b.dataset.open),o=v&&oldView(v),x=o&&o.l[+b.dataset.far];if(v)hop(v.park,{do:'map',date:v.date,stop:x?x.s:undefined})}else if(b.dataset.open){openVisit(PARKVISITS.find(V,b.dataset.open));if(b.dataset.stop&&M&&M.pick)setTimeout(()=>M.pick(+b.dataset.stop),50)}else if(b.dataset.edit){const v=PARKVISITS.find(V,b.dataset.edit);if(v&&away(v.park))hop(v.park,{do:'edit',date:v.date});else openPage({kind:'edit',id:b.dataset.edit})}});
-$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mpk){openDrum(b,WKMON||ymOf(today()),ymOf(today()),monHi(),wkMonth)}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;draw();requestAnimationFrame(nowView)}});
+$('hWeek').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mpk){openDrum(b,WKMON||ymOf(today()),ymOf(today()),monHi(),wkMonth)}else if(b.dataset.day){if(SEL!==b.dataset.day){tlBuild();EDITK=null}SEL=b.dataset.day;if(VONLY)WK=SEL;draw();requestAnimationFrame(nowView)}});
 
 /* home <-> map. The map is a history step, so the phone's Back button returns to the calendar. */
 /* the visit day's Now line is on screen when Home opens or the day is picked (Sergiy 2026-12-19): the day line scrolls

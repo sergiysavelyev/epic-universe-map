@@ -48,6 +48,17 @@ const PARKVISITS = (function () {
   function upcoming(state, today) { return normalize(state).visits.filter(x => x.date >= today); }
   function past(state, today) { return normalize(state).visits.filter(x => x.date < today).reverse(); }
 
+  // The days with visits from a date on, by month: [{ month: 'YYYY-MM', days: ['YYYY-MM-DD'] }]
+  function byMonth(state, from) {
+    const out = [];
+    for (const { date } of upcoming(state, from)) {
+      const month = date.slice(0, 7), last = out[out.length - 1];
+      if (!last || last.month !== month) out.push({ month, days: [date] });
+      else if (last.days[last.days.length - 1] !== date) last.days.push(date);
+    }
+    return out;
+  }
+
   // The visit to open when the app starts on the map: today's, else the next one, else the latest past one.
   function current(state, today, park) {
     const v = normalize(state).visits.filter(x => !park || x.park === park);
@@ -106,6 +117,6 @@ const PARKVISITS = (function () {
     });
   }
 
-  return { saveLine, readLine, VERSION, isDate, normalize, add, update, remove, find, on, upcoming, past, current, monthGrid, addMonths, daysBetween, seed };
+  return { saveLine, readLine, VERSION, isDate, normalize, add, update, remove, find, on, upcoming, byMonth, past, current, monthGrid, addMonths, daysBetween, seed };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKVISITS;

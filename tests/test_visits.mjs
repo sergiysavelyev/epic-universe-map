@@ -74,3 +74,11 @@ test('a saved day line comes back as it was, with stops marked done since', () =
     { k: 0, id: undefined, time: '8 AM', short: 'S', col: '#1', kind: 'start', done: false, meta: '', walk: 0, free: 0, min: 30, nofit: false, ended: false, locked: false });
   assert.deepEqual(V.readLine(null), []);
 });
+
+test('byMonth: the days with visits from a date on, grouped by month', () => {
+  let s = V.normalize(null);
+  for (const [d, p] of [['2026-12-20', 'a'], ['2026-12-28', 'a'], ['2026-12-28', 'b'], ['2026-12-29', 'b'], ['2027-03-03', 'a'], ['2027-12-02', 'a']]) s = V.add(s, d, p);
+  assert.deepEqual(V.byMonth(s, '2026-12-26'), [{ month: '2026-12', days: ['2026-12-28', '2026-12-29'] }, { month: '2027-03', days: ['2027-03-03'] }, { month: '2027-12', days: ['2027-12-02'] }]);
+  assert.deepEqual(V.byMonth(s, '2026-12-28')[0].days, ['2026-12-28', '2026-12-29'], 'today counts');
+  assert.deepEqual(V.byMonth(null, '2026-12-26'), []);
+});
