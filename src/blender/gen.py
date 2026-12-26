@@ -1622,6 +1622,61 @@ def stands(M, st):
         limb(M, R(.3, 1), R(L, 1), .05, .05, c['rail'], 4)
         for i in range(m + 1): t = .3 + (L - .3) * i / m; limb(M, R(t, 0), R(t, 1), .045, .045, c['rail'], 4)
 
+def geosphere(M, x, y, q):
+    """Great faceted ball on splayed legs (pack special sphere: r, z = its middle, n = triangles along an edge, spike = how far each facet's point
+    stands out, legs = [angles], colours). Every triangle of a geodesic ball becomes a low three-sided pyramid. Generic shape, sizes from the pack."""
+    r, zc, n, sp = q['r'], q['z'], q.get('n', 8), q.get('spike', .45); col = hexc(q['color']); al = hexc(q.get('color2', q['color'])); lo = hexc(q.get('low', q['color']))
+    g = (1 + 5 ** .5) / 2; V = [Vector(v).normalized() for v in ((-1, g, 0), (1, g, 0), (-1, -g, 0), (1, -g, 0), (0, -1, g), (0, 1, g), (0, -1, -g), (0, 1, -g), (g, 0, -1), (g, 0, 1), (-g, 0, -1), (-g, 0, 1))]
+    FS = ((0, 11, 5), (0, 5, 1), (0, 1, 7), (0, 7, 10), (0, 10, 11), (1, 5, 9), (5, 11, 4), (11, 10, 2), (10, 7, 6), (7, 1, 8), (3, 9, 4), (3, 4, 2), (3, 2, 6), (3, 6, 8), (3, 8, 9), (4, 9, 5), (2, 4, 11), (6, 2, 10), (8, 6, 7), (9, 8, 1))
+    O = Vector((x, y, zc)); clip = q.get('clip')
+    for a, b, c in FS:
+        P = lambda i, j: (V[a] * (n - i - j) + V[b] * i + V[c] * j).normalized()
+        for i in range(n):
+            for j in range(n - i):
+                for t in ([P(i, j), P(i + 1, j), P(i, j + 1)],) + (([P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)],) if i + j < n - 1 else ()):
+                    m = (t[0] + t[1] + t[2]).normalized(); tip = O + m * (r + sp)
+                    for k in range(3):
+                        A, B_ = O + t[k] * r, O + t[(k + 1) % 3] * r; w = mix(lo, (col, al, mix(col, al, .5))[k], min(1, max(0, (m.z + .95) / .7)))
+                        M.face([tuple(A), tuple(B_), tuple(tip)], w, tuple(m))
+    lc = hexc(q.get('leg', q['color']))
+    for an in q.get('legs', []):   # a thick slab leaning in under the ball, wide at the ground
+        an = math.radians(an); u = Vector((math.cos(an), -math.sin(an), 0)); v = Vector((-u.y, u.x, 0)); r0, r1, z1 = q.get('foot', r * .72), q.get('grip', r * .5), q.get('gripZ', zc - r * .8)
+        c0 = Vector((x, y, 0)); w0, w1, th = q.get('legW', 3.2), q.get('legW', 3.2) * .62, .75
+        F_ = [c0 + u * r0 + v * s * w0 / 2 for s in (-1, 1)] + [c0 + u * r1 + v * s * w1 / 2 + Vector((0, 0, z1)) for s in (1, -1)]; K_ = [p + u * -th * 2 for p in F_]
+        M.face([tuple(p) for p in F_], lc, tuple(u)); M.face([tuple(p) for p in K_], mul(lc, .8), tuple(-u))
+        for i in range(4): j = (i + 1) % 4; M.face([tuple(F_[i]), tuple(F_[j]), tuple(K_[j]), tuple(K_[i])], mul(lc, .9), tuple((F_[i] + F_[j]) / 2 - (F_[0] + F_[2]) / 2))
+
+def beams(b):
+    """Elevated guideway over the pack's mapped railway lines (extra.txt RL): a deep beam on T-shaped pylons that keep off walks, water edges and
+    buildings. h = its top, depth, width, gap = metres between pylons, clear = metres a pylon keeps from a mapped walk. Heights are estimates."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import unary_union
+    RL = []
+    for ln_ in open(source(PARK, 'extra.txt'), encoding='utf-8').read().split('\n'):
+        q_ = ln_.split('|')
+        if q_[0] != 'RL': continue
+        v_ = [tuple(map(int, c.split(','))) for c in q_[-1].split()]; o_ = [v_[0]]
+        for d_ in v_[1:]: o_.append((o_[-1][0] + d_[0], o_[-1][1] + d_[1]))
+        RL.append(o_)
+    walks = unary_union([LineString(f['p']) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1]); blds_ = unary_union([Polygon(f['p']).buffer(0) for f in F if f['k'] in ('B', 'R') and len(f['p']) > 2])
+    M = Mesh(); col, side, pc = hexc(b['color']), hexc(b.get('side', b['color'])), hexc(b.get('pylon', b['color'])); zt, zb, hw = b['h'], b['h'] - b.get('depth', 1.5), b.get('width', .9) / 2
+    for p in RL:
+        q = [B(*v) for v in smooth(p)]; n = len(q); L_ = [];
+        for i in range(n):
+            a, c = q[max(0, i - 1)], q[min(n - 1, i + 1)]; d = math.dist(a, c) or 1; nx, ny = -(c[1] - a[1]) / d * hw, (c[0] - a[0]) / d * hw; L_.append(((q[i][0] + nx, q[i][1] + ny), (q[i][0] - nx, q[i][1] - ny), (nx, ny)))
+        for (a0, a1, na), (b0, b1, nb) in zip(L_, L_[1:]):
+            M.face([(*a0, zt), (*b0, zt), (*b1, zt), (*a1, zt)], col, (0, 0, 1)); M.face([(*a0, zb), (*b0, zb), (*b1, zb), (*a1, zb)], mul(side, .7), (0, 0, -1))
+            M.face([(*a0, zb), (*b0, zb), (*b0, zt), (*a0, zt)], side, (na[0], na[1], 0)); M.face([(*a1, zb), (*b1, zb), (*b1, zt), (*a1, zt)], mul(side, .9), (-na[0], -na[1], 0))
+        g_ = LineString(smooth(p)); k = b['gap'] / 2
+        while k < g_.length:
+            for e in (0, 3, -3, 6, -6, 9, -9):   # the nearest free spot along the beam
+                pt = g_.interpolate(k + e)
+                if 0 < k + e < g_.length and pt.distance(walks) > b.get('clear', 3.2) and pt.distance(blds_) > 1:
+                    x, y = B(pt.x, pt.y); q2 = B(*g_.interpolate(min(g_.length, k + e + 1)).coords[0]); an = math.atan2(q2[1] - y, q2[0] - x) if math.dist(q2, (x, y)) > .1 else 0
+                    box(M, x, y, .55, .8, 0, zb - 1.0, pc, an); box(M, x, y, .75, 1.35, zb - 1.0, zb, mul(pc, 1.05), an); break
+            k += b['gap']
+    M.finish('R_beam', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
+
 def props():
     """Pack props: set pieces at an entrance or beside a walk. at = map x, y; face = the way the front looks (map directions)."""
     M = Mesh()
@@ -1688,6 +1743,7 @@ def building(idx, f, ghost):
         for q in (sp_.get('terraces') or {}).get('clear', []): ko.append(sq_(*B(q[0], q[1]), q[2]))
         for bd in (sp_.get('castle') or {}).get('bodies', []): ko.append(sq_(*B(bd[0], bd[1]), max(bd[2], bd[3]) / 2 + 2.0))
         terraced(M, ring, holes, h, pal, sp_ if sp_.get('terraces') else {'terraces': {'strata': {'colors': [pal['wall']], 'grass': pal['roof']}, 'most': 0}}, no + 1, ko)
+    elif SP.get(name, {}).get('sphere'): geosphere(M, *B(*SP[name]['sphere']['at']), SP[name]['sphere'])
     elif SP.get(name, {}).get('mountain'): mountain(M, ring, SP[name]['mountain'], no + 1)
     elif SP.get(name, {}).get('greatTree'): great_tree(M, ring, SP[name]['greatTree'], no + 1)
     elif SP.get(name, {}).get('steps'):
@@ -2340,6 +2396,8 @@ if LN['RL']:
                 m = (a[0] + u[0] * t, a[1] + u[1] * t); M.face([(m[0] + nn[0] * w - u[0] * e, m[1] + nn[1] * w - u[1] * e, .14) for w, e in ((-g_ * 1.8, .14), (g_ * 1.8, .14), (g_ * 1.8, -.14), (-g_ * 1.8, -.14))], tc_, (0, 0, 1)); t += ts_
             acc += L_
     M.finish('R_rails', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
+
+if MODEL.get('beams'): beams(MODEL['beams'])
 
 # ---------- ride canopies (OSM building=roof) and the carousel dome
 for f in F:

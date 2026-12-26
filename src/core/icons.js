@@ -61,6 +61,10 @@ const P = {
   cabin: '<rect x="12" y="12" width="24" height="24" rx="3"/><circle cx="19" cy="21" r="2.600"/><circle cx="29" cy="21" r="2.600"/><path d="M14.500 36v-5a4.500 4 0 0 1 9 0v5M24.500 36v-5a4.500 4 0 0 1 9 0v5"/><path d="M20.500 5.500 24 2l3.500 3.500M20.500 42.500 24 46l3.500-3.500M5.500 20.500 2 24l3.500 3.500M42.500 20.500 46 24l-3.500 3.500"/>',
   // a coaster car that turns on its track
   spincoaster: '<path d="M13 25h22l-2.500 7h-17z"/><path d="M15 25v-4a4 4 0 0 1 8 0v4M25 25v-4a4 4 0 0 1 8 0v4"/><path d="M4 40q20-6 40 0M4 44.500q20-6 40 0"/><path d="M40 21C40 11 33 5.500 24 5.500S8 11 8 20"/><path d="M4.500 16.500 8 21l4.500-3.500"/>',
+  // a rocket on its way up (space flight simulator)
+  rocket: '<path d="M24 3c6 5 8.500 11 8.500 18v9h-17v-9C15.500 14 18 8 24 3z"/><circle cx="24" cy="17.500" r="3.800"/><path d="M15.500 20 9 27.500V36l6.500-4M32.500 20 39 27.500V36l-6.500-4"/><path d="M18 30v4h12v-4"/><path d="M20 38.500v3M24 38.500V45M28 38.500v3"/>',
+  // a fountain with three jets over a basin (water walk)
+  fountain: '<path d="M24 32V9M24 13c-5-6-12-3.500-12.500 5M24 13c5-6 12-3.500 12.500 5M24 20c-3-3.500-7-2-7.200 3M24 20c3-3.500 7-2 7.200 3"/><path d="M6 32h36l-4 7.500a3 3 0 0 1-2.600 1.500H12.600A3 3 0 0 1 10 39.500z"/><path d="M17 41l-1 4h16l-1-4"/><path d="M11.500 22v3M36.500 22v3"/>',
   // a winged coaster car on its track
   glider: '<path d="M10 23h26l6 4-4 5H14z"/><path d="M28 23 6 6c13-2 25 4 30 17M15 13c5 0 10 3 13 10"/><circle cx="38" cy="16" r="3.300"/><path d="M3 41q21-6 42-3M8 40v5M24 37.500V45M40 37.500V45"/>',
   // a swinging arm on a tower, with a winged seat at its end

@@ -7,7 +7,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0f24">
 <title>Parkloop: Epic Universe Day Map</title>
 <script>/* one page per park: the app opens on the page of today's visit, else the next one (visits: parkVisits on this device) */
-(function(){var P={"animal-kingdom":"animal-kingdom.html","epic-universe":"index.html","hollywood-studios":"hollywood-studios.html"},me='epic-universe';try{if(!location.hash&&!sessionStorage.getItem('parkGo')){var d=new Date(),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),
+(function(){var P={"animal-kingdom":"animal-kingdom.html","epcot":"epcot.html","epic-universe":"index.html","hollywood-studios":"hollywood-studios.html"},me='epic-universe';try{if(!location.hash&&!sessionStorage.getItem('parkGo')){var d=new Date(),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),
   v=(((JSON.parse(localStorage.getItem('parkVisits')||'null')||{}).visits)||[]).filter(function(x){return x&&x.date>=t&&P[x.park]}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
   if(v.length&&!v.some(function(x){return x.date===v[0].date&&x.park===me})){location.replace(P[v[0].park]);return}}}catch(e){}
   if(location.hash!=='#map')document.documentElement.classList.add('boot')})()</script>
@@ -1384,6 +1384,7 @@ const PLANNER = (function () {
    *                           by hand). Nothing moves a locked stop: not live waits, a ride going down, Go next or
    *                           the fit, which never leaves it out either. The other stops are planned around it.
    * }
+   * A show whose state has `closing: true` (it starts around the park's close) comes after everything else and may end past close.
    * A stop whose state has `follows: key` comes some time after that stop (a ride's second go after its first), if both are to do.
    * A stop whose state has `after: key` is pinned: it comes straight after that stop (the visitor put it
    * there). If that stop is startKey it comes first; if that stop is not in the day any more, it is free.
@@ -1433,7 +1434,7 @@ const PLANNER = (function () {
       }
       if (s.until !== undefined && start > s.until) pen += LATE;
       const fixedStart = s.show || (s.food && typeof s.at === 'number');
-      const end = (fixedStart ? start : arr + wait) + dur; if (end > close) pen += (end - close) * 6;
+      const end = (fixedStart ? start : arr + wait) + dur; if (end > close && !s.closing) pen += (end - close) * 6;
       return { arr, wait, start, end, walk, wm, pen };
     };
     const rest = (seq, end) => {
@@ -1442,6 +1443,7 @@ const PLANNER = (function () {
         if (seq.includes(k)) continue; const s = st[k];
         if (s.food && typeof s.at === 'number') { h += (s.dur || 40) + (end > s.at + RES_GRACE ? 300 : 0); continue; }
         if (s.food) { const w1 = s.win ? s.win[1] : L1; h += (s.dur || 40) + waitAt(s, end, crowd, curve) + (end > w1 ? (end - w1) * 1.2 : 0); continue; }
+        if (s.closing) continue;   // always last, so it is the same for every order
         if (s.show) { h += showRest(s, end); continue; }
         if (s.win) { h += (s.line || 0) + (s.dur || 6) + 3 + (end > s.win[1] ? 300 : 0); continue; }
         const t = s.availFrom !== undefined ? Math.max(end, s.availFrom) : end;
@@ -1478,7 +1480,8 @@ const PLANNER = (function () {
       // (when every stop left in it is closed for now, the other stops may go first as well)
       if (pend.length) { const out = []; for (const k of pend) { out.push(k); if (!(st[k].availFrom !== undefined && st[k].availFrom > t)) return out; } }
       // a pinned stop that couldn't go straight after its anchor (it had to wait for the stop it follows) is free after that
-      return todo.filter(k => !seq.includes(k) && ready(seq, k) && (!pinned.has(k) || (seq.includes(anchorOf.get(k)) && seq[seq.length - 1] !== anchorOf.get(k)) || anchorOf.get(k) === o.startKey && seq.length > 0));
+      const day = todo.some(k => !st[k].closing && !seq.includes(k));   // the show at closing time waits until the rest is done
+      return todo.filter(k => !seq.includes(k) && ready(seq, k) && !(day && st[k].closing) && (!pinned.has(k) || (seq.includes(anchorOf.get(k)) && seq[seq.length - 1] !== anchorOf.get(k)) || anchorOf.get(k) === o.startKey && seq.length > 0));
     };
     // walking preferences (soft cost `wp`, kept apart from `pen` so finish times and penalties stay what they are)
     const areaOf = typeof o.area === 'function' ? o.area : () => null, hubs = new Set(o.hubs || []);
@@ -1492,24 +1495,36 @@ const PLANNER = (function () {
       if (splitMin && to && at && to !== at && !hubs.has(at) && !pre.includes(k) && todo.some(j => AR.get(j) === at && !seq.includes(j))) c += splitMin;
       return c;
     };
-    const cost = b => b.t + b.pen + b.wp + b.h;
-    let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, wp: 0, h: 0, det: [], area: AR.get(o.startKey) || null }]; const B = o.beam || 260;
+    // done = when the day's stops are over; the show at closing time ends at the same minute whatever the order, so it doesn't count
+    // (else minutes saved in lines would be worth nothing on such a day)
+    const real = b => b.done + b.pen + b.wp, cost = b => real(b) + b.h;
+    let beam = [{ seq: [], t: o.T0, done: o.T0, pos: null, pen: 0, wp: 0, h: 0, det: [], area: AR.get(o.startKey) || null }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {
       const nb = [];
       for (const s of beam) for (const k of allowed(s.seq, s.t)) {
         if (s.seq.includes(k)) continue;
         const e = evalStep(s.pos, s.t, k, s.seq.length === 0); const seq = s.seq.concat(k);
-        nb.push({ seq, t: e.end, pos: k, pen: s.pen + e.pen, wp: s.wp + prefer(s, k, e, seq), h: rest(seq, e.end), det: s.det.concat(e), area: AR.get(k) || s.area });
+        nb.push({ seq, t: e.end, done: st[k].closing ? s.done : e.end, pos: k, pen: s.pen + e.pen, wp: s.wp + prefer(s, k, e, seq), h: rest(seq, e.end), det: s.det.concat(e), area: AR.get(k) || s.area });
       }
       nb.sort((a, b) => cost(a) - cost(b)); beam = nb.slice(0, B);
     }
-    let best = beam[0] || { seq: [], det: [], t: o.T0, pen: 0, wp: 0 };
+    let best = beam[0] || { seq: [], det: [], done: o.T0, pen: 0, wp: 0 };
     // stability: keep the current next stop unless switching saves 8+ minutes
     if (o.keepNext !== undefined && best.seq.length && best.seq[0] !== o.keepNext && todo.includes(o.keepNext)) {
-      const keep = beam.filter(b => b.seq[0] === o.keepNext).sort((a, b) => (a.t + a.pen + a.wp) - (b.t + b.pen + b.wp))[0];
-      if (keep && (keep.t + keep.pen + keep.wp) - (best.t + best.pen + best.wp) < 8) best = keep;
+      const keep = beam.filter(b => b.seq[0] === o.keepNext).sort((a, b) => real(a) - real(b))[0];
+      if (keep && real(keep) - real(best) < 8) best = keep;
     }
     return { seq: best.seq, det: best.det };
+  }
+
+  /* Minutes a planned day runs past the park's close (negative: time left). The show at closing time (state closing: its
+   * only starts left are around close) may end after close; getting there after its last start counts as running over. */
+  function overrun(r, st, close, T0) {
+    const n = r.det.length; if (!n) return T0 - close;
+    const d = r.det[n - 1], s = st[r.seq[n - 1]] || {};
+    if (!s.closing) return d.end - close;
+    const L = s.show.list, before = n > 1 ? r.det[n - 2].end : T0;
+    return Math.max(before - close, d.arr + 8 - L[L.length - 1]);
   }
 
   /* Where each locked stop goes: { at: Map(slot -> key), locked: Set(key) }. A stop's slot is how many of its `before`
@@ -1561,7 +1576,7 @@ const PLANNER = (function () {
     const keep = new Set((o.keep || []).concat((o.locks || []).map(x => x.k))), grace = o.grace || 0, drop = [];
     let todo = o.todo.slice(), r = plan(o);
     for (let n = 0; n < o.todo.length; n++) {
-      const end = r.det.length ? r.det[r.det.length - 1].end : o.T0, over = end - o.close - grace;
+      const over = overrun(r, o.st, o.close, o.T0) - grace;
       const shut = r.seq.find((k, i) => o.st[k].until !== undefined && r.det[i].start > o.st[k].until && !keep.has(k));
       if (shut !== undefined) { drop.push(shut); todo = todo.filter(k => k !== shut); r = plan(Object.assign({}, o, { todo, keepNext: o.keepNext === shut ? undefined : o.keepNext })); continue; }
       if (over <= 0) return Object.assign(r, { drop, over: 0 });
@@ -1581,8 +1596,7 @@ const PLANNER = (function () {
       drop.push(pick.k); todo = todo.filter(k => k !== pick.k);
       r = plan(Object.assign({}, o, { todo, keepNext: o.keepNext === pick.k ? undefined : o.keepNext }));
     }
-    const end = r.det.length ? r.det[r.det.length - 1].end : o.T0;
-    return Object.assign(r, { drop, over: Math.max(0, Math.round(end - o.close - grace)) });
+    return Object.assign(r, { drop, over: Math.max(0, Math.round(overrun(r, o.st, o.close, o.T0) - grace)) });
   }
 
   /* Weather: hourly periods [{ start, end (minutes), pop (0-100), thunder (bool) }] -> risk(T).
@@ -1610,7 +1624,7 @@ const PLANNER = (function () {
     return t < o.close ? Math.round(t) : null;
   }
 
-  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, lockSlots, lockGain, stormRisk, expectBack };
+  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, overrun, lockSlots, lockGain, stormRisk, expectBack };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANNER;
 
@@ -2137,7 +2151,7 @@ const PLANSETUP = (function () {
   function summary(pack, ids, food, adds) {
     const by = {}; for (const a of pack.attractions) by[a.id] = a;
     let r = 0, s = 0, m = false; const other = {};
-    for (const id of ids) { const a = by[id]; if (!a) continue; if (a.noun) other[a.noun] = (other[a.noun] || 0) + 1; else if (a.kind === 'ride') r++; else if (a.kind === 'show') s++; else if (a.kind === 'meal') m = true; }
+    for (const id of ids) { const a = by[id]; if (!a) continue; if (a.noun && a.noun !== 'show') other[a.noun] = (other[a.noun] || 0) + 1; else if (a.kind === 'show' || a.noun) s++; else if (a.kind === 'ride') r++; else if (a.kind === 'meal') m = true; }
     const own = (adds || []).filter(x => !x.again || ids.includes(x.again));
     r += own.filter(x => x.again).length;
     const pl = own.filter(x => !x.again);
@@ -3195,6 +3209,10 @@ const P = {
   cabin: '<rect x="12" y="12" width="24" height="24" rx="3"/><circle cx="19" cy="21" r="2.600"/><circle cx="29" cy="21" r="2.600"/><path d="M14.500 36v-5a4.500 4 0 0 1 9 0v5M24.500 36v-5a4.500 4 0 0 1 9 0v5"/><path d="M20.500 5.500 24 2l3.500 3.500M20.500 42.500 24 46l3.500-3.500M5.500 20.500 2 24l3.500 3.500M42.500 20.500 46 24l-3.500 3.500"/>',
   // a coaster car that turns on its track
   spincoaster: '<path d="M13 25h22l-2.500 7h-17z"/><path d="M15 25v-4a4 4 0 0 1 8 0v4M25 25v-4a4 4 0 0 1 8 0v4"/><path d="M4 40q20-6 40 0M4 44.500q20-6 40 0"/><path d="M40 21C40 11 33 5.500 24 5.500S8 11 8 20"/><path d="M4.500 16.500 8 21l4.500-3.500"/>',
+  // a rocket on its way up (space flight simulator)
+  rocket: '<path d="M24 3c6 5 8.500 11 8.500 18v9h-17v-9C15.500 14 18 8 24 3z"/><circle cx="24" cy="17.500" r="3.800"/><path d="M15.500 20 9 27.500V36l6.500-4M32.500 20 39 27.500V36l-6.500-4"/><path d="M18 30v4h12v-4"/><path d="M20 38.500v3M24 38.500V45M28 38.500v3"/>',
+  // a fountain with three jets over a basin (water walk)
+  fountain: '<path d="M24 32V9M24 13c-5-6-12-3.500-12.500 5M24 13c5-6 12-3.500 12.500 5M24 20c-3-3.500-7-2-7.200 3M24 20c3-3.500 7-2 7.200 3"/><path d="M6 32h36l-4 7.500a3 3 0 0 1-2.600 1.500H12.600A3 3 0 0 1 10 39.500z"/><path d="M17 41l-1 4h16l-1-4"/><path d="M11.500 22v3M36.500 22v3"/>',
   // a winged coaster car on its track
   glider: '<path d="M10 23h26l6 4-4 5H14z"/><path d="M28 23 6 6c13-2 25 4 30 17M15 13c5 0 10 3 13 10"/><circle cx="38" cy="16" r="3.300"/><path d="M3 41q21-6 42-3M8 40v5M24 37.500V45M40 37.500V45"/>',
   // a swinging arm on a tower, with a winged seat at its end
@@ -4027,6 +4045,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PARKTRACK;
  *   units  how many run; first: metres along the line where the first one starts (the others follow at even gaps)
  *   heights { at: [x, y], z: [[metres from it, height], ...] } for a line that climbs, such as a cable car (z when it is level)
  *   fade   [x, y] = where the line leaves the map: vehicles shrink away over the last metres and grow back on the way in
+ *          a third number is how far from that point they are gone (6 m when not given)
  *   cars   [[shape, length], ...] front to back; the shapes are plain blocks and cylinders (movers.json `shapes`)
  *   ride   id of the attraction they belong to (attractions.json): they stop while it is closed; null = follows the park's hours
  * Speeds and waits are illustrative: this shows how the ride moves, not where a real vehicle is.
@@ -4094,7 +4113,7 @@ const PARKMOVERS = (() => {
     for (let i = 1; i < n; i++) if (d <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (d - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
     return k[n - 1][1];
   }
-  const shown = (m, x, y) => m.fade ? Math.max(0.001, Math.min(1, (Math.hypot(x - m.fade[0], y - m.fade[1]) - 6) / 14)) : 1;
+  const shown = (m, x, y) => m.fade ? Math.max(0.001, Math.min(1, (Math.hypot(x - m.fade[0], y - m.fade[1]) - (m.fade[2] || 6)) / 14)) : 1;
   // Every car of unit n at t seconds: { shape, x, y, z, k, dx, dy } = its middle, height, size share and the way it points (it stands on the line at two points).
   function cars(plan, m, n, t) {
     let d = front(plan, m, n, t); const out = [];
@@ -4900,7 +4919,7 @@ const SEASON_LOOK={winter:{lights:[0xfff1c2,0xffd166,0xbfe3ff,0x9ee6a8],mul:0xff
 const SEASONMATS={base:[],tree:[]};
 // crown blobs of the tree prototype P_tree (src/blender/gen.py, Blender x,y,z,radius): seasonal lights sit on their surface
 const TREEBLOBS=[[0,0,4.4,1.9],[0.9,0.5,3.8,1.4],[-0.8,-0.6,3.9,1.5],[0.2,-0.9,5.2,1.3],[-0.4,0.8,5.0,1.2]];let SEASON=null,SEASONG=null;
-function packLand(x,y){const n=landAt(x,y);if(!n)return '';const l=(PACK.lands||[]).find(l=>n.includes(l.name));return l?l.id:''}
+function packLand(x,y){const n=landAt(x,y);if(!n)return '';const l=(PACK.lands||[]).find(l=>n.includes(l.name)||(l.areas||[]).includes(n));return l?l.id:''}   // areas: other map areas that belong to a land of the plan
 let NIGHTW=0;const NIGHTG=C(0x7f93c8);  // night: ground and trees cool toward moonlit blue-grey (never dark green)
 function seasonTint(){const L=SEASON&&SEASON_LOOK[SEASON.style];  // season tint; the glow is dimmed at night so the ground never lights up
   SEASONMATS.base.forEach(m=>{const u=m.userData;m.color.copy(u.c0);if(m.emissive)m.emissive.copy(u.e0);if(L){m.color.lerp(u.c0.clone().multiply(C(L.mul)),u.sw);if(m.emissive)m.emissive.lerp(C(L.emi),u.sw*(NIGHT?0.15:1))}if(NIGHTW>0)m.color.lerp(m.color.clone().multiply(NIGHTG),NIGHTW)});
@@ -5033,7 +5052,11 @@ function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layou
   const loop=(s,u)=>new THREE.CatmullRomCurve3(lay.pts.map(q=>V(q,s,u)),shut,'centripetal');
   const mt=(c,k)=>{const m=C(new THREE.Color(c));m.multiplyScalar(k||1);return new THREE.MeshStandardMaterial({color:m,metalness:wd?0:0.2,roughness:wd?0.9:0.45})};
   const n=Math.max(2,Math.round(lay.L/2.5)),body=mt(tk.color,0.82),rail=mt(tk.color,1.08);
-  for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const o=new THREE.Mesh(new THREE.TubeGeometry(loop(s,u),n,r,sd,shut),m);o.castShadow=true;g.add(o)}
+  if(tk.deck){   // a car road instead of rails (pack track `deck`: width, metres): a banked slab with a low wall on both sides
+    const h=tk.deck/2,P=lay.pts,N=P.length,E=[[-h,0.75],[-h,-0.5],[h,-0.5],[h,0.75],[h-0.28,0.75],[h-0.28,0],[-h+0.28,0],[-h+0.28,0.75]],road=mt(tk.road||'#6f777d'),wall=mt(tk.color);road.metalness=wall.metalness=0;
+    for(const [m,faces] of [[wall,[0,1,2,3,4,6,7]],[road,[5]]]){const pos=[];for(let i=0;i<(shut?N:N-1);i++){const a=P[i],b=P[(i+1)%N];for(const e of faces){const f=(e+1)%8,q=[V(a,...E[e]),V(b,...E[e]),V(b,...E[f]),V(a,...E[f])];for(const k of [0,1,2,0,2,3])pos.push(q[k].x,q[k].y,q[k].z)}}
+      const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.computeVertexNormals();m.side=THREE.DoubleSide;const w=new THREE.Mesh(o,m);w.castShadow=w.receiveShadow=true;g.add(w)}}
+  else for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const o=new THREE.Mesh(new THREE.TubeGeometry(loop(s,u),n,r,sd,shut),m);o.castShadow=true;g.add(o)}
   scene.add(g);
   CIRCUITS.push({co,tk,lay,line:loop(0,0),up:lay.pts.map(q=>new THREE.Vector3(q.up[0],q.up[2],q.up[1])),times:PARKTRACK.clock(lay,tk.slow)})}
 // supports of the circuits: a post every few metres, an A-frame where the track is high; none where a lower track is in the way
@@ -5635,12 +5658,12 @@ function rideOn(id){const now=Date.now(),key=Math.floor(now/15000)+'|'+SCHED.v;i
   return RIDEON.m[id]}
 /* one train on each circuit; speed follows the track height, slow through the station (illustrative, not live) */
 function moveTrains(t){
-  if(!TRAINS.length){const cg=new THREE.BoxGeometry(1.7,1.0,2.3);
-    CIRCUITS.forEach(c=>{if(!c.co.cars||c.lay.open)return;const cars=c.co.cars.map(h=>{const col=C(new THREE.Color(h)),m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.35,metalness:0.3,roughness:0.4}));m.castShadow=true;scene.add(m);return m});TRAINS.push({c,cars})})}
-  for(const {c,cars} of TRAINS){const n=c.up.length,u=rideOn(c.co.ride)?PARKTRACK.lapAt(c.times,t+20):PARKTRACK.rest(c.lay,c.tk.slow,cars.length*2.7);
-    cars.forEach((m,j)=>{const w=(((u-j*2.7/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;
+  if(!TRAINS.length)CIRCUITS.forEach(c=>{if(!c.co.cars||c.lay.open)return;const z=c.co.carSize||[1.7,1.0,2.3],cg=new THREE.BoxGeometry(...z);   // pack `carSize`: width, height, length; `trains`: how many run
+    for(let i=0;i<(c.co.trains||1);i++){const cars=c.co.cars.map(h=>{const col=C(new THREE.Color(h)),m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.35,metalness:0.3,roughness:0.4}));m.castShadow=true;scene.add(m);return m});TRAINS.push({c,cars,i,gap:z[2]+0.4,up:z[1]/2+0.25})}});
+  for(const {c,cars,i,gap,up} of TRAINS){const n=c.up.length,len=cars.length*gap,T=c.times[c.times.length-1],u=rideOn(c.co.ride)?PARKTRACK.lapAt(c.times,t+20+T*i/(c.co.trains||1)):PARKTRACK.rest(c.lay,c.tk.slow,((c.co.trains||1)*(len+1)-1))-i*(len+1)/c.lay.L;
+    cars.forEach((m,j)=>{const w=(((u-j*gap/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;
       const p=c.line.getPoint(w),q=c.line.getPoint((w+0.0015)%1);m.up.copy(c.up[a]).lerp(c.up[(a+1)%n],k-Math.floor(k)).normalize();
-      p.addScaledVector(m.up,0.75);q.addScaledVector(m.up,0.75);m.position.copy(p);m.lookAt(q)})}}
+      p.addScaledVector(m.up,up);q.addScaledVector(m.up,up);m.position.copy(p);m.lookAt(q)})}}
 /* vehicles on mapped lines: ride trucks, a train, rafts (pack movers, src/core/movers.js; illustrative, not live) */
 const MOVERS=[];
 function moverGeo(parts){const P=[],Cl=[],m=new THREE.Matrix4(),add=(g,hex)=>{if(g.index)g=g.toNonIndexed();const c=C(new THREE.Color(hex)),a=g.attributes.position.array;for(let i=0;i<a.length;i+=3){P.push(a[i],a[i+1],a[i+2]);Cl.push(c.r,c.g,c.b)}};
@@ -6017,7 +6040,10 @@ function planStandby(){const W=walkMatrix();const now=nowMin(),nowDay=liveDay()?
   const todo=[],later=[],closed=[],ended=[];const st={};
   for(let ci=1;ci<CSTEPS.length;ci++){if(doneSet.has(ci))continue;const id=CSTOPS[ci].id;if(!chosen(id))continue;const bid=CSTOPS[ci].ref||id,a=ATTR[bid]||{};const ty=CSTEPS[ci].type;
     if(CSTOPS[ci].place){const x=CSTOPS[ci].place,din=x.dining?PLANSETUP.place(PACK,x.dining):null;st[ci]={dur:x.min,typ:din?din.typicalWait:null,own:true};if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)st[ci].after=CIDX[CSTOPS[ci].after];todo.push(ci);continue}
-    if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};const sp=passFor(bid,now);if(sp&&sp.win){st[ci].ps=sp;st[ci].show={est:false,list:[sp.win[0]]}}if(st[ci].show.ended){st[ci].ended=true;ended.push(ci);continue}todo.push(ci);continue}if(ty==='food'){st[ci]=ci===MCI?foodState():{food:true,dur:a.mealMin||40};todo.push(ci);continue}
+    if(ty==='show'){st[ci]={show:showTimes(ci),dur:a.showMin||25};const sp=passFor(bid,now);if(sp&&sp.win){st[ci].ps=sp;st[ci].show={est:false,list:[sp.win[0]]}}if(st[ci].show.ended){st[ci].ended=true;ended.push(ci);continue}
+      // the show at closing time: every start left ends after close, the first of them around close
+      {const l=st[ci].show.list.filter(v=>v>=nowDay+8);if(l.length&&!sp&&l.every(v=>v+st[ci].dur>CLOSE+5)&&l[0]<=CLOSE+30)st[ci].closing=true}
+      todo.push(ci);continue}if(ty==='food'){st[ci]=ci===MCI?foodState():{food:true,dur:a.mealMin||40};todo.push(ci);continue}
     const s=rideState(ci,now);s.typ=TYPWAIT[bid];const xp=XP&&ty==='ex'&&!CSTOPS[ci].ref;if(xp){s.base=null;s.fc=null;s.typ=0;s.ex=true}else{if(liveDay()&&lineCur().pace)s.pace=lineCur().pace;if(srOn(bid))singleState(s,ci,bid,now)}s.dur=xp?(a.expressMin||(RIDEMIN[bid]||6)+15):RIDEMIN[bid]||6;if(CSTOPS[ci].ref&&CIDX[CSTOPS[ci].ref]!==undefined)s.follows=CIDX[CSTOPS[ci].ref];s.outdoor=!!a.outdoor;if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)s.after=CIDX[CSTOPS[ci].after];st[ci]=s;
     const ps=CSTOPS[ci].ref?null:passFor(bid,now);if(ps){s.ps=ps;if(ps.win){s.base=null;s.fc=null;s.typ=0;s.win=ps.win;s.line=ps.line;s.sr=undefined}else passLine(s,ps.line)}
     // attractions that don't run all day (pack attraction hours), and the ones closed in the evening extra hours
@@ -6050,7 +6076,7 @@ function planStandby(){const W=walkMatrix();const now=nowMin(),nowDay=liveDay()?
   if(back.length)notes.push(back.map(ci=>st[ci].posted!==undefined?`${CSTEPS[ci].short} is closed for now, so it's planned for after ${fmt(st[ci].availFrom)}, when the park says it opens again.`:`${CSTEPS[ci].short} is down${st[ci].weather?' (likely weather)':''}, so it's planned for after ~${fmt(st[ci].availFrom)}, when it's likely back (estimate).`).join(' '));
   const storm=WX.summary&&risk&&best.seq.some(ci=>st[ci].outdoor);if(storm)notes.push(`Weather: ${WX.summary} Outdoor rides that close for lightning or heavy rain are planned around it (estimate).`);
   if(later.length)notes.push(later.map(ci=>CSTEPS[ci].short).join(', ')+' '+(later.length>1?'are':'is')+' down, so moved to the end; the plan updates when '+(later.length>1?'they reopen':'it reopens')+'.');
-  const over=best.det.length?Math.round(best.det[best.det.length-1].end-CLOSE):0;
+  const over=best.det.length?Math.round(PLANNER.overrun(best,st,CLOSE,T0)):0;
   if(!nofit.length&&over>0&&!(PS.live&&now>=CLOSE))notes.push(`Your day runs ~${over} min past the ${fmt(CLOSE)} close (estimate).`);
   const cl=(l,t)=>{if(l.length)notes.push(l.map(ci=>CSTEPS[ci].short).join(', ')+' '+(l.length>1?'are':'is')+' '+t)};
   const lkc=[...closed,...later].filter(ci=>PLANSETUP.isLocked(SETUP.locks,CSTOPS[ci].id));if(lkc.length)notes.push(lkc.map(ci=>CSTEPS[ci].short).join(', ')+' '+(lkc.length>1?'are':'is')+' locked but closed right now, so '+(lkc.length>1?'they wait':'it waits')+' at the end and '+(lkc.length>1?'go':'goes')+' back to '+(lkc.length>1?'their spots':'its spot')+' when '+(lkc.length>1?'they reopen':'it reopens')+'.');
@@ -6078,7 +6104,7 @@ function applyOrder(order,timed){const curId=STOPS[S.step]&&STOPS[S.step].id,was
         :stt.ps?(stt.ps.win?`Return ${hrange(stt.ps.win)} · line ~${stt.ps.line} min (estimate)`:stt.ps.kind==='open'?`Book a return time around ${fmt(PARKPASS.windowFor(PACK,d.arr,HOURS.regOpen))} · line ~${stt.ps.line} min (estimate)`:`${esc(stt.ps.product.name)} ~${fmt(d.arr)} · line ~${stt.ps.line} min (estimate)`)+` · walk ~${s.walk} min`
         :noun&&noun!=='meet'?`Takes ~${Math.round(stt.dur)} min${d.wait>=5?` · wait ~${Math.round(d.wait)} min`:''} · walk ~${s.walk} min`
         :stt.ex?`Express line and ride ~${Math.round(stt.dur)} min (estimate) · walk ~${s.walk} min`:stt.sr?`${esc(PACK.singleRider.name)} ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.sr.w!==null?' ('+stt.sr.w+' posted now)':' (estimate: about a third of the standby line)'} · walk ~${s.walk} min`:`Join the line ~${fmt(d.arr)} · wait ~${Math.round(d.wait)} min${stt.base?' ('+stt.base.w+' posted now)':' (estimate)'}${stt.outdoor&&WX.risk&&WX.risk(d.arr)>=0.3?' · weather risk: outdoor ride':''} · walk ~${s.walk} min`;
-        if(d.end>CLOSE+5&&!(liveDay()&&nowMin()>=CLOSE))s.meta+=` · ends after the ${fmt(CLOSE)} close`}
+        if(d.end>CLOSE+5&&!(stt&&stt.closing)&&!(liveDay()&&nowMin()>=CLOSE))s.meta+=` · ends after the ${fmt(CLOSE)} close`}
       else if(NOFIT.has(ci)){s.time='';s.nofit=1;s.badge="Won't fit";s.meta=`Doesn't fit before the ${fmt(CLOSE)} close`}
       else if(stt&&stt.ended){s.time='';s.ended=1;s.badge=stt.shut?'Closed':'No more shows';s.meta=stt.shut?'Closed for the rest of the day':'No more shows today'}
       // a finished stop is never "down" or "later" (Sergiy 2026-12-19: Toadstool Cafe, done, said "Down right now");
@@ -6592,11 +6618,11 @@ const fitSay=(home,t,btn,fn)=>{if(home&&window.HOME&&HOME.say){HOME.say(t,btn,fn
 const fitHm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?`${h} h${r?' '+r+' min':''}`:`${r} min`};
 function drawFit(){const D=FITD;if(!D)return;const po=PLANINFO.po,todo=D.rows.map(x=>x.ci).filter(ci=>D.on.has(ci));
   const r=todo.length?PLANNER.plan(Object.assign({},po,{todo,keepNext:undefined})):{seq:[],det:[]},at={};r.seq.forEach((ci,i)=>at[ci]=r.det[i]);
-  const end=r.det.length?r.det[r.det.length-1].end:po.T0,over=Math.round(end-CLOSE),off=D.rows.filter(x=>!D.on.has(x.ci)).length;D.over=todo.length?over:0;
+  const end=r.det.length?r.det[r.det.length-1].end:po.T0,over=Math.round(PLANNER.overrun(r,po.st,CLOSE,po.T0)),off=D.rows.filter(x=>!D.on.has(x.ci)).length;D.over=todo.length?over:0;
   let h=`<h2 id="fitH" tabindex="-1">${D.was.size?'Not everything fits':'Your stops'}</h2><p class="rsub">Park closes ${fmt(CLOSE)}${PLANINFO.late?` · your day starts ${fmt(po.T0)}`:''}</p>`;
-  h+=`<p class="fend${over>0?' over':''}" aria-live="polite"><i aria-hidden="true"></i>${todo.length?`Ends ~${fmt(end)}${over>0?`, ${fitHm(over)} after close`:', before close'}`:'Nothing left to plan'}</p><ul>`;
+  h+=`<p class="fend${over>0?' over':''}" aria-live="polite"><i aria-hidden="true"></i>${todo.length?`Ends ~${fmt(end)}${over>0?`, ${fitHm(over)} after close`:end>CLOSE+5?', with the closing show':', before close'}`:'Nothing left to plan'}</p><ul>`;
   for(const x of D.rows){const on=D.on.has(x.ci),d=at[x.ci],s=STEPS[x.k];
-    h+=`<li class="${on?'':'off'}"><label><span class="fic" style="background:${capCol(x.k)}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${CAPI[capKind(x.k)]||''}</g></svg></span><span class="fnm"><b>${s.short}</b><span>${on&&d?fmt(d.arr)+(d.end>CLOSE+5?' · after close':''):'Skip'}</span></span><input type="checkbox" class="sw" role="switch" data-fk="${x.ci}"${on?' checked':''} aria-label="Keep ${String(s.short).replace(/<[^>]*>/g,'')}"></label></li>`}
+    h+=`<li class="${on?'':'off'}"><label><span class="fic" style="background:${capCol(x.k)}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${CAPI[capKind(x.k)]||''}</g></svg></span><span class="fnm"><b>${s.short}</b><span>${on&&d?fmt(d.arr)+(d.end>CLOSE+5&&!(po.st[x.ci]||{}).closing?' · after close':''):'Skip'}</span></span><input type="checkbox" class="sw" role="switch" data-fk="${x.ci}"${on?' checked':''} aria-label="Keep ${String(s.short).replace(/<[^>]*>/g,'')}"></label></li>`}
   h+=`</ul><button type="button" id="fitGo" class="rnext">${off?`Skip ${off} stop${off>1?'s':''}`:'Keep all'}</button>`;
   document.getElementById('fitB').innerHTML=h}
 fitEl.addEventListener('change',e=>{const t=e.target;if(!FITD||!t.dataset||t.dataset.fk===undefined)return;const ci=+t.dataset.fk;if(t.checked)FITD.on.add(ci);else FITD.on.delete(ci);drawFit()});
@@ -7177,7 +7203,7 @@ function setupBack(){if(!DRAFT||DRAFT.page==='hub')return false;
   if(DRAFT.wiz&&DRAFT.wiz.includes(DRAFT.page)){const i=DRAFT.wiz.indexOf(DRAFT.page);if(!i)return false;goPage(DRAFT.wiz[i-1]);return true}goPage((DRAFT.page==='add'||DRAFT.page==='where')&&DRAFT.addFood?'meal':SPARENT[DRAFT.page]||'hub',`[data-go="${DRAFT.page}"]`);return true}
 function stopName(id){if(!id)return '';if(id===CSTOPS[0].id)return 'arriving';const ci=CIDX[id];if(ci!==undefined)return CSTEPS[ci].short;const x=(DRAFT?DRAFT.adds:SETUP.adds||[]).find(y=>y.id===id);return x?esc(x.name):''}
 function whereText(x){const n=x.after&&stopName(x.after);return !x.after||!n?'Where it fits best':x.after===CSTOPS[0].id?'First, right after arriving':'After '+n}
-function hubVal(){const D=DRAFT,ids=draftIds(),at=id=>ATTR[id]||{};const nr=ids.filter(id=>at(id).kind==='ride'&&!at(id).noun).length,nw=ids.filter(id=>at(id).noun).length,ns=ids.filter(id=>at(id).kind==='show').length;
+function hubVal(){const D=DRAFT,ids=draftIds(),at=id=>ATTR[id]||{};const nr=ids.filter(id=>at(id).kind==='ride'&&!at(id).noun).length,nw=ids.filter(id=>at(id).noun&&at(id).noun!=='show').length,ns=ids.filter(id=>at(id).kind==='show'||at(id).noun==='show').length;
   const rides=`${nr} ${nr===1?'ride':'rides'}${ns?`, ${ns} ${ns===1?'show':'shows'}`:''}${nw?`, ${nw} more`:''}`;
   let meal='No meal stop';if(MEALID&&ids.includes(MEALID)){const m=PLANSETUP.meal(PACK,draftFood(),MEALA);meal=(m.at!==null?`${m.label} · table at ${fmt(m.at)}`:(m.slot?m.slot.label:m.label))+(m.place?' · '+m.place.name:' · any food spot')}
   const sn=D.adds.filter(x=>!x.again&&isFoodAdd(x));if(sn.length)meal+=` · +${sn.length} ${sn.length===1?'snack':'snacks'}`;
@@ -7694,7 +7720,7 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
 <script>
 /* ---------- Home: the calendar of park days. UI only; visit rules live in PARKVISITS (src/core/visits.js) ---------- */
 {
-const PARKS=[{"id":"animal-kingdom","name":"Disney's Animal Kingdom","short":"Animal Kingdom","place":"Lake Buena Vista, Florida","icon":{"glyph":"acacia","bg":"#8a3f1d","fg":"#ffd27a"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[0.5,0.3,-0.5,-0.9,-0.6,0.3,0.9],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"animal-kingdom.html"},{"id":"epic-universe","name":"Universal Epic Universe","short":"Epic Universe","place":"Orlando, Florida","icon":{"glyph":"orbit","bg":"#26305f","fg":"#f2c75c"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[-1.0,0.7,0.5,0.3,0.1,-0.3,-0.5],"month":[0,0.3,0.8,0.5,-0.3,0.3,0.2,-1.2,-1.5,-0.5,0,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":720,"perHour":0.5,"max":1.5},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true},{"id":"hollywood-studios","name":"Disney's Hollywood Studios","short":"Hollywood Studios","place":"Lake Buena Vista, Florida","icon":{"glyph":"clapper","bg":"#1f4e79","fg":"#ffd9a0"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[0.2,0.4,0.2,-0.2,-0.2,0,0.3],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"hollywood-studios.html"}],M=window.__map,PK=M?M.PACK:null;
+const PARKS=[{"id":"animal-kingdom","name":"Disney's Animal Kingdom","short":"Animal Kingdom","place":"Lake Buena Vista, Florida","icon":{"glyph":"acacia","bg":"#8a3f1d","fg":"#ffd27a"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[0.5,0.3,-0.5,-0.9,-0.6,0.3,0.9],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"animal-kingdom.html"},{"id":"epcot","name":"Disney's EPCOT","short":"EPCOT","place":"Bay Lake, Florida","icon":{"glyph":"globe","bg":"#2b3f8f","fg":"#dfe9ff"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[0.4,0.2,0,-0.2,-0.1,0.3,0.6],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0},{"name":"Festival of the Arts","from":"01-15","to":"03-01","add":0.2}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"epcot.html"},{"id":"epic-universe","name":"Universal Epic Universe","short":"Epic Universe","place":"Orlando, Florida","icon":{"glyph":"orbit","bg":"#26305f","fg":"#f2c75c"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[-1.0,0.7,0.5,0.3,0.1,-0.3,-0.5],"month":[0,0.3,0.8,0.5,-0.3,0.3,0.2,-1.2,-1.5,-0.5,0,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":720,"perHour":0.5,"max":1.5},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true},{"id":"hollywood-studios","name":"Disney's Hollywood Studios","short":"Hollywood Studios","place":"Lake Buena Vista, Florida","icon":{"glyph":"clapper","bg":"#1f4e79","fg":"#ffd9a0"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[0.2,0.4,0.2,-0.2,-0.2,0,0.3],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"hollywood-studios.html"}],M=window.__map,PK=M?M.PACK:null;
 const VKEY='parkVisits',SEEDKEY='parkVisitsSeeded';
 const $=id=>document.getElementById(id),home=$('home'),vis=$('hVis'),page=$('hPage'),pageB=$('hPageB'),hToast=$('hToast');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -7739,6 +7765,7 @@ try{if(PK&&PK.legacy&&!localStorage.getItem(SEEDKEY)){const lg=JSON.parse(localS
 const GLYPH={
   acacia:(f)=>`<circle cx="33" cy="17" r="6" fill="#fff" opacity=".55"/><path d="M7 22c1-6 8-9 16-9s15 3 17 8c.6 1.800-1 2.800-3 2.400-9-1.600-18-1.600-27 .4-2 .4-3.300-.4-3-1.800z" fill="${f}"/><path d="M24 39c.6-6 .2-10-1-14M24.600 32c2-3 4-5 6.500-7.500M23.600 30c-2-2.500-4-4-6-5.500" fill="none" stroke="${f}" stroke-width="2.600" stroke-linecap="round"/><path d="M8 39.500h32" stroke="${f}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`,
   clapper:(f)=>`<path d="M9 21h30v17.500a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="${f}"/><g transform="rotate(-13 9 21)"><path d="M9 12.500h30V21H9z" fill="#fff"/><path d="M13 12.500h5.500L23 21h-5.500zM24 12.500h5.500L34 21h-5.500z" fill="${f}"/></g><path d="M21 26l8.500 5-8.500 5z" fill="#fff" opacity=".9"/><circle cx="37.500" cy="8" r="1.300" fill="#fff" opacity=".8"/>`,
+  globe:(f)=>`<circle cx="24" cy="22" r="14" fill="${f}" opacity=".28"/><circle cx="24" cy="22" r="14" fill="none" stroke="${f}" stroke-width="2.4"/><path d="M24 8v28M10 22h28M12.600 14h22.800M12.600 30h22.800" stroke="${f}" stroke-width="1.6"/><ellipse cx="24" cy="22" rx="7" ry="14" fill="none" stroke="${f}" stroke-width="1.6"/><path d="M14 41h20" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/><path d="M39.500 4.500l1.200 3 3 1.200-3 1.200-1.200 3-1.200-3-3-1.200 3-1.200z" fill="#fff"/>`,
   orbit:(f)=>`<g transform="rotate(-22 24 25)"><path d="M7.5 25a16.5 5.6 0 0 1 33 0" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><circle cx="24" cy="25" r="9.6" fill="${f}"/><circle cx="21" cy="21.6" r="3.2" fill="#fff" opacity=".35"/><path d="M7.5 25a16.5 5.6 0 0 0 33 0" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round"/></g><path d="M36.5 7.5l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#fff" opacity=".8"/>`,
   wheel:(f)=>`<circle cx="24" cy="21" r="12" fill="none" stroke="${f}" stroke-width="2.4"/><g stroke="${f}" stroke-width="1.6">${[0,45,90,135].map(a=>{const c=(12*Math.cos(a*Math.PI/180)).toFixed(1),s=(12*Math.sin(a*Math.PI/180)).toFixed(1);return `<path d="M24 21l${c} ${s}M24 21l${-c} ${-s}"/>`}).join('')}</g><path d="M24 21l-7 17M24 21l7 17" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="21" r="2.6" fill="${f}"/>`,
   coaster:(f)=>`<path d="M6 36c5 0 6-22 12-22s5 22 10 22 6-14 9-14 4 14 5 14" fill="none" stroke="${f}" stroke-width="2.8" stroke-linecap="round"/><path d="M6 39h36" stroke="${f}" stroke-width="2" opacity=".6"/><path d="M18 16v20M28 30v6M37 24v12" stroke="${f}" stroke-width="1.4" opacity=".6"/>`};

@@ -72,7 +72,12 @@ for i, (n, t) in WAY.items():
 
 # ---------- the park's ground
 def geom(ref): return next(g for o, t, g in AREA if o == ref)
-LAND = [(l, geom(l['osm'])) for l in CFG['lands']]
+LAND = []
+for l in CFG['lands']:   # several lands can share one mapped outline: `within` (map points) cuts a part out of it, and each later one gets what is left
+    g = geom(l['osm']); g = g.intersection(Polygon(l['within']).buffer(0)) if l.get('within') else g
+    for m, h in LAND:
+        if m['osm'] == l['osm']: g = g.difference(h)
+    LAND.append((l, make_valid(g)))
 # a part of a closed area that is open to guests moves to the land you reach it from (osm.json openParts, checked by hand)
 for m in CFG.get('openParts', []):
     b = box(*m['box']); part = unary_union([g.intersection(b) for l, g in LAND if l.get('closed')])

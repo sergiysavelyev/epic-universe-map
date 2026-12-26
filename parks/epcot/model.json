@@ -1,0 +1,2255 @@
+{
+ "_about": "How the 3D model is styled for EPCOT. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights are estimates except those in heightsNote. Colours by eye from photos (look only); windows are the shared generic designs. Illustrative style: no logos, signs, characters or branded detail; red stays reserved for the route, so real-life red is drawn wine, orange or brown.",
+ "heightsNote": "Metres. Published: Spaceship Earth is 165 ft across and stands about 15 ft off the ground (55 m to the top in OpenStreetMap); the replica towers in France (103 ft), Italy (83 ft) and Japan (83 ft). Every other height is an estimate; buildings not listed get one from their footprint area.",
+ "heights": {
+  "Monorail station": 12.4,
+  "@477,80": 4.4,
+  "@560,92": 4.4,
+  "@497,66": 3.6,
+  "@399,99": 5.6,
+  "@520,212": 5.6,
+  "Spaceship Earth": 55,
+  "@491,199": 4.2,
+  "@506,232": 4.6,
+  "Project Tomorrow": 9,
+  "@521,402": 8.2,
+  "CommuniCore Hall": 9.2,
+  "Pin Traders": 3,
+  "@503,469": 3,
+  "@479,474": 3,
+  "@514,447": 3,
+  "@445,288": 3,
+  "@481,484": 3,
+  "@369,395": 4.2,
+  "@609,405": 4.6,
+  "@410,339": 3.6,
+  "The Seas with Nemo & Friends": 7,
+  "@371,204": 12.5,
+  "The Land": 8.6,
+  "@222,350": 12.5,
+  "@135,351": 9.4,
+  "Soarin' Across America": 17,
+  "Imagination Pavilion": 7.6,
+  "Magic Eye Theater": 9,
+  "Cosmic Rewind": 9.5,
+  "@716,288": 5.4,
+  "Mission: SPACE": 9.6,
+  "Space 220 Restaurant": 9,
+  "Test Track": 14.5,
+  "The Odyssey": 5.4,
+  "@604,447": 3.6,
+  "@598,453": 3.4,
+  "@725,375": 0.3,
+  "@720,360": 0.3,
+  "@774,469": 7,
+  "@609,443": 3,
+  "Mexico Pavilion": 4.2,
+  "@684,628": 13.2,
+  "La Hacienda de San Angel": 5.2,
+  "@636,658": 4,
+  "El Ranchito del Norte": 4,
+  "Choza de Margarita": 3.6,
+  "@654,617": 3,
+  "@681,682": 0.4,
+  "Norway Pavilion": 5.6,
+  "Stave Church Gallery": 4.4,
+  "Royal Sommerhus": 5.6,
+  "@761,737": 8,
+  "@778,725": 0.5,
+  "China Pavilion": 5.4,
+  "@800,821": 9,
+  "@744,816": 0.3,
+  "Lotus House": 3.2,
+  "Good Fortune Gifts": 3.2,
+  "Joy of Tea": 3.2,
+  "Refreshment Outpost": 3.4,
+  "Village Traders": 3.2,
+  "Bead Outpost": 2.8,
+  "@781,925": 2.8,
+  "@789,895": 2.6,
+  "@654,682": 0.8,
+  "@686,713": 0.8,
+  "@713,773": 0.8,
+  "@741,857": 0.8,
+  "@757,910": 0.8,
+  "@722,944": 0.8,
+  "@638,980": 0.8,
+  "@563,1004": 0.8,
+  "@344,644": 0.8,
+  "@466,645": 0.8,
+  "Germany Pavilion": 6.2,
+  "Glaskunst": 3.2,
+  "Bell tower": 0.4,
+  "@612,1021": 10.2,
+  "@631,1039": 7,
+  "La Bottega Italiana": 7,
+  "Tutto Italia Ristorante": 7.8,
+  "Via Napoli Ristorante e Pizzeria": 10.4,
+  "@589,1078": 6.5,
+  "@601,1069": 4.5,
+  "Gelateria Toscana": 3,
+  "@635,990": 2.8,
+  "The American Adventure": 11,
+  "@441,1082": 7,
+  "@527,1154": 5,
+  "@488,1016": 3.2,
+  "America Gardens Theatre": 0.35,
+  "@488,957": 1.4,
+  "Fife & Drum Tavern": 3.4,
+  "Block & Hans": 3.2,
+  "@447,1038": 3,
+  "Pagoda": 0.5,
+  "Japan Pavilion": 5.8,
+  "Katsura Grill": 4,
+  "Garden House": 3,
+  "Kabuki Café": 3,
+  "@355,1001": 3,
+  "@377,1067": 2.6,
+  "@225,985": 6.4,
+  "@280,994": 5.8,
+  "@241,1035": 7.4,
+  "Spice Road Table": 4.6,
+  "@254,1004": 0.3,
+  "@252,1018": 4.6,
+  "@230,1015": 4.6,
+  "@253,1032": 4.6,
+  "Palais du Cinéma": 8.6,
+  "@158,955": 9.2,
+  "@126,916": 9.2,
+  "Souvenirs de France": 9.4,
+  "Les Halles Boulangerie & Pâtisserie": 9.2,
+  "La Crêperie de Paris": 8.6,
+  "@104,972": 8.6,
+  "@108,980": 8.8,
+  "@120,969": 6,
+  "@140,982": 6,
+  "@58,935": 4.4,
+  "Remy's Ratatouille Adventure": 11.5,
+  "Les Vins des Chefs de France": 3,
+  "@204,916": 3,
+  "@211,959": 3,
+  "@196,889": 3,
+  "@180,886": 3,
+  "@180,878": 0.4,
+  "@150,946": 3,
+  "@99,998": 1,
+  "@103,994": 1,
+  "@109,995": 1,
+  "@103,1002": 1,
+  "@106,999": 1,
+  "@107,992": 1,
+  "@253,709": 6.4,
+  "@219,737": 5.4,
+  "Rose & Crown Pub and Dining Room": 5.6,
+  "Bandstand": 0.6,
+  "World ShowPlace": 9,
+  "@151,611": 9,
+  "@285,710": 3,
+  "Le Cellier Steakhouse": 11.5,
+  "@281,630": 9.5,
+  "Canada Far and Wide": 5,
+  "Northwest Mercantile": 4.6,
+  "Refreshment Port": 3.6,
+  "@342,615": 4.2,
+  "@385,582": 4.4,
+  "@376,568": 4,
+  "@275,695": 2.8,
+  "@317,634": 2.6,
+  "Port of Entry": 5.4,
+  "Disney Traders": 5.4,
+  "Promenade Refreshments": 3,
+  "Joffrey's Coffee": 3,
+  "World Traveler": 5,
+  "@121,793": 4.6,
+  "Skyliner station": 8.6,
+  "@126,725": 6,
+  "@793,1070": 7,
+  "@776,995": 6,
+  "@606,100": 5
+ },
+ "defaultHeights": [
+  [
+   40,
+   2.8
+  ],
+  [
+   120,
+   3.6
+  ],
+  [
+   300,
+   4.6
+  ],
+  [
+   900,
+   6
+  ],
+  [
+   2500,
+   7.5
+  ],
+  [
+   1000000000000.0,
+   10
+  ]
+ ],
+ "ghost": {
+  "gate": "Portal",
+  "solidGates": [],
+  "firstPoints": [],
+  "unnamedLayer": "2",
+  "solidRefs": []
+ },
+ "style": {
+  "floor": 4.2,
+  "show": 1400,
+  "plinth": 0.6,
+  "coping": 0.35,
+  "parapet": 0.8
+ },
+ "paths": {
+  "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
+  "width": 4.4,
+  "edge": 0.4,
+  "core": "#efd9cd",
+  "border": "#cfae9f"
+ },
+ "lawnTint": [
+  0.86,
+  0.98,
+  0.76
+ ],
+ "woods": {
+  "mix": {
+   "wood": 0.7,
+   "pine": 0.2,
+   "palm": 0.1
+  }
+ },
+ "beams": {
+  "_about": "Monorail guideway on its OpenStreetMap line; height, width and pylon spots are estimates.",
+  "h": 8.2,
+  "depth": 1.5,
+  "width": 0.95,
+  "gap": 32,
+  "clear": 3.4,
+  "color": "#d8d4ca",
+  "side": "#c9c4b8",
+  "pylon": "#cfcabe"
+ },
+ "rocks": {
+  "_about": "Rockwork of Journey of Water and Canada. Outlines OpenStreetMap, heights estimates.",
+  "gap": 4.4,
+  "heights": [
+   [
+    411,
+    295,
+    4.5
+   ],
+   [
+    421,
+    307,
+    5.5
+   ],
+   [
+    424,
+    320,
+    4.5
+   ],
+   [
+    429,
+    325,
+    6.5
+   ],
+   [
+    355,
+    268,
+    3.8
+   ],
+   [
+    270,
+    613,
+    3
+   ]
+  ]
+ },
+ "lands": {
+  "": {
+   "name": "Outside the lands",
+   "wall": "#d3cfc4",
+   "roof": "#bdbfba",
+   "trim": "#dedad0",
+   "glass": "#3a4752",
+   "base": "#b7b1a4",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.88,
+    0.82
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {}
+  },
+  "World Celebration": {
+   "name": "World Celebration",
+   "wall": "#dde2e5",
+   "roof": "#cfd6da",
+   "trim": "#f6f8f8",
+   "glass": "#3a4752",
+   "base": "#b9c1c6",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.88,
+    0.82
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {},
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "trees": {
+    "palm": 0.25,
+    "tallpalm": 0.15,
+    "round": 0.2
+   },
+   "canopy": {
+    "roof": "#eef1f2",
+    "trim": "#cfd6da",
+    "post": "#dfe4e6",
+    "postW": 0.4,
+    "h": 4.8
+   },
+   "showWall": "#d3d6d6",
+   "showRoof": "#dadddc"
+  },
+  "World Nature": {
+   "name": "World Nature",
+   "wall": "#ddd6c6",
+   "roof": "#d2cec2",
+   "trim": "#efeadd",
+   "glass": "#3a4752",
+   "base": "#b5ab98",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.88,
+    0.82
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {},
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "trees": {
+    "palm": 0.2,
+    "wood": 0.35,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#e8e4d8",
+    "trim": "#c9c1ae",
+    "post": "#b7ae9b",
+    "postW": 0.35,
+    "h": 4.6
+   },
+   "showWall": "#d8d3c6",
+   "showRoof": "#cfccc2"
+  },
+  "World Discovery": {
+   "name": "World Discovery",
+   "wall": "#b9c1c7",
+   "roof": "#c6ccd0",
+   "trim": "#e4e8ea",
+   "glass": "#3a4752",
+   "base": "#8f989f",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.88,
+    0.82
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {},
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "trees": {
+    "wood": 0.4,
+    "palm": 0.15,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#e9edef",
+    "trim": "#5f8fb8",
+    "post": "#dfe4e7",
+    "postW": 0.35,
+    "h": 9.5
+   },
+   "showWall": "#b4bcc2",
+   "showRoof": "#c3c9cd"
+  },
+  "World Showcase": {
+   "name": "World Showcase",
+   "wall": "#e5d4b3",
+   "roof": "#6f8f86",
+   "trim": "#f5efe0",
+   "glass": "#3a4752",
+   "base": "#b79f84",
+   "roofStyle": "hipped",
+   "roofMax": 900,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     4,
+     10
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.0,
+    "sill": 0.9,
+    "shop": true
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.5,
+   "roofRise": 3,
+   "trees": {
+    "wood": 0.35,
+    "round": 0.2,
+    "palm": 0.1
+   },
+   "canopy": {
+    "roof": "#5f8a80",
+    "trim": "#efe6d2",
+    "post": "#6f6658",
+    "postW": 0.28,
+    "h": 3.8,
+    "rise": 1.1
+   }
+  },
+  "International Gateway": {
+   "name": "International Gateway",
+   "wall": "#ecd9ab",
+   "roof": "#5f8f85",
+   "trim": "#f7f0de",
+   "glass": "#3a4752",
+   "base": "#b9a27c",
+   "roofStyle": "hipped",
+   "roofMax": 1200,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     4,
+     10
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.0,
+    "sill": 0.9
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.55,
+   "roofRise": 3.5,
+   "trees": {
+    "wood": 0.4,
+    "round": 0.2
+   },
+   "canopy": {
+    "roof": "#5f9084",
+    "trim": "#f3ead6",
+    "post": "#8c8474",
+    "postW": 0.3,
+    "h": 4.2,
+    "rise": 1.0
+   }
+  },
+  "Mexico": {
+   "name": "Mexico",
+   "wall": "#dfc093",
+   "roof": "#b8794c",
+   "trim": "#f0dfbd",
+   "glass": "#3a4752",
+   "base": "#a98562",
+   "roofStyle": "hipped",
+   "roofMax": 1000,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     6,
+     11
+    ],
+    "w": 1.8,
+    "h": 2.1,
+    "bay": 5,
+    "floor": 4.0,
+    "sill": 0.9
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.42,
+   "roofRise": 2.6,
+   "trees": {
+    "palm": 0.45,
+    "wood": 0.2
+   },
+   "showWall": "#c7a57c",
+   "showRoof": "#b59a78",
+   "canopy": {
+    "roof": "#c98a55",
+    "trim": "#8a5c3a",
+    "post": "#7a5438",
+    "postW": 0.3,
+    "h": 3.6,
+    "rise": 0.8
+   }
+  },
+  "Norway": {
+   "name": "Norway",
+   "wall": "#b98b5a",
+   "roof": "#7f9a58",
+   "trim": "#f1e7cf",
+   "glass": "#3a4752",
+   "base": "#8b8579",
+   "roofStyle": "hipped",
+   "roofMax": 1500,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     10,
+     8
+    ],
+    "w": 1.4,
+    "h": 1.7,
+    "bay": 3.8,
+    "floor": 3.6,
+    "sill": 0.9
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.55,
+   "roofRise": 4,
+   "wallAlt": "#e9dfc6",
+   "wallAltShare": 0.3,
+   "trees": {
+    "conifer": 0.35,
+    "wood": 0.3
+   },
+   "showWall": "#a3a093",
+   "showRoof": "#8f9682",
+   "canopy": {
+    "roof": "#7f9a58",
+    "trim": "#5a4030",
+    "post": "#5a4030",
+    "postW": 0.3,
+    "h": 3.6,
+    "rise": 1.2
+   }
+  },
+  "China": {
+   "name": "China",
+   "wall": "#d9c8ac",
+   "roof": "#c9993f",
+   "trim": "#2f8373",
+   "glass": "#3a4752",
+   "base": "#9c8f7e",
+   "roofStyle": "hipped",
+   "roofMax": 1500,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.8,
+    "h": 2.0,
+    "bay": 4.2,
+    "floor": 4.0,
+    "sill": 0.9
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.6,
+   "roofRise": 3.2,
+   "trees": {
+    "conifer": 0.15,
+    "round": 0.3,
+    "wood": 0.25
+   },
+   "showWall": "#cdbda2",
+   "showRoof": "#a89a80",
+   "canopy": {
+    "roof": "#c9993f",
+    "trim": "#2f8373",
+    "post": "#8a5540",
+    "postW": 0.3,
+    "h": 3.8,
+    "rise": 1
+   }
+  },
+  "Outpost": {
+   "name": "Outpost",
+   "wall": "#c79a68",
+   "roof": "#b8955a",
+   "trim": "#8a6a45",
+   "glass": "#3a4752",
+   "base": "#8a7354",
+   "roofStyle": "thatch",
+   "roofMax": 400,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {},
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "trees": {
+    "palm": 0.4,
+    "wood": 0.3
+   },
+   "canopy": {
+    "roof": "#b8955a",
+    "trim": "#8a6a45",
+    "post": "#7a5b3c",
+    "postW": 0.3,
+    "h": 3.2,
+    "rise": 1
+   }
+  },
+  "Germany": {
+   "name": "Germany",
+   "wall": "#ecd9ae",
+   "roof": "#b0693f",
+   "trim": "#7b5638",
+   "glass": "#3a4752",
+   "base": "#a08a6c",
+   "roofStyle": "hipped",
+   "roofMax": 1600,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     8,
+     10
+    ],
+    "w": 1.6,
+    "h": 1.9,
+    "bay": 4,
+    "floor": 3.8,
+    "sill": 0.9,
+    "shop": true
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.9,
+   "roofRise": 6,
+   "trees": {
+    "conifer": 0.2,
+    "wood": 0.4
+   },
+   "showWall": "#d8c7a2",
+   "showRoof": "#a88467",
+   "canopy": {
+    "roof": "#b0693f",
+    "trim": "#7b5638",
+    "post": "#6b4a33",
+    "postW": 0.3,
+    "h": 3.4,
+    "rise": 1
+   }
+  },
+  "Italy": {
+   "name": "Italy",
+   "wall": "#ecc79a",
+   "roof": "#c07e4e",
+   "trim": "#f7ecd6",
+   "glass": "#3a4752",
+   "base": "#c2a37d",
+   "roofStyle": "hipped",
+   "roofMax": 1600,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     6,
+     4
+    ],
+    "w": 1.7,
+    "h": 2.2,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.4,
+   "roofRise": 2.2,
+   "trees": {
+    "slim": 0.5,
+    "wood": 0.15
+   },
+   "wallAlt": "#e9b08c",
+   "wallAltShare": 0.35,
+   "showWall": "#e3c39c",
+   "showRoof": "#b78e6c",
+   "canopy": {
+    "roof": "#efe3c8",
+    "trim": "#c07e4e",
+    "post": "#8f7a5e",
+    "postW": 0.28,
+    "h": 3.6,
+    "rise": 0.8
+   }
+  },
+  "The American Adventure": {
+   "name": "The American Adventure",
+   "wall": "#a87a5e",
+   "roof": "#868c92",
+   "trim": "#f8f4ea",
+   "glass": "#3a4752",
+   "base": "#d9cfbd",
+   "roofStyle": "hipped",
+   "roofMax": 900,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     4
+    ],
+    "w": 1.6,
+    "h": 2.3,
+    "bay": 4,
+    "floor": 4.8,
+    "sill": 0.9
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.6,
+   "roofRise": 4,
+   "trees": {
+    "wood": 0.5,
+    "round": 0.2
+   },
+   "showWall": "#b8866a",
+   "showRoof": "#a9a59d",
+   "canopy": {
+    "roof": "#8b9298",
+    "trim": "#f6f1e4",
+    "post": "#f1ebdc",
+    "postW": 0.35,
+    "h": 4.4,
+    "rise": 1.4
+   }
+  },
+  "Japan": {
+   "name": "Japan",
+   "wall": "#f1ede1",
+   "roof": "#5f7c8c",
+   "trim": "#574438",
+   "glass": "#3a4752",
+   "base": "#9d988c",
+   "roofStyle": "hipped",
+   "roofMax": 1500,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.9,
+    "h": 1.8,
+    "bay": 4,
+    "floor": 4,
+    "sill": 0.9
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.6,
+   "roofRise": 4,
+   "trees": {
+    "conifer": 0.35,
+    "round": 0.3,
+    "wood": 0.2
+   },
+   "showWall": "#ddd8ca",
+   "showRoof": "#8b979c",
+   "canopy": {
+    "roof": "#5f7c8c",
+    "trim": "#574438",
+    "post": "#574438",
+    "postW": 0.32,
+    "h": 4,
+    "rise": 1.6
+   }
+  },
+  "Morocco": {
+   "name": "Morocco",
+   "wall": "#dcb68b",
+   "roof": "#cfa87d",
+   "trim": "#efdcbb",
+   "glass": "#3a4752",
+   "base": "#b18a66",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.4,
+    "h": 2.2,
+    "bay": 5,
+    "floor": 4.4,
+    "sill": 0.9
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "trees": {
+    "palm": 0.55,
+    "round": 0.15
+   },
+   "wallAlt": "#cf9b76",
+   "wallAltShare": 0.4,
+   "showWall": "#d3af86",
+   "showRoof": "#c4a27c",
+   "canopy": {
+    "roof": "#3f8d74",
+    "trim": "#8a5f3c",
+    "post": "#e8d6b6",
+    "postW": 0.35,
+    "h": 4,
+    "rise": 1
+   }
+  },
+  "France": {
+   "name": "France",
+   "wall": "#efdcae",
+   "roof": "#74818a",
+   "trim": "#fbf3dd",
+   "glass": "#3a4752",
+   "base": "#cbb892",
+   "roofStyle": "hipped",
+   "roofMax": 1500,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "w": 1.7,
+    "h": 2.5,
+    "bay": 3.9,
+    "floor": 3.9,
+    "sill": 0.6,
+    "shop": true
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 1.35,
+   "roofRise": 4.6,
+   "trees": {
+    "wood": 0.5,
+    "round": 0.2,
+    "slim": 0.1
+   },
+   "wallAlt": "#e3d3b4",
+   "wallAltShare": 0.35,
+   "showWall": "#dccda8",
+   "showRoof": "#9aa1a3",
+   "canopy": {
+    "roof": "#74818a",
+    "trim": "#3f5a50",
+    "post": "#3f5a50",
+    "postW": 0.26,
+    "h": 3.8,
+    "rise": 1.2
+   }
+  },
+  "United Kingdom": {
+   "name": "United Kingdom",
+   "wall": "#efe6d2",
+   "roof": "#98664a",
+   "trim": "#6b4d38",
+   "glass": "#3a4752",
+   "base": "#a8826a",
+   "roofStyle": "hipped",
+   "roofMax": 1200,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     8,
+     4
+    ],
+    "w": 1.6,
+    "h": 1.8,
+    "bay": 3.8,
+    "floor": 3.5,
+    "sill": 0.9,
+    "shop": true
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.95,
+   "roofRise": 5,
+   "trees": {
+    "wood": 0.5,
+    "round": 0.25
+   },
+   "wallAlt": "#b37c60",
+   "wallAltShare": 0.3,
+   "showWall": "#e3e2dc",
+   "showRoof": "#eceae4",
+   "canopy": {
+    "roof": "#98664a",
+    "trim": "#f1e8d4",
+    "post": "#f1e8d4",
+    "postW": 0.28,
+    "h": 3.4,
+    "rise": 1
+   }
+  },
+  "Canada": {
+   "name": "Canada",
+   "wall": "#d2ba92",
+   "roof": "#a87c55",
+   "trim": "#8b6c4d",
+   "glass": "#3a4752",
+   "base": "#978a78",
+   "roofStyle": "hipped",
+   "roofMax": 1000,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.75
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.3,
+    "h": 1.6,
+    "bay": 3.6,
+    "floor": 3.4,
+    "sill": 0.9
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.75,
+   "roofRise": 4,
+   "trees": {
+    "conifer": 0.45,
+    "wood": 0.3
+   },
+   "showWall": "#a89f8d",
+   "showRoof": "#9d9686",
+   "canopy": {
+    "roof": "#8a6a4a",
+    "trim": "#6b4d36",
+    "post": "#6b4d36",
+    "postW": 0.35,
+    "h": 4,
+    "rise": 1.3
+   }
+  }
+ },
+ "special": {
+  "Monorail station": {
+   "wall": "#e9e9e5",
+   "roof": "#dfe2e2",
+   "trim": "#f7f7f4",
+   "base": "#c3c3bd",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3.4,
+    "h": 3.0,
+    "bay": 5.2,
+    "floor": 4.8,
+    "sill": 0.8
+   },
+   "wallAlt": null
+  },
+  "@477,80": {
+   "wall": "#edeeea",
+   "roof": "#e3e5e3",
+   "trim": "#f8f8f5",
+   "base": "#c9cbc8",
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 2.6,
+    "h": 1.7,
+    "bay": 5,
+    "floor": 4.5,
+    "sill": 0.8
+   }
+  },
+  "@560,92": {
+   "wall": "#edeeea",
+   "roof": "#e3e5e3",
+   "trim": "#f8f8f5",
+   "base": "#c9cbc8",
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 2.6,
+    "h": 1.7,
+    "bay": 5,
+    "floor": 4.5,
+    "sill": 0.8
+   }
+  },
+  "@497,66": {
+   "wall": "#edeeea",
+   "roof": "#e3e5e3",
+   "trim": "#f8f8f5",
+   "base": "#c9cbc8",
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 2.6,
+    "h": 1.7,
+    "bay": 5,
+    "floor": 4.5,
+    "sill": 0.8
+   }
+  },
+  "@399,99": {
+   "wall": "#e4e8ea",
+   "roof": "#d9dee0",
+   "trim": "#f6f8f8",
+   "base": "#a9b3b9",
+   "facade": {},
+   "showWall": "#e4e8ea",
+   "showRoof": "#d9dee0"
+  },
+  "@520,212": {
+   "wall": "#e4e8ea",
+   "roof": "#d9dee0",
+   "trim": "#f6f8f8",
+   "base": "#a9b3b9",
+   "facade": {},
+   "showWall": "#e4e8ea",
+   "showRoof": "#d9dee0"
+  },
+  "@549,132": {
+   "canopy": {
+    "roof": "#f3f5f4",
+    "trim": "#5f9fc4",
+    "post": "#dfe5e7",
+    "postW": 0.45,
+    "h": 4.9
+   }
+  },
+  "@452,100": {
+   "canopy": {
+    "roof": "#eceff0",
+    "trim": "#cfd6da",
+    "post": "#dfe4e6",
+    "postW": 0.3,
+    "h": 4.2
+   }
+  },
+  "@521,99": {
+   "canopy": {
+    "roof": "#eceff0",
+    "trim": "#cfd6da",
+    "post": "#dfe4e6",
+    "postW": 0.3,
+    "h": 4.2
+   }
+  },
+  "Security": {
+   "canopy": {
+    "roof": "#eef1f1",
+    "trim": "#5f9fc4",
+    "post": "#cfd6d9",
+    "postW": 0.35,
+    "h": 4.4
+   }
+  },
+  "Spaceship Earth": {
+   "_about": "Geodesic ball: 165 ft across and about 15 ft off the ground are published, OpenStreetMap gives 55 m to the top. Facet count, legs and tones are simplified.",
+   "noTrim": true,
+   "facade": {},
+   "sphere": {
+    "at": [
+     490.4,
+     212.4
+    ],
+    "r": 25.15,
+    "z": 29.85,
+    "n": 8,
+    "spike": 0.75,
+    "color": "#dfe3e7",
+    "color2": "#bcc3ca",
+    "low": "#a9a5a6",
+    "leg": "#e6eaec",
+    "legs": [
+     30,
+     90,
+     150,
+     210,
+     270,
+     330
+    ],
+    "foot": 18.5,
+    "grip": 11.5,
+    "gripZ": 8.2,
+    "legW": 4.4
+   }
+  },
+  "@491,199": {
+   "wall": "#4a525a",
+   "roof": "#5b646c",
+   "trim": "#8f99a1",
+   "base": "#3a4148",
+   "facade": {},
+   "noTrim": true
+  },
+  "@506,232": {
+   "wall": "#dfe4e6",
+   "roof": "#cfd6d9",
+   "trim": "#f6f8f8",
+   "base": "#5f6a73",
+   "facade": {},
+   "noTrim": true
+  },
+  "Project Tomorrow": {
+   "wall": "#eceeed",
+   "roof": "#dfe2e2",
+   "trim": "#f8f9f8",
+   "base": "#4f7ea8",
+   "facade": {},
+   "showWall": "#eceeed",
+   "showRoof": "#cfd6d9"
+  },
+  "@521,402": {
+   "wall": "#dfe4e7",
+   "roof": "#cdd4d8",
+   "trim": "#f4f6f6",
+   "base": "#7f8d98",
+   "facade": {
+    "cells": [
+     5,
+     11
+    ],
+    "w": 3.8,
+    "h": 3.6,
+    "bay": 5.4,
+    "floor": 6.2,
+    "sill": 0.6
+   },
+   "showWall": "#dfe4e7",
+   "showRoof": "#cdd4d8"
+  },
+  "CommuniCore Hall": {
+   "wall": "#eef0f0",
+   "roof": "#d5d9da",
+   "trim": "#3f474e",
+   "base": "#8f999f",
+   "facade": {},
+   "showWall": "#eef0f0",
+   "showRoof": "#d5d9da",
+   "canopy": {
+    "roof": "#5a6168",
+    "trim": "#3f464c",
+    "post": "#9aa3a9",
+    "postW": 0.6,
+    "h": 7.4
+   }
+  },
+  "Pin Traders": {
+   "facade": {}
+  },
+  "The Seas with Nemo & Friends": {
+   "wall": "#8fcbd0",
+   "roof": "#cfe3e2",
+   "trim": "#eef7f5",
+   "base": "#5fa3b3",
+   "facade": {},
+   "showWall": "#8fcbd0",
+   "showRoof": "#cfe3e2"
+  },
+  "@371,204": {
+   "wall": "#e3eeec",
+   "roof": "#d3e2e0",
+   "trim": "#8fcbd0",
+   "base": "#8fcbd0",
+   "facade": {},
+   "showWall": "#e3eeec",
+   "showRoof": "#d3e2e0",
+   "domes": [
+    [
+     352.5,
+     178.5,
+     29,
+     0.4,
+     0.22
+    ]
+   ],
+   "domeColor": "#c7dcdb"
+  },
+  "The Land": {
+   "wall": "#d3c7b0",
+   "roof": "#e3e2da",
+   "trim": "#f1ede1",
+   "base": "#a9987d",
+   "facade": {},
+   "showWall": "#d3c7b0",
+   "showRoof": "#e3e2da"
+  },
+  "@222,350": {
+   "wall": "#cfd9dc",
+   "roof": "#dbe6ea",
+   "trim": "#eef3f4",
+   "base": "#aebdc3",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3.2,
+    "h": 2.6,
+    "bay": 4,
+    "floor": 4
+   },
+   "showWall": "#cfd9dc",
+   "showRoof": "#dbe6ea",
+   "domes": [
+    [
+     231,
+     362,
+     12,
+     0.4,
+     0.5
+    ]
+   ],
+   "domeColor": "#a9c9d6"
+  },
+  "@135,351": {
+   "wall": "#bcd3d6",
+   "roof": "#d3e4e6",
+   "trim": "#eef3f4",
+   "base": "#9fb6ba",
+   "facade": {},
+   "showWall": "#bcd3d6",
+   "showRoof": "#d3e4e6",
+   "domes": [
+    [
+     117.5,
+     355,
+     17,
+     0.3,
+     0.55
+    ]
+   ],
+   "domeColor": "#b7d8dc"
+  },
+  "@260,370": {
+   "canopy": {
+    "roof": "#d3e3e8",
+    "trim": "#eef1ee",
+    "post": "#d9d3c3",
+    "postW": 0.5,
+    "h": 6.4
+   }
+  },
+  "Soarin' Across America": {
+   "wall": "#c9d0cb",
+   "roof": "#d9dcd6",
+   "trim": "#e8ebe6",
+   "base": "#aab3ac",
+   "facade": {},
+   "showWall": "#c9d0cb",
+   "showRoof": "#d9dcd6"
+  },
+  "Imagination Pavilion": {
+   "wall": "#e08a45",
+   "roof": "#cfc8c0",
+   "trim": "#5f9fb8",
+   "base": "#a86f8c",
+   "facade": {},
+   "showWall": "#d9bfa6",
+   "showRoof": "#cfc8c0",
+   "wallAlt": null
+  },
+  "Magic Eye Theater": {
+   "wall": "#cfd3d6",
+   "roof": "#c3c8ca",
+   "trim": "#e8ebec",
+   "base": "#a2a9ad",
+   "facade": {},
+   "showWall": "#cfd3d6",
+   "showRoof": "#c3c8ca"
+  },
+  "@377,513": {
+   "canopy": {
+    "roof": "#dfe6ea",
+    "trim": "#5f9fb8",
+    "post": "#c3cbcf",
+    "postW": 0.35,
+    "h": 5
+   }
+  },
+  "Cosmic Rewind": {
+   "wall": "#6d757c",
+   "roof": "#c9ced1",
+   "trim": "#c9ced1",
+   "base": "#525a61",
+   "facade": {},
+   "showWall": "#6d757c",
+   "showRoof": "#c9ced1"
+  },
+  "@716,288": {
+   "wall": "#ddd5c0",
+   "roof": "#cfc8b6",
+   "trim": "#efe9da",
+   "base": "#bdb39b",
+   "facade": {},
+   "showWall": "#ddd5c0",
+   "showRoof": "#cfc8b6",
+   "domes": [
+    [
+     744.5,
+     266,
+     34.5,
+     0.4,
+     0.33
+    ]
+   ],
+   "domeColor": "#d9c795"
+  },
+  "Mission: SPACE": {
+   "wall": "#c3c9d1",
+   "roof": "#d3d8dc",
+   "trim": "#eef1f3",
+   "base": "#7d88a0",
+   "facade": {},
+   "showWall": "#c3c9d1",
+   "showRoof": "#d3d8dc"
+  },
+  "Space 220 Restaurant": {
+   "wall": "#c6ccd2",
+   "roof": "#d3d8dc",
+   "trim": "#e8ebee",
+   "base": "#8d97a3",
+   "facade": {},
+   "showWall": "#c6ccd2",
+   "showRoof": "#d3d8dc"
+  },
+  "Test Track": {
+   "wall": "#a3adb4",
+   "roof": "#cfd5d8",
+   "trim": "#eef1f2",
+   "base": "#5d6a75",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 4.4,
+    "h": 3.6,
+    "bay": 6.2,
+    "floor": 6.4,
+    "sill": 2.2
+   },
+   "showWall": "#a3adb4",
+   "showRoof": "#cfd5d8"
+  },
+  "@645,425": {
+   "canopy": {
+    "roof": "#eef2f4",
+    "trim": "#4f8fc4",
+    "post": "#e6eaec",
+    "postW": 0.7,
+    "h": 10.5
+   }
+  },
+  "The Odyssey": {
+   "wall": "#ddd2bd",
+   "roof": "#97887a",
+   "trim": "#f1ebdd",
+   "base": "#a79a88",
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 2.6,
+    "h": 2.0,
+    "bay": 5,
+    "floor": 4.6,
+    "sill": 0.8
+   },
+   "showWall": "#ddd2bd",
+   "showRoof": "#97887a",
+   "roofStyle": "flat"
+  },
+  "@604,447": {
+   "noTrim": true
+  },
+  "@598,453": {
+   "noTrim": true
+  },
+  "@725,375": {
+   "facade": {},
+   "noTrim": true
+  },
+  "@720,360": {
+   "facade": {},
+   "noTrim": true
+  },
+  "Mexico Pavilion": {
+   "wall": "#d8b98d",
+   "roof": "#bfa076",
+   "trim": "#ead8b4",
+   "base": "#a98562",
+   "facade": {},
+   "showWall": "#d8b98d",
+   "showRoof": "#bfa076",
+   "roofStyle": "flat"
+  },
+  "@684,628": {
+   "wall": "#cda878",
+   "roof": "#b8935f",
+   "trim": "#e6cfa4",
+   "base": "#b58f62",
+   "facade": {},
+   "roofStyle": "flat",
+   "wallAlt": null
+  },
+  "La Hacienda de San Angel": {
+   "wallAlt": null
+  },
+  "Norway Pavilion": {
+   "wall": "#a99f8f",
+   "roof": "#8d9a6a",
+   "trim": "#d8cdb8",
+   "base": "#8b8579",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.3,
+    "h": 1.6,
+    "bay": 4.2,
+    "floor": 4.0,
+    "sill": 0.9
+   },
+   "showWall": "#a99f8f",
+   "showRoof": "#8d9a6a"
+  },
+  "Stave Church Gallery": {
+   "wall": "#5f4433",
+   "roof": "#4f3b2e",
+   "trim": "#6f5240",
+   "base": "#7d766a",
+   "facade": {},
+   "roofStyle": "flat",
+   "wallAlt": null,
+   "noTrim": true
+  },
+  "Royal Sommerhus": {
+   "wall": "#9d6d49",
+   "roof": "#7f9a58",
+   "trim": "#f3ead4",
+   "base": "#8b8579",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.3,
+    "h": 1.6,
+    "bay": 3.8,
+    "floor": 3.4,
+    "sill": 0.9
+   },
+   "showWall": "#9d6d49",
+   "showRoof": "#7f9a58",
+   "roofPitch": 0.6,
+   "roofRise": 4.5,
+   "wallAlt": null
+  },
+  "@778,725": {
+   "facade": {},
+   "noTrim": true
+  },
+  "China Pavilion": {
+   "wall": "#d6c6aa",
+   "roof": "#b8a888",
+   "trim": "#2f8373",
+   "base": "#a39a8b",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.8,
+    "h": 2,
+    "bay": 4.4,
+    "floor": 4.0,
+    "sill": 0.9
+   },
+   "showWall": "#d6c6aa",
+   "showRoof": "#b8a888"
+  },
+  "@800,821": {
+   "wall": "#8f5640",
+   "roof": "#50707f",
+   "trim": "#3f8f86",
+   "base": "#cfc8ba",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.5,
+    "h": 3,
+    "bay": 3.2,
+    "floor": 8.6,
+    "sill": 0.9
+   },
+   "roofStyle": "flat",
+   "wallAlt": null,
+   "noTrim": true
+  },
+  "@744,816": {
+   "facade": {},
+   "noTrim": true
+  },
+  "Lotus House": {
+   "wall": "#b98a5a",
+   "wallAlt": null
+  },
+  "Good Fortune Gifts": {
+   "wall": "#b98a5a",
+   "wallAlt": null
+  },
+  "Joy of Tea": {
+   "wall": "#b98a5a",
+   "wallAlt": null
+  },
+  "Village Traders": {
+   "thatchRise": 1.3
+  },
+  "@654,682": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "@686,713": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "@713,773": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "@741,857": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "@757,910": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "@722,944": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "@638,980": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "@563,1004": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "@344,644": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "@466,645": {
+   "facade": {},
+   "noTrim": true,
+   "roofStyle": "flat",
+   "wall": "#b7a68c"
+  },
+  "Germany Pavilion": {
+   "roofMax": 9000,
+   "wall": "#ead6aa",
+   "roof": "#ab6640",
+   "facade": {
+    "cells": [
+     8,
+     10
+    ],
+    "w": 1.6,
+    "h": 1.9,
+    "bay": 4,
+    "floor": 3.6,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#ead6aa",
+   "showRoof": "#ab6640",
+   "roofRise": 5,
+   "wallAlt": null
+  },
+  "Glaskunst": {
+   "roofStyle": "flat"
+  },
+  "Bell tower": {
+   "facade": {},
+   "noTrim": true
+  },
+  "@612,1021": {
+   "wall": "#ecc3b0",
+   "roof": "#c49a78",
+   "trim": "#fbf4e6",
+   "base": "#f3ead8",
+   "facade": {},
+   "roofStyle": "flat",
+   "wallAlt": null
+  },
+  "@631,1039": {
+   "facade": {}
+  },
+  "La Bottega Italiana": {
+   "wall": "#e3b184",
+   "wallAlt": null
+  },
+  "Tutto Italia Ristorante": {
+   "wall": "#e8bd8e",
+   "wallAlt": null
+  },
+  "Via Napoli Ristorante e Pizzeria": {
+   "wall": "#eccb77",
+   "wallAlt": null,
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.7,
+    "h": 2.6,
+    "bay": 4,
+    "floor": 4.8,
+    "sill": 0.9
+   }
+  },
+  "The American Adventure": {
+   "wall": "#a5775a",
+   "roof": "#a9a59d",
+   "trim": "#f8f4ea",
+   "base": "#d9cfbd",
+   "facade": {
+    "cells": [
+     4
+    ],
+    "w": 1.6,
+    "h": 2.4,
+    "bay": 4.2,
+    "floor": 5,
+    "sill": 0.9
+   },
+   "showWall": "#b8866a",
+   "showRoof": "#a9a59d",
+   "front": {
+    "near": [
+     502,
+     1053
+    ],
+    "r": 48
+   },
+   "wallAlt": null
+  },
+  "@441,1082": {
+   "wall": "#a5775a"
+  },
+  "@488,1016": {
+   "wall": "#e9e0cc",
+   "roof": "#868c92"
+  },
+  "@464,1059": {
+   "canopy": {
+    "roof": "#8a9298",
+    "trim": "#f8f4ea",
+    "post": "#a96f52",
+    "postW": 0.45,
+    "h": 4.6,
+    "rise": 1.8
+   }
+  },
+  "America Gardens Theatre": {
+   "wall": "#c9bda6",
+   "roof": "#d6cbb6",
+   "trim": "#e3d9c6",
+   "base": "#b8ab94",
+   "facade": {},
+   "showWall": "#c9bda6",
+   "showRoof": "#d6cbb6",
+   "noTrim": true
+  },
+  "@488,957": {
+   "wall": "#7a5438",
+   "roof": "#a8845c",
+   "trim": "#d9c49a",
+   "base": "#5f4433",
+   "facade": {},
+   "noTrim": true
+  },
+  "Fife & Drum Tavern": {
+   "wall": "#efe6d2",
+   "wallAlt": null
+  },
+  "Block & Hans": {
+   "wall": "#c9a57a"
+  },
+  "Pagoda": {
+   "wall": "#b8b1a2",
+   "roof": "#cfc8b8",
+   "trim": "#cfc8b8",
+   "base": "#a8a294",
+   "facade": {},
+   "noTrim": true
+  },
+  "Japan Pavilion": {
+   "wall": "#efe9db",
+   "roof": "#8fa0a6",
+   "trim": "#574438",
+   "base": "#9d988c",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.9,
+    "h": 1.8,
+    "bay": 4.2,
+    "floor": 4.0,
+    "sill": 0.9
+   },
+   "showWall": "#e8e2d3",
+   "showRoof": "#96a2a6"
+  },
+  "@370,1078": {
+   "canopy": {
+    "roof": "#587587",
+    "trim": "#574438",
+    "post": "#6b4f3c",
+    "postW": 0.45,
+    "h": 4.8,
+    "rise": 2.4
+   }
+  },
+  "Katsura Grill": {
+   "wall": "#d9c9a6",
+   "roof": "#a88f63",
+   "wallAlt": null
+  },
+  "Garden House": {
+   "wall": "#a89477",
+   "roof": "#b09a70"
+  },
+  "Kabuki Café": {
+   "wall": "#e9dfc8"
+  },
+  "@225,985": {
+   "wall": "#e6cca0",
+   "roof": "#cfa87d",
+   "wallAlt": null
+  },
+  "@280,994": {
+   "wall": "#cf9b76",
+   "wallAlt": null
+  },
+  "@241,1035": {
+   "wallAlt": null
+  },
+  "Spice Road Table": {
+   "wall": "#e8d2a8",
+   "wallAlt": null
+  },
+  "@254,1004": {
+   "facade": {},
+   "noTrim": true
+  },
+  "@252,1018": {
+   "facade": {}
+  },
+  "@230,1015": {
+   "facade": {}
+  },
+  "@253,1032": {
+   "facade": {}
+  },
+  "Palais du Cinéma": {
+   "wall": "#ead7ab",
+   "roof": "#9aa1a3",
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.8,
+    "h": 3.2,
+    "bay": 4.6,
+    "floor": 6,
+    "sill": 0.9
+   },
+   "wallAlt": null,
+   "roofStyle": "flat"
+  },
+  "@126,916": {
+   "wallAlt": null
+  },
+  "Les Halles Boulangerie & Pâtisserie": {
+   "wallAlt": null,
+   "wall": "#c79a78"
+  },
+  "La Crêperie de Paris": {
+   "wall": "#e9c985",
+   "wallAlt": null
+  },
+  "@108,980": {
+   "wallAlt": null
+  },
+  "@58,935": {
+   "wall": "#efe2c4",
+   "roof": "#5f9a8a",
+   "wallAlt": null,
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.4,
+    "h": 2.2,
+    "bay": 4.4,
+    "floor": 4,
+    "sill": 0.9
+   }
+  },
+  "Remy's Ratatouille Adventure": {
+   "wall": "#e6d3a8",
+   "roof": "#b8b3a6",
+   "base": "#c6b38f",
+   "facade": {
+    "cells": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "w": 1.7,
+    "h": 2.5,
+    "bay": 3.9,
+    "floor": 3.9,
+    "sill": 0.6,
+    "shop": true
+   },
+   "front": {
+    "near": [
+     125,
+     992
+    ],
+    "r": 34
+   },
+   "showWall": "#dccfae",
+   "showRoof": "#a9aaa4",
+   "wallAlt": null
+  },
+  "@140,908": {
+   "canopy": {
+    "roof": "#74818a",
+    "trim": "#3f5a50",
+    "post": "#3f5a50",
+    "postW": 0.24,
+    "h": 4,
+    "rise": 1.6
+   }
+  },
+  "@180,878": {
+   "facade": {},
+   "noTrim": true
+  },
+  "@99,998": {
+   "facade": {},
+   "wall": "#c9b892",
+   "roof": "#7fa35c",
+   "noTrim": true
+  },
+  "@103,994": {
+   "facade": {},
+   "wall": "#c9b892",
+   "roof": "#7fa35c",
+   "noTrim": true
+  },
+  "@109,995": {
+   "facade": {},
+   "wall": "#c9b892",
+   "roof": "#7fa35c",
+   "noTrim": true
+  },
+  "@103,1002": {
+   "facade": {},
+   "wall": "#c9b892",
+   "roof": "#7fa35c",
+   "noTrim": true
+  },
+  "@106,999": {
+   "facade": {},
+   "wall": "#c9b892",
+   "roof": "#7fa35c",
+   "noTrim": true
+  },
+  "@107,992": {
+   "facade": {},
+   "wall": "#c9b892",
+   "roof": "#7fa35c",
+   "noTrim": true
+  },
+  "@253,709": {
+   "wall": "#ecd9b0",
+   "wallAlt": null
+  },
+  "@219,737": {
+   "wallAlt": null,
+   "roof": "#b39a68",
+   "wall": "#f3ead6"
+  },
+  "Rose & Crown Pub and Dining Room": {
+   "wallAlt": null,
+   "wall": "#efe4cc"
+  },
+  "Bandstand": {
+   "facade": {},
+   "roofStyle": "flat",
+   "wall": "#cdbda2",
+   "roof": "#d8cbb2",
+   "noTrim": true
+  },
+  "World ShowPlace": {
+   "wall": "#eff0ec",
+   "roof": "#f3f3ef",
+   "trim": "#dfe2de",
+   "base": "#cfd2cd",
+   "facade": {},
+   "showWall": "#eff0ec",
+   "showRoof": "#f3f3ef"
+  },
+  "Le Cellier Steakhouse": {
+   "wall": "#d9c096",
+   "roof": "#8f6a48",
+   "trim": "#e6d2ab",
+   "base": "#b19c78",
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.1,
+    "h": 1.5,
+    "bay": 2.8,
+    "floor": 3,
+    "sill": 0.9
+   },
+   "wallAlt": null
+  },
+  "@281,630": {
+   "wall": "#d9c096",
+   "roof": "#a97a52",
+   "trim": "#e6d2ab",
+   "roofStyle": "hipped",
+   "roofPitch": 1.2,
+   "roofRise": 5,
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.1,
+    "h": 1.5,
+    "bay": 2.8,
+    "floor": 3,
+    "sill": 0.9
+   },
+   "wallAlt": null
+  },
+  "Canada Far and Wide": {
+   "mountain": {
+    "peaks": [
+     [
+      262,
+      588,
+      15,
+      16,
+      1.2
+     ],
+     [
+      276,
+      592,
+      12.5,
+      12,
+      1.2
+     ],
+     [
+      247,
+      596,
+      13,
+      14,
+      1.2
+     ],
+     [
+      240,
+      606,
+      9,
+      8,
+      1.1
+     ],
+     [
+      268,
+      604,
+      9.5,
+      9,
+      1.2
+     ]
+    ],
+    "edge": 3,
+    "rough": 1.4,
+    "step": 2.6,
+    "rock": [
+     "#8f8473",
+     "#a89c88",
+     "#b9ad98",
+     "#c7bca8"
+    ],
+    "moss": "#7f9a5c",
+    "mossTop": 4.5
+   },
+   "noTrim": true
+  },
+  "Northwest Mercantile": {
+   "wall": "#8f6547",
+   "roof": "#6f5540",
+   "trim": "#b9a07a",
+   "wallAlt": null,
+   "facade": {}
+  },
+  "Mill Stage": {
+   "canopy": {
+    "roof": "#8a6a4a",
+    "trim": "#6b4d36",
+    "post": "#8f8678",
+    "postW": 0.7,
+    "h": 5.4,
+    "rise": 2.6
+   }
+  },
+  "Port of Entry": {
+   "wall": "#e6cfa3",
+   "wallAlt": null
+  },
+  "Disney Traders": {
+   "wall": "#e6cfa3",
+   "wallAlt": null
+  },
+  "World Traveler": {
+   "wallAlt": null
+  },
+  "Skyliner station": {
+   "wall": "#ece0c4",
+   "roof": "#5f9084",
+   "trim": "#f7f0de",
+   "base": "#b9a27c",
+   "roofStyle": "hipped",
+   "roofPitch": 0.4,
+   "roofRise": 3.4,
+   "roofMax": 2000,
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3,
+    "h": 3.2,
+    "bay": 5,
+    "floor": 5.6,
+    "sill": 0.9
+   }
+  },
+  "@69,857": {
+   "canopy": {
+    "roof": "#5f9084",
+    "trim": "#f3ead6",
+    "post": "#8c8474",
+    "postW": 0.35,
+    "h": 4.2,
+    "rise": 1.2
+   }
+  }
+ }
+}

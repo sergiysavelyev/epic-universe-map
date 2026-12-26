@@ -87,6 +87,7 @@ const PLANNER = (function () {
    *                           by hand). Nothing moves a locked stop: not live waits, a ride going down, Go next or
    *                           the fit, which never leaves it out either. The other stops are planned around it.
    * }
+   * A show whose state has `closing: true` (it starts around the park's close) comes after everything else and may end past close.
    * A stop whose state has `follows: key` comes some time after that stop (a ride's second go after its first), if both are to do.
    * A stop whose state has `after: key` is pinned: it comes straight after that stop (the visitor put it
    * there). If that stop is startKey it comes first; if that stop is not in the day any more, it is free.
@@ -136,7 +137,7 @@ const PLANNER = (function () {
       }
       if (s.until !== undefined && start > s.until) pen += LATE;
       const fixedStart = s.show || (s.food && typeof s.at === 'number');
-      const end = (fixedStart ? start : arr + wait) + dur; if (end > close) pen += (end - close) * 6;
+      const end = (fixedStart ? start : arr + wait) + dur; if (end > close && !s.closing) pen += (end - close) * 6;
       return { arr, wait, start, end, walk, wm, pen };
     };
     const rest = (seq, end) => {
@@ -145,6 +146,7 @@ const PLANNER = (function () {
         if (seq.includes(k)) continue; const s = st[k];
         if (s.food && typeof s.at === 'number') { h += (s.dur || 40) + (end > s.at + RES_GRACE ? 300 : 0); continue; }
         if (s.food) { const w1 = s.win ? s.win[1] : L1; h += (s.dur || 40) + waitAt(s, end, crowd, curve) + (end > w1 ? (end - w1) * 1.2 : 0); continue; }
+        if (s.closing) continue;   // always last, so it is the same for every order
         if (s.show) { h += showRest(s, end); continue; }
         if (s.win) { h += (s.line || 0) + (s.dur || 6) + 3 + (end > s.win[1] ? 300 : 0); continue; }
         const t = s.availFrom !== undefined ? Math.max(end, s.availFrom) : end;
@@ -181,7 +183,8 @@ const PLANNER = (function () {
       // (when every stop left in it is closed for now, the other stops may go first as well)
       if (pend.length) { const out = []; for (const k of pend) { out.push(k); if (!(st[k].availFrom !== undefined && st[k].availFrom > t)) return out; } }
       // a pinned stop that couldn't go straight after its anchor (it had to wait for the stop it follows) is free after that
-      return todo.filter(k => !seq.includes(k) && ready(seq, k) && (!pinned.has(k) || (seq.includes(anchorOf.get(k)) && seq[seq.length - 1] !== anchorOf.get(k)) || anchorOf.get(k) === o.startKey && seq.length > 0));
+      const day = todo.some(k => !st[k].closing && !seq.includes(k));   // the show at closing time waits until the rest is done
+      return todo.filter(k => !seq.includes(k) && ready(seq, k) && !(day && st[k].closing) && (!pinned.has(k) || (seq.includes(anchorOf.get(k)) && seq[seq.length - 1] !== anchorOf.get(k)) || anchorOf.get(k) === o.startKey && seq.length > 0));
     };
     // walking preferences (soft cost `wp`, kept apart from `pen` so finish times and penalties stay what they are)
     const areaOf = typeof o.area === 'function' ? o.area : () => null, hubs = new Set(o.hubs || []);
@@ -195,24 +198,36 @@ const PLANNER = (function () {
       if (splitMin && to && at && to !== at && !hubs.has(at) && !pre.includes(k) && todo.some(j => AR.get(j) === at && !seq.includes(j))) c += splitMin;
       return c;
     };
-    const cost = b => b.t + b.pen + b.wp + b.h;
-    let beam = [{ seq: [], t: o.T0, pos: null, pen: 0, wp: 0, h: 0, det: [], area: AR.get(o.startKey) || null }]; const B = o.beam || 260;
+    // done = when the day's stops are over; the show at closing time ends at the same minute whatever the order, so it doesn't count
+    // (else minutes saved in lines would be worth nothing on such a day)
+    const real = b => b.done + b.pen + b.wp, cost = b => real(b) + b.h;
+    let beam = [{ seq: [], t: o.T0, done: o.T0, pos: null, pen: 0, wp: 0, h: 0, det: [], area: AR.get(o.startKey) || null }]; const B = o.beam || 260;
     for (let d = 0; d < todo.length; d++) {
       const nb = [];
       for (const s of beam) for (const k of allowed(s.seq, s.t)) {
         if (s.seq.includes(k)) continue;
         const e = evalStep(s.pos, s.t, k, s.seq.length === 0); const seq = s.seq.concat(k);
-        nb.push({ seq, t: e.end, pos: k, pen: s.pen + e.pen, wp: s.wp + prefer(s, k, e, seq), h: rest(seq, e.end), det: s.det.concat(e), area: AR.get(k) || s.area });
+        nb.push({ seq, t: e.end, done: st[k].closing ? s.done : e.end, pos: k, pen: s.pen + e.pen, wp: s.wp + prefer(s, k, e, seq), h: rest(seq, e.end), det: s.det.concat(e), area: AR.get(k) || s.area });
       }
       nb.sort((a, b) => cost(a) - cost(b)); beam = nb.slice(0, B);
     }
-    let best = beam[0] || { seq: [], det: [], t: o.T0, pen: 0, wp: 0 };
+    let best = beam[0] || { seq: [], det: [], done: o.T0, pen: 0, wp: 0 };
     // stability: keep the current next stop unless switching saves 8+ minutes
     if (o.keepNext !== undefined && best.seq.length && best.seq[0] !== o.keepNext && todo.includes(o.keepNext)) {
-      const keep = beam.filter(b => b.seq[0] === o.keepNext).sort((a, b) => (a.t + a.pen + a.wp) - (b.t + b.pen + b.wp))[0];
-      if (keep && (keep.t + keep.pen + keep.wp) - (best.t + best.pen + best.wp) < 8) best = keep;
+      const keep = beam.filter(b => b.seq[0] === o.keepNext).sort((a, b) => real(a) - real(b))[0];
+      if (keep && real(keep) - real(best) < 8) best = keep;
     }
     return { seq: best.seq, det: best.det };
+  }
+
+  /* Minutes a planned day runs past the park's close (negative: time left). The show at closing time (state closing: its
+   * only starts left are around close) may end after close; getting there after its last start counts as running over. */
+  function overrun(r, st, close, T0) {
+    const n = r.det.length; if (!n) return T0 - close;
+    const d = r.det[n - 1], s = st[r.seq[n - 1]] || {};
+    if (!s.closing) return d.end - close;
+    const L = s.show.list, before = n > 1 ? r.det[n - 2].end : T0;
+    return Math.max(before - close, d.arr + 8 - L[L.length - 1]);
   }
 
   /* Where each locked stop goes: { at: Map(slot -> key), locked: Set(key) }. A stop's slot is how many of its `before`
@@ -264,7 +279,7 @@ const PLANNER = (function () {
     const keep = new Set((o.keep || []).concat((o.locks || []).map(x => x.k))), grace = o.grace || 0, drop = [];
     let todo = o.todo.slice(), r = plan(o);
     for (let n = 0; n < o.todo.length; n++) {
-      const end = r.det.length ? r.det[r.det.length - 1].end : o.T0, over = end - o.close - grace;
+      const over = overrun(r, o.st, o.close, o.T0) - grace;
       const shut = r.seq.find((k, i) => o.st[k].until !== undefined && r.det[i].start > o.st[k].until && !keep.has(k));
       if (shut !== undefined) { drop.push(shut); todo = todo.filter(k => k !== shut); r = plan(Object.assign({}, o, { todo, keepNext: o.keepNext === shut ? undefined : o.keepNext })); continue; }
       if (over <= 0) return Object.assign(r, { drop, over: 0 });
@@ -284,8 +299,7 @@ const PLANNER = (function () {
       drop.push(pick.k); todo = todo.filter(k => k !== pick.k);
       r = plan(Object.assign({}, o, { todo, keepNext: o.keepNext === pick.k ? undefined : o.keepNext }));
     }
-    const end = r.det.length ? r.det[r.det.length - 1].end : o.T0;
-    return Object.assign(r, { drop, over: Math.max(0, Math.round(end - o.close - grace)) });
+    return Object.assign(r, { drop, over: Math.max(0, Math.round(overrun(r, o.st, o.close, o.T0) - grace)) });
   }
 
   /* Weather: hourly periods [{ start, end (minutes), pop (0-100), thunder (bool) }] -> risk(T).
@@ -313,6 +327,6 @@ const PLANNER = (function () {
     return t < o.close ? Math.round(t) : null;
   }
 
-  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, lockSlots, lockGain, stormRisk, expectBack };
+  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, overrun, lockSlots, lockGain, stormRisk, expectBack };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANNER;

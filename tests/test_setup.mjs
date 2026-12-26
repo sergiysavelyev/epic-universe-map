@@ -110,6 +110,11 @@ test('retimeFixed: unchanged plan keeps its times; removing a stop pulls rides e
   assert.deepEqual(P.retimeFixed(far), [540, 600, 690]);
 });
 
+test('summary: a small show counted with the shows, whatever its kind in the pack', () => {
+  const pk = { attractions: [{ id: 'a', kind: 'ride', noun: 'show' }, { id: 'b', kind: 'show' }, { id: 'c', kind: 'ride' }] };
+  assert.equal(P.summary(pk, ['a', 'b', 'c']), '1 ride, 2 shows');
+});
+
 test('diff and summary', () => {
   assert.deepEqual(P.diff(['a', 'b'], ['b', 'c']), { added: ['c'], removed: ['a'] });
   assert.equal(P.summary(PACK, ['stardust', 'mine', 'show1', 'lunch']), '2 rides, 1 show, lunch');

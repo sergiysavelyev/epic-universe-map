@@ -5,6 +5,7 @@
  *   units  how many run; first: metres along the line where the first one starts (the others follow at even gaps)
  *   heights { at: [x, y], z: [[metres from it, height], ...] } for a line that climbs, such as a cable car (z when it is level)
  *   fade   [x, y] = where the line leaves the map: vehicles shrink away over the last metres and grow back on the way in
+ *          a third number is how far from that point they are gone (6 m when not given)
  *   cars   [[shape, length], ...] front to back; the shapes are plain blocks and cylinders (movers.json `shapes`)
  *   ride   id of the attraction they belong to (attractions.json): they stop while it is closed; null = follows the park's hours
  * Speeds and waits are illustrative: this shows how the ride moves, not where a real vehicle is.
@@ -72,7 +73,7 @@ const PARKMOVERS = (() => {
     for (let i = 1; i < n; i++) if (d <= k[i][0]) return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * (d - k[i - 1][0]) / (k[i][0] - k[i - 1][0]);
     return k[n - 1][1];
   }
-  const shown = (m, x, y) => m.fade ? Math.max(0.001, Math.min(1, (Math.hypot(x - m.fade[0], y - m.fade[1]) - 6) / 14)) : 1;
+  const shown = (m, x, y) => m.fade ? Math.max(0.001, Math.min(1, (Math.hypot(x - m.fade[0], y - m.fade[1]) - (m.fade[2] || 6)) / 14)) : 1;
   // Every car of unit n at t seconds: { shape, x, y, z, k, dx, dy } = its middle, height, size share and the way it points (it stands on the line at two points).
   function cars(plan, m, n, t) {
     let d = front(plan, m, n, t); const out = [];

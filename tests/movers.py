@@ -4,12 +4,12 @@
 import asyncio,datetime,json,math
 from helpers import route,SEED
 from playwright.async_api import async_playwright
-MV={k:json.load(open(f'../parks/{k}/movers.json',encoding='utf-8'))['movers'] for k in ('animal-kingdom','hollywood-studios')}
+MV={k:json.load(open(f'../parks/{k}/movers.json',encoding='utf-8'))['movers'] for k in ('animal-kingdom','hollywood-studios','epcot')}
 ok=True
 def check(c,msg):
     global ok
     print(('PASS ' if c else 'FAIL ')+msg); ok=ok and c
-GET="__map.MOVERS.map(v=>[v.m.id,v.objs.map(o=>[o.position.x+__CX,o.position.z+__CY,o.position.y])])"
+GET="__map.MOVERS.map(v=>[v.m.id,v.objs.map(o=>[o.position.x+__CX,o.position.z+__CY,o.position.y,o.scale.x])])"
 def off(p,m):
     L=m['line']; S=list(zip(L,L[1:]))+([(L[-1],L[0])] if m['loop'] else [])
     def d(a,b):
@@ -18,7 +18,7 @@ def off(p,m):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        for name,calm in (('animal-kingdom',False),('animal-kingdom',True),('hollywood-studios',False),('index',False)):
+        for name,calm in (('animal-kingdom',False),('animal-kingdom',True),('hollywood-studios',False),('epcot',False),('index',False)):
             ctx=await b.new_context(viewport={'width':412,'height':915},reduced_motion='reduce' if calm else 'no-preference',timezone_id='America/New_York')
             pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
             await pg.clock.set_fixed_time(datetime.datetime.fromisoformat('2026-12-26T13:00:00-05:00'));await pg.add_init_script(SEED);await pg.route('**/*',route);await pg.goto(f'http://localhost:8765/{name}.html#map')
@@ -33,7 +33,7 @@ async def main():
             else: await pg.wait_for_timeout(1500)
             c=await pg.evaluate(get);want={m['id']:m['units']*len(m['cars']) for m in M};got={i:sum(len(v) for k,v in a if k==i) for i in want}
             check(got==want,tag+f'{got} vehicles on the map')
-            worst=max(off(q,BY[i])-max(0,BY[i]['cars'][0][1]/4-2.5) for s in (a,c) for i,v in s for q in v);check(worst<2.5,   # a long boat cuts the corner where it turns round
+            worst=max(off(q,BY[i])-max(0,BY[i]['cars'][0][1]/4-2.5) for s in (a,c) for i,v in s for q in v if q[3]>.5);check(worst<2.5,   # a long boat cuts the corner where it turns round; a train fading out past the map's edge is not seen
                 tag+f'all on their mapped lines (worst {worst:.1f} m)')
             moved=[math.dist(u,v) for (_,x),(_,y) in zip(a,c) for u,v in zip(x,y)]
             check(max(moved)<1e-6 if calm else min(moved)>1,tag+('they hold still' if calm else 'they move'))

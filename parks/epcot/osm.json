@@ -1,0 +1,785 @@
+{
+ "_about": "What belongs to this park in OpenStreetMap, for tools/osm-extract/extract.py. OSM downloads of 2026-12-26 (api.openstreetmap.org), © OpenStreetMap contributors, ODbL. OSM maps the park's two halves, not its neighbourhoods and pavilions: the `within` cut lines between them are our own, for labels, colours and walks between areas.",
+ "geo": {
+  "lat": 28.3745,
+  "lon": -81.5495,
+  "x0": -480,
+  "y0": -300
+ },
+ "boundary": "way/805298160",
+ "reach": 30,
+ "nature": 50,
+ "streets": true,
+ "lands": [
+  {
+   "osm": "way/941183287",
+   "name": "World Celebration",
+   "within": [
+    [
+     395,
+     60
+    ],
+    [
+     412,
+     150
+    ],
+    [
+     432,
+     200
+    ],
+    [
+     447,
+     240
+    ],
+    [
+     447,
+     335
+    ],
+    [
+     378,
+     350
+    ],
+    [
+     358,
+     395
+    ],
+    [
+     372,
+     425
+    ],
+    [
+     398,
+     470
+    ],
+    [
+     425,
+     505
+    ],
+    [
+     455,
+     560
+    ],
+    [
+     455,
+     640
+    ],
+    [
+     525,
+     640
+    ],
+    [
+     525,
+     560
+    ],
+    [
+     560,
+     505
+    ],
+    [
+     588,
+     470
+    ],
+    [
+     577,
+     446
+    ],
+    [
+     604,
+     400
+    ],
+    [
+     607,
+     330
+    ],
+    [
+     586,
+     240
+    ],
+    [
+     562,
+     180
+    ],
+    [
+     588,
+     110
+    ],
+    [
+     588,
+     60
+    ]
+   ]
+  },
+  {
+   "osm": "way/941183287",
+   "name": "World Nature",
+   "within": [
+    [
+     0,
+     0
+    ],
+    [
+     490,
+     0
+    ],
+    [
+     490,
+     700
+    ],
+    [
+     0,
+     700
+    ]
+   ]
+  },
+  {
+   "osm": "way/941183287",
+   "name": "World Discovery"
+  },
+  {
+   "osm": "way/939591899",
+   "name": "Mexico",
+   "within": [
+    [
+     612,
+     530
+    ],
+    [
+     900,
+     530
+    ],
+    [
+     900,
+     610
+    ],
+    [
+     790,
+     610
+    ],
+    [
+     735,
+     655
+    ],
+    [
+     712,
+     668
+    ],
+    [
+     700,
+     690
+    ],
+    [
+     640,
+     720
+    ],
+    [
+     600,
+     680
+    ],
+    [
+     604,
+     600
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "Norway",
+   "within": [
+    [
+     900,
+     600
+    ],
+    [
+     790,
+     600
+    ],
+    [
+     735,
+     655
+    ],
+    [
+     712,
+     668
+    ],
+    [
+     700,
+     690
+    ],
+    [
+     640,
+     720
+    ],
+    [
+     690,
+     756
+    ],
+    [
+     745,
+     756
+    ],
+    [
+     762,
+     750
+    ],
+    [
+     850,
+     745
+    ],
+    [
+     900,
+     745
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "China",
+   "within": [
+    [
+     690,
+     756
+    ],
+    [
+     745,
+     756
+    ],
+    [
+     762,
+     750
+    ],
+    [
+     850,
+     745
+    ],
+    [
+     900,
+     745
+    ],
+    [
+     900,
+     850
+    ],
+    [
+     700,
+     850
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "Outpost",
+   "within": [
+    [
+     700,
+     850
+    ],
+    [
+     900,
+     850
+    ],
+    [
+     900,
+     950
+    ],
+    [
+     800,
+     950
+    ],
+    [
+     735,
+     935
+    ],
+    [
+     700,
+     900
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "Germany",
+   "within": [
+    [
+     655,
+     940
+    ],
+    [
+     735,
+     935
+    ],
+    [
+     800,
+     950
+    ],
+    [
+     900,
+     950
+    ],
+    [
+     900,
+     1200
+    ],
+    [
+     655,
+     1200
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "Italy",
+   "within": [
+    [
+     570,
+     930
+    ],
+    [
+     655,
+     930
+    ],
+    [
+     655,
+     1200
+    ],
+    [
+     570,
+     1200
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "The American Adventure",
+   "within": [
+    [
+     428,
+     900
+    ],
+    [
+     570,
+     900
+    ],
+    [
+     570,
+     1200
+    ],
+    [
+     428,
+     1200
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "Japan",
+   "within": [
+    [
+     342,
+     940
+    ],
+    [
+     342,
+     1030
+    ],
+    [
+     322,
+     1040
+    ],
+    [
+     315,
+     1200
+    ],
+    [
+     428,
+     1200
+    ],
+    [
+     428,
+     940
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "Morocco",
+   "within": [
+    [
+     262,
+     930
+    ],
+    [
+     342,
+     930
+    ],
+    [
+     342,
+     1030
+    ],
+    [
+     322,
+     1040
+    ],
+    [
+     315,
+     1200
+    ],
+    [
+     190,
+     1200
+    ],
+    [
+     206,
+     1040
+    ],
+    [
+     206,
+     1000
+    ],
+    [
+     215,
+     965
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "France",
+   "within": [
+    [
+     20,
+     862
+    ],
+    [
+     190,
+     862
+    ],
+    [
+     262,
+     900
+    ],
+    [
+     262,
+     930
+    ],
+    [
+     215,
+     965
+    ],
+    [
+     206,
+     1000
+    ],
+    [
+     206,
+     1040
+    ],
+    [
+     190,
+     1200
+    ],
+    [
+     20,
+     1200
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "International Gateway",
+   "within": [
+    [
+     100,
+     775
+    ],
+    [
+     205,
+     770
+    ],
+    [
+     260,
+     795
+    ],
+    [
+     262,
+     900
+    ],
+    [
+     190,
+     862
+    ],
+    [
+     100,
+     862
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "United Kingdom",
+   "within": [
+    [
+     100,
+     590
+    ],
+    [
+     215,
+     625
+    ],
+    [
+     245,
+     665
+    ],
+    [
+     255,
+     695
+    ],
+    [
+     330,
+     712
+    ],
+    [
+     330,
+     800
+    ],
+    [
+     260,
+     795
+    ],
+    [
+     205,
+     770
+    ],
+    [
+     100,
+     775
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "Canada",
+   "within": [
+    [
+     100,
+     530
+    ],
+    [
+     378,
+     530
+    ],
+    [
+     378,
+     660
+    ],
+    [
+     330,
+     712
+    ],
+    [
+     255,
+     695
+    ],
+    [
+     245,
+     665
+    ],
+    [
+     215,
+     625
+    ],
+    [
+     100,
+     590
+    ]
+   ]
+  },
+  {
+   "osm": "way/939591899",
+   "name": "World Showcase"
+  }
+ ],
+ "ground": {},
+ "rename": {
+  "Kringla Bakeri Og Kafe": "Kringla Bakeri Og Kafé",
+  "La Cava de Tequilla": "La Cava del Tequila",
+  "Lotus Blossom Cafe": "Lotus Blossom Café",
+  "Regal Eagle Smokehouse: Craft Drafts & Barbecue": "Regal Eagle Smokehouse",
+  "Restaurant Marrakesh": "",
+  "Starbucks": "Connections Café",
+  "The Garden Grill": "Garden Grill",
+  "Tokyo Dining": "Shiki-Sai: Sushi Izakaya",
+  "Tangierine Cafe": "Tangierine Café",
+  "Joffrey's Espresso Coffee and Pastries": "Joffrey's Coffee",
+  "Espresso Coffee & Pastries": "Joffrey's Coffee",
+  "Joffrey's Kiosk": "Joffrey's Coffee",
+  "Espresso, Coffee, and Pastries": "",
+  "Block and Hans": "Block & Hans",
+  "Fife and Drum Tavern": "Fife & Drum Tavern",
+  "Crepes des Chefs de France": "",
+  "Frozen Royal Summerhus": "Royal Sommerhus",
+  "Soarin' Around The World": "Soarin' Across America",
+  "Guardians Of The Galaxy: Cosmic Rewind": "Cosmic Rewind",
+  "Project Tomorrow: Inventing the Wonders of the Future": "Project Tomorrow",
+  "Saint Mark's Campanelle": "Bell tower",
+  "Odyssey Center": "The Odyssey",
+  "Impressions de France;Beauty and the Beast Sing-Along": "Palais du Cinéma",
+  "World Showplace Events Pavillion": "World ShowPlace",
+  "Disney Skyliner Station: Epcot-International Gateway": "Skyliner station",
+  "EPCOT Monorail Station": "Monorail station",
+  "Epcot Ticket Booths": "",
+  "Epcot: International Gateway Ticket Booths": "",
+  "Security Check": "Security",
+  "Communicore Hall": "CommuniCore Hall",
+  "The Mill Stage  L'ESTRADE DU MOULIN": "Mill Stage",
+  "World Traveller": "World Traveler",
+  "World Celebration Pin Traders": "Pin Traders",
+  "Refreshment Cool Post": "Refreshment Outpost",
+  "British Revolution": "Bandstand",
+  "Golden Dreams Sailing Ship": "",
+  "Sportsmann's Shoppe": "Sportsman's Shoppe",
+  "The Gift Stop": "Gift Stop",
+  "Kabuki Cafe": "Kabuki Café",
+  "Goju-no-to Pagoda": "Pagoda",
+  "Torii Gate": "Torii gate",
+  "La Isla Fresca": "",
+  "Jardin de Fiestas": "",
+  "The Berry Basket": "",
+  "Pineapple Promenade": "",
+  "Northern Bloom": "",
+  "Hanami": "",
+  "Primavera Kitchen": "",
+  "Taste of Marrakesh": "",
+  "Cider House": "",
+  "The Smokehouse Barbecue and Brews": "",
+  "The Smokehouse: Barbecue and Brews": "",
+  "The Fry Basket": "",
+  "Swirled Showcase": "",
+  "Festival Favorites": "",
+  "Urban Farm Eats": "",
+  "Cool Wash": "",
+  "Turkey Legs": "",
+  "Ice Cream Stand": "",
+  "Popcorn in Canada": "Popcorn cart",
+  "Imagination Plaza Pretzels": "",
+  "International Gateway Cart": "",
+  "Guided Tours": "",
+  "Kiosk East": "",
+  "Kiosk West": "",
+  "DVC Booth": "",
+  "My Heritage Books": "",
+  "Heritage Manor Gifts": "Art of Disney",
+  "Disney Vacation Club Information Center at Canada": "",
+  "Disney's Vacation Club Information Center at The American Adventure": "",
+  "Gelati": "Gelateria Toscana",
+  "Port of Entry": "Port of Entry",
+  "Souvenirs de France": "Souvenirs de France",
+  "France Pavilion": "",
+  "L'Artisan des Glaces": "L'Artisan des Glaces",
+  "Camera Centre": "Camera Center",
+  "Garden House": "Garden House",
+  "International Gateway Lockers": "Lockers",
+  "Gateway Lockers": "Lockers",
+  "Aqua Cell Life Support": "",
+  "American Adventure Entertainment": "",
+  "American Adventure Storage Shed": "",
+  "Canada Breakroom": "",
+  "Entertainment Break": "",
+  "Epcot Central Kitchens": "",
+  "Epcot Chefs": "",
+  "Epcot Merchandise": "",
+  "Epcot Security": "",
+  "Festivals Prep Kitchen": "",
+  "France Breakroom": "",
+  "France Merchandise": "",
+  "France Office": "",
+  "Garden Grill Cooler": "",
+  "Gateway Hut": "",
+  "Germany Barn": "",
+  "Germany Break Trailer": "",
+  "Germany Management": "",
+  "Italy Merchandise": "",
+  "Japan Pavilion Office Plex": "",
+  "Japan Recieivng & Storage Building": "",
+  "Joffreys Coffee Shed": "",
+  "Mission: Space Project Trailer": "",
+  "Morocco Entertainment": "",
+  "Morocco Merchandise": "",
+  "Morocco Tourism": "",
+  "Seas Nemo Support Shed": "",
+  "TR W163": "",
+  "TR W402": "",
+  "Test Track Vehicle Maintenance": "",
+  "The Land Dry Storage Building": "",
+  "The Trap Room": "",
+  "Walt Disney Imagineering": ""
+ },
+ "drop": [
+  "r3935991",
+  "w295949487",
+  "w958012721",
+  "w779732111",
+  "n593870620",
+  "n2993332946",
+  "w532896765",
+  "n1329743808",
+  "n1332846138",
+  "w118933968",
+  "n1347576097",
+  "n1553324477",
+  "n3229425261",
+  "n11241179539"
+ ],
+ "noLabel": [
+  "Truck",
+  "Pin Traders",
+  "Project Tomorrow"
+ ],
+ "islands": [],
+ "parking": {
+  "lots": {
+   "Moana": {
+    "name": "Moana lot"
+   },
+   "WALL-E": {
+    "name": "WALL-E lot"
+   },
+   "Dory": {
+    "name": "Dory lot"
+   },
+   "Rocket": {
+    "name": "Rocket lot"
+   },
+   "Gamora": {
+    "name": "Gamora lot"
+   },
+   "EVE": {
+    "name": "EVE lot"
+   },
+   "Heihei": {
+    "name": "Heihei lot"
+   },
+   "Crush": {
+    "name": "Crush lot"
+   }
+  },
+  "walk": [
+   "1054896828",
+   "200771904",
+   "779698506"
+  ]
+ },
+ "boxes": [
+  [
+   370,
+   -8,
+   640,
+   125
+  ],
+  [
+   52,
+   735,
+   185,
+   880
+  ]
+ ]
+}

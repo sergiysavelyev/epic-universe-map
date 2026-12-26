@@ -7,3 +7,4 @@ apps/mobile/www/
 !apps/mobile/android/app/src/main/res/**/*.png
 src/blender/animal-kingdom.blend
 src/blender/hollywood-studios.blend
+src/blender/epcot.blend

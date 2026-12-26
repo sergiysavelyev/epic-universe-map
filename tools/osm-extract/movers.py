@@ -2,6 +2,7 @@
 Each mover lists its OSM ways (`osm`); this joins them end to end, in map metres, and writes `line`. Vehicles never leave the mapped line.
 Optional for a line that is used both ways (a cable car, a ferry): `clip` [x0, y0, x1, y1] keeps the part inside the map,
 `pair` metres = how far each direction runs beside the mapped line; the result is one loop, out on one side and back on the other.
+`close`: join the two ends where the line leaves the map (hide the jump with a wide `fade`).
 Usage: python3 movers.py <park-id> <file.osm> [more.osm ...]     © OpenStreetMap contributors, ODbL."""
 import json, math, os, sys, xml.etree.ElementTree as ET
 from shapely.geometry import LineString, box
@@ -22,7 +23,7 @@ for m in M['movers']:
     if m.get('pair'):   # out on the right, back on the left
         out, back = LineString(line).offset_curve(-m['pair']), LineString(line).offset_curve(m['pair'])
         line = [(round(x, 1), round(y, 1)) for x, y in list(out.coords) + list(back.coords)[::-1]]
-    m['loop'] = math.dist(line[0], line[-1]) < 40
+    m['loop'] = math.dist(line[0], line[-1]) < 40 or bool(m.get('close'))
     if math.dist(line[0], line[-1]) < .5: line.pop()
     m['line'] = [list(p) for p in line]
     print(m['id'], len(line), 'points', round(sum(math.dist(a, b) for a, b in zip(line, line[1:]))), 'm, gaps', gaps, 'loop', m['loop'])

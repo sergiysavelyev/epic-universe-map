@@ -73,3 +73,7 @@ Open-air theatre (`archHall` in a building's `special`, first used by Hollywood 
 Tracks below ground (`trenches` in `model.json`): `line` (`[x, y, floor height]` along the mapped track), `half` (half the width), `cover` (outlines of mapped bridges where the ground stays closed) and `colors` (wall, floor, cope, rail, post, portal). Every ground layer is cut open there, a bridge over it lies level with the walk, the app's endless ground gets the same hole and its illustrative trees stay out. Only for tracks that OpenStreetMap maps below ground; depth and width are estimates. `tests/model.py` checks that no ground covers the open part. The coaster's height profile (`coasters` in `park.json`) has to go down with it (`tests/test_trench.mjs`).
 
 `rail` in a land draws that land's mapped fences as thin railings in that colour.
+
+Big ball (`sphere` in a building's `special`, first used by EPCOT; the outline comes from OSM, the pattern is plain facets): a ball of raised triangles standing on legs, with the space under it open.
+
+Guideways (`beams` in `model.json`): draws mapped rail lines as a raised beam on pillars, such as a monorail. The lines are OSM ways; height and pillar spacing are estimates.

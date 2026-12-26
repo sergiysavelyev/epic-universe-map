@@ -59,7 +59,7 @@ test('booking day: hotel guests count from check-in, others from the visit', () 
 });
 
 test('every park pack: products name real attractions', () => {
-  for (const [id, single] of [['animal-kingdom', 'fop'], ['hollywood-studios', 'rise']]) {
+  for (const [id, single] of [['animal-kingdom', 'fop'], ['hollywood-studios', 'rise'], ['epcot', 'cosmic']]) {
     const pk = JSON.parse(readFileSync(new URL(`../parks/${id}/park.json`, import.meta.url))), at = JSON.parse(readFileSync(new URL(`../parks/${id}/attractions.json`, import.meta.url))).attractions;
     const ids = new Set(at.map(a => a.id));
     for (const p of pk.lineSkip.products) { for (const r of p.rides) assert.ok(ids.has(r), r); for (const g of p.groups || []) for (const r of g.rides) assert.ok(p.rides.includes(r), r); }

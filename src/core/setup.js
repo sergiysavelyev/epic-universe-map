@@ -391,7 +391,7 @@ const PLANSETUP = (function () {
   function summary(pack, ids, food, adds) {
     const by = {}; for (const a of pack.attractions) by[a.id] = a;
     let r = 0, s = 0, m = false; const other = {};
-    for (const id of ids) { const a = by[id]; if (!a) continue; if (a.noun) other[a.noun] = (other[a.noun] || 0) + 1; else if (a.kind === 'ride') r++; else if (a.kind === 'show') s++; else if (a.kind === 'meal') m = true; }
+    for (const id of ids) { const a = by[id]; if (!a) continue; if (a.noun && a.noun !== 'show') other[a.noun] = (other[a.noun] || 0) + 1; else if (a.kind === 'show' || a.noun) s++; else if (a.kind === 'ride') r++; else if (a.kind === 'meal') m = true; }
     const own = (adds || []).filter(x => !x.again || ids.includes(x.again));
     r += own.filter(x => x.again).length;
     const pl = own.filter(x => !x.again);

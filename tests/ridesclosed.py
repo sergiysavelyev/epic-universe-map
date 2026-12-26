@@ -19,7 +19,7 @@ STATION="""()=>__map.TRAINS.map(({c,cars})=>{const [a,b]=c.tk.slow,q=c.lay.pts.f
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        for park,page,off in (('epic-universe','index','stardust'),('epic-universe','index','drr'),('animal-kingdom','animal-kingdom','safari'),('hollywood-studios','hollywood-studios','slinky')):
+        for park,page,off in (('epic-universe','index','stardust'),('epic-universe','index','drr'),('animal-kingdom','animal-kingdom','safari'),('hollywood-studios','hollywood-studios','slinky'),('epcot','epcot','testtrack')):
             A={a['id']:a for a in pack(park,'attractions.json')['attractions']};names={}
             for hm,down,what in (('13:00',None,'open'),('23:30',None,'park closed'),('13:00','DOWN',off+' down'),('13:00','CLOSED',off+' closed')):
                 if off=='drr' and not down or os.environ.get('ONLY','') not in off+' '+what: continue
@@ -47,14 +47,14 @@ async def main():
                 every=sorted({str(k[0] or k[1]) for k in moved});want=every if what=='open' else [] if hm=='23:30' else [x for x in every if x!=off]
                 check(every and run==want and sorted(set(run)|set(still))==every,tag+f'moving {run}, still {still}')
                 if off in still or hm=='23:30':
-                    if not down or off in ('stardust','slinky'): s=await pg.evaluate(STATION);check(all(d<3 for d in s),tag+f'trains wait in their station ({[round(d,1) for d in s]} m off)')
+                    if not down or off in ('stardust','slinky','testtrack'): s=await pg.evaluate(STATION);check(all(d<3 for d in s),tag+f'trains wait in their station ({[round(d,1) for d in s]} m off)')
                     if off=='safari':
                         at=pack(park,'movers.json')['movers'][0]['stops'][0]['at'];t=[(x[0]+520,x[2]+500) for i,k,x in c if i=='safari']
                         check(all(math.dist(q,at)<30 for q in t) and math.dist(*t)>10,tag+f'trucks line up at their stop ({[round(math.dist(q,at)) for q in t]} m)')
                     if off=='drr': check(all(abs(x[3]-1)<1e-6 for i,k,x in c if i=='drr'),tag+'the arms hang at their lowest')
                 check(not errs,tag+'no page errors '+str(errs[:2]))
                 if os.environ.get('SHOTS'):
-                    x,y,s={'stardust':(640,385,2.2),'drr':(702,406,5),'safari':(275,373,4),'slinky':(215,650,3)}[off]
+                    x,y,s={'stardust':(640,385,2.2),'drr':(702,406,5),'safari':(275,373,4),'slinky':(215,650,3),'testtrack':(690,460,3)}[off]
                     await pg.evaluate(f"(()=>{{const c=__map.cam;c.x={x};c.y={y};c.s={s};__map.req()}})()");await pg.wait_for_timeout(1200);await pg.screenshot(path=f"ridesclosed_{off}_{what.replace(' ','-')}.png")
                 await ctx.close()
         await b.close()

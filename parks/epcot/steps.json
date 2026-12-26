@@ -1,0 +1,261 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "8:15 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "cosmic",
+   "time": "9:00 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Guardians of the Galaxy: Cosmic Rewind",
+   "short": "Cosmic Rewind",
+   "desc": "An indoor family coaster whose cars turn to face the action, with a launch backward. 42 in minimum. Go first, or book the Single Pass.",
+   "cue": "The dark ribbed building behind the star-shaped ship on a pylon."
+  },
+  {
+   "id": "testtrack",
+   "time": "10:00 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Test Track",
+   "short": "Test Track",
+   "desc": "A car ride that ends with a fast lap outside round the building. 40 in minimum. There is a single rider line.",
+   "cue": "The tall white frame canopy in front of the big round building."
+  },
+  {
+   "id": "missionspace",
+   "time": "10:50 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Mission: SPACE",
+   "short": "Mission: SPACE",
+   "desc": "A flight simulator. Orange spins hard (44 in minimum); Green stays gentle (40 in minimum).",
+   "cue": "The curved metal walls round a big copper-coloured globe."
+  },
+  {
+   "id": "mickey",
+   "time": "11:20 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Mickey & Friends",
+   "short": "Mickey",
+   "desc": "An indoor character greeting with a photo stop.",
+   "cue": "CommuniCore Hall, the white faceted front on the west side of the gardens."
+  },
+  {
+   "id": "sse",
+   "time": "11:40 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Spaceship Earth",
+   "short": "Spaceship Earth",
+   "desc": "A slow 16 minute ride through the history of communication, inside the giant ball. Any height.",
+   "cue": "Right under the giant silver ball."
+  },
+  {
+   "id": "nemo",
+   "time": "12:10 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "The Seas with Nemo & Friends",
+   "short": "Nemo ride",
+   "desc": "A gentle ride in slow shells that ends beside the aquarium. Any height.",
+   "cue": "The blue wave wall and the rocks with gulls in front of The Seas."
+  },
+  {
+   "id": "seabase",
+   "time": "12:20 PM",
+   "type": "no",
+   "badge": "Exhibit",
+   "title": "SeaBase Aquarium",
+   "short": "SeaBase",
+   "desc": "A giant saltwater tank with sharks, rays and turtles, and a manatee pool.",
+   "cue": "The doors left of the ride entrance at The Seas, or the exit of the Nemo ride."
+  },
+  {
+   "id": "turtle",
+   "time": "12:45 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Turtle Talk with Crush",
+   "short": "Turtle Talk",
+   "desc": "A cartoon turtle talks with the audience. Good for children.",
+   "cue": "Inside The Seas; use the doors left of the ride entrance."
+  },
+  {
+   "id": "journey",
+   "time": "1:10 PM",
+   "type": "no",
+   "badge": "Trail",
+   "title": "Journey of Water",
+   "short": "Journey of Water",
+   "desc": "A walk of about 15 minutes among fountains that react to you. You can get wet.",
+   "cue": "The rocks and planting between The Seas and the gardens."
+  },
+  {
+   "id": "soarin",
+   "time": "1:30 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Soarin' Across America",
+   "short": "Soarin'",
+   "desc": "Seats lift you up in front of a giant screen for a flight over the country. 40 in minimum.",
+   "cue": "Inside The Land, down the stairs, to the left."
+  },
+  {
+   "id": "livingland",
+   "time": "2:00 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Living with the Land",
+   "short": "Land boats",
+   "desc": "A slow boat ride through indoor scenes and working greenhouses. Any height.",
+   "cue": "Inside The Land, on the lower floor."
+  },
+  {
+   "id": "awesome",
+   "time": "2:20 PM",
+   "type": "no",
+   "badge": "Film",
+   "title": "Awesome Planet",
+   "short": "Awesome Planet",
+   "desc": "A 10 minute nature film. A good place to cool down.",
+   "cue": "Inside The Land, on the upper floor."
+  },
+  {
+   "id": "figment",
+   "time": "2:35 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Journey Into Imagination with Figment",
+   "short": "Figment",
+   "desc": "A gentle indoor ride through the five senses. Any height.",
+   "cue": "Under the two glass pyramids."
+  },
+  {
+   "id": "shortfilm",
+   "time": "2:55 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Disney and Pixar Short Film Festival",
+   "short": "Short films",
+   "desc": "Three animated shorts in 3D, in a cool theater.",
+   "cue": "The theater to the left of the glass pyramids."
+  },
+  {
+   "id": "lunch",
+   "time": "3:15 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch break",
+   "short": "Lunch",
+   "desc": "Connections Eatery and Sunshine Seasons have indoor tables. World Showcase kitchens open around 11 AM.",
+   "cue": "The long curved glass building east of the gardens."
+  },
+  {
+   "id": "granfiesta",
+   "time": "4:00 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Gran Fiesta Tour",
+   "short": "Gran Fiesta",
+   "desc": "A slow boat ride inside the pyramid. Usually a short line.",
+   "cue": "Inside the stepped pyramid in Mexico, past the indoor market."
+  },
+  {
+   "id": "annaelsa",
+   "time": "4:15 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Anna and Elsa",
+   "short": "Anna and Elsa",
+   "desc": "An indoor character greeting.",
+   "cue": "The timber house with a grass roof, left of the wooden church in Norway."
+  },
+  {
+   "id": "frozen",
+   "time": "4:30 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Frozen Ever After",
+   "short": "Frozen",
+   "desc": "A boat ride with songs, a short stretch backward and one small drop. Any height.",
+   "cue": "At the back of the courtyard in Norway, behind the wooden church."
+  },
+  {
+   "id": "china",
+   "time": "5:00 PM",
+   "type": "no",
+   "badge": "Film",
+   "title": "Reflections of China",
+   "short": "China film",
+   "desc": "A 14 minute film on screens all around you. No seats.",
+   "cue": "The round temple with blue roofs, past the triple gate."
+  },
+  {
+   "id": "american",
+   "time": "5:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The American Adventure",
+   "short": "American Adventure",
+   "desc": "A 30 minute show about the history of the United States, in a big cool theater.",
+   "cue": "The brick mansion with white columns, opposite the lakeside theater."
+  },
+  {
+   "id": "remy",
+   "time": "6:15 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Remy's Ratatouille Adventure",
+   "short": "Remy",
+   "desc": "A trackless ride through a giant kitchen in 3D glasses. Any height. There is a single rider line.",
+   "cue": "At the end of the street behind the French theater, past the green iron arch."
+  },
+  {
+   "id": "singalong",
+   "time": "6:30 PM",
+   "type": "no",
+   "badge": "Film",
+   "title": "Beauty and the Beast Sing-Along",
+   "short": "Beauty film",
+   "desc": "A 14 minute sing-along film. Runs until 6:30 PM.",
+   "cue": "The theater under the glass canopy in France."
+  },
+  {
+   "id": "impressions",
+   "time": "7:00 PM",
+   "type": "no",
+   "badge": "Film",
+   "title": "Impressions de France",
+   "short": "France film",
+   "desc": "An 18 minute film about France on five screens. In the evening only.",
+   "cue": "The theater under the glass canopy in France."
+  },
+  {
+   "id": "canada",
+   "time": "7:40 PM",
+   "type": "no",
+   "badge": "Film",
+   "title": "Canada Far and Wide",
+   "short": "Canada film",
+   "desc": "A 14 minute film on screens all around you. No seats.",
+   "cue": "Down the steps past the stone hotel in Canada, behind the waterfall."
+  },
+  {
+   "id": "luminous",
+   "time": "9:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Luminous: The Symphony of Us",
+   "short": "Luminous",
+   "desc": "Fireworks, fountains and lights over the lake. Pick a spot along the rail 20 to 30 minutes early.",
+   "cue": "The lake rail at Showcase Plaza, where the gardens meet the lake."
+  }
+ ]
+}

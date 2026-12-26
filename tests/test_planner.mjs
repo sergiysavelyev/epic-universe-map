@@ -301,3 +301,21 @@ test('a stop that closes early goes first, and is left out when it cannot be rea
   const r = P.fit({ ...base, todo: ['a', 'b', 'c'], st, from: k => X[k], walk: dist }); assert.equal(r.seq[0], 'c'); assert.deepEqual(r.drop, []);
   const r2 = P.fit({ ...base, T0: 700, todo: ['a', 'b', 'c'], st, from: k => X[k], walk: dist }); assert.deepEqual(r2.drop, ['c']); assert.deepEqual(r2.seq, ['a', 'b']);
 });
+
+test('the show at closing time comes last and may end after close; the rest still has to fit', () => {
+  const show = { show: { est: true, list: [base.close] }, dur: 17, closing: true };
+  const st = { a: { typ: 0, dur: 5 }, b: { typ: 0, dur: 5 }, c: show };
+  const r = P.fit({ ...base, todo: ['c', 'a', 'b'], st, from: k => X[k], walk: dist });
+  assert.deepEqual(r.seq.slice(-1), ['c']); assert.deepEqual(r.drop, []); assert.equal(r.over, 0); assert.ok(r.det.every(d => d.pen === 0)); assert.equal(r.det[2].start, base.close);
+  // too much before it: a ride is left out, the show stays reachable
+  const T0 = base.close - 60, st2 = { ...st, a: { typ: 0, dur: 50 }, b: { typ: 0, dur: 30 } };
+  const q = P.fit({ ...base, T0, todo: ['a', 'b', 'c'], st: st2, from: k => X[k], walk: dist });
+  assert.equal(q.drop.length, 1); assert.deepEqual(q.seq.slice(-1), ['c']); assert.equal(q.det[q.det.length - 1].start, base.close);
+});
+
+test('with a show at closing time, minutes saved in lines still decide the order', () => {
+  // the long line is short early in the day; the show ends at the same minute either way
+  const curve = [[600, 0.4], [660, 1], [base.close, 1]], st = { big: { typ: 60, dur: 5 }, s1: { typ: 5, dur: 5 }, s2: { typ: 5, dur: 5 }, end: { show: { est: false, list: [base.close] }, dur: 20, closing: true } };
+  const r = P.plan({ ...base, T0: 600, curve, todo: ['s1', 's2', 'end', 'big'], st, from: () => 100, walk: () => 100, walkCost: 0.5 });
+  assert.equal(r.seq[0], 'big'); assert.equal(r.seq[3], 'end');
+});

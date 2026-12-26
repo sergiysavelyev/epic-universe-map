@@ -1,0 +1,49 @@
+{
+ "_about": "Places the park lists that OpenStreetMap has no point for. approx entries are labelled approximate in the app.",
+ "names": {},
+ "approx": [
+  {
+   "n": "Stroller & wheelchair rental",
+   "k": "b",
+   "xy": [
+    524,
+    192
+   ],
+   "where": "on the left just inside the main entrance, before the giant ball",
+   "sources": [
+    "https://orlandoinformer.com/disney-epcot-future-world/ (left side of Spaceship Earth)",
+    "https://allears.net/tp/ep/ep_basic.htm (east side of the Entrance Plaza)",
+    "The exact counter spot is estimated"
+   ],
+   "checked": "2026-12-26"
+  },
+  {
+   "n": "Stroller & wheelchair rental",
+   "k": "b",
+   "xy": [
+    165,
+    823
+   ],
+   "where": "at World Traveler, just inside the International Gateway",
+   "sources": [
+    "OpenStreetMap node/13906641703",
+    "https://allears.net/tp/ep/ep_basic.htm"
+   ],
+   "checked": "2026-12-26"
+  },
+  {
+   "n": "Lockers",
+   "k": "k",
+   "xy": [
+    461,
+    196
+   ],
+   "where": "on the right of the giant ball as you enter, by the restrooms",
+   "sources": [
+    "OpenStreetMap way/782273948",
+    "https://orlandoinformer.com/disney-epcot-future-world/"
+   ],
+   "checked": "2026-12-26"
+  }
+ ]
+}
