@@ -42,3 +42,19 @@ test('a cable car climbs from its station and shrinks away where the line leaves
   assert.ok(Math.abs(at(4.2).z - 6) < 0.6, 'half way up'); assert.equal(at(20).z, 11); assert.equal(at(20).k, 1); assert.ok(at(29.5).k < 0.05, 'gone at the edge');
   assert.equal(M.cars(M.plan({ ...m, heights: null, z: 0.2 }), { ...m, heights: null, z: 0.2 }, 0, 4)[0].z, 0.2);
 });
+
+test('at rest the units line up behind the first stop, clear of each other; without a stop they stand where they start', () => {
+  const m = { ...base, units: 3, stops: [{ at: [0, 100], wait: 15 }] }, p = M.plan(m), s = M.nearest(p.path, [0, 100]), d = [0, 1, 2].map(n => M.front(p, m, n, null));
+  assert.ok(Math.abs(d[0] - s) < 1e-6); assert.ok(d[0] - d[1] > 14 && d[0] - d[1] < 20, String(d)); assert.ok(Math.abs(d[0] - 2 * d[1] + d[2]) < 1e-6);
+  const q = { ...base, units: 3, first: 60 }, r = M.plan(q); for (const n of [0, 1, 2]) assert.equal(M.front(r, q, n, null), M.front(r, q, n, 0));
+  assert.equal(M.cars(p, m, 0, null).length, 2);
+});
+for (const park of fs.readdirSync(new URL('../parks/', import.meta.url), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name)) {
+  test(`${park}: everything that moves names the ride it belongs to, so it stops when that ride is closed`, () => {
+    const read = f => { const u = new URL(`../parks/${park}/${f}`, import.meta.url); return fs.existsSync(u) ? JSON.parse(fs.readFileSync(u)) : {}; };
+    const ids = new Set(read('attractions.json').attractions.map(a => a.id));
+    for (const c of read('park.json').coasters || []) if (c.cars) assert.ok(ids.has(c.ride), 'coaster ' + c.ride);
+    for (const r of read('props.json').spinRides || []) assert.ok(ids.has(r.ride), r.id);
+    for (const m of read('movers.json').movers || []) assert.ok(m.ride === null || ids.has(m.ride), m.id);   // null: no ride of its own, follows the park's hours
+  });
+}

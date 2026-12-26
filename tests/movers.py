@@ -1,7 +1,7 @@
 # Vehicles from the park pack (movers.json): safari trucks, train and rafts are on the map, stay on their mapped lines, move while
 # the map is moving and hold still with reduced motion. A park without the file has none.
 # Run from tests/ with the site served at :8765.
-import asyncio,json,math
+import asyncio,datetime,json,math
 from helpers import route,SEED
 from playwright.async_api import async_playwright
 MV={k:json.load(open(f'../parks/{k}/movers.json',encoding='utf-8'))['movers'] for k in ('animal-kingdom','hollywood-studios')}
@@ -21,7 +21,7 @@ async def main():
         for name,calm in (('animal-kingdom',False),('animal-kingdom',True),('hollywood-studios',False),('index',False)):
             ctx=await b.new_context(viewport={'width':412,'height':915},reduced_motion='reduce' if calm else 'no-preference',timezone_id='America/New_York')
             pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-            await pg.add_init_script(SEED);await pg.route('**/*',route);await pg.goto(f'http://localhost:8765/{name}.html#map')
+            await pg.clock.set_fixed_time(datetime.datetime.fromisoformat('2026-12-26T13:00:00-05:00'));await pg.add_init_script(SEED);await pg.route('**/*',route);await pg.goto(f'http://localhost:8765/{name}.html#map')
             for i in range(60):
                 await pg.wait_for_timeout(400)
                 if not await pg.is_visible('#loadmsg'): break

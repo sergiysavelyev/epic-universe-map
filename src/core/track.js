@@ -139,6 +139,12 @@ const PARKTRACK = (function () {
     while (b - a > 1) { const m = (a + b) >> 1; if (times[m] <= s) a = m; else b = m; }
     return (a + (s - times[a]) / Math.max(1e-6, times[b] - times[a])) / (times.length - 1);
   }
-  return { heightAt, rollAt, specFor, clashes, layout, chains, clock, lapAt };
+  // Where the front of a train of `len` metres stands when the ride is not running, 0..1 along the lap: in the middle of the station.
+  function rest(lay, slow, len) {
+    if (!slow) return 0;
+    const span = slow[1] - slow[0] + (slow[0] <= slow[1] ? 0 : lay.L), d = slow[0] + span / 2 + len / 2;
+    return (d % lay.L) / lay.L;
+  }
+  return { heightAt, rollAt, specFor, clashes, layout, chains, clock, lapAt, rest };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PARKTRACK;

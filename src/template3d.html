@@ -1321,7 +1321,7 @@ new THREE.GLTFLoader().load('__PARK_MODEL__',g=>{const root=g.scene;const aniso=
   // the turning part of a spinning ride: extras spin = axis x, y, z and seconds per turn; hubs = x, height, z, start phase of each copy (modelled at the first one)
   root.children.slice().forEach(o=>{const q=o.userData.spin,h=o.userData.hubs;if(!q||!h)return;o.traverse(c=>{if(c.isMesh)c.castShadow=false});
     for(let i=h.length-4;i>=0;i-=4){const m=i?o.clone():o;if(i){m.position.x+=h[i]-h[0];m.position.y+=h[i+1]-h[1];m.position.z+=h[i+2]-h[2];root.add(m)}
-      const g=new THREE.Group();g.position.set(h[i],h[i+1],h[i+2]);root.add(g);g.updateMatrixWorld();g.attach(m);SPINS.push({g,ax:new THREE.Vector3(q[0],q[1],q[2]).normalize(),turn:q[3],phase:h[i+3]})}});turnRides(0);
+      const g=new THREE.Group();g.position.set(h[i],h[i+1],h[i+2]);root.add(g);g.updateMatrixWorld();g.attach(m);SPINS.push({g,ax:new THREE.Vector3(q[0],q[1],q[2]).normalize(),turn:q[3],phase:h[i+3],ride:(PACK.spins||[])[+(o.name.match(/^R_spin(\d+)/)||[])[1]]||null})}});turnRides(0);
   for(const k in trees)trees[k].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.color&&!SEASONMATS.tree.includes(m)){m.userData.c0=m.color.clone();SEASONMATS.tree.push(m)}})});
   trees_=trees;
   for(const far of [0,1])for(const k in trees){const ix=TREES.map((t,i)=>i).filter(i=>(trees[TREES[i].kind]?TREES[i].kind:'')===k&&(TREES[i].wood===2)===!!far);if(!ix.length)continue;const ims=instance(trees[k],ix.map(i=>TREES[i]),(M,t)=>{const s=t.h/5.6;M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(s*(0.9+t.g*0.25)*(t.wide||1),s,s*(0.9+t.g*0.25)*(t.wide||1)))});ix.forEach((i,n)=>{TREEIM[i]=[ims,n]});if(far)for(const m of ims){m.castShadow=false;m.receiveShadow=false}/* woods away from the walks: no shadows, to save the phone's battery */}
@@ -1698,11 +1698,21 @@ function danceFountains(t){if(!FOUNTIM)return;const list=FOUNT.concat(SPRAY.slic
     else h=1+0.3*Math.sin(t*2.1+i*0.7);
     _fv.set(f.x-CX,0,f.y-CY);_fs.set(1+h*0.06,h,1+h*0.06);_fm.compose(_fv,_fq,_fs);FOUNTIM.setMatrixAt(i,_fm)});FOUNTIM.instanceMatrix.needsUpdate=true}
 
+/* What moves on the map stands still while the park or its ride is closed (Sergiy 2026-12-26): trains wait in their station,
+   trucks and boats line up at their stop, turning arms hang down. Real time at the park, not the visit day: park hours and
+   extra hours, the ride's own hours, and its live status when the feed is under an hour old. */
+const RIDEON={key:'',m:{}};
+function rideOn(id){const now=Date.now(),key=Math.floor(now/15000)+'|'+SCHED.v;if(RIDEON.key!==key||RIDEON.live!==LIVE.map){RIDEON.key=key;RIDEON.live=LIVE.map;RIDEON.m={}}
+  if(!(id in RIDEON.m)){const n=parkTime(now),y=parkTime(now-864e5).date,a=id&&ATTR[id]||null,ci=a?CIDX[id]:undefined,x=ci!==undefined&&LIVE.t&&now-LIVE.t<LIVEMAX*60000?LIVE.map[norm(CSTEPS[ci].title)]:null;
+    // the feed's own hours for the ride win over the usual ones in the pack
+    const own=d=>{if(!a)return null;const l=x&&d===n.date?feedHours(x):{};return l.until!==undefined?l:PLANSETUP.runs(a,sunsetOn(d))};
+    RIDEON.m[id]=PLANSETUP.running({days:[{h:hoursFor(n.date,{}),t:n.min,own:own(n.date)},{h:hoursFor(y,{}),t:n.min+1440,own:own(y)}],ride:a,status:x?x.status:null})}
+  return RIDEON.m[id]}
 /* one train on each circuit; speed follows the track height, slow through the station (illustrative, not live) */
 function moveTrains(t){
   if(!TRAINS.length){const cg=new THREE.BoxGeometry(1.7,1.0,2.3);
     CIRCUITS.forEach(c=>{if(!c.co.cars||c.lay.open)return;const cars=c.co.cars.map(h=>{const col=C(new THREE.Color(h)),m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.35,metalness:0.3,roughness:0.4}));m.castShadow=true;scene.add(m);return m});TRAINS.push({c,cars})})}
-  for(const {c,cars} of TRAINS){const n=c.up.length,u=PARKTRACK.lapAt(c.times,t+20);
+  for(const {c,cars} of TRAINS){const n=c.up.length,u=rideOn(c.co.ride)?PARKTRACK.lapAt(c.times,t+20):PARKTRACK.rest(c.lay,c.tk.slow,cars.length*2.7);
     cars.forEach((m,j)=>{const w=(((u-j*2.7/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;
       const p=c.line.getPoint(w),q=c.line.getPoint((w+0.0015)%1);m.up.copy(c.up[a]).lerp(c.up[(a+1)%n],k-Math.floor(k)).normalize();
       p.addScaledVector(m.up,0.75);q.addScaledVector(m.up,0.75);m.position.copy(p);m.lookAt(q)})}}
@@ -1722,10 +1732,10 @@ function moverGeo(parts){const P=[],Cl=[],m=new THREE.Matrix4(),add=(g,hex)=>{if
     if(m.heights){scene.add(o);return o}   // up in the air: no patch on the ground
     // a soft patch under it instead of a cast shadow: the shadow map is only redrawn when the view changes
     const w=b.max.x-b.min.x,l=b.max.z-b.min.z,q=new THREE.Mesh(m.spin?new THREE.CircleGeometry(w*0.56,18):new THREE.PlaneGeometry(w*1.12,l*1.03),sm);q.rotation.x=-Math.PI/2;q.position.set(0,0.06,(b.max.z+b.min.z)/2);q.renderOrder=1;o.add(q);scene.add(o);return o})})}}
-function moveVehicles(t){for(const {m,plan,n,objs} of MOVERS)PARKMOVERS.cars(plan,m,n,t).forEach((c,i)=>{const o=objs[i];if(m.fade)o.scale.setScalar((m.scale||1)*c.k);o.position.set(c.x-CX,c.z+(m.bob?m.bob*Math.sin(t*1.7+n*2):0),c.y-CY);o.rotation.y=m.spin?t/m.spin*6.2832+n:Math.atan2(-c.dx,-c.dy)})}
+function moveVehicles(t0,on){for(const {m,plan,n,objs} of MOVERS){const go=!on||on(m.ride),t=go?t0:0;PARKMOVERS.cars(plan,m,n,go?t0:null).forEach((c,i)=>{const o=objs[i];if(m.fade)o.scale.setScalar((m.scale||1)*c.k);o.position.set(c.x-CX,c.z+(m.bob?m.bob*Math.sin(t*1.7+n*2):0),c.y-CY);o.rotation.y=m.spin?t/m.spin*6.2832+n:Math.atan2(-c.dx,-c.dy)})}}
 moveVehicles(0);
 /* spinning rides turn at a steady pace while the map is moving (illustrative, not live) */
-function turnRides(t){for(const r of SPINS)r.g.quaternion.setFromAxisAngle(r.ax,((t/r.turn+r.phase)%1)*Math.PI*2)}
+function turnRides(t,on){for(const r of SPINS)r.g.quaternion.setFromAxisAngle(r.ax,!on||on(r.ride)?((t/r.turn+r.phase)%1)*Math.PI*2:0)}   // 0: the arm as modelled, at its lowest
 let shKey='';
 /* surveyed doors and entrances from OpenStreetMap (park pack), shown when zoomed in; never drawn in red */
 const DOORS=(PACK.doors||[]).filter(d=>isFinite(d.x)&&isFinite(d.y));
@@ -1772,7 +1782,7 @@ let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;return;/* 
     else{const w=5.4*u,h=8.4*u,x0=s[0]-w/2,y0=s[1]-h/2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x0,y0,w,h,1.2*u):ctx.rect(x0,y0,w,h);ctx.fill();ctx.fillStyle='#1c1c1e';ctx.beginPath();ctx.arc(x0+w-1.6*u,s[1]+0.4*u,0.8*u,0,7);ctx.fill()}
     d._scr=[s[0],s[1]+r+18];d._r=r;DB.push([s[0]-r-2,s[1]-r-2,s[0]+r+2,s[1]+r+2])}
   ctx.restore()}
-function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0);turnRides(ANIM.t);moveVehicles(ANIM.t)}camUpdate();
+function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0);turnRides(ANIM.t,rideOn);moveVehicles(ANIM.t,rideOn)}camUpdate();
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();tailMarks();doorMarks();pkMarks();holdMarks();
   const order=S.pre?[]:STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);if(S.pre)prePins();arrivedMark();const BB=badges();
@@ -1880,7 +1890,7 @@ const ATTR={};PACK.attractions.forEach(a=>ATTR[a.id]=a);
 const RIDEMIN={},TYPWAIT={};PACK.attractions.forEach(a=>{if(a.kind==='ride'){RIDEMIN[a.id]=a.rideMin;TYPWAIT[a.id]=a.typicalWait}});
 const CURVE=PACK.crowdCurve,OPEN0=PLANSETUP.toMin(PACK.hours.open),LUNCH=PACK.lunchWindow.map(PLANSETUP.toMin);
 /* park hours for the visit date: the park's published schedule when we have it, else the pack's hours (labelled) */
-const SCHED={list:[],months:{}};let HOURS=PLANSETUP.hoursFor(PACK,VDAY.date,null),OPEN=HOURS.open,CLOSE=HOURS.close;
+const SCHED={list:[],months:{},v:0};let HOURS=PLANSETUP.hoursFor(PACK,VDAY.date,null),OPEN=HOURS.open,CLOSE=HOURS.close;
 function setHours(){HOURS=PLANSETUP.hoursFor(PACK,VDAY.date,SCHED.list,SETUP.extra);OPEN=HOURS.open;CLOSE=HOURS.close}
 const hoursFor=(d,ex)=>PLANSETUP.hoursFor(PACK,d,SCHED.list,ex===undefined?SETUP.extra:ex);
 function hoursText(h,short){const r=`${fmt(h.regOpen)} to ${fmt(h.regClose)}`;if(short)return `${fmt(h.open)} to ${fmt(h.close)}`;
@@ -2020,7 +2030,8 @@ function rideState(ci,Tnow){const id=CSTOPS[ci].id,x=liveC(ci),open=parkOpen();
   let base=null;if(open&&x&&x.queue&&x.queue.STANDBY&&typeof x.queue.STANDBY.waitTime==='number')base={w:x.queue.STANDBY.waitTime,at:Tnow};
   return {base,id,fc:liveForecast(x)}}
 /* today's own hours of an attraction that doesn't run all day, from the live feed: { from, until } or {} */
-function liveRuns(ci){const x=liveC(ci),l=x&&Array.isArray(x.operatingHours)?x.operatingHours.filter(o=>o&&/^operating$/i.test(o.type)).map(o=>[Date.parse(o.startTime),Date.parse(o.endTime)]).filter(o=>!isNaN(o[0])&&!isNaN(o[1])).map(o=>o.map(parkTime)).filter(o=>o[0].date===TODAY()&&o[1].date===TODAY()&&o[1].min>o[0].min):[];
+const liveRuns=ci=>feedHours(liveC(ci));
+function feedHours(x){const l=x&&Array.isArray(x.operatingHours)?x.operatingHours.filter(o=>o&&/^operating$/i.test(o.type)).map(o=>[Date.parse(o.startTime),Date.parse(o.endTime)]).filter(o=>!isNaN(o[0])&&!isNaN(o[1])).map(o=>o.map(parkTime)).filter(o=>o[0].date===TODAY()&&o[1].date===TODAY()&&o[1].min>o[0].min):[];
   return l.length?{from:Math.min(...l.map(o=>o[0].min)),until:Math.max(...l.map(o=>o[1].min))}:{}}
 /* the park's own wait forecast, when the live feed carries one: [{time, waitTime}] -> [[minute, wait]] for today */
 const PARKCLOCK=new Intl.DateTimeFormat('en-CA',{timeZone:PACK.timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
@@ -2038,7 +2049,7 @@ function showTimes(ci){const x=liveC(ci),dk=(ATTR[CSTOPS[ci].ref||CSTOPS[ci].id]
   const a=ATTR[CSTOPS[ci].ref||CSTOPS[ci].id],u=PLANSETUP.usualTimes(a,{sunset:sunsetMin(),close:HOURS.regClose});
   if(u)return {est:true,list:u,ended:!u.length||(liveDay()&&nowMin()>u[u.length-1]-8)};
   const base=CA[ci];const l=[];for(let k=-2;k<=5;k++)l.push(base+k*120);return {est:true,list:l}}
-let SUNSETC={};function sunsetMin(){const d=VDAY.date;if(!(d in SUNSETC)){let v=null;try{v=PARKSUN.times(d,PACK.geo.lat,PACK.geo.lon,PACK.timeZone).sunset}catch(e){}SUNSETC={[d]:v}}return SUNSETC[d]}
+let SUNSETC={};const sunsetMin=()=>sunsetOn(VDAY.date);function sunsetOn(d){if(!(d in SUNSETC)){let v=null;try{v=PARKSUN.times(d,PACK.geo.lat,PACK.geo.lon,PACK.timeZone).sunset}catch(e){}SUNSETC[d]=v}return SUNSETC[d]}
 /* line-skip passes (src/core/passes.js; packs with lineSkip.products): what the visitor's pass does for one stop, or null.
    A booked window that is over (15 min past its end, today) no longer counts: the plan goes back to the regular line. */
 const PASSV={s:null,k:'',v:null};
@@ -2446,13 +2457,13 @@ async function pullLive(){try{const r=await fetch(`https://api.themeparks.wiki/v
   checkNudges()}
 /* the park's published opening hours for the visit's month (ThemeParks.wiki schedule); cached on this phone for 6 hours */
 async function pullSchedule(date){date=date||VDAY.date;if(!PLANSETUP.isDate(date))return;const ym=date.slice(0,7),key='parkSched:'+PACK.id+':'+ym;
-  const use=list=>{SCHED.months[ym]=list;SCHED.list=[].concat(...Object.values(SCHED.months));const before=OPEN+'/'+CLOSE+'/'+HOURS.src;setHours();if(S.pre)preBar();try{if(DRAFT&&DRAFT.page==='lines')drawSetup()}catch(e){/* start-up: My day is not set up yet */}
+  const use=list=>{SCHED.months[ym]=list;SCHED.list=[].concat(...Object.values(SCHED.months));SCHED.v++;const before=OPEN+'/'+CLOSE+'/'+HOURS.src;setHours();if(S.pre)preBar();try{if(DRAFT&&DRAFT.page==='lines')drawSetup()}catch(e){/* start-up: My day is not set up yet */}
     if(before!==OPEN+'/'+CLOSE+'/'+HOURS.src){PLANINFO.next=undefined;replan();render();req()}};
   try{const c=JSON.parse(localStorage.getItem(key)||'null');if(c&&Array.isArray(c.list)){use(c.list);if(Date.now()-c.t<6*3600000)return}}catch(e){}
   try{const r=await fetch(`https://api.themeparks.wiki/v1/entity/${LID}/schedule/${ym.slice(0,4)}/${ym.slice(5)}`);if(!r.ok)return;const j=await r.json();
     const list=(j.schedule||[]).filter(e=>e&&typeof e.date==='string'&&e.date.slice(0,7)===ym).map(e=>({date:e.date,type:e.type,openingTime:e.openingTime,closingTime:e.closingTime,description:typeof e.description==='string'?e.description.slice(0,60):'',...(PASSED&&Array.isArray(e.purchases)?{buy:e.purchases.map(p=>({name:String(p.name||'').slice(0,80),on:p.available!==false}))}:{})}));
     try{localStorage.setItem(key,JSON.stringify({t:Date.now(),list}))}catch(e){}use(list)}catch(e){}}
-pullSchedule();
+pullSchedule();if(TODAY().slice(0,7)!==VDAY.date.slice(0,7))pullSchedule(TODAY());   // today's hours too: they say whether the rides move
 /* ThemeParks.wiki caches live data for about 5 minutes, so polling more often adds nothing (their terms) */
 pullLive();setInterval(()=>{if(!document.hidden||alertsBg())pullLive()},300000);window.addEventListener('online',()=>{if(Date.now()-LIVE.t>60000)pullLive()});setTimeout(pullWeather,1500);setInterval(()=>{if(!document.hidden)pullWeather()},30*60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-LIVE.t>240000)pullLive()});
 // freshness only: data credits live in About (Sergiy 2026-12-16: never duplicate them in the plan)
@@ -3606,7 +3617,7 @@ function dayList(){return STEPS.map((x,k)=>({k,id:STOPS[k]?STOPS[k].id:undefined
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={stopBld,MOVERS,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>

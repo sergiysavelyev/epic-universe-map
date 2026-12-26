@@ -534,6 +534,21 @@ const PLANSETUP = (function () {
     const at = s => { if (!s) return null; const m = String(s).match(/^sunset([+-]\d+)?$/); return m ? (Number.isFinite(sunset) ? Math.round(sunset + (+m[1] || 0)) : null) : toMin(s); };
     const h = (a && a.hours) || {}; return { from: at(h.from), until: at(h.until) };
   }
+  /* Is a ride running right now, so that its trains, trucks or boats move on the map?
+   *   days    [{ h: hoursFor(...), t: minute now on that date's clock, own: { from, until } the ride's own hours or nothing }]
+   *           (today, and yesterday with t + 1440 for a park that stays open past midnight)
+   *   ride    its attraction; none for something that is no ride and follows the park
+   *   status  its status in a fresh live feed, or nothing
+   * The park's hours come first: some feeds still say "operating" outside them. Extra hours (early entry, evening hours)
+   * count for the rides they open. */
+  function running(o) {
+    if (o.ride && o.status && o.status !== 'OPERATING') return false;
+    return o.days.some(({ h, t, own }) => {
+      if ((h.extras || []).some(x => t >= x.start && t < x.end && (!o.ride || inExtra(x, o.ride)))) return true;
+      const from = own && Number.isFinite(own.from) ? own.from : -Infinity, until = own && Number.isFinite(own.until) ? own.until : Infinity;
+      return t >= Math.max(h.regOpen, from) && t < Math.min(h.regClose, until);
+    });
+  }
   /* A show's usual start times on any date (minutes), or null when the pack has none: a.times = ["10:00 AM", ...], or
    * a.dark = { after, every }: every so many minutes from `after` minutes past sunset until the park closes. */
   function usualTimes(a, o) {
@@ -633,7 +648,7 @@ const PLANSETUP = (function () {
     return { t0, live, late };
   }
 
-  return { VERSION, inExtra, runs, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, inExtra, runs, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, groupFor, groupNext, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

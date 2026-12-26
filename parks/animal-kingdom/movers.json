@@ -3,6 +3,7 @@
  "movers": [
   {
    "id": "safari",
+   "ride": "safari",
    "name": "Kilimanjaro Safaris trucks",
    "osm": [82995175, 295947203, 295947204, 43472668, 43472566, 45041645, 45041646, 117364700, 117364725, 43599044],
    "units": 2,
@@ -413,6 +414,7 @@
   },
   {
    "id": "train",
+   "ride": "train",
    "name": "Wildlife Express Train",
    "osm": [146294285, 43303936],
    "units": 1,
@@ -519,6 +521,7 @@
   },
   {
    "id": "rafts",
+   "ride": "kali",
    "name": "Kali River Rapids rafts",
    "osm": [307128260],
    "units": 5,

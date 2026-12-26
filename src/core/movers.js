@@ -6,6 +6,7 @@
  *   heights { at: [x, y], z: [[metres from it, height], ...] } for a line that climbs, such as a cable car (z when it is level)
  *   fade   [x, y] = where the line leaves the map: vehicles shrink away over the last metres and grow back on the way in
  *   cars   [[shape, length], ...] front to back; the shapes are plain blocks and cylinders (movers.json `shapes`)
+ *   ride   id of the attraction they belong to (attractions.json): they stop while it is closed; null = follows the park's hours
  * Speeds and waits are illustrative: this shows how the ride moves, not where a real vehicle is.
  * Unit tests: tests/test_movers.mjs. Inlined into the app by build.py.
  */
@@ -53,8 +54,13 @@ const PARKMOVERS = (() => {
     return { path: pa, knots: k, T: k[k.length - 1][0] };
   }
   const lerp = (k, x, i, o) => { let a = 0, b = k.length - 1; while (b - a > 1) { const m = (a + b) >> 1; if (k[m][i] <= x) a = m; else b = m; } return k[a][o] + (k[b][o] - k[a][o]) * (x - k[a][i]) / Math.max(1e-9, k[b][i] - k[a][i]); };
-  // Metres along the lap of the front of unit n at t seconds.
+  // Metres along the lap of the front of unit n at t seconds. t = null: the ride is not running, so the units stand in
+  // a row behind its first stop (with no stop on the line, where they start).
   function front(plan, m, n, t) {
+    if (t === null) {
+      if (m.stops && m.stops.length) { const L = plan.path.L, len = m.cars.reduce((a, c) => a + c[1], 0) * (m.scale || 1), d = nearest(plan.path, m.stops[0].at) - n * (len + 2); return ((d % L) + L) % L; }
+      t = 0;
+    }
     const T0 = m.first ? lerp(plan.knots, m.first % plan.path.L, 1, 0) : 0, s = T0 + t + n * plan.T / (m.units || 1);
     return lerp(plan.knots, ((s % plan.T) + plan.T) % plan.T, 0, 1);
   }

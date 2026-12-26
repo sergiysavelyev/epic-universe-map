@@ -3,6 +3,7 @@
  "movers": [
   {
    "id": "cabins-1",
+   "ride": null,
    "name": "Disney Skyliner cabins",
    "osm": [689155664],
    "clip": [772, 250, 995, 400],
@@ -45,6 +46,7 @@
   },
   {
    "id": "cabins-2",
+   "ride": null,
    "name": "Disney Skyliner cabins",
    "osm": [689155664],
    "clip": [772, 250, 995, 400],
@@ -87,6 +89,7 @@
   },
   {
    "id": "cabins-3",
+   "ride": null,
    "name": "Disney Skyliner cabins",
    "osm": [689155664],
    "clip": [772, 250, 995, 400],
@@ -129,6 +132,7 @@
   },
   {
    "id": "cabins-4",
+   "ride": null,
    "name": "Disney Skyliner cabins",
    "osm": [689155664],
    "clip": [772, 250, 995, 400],
@@ -171,6 +175,7 @@
   },
   {
    "id": "boat",
+   "ride": null,
    "name": "Friendship boat",
    "osm": [44957633],
    "clip": [692, -60, 1000, 300],

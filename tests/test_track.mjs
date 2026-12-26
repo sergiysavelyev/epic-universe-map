@@ -57,3 +57,10 @@ test('a loop of pieces closes, and a switch where three tracks meet stays separa
   const y = T.chains([{ p: [[0, 0], [40, 0]], z: 2 }, { p: [[40, 0], [80, 10]], z: 9 }, { p: [[40, 0], [80, -10]], z: 9 }], 2.5);
   assert.equal(y.length, 3);
 });
+
+test('a train that is not running waits inside the station, all of its cars', () => {
+  const lay = T.layout([[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]], [[0, 5], [200, 20]], null, 4), L = lay.L;
+  assert.ok(Math.abs(T.rest(lay, [40, 80], 20) * L - 70) < 1e-6);
+  const u = T.rest(lay, [L - 20, 20], 10) * L; assert.ok(Math.abs(u - 5) < 1e-6, String(u));   // the station lies over the start of the line
+  assert.equal(T.rest(lay, null, 10), 0);
+});

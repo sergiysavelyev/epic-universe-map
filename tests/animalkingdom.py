@@ -84,7 +84,9 @@ async def look(b):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        res=await asyncio.gather(plan(b),live(b),evening(b),premier(b),look(b),return_exceptions=True)
+        res=[]
+        for f in (plan,live,evening,premier,look):
+            res+=await asyncio.gather(f(b),return_exceptions=True)
         for x in res:
             if isinstance(x,Exception): check(False,repr(x)[:600])
         await b.close()

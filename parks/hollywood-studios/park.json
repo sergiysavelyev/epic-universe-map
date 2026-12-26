@@ -637,6 +637,7 @@
  },
  "coasters": [
   {
+   "ride": "slinky",
    "near": [
     215,
     650

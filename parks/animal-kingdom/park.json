@@ -1263,6 +1263,7 @@
  },
  "coasters": [
   {
+   "ride": "everest",
    "near": [
     850,
     510

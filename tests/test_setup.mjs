@@ -463,3 +463,20 @@ test('the group goes along to a park with other height steps and needs, and noth
   assert.deepEqual(P.groupNext(B, g, { riderIn: null, needs: [] }), { riderIn: null, needs: ['chair'] }, 'a change in B counts, for what B asks about');
   assert.deepEqual(P.groupFor(A, null), { riderIn: null, needs: [] });
 });
+
+test('a ride moves on the map only while its park and the ride itself are open', () => {
+  const pk = { extraHours: [{ id: 'early', when: 'morning', label: 'Early entry', minutes: 30, until: '2027-12-31', rides: ['a'] }], hours: { open: '9:00 AM', close: '9:00 PM' } };
+  const h = P.hoursFor(pk, '2026-12-26', null), a = { id: 'a' }, b = { id: 'b' }, on = (t, o) => P.running(Object.assign({ days: [{ h, t }] }, o));
+  assert.deepEqual([300, 539, 540, 800, 1259, 1260, 1400].map(t => on(t, { ride: b })), [false, false, true, true, true, false, false], 'park hours');
+  assert.deepEqual([505, 510, 530].map(t => on(t, { ride: a })), [false, true, true], 'early entry, for the rides it opens');
+  assert.equal(on(530, { ride: b }), false); assert.equal(on(530, {}), true, 'a boat or a cable car that is no ride follows the park');
+  for (const s of ['DOWN', 'CLOSED', 'REFURBISHMENT']) assert.equal(on(800, { ride: a, status: s }), false, s);
+  assert.equal(on(800, { ride: a, status: 'OPERATING' }), true);
+  assert.equal(on(1300, { ride: a, status: 'OPERATING' }), false, 'a feed that still says open after the park closed');
+  const own = { from: 600, until: 990 }; assert.deepEqual([590, 600, 989, 990].map(t => P.running({ days: [{ h, t, own }], ride: b })), [false, true, true, false], 'a ride with its own hours');
+});
+test('a park open past midnight keeps its rides moving until it closes', () => {
+  const e = { date: '2026-12-31', type: 'OPERATING', openingTime: '2026-12-31T09:00:00-05:00', closingTime: '2027-01-01T01:00:00-05:00' }, pk = { hours: { open: '9:00 AM', close: '9:00 PM' } };
+  const days = t => [{ h: P.hoursFor(pk, '2027-01-01', [e]), t }, { h: P.hoursFor(pk, '2026-12-31', [e]), t: t + 1440 }];
+  assert.deepEqual([30, 59, 60, 300].map(t => P.running({ days: days(t), ride: { id: 'a' } })), [true, true, false, false]);
+});
