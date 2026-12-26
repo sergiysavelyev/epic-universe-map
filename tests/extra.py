@@ -67,7 +67,7 @@ async def main():
         # walk time from where you are
         await ctx.grant_permissions(['geolocation']);await ctx.set_geolocation({'latitude':28.438753857145443,'longitude':-81.44515765966317,'accuracy':6})
         await pg.click('#loc');await pg.wait_for_timeout(1500);await pg.evaluate("__map.pick(2);0");await pg.wait_for_timeout(400)
-        gw=await pg.inner_text('#now');print('  bar:',gw.replace('\n',' '))
+        gw=await pg.evaluate("document.getElementById('infoBody').textContent");print('  card:',gw.replace('\n',' '))
         check('from you' in gw,'the next stop shows the walk from your position')
         await pg.click('#lyFind');await pg.wait_for_timeout(500)
         check('your location' in await pg.inner_text('#ffrom'),'search times are from your position')

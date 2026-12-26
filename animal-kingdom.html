@@ -31,24 +31,6 @@ button{font:14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,san
 button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Day strip (Structured-style): the bar shows the selected stop on top and the whole day as a row of capsules,
-   coloured by kind like the map pins (rides orange, shows purple, food brown). Tap a capsule to go to it. */
-#bar{height:auto!important;flex-wrap:wrap;row-gap:8px;padding:10px 10px 10px 12px!important;border-radius:var(--rp,24px)!important}
-#bar #prev,#bar #next{display:none}
-#now .n{display:none!important}
-#now{height:44px}
-#strip{flex-basis:100%;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:4px 10px 4px 12px;margin:-4px -10px -4px -12px;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 12px;
-  /* the ends fade instead of cutting a capsule in half (Sergiy 2026-12-16) */-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
-#strip::-webkit-scrollbar{display:none}
-#strip .cap{flex:none;height:40px;min-width:40px;border-radius:20px;border:0;padding:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;scroll-snap-align:center;font:600 14px Bricolage,-apple-system,system-ui,Roboto,sans-serif;transition:opacity .2s}
-#strip .cap svg{flex:none}
-#strip .cap.dn{opacity:.35}
-#strip .cap.on{padding:0 16px 0 5px}
-#strip .cap.on .ci{width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.24);display:grid;place-items:center}
-#strip .cap .nm{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-:root{--dock:calc(var(--sb) + var(--tab) + 122px + var(--lyH,0px))!important}
-@media (prefers-reduced-motion:reduce){#strip .cap{transition:none}}
-@media (max-height:700px){#now{height:36px}#strip .cap{height:36px;min-width:36px}#strip .cap.on .ci{width:28px;height:28px}#bar{padding:8px 8px 8px 10px!important}:root{--dock:calc(var(--sb) + var(--tab) + 106px + var(--lyH,0px))!important}}
 
 /* Home (Structured-style): a week strip on top, then the picked day as a timeline of capsules */
 #home .hmid{justify-content:flex-start!important}
@@ -135,7 +117,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes popTick{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 #info.open,#pop,#toast.show,#cust,#gpsmsg{animation:upIn .26s cubic-bezier(.2,.8,.2,1)}
 #find{animation:downIn .22s cubic-bezier(.2,.8,.2,1)}
-#now.sw .tx,#now.sw .n{animation:swapIn .28s cubic-bezier(.2,.8,.2,1)}
+#now.sw .tx{animation:swapIn .28s cubic-bezier(.2,.8,.2,1)}
 #bar #done.is{animation:popTick .32s ease-out}
 button{transition:transform .12s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
 button:active{transform:scale(.95)}
@@ -175,10 +157,6 @@ button:active{transform:scale(.95)}
 #loc.on{background:#fff;color:var(--gps)}
 #gpsmsg{position:absolute;left:8px;right:120px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);background:rgba(20,33,28,.92);color:#fff;border-radius:12px;padding:8px 12px;font-size:14px;display:none}
 #bar{position:absolute;left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));height:58px;display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px;box-shadow:0 4px 14px rgba(0,0,0,.22)}
-#bar>button:not(#now){height:46px;min-height:46px;width:44px;padding:0;font-size:28px;flex:none;border-radius:12px}
-#bar #next{background:var(--act);color:var(--onact);border-color:var(--act)}
-#bar #done{background:var(--card);color:light-dark(#1f8a4c,#6fdc9c);border:2px solid light-dark(#1f8a4c,#4cc283);font-weight:600;font-size:28px}
-#bar #done.is{background:#1f8a4c;color:#fff}
 .late{color:light-dark(#b3261e,#ff8a80);font-weight:600}.early{color:light-dark(#1f7a45,#7ee0a6);font-weight:600}
 #info li.done{color:var(--soft)}#info li.done span:not(.ck){text-decoration:line-through}
 #info li .ck{margin-left:auto;color:light-dark(#1f8a4c,#6fdc9c);font-weight:600;white-space:nowrap}
@@ -272,19 +250,11 @@ button:active{transform:scale(.95)}
 #info li .lsr{margin-left:auto;flex:none;display:inline-flex;align-items:center;justify-content:center;width:40px;min-width:40px;height:34px;min-height:34px;padding:0;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--soft)}
 #info li .lsr.on{background:var(--act);border-color:var(--act);color:var(--onact)}
 #info li .unck{margin-left:auto;min-height:34px;height:34px;padding:0 12px;font-size:14px;color:light-dark(#b3261e,#ff8a80);border-color:light-dark(#f0c9c5,#6b2a26);flex:none}
-#now{flex:1;min-width:0;height:46px;display:flex;align-items:center;gap:8px;text-align:left;border:0;background:transparent;padding:0 4px}
-#now .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:600;font-size:14px;flex:none}
-#now .tx{min-width:0;flex:1}
-#now .l1{display:flex;min-width:0;gap:8px;align-items:baseline;white-space:nowrap;overflow:hidden}
-#now .t{font-weight:600;font-size:16px;flex:none}
-#now .nm{font-weight:600;font-size:16px;overflow:hidden;text-overflow:ellipsis}
-#now .l2{display:block;font-size:12px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #info{position:absolute;left:8px;right:8px;bottom:calc(max(8px,env(safe-area-inset-bottom)) + 66px);max-height:55%;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;box-shadow:0 6px 20px rgba(0,0,0,.25);display:none}
 #info.open{display:block}
 #info.open.full{max-height:calc(100% - 150px - env(safe-area-inset-top))}
 #info{transition:transform .2s ease,max-height .2s ease}
 #info .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:-4px auto 8px}
-#bar::before{content:'';position:absolute;top:3px;left:50%;width:36px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line);pointer-events:none}
 #info h2{font-size:16px;margin:2px 0 4px;line-height:1.25}
 #info p{margin:8px 0;font-size:14px;color:var(--soft)}
 #info .close{float:right;min-height:36px;height:36px;width:36px;padding:0;margin:-4px -8px 0 8px}
@@ -377,11 +347,6 @@ button:active{transform:scale(.96)}
 #compass.on,.ctl #nightB.on{background:var(--act);color:var(--onact);border-color:transparent}
 #loc{background:var(--mat);color:var(--actink);border:1px solid var(--matline);box-shadow:var(--shadow);border-radius:999px;font-weight:600}
 #loc.on{background:var(--act);color:var(--onact)}
-#bar{background:var(--mat);border:1px solid var(--matline);border-radius:22px;box-shadow:var(--shadow);height:62px;padding:8px}
-#bar>button:not(#now){background:var(--fill);border:0;border-radius:15px;width:46px;height:48px;min-height:48px}
-#bar #next{background:var(--act);color:var(--onact)}
-#bar #done{background:var(--fill);color:var(--actink);border:0}
-#bar #done.is{background:var(--act);color:var(--onact)}
 #info,#pop,#find{background:var(--mat);border:1px solid var(--matline);border-radius:22px;box-shadow:var(--shadow)}
 #info .close,#pop .close,#find .close{background:var(--fill);border-radius:999px;color:var(--soft)}
 #info li{border-bottom-color:var(--line)}#info ol{border-top-color:var(--line)}
@@ -469,10 +434,7 @@ body{background:var(--bg)}
 #gpsmsg{right:64px}
 .iloc{display:inline-block;vertical-align:-2px;color:var(--actink)}
 /* surfaces */
-#bar{background:var(--mat);border:1px solid var(--matline);box-shadow:0 8px 30px rgba(10,15,40,.2)}
-#bar>button:not(#now){background:var(--fill)}
-#bar #next,#bar #done.is,#setupGo,#pop .go,.adj button[data-adj=now]{background:var(--grad)!important;color:var(--onact)}
-#bar #done{color:var(--actink)}
+#setupGo,#pop .go,.adj button[data-adj=now]{background:var(--grad)!important;color:var(--onact)}
 #info,#pop,#find{background:var(--mat);border:1px solid var(--matline);box-shadow:0 12px 40px rgba(10,15,40,.25)}
 #info li.on{color:var(--actink);background:color-mix(in srgb,var(--act) 14%,transparent)}
 #setup{background:rgba(5,8,20,.35)}
@@ -690,12 +652,11 @@ body{background:var(--bg)}
 /* bottom dock (design pass, build 55+): one tab bar within thumb reach, the stop bar above it.
    Type scale: 12 / 14 / 16 / 28 px, weights 400 and 600, spacing on a 4 px grid. */
 b,strong,h1,h2,h3,th{font-weight:600}
-:root{--sb:max(8px,env(safe-area-inset-bottom));--tab:64px;--dock:calc(var(--sb) + var(--tab) + 70px)}
-.layers{top:auto!important;bottom:var(--sb);left:12px!important;right:12px!important;width:auto!important;height:56px;padding:4px!important;gap:4px!important;justify-content:space-around;align-items:stretch;overflow:visible;
-  background:var(--mat);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border:1px solid var(--matline);border-radius:28px;box-shadow:0 8px 28px rgba(10,15,40,.2);z-index:9}
+:root{--sb:max(8px,env(safe-area-inset-bottom));--tab:60px;--dock:calc(var(--sb) + var(--tab) + var(--barH,126px) + var(--lyH,0px))}
+.layers{top:auto!important;bottom:var(--sb);left:12px!important;right:12px!important;width:auto!important;height:var(--tab);padding:6px 12px!important;gap:4px!important;justify-content:space-around;align-items:stretch;overflow:visible;z-index:9}
 .layers button,.layers #lyHome,.layers #lyFind,.layers #lyLayers,.layers #lySetup{flex:1 1 0!important;width:auto!important;min-width:0;height:auto;min-height:0;padding:4px 0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   background:transparent!important;border:0!important;box-shadow:none!important;border-radius:22px!important;color:var(--soft)!important;font-size:12px;font-weight:600;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-.layers button svg{width:24px;height:24px;flex:none}
+.layers button svg{width:28px;height:28px;flex:none}
 .layers button[aria-pressed=true],.layers button[aria-expanded=true],.layers #lyFind[aria-pressed=true],.layers #lyLayers[aria-expanded=true]{color:var(--actink)!important;background:color-mix(in srgb,var(--act) 16%,transparent)!important}
 .layers button:active{transform:scale(.94)}
 #bar{bottom:calc(var(--sb) + var(--tab) + var(--lyH,0px))}
@@ -705,20 +666,14 @@ b,strong,h1,h2,h3,th{font-weight:600}
 #gpsmsg,#toast,#cust,#pop,#info,#dayBan{bottom:calc(var(--dock) + 4px)}
 #gpsmsg{right:64px}
 .ctl{bottom:calc(var(--dock) + 8px)!important;top:auto!important}
-#layersP{top:auto!important;bottom:calc(var(--sb) + var(--tab));z-index:10}
-#find{top:auto!important;bottom:calc(var(--sb) + var(--tab));max-height:min(62%,calc(100% - var(--sb) - var(--tab) - max(16px,env(safe-area-inset-top))));z-index:10;animation:upIn .22s cubic-bezier(.2,.8,.2,1)}
+#layersP{top:auto!important;bottom:calc(var(--sb) + var(--tab));z-index:8}
+#find{top:auto!important;bottom:calc(var(--sb) + var(--tab) + 8px);max-height:min(62%,calc(100% - var(--sb) - var(--tab) - 8px - max(16px,env(safe-area-inset-top))));z-index:10;animation:upIn .22s cubic-bezier(.2,.8,.2,1)}
 #info.open.full{max-height:calc(100% - var(--dock) - 16px - env(safe-area-inset-top))}
 /* a small cheer when a stop is ticked, and the day recap */
 #toastT{display:flex;align-items:center;gap:12px}
 #toastT span{display:flex;flex-direction:column;min-width:0}#toastT small{font-size:12px;opacity:.75}
 #toast .pring{flex:none;color:var(--actink)}
-#bar #done.cheer{animation:cheer .6s cubic-bezier(.2,1.4,.4,1)}
-#bar #done.cheer::after{content:'';position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--act);animation:ringOut .7s ease-out forwards;pointer-events:none}
-#bar #done{position:relative}
-#bar>button svg{display:block;margin:auto}
 
-@keyframes cheer{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
-@keyframes ringOut{from{opacity:.9;transform:scale(.9)}to{opacity:0;transform:scale(1.6)}}
 #recap{position:absolute;inset:0;z-index:21;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,20,.35)}
 #recap[hidden]{display:none}
 #about{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.35)}
@@ -748,7 +703,7 @@ b,strong,h1,h2,h3,th{font-weight:600}
 #recap .rnext{width:100%;min-height:48px;border-radius:16px;border:0;background:var(--act);color:var(--onact);font-size:16px;font-weight:600}
 #info .rlink{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin:0 0 8px;border-radius:16px;border:0;background:color-mix(in srgb,var(--act) 14%,transparent);color:var(--actink);font-size:16px;font-weight:600;padding:0 12px}
 #info .rlink .pring{color:var(--actink)}
-@media (prefers-reduced-motion:reduce){#bar #done.cheer,#bar #done.cheer::after,#recap .rbox{animation:none}}
+@media (prefers-reduced-motion:reduce){#recap .rbox{animation:none}}
 /* fit the day: the stops that don't fit before close, with a switch per stop to keep or skip it */
 #fit{position:absolute;inset:0;z-index:21;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,20,.35)}
 #fit[hidden]{display:none}
@@ -842,9 +797,9 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
 /* one corner system (Sergiy, build 63: panels looked mismatched): every floating panel and sheet uses --rp,
    everything inside a panel uses --rc (panel radius minus its 8 px inset, so corners stay concentric) */
 :root{--rp:24px;--rc:16px}
-#info,#pop,#find,#bar,nav.layers,#layersP,#toast,#gpsmsg,#loadmsg,#dayBan,.vc,.vadd{border-radius:var(--rp)!important}
+#info,#pop,#find,#toast,#gpsmsg,#loadmsg,#dayBan,.vc,.vadd{border-radius:var(--rp)!important}
 #setup .sbox,#recap .rbox{border-radius:var(--rp) var(--rp) 0 0!important}
-#bar button,nav.layers button,#layersP button,#infoBody button,#infoBody a.btn,#setupGo,.ctl button,#toast button,#info .rlink,#info li.on,#recap .rnext,#recap .rst,
+nav.layers button,#layersP button,#infoBody button,#infoBody a.btn,#setupGo,.ctl button,#toast button,#info .rlink,#info li.on,#recap .rnext,#recap .rst,
 #setupBody .sopt,#setupBody .fbox,#fres .fr,#dayBan button,#arBot,#arBot button,#arMore{border-radius:var(--rc)!important}
 #setupBody .sgh+.sit,#setupBody .sgh+label.sit{border-radius:var(--rc) var(--rc) 0 0}
 #setupBody .sit:has(+ .sgh),#setupBody .sit:last-child{border-radius:0 0 var(--rc) var(--rc)}
@@ -867,10 +822,75 @@ html.boot body>*:not(#home):not(script){visibility:hidden}
 #now .t,#info li b,#recap,.vc .vt span,#setupBody .dsum{font-variant-numeric:tabular-nums}
 /* Preview a park: the map with no visit. The plan's own controls (stop bar buttons, My day, All stops, AR, a walk) are
    off and the bar is one line with the park's name; everything else on the map works as usual */
-html.pre #bar>button:not(#now),html.pre #strip,html.pre #lySetup,html.pre #lyAll,html.pre #arB,html.pre #cust,html.pre #ffrom,html.pre #fres .rt,html.pre #fres .fadd,html.pre #bar::before{display:none!important}
-html.pre{--dock:calc(var(--sb) + var(--tab) + 66px + var(--lyH,0px))!important}
-html.pre #bar{padding:8px 16px!important}html.pre #now{height:44px}
+html.pre #strip,html.pre #lySetup,html.pre #lyAll,html.pre #arB,html.pre #cust,html.pre #ffrom,html.pre #fres .rt,html.pre #fres .fadd{display:none!important}
 #pop .pfx{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:14px;color:var(--soft)}#pop .pfx b{color:var(--ink)}
+/* ===== One ticket at the bottom (Sergiy 2026-12-26, "slim ticket" with the coupons and punched holes) =====
+   Rides on top, the menu is the stub; Layers unfolds as a coupon between them. Each stop is a coupon: a piece of coaster
+   track whose hill is the time in line, over its button. The track behind you is cyan, finished stops are punched.
+   #tkt draws the paper (its pieces follow the bar and the Layers panel), the parts on top have no background. */
+:root{--paper:light-dark(#fbfcfe,#141b3a);--perf:light-dark(rgba(60,70,120,.26),rgba(175,190,255,.34));--trk:light-dark(#0aa9cc,#35c9e6);
+  --hole:light-dark(#6f7a6c,#060a1c);--cpn:light-dark(rgba(34,195,230,.18),rgba(27,127,147,.34));--edge:light-dark(transparent,rgba(175,190,255,.5));
+  --stub:var(--tab);--slide:.28s cubic-bezier(.2,.8,.2,1);
+  --nt:radial-gradient(circle at 0 0,#0000 7.5px,#000 8px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 0,#0000 7.5px,#000 8px) 100% 0/51% 100% no-repeat;
+  --nb:radial-gradient(circle at 0 100%,#0000 7.5px,#000 8px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 100%,#0000 7.5px,#000 8px) 100% 0/51% 100% no-repeat;
+  --nq:radial-gradient(circle at 0 0,#0000 7.5px,#000 8px) 0 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,#0000 7.5px,#000 8px) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 0,#0000 7.5px,#000 8px) 100% 0/51% 51% no-repeat,radial-gradient(circle at 100% 100%,#0000 7.5px,#000 8px) 100% 100%/51% 51% no-repeat}
+#tkt{position:absolute;left:var(--gut);right:var(--gut);bottom:var(--sb);height:0;pointer-events:none;filter:drop-shadow(0 0 1px var(--edge)) drop-shadow(0 8px 18px rgba(10,15,40,.26))}
+#tkt i{position:absolute;left:0;right:0;background:var(--paper)}
+/* each piece reaches 1 px under the next, so no hairline of map shows at a tear */
+#tkt .ta{bottom:calc(var(--stub) + var(--lyH,0px) - 1px);height:calc(var(--barH,126px) + 1px);border-radius:20px 20px 0 0;-webkit-mask:var(--nb);mask:var(--nb);transition:bottom var(--slide)}
+#tkt .tb{bottom:calc(var(--stub) - min(1px,var(--lyH,0px)));height:calc(var(--lyH,0px) + min(1px,var(--lyH,0px)));transition:height var(--slide);
+  -webkit-mask:var(--nq);mask:var(--nq)}
+#tkt .tc,nav.layers{border-radius:0 0 20px 20px;-webkit-mask:var(--nt);mask:var(--nt)}
+#tkt .tc{bottom:0;height:var(--tab)}
+nav.layers{background:var(--paper)}
+#tkt u{position:absolute;z-index:1;left:17px;right:15px;height:3px;bottom:var(--stub);background:radial-gradient(circle,var(--perf) 1.1px,#0000 1.5px) 0 0/7.5px 3px repeat-x}
+#tkt .ua{bottom:calc(var(--stub) + var(--lyH,0px));transition:bottom var(--slide)}
+html:not(.lyon) #tkt .ub,html.pre:not(.lyon) #tkt .ub{opacity:0}
+#bar{height:auto;display:block;padding:10px 0;background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#bar::before{content:'';position:absolute;top:3px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:var(--line);pointer-events:none}
+#layersP{padding:9px 12px;background:none;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:fadeIn .28s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#strip{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:4px 12px;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scroll-padding:0 12px;
+  /* the ends fade instead of cutting a button in half (Sergiy 2026-12-16) */-webkit-mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 14px,#000 calc(100% - 14px),transparent)}
+#strip::-webkit-scrollbar{display:none}
+#strip .col{flex:none;position:relative;isolation:isolate;padding-top:54px;scroll-snap-align:center}
+#strip .col+.col::before{content:'';position:absolute;left:-6.2px;top:-2px;bottom:-4px;width:2.5px;background:radial-gradient(circle,var(--perf) 1.1px,#0000 1.3px) 0 0/2.5px 5px repeat-y}
+#strip .col.on::after{content:'';position:absolute;inset:-4px -3px;border-radius:14px;z-index:-1;background:var(--cpn)}
+#strip .trk{position:absolute;left:-5px;top:0;width:calc(100% + 10px);height:50px;overflow:visible;pointer-events:none}
+#strip .trk path{fill:none;vector-effect:non-scaling-stroke}
+#strip .trk .ar{fill:var(--fill)}#strip .trk .lg{stroke:var(--perf);stroke-width:1.2}#strip .trk .ln{stroke:var(--ink);stroke-width:3;stroke-linejoin:round}
+#strip .col.dn .trk .ln{stroke:var(--trk)}
+#strip .car{position:absolute;left:-23px;top:28px;color:var(--ink);pointer-events:none;z-index:1}#strip .on .car{left:10px}
+#strip .car .cb{fill:var(--trk);stroke:var(--paper);stroke-width:1.5}
+#strip .wt{position:absolute;left:50%;transform:translateX(-50%);font-size:12px;line-height:18px;font-weight:600;color:var(--soft);white-space:nowrap;pointer-events:none;font-variant-numeric:tabular-nums}
+#strip .cap{height:44px;min-width:40px;width:100%;min-height:0;border-radius:var(--rc);border:0;padding:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font:600 14px Bricolage,-apple-system,system-ui,Roboto,sans-serif;transition:opacity .2s}
+#strip .cap svg{flex:none}
+#strip .col.dn:not(.on) .cap{opacity:.35}
+#strip .col.on .cap{padding:0 54px 0 5px;justify-content:flex-start}
+#strip .on .ci{width:30px;height:30px;border-radius:15px;background:rgba(255,255,255,.24);display:grid;place-items:center;flex:none}
+#strip .cap .nm{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 auto}
+#strip .hole{position:absolute;left:50%;bottom:13px;width:18px;height:18px;margin-left:-9px;border-radius:9px;background:var(--hole);box-shadow:inset 0 2px 3px rgba(0,0,0,.45),0 0 0 2px var(--paper);pointer-events:none}
+#strip .hole.new{animation:punch .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes punch{0%{transform:scale(0)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+/* menu and Layers icons: ink outline with one cyan part (Sergiy 2026-12-26, "Live" set). Home shows today's date, My day's
+   ring fills as stops are done, Layers lights a sheet for each thing switched on */
+.ic .ac{fill:var(--ica,var(--trk));stroke:none}.ic .ac.o{stroke:currentColor}.ic .dt{fill:currentColor;stroke:none}
+.ic text{font:600 11px Bricolage,-apple-system,system-ui,Roboto,sans-serif;fill:currentColor;stroke:none}
+.ic .tr{stroke:var(--perf);stroke-width:3.6}.ic .pr{stroke:var(--trk);stroke-width:3.6;transition:stroke-dasharray .5s ease-out}
+.ic .sh{fill:var(--paper);stroke-width:2;transition:fill .2s}.ic .sh.on{fill:var(--trk)}
+#layersP button[aria-pressed=true]{--ica:light-dark(#fff,#8fe3f2)}
+/* the selected stop's time and line, over its hill: tap for the stop card */
+#now{display:block;position:relative;height:54px;min-height:0;margin-top:-54px;padding:2px 8px 0;min-width:100%;border:0;background:none;color:var(--ink);text-align:center;font-size:13px;line-height:18px;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#now .tx{display:flex;justify-content:center;gap:6px;height:100%}#now .ln{color:var(--actink)}#now .ln.nx{color:var(--soft)}
+#bar #done{position:absolute;right:0;bottom:0;width:48px;height:44px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center;color:light-dark(#00728a,#00728a)}
+#done .dck{box-sizing:border-box;width:34px;height:34px;padding:6px;border-radius:12px;background:#fff}
+#bar #done.is .dck{background:var(--act);color:var(--onact)}
+@media (max-height:700px){#strip .cap{height:40px}#bar #done{height:40px}#strip .hole{bottom:11px}}
+@media (prefers-reduced-motion:reduce){.ic *,#tkt i,#tkt u,#strip .cap{transition:none!important}#strip .hole.new,#layersP{animation:none!important}}
+/* preview of a park: one line with its name */
+html.pre #bar{padding:10px 16px}html.pre #bar::before{display:none}
+html.pre #now{height:44px;margin:0;width:100%;padding:0;text-align:left}html.pre #now .tx{display:block}
+html.pre #now .l1{display:block;font-size:16px;line-height:22px;overflow:hidden;text-overflow:ellipsis}html.pre #now .l2{display:block;font-size:12px;line-height:18px;font-weight:400;color:var(--soft);overflow:hidden;text-overflow:ellipsis}
 /* ===== Phone held sideways (Sergiy 2026-12-19: optimise landscape, portrait stays as it is) =====
    Only short, wide screens (phones in landscape); tablets and portrait are untouched. The map keeps the screen:
    the menu becomes a slim rail at the lower left, the stop bar and every card sit in one column beside it,
@@ -878,11 +898,16 @@ html.pre #bar{padding:8px 16px!important}html.pre #now{height:44px}
 @media (orientation:landscape) and (max-height:560px){
 :root{--pl:max(12px,env(safe-area-inset-left));--pr:max(10px,env(safe-area-inset-right));--rail:64px;
   --pw:clamp(300px,calc(100vw - var(--pl) - var(--rail) - 300px),380px);--cx:calc(var(--pl) + var(--rail) + 8px);
-  --above:calc(var(--sb) + var(--lyH,0px) + var(--barH,124px) + 8px);--top:max(8px,env(safe-area-inset-top))}
+  --stub:0px;--above:calc(var(--sb) + var(--lyH,0px) + var(--barH,126px) + 8px);--top:max(8px,env(safe-area-inset-top))}
 html nav.layers{left:var(--pl)!important;right:auto!important;width:var(--rail)!important;top:auto!important;bottom:var(--sb)!important;height:auto!important;
   flex-direction:column!important;justify-content:flex-end!important;padding:4px!important;gap:4px!important}
 html nav.layers #lyHome,html nav.layers #lySetup,html nav.layers #lyFind,html nav.layers #lyLayers{flex:0 0 auto!important;min-height:56px!important;padding:4px 0!important}
 html nav.layers button span{font-size:12px}
+/* the rail is its own piece of paper; the rides (and Layers under them) are a ticket in the column */
+html nav.layers{-webkit-mask:none;mask:none;border-radius:20px!important;box-shadow:0 0 1px var(--edge),0 8px 18px rgba(10,15,40,.26)}
+html #tkt{left:var(--cx);right:auto;width:var(--pw)}html #tkt .tc{display:none}
+html #tkt .tb{border-radius:0 0 20px 20px;-webkit-mask:var(--nt);mask:var(--nt)}
+html:not(.lyon) #tkt .ta{border-radius:20px;-webkit-mask:none;mask:none}html:not(.lyon) #tkt u,html #tkt .ub{opacity:0}
 html #bar{left:var(--cx)!important;right:auto!important;width:var(--pw)!important;bottom:calc(var(--sb) + var(--lyH,0px))}
 html #layersP{left:var(--cx)!important;right:auto!important;width:var(--pw)!important;bottom:var(--sb)!important}
 html #find{left:var(--cx)!important;right:auto!important;width:var(--pw)!important;top:var(--top)!important;bottom:var(--sb)!important;max-height:none!important}
@@ -966,11 +991,12 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
   <div id="rainfx" aria-hidden="true"><i></i><i class="b"></i><b class="fl"></b></div>
   <canvas id="map" aria-label="3D map of Disney's Animal Kingdom with your walking route"></canvas>
   <div id="loadmsg" role="status">Loading 3D park…</div>
+  <div id="tkt" aria-hidden="true"><i class="ta"></i><i class="tb"></i><i class="tc"></i><u class="ua"></u><u class="ub"></u></div>
   <nav class="layers" aria-label="Map menu">
-    <button id="lyHome" type="button" aria-label="Home: your calendar of park days"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.2 12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.2H9.6V20H5a1 1 0 0 1-1-1z" fill="currentColor"/></svg><span>Home</span></button>
-    <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: rides, food, arrival and line type"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="m9 14.6 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>My day</span></button>
-    <button id="lyFind" aria-pressed="false" type="button" aria-label="Find a ride, food, shop or restroom"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 20 20" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>Search</span></button>
-    <button id="lyLayers" aria-pressed="false" aria-expanded="false" aria-controls="layersP" type="button" aria-label="Show on the map: all stops, food, shops, restrooms"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 8 12 13l9.5-5z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M2.5 12.5 12 17.5l9.5-5M2.5 16.5 12 21.5l9.5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><span>Layers</span></button>
+    <button id="lyHome" type="button" aria-label="Home: your calendar of park days"><svg class="ic" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ac" d="M4.600 9.500a4 4 0 0 1 4-4h10.800a4 4 0 0 1 4 4v.5H4.600z"/><rect x="3.500" y="4.500" width="21" height="20.500" rx="5"/><text id="icDay" x="14" y="21.300" text-anchor="middle"></text></svg><span>Home</span></button>
+    <button id="lySetup" type="button" aria-haspopup="dialog" aria-label="My day: rides, food, arrival and line type"><svg class="ic" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="tr" cx="14" cy="14" r="10"/><circle id="icProg" class="pr" cx="14" cy="14" r="10" pathLength="100" stroke-dasharray="0 200" transform="rotate(-90 14 14)"/><path d="M9.800 14.300l3 3 5.400-5.800"/></svg><span>My day</span></button>
+    <button id="lyFind" aria-pressed="false" type="button" aria-label="Find a ride, food, shop or restroom"><svg class="ic" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12.500" cy="12" r="9"/><path class="ac" d="M12.500 17c-2.600-2.700-3.800-4.300-3.800-6.100a3.800 3.800 0 0 1 7.600 0c0 1.800-1.200 3.400-3.800 6.100z"/><path d="M19 18.500l6 6"/></svg><span>Search</span></button>
+    <button id="lyLayers" aria-pressed="false" aria-expanded="false" aria-controls="layersP" type="button" aria-label="Show on the map: all stops, food, shops, restrooms"><svg class="ic" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="sh" d="M14 14.5 24.500 19.5 14 24.5 3.500 19.5z"/><path class="sh" d="M14 9 24.500 14 14 19 3.500 14z"/><path class="sh" d="M14 3.5 24.500 8.5 14 13.5 3.500 8.5z"/></svg><span>Layers</span></button>
   </nav>
   <div class="ctl">
     <button id="tilt" type="button" aria-label="Switch 2D or 3D">2D</button>
@@ -979,7 +1005,7 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
     <button id="loc" type="button" aria-label="Find me" title="Find me" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5 3.5 10.6l7 2.9 2.9 7z" fill="currentColor"/></svg></button>
     <button id="nightB" type="button" aria-label="Day or night look (the map follows the sun)" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20 15.5A8.5 8.5 0 0 1 8.5 4a8.5 8.5 0 1 0 11.5 11.5z"/></svg><span class="wxb" aria-hidden="true"></span></button>
   </div>
-  <div id="layersP" role="group" aria-label="Show on the map" hidden><button id="lyAll" aria-pressed="false" type="button" aria-label="Whole day: show every stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18.5h8.5a3.25 3.25 0 0 0 0-6.5h-5a3.25 3.25 0 0 1 0-6.5H18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="5.5" cy="18.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="18.5" cy="5.5" r="2.4" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>All stops</span></button><button id="lyFood" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M16.5 21V3c-2.2 1.2-3.5 3.6-3.5 7v3h3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Food</span></button><button id="lyShop" aria-pressed="false" type="button"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12.5H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 10V7a3 3 0 0 1 6 0v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Shops</span></button><button id="lyWc" aria-pressed="true" type="button" aria-label="Restrooms"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="4.5" r="1.9" fill="currentColor"/><circle cx="16.5" cy="4.5" r="1.9" fill="currentColor"/><path d="M5.5 8h4v6h-1v7h-2v-7h-1z" fill="currentColor"/><path d="M16.5 8c1.3 0 2 .6 2.3 1.6L20.5 15h-2v6h-4v-6h-2l1.7-5.4C14.5 8.6 15.2 8 16.5 8z" fill="currentColor"/><path d="M12 7v14" stroke="currentColor" stroke-width="1" opacity=".5"/></svg><span>WC</span></button><button id="lyStroll" aria-pressed="false" type="button" aria-label="Strollers: rental and parking at the rides"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 22a14 14 0 0 1 14-14v14z"/><path d="M10 22h26l-3.5 9.5a3 3 0 0 1-2.8 2H17a3 3 0 0 1-2.8-2z"/><path d="M36 22l3.5-9H44"/><circle cx="14.5" cy="39.5" r="3.5"/><circle cx="33.5" cy="39.5" r="3.5"/></svg><span>Strollers</span></button></div>
+  <div id="layersP" role="group" aria-label="Show on the map" hidden><button id="lyAll" aria-pressed="false" type="button" aria-label="Whole day: show every stop"><svg class="ic" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.800 23h8.700a3.900 3.900 0 0 0 0-7.800h-9a3.900 3.900 0 0 1 0-7.800h4.300"/><circle cx="6" cy="23" r="2.500"/><path class="ac" d="M20.500 13.200c-3-3-4.300-4.700-4.300-6.700a4.300 4.300 0 0 1 8.600 0c0 2-1.300 3.700-4.300 6.700z"/><circle class="dt" cx="20.500" cy="6.600" r="1.500"/></svg><span>All stops</span></button><button id="lyFood" aria-pressed="false" type="button"><svg class="ic" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 3.500v21M4.500 3.500V9a4 4 0 0 0 8 0V3.500"/><path class="ac o" d="M22 15.500V3.500c-3 1.300-4.800 4.700-4.800 9v3z"/><path d="M22 15.500v9"/></svg><span>Food</span></button><button id="lyShop" aria-pressed="false" type="button"><svg class="ic" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ac" d="M5.500 16h17l.8 8.500H4.700z"/><path d="M6 9.500h16l1.500 15h-19z"/><path d="M10 12.500V7.500a4 4 0 0 1 8 0v5"/></svg><span>Shops</span></button><button id="lyWc" aria-pressed="true" type="button" aria-label="Restrooms"><svg class="ic" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle class="dt" cx="7.500" cy="5" r="2.400"/><circle class="dt" cx="20.500" cy="5" r="2.400"/><path d="M4.500 17.500v-6h6v6M6 17.500v7M9 17.500v7"/><path class="ac o" d="M20.500 10.500 25 19.500h-9z"/><path d="M19 19.500v5M22 19.500v5"/></svg><span>WC</span></button><button id="lyStroll" aria-pressed="false" type="button" aria-label="Strollers: rental and parking at the rides"><svg class="ic" width="26" height="26" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ac o" d="M5 13a9 9 0 0 1 9-9v9z"/><path d="M5 13h16.500l-1.700 5a2.500 2.500 0 0 1-2.400 1.700H9.200a2.500 2.500 0 0 1-2.400-1.700z"/><path d="M21.500 13l2-6h2.500"/><circle cx="8.700" cy="24" r="1.800"/><circle cx="18" cy="24" r="1.800"/></svg><span>Strollers</span></button></div>
   <div id="gpsmsg" role="status"></div>
   <div id="info" role="dialog" aria-label="Stop details">
     <div class="grab" aria-hidden="true"></div>
@@ -992,10 +1018,8 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
   <div id="dayBan" role="region" aria-label="New day" hidden><span id="dayBanT"></span><button id="dayNew" type="button">New day</button><button id="dayKeep" type="button">Keep</button></div>
   <div id="toast" role="status" aria-live="polite"><span id="toastT"></span><button id="toastU" type="button">Undo</button></div>
   <div id="bar">
-    <button id="prev" type="button" aria-label="Previous stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <button id="now" type="button" aria-label="Show stop details"></button>
     <button id="done" type="button" aria-label="Mark this stop done"><svg class="dck" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path class="dtick" d="M5.5 12.5l4.5 4.5L18.5 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button id="next" type="button" aria-label="Next stop"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div id="strip" role="list" aria-label="Your stops"></div>
   </div>
 </div>
@@ -5990,6 +6014,7 @@ function prePins(){const sel=pop.style.display==='block'?PRE.sel:'';for(const a 
 // today's live waits, only while the park is open now (after close every ride would just say Closed)
 function preLive(a){return LIVE.t&&!LIVE.off&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')&&LIVE.map[norm(a.title)]||null}
 function preBar(){const h=hoursFor(TODAY(),{}),est=h.src==='schedule'||h.src==='posted'?'':'~';
+  if(nowB.parentNode!==barEl)barEl.prepend(nowB);
   nowB.innerHTML=`<span class="tx"><span class="l1"><span class="nm">${esc(PACK.shortName||PACK.name)}</span></span><span class="l2">Preview · today ${est}${esc(hoursText(h,true))}</span></span>`;nowB.setAttribute('aria-label',`Preview of ${PACK.shortName||PACK.name}. Show the whole park`)}
 // a place's card: what it is and where, and for rides today's wait, height and length. Nothing here adds it to a day
 function prePop(d){const at=ATTR[d.sid]||null,ln=landAt(d.xy[0],d.xy[1]),lv=at?liveText(preLive({title:CSTEPS[CIDX[at.id]].title})):null,f=[];
@@ -6014,7 +6039,6 @@ function preview(on){on=!!on;if(on===S.pre)return;
     lay(Object.assign({},PRE.keep.lay,{all:false}))}
   else{resetView();const K=PRE.keep;S.pre=false;PRE.sel='';PRE.pins=[];TW=null;lay(K.lay);const a=cam.a;Object.assign(cam,K.cam);if(headOn)cam.a=a;fitted=K.fitted;PAUSED=K.paused;wantMe=K.wantMe;setFollow(K.follow)}
   document.documentElement.classList.toggle('pre',on);document.getElementById('tilt').textContent=cam.t>0.05?'2D':'3D';comp();routeKey='';occKey='';
-  nowB.setAttribute('aria-label',"Show stop details");
   {const n=PLANSETUP.seasonFor(PACK,on?TODAY():VDAY.date);if((n&&n.id)!==(SEASON&&SEASON.id)||(n&&n.style)!==(SEASON&&SEASON.style))applySeason()}
   resize();render();if(on){if(W){preFit();fitted=true}else fitted=false;pullSchedule(TODAY());if(Date.now()-LIVE.t>90000)pullLive()}kick()}
 // while the map follows you (Find me), a new stop, a re-plan or coming back from Home keeps the map on you
@@ -6472,20 +6496,46 @@ const stripEl=document.getElementById('strip');let stripKey='';
 // own stops show what they are: a coffee or a bar is food, a store is a shop (Sergiy 2026-12-16)
 function capKind(k){const x=STEPS[k],id=STOPS[k]&&STOPS[k].id;if(k===0)return 'start';if(id&&id.indexOf('place:')===0)return x.cat||'place';return x.type==='show'?'show':x.type==='food'?'food':x.type==='go'?'place':CAPI[(ATTR[id]||{}).icon||(ATTR[id]||{}).noun]?(ATTR[id].icon||ATTR[id].noun):'ride'}
 function capCol(k){const kd=capKind(k);return kd==='food'?TC.food:kd==='place'||kd==='start'||kd==='shop'?TC.go:TC[STEPS[k].type]||TC.no}
-function drawStrip(){const key=S.step+'|'+STEPS.map((x,k)=>x.short+x.type+(DONE[k]!==undefined?1:0)).join(',');if(key===stripKey)return;stripKey=key;
-  stripEl.innerHTML=STEPS.map((x,k)=>{const kd=capKind(k),on=k===S.step,dn=DONE[k]!==undefined,col=dn?'#8b8b90':capCol(k),ic=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${CAPI[kd]}</g></svg>`;
-    return `<button type="button" role="listitem" class="cap${on?' on':''}${dn?' dn':''}" data-k="${k}" style="background:${col};color:#fff" aria-label="${k}. ${esc(String(x.short).replace(/<[^>]*>/g,''))}${dn?', done':''}"${on?' aria-current="step"':''}>${on?`<span class="ci">${ic}</span><span class="nm">${x.short}</span>`:ic}</button>`}).join('');
-  const c=stripEl.querySelector('.cap.on');if(c){const L=c.offsetLeft-(stripEl.clientWidth-c.offsetWidth)/2;stripEl.scrollTo({left:Math.max(0,L),behavior:'auto'})}}
-stripEl.addEventListener('click',e=>{const b=e.target.closest('.cap');if(b){e.stopPropagation();exploring();pick(+b.dataset.k);focus(S.step)}});
-function render(){alertsSync();if(S.pre){preBar();req();return}const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
+/* minutes in line at stop k, for its hill on the track: the plan's expected wait when you get there, or the shorter line of
+   a pass (all estimates). Finished stops keep the minutes they were planned with, saved on this phone for that day. */
+let HILL=null;
+function lineMin(k){const key='parkHill:'+PACK.id+':'+VDAY.date;if(!HILL||HILL.key!==key){let v=null;try{v=JSON.parse(localStorage.getItem(key)||'null')}catch(e){}HILL={key,w:v||{}}}
+  if(!k||!STOPS[k]||!STEPS[k])return 0;const id=STOPS[k].id,ci=CIDX[id];if(DONE[k]!==undefined)return HILL.w[id]||0;
+  const d=PLANINFO.det&&PLANINFO.det[ci],st=PLANINFO.st&&PLANINFO.st[ci],w=!d||!st||st.show||STEPS[k].type==='show'||STEPS[k].type==='food'?0:Math.round(st.ps&&st.ps.line?st.ps.line:d.wait||0);
+  return HILL.w[id]=w>=1?w:0}
+const HZ=46;   // the track's height in its box; a hill rises 6 to 24 px
+function hillSvg(w,max,on){const y=v=>v.toFixed(1),t=HZ-6-18*w/max;if(!w)return {t:HZ,h:`<path class="ar" d="M0 ${HZ}H100V50H0z"/><path class="ln" d="M0 ${HZ}H100"/>`};
+  const d=on?`M0 ${HZ}H26C42 ${HZ} 42 ${y(t)} 58 ${y(t)}C74 ${y(t)} 74 ${HZ} 90 ${HZ}H100`:`M0 ${HZ}C26 ${HZ} 26 ${y(t)} 50 ${y(t)}C74 ${y(t)} 74 ${HZ} 100 ${HZ}`,c=on?58:50,g=on?11:17,m=y(t+(HZ-t)*.3);
+  return {t,h:`<path class="ar" d="${d}V50H0z"/><path class="lg" d="M${c-g} ${m}V${HZ}M${c} ${y(t)}V${HZ}M${c+g} ${m}V${HZ}"/><path class="ln" d="${d}"/>`}}
+const CARSVG='<svg class="car" width="26" height="18" viewBox="0 0 26 18" aria-hidden="true"><circle cx="9" cy="4.5" r="3.4" fill="currentColor"/><circle cx="17" cy="4.5" r="3.4" fill="currentColor"/><path class="cb" d="M2 7.500h22l-2 7a2.500 2.500 0 0 1-2.400 1.800H6.400A2.500 2.500 0 0 1 4 14.500z"/></svg>';
+/* the menu's live icons */
+function menuIcons(){const g=dayProgress(),p=document.getElementById('icProg'),f=S.pre||!g.n?0:100*g.d/g.n,n=[S.food,S.shop,S.wc,S.stroll,S.all&&!S.pre].filter(Boolean).length;
+  document.getElementById('icDay').textContent=+TODAY().slice(-2);p.setAttribute('stroke-dasharray',f.toFixed(1)+' 200');p.style.opacity=f?1:0;
+  document.querySelectorAll('#lyLayers .sh').forEach((e,i)=>e.classList.toggle('on',3-i<=n))}
+let PUNCH=null;   // the stop just marked done: its hole is punched in
+// the arrival's card: when the gates open, or how long the park still is
+function doorsText(i){if(i)return '';const t=liveDay()&&nowMin()>=OPEN?(nowMin()<CLOSE?'open until '+fmt(CLOSE):'park closed'):/open/i.test(STEPS[0].meta)?'':'doors open '+fmt(OPEN);return t&&STEPS[0].meta?' · '+t:t}
+function drawStrip(){const W=STEPS.map((x,k)=>lineMin(k)),nx=nextUndone(),was=stripKey.split('#')[0],base=S.step+'|'+STEPS.map((x,k)=>STOPS[k].id+x.short+x.type+(DONE[k]!==undefined?1:0)).join(','),key=base+'#'+W.join(',');
+  if(key===stripKey&&nowB.parentNode!==barEl)return;const keep=was===base&&nowB.parentNode!==barEl?stripEl.scrollLeft:null,foc=document.activeElement===nowB?nowB:document.activeElement===doneB?doneB:null,max=Math.max(30,...W);stripKey=key;
+  if(keep!==null)nowB.classList.remove('sw');try{localStorage.setItem(HILL.key,JSON.stringify(HILL.w))}catch(e){}
+  stripEl.innerHTML=STEPS.map((x,k)=>{const on=k===S.step,dn=DONE[k]!==undefined,w=W[k],H=hillSvg(w,max,on),name=esc(String(x.short).replace(/<[^>]*>/g,'')),ic=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${CAPI[capKind(k)]}</g></svg>`;
+    return `<div role="listitem" class="col${on?' on':''}${dn?' dn':''}"><svg class="trk" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">${H.h}</svg>${k===nx?CARSVG:''}${w&&!on&&!dn?`<span class="wt" style="top:${(H.t-21).toFixed(1)}px" aria-hidden="true">~${w}m</span>`:''}`
+      +`<button type="button" class="cap${on?' on':''}" data-k="${k}" style="background:${capCol(k)}" aria-label="${k}. ${name}${dn?', done':w?`, about ${w} minutes in line`:''}"${on?' aria-current="step"':''}>${on?`<span class="ci">${ic}</span><span class="nm">${x.short}</span>`:ic}</button>${dn&&!on?`<span class="hole${PUNCH===STOPS[k].id?' new':''}" aria-hidden="true"></span>`:''}</div>`}).join('');
+  PUNCH=null;const c=stripEl.querySelector('.col.on');if(c){c.insertBefore(nowB,c.querySelector('.cap'));c.append(doneB);if(foc)foc.focus({preventScroll:true});
+    stripEl.scrollLeft=keep!==null?keep:Math.max(0,c.offsetLeft-(stripEl.clientWidth-c.offsetWidth)/2)}}
+stripEl.addEventListener('click',e=>{const b=e.target.closest('.cap');if(b){e.stopPropagation();const same=+b.dataset.k===S.step;exploring();pick(+b.dataset.k);focus(S.step);if(same)nowB.click()}});
+function render(){alertsSync();menuIcons();if(S.pre){preBar();req();return}const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
   const tm=dn?'Done '+fmt(DONE[i]):(i>P0.k&&P0.k>=0&&Math.abs(P0.shift)>2?'~'+fmt(P0.t[i]):s.time);
-  nowB.innerHTML=`<span class="n" style="background:${dn?'#8b958f':capCol(i)}">${dn?'&#10003;':i}</span><span class="tx"><span class="l1"><span class="t">${tm}</span><span class="nm">${s.short}</span></span><span class="l2"><span class="badge b-${s.type}">${s.badge}</span> ${(()=>{const lv=i?liveText(liveFor(i)):null;return lv?`<span class="lv ${lv.c}">${lv.short==='Down'||lv.short==='Closed'||lv.short==='Refurb'?lv.t:(s.type==='show'?lv.t:lv.short+' wait')}${liveToday()?' now':''}</span> · `:''})()}${P0.k>=0&&!dn?stat(P0.shift):(i?(gpsWalkM(i)!==null&&!dn?'':'walk ~'+s.walk+' min'):(liveDay()&&nowMin()>=OPEN?(nowMin()<CLOSE?'open until '+fmt(CLOSE):'park closed'):'doors open '+fmt(OPEN)))}<span class="gw">${gwText(i,dn,P0.k>=0&&!dn)}</span></span></span>`;
-  doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');drawStrip();
+  // over the hill: when, and how long the line is (or the next line, at a stop without one). Down or closed says so instead
+  const lvn=i&&!dn?liveText(liveFor(i)):null,w=lineMin(i),nl=w||dn?0:STEPS.findIndex((x,k)=>k>i&&DONE[k]===undefined&&lineMin(k)),off=s.nofit||s.ended?s.badge:lvn&&lvn.c==='dn'?lvn.t:'';
+  const ln=dn?'':off?`<span class="ln late">${esc(off)}</span>`:w?`<span class="ln">~${w} min in line</span>`:s.type==='ex'&&s.badge?`<span class="ln nx">${esc(s.badge)}</span>`:nl>0?`<span class="ln nx">next line ~${lineMin(nl)} min</span>`:'';
+  drawStrip();nowB.innerHTML=`<span class="tx">${tm?`<span class="t">${tm}</span>`:''}${ln}</span>`;nowB.setAttribute('aria-label',`${String(s.short).replace(/<[^>]*>/g,'')}, ${[...nowB.firstChild.children].map(x=>x.textContent).join(', ')}. Show stop details`);
+  doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');
   const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
   {const x=liveFor(i),lv=liveText(x);if(lv){body+=`</div><div style="margin-top:4px"><span class="lv ${lv.c}">${lv.t}</span> ${liveToday()?'today':'now'}${s.type==='ex'&&lv.c==='ok'&&s.type!=='show'?` (standby; your ${esc(PACK.lineSkip.badge)} line is usually much shorter)`:''}`;const ns=nextShow(x);if(ns&&ns.length>1)body+=`<div style="font-size:14px;color:var(--soft)">Later shows: ${ns.slice(1,5).map(hm).join(', ')}</div>`}}
-  body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}</div><p>${s.desc}${showNote}</p>${i&&s.cue?`<p class="cue"><b>Look for</b> ${s.cue}</p>`:''}${foodLinks(i)}`;
+  body+=`</div><div class="meta" style="font-size:14px;color:var(--soft);margin-top:2px">${s.meta}${doorsText(i)}<span class="gw">${gwText(i,dn,!!s.meta)}</span></div><p>${s.desc}${showNote}</p>${i&&s.cue?`<p class="cue"><b>Look for</b> ${s.cue}</p>`:''}${foodLinks(i)}`;
   if(dn)body+=`<div class="adj"><span style="align-self:center">Finished <b>${fmt(DONE[i])}</b></span><button type="button" data-adj="-5">&minus;5 min</button><button type="button" data-adj="5">+5 min</button><button type="button" class="u" data-adj="undo">Undo</button></div>`;
   if(i===0&&ARR&&!ARR.car)body+='';
   else if(i===0)body+=`<div class="adj">${CAR?`<span style="align-self:center">Car saved ${hm(CAR.t)}</span><button type="button" data-adj="car">Update car spot</button><button type="button" class="u" data-adj="nocar">Forget car</button>`:`<button type="button" data-adj="car" style="background:#1a73e8;color:#fff;border-color:#1a73e8">Save my car spot (GPS)</button>`}</div>`;
@@ -6801,7 +6851,7 @@ function dayProgress(){let n=0,d=0;STEPS.forEach((s,k)=>{if(k>0){n++;if(DONE[k]!
 function ring(d,n){const r=9,c=2*Math.PI*r,f=n?d/n:0;return `<svg class="pring" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${r}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><circle cx="12" cy="12" r="${r}" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(c*f).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 12 12)"/></svg>`}
 function showToast(i){lastDone=i;NUDGE=null;document.getElementById('toastU').textContent='Undo';const pr=dayProgress(),half=pr.n>3&&pr.d===Math.ceil(pr.n/2);
   document.getElementById('toastT').innerHTML=`${ring(pr.d,pr.n)}<span><span class="tl"><b>${esc(STEPS[i].short)}</b> done${half?'. Halfway there!':''}</span><small>${pr.d} of ${pr.n} · ${fmt(DONE[i])}</small></span>`;
-  toast.classList.add('show');if(!REDUCED){doneB.classList.remove('cheer');void doneB.offsetWidth;doneB.classList.add('cheer')}
+  toast.classList.add('show');PUNCH=STOPS[i].id;
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),9000)}
 /* the end of the day: a recap once every stop is done (also from the plan card) */
 const recapEl=document.getElementById('recap');
@@ -6879,17 +6929,15 @@ doneB.onclick=()=>{if(DONE[S.step]===undefined)markDone(S.step);else info.classL
 function pick(i){const prevStep=S.step;S.step=Math.max(0,Math.min(STEPS.length-1,i));if(prevStep!==S.step){nowB.classList.remove('sw');void nowB.offsetWidth;nowB.classList.add('sw')}if(S.custom){S.custom=null;custEl.style.display='none'}render();focus(S.step);distText()}
 nowB.onclick=()=>{if(S.pre){document.getElementById('popX').click();closeLayers();exploring();glide(preFit);return}toast.classList.remove('show');pop.style.display='none';closeLayers();findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.toggle('open')};
 document.getElementById('infoX').onclick=()=>info.classList.remove('open');
-document.getElementById('next').onclick=()=>{exploring();pick(S.step===STEPS.length-1?0:S.step+1)};
-document.getElementById('prev').onclick=()=>{exploring();pick(S.step-1)};
 let closeLayers=()=>{};
-const tog=(id,key)=>{const b=document.getElementById(id);b.onclick=()=>{S[key]=!S[key];b.setAttribute('aria-pressed',S[key]);if(key==='all')focus(S.step);req()}};
+const tog=(id,key)=>{const b=document.getElementById(id);b.onclick=()=>{S[key]=!S[key];b.setAttribute('aria-pressed',S[key]);menuIcons();if(key==='all')focus(S.step);req()}};
 tog('lyFood','food');tog('lyShop','shop');tog('lyWc','wc');tog('lyStroll','stroll');tog('lyAll','all');
 {const lb=document.getElementById('lyLayers'),lp=document.getElementById('layersP');/* labels shrink to fit their button (Sergiy 2026-12-20: "Restrooms" did not fit with five buttons and large phone text) */
   const fitLy=()=>{for(const sp of lp.querySelectorAll('button span')){sp.style.fontSize='';const b=sp.parentElement,w=b.clientWidth-6;let f=parseFloat(getComputedStyle(sp).fontSize)||12;for(let i=0;i<8&&sp.scrollWidth>w&&f>10;i++){f-=0.5;sp.style.fontSize=f+'px'}}};
   addEventListener('resize',()=>{if(!lp.hidden)fitLy()});
   const set=on=>{lp.hidden=!on;if(on)fitLy();lb.setAttribute('aria-expanded',on);lb.setAttribute('aria-pressed',on||S.food||S.shop);
   if(on){findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')}
-  document.documentElement.style.setProperty('--lyH',on?lp.offsetHeight+8+'px':'0px')};closeLayers=()=>set(false);
+  document.documentElement.style.setProperty('--lyH',on?lp.offsetHeight+'px':'0px');document.documentElement.classList.toggle('lyon',on)};closeLayers=()=>set(false);
   lb.onclick=()=>set(lp.hidden);swipeAway(lp,{dir:'down',onClose:()=>set(false)});document.getElementById('mapwrap').addEventListener('pointerdown',e=>{if(!lp.hidden&&!e.target.closest('#layersP,#lyLayers'))set(false)},true)}
 document.getElementById('tilt').onclick=e=>{cam.t=cam.t>0.05?0:0.85;e.currentTarget.textContent=cam.t>0.05?'2D':'3D';req()};
 const compB=document.getElementById('compass');function comp(){document.getElementById('cn').style.transform=`rotate(${cam.a}rad)`}comp();
@@ -6941,7 +6989,7 @@ const GW={key:'',m:null};
 function gpsWalkM(i){if(i&&i===S.step&&hereKey())return 0;if(!S.gps||!i||!inPark(S.gps.x,S.gps.y)||!STOPS[i])return null;const key=i+':'+Math.round(S.gps.x/6)+':'+Math.round(S.gps.y/6);
   if(GW.key!==key){GW.key=key;try{const r=walkRoute([S.gps.x,S.gps.y],STOPS[i].xy);GW.m=r&&Number.isFinite(r.m)?r.m:null}catch(e){GW.m=null}}return GW.m}
 function gwText(i,dn,after){const m=dn?null:gpsWalkM(i);if(m===null)return '';return `${after?' · ':''}${m<25?'you\'re here':'walk ~'+Math.max(1,Math.ceil(m/65))+' min from you'}`}
-function distText(){const g=nowB.querySelector('.gw');if(!g)return;const i=S.step,P0=proj(),dn=DONE[i]!==undefined;const t=gwText(i,dn,P0.k>=0&&!dn);if(g.textContent!==t)g.textContent=t}
+function distText(){const g=info.querySelector('.gw');if(!g||S.pre)return;const i=S.step,t=gwText(i,DONE[i]!==undefined,!!STEPS[i].meta);if(g.textContent!==t)g.textContent=t}
 // INAPP: running inside the mobile app shell (Capacitor), not a browser tab.
 const INAPP=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 /* Find me (Sergiy 2026-12-19): one tap takes the map to you once; after that the map follows you as you walk. Moving the

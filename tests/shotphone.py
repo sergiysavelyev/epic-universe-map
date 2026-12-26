@@ -20,7 +20,7 @@ async def main():
             await pg.wait_for_timeout(1300);await pg.screenshot(path=f'ph_{scheme}13.png')
             # zoom on the lake to inspect water
             await pg.evaluate("()=>{const m=__map;m.cam.x=430;m.cam.y=530;m.cam.s=4.5;m.req()}");await pg.wait_for_timeout(900);await pg.screenshot(path=f'ph_{scheme}_water.png')
-            bar=await pg.evaluate("(()=>{const r=document.querySelector('#now .l2').getBoundingClientRect(),d=document.querySelector('#done').getBoundingClientRect(),c=document.querySelector('.layers').getBoundingClientRect(),k=document.querySelector('.ctl').getBoundingClientRect();return {l2right:r.right,doneLeft:d.left,chipsRight:c.right,ctlLeft:k.left,chipsH:c.height}})()")
+            bar=await pg.evaluate("(()=>{const r=document.querySelector('#now .t').getBoundingClientRect(),d=document.querySelector('#done').getBoundingClientRect(),c=document.querySelector('.layers').getBoundingClientRect(),k=document.querySelector('.ctl').getBoundingClientRect();return {l2right:r.right,doneLeft:d.left,chipsRight:c.right,ctlLeft:k.left,chipsH:c.height}})()")
             print(scheme,bar,errs[:3])
             await pg.close()
         await b.close()

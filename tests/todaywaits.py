@@ -35,9 +35,9 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
         fut=await run(b,'2026-12-19');tod=await run(b,'2026-12-13')
-        check('30m wait now' in fut['bar'],'another day: the bar says the wait is now')
+        check('min in line' in fut['bar'] and 'now' not in fut['bar'],'another day: the ticket shows the expected line, not a wait now')
         check('30 min posted wait today' in fut['card'],'another day: the card labels the wait as today\'s')
-        check('30m wait' in tod['bar'] and 'now' not in tod['bar'].split('wait')[1][:4] and '30 min posted wait now' in tod['card'],'visit day: waits as before')
+        check('min in line' in tod['bar'] and '30 min posted wait now' in tod['card'],'visit day: the expected line on the ticket, the posted wait on the card')
         check(not fut['errs'] and not tod['errs'],'no page errors')
         await b.close()
     print('ALL PASS' if ok else 'SOME FAILED')

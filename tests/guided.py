@@ -94,7 +94,7 @@ async def main():
             await pg.screenshot(path=f'guided_home_{w}.png')
             # the arrival card no longer says "doors open" once the park is open
             await pg.click('#hVis .tlh [data-open]');await pg.wait_for_timeout(1500);await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(500)
-            card=await pg.inner_text('#now')
+            card=await pg.evaluate("document.getElementById('infoBody').textContent")
             check('doors open' not in card and 'open until' in card,f'late arrival card: {card[:80]!r}')
             # removing the visit: the note sits above Add a visit too
             await pg.go_back();await pg.wait_for_timeout(600)
