@@ -77,3 +77,11 @@ Tracks below ground (`trenches` in `model.json`): `line` (`[x, y, floor height]`
 Big ball (`sphere` in a building's `special`, first used by EPCOT; the outline comes from OSM, the pattern is plain facets): a ball of raised triangles standing on legs, with the space under it open.
 
 Guideways (`beams` in `model.json`): draws mapped rail lines as a raised beam on pillars, such as a monorail. The lines are OSM ways; height and pillar spacing are estimates.
+
+Raised blocks and roofs (`masses` in a building's `special`): `ring` (map points on the building's own outline), `top` (height of its walls), `base` (where they start, the building's height when not given), `style` `flat` or `hipped` with `pitch`, `rise` and `eaves`, `crenels`, and the colours. The build stops if a block leaves the outline, so take its points from `footprints.json` instead of guessing a box and an angle.
+
+Other parts of an outline: `fins` (`w`, `h`, `color`) draws the parts narrower than `w` metres as free-standing walls; `low` (`ring`, `h`) keeps a part as a low base under a set piece. `rows` in a `canopy` puts posts along both long sides, for a narrow canopy that the 6 m grid of posts misses.
+
+Fronts and roofs in `props.json` that belong to a building must stand on one of its mapped walls: take `at` and `face` from the wall. `python3 tests/placement.py parks/<id>` finds pieces that hang over, sit crooked or run into each other.
+
+Cable cars (`cables` in `movers.json`): `mover` (the id whose line and heights the rope follows), `grip` (height of the rope above the cabin's floor level), `towers` (map points, OSM `aerialway=pylon`) and colours. Rope and cabins use the same line and heights, so give every cabin of one line the same `heights`; more points in `z` make the rope sag between its towers. Heights and tower shape are estimates.

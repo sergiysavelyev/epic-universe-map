@@ -1396,6 +1396,26 @@ def full_roof(M, ring, h, a, pal):
         M.face([(*A, h + 0.02), (*Bp, h + 0.02), (*Bp, h - 0.32), (*A, h - 0.32)], mul(tc, 0.9), (Bp[1] - A[1], A[0] - Bp[0], 0))
     return True
 
+def masses(M, ring, holes, h, pal, sp, name):
+    """Raised blocks and roofs of one building (pack special `masses`): the tall box behind a low front, a hipped roof over one wing.
+    ring = map points, which must lie on the building's own OSM outline, so a block can't stick out or sit crooked; top = height of its walls;
+    base = where they start (default: the building's height); style flat or hipped (pitch, rise, eaves = overhang in metres); crenels."""
+    from shapely.geometry import Polygon
+    foot = Polygon(ring, holes).buffer(0.05)
+    for i, q in enumerate(sp['masses']):
+        r = ccw([B(*v) for v in q['ring']])
+        if not foot.contains(Polygon(r)): raise SystemExit(f'model.json special {name!r}: mass {i} leaves its OSM footprint')
+        z0, z1 = q.get('base', h - 0.05), q['top']; p = dict(pal, wall=q.get('wall', pal['wall']), roof=q.get('roof', pal['roof']), trim=q.get('trim', pal['trim']), roofPitch=q.get('pitch', .5), roofRise=q.get('rise', 3))
+        if z1 > z0 + .1:
+            wc = hexc(p['wall']); rows = wall_rows(z0, z1, wc, wc, hexc(p['trim']), {}, [], False)
+            for A, Bp in zip(r, r[1:] + r[:1]): wall(M, A, Bp, z0, z1, [], rows)
+        if q.get('crenels'):
+            for A, Bp in zip(r, r[1:] + r[:1]):
+                if math.dist(A, Bp) > 2: merlons(M, A, Bp, z1, hexc(p['trim']))
+        e = q.get('eaves', 0); o = shrink(r, -e)[0] if e else r
+        if e: M.face([(x, y, z1 - .3) for x, y in o], mul(hexc(p['trim']), .6), (0, 0, -1))   # underside of the overhang
+        roof(M, o, z1, q.get('style', 'flat'), area(o), p, 1.0)
+
 def rough(x, y, k, seed=0):
     """Repeatable smooth noise in -1..1 (sums of sines), k = size of its features in metres."""
     a = x / k * 6.283 + seed * 1.7; b = y / k * 6.283 + seed * 2.9
@@ -1677,6 +1697,32 @@ def beams(b):
             k += b['gap']
     M.finish('R_beam', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
 
+def cables(cs):
+    """Cable cars (pack movers.json `cables`): the rope follows the very line and heights the cabins run on, grip metres above their floor
+    level, and its towers stand at the mapped pylons. The line is rounded like in src/core/movers.js."""
+    M = Mesh()
+    for c in cs['cables']:
+        m = next(q for q in cs['movers'] if q['id'] == c['mover']); k = m['heights']['z']; at = m['heights']['at']; p = [tuple(q) for q in m['line']]; n = len(p)
+        def high(q):
+            d = math.dist(q, at)
+            for (d0, z0), (d1, z1) in zip(k, k[1:]):
+                if d <= d1: return z0 + (z1 - z0) * max(0, d - d0) / max(1e-6, d1 - d0)
+            return k[-1][1]
+        for _ in range(2): p = [w for i in range(len(p)) for a, b in [(p[i], p[(i + 1) % len(p)])] for w in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))]
+        col = hexc(c['color']); tc = hexc(c['tower']); g_ = c['grip']; end = m.get('fade')
+        for a, b in zip(p, p[1:] + p[:1]):
+            L = math.dist(a, b); far = max(math.dist(q, at) for q in c['towers'])
+            if L < .01 or (end and math.dist(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), end[:2]) < 2.6): continue   # the rope is not drawn across the end, where the line leaves the map
+            s_ = max(1, round(L / 9)); q = [(a[0] + (b[0] - a[0]) * i / s_, a[1] + (b[1] - a[1]) * i / s_) for i in range(s_ + 1)]
+            for u, v in zip(q, q[1:]): limb(M, (*B(*u), high(u) + g_), (*B(*v), high(v) + g_), .075, .075, col, 3)
+        for i, t in enumerate(c['towers']):
+            o = c['towers'][i - 1] if i else at; x, y = B(*t); x0, y0 = B(*o); an = math.atan2(y - y0, x - x0); z = high(t) + g_ - .3; w = m['pair']; nx, ny = -math.sin(an), math.cos(an)
+            box(M, x, y, .9, .9, 0, .35, mul(tc, .8), an); limb(M, (x, y, .3), (x, y, z - .1), .62, .42, tc, 10)
+            box(M, x, y, .3, w + .25, z - .55, z - .1, tc, an)   # cross arm
+            for sg in (-1, 1): box(M, x + nx * w * sg, y + ny * w * sg, min(1.9, z / 5), .16, z - .12, z + .2, mul(tc, .72), an)   # rollers under the rope
+            box(M, x, y, .24, .9, z - .1, z + 1.1, mul(tc, .92), an)
+    M.finish('R_cable', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
+
 def props():
     """Pack props: set pieces at an entrance or beside a walk. at = map x, y; face = the way the front looks (map directions)."""
     M = Mesh()
@@ -1753,6 +1799,20 @@ def building(idx, f, ghost):
         pavilion(M, ring, h, SP[name]['pavilion'], pal)
     else:
         fr = SP.get(name, {}).get('front'); body = ring
+        fin = SP.get(name, {}).get('fins')
+        if fin:   # parts of the outline narrower than fins.w are free-standing walls fins.h high, not rooms with a roof
+            from shapely.geometry import Polygon
+            g_ = Polygon(ring).buffer(0); wide = g_.buffer(-fin['w'] / 2, join_style='mitre').buffer(fin['w'] / 2, join_style='mitre').intersection(g_)
+            wide = max(getattr(wide, 'geoms', [wide]), key=lambda q: q.area); ring = body = ccw([tuple(q) for q in wide.simplify(.05).exterior.coords[:-1]]); fw = hexc(fin.get('color', pal['wall'])); fr2 = wall_rows(0, fin['h'], fw, fw, hexc(pal['trim']), {}, [], False)
+            for t_ in getattr(g_.difference(wide.buffer(.02)), 'geoms', [g_.difference(wide.buffer(.02))]):
+                if t_.is_empty or t_.area < 1: continue
+                fr_ = ccw([tuple(q) for q in t_.simplify(.05).exterior.coords[:-1]]); [wall(M, u_, v_, 0, fin['h'], [], fr2) for u_, v_ in zip(fr_, fr_[1:] + fr_[:1])]; M.face([(x, y, fin['h']) for x, y in fr_], hexc(pal['trim']), (0, 0, 1))
+        for q in SP.get(name, {}).get('low', []):   # a part of the outline (map points) that stays a low base h high, under a set piece
+            from shapely.geometry import Polygon
+            lo_ = Polygon([B(*v) for v in q['ring']]); g_ = Polygon(ring).buffer(0); rest = g_.difference(lo_.buffer(.02)); rest = max(getattr(rest, 'geoms', [rest]), key=lambda v: v.area); lo_ = lo_.intersection(g_)
+            ring = body = ccw([tuple(v) for v in rest.simplify(.03).exterior.coords[:-1]]); r_ = ccw([tuple(v) for v in lo_.exterior.coords[:-1]]); c_ = hexc(pal['base'])
+            for u_, v_ in zip(r_, r_[1:] + r_[:1]): wall(M, u_, v_, 0, q['h'], [], [(0, q['h'], c_)])
+            M.face([(x, y, q['h']) for x, y in r_], hexc(pal['trim']), (0, 0, 1))
         if fr and fr.get('top'): body, top_at = set_back(M, ring, h, fr, pal, idx)   # the themed front is lower than the show box behind it
         else: prism_walls(M, ring, 0.0, h, pal, show, seed=no + 1, front=(B(*fr['near']), fr['r'], fr.get('crenels', False)) if fr else None)
         style = pal.get('roofStyle', 'flat')
@@ -1760,6 +1820,7 @@ def building(idx, f, ghost):
         rp = dict(pal, roof=pal['showRoof'], wall=pal.get('showWall', pal['wall'])) if (show and pal.get('showRoof')) else pal
         roof(M, body, h, style, a, rp, conv)
     sp = SP.get(name, {})
+    if sp.get('masses'): masses(M, ring, holes, h, pal, sp, name)
     def spot(q, what):
         x, y = B(q[0], q[1])
         if not inside(x, y, ring) or any(inside(x, y, hl) for hl in holes): raise SystemExit(f'model.json special {name!r} {what} at {q[:2]} is outside its OSM footprint')
@@ -2398,6 +2459,10 @@ if LN['RL']:
     M.finish('R_rails', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
 
 if MODEL.get('beams'): beams(MODEL['beams'])
+CW_ = source(PARK, 'movers.json')
+if os.path.exists(CW_):
+    CW_ = json.load(open(CW_, encoding='utf-8'))
+    if CW_.get('cables'): cables(CW_)
 
 # ---------- ride canopies (OSM building=roof) and the carousel dome
 for f in F:
@@ -2459,6 +2524,11 @@ for f in F:
             if inside(gx, gy, p) and min(seg_dist((gx, gy), p[i], p[(i + 1) % n]) for i in range(n)) > 0.8: posts.append((gx, gy))
             gy += 6.0
         gx += 6.0
+    if cn.get('rows'):   # a long narrow canopy: posts along both long sides, rows = metres between them
+        from shapely.geometry import Polygon, Point
+        g_ = Polygon(p).buffer(0); r_ = list(g_.minimum_rotated_rectangle.exterior.coords)[:4]; k_ = 0 if math.dist(r_[0], r_[1]) >= math.dist(r_[1], r_[2]) else 1; r_ = r_[k_:] + r_[:k_]
+        L_, W_ = math.dist(r_[0], r_[1]), math.dist(r_[1], r_[2]); m_ = max(1, round((L_ - 1.6) / cn['rows'])); e_ = min(.8, W_ / 4); P_ = lambda u, v: (r_[0][0] + (r_[1][0] - r_[0][0]) * u / L_ + (r_[3][0] - r_[0][0]) * v / W_, r_[0][1] + (r_[1][1] - r_[0][1]) * u / L_ + (r_[3][1] - r_[0][1]) * v / W_)
+        posts = [q for i in range(m_ + 1) for v in (e_, W_ - e_) for q in [P_(.8 + (L_ - 1.6) * i / m_, v)] if g_.contains(Point(q))]
     if not posts: posts = [(cx, cy)]
     for (x, y) in posts:
         s = cn.get('postW', 0.24) / 2; sq = [(x - s, y - s), (x + s, y - s), (x + s, y + s), (x - s, y + s)]
