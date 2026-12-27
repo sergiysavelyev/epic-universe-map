@@ -110,6 +110,8 @@ const P = {
   // a flag on a pole
   landmark: '<path d="M14 44V5"/><path d="M14 7c5-3 9 3 14 0s9-3 12-1v15c-3-2-7-2-12 1s-9-3-14 0"/><path d="M6 44c2-4 5-6 8-6s6 2 8 6z"/>',
   // a gondola on its cable
+  // a monorail from the front, astride its beam
+  monorail: '<path d="M17 5h14a7 7 0 0 1 7 7.500l-1.500 15.500a4 4 0 0 1-4 3.500H15.500a4 4 0 0 1-4-3.500L10 12.500A7 7 0 0 1 17 5z"/><path d="M14.500 11.500h19l-.8 8.500H15.300zM24 11.500V20"/><circle cx="16.800" cy="25.800" r="1.500"/><circle cx="31.200" cy="25.800" r="1.500"/><path d="M19 31.500v4.500h-3M29 31.500v4.500h3M20.500 36h7v8h-7zM5 44h38"/>',
   cablecar: '<path d="M3 9.5 45 5.500M24 7.500v8"/><path d="M17.500 15.500h13a4 4 0 0 1 4 3.600L36 36a4 4 0 0 1-4 4.500H16a4 4 0 0 1-4-4.500l1.500-16.900a4 4 0 0 1 4-3.600z"/><path d="M13 29.500h22M24 20v9.500M17 20h14M19 40.500V44h10v-3.500"/>',
   // a bus from the front
   bus: '<path d="M12 6h24a4 4 0 0 1 4 4v26a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a4 4 0 0 1 4-4z"/><path d="M8 27h32M13 15h22v12H13zM19 10.500h10M8 16H4.500v6M40 16h3.500v6"/><circle cx="14" cy="32.500" r="1.800"/><circle cx="34" cy="32.500" r="1.800"/><path d="M12 38v4.500h5V38M31 38v4.500h5V38"/>',

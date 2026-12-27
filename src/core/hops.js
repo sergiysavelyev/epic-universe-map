@@ -25,9 +25,9 @@ const PARKHOP = (function () {
     return l.options.map(o => {
       const shut = (o.closed || []).find(c => c.from <= date && date <= c.to) || null, md = back ? o.modes.slice().reverse() : o.modes;
       const L = ((data.lines || {})[l.parks.join('|') + '|' + o.id]) || null, pick = v => Array.isArray(v) && v.length > 1 ? v[back ? 1 : 0] : null;
-      let line = null, m = null;
+      const min = (back && o.minBack) || o.min; let line = null, m = null;
       if (L) { line = pick(L.line) || (back ? L.line[0].slice().reverse() : L.line[0]); m = pick(L.m) || [].concat(L.m)[0]; }
-      return { id: o.id, label: o.label, icon: o.icon, from: md[0], to: md[1], min: o.min.slice(), mins: up((o.min[0] + o.min[1]) / 2, 5), hint: fill(o.hint || ''),
+      return { id: o.id, label: o.label, icon: o.icon, from: md[0], to: md[1], min: min.slice(), mins: up((min[0] + min[1]) / 2, 5), hint: fill(o.hint || ''),
         steps: ((back && o.stepsBack) || o.steps || []).map(fill), storm: !!o.storm, car: !!o.car, opens: toMin(o.from), shut: shut ? { why: shut.why || '', to: shut.to } : null,
         line, m, stops: ((o.osm && o.osm.stops) || []).map(s => ({ name: s[0], at: [s[1], s[2]] })) };
     });

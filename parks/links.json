@@ -1,5 +1,5 @@
 {
-  "_about": "How guests get from one park to another on the same day (park hopping), over the resorts' own transport. One entry per pair of parks. Each option names the arrival mode (park.json arrival.modes) that stands for its stop in each park, so the walk to the stop and from the stop to the gate come from that park's own map. min = usual minutes from the stop in the first park to the entrance of the next one, with the usual wait: estimates from guide sites, always shown with ~. from = when it starts running. closed = dates it doesn't run. storm: true = stops for lightning. steps = what to do, {a} and {b} are the parks, {m} the distance (from links-lines.json). osm = what tools/osm-extract/links.py draws the route from (links-lines.json); an option without it has no route picture. Nothing here is a timetable: neither resort publishes one.",
+  "_about": "How guests get from one park to another on the same day (park hopping), over the resorts' own transport. One entry per pair of parks. Each option names the arrival mode (park.json arrival.modes) that stands for its stop in each park, so the walk to the stop and from the stop to the gate come from that park's own map. min = usual minutes from the stop in the first park to the entrance of the next one, with the usual wait: estimates from guide sites, always shown with ~. minBack = the same for the way back, when it differs. from = when it starts running. closed = dates it doesn't run. storm: true = stops for lightning. steps = what to do, {a} and {b} are the parks, {m} the distance (from links-lines.json). osm = what tools/osm-extract/links.py draws the route from (links-lines.json); an option without it has no route picture. Nothing here is a timetable: neither resort publishes one.",
   "checked": "2026-12-27",
   "sources": [
     "https://www.themeparkcompass.com/routes/hollywood-studios-to-epcot/",
@@ -11,6 +11,9 @@
     "https://disneyworld.disney.go.com/en-gb/faq/directions-parking/parking-multiple-parks/",
     "https://supapark.com/blog/park-hopper-time-disney-world-when-you-can-hop",
     "https://www.wdwmagic.com/transportation/walt-disney-world-gondola-system/news/19sep2025-disney-skyliner-refurbishment-announced-for-january-2027.htm",
+    "https://touringplans.com/walt-disney-world/walt-disney-world-monorail-system-faq",
+    "https://www.disneyfoodblog.com/walt-disney-world-resort-transportation/",
+    "https://plandisney.disney.go.com/question/long-magic-kingdom-epcot-easiest-645748/",
     "https://theunofficialguides.com/2026/01/15/unofficial-guide-to-epic-universe-transportation/",
     "https://www.planuniversal.com/epic-universe/epic-universe-faq/how-to-get-to-epic-universe-from-universal-studios/",
     "https://www.universalorlando.com/web/en/us/plan-your-visit/hours-information/directions-and-parking",
@@ -69,6 +72,47 @@
         { "id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [30, 45], "car": true,
           "hint": "Your own car, park again at the next park",
           "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and go through security again"] }
+      ]
+    },
+    {
+      "parks": ["epcot", "magic-kingdom"],
+      "options": [
+        { "id": "monorail", "label": "Monorail", "icon": "monorail", "modes": ["monorail", "monorail"], "min": [30, 45],
+          "hint": "Free, with a change at the Ticket Center",
+          "steps": ["Board at {a}", "Change at the Ticket Center to the Express line", "Get off at {b}, the next stop"],
+          "stepsBack": ["Board the Express line to the Ticket Center. The ferry works too", "Change there to the EPCOT line", "Get off at {b}, by the main gate"],
+          "osm": { "ways": [1584671087, 291431131, 880022908, 1584671086, 880022919, 292037268, 880022913, 880022917, 880022912], "waysBack": [292037267, 1534037628, 880022909, 880022914, 880022915, 880022910, 1584671086, 117446424, 195127579, 195127581, 195127576, 195127577, 195127578, 195127585, 195127582, 195127583, 195127584, 200764379], "stops": [["Ticket Center", 28.40575, -81.57951]] } },
+        { "id": "bus", "label": "Disney bus", "icon": "bus", "modes": ["bus", "bus"], "min": [30, 45], "from": "10:00 AM",
+          "hint": "Mostly when the monorail isn't running: check the sign at the bus stops",
+          "steps": ["Find the {b} sign at the bus stops", "Ride to the {b} bus stops"] },
+        { "id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [45, 60], "minBack": [30, 45], "car": true,
+          "hint": "Your own car. Magic Kingdom parking is across the lagoon, with a ferry or monorail to the gate",
+          "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and go through security at the Ticket Center", "Ferry or monorail to the gate"],
+          "stepsBack": ["Ferry or monorail to the Ticket Center, then your car", "Follow the resort signs to {b}", "Park and go through security again"] }
+      ]
+    },
+    {
+      "parks": ["hollywood-studios", "magic-kingdom"],
+      "options": [
+        { "id": "bus", "label": "Disney bus", "icon": "bus", "modes": ["bus", "bus"], "min": [30, 45], "from": "10:00 AM",
+          "hint": "Free, about every 20 min. Stops close to the Magic Kingdom gate",
+          "steps": ["Find the {b} sign at the bus stops", "Ride to the {b} bus stops"] },
+        { "id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [45, 60], "minBack": [30, 45], "car": true,
+          "hint": "Your own car. Magic Kingdom parking is across the lagoon, with a ferry or monorail to the gate",
+          "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and go through security at the Ticket Center", "Ferry or monorail to the gate"],
+          "stepsBack": ["Ferry or monorail to the Ticket Center, then your car", "Follow the resort signs to {b}", "Park and go through security again"] }
+      ]
+    },
+    {
+      "parks": ["animal-kingdom", "magic-kingdom"],
+      "options": [
+        { "id": "bus", "label": "Disney bus", "icon": "bus", "modes": ["bus", "bus"], "min": [30, 45], "from": "10:00 AM",
+          "hint": "Free, about every 20 min. Stops close to the Magic Kingdom gate",
+          "steps": ["Find the {b} sign at the bus stops", "Ride to the {b} bus stops"] },
+        { "id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [45, 60], "minBack": [30, 45], "car": true,
+          "hint": "Your own car. Magic Kingdom parking is across the lagoon, with a ferry or monorail to the gate",
+          "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and go through security at the Ticket Center", "Ferry or monorail to the gate"],
+          "stepsBack": ["Ferry or monorail to the Ticket Center, then your car", "Follow the resort signs to {b}", "Park and go through security again"] }
       ]
     },
     {

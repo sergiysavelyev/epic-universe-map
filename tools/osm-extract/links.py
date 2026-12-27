@@ -3,7 +3,7 @@
   python3 tools/osm-extract/links.py area1.osm [area2.osm ...]
 
 Reads parks/links.json and, for every option with an "osm" entry, writes its line to parks/links-lines.json:
-  ways      = OSM ways joined end to end (a cable car, a boat)
+  ways      = OSM ways joined end to end (a cable car, a boat); waysBack = those of the way back, when it runs on another track
   relations = [there, back] bus route relations; the file also has to hold those relations with their ways
   walk      = [from, to] points; the shortest way between them on mapped footways and paths
 Water of the area is added for the little route picture. Nothing is drawn that OpenStreetMap doesn't have.
@@ -75,7 +75,7 @@ for ln in data['links']:
         w = o.get('osm')
         if not w: continue
         key = '%s|%s|%s' % (a, b, o['id'])
-        if 'ways' in w: L = [join(w['ways'])]
+        if 'ways' in w: L = [join(w[k]) for k in ('ways', 'waysBack') if k in w]
         elif 'relations' in w: L = [join([r for t, r, role in rels[str(i)][0] if t == 'way' and not (role or '').startswith('platform')]) for i in w['relations']]
         else: L = [walk(*w['walk'])]
         out[key] = {'m': [round(length(l)) for l in L], 'line': [pack(simplify(l, 6 if len(L) == 1 else 15)) for l in L]}
@@ -100,5 +100,12 @@ for ms, t in rels.values():
             if k is None: break
             s = rest.pop(k); c += (s if s[0] == c[-1] else s[::-1])[1:]
         if c[0] == c[-1]: water.append(pack(simplify([nodes[n] for n in c if n in nodes], 12)))
-json.dump({'_about': 'Made by tools/osm-extract/links.py from OpenStreetMap (© OpenStreetMap contributors, ODbL). Don\'t edit by hand. Points are [latitude, longitude]; m = metres; two lines = there and back.', 'lines': out, 'water': [w for w in water if len(w) > 3]}, open(os.path.join(ROOT, 'parks', 'links-lines.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+def beside(l):
+    """Big enough and close enough to a drawn route to help the picture."""
+    k = KY * math.cos(math.radians(l[0][0])); size = abs(sum((p[1] - l[0][1]) * k * (q[0] - l[0][0]) * KY - (q[1] - l[0][1]) * k * (p[0] - l[0][0]) * KY for p, q in zip(l, l[1:]))) / 2
+    if size < 6000: return False
+    near = min(dist(p, q) for p in l for o in out.values() for r in o['line'] for q in r)
+    return near < 400 or size > 60000 and near < 900
+water = [w for w in water if len(w) > 3 and beside(w)]
+json.dump({'_about': 'Made by tools/osm-extract/links.py from OpenStreetMap (© OpenStreetMap contributors, ODbL). Don\'t edit by hand. Points are [latitude, longitude]; m = metres; two lines = there and back.', 'lines': out, 'water': water}, open(os.path.join(ROOT, 'parks', 'links-lines.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('water', len(water))

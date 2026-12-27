@@ -2438,10 +2438,10 @@ props()
 
 # ---------- ground opened over a ride track that runs below it (pack trenches)
 def trench_frames(t):
-    """Left and right edge of an open trench along its mapped line: [(left, right, floor height)] in map x, y, a step every 2 m or less."""
+    """Left and right edge of an open trench along its mapped line: [(left, right, floor height)] in map x, y, a step every 2 m or less (step: metres)."""
     ln = [t['line'][0]]
     for p, q in zip(t['line'], t['line'][1:]):
-        n = max(1, math.ceil(math.dist(p[:2], q[:2]) / 2)); ln += [[p[i] + (q[i] - p[i]) * k / n for i in range(3)] for k in range(1, n + 1)]
+        n = max(1, math.ceil(math.dist(p[:2], q[:2]) / t.get('step', 2))); ln += [[p[i] + (q[i] - p[i]) * k / n for i in range(3)] for k in range(1, n + 1)]
     out = []; hw = t['half']
     for i, p in enumerate(ln):
         a, b = ln[max(0, i - 1)], ln[min(len(ln) - 1, i + 1)]; L_ = math.dist(a[:2], b[:2]) or 1; n = (-(b[1] - a[1]) / L_, (b[0] - a[0]) / L_)

@@ -8,8 +8,8 @@ const H = require('../src/core/hops.js'), I = require('../src/core/icons.js');
 const read = f => JSON.parse(readFileSync(new URL('../parks/' + f, import.meta.url), 'utf8'));
 const data = Object.assign(read('links.json'), read('links-lines.json'));
 const parks = readdirSync(new URL('../parks/', import.meta.url)).filter(p => existsSync(new URL(`../parks/${p}/park.json`, import.meta.url)));
-const EP = 'epcot', HS = 'hollywood-studios', AK = 'animal-kingdom', EU = 'epic-universe', US = 'universal-studios-florida', D = '2026-12-30';
-const hours = p => ({ [EP]: { open: 540, close: 1260 }, [HS]: { open: 540, close: 1260 }, [AK]: { open: 480, close: 1080 }, [EU]: { open: 600, close: 1320 }, [US]: { open: 540, close: 1320 } }[p]);
+const EP = 'epcot', HS = 'hollywood-studios', AK = 'animal-kingdom', EU = 'epic-universe', US = 'universal-studios-florida', MK = 'magic-kingdom', D = '2026-12-30';
+const hours = p => ({ [EP]: { open: 540, close: 1260 }, [HS]: { open: 540, close: 1260 }, [AK]: { open: 480, close: 1080 }, [MK]: { open: 540, close: 1380 }, [EU]: { open: 600, close: 1320 }, [US]: { open: 540, close: 1320 } }[p]);
 const day = (ps, saved, x) => H.day(Object.assign({ data, saved, date: D, parks: ps, hours, names: { [EP]: 'EPCOT', [HS]: 'Hollywood Studios' } }, x));
 
 test('links name real parks of one group, real arrival modes and drawn icons', () => {
@@ -27,6 +27,13 @@ test('options turn around for the way back', () => {
   assert.deepEqual(o[0].line[0], b[0].line[b[0].line.length - 1]); assert.equal(o[0].mins, 25);
   const u = H.options(data, US, EU, D)[0]; assert.match(u.steps[0], /CityWalk/);
   for (const x of o.concat(b)) assert.doesNotMatch(x.steps.join() + x.hint, /\{[ab]\}/);
+});
+test('Magic Kingdom: monorail to EPCOT on its own track each way, bus to the others, longer by car on the way in', () => {
+  const nm = { [EP]: 'EPCOT', [MK]: 'Magic Kingdom' }, a = H.options(data, EP, MK, D, nm), b = H.options(data, MK, EP, D, nm);
+  assert.deepEqual(a.map(o => o.id), ['monorail', 'bus', 'drive']); assert.notDeepEqual(a[0].line, b[0].line.slice().reverse()); assert.ok(a[0].m > 5000 && b[0].m > 5000);
+  assert.match(b[0].steps[0], /Ticket Center/); assert.match(a[0].steps[2], /Magic Kingdom/); assert.equal(a[2].mins, 55); assert.equal(b[2].mins, 40); assert.deepEqual(b[2].min, [30, 45]);
+  for (const p of [HS, AK]) assert.deepEqual(H.options(data, MK, p, D, {}).map(o => o.id), ['bus', 'drive']);
+  const d = day([MK, AK, EP]); assert.equal(d.hops.length, 2); assert.ok(d.hops.every(h => h.leave < h.arrive));
 });
 test('a way that is closed that day is not picked', () => {
   const d = H.day({ data, date: '2027-01-26', parks: [EP, HS], hours, saved: H.setGo(null, '2027-01-26', EP, HS, { by: 'skyliner' }) });
