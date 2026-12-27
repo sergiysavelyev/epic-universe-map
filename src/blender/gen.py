@@ -658,6 +658,13 @@ def bush(M, x, y, z, r, c, seg=8, rings=5):
             elif j == rings - 1: q = q[:3]
             M.face(q, mul(c, (0.62 + 0.45 * (j + 1) / rings) * (1.0 if k % 2 else 0.93)), None)
 
+def clump(M, x, y, z, r, c, seg=5, turn=0.0):
+    """Leafy lump seen from above: the cheap shape for low planting (no underside)."""
+    P = lambda k, q, h: (x + r * q * math.cos(turn + 2 * math.pi * k / seg), y + r * q * math.sin(turn + 2 * math.pi * k / seg), z + r * h)
+    for k in range(seg):
+        n = (math.cos(turn + 2 * math.pi * (k + .5) / seg), math.sin(turn + 2 * math.pi * (k + .5) / seg)); t = 1.0 if k % 2 else .92
+        M.face([P(k, 1, 0), P(k + 1, 1, 0), P(k + 1, .74, .72), P(k, .74, .72)], mul(c, .82 * t), (*n, .4)); M.face([P(k, .74, .72), P(k + 1, .74, .72), (x, y, z + r * 1.05)], mul(c, 1.08 * t), (0, 0, 1))
+
 def hiproof(M, c, u, hl, hw, z, rise, col):
     """Small hipped roof over a rectangle (centre c, long axis u, half length/width)."""
     (cx, cy), (ux, uy) = c, u; vx, vy = -uy, ux; rl = max(0.0, hl - hw)
@@ -1264,6 +1271,7 @@ def part(M, q):
         x, y, w, z0, z1 = a[:5]
         if g(6, None): M.face([(x - w / 2, y, z0), (x + w / 2, y, z0), (x + w / 2, y, z1), (x - w / 2, y, z1)], c(a[6]), (0, -1, 0)); w *= .84; z0 += .08 * (z1 - z0); z1 -= .08 * (z1 - z0); y -= .04
         M.face([(x - w / 2, y, z0), (x + w / 2, y, z0), (x + w / 2, y, z1), (x - w / 2, y, z1)], c(a[5]), (0, -1, 0))
+    elif k == 'door' and not isinstance(g(5, True), bool): raise SystemExit('a door in props.json has its height where "round" (true or false) belongs: %s' % q)
     elif k == 'door': doorway(M, a[0], a[1], (0, -1), a[2], a[3], c(a[4]), hexc('#231f20'), g(6, .05), g(5, True))     # x, y, width, height, frame, round, bottom
     elif k == 'hoop': hoop(M, a[0], a[1], a[2], a[3], c(a[4]), g(5, 20))                                          # centre, radius, thickness, axis, colour, sides
     elif k == 'arch': ring_arch(M, (a[0], a[1]), (0, -1), a[2], a[3], a[4], a[5], c(a[6]), a[7], g(8, 14))          # x, y, inner, outer radius, front, back, colour, springing height
@@ -1291,6 +1299,7 @@ def part(M, q):
             for z in (.45, .85): box(M, (p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, L / 2, .05, a[1] * z - .09, a[1] * z + .09, c(a[3]), an)
         box(M, *a[0][-1][:2], .13, .13, .05, a[1], c(a[2]))
     elif k == 'bush': bush(M, a[0], a[1], .05, a[2], c(a[3]), 7, 4)                                                # x, y, radius, colour
+    elif k == 'clump': clump(M, a[0], a[1], a[2], a[3], c(a[4]), g(5, 5))                                          # x, y, z, radius, colour, sides: leafy lump
     elif k == 'lattice': lattice(M, a[0], a[1], a[2], a[3], a[4], a[5], a[6], 0, c(a[7]), c(a[8]), c(a[9]))          # x, y, half width at foot and top, bottom, top, tiers, bars, bands, core
     elif k == 'windows':                                                                                         # x0, x1, y, columns, [bottoms], width, height, frame, glass: plain painted windows
         x0, x1, y, n, zs, w, h_ = a[:7]
@@ -2542,7 +2551,51 @@ if lawn: flat_polys('G_landlawn', lawn_part(lawn, paved), 0.0, MATS['grass'], 10
 GR = MODEL.get('greens', {})   # named planting (woods, meadow, dry savanna, sand) in its own tone, each a little lower than the next
 gnames = sorted({f['n'] for f in F if f['k'] == 'G' and f['n']} & set(GR), key=lambda n: GR[n].get('order', 0))
 flat_polys('G_grass', [f['p'] for f in F if f['k'] == 'G' and f['n'] not in gnames], 0.03, MATS['grass'], 10)
-for i, n in enumerate(gnames): flat_polys('G_green_' + n, [f['p'] for f in F if f['k'] == 'G' and f['n'] == n], 0.018 + 0.002 * i, MATS['pave' if GR[n].get('bare') else 'grass'], 10, tint=tuple(GR[n]['tint']))
+def green_polys(i, n):
+    """The mapped outlines of one named planting; `cut` takes out the plantings above it and the water, so no two lie on top of each other."""
+    own = [f['p'] for f in F if f['k'] == 'G' and f['n'] == n]
+    if not GR[n].get('cut'): return own
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    top = [Polygon(f['p']).buffer(0) for f in F if len(f['p']) > 2 and (f['k'] == 'G' and f['n'] in gnames[i + 1:] or f['k'] == 'W')]
+    return pieces(unary_union([Polygon(q).buffer(0) for q in own]).difference(unary_union(top)), 0.3, 0.3)
+for i, n in enumerate(gnames): flat_polys('G_green_' + n, green_polys(i, n), 0.018 + 0.002 * i, MATS['pave' if GR[n].get('bare') else 'grass'], 10, tint=tuple(GR[n]['tint']))
+def shrubs():
+    """Low planting on the mapped beds of a kind (pack greens[kind].shrubs): round shrubs, leafy tufts and a few in flower on a loose
+    grid. step: metres between them; colors, leaf, flowers: tones; share: how many are tufts and how many flower; clear: [x, y, r]
+    spots left open. The beds are mapped; every plant on them is illustrative."""
+    from shapely.geometry import Polygon, LineString, Point
+    from shapely.ops import unary_union
+    from shapely.prepared import prep
+    M = Mesh()
+    for n in gnames:
+        sh = GR[n].get('shrubs')
+        if not sh: continue
+        bed = unary_union([Polygon(q).buffer(0) for q in green_polys(gnames.index(n), n)])
+        off = [Polygon(f['p']).buffer(0.5) for f in F if f['k'] in ('W', 'K', 'B', 'FA', 'BR') and len(f['p']) > 2] + [LineString(f['p']).buffer(sh.get('walk', 2.2)) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1] + [Point(q[:2]).buffer(q[2]) for q in sh.get('clear', [])]
+        bed = bed.buffer(-sh.get('edge', 0.7)).difference(unary_union(off)); ok = prep(bed)
+        if bed.is_empty: continue
+        rr = random.Random(23); st = sh['step']; x0, y0, x1, y1 = bed.bounds; tuft, flower = sh.get('share', [.35, .2]); cs, lf, fl = ([hexc(c) for c in sh[k]] for k in ('colors', 'leaf', 'flowers')); j = 0; y = y0
+        while y < y1:
+            x = x0 + (st / 2 if j % 2 else 0)
+            while x < x1:
+                px, py = x + rr.uniform(-.35, .35) * st, y + rr.uniform(-.35, .35) * st; u, a, k = rr.random(), rr.uniform(0, 6.28), rr.uniform(.75, 1.25); x += st
+                if not ok.contains(Point(px, py)): continue
+                bx, by = B(px, py)
+                if u < tuft:   # broad leaves standing up from one root
+                    c = lf[int(rr.random() * len(lf))]
+                    for i in range(4):
+                        t = a + i * 1.5708; ca, sa = math.cos(t), math.sin(t); r_, z_, w = .62 * k, 1.25 * k, .2 * k
+                        M.face([(bx, by, 0), (bx + ca * r_ * .55 - sa * w, by + sa * r_ * .55 + ca * w, z_ * .65), (bx + ca * r_, by + sa * r_, z_), (bx + ca * r_ * .55 + sa * w, by + sa * r_ * .55 - ca * w, z_ * .65)], mul(c, rr.uniform(.85, 1.15)), (-ca * .5, -sa * .5, 1))
+                else:
+                    r_ = .62 * k; c = mul(cs[int(rr.random() * len(cs))], rr.uniform(.9, 1.1)); clump(M, bx, by, 0, r_, c, 5, a)
+                    if u > 1 - flower:
+                        f_ = fl[int(rr.random() * len(fl))]
+                        for i in range(3): t = a + i * 2.09; q = (bx + math.cos(t) * r_ * .55, by + math.sin(t) * r_ * .55, r_ * .98); M.face([(q[0] - .13, q[1] - .13, q[2]), (q[0] + .13, q[1] - .13, q[2]), (q[0] + .13, q[1] + .13, q[2] + .05), (q[0] - .13, q[1] + .13, q[2] + .05)], f_, (0, 0, 1))
+            y += st * .87; j += 1
+    if M.bm.faces: M.finish('R_shrubs', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
+    else: M.bm.free()
+shrubs()
 flat_polys('G_water', [f['p'] for f in F if f['k'] == 'W'], 0.015, MATS['water'], 20)
 # pack plazas: paved ground between mapped footways that OSM has no area for; corners are OSM footway nodes and building corners
 flat_polys('G_plaza', [f['p'] for f in F if f['k'] == 'FA'] + [[tuple(q) for q in pz['pts']] for pz in MODEL.get('plazas', [])], 0.05, MATS['pave'], 6)
@@ -2555,9 +2608,34 @@ def rock_parts():
     from shapely.ops import unary_union
     walks = unary_union([LineString(f['p']).buffer(MODEL.get('rocks', {}).get('gap', 4.8) / 2, 3) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1])
     for f in F:
-        if f['k'] != 'K' or len(clean(f['p'])) < 3: continue
+        if f['k'] != 'K' or len(clean(f['p'])) < 3 or crag_of(f['p']): continue
         g_ = Polygon(f['p']).buffer(0)
         yield from ([clean(f['p'])] if not g_.intersects(walks) else pieces(g_.difference(walks), 3))
+def crag_of(p):
+    """The pack's own look for this rock (rocks.crags, found by a point inside its outline), else None."""
+    return next((c for c in MODEL.get('rocks', {}).get('crags', []) if inside(*c['at'], p)), None)
+def crags():
+    """Rockwork on an OSM rock outline (pack rocks.crags): upright columns or worn boulders like `mountain`, open along the mapped walks
+    (`gap` metres wide); `arches` [x, y, reach, underside, top] are rocks lying over a walk that OSM maps as a tunnel; `falls` [x, y, width, way it faces] run down the rock face there."""
+    from shapely.geometry import Polygon, LineString
+    from shapely.ops import unary_union
+    rk = MODEL.get('rocks', {}); M = Mesh(); lines = [LineString(f['p']) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1]
+    for f in F:
+        cr = crag_of(f['p']) if f['k'] == 'K' and len(clean(f['p'])) > 2 else None
+        if not cr: continue
+        walks = unary_union([l.buffer(cr.get('gap', 3) / 2, 3) for l in lines])
+        for i, p in enumerate(pieces(Polygon(f['p']).buffer(0).difference(walks), 1.5)): mountain(M, ccw([B(*v) for v in clean(p)]), cr, 5 + i)
+        for i, q in enumerate(cr.get('arches', [])): rock_mass(M, lambda a, r=q[2], i=i: r * (1 + .12 * math.cos(3 * a + i)), B(q[0], q[1]), q[3], q[3] + .5, q[4], .92, [hexc(c) for c in cr['rock']], hexc(cr.get('moss', '#7f9a57')), 60 + i, 11, 2)
+    if any(c.get('falls') for c in rk.get('crags', [])):   # [x, y, width, way it faces]: from the top of the rock there down to the water
+        from mathutils.bvhtree import BVHTree
+        M.bm.verts.ensure_lookup_table(); tree = BVHTree.FromBMesh(M.bm)
+        for w in [w for c in rk['crags'] for w in c.get('falls', [])]:
+            x, y = B(w[0], w[1]); t = math.radians(w[3]); d = (-math.cos(t), math.sin(t)); hit = tree.ray_cast(Vector((x - d[0] * 4, y - d[1] * 4, .9)), Vector((*d, 0)), 9)[0]
+            if hit is None: raise SystemExit(f'model.json rocks.crags: no rock behind the fall at {w[:2]}')
+            top = tree.ray_cast(Vector((hit.x + d[0] * .5, hit.y + d[1] * .5, 30)), Vector((0, 0, -1)))[0]; waterfall(M, hit.x - d[0] * .12, hit.y - d[1] * .12, w[2], .05, top.z, w[3], hexc('#8fcbe0'), hexc('#e4f5fb'))
+    if M.bm.faces: M.finish('R_crags', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
+    else: M.bm.free()
+crags()
 for p in rock_parts():
     q = ccw([B(*v) for v in p]); h = 2 + R.random() * 2.5
     rc = (sum(v[0] for v in p) / len(p), sum(v[1] for v in p) / len(p))
@@ -2581,12 +2659,24 @@ for fc in bm.faces:
         lp[uv].uv = ((lp.vert.co.x + lp.vert.co.z) / 6, (lp.vert.co.y + lp.vert.co.z) / 6); k = 0.6 + 0.4 * min(1, lp.vert.co.z / 3); lp[col] = (k, k, k, 1)
 me = bpy.data.meshes.new('G_rock'); bm.to_mesh(me); bm.free(); me.materials.append(MATS['rock'])
 ob = bpy.data.objects.new('G_rock', me); CG.objects.link(ob); ob['layer'] = 'rock'
+def own_walks():
+    """Mapped areas that are the walkway themselves (pack greens[kind].walk): no path ribbon is drawn over them or over a stream through them."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    g = [Polygon(f['p']).buffer(0) for f in F if f['k'] == 'G' and f['n'] in gnames and GR[f['n']].get('walk')]
+    return unary_union(g).buffer(1.3).buffer(-1.0) if g else None
+OWNWALK = own_walks()
+def centre_pt(q):
+    from shapely.geometry import Polygon
+    return Polygon(q).buffer(0).centroid
 # bridges: deck with a darker fascia edge
 def over_trench(p):
     from shapely.geometry import Polygon
     return any(Polygon(c).buffer(0).intersection(Polygon(p).buffer(0)).area > .5 * abs(ring_area(p + p[:1])) for t in MODEL.get('trenches', []) for c in t.get('cover', []))
 BRS = [f['p'] for f in F if f['k'] == 'BR' and not over_trench(f['p'])]
-flat_polys('G_bridge', BRS, 0.055, MATS['bridge'], 6)   # level with the walks, so the path and the route run over it
+for wood in (False, True):   # a footbridge inside such a walk area is timber (its `bridge` tone)
+    g_ = [q for q in BRS if (OWNWALK is not None and OWNWALK.buffer(1).contains(centre_pt(q))) == wood]
+    if g_: flat_polys('G_bridge' + '_wood' * wood, g_, 0.07 if wood else 0.055, MATS['bridge'], 6, tint=tuple(next((g['bridge'] for g in GR.values() if isinstance(g, dict) and g.get('bridge')), (.72, .55, .38))) if wood else None)   # level with the walks, so the path and the route run over it
 def bridge_edges():
     """A low kerb along the sides of each bridge deck that look onto water, away from the walks that cross it."""
     from shapely.geometry import Polygon, LineString, Point
@@ -2630,6 +2720,7 @@ def path_net(lines, w, edge, z, name, m, core=None, border=None):
     for hw, zz, k in ((w / 2 + edge, z, kb), (w / 2, z + 0.02, kc)):
         net = unary_union([q.buffer(hw, 3) for q in qs])
         if CUT is not None: net = net.difference(affinity_b(CUT))
+        if name == 'G_paths' and OWNWALK is not None: net = net.difference(affinity_b(OWNWALK))
         for ring in pieces(net, 0.5):
             try: FC[bm.faces.new([bm.verts.new((x, y, zz)) for x, y in ccw(ring)])] = k
             except ValueError: pass
@@ -2639,6 +2730,10 @@ def path_net(lines, w, edge, z, name, m, core=None, border=None):
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); me.materials.append(m)
     ob = bpy.data.objects.new(name, me); CG.objects.link(ob); ob['layer'] = name; return ob
 path_net([f['p'] for f in F if f['k'] in ('F', 'ST') and f['ly'] != '1'], PW.get('width', 3.6), PW.get('edge', 0.45), 0.06, 'G_paths', MATS['path'])
+if OWNWALK is not None:   # inside the area a lighter band shows where the mapped walk runs
+    from shapely.geometry import LineString as LS_
+    ow = next(g['walk'] for g in GR.values() if isinstance(g, dict) and g.get('walk')); ins = [LS_(f['p']).intersection(OWNWALK.buffer(-.2)) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1]
+    path_net([list(l.coords) for g in ins for l in getattr(g, 'geoms', [g]) if l.geom_type == 'LineString' and l.length > .5], ow['width'], ow.get('edge', .3), 0.045, 'G_paths_own', MATS['path'], ow['core'], ow['border'])
 
 # vehicle tracks and rails from the pack's extra.txt (DR unpaved ride road, RL railway): centre lines are OSM, widths estimated
 LN = {'DR': [], 'RL': []}; TK = MODEL.get('tracks', {})
@@ -2768,7 +2863,7 @@ def tree_room():
     from shapely.geometry import Point
     vs, fs = [], []
     for o in CB.objects:
-        if o.name.startswith(('R_cable', 'R_rails', 'R_trench', 'R_bridge')): continue
+        if o.name.startswith(('R_cable', 'R_rails', 'R_trench', 'R_bridge', 'R_shrubs')): continue
         b0 = len(vs); vs += [v.co[:] for v in o.data.vertices]; fs += [[b0 + i for i in q.vertices] for q in o.data.polygons]
     tree = BVHTree.FromPolygons(vs, fs); out = []
     for k, n, x, y in PTS:
@@ -2849,6 +2944,44 @@ me = bpy.data.meshes.new('P_lamp'); bm.to_mesh(me); bm.free()
 for m in (MATS['lamp'], MATS['bulb']): me.materials.append(m)
 ob = bpy.data.objects.new('P_lamp', me); CP.objects.link(ob); ob['proto'] = 1
 for ob in CP.objects: ob.location.x = -2000
+
+# ---------- windows and doors cut by something in front of them
+def drop_cut():
+    """A window or door painted on a wall that a set piece, a wing or a roof covers in part would look cut in half: it is left out, and so
+    is one that is covered whole. Rays run straight out of the wall. Something right against it (0.35 m) covers it, and so does the
+    inside of a block that stands in front of the wall; posts, porches, awnings and the next building do not."""
+    from mathutils import Matrix, Vector
+    from mathutils.bvhtree import BVHTree
+    V, T, wins = [], [], []
+    for ob in bpy.data.objects:
+        if ob.type != 'MESH' or ob.get('proto') or ob.name.startswith(('G_', 'P_', 'R_shrubs', 'R_cable')): continue
+        me = ob.data; m = ob.matrix_world; k0 = len(V); V += [m @ v.co for v in me.vertices]; win = [i for i, q in enumerate(me.materials) if q and q.name == 'MAT_window']
+        for p in me.polygons:
+            if p.material_index in win:
+                if abs(p.normal.z) < .3: wins.append((ob, p.index, [m @ me.vertices[i].co for i in p.vertices], (m.to_3x3() @ p.normal).normalized()))
+            else: T.append([k0 + i for i in p.vertices])
+    tree = BVHTree.FromPolygons(V, T); cut = {}; n = 0
+    for ob, i, q, d in wins:
+        if len(q) != 4: continue
+        hit = 0
+        for a in (.06, .28, .5, .72, .94):
+            for b in (.08, .36, .64, .92):
+                p = q[0].lerp(q[1], a).lerp(q[3].lerp(q[2], a), b) + d * .03; far = 0
+                while far < 7:
+                    at, nr, _, r = tree.ray_cast(p + d * far, d, 7 - far)
+                    if at is None: break
+                    far += r + .01
+                    if far > 2.5 and nr.dot(d) > .1 or abs(nr.z) < .35 and (far < .35 or nr.dot(d) > .1): hit += 1; break
+                    if far > .35: break
+        if hit >= 3:
+            cut.setdefault(ob.name, []).append(i); c = sum((Vector(v) for v in q), Vector()) / 4; l = list(ob.get('doors') or [])
+            keep = [v for k in range(0, len(l), 4) if min(v.z for v in q) > .3 or math.hypot(l[k] - c.x, -l[k + 1] - c.y) > .35 for v in l[k:k + 4]]   # nor is it in the list of doors
+            if len(keep) < len(l): ob['doors'] = keep
+    for name, l in cut.items():
+        me = bpy.data.objects[name].data; bm = bmesh.new(); bm.from_mesh(me); bm.faces.ensure_lookup_table(); n += len(l)
+        bmesh.ops.delete(bm, geom=[bm.faces[i] for i in l], context='FACES'); bm.to_mesh(me); bm.free()
+    print('windows and doors left out because something covers them:', n, 'of', len(wins), {k: len(v) for k, v in cut.items()})
+drop_cut()
 
 # ---------- report and export
 for me in bpy.data.meshes:

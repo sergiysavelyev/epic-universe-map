@@ -3,6 +3,7 @@
 # - it runs parallel to a wall of that building, within 4 degrees;
 # - pieces of two different props don't run into each other;
 # - vehicles that hang from a rope (movers.json `heights` with `pair`) have that rope and its towers in the model.
+# - a door and a window of one front don't run into each other.
 # Blocks made with the model option `masses` can't leave their outline: src/blender/gen.py stops the build.
 # Usage: python3 tests/placement.py [parks/<park-id> ...]   (needs shapely; run from the repo root)
 import json, math, os, sys
@@ -21,12 +22,26 @@ def blocks(parts):   # (outline in the piece's frame, bottom, top) of its boxes 
         elif k == 'mirror': b = blocks(a[0]); out += b + [([(-x, y) for x, y in r], z0, z1) for r, z0, z1 in b]
         elif k == 'copies': out += [([(x + d[0], y + d[1]) for x, y in r], z0 + d[2], z1 + d[2]) for d in a[0] for r, z0, z1 in blocks(a[1])]
     return out
+def openings(parts, dx=0, dz=0, sx=1):   # (kind, x0, x1, bottom, top, y) of its doors and windows, with their frames
+    out = []
+    for k, *a in parts:
+        if k == 'door': w = a[2] / 2 + .45; z = dz + (a[6] if len(a) > 6 else 0); out.append((k, dx + sx * a[0] - w, dx + sx * a[0] + w, z, z + a[3] + .45, a[1]))
+        elif k == 'windows':
+            x0, x1, y, n, zs, w, h = a[:7]; c = [dx + sx * (x0 + (x1 - x0) * (i + .5) / n) for i in range(n)]
+            out += [(k, x - w / 2 - .22, x + w / 2 + .22, dz + z - .2, dz + z + h + .22, y) for z in zs for x in c]
+        elif k == 'mirror': out += openings(a[0], dx, dz, sx) + openings(a[0], dx, dz, -sx)
+        elif k == 'copies': out += [q for d in a[0] for q in openings(a[1], dx + sx * d[0], dz + d[2], sx)]
+    return out
 def angle(a, b): return math.degrees(math.atan2(b[1] - a[1], b[0] - a[0])) % 90
 
 def check(park):
     fails = []; J = lambda f: json.load(open(os.path.join(park, f), encoding='utf-8'))
     foot = [Polygon(b['ring'], b.get('holes', [])).buffer(0) for b in J('footprints.json')['buildings']]; near = unary_union(foot).buffer(1.3); on = unary_union(foot); seen = []
     for p in J('props.json')['props']:
+        o = openings(p['parts'])
+        for d in o:
+            for w in o:
+                if d[0] == 'door' and w[0] == 'windows' and abs(d[5] - w[5]) < .6 and min(d[2], w[2]) - max(d[1], w[1]) > .05 and min(d[4], w[4]) - max(d[3], w[3]) > .05: fails.append('%s: a door and a window overlap' % p['id'])
         for r, z0, z1 in blocks(p['parts']):
             g = Polygon([world(p, *q) for q in r])
             if g.area < 20 or z1 < 4.5 or g.intersection(on).area < .3 * g.area: continue   # small parts, and pieces that stand free

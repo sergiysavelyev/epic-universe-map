@@ -358,10 +358,16 @@
    "flags": [],
    "building": "Palais du Cinéma",
    "pick": false,
-   "hours": {
-    "from": "7:00 PM",
-    "until": "8:45 PM"
-   }
+   "hours": [
+    {
+     "from": "9:00 AM",
+     "until": "9:30 AM"
+    },
+    {
+     "from": "7:00 PM",
+     "until": "8:45 PM"
+    }
+   ]
   },
   {
    "id": "canada",

@@ -66,7 +66,7 @@ if os.path.exists(PARKDIR+'model.json'):
     PACK['model']['bigTrees']={k:[*v['greatTree']['at'],v['greatTree']['h'],v['greatTree']['crown']] for k,v in (MD.get('special') or {}).items() if v.get('greatTree')};PACK['model']['noTrim']=[k for k,v in (MD.get('special') or {}).items() if v.get('mountain') or v.get('greatTree') or v.get('noTrim')]
     if os.path.exists(PARKDIR+'movers.json'): MV=json.load(open(PARKDIR+'movers.json',encoding='utf-8'));PACK['movers']=[{k:v for k,v in m.items() if k not in ('osm','name')} for m in MV['movers']];PACK['moverShapes']=MV['shapes']
     if PR.get('spinRides'): PACK['spins']=[r['ride'] for r in PR['spinRides']]   # the ride each turning part (R_spin0, 1, ...) belongs to
-    if MD.get('woods'): PACK['model']['woods']=MD['woods'].get('mix',{})
+    if MD.get('woods'): PACK['model']['woods']=MD['woods'].get('mix',{});PACK['model'].update({'woodSize':MD['woods']['size']} if MD['woods'].get('size') else {})
 # Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's
 # centre or a point), never by hand. The build stops if a name is missing from the map data.
 def map_xy(name):

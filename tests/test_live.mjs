@@ -109,3 +109,11 @@ test('change: down, closed, up and reopen between feeds', () => {
   assert.equal(L.change(run, run, now), null);
   assert.equal(L.change(undefined, down, now), null);
 });
+
+test('a film shown early and again in the evening is not down in between', () => {
+  const now = Date.parse('2026-12-26T14:35:00Z'), h = (a, b) => ({ type: 'OPERATING', startTime: `2026-12-26T${a}:00Z`, endTime: `2026-12-26T${b}:00Z` });
+  const x = { name: 'Film', status: 'CLOSED', operatingHours: [h('14:00', '14:30'), h('23:00', '23:59')] };
+  assert.equal(L.change({ status: 'OPERATING' }, x, now), null);
+  assert.equal(L.change({ status: 'OPERATING' }, L.trim([x])[0], now), null, 'from the saved copy too');
+  assert.equal(L.change({ status: 'OPERATING' }, { ...x, operatingHours: [h('14:00', '18:00'), h('23:00', '23:59')] }, now), 'down', 'closed inside its hours');
+});

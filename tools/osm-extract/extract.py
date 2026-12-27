@@ -134,6 +134,8 @@ water = [g for o, t, g in AREA if t.get('natural') == 'water' or t.get('leisure'
 WATER = unary_union(water).intersection(FARM) if water else Polygon()
 chan = [LineString(line(i)) for i, (n, t) in WAY.items() if t.get('roller_coaster') == 'water_track' and len(line(i)) > 1]
 if chan: WATER = unary_union([WATER] + [c.buffer(CFG.get('channelWidth', 5) / 2, 4) for c in chan])
+# mapped streams (OSM waterway lines) with the width osm.json `streams` gives them: {way id: metres}, the width is an estimate
+if CFG.get('streams'): WATER = unary_union([WATER] + [LineString(line(i)).buffer(w / 2, 3) for i, w in CFG['streams'].items()])
 fill('W', '', WATER)
 for o, t, g in sorted(AREA, key=lambda a: -a[2].area):
     k = t.get('natural') or t.get('landuse') or t.get('leisure'); g = g.intersection(FARM)
@@ -171,7 +173,7 @@ for o, t, g in AREA:
 
 # ---------- walkways (osm.json streets: true adds the park's car-free streets, OSM highway=living_street)
 FOOTWAY = ('footway', 'pedestrian', 'path', 'steps') + (('living_street',) if CFG.get('streets') else ())
-def walk(t): return t.get('highway') in FOOTWAY and t.get('foot') != 'no' and (t.get('access') not in ('no', 'private') or t.get('foot') in ('yes', 'designated'))
+def walk(t): return t.get('highway') in FOOTWAY and t.get('foot') not in ('no', 'private') and (t.get('access') not in ('no', 'private') or t.get('foot') in ('yes', 'designated'))
 OPEN = CLIP.difference(SITE.buffer(CFG.get('siteEdge', -1)))
 decks = [g for o, t, g in AREA if t.get('man_made') == 'bridge' and g.intersects(CLIP)]
 DECK = unary_union(decks) if decks else Polygon()
@@ -256,11 +258,13 @@ for k, l in PTS.items():
 many = {'t': trees, 'l': [p for p in lamps if INSIDE.buffer(25).contains(Point(p))], 'w': [p for n, p in PTS.get('w', [])], 'f': [p for n, p in PTS.get('f', [])]}
 # woodland fill: illustrative trees inside the mapped woods (OSM landuse=forest / natural=wood), on a staggered grid, kept clear of walks,
 # water, roofs, tracks and surveyed trees. Dense beside the guests' walks, thinner and larger away from them (osm.json woods).
+# woods.areas (OSM ids) plants these mapped gardens instead of all the woods; woods.clear = [x, y, r] spots kept open.
 WD = CFG.get('woods')
 if WD:
     import random
     from shapely import prepared
-    rr = random.Random(11); W_ = unary_union([g.intersection(FARM) for o, t, g in AREA if PLANT.get(t.get('natural') or t.get('landuse')) == 'wood' and 'building' not in t and o not in GN]).buffer(0)
+    rr = random.Random(11); W_ = unary_union([g.intersection(FARM) for o, t, g in AREA if (o in WD['areas'] if 'areas' in WD else PLANT.get(t.get('natural') or t.get('landuse')) == 'wood' and 'building' not in t and o not in GN)]).buffer(0)
+    W_ = W_.difference(unary_union([Point(q[:2]).buffer(q[2]) for q in WD.get('clear', [])]))
     walks = unary_union([p for i, t, p in PATHS]); near = walks.buffer(WD.get('near', 38)); rails = [LineString(line(i)) for i, (nd, t) in WAY.items() if (t.get('railway') or name(t) in CFG.get('rideTracks', []) or t.get('roller_coaster') or t.get('highway') in ('service', 'unclassified', 'track')) and len(line(i)) > 1]
     solid = [g.buffer(1.6) for o, t, g in AREA if 'building' in t or t.get('area') == 'yes' or (t.get('natural') or t.get('landuse')) in ('meadow', 'sand', 'wetland')]
     ok = W_.difference(unary_union([walks.buffer(3.4), WATER.buffer(1.2), unary_union(rails).buffer(3.6)] + solid)); fine, wide = prepared.prep(ok.intersection(near)), prepared.prep(ok.buffer(-1).difference(near)); fill_ = []

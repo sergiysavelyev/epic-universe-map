@@ -90,4 +90,8 @@ Doors: every building with room for one gets its doors from `plan_doors()`. Firs
 
 Room to move: `off_walk()` keeps canopy posts out of the middle of mapped walks, bridges lie level with the walks (`G_bridge`), and the model tells the app how much room each tree near a wall has (`room` on `P_tree`), so crowns stay out of roofs.
 
+Windows and doors that something covers: at the end `drop_cut()` leaves out every painted window or door that a set piece, a wing or a roof cuts in half or hides (awnings, posts and porches don't count). In `props.json` a door is `["door", x, y, width, height, frame, round, bottom]`; the build stops when a height stands where `round` belongs.
+
+Trails with rocks and planting of their own (a water garden, an exploration trail): in `osm.json` `ground` names the mapped areas that get their own surface, `streams` = mapped streams with a width in metres, `woods.areas` / `woods.clear` = where trees may stand. In `model.json` `rocks.crags` = [{ `at`: a point in a mapped rock outline, `peaks`, `columns`, `gap` (kept open along mapped walks), `rock`, `moss`, `arches`, `falls`: [x, y, width, way it faces] }] (outlines are survey data, heights are estimates), `greens.<ground>` can have `walk` (the walk's own colours there), `bridge`, `shrubs` (step in metres) and `cut`; `woods.size` scales the trees. Prop part `clump` = a leafy mound.
+
 No two faces in one plane: a building part mapped inside a bigger outline stands a few centimetres proud of it (`part_of()`), and painted ribbons lie in layers. `python3 tests/clean3d.py parks/<id>` finds faces that would flicker, posts on walkways, doors in the wrong place and large faces as red as the route.

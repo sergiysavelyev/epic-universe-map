@@ -91,10 +91,24 @@ async def look(b):
     pg=await page(b,{'width':390,'height':844},'light','2026-12-28T12:00:00-05:00',BASEP,home=True);ev=pg.evaluate
     await pg.shot('home_390');await pg.click('#hPeek');await pg.clock.run_for(600);await pg.shot('peek_390');await pg.click('#hPage [data-peek="epcot"]');await pg.clock.run_for(2500);await pg.shot('preview_390');check(not pg.errs,pg.errs[:2] or 'no script errors')
     t=await ev("document.body.innerText");check(not re.search(WORDS,t),'preview has no other park\'s words')
+async def films(b):
+    # two films share the theater in France: one early and in the evening, the other in between (feed of 2026-12-26)
+    part=lambda a_,b_:{"type":"OPERATING","startTime":D+a_+":00-05:00","endTime":D+b_+":00-05:00"}
+    LIVE["liveData"]+=[{"name":"Impressions de France","entityType":"ATTRACTION","status":"CLOSED","operatingHours":[part("09:00","09:30"),part("19:00","20:45")]},W("Beauty and the Beast Sing-Along",15,operatingHours=[part("10:00","18:30")])]
+    pg=await page(b,{'width':412,'height':915},'dark','2026-12-30T17:40:00-05:00',dict(BASEP,rides=['impressions','singalong','remy','gran']));ev=pg.evaluate
+    d=await ev(DET);s=await ev("__map.STEPS.filter(x=>/film/i.test(x.short)).map(x=>[x.short,x.badge,x.meta])")
+    check('impressions' in d and 1140<=d['impressions'][1]<=1245,f"the France film waits for its evening hours ({d.get('impressions')})");check('singalong' in d and d['singalong'][1]<1110,f"the sing-along film goes before 6:30 PM ({d.get('singalong')})")
+    check(not any(x[1] in ('Closed','Down') for x in s),f'neither film is called closed or down between its hours ({s})')
+    gap="((l)=>{const a=l.find(x=>x.id==='impressions')._pc,b=l.find(x=>x.id==='singalong')._pc;return Math.hypot(a[0]-b[0],a[1]-b[1])})"
+    await ev("Object.assign(__map.cam,{x:147,y:915,s:5,a:0,t:.6});window.__noDraw=false;__map.req()");await pg.clock.run_for(80);g=await ev(gap+"(__map.STOPS)");check(g>=28,f'on the day map their pins stand side by side ({g:.0f} px)');await pg.shot('films_day')
+    await ev("__map.preview(true)");await pg.clock.run_for(900);await ev("Object.assign(__map.cam,{x:147,y:915,s:5,a:0,t:.6});window.__noDraw=false;__map.req()");await pg.clock.run_for(80)
+    g=await ev(gap+"(__map.PRE.pins)");check(g>=28,f'and in the preview ({g:.0f} px)');await pg.shot('films_preview')
+    xy=await ev("__map.PRE.pins.find(x=>x.id==='impressions')._pc");await pg.mouse.click(xy[0],xy[1]+await ev("document.getElementById('labels')?0:0"));await pg.clock.run_for(400);t=await ev("document.getElementById('popB').innerText")
+    check('Impressions' in t and 'opens 7:00 PM' in t and 'min film' in t,f'its card says when it opens ({t!r})');await pg.shot('films_card');check(not pg.errs,pg.errs[:2] or 'no script errors')
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        res=await asyncio.gather(*[f(b) for f in (plan,live,evening,top,premier,look) if not os.environ.get('ONLY') or f.__name__ in os.environ['ONLY'].split(',')],return_exceptions=True)
+        res=await asyncio.gather(*[f(b) for f in (plan,live,evening,top,premier,look,films) if not os.environ.get('ONLY') or f.__name__ in os.environ['ONLY'].split(',')],return_exceptions=True)
         for x in res:
             if isinstance(x,Exception): check(False,repr(x)[:600])
         await b.close()

@@ -224,7 +224,7 @@
    "badge": "Film",
    "title": "Beauty and the Beast Sing-Along",
    "short": "Beauty film",
-   "desc": "A 14 minute sing-along film. Runs until 6:30 PM.",
+   "desc": "A 14 minute sing-along film. From 10:00 AM to 6:30 PM, in the same theater as Impressions de France.",
    "cue": "The theater under the glass canopy in France."
   },
   {
@@ -234,7 +234,7 @@
    "badge": "Film",
    "title": "Impressions de France",
    "short": "France film",
-   "desc": "An 18 minute film about France on five screens. In the evening only.",
+   "desc": "An 18 minute film about France on five screens. From 9:00 to 9:30 AM and 7:00 to 8:45 PM. The sing-along film plays in this theater in between.",
    "cue": "The theater under the glass canopy in France."
   },
   {

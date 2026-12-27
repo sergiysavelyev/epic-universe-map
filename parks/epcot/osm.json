@@ -598,7 +598,12 @@
    "name": "World Showcase"
   }
  ],
- "ground": {},
+ "ground": {
+  "relation/21099075": "trail",
+  "relation/21099082": "tropic",
+  "relation/21099086": "tropic",
+  "relation/21099088": "tropic"
+ },
  "rename": {
   "Kringla Bakeri Og Kafe": "Kringla Bakeri Og Kafé",
   "La Cava de Tequilla": "La Cava del Tequila",
@@ -781,5 +786,24 @@
    185,
    880
   ]
- ]
+ ],
+ "streams": {
+  "1388621053": 1.5
+ },
+ "woods": {
+  "areas": [
+   "relation/21099080",
+   "relation/21099082",
+   "relation/21099086"
+  ],
+  "near": 60,
+  "step": 6.2,
+  "clear": [
+   [
+    410.5,
+    309,
+    7.5
+   ]
+  ]
+ }
 }

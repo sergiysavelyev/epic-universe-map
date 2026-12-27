@@ -2313,10 +2313,22 @@ const PLANSETUP = (function () {
 
   /* When an attraction runs, for one that doesn't run all day: a.hours = { from?, until? }, each "9:00 AM" or
    * "sunset+30" / "sunset-15". until = the last entry. sunset = that day's sunset (minute) or null.
-   * Returns { from, until } (null where it follows the park). */
-  function runs(a, sunset) {
+   * A list of those when it runs in parts of the day (a film shown early and again in the evening).
+   * Returns { from, until } (null where it follows the park); with several parts, the one for t (see openPart). */
+  function runs(a, sunset, t) {
     const at = s => { if (!s) return null; const m = String(s).match(/^sunset([+-]\d+)?$/); return m ? (Number.isFinite(sunset) ? Math.round(sunset + (+m[1] || 0)) : null) : toMin(s); };
-    const h = (a && a.hours) || {}; return { from: at(h.from), until: at(h.until) };
+    const one = h => ({ from: at(h.from), until: at(h.until) }), h = (a && a.hours) || {};
+    return Array.isArray(h) ? openPart(h.map(one), t) || one({}) : one(h);
+  }
+  /* The part of the day that counts at minute t, of [{ from, until }]: the one it is in with at least 15 minutes left, else the
+   * longest one still ahead, else the last one (over for today). Without t: the longest. null for an empty list. */
+  function openPart(list, t) {
+    const lo = p => p.from === null ? 0 : p.from, hi = p => p.until === null ? 1800 : p.until, l = list.slice().sort((a, b) => lo(a) - lo(b));
+    if (!l.length) return null;
+    const long = m => m.reduce((a, b) => hi(b) - lo(b) > hi(a) - lo(a) ? b : a);
+    if (!Number.isFinite(t)) return long(l);
+    const cur = l.find(p => t >= lo(p) && t <= hi(p) - 15), next = l.filter(p => lo(p) > t);
+    return cur || (next.length ? long(next) : l[l.length - 1]);
   }
   /* Is a ride running right now, so that its trains, trucks or boats move on the map?
    *   days    [{ h: hoursFor(...), t: minute now on that date's clock, own: { from, until } the ride's own hours or nothing }]
@@ -2432,7 +2444,7 @@ const PLANSETUP = (function () {
     return { t0, live, late };
   }
 
-  return { VERSION, inExtra, runs, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, inExtra, runs, openPart, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, groupFor, groupNext, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;
@@ -2687,6 +2699,11 @@ const PARKLIVE = (function () {
     return best;
   }
 
+  // Closed because a part of its listed day is over (ended within the last hour) and it runs again later: a film shown early and in the evening.
+  function between(x, nowMs) {
+    return !!x && x.status === 'CLOSED' && opensAt(x, nowMs) !== null && (x.operatingHours || []).some(h => { const e = Date.parse(h && h.endTime); return e <= nowMs && nowMs - e < 3600000; });
+  }
+
   /* What happened to a ride between two feeds (prev, next: its live entries):
    *   'down'   it was running and stopped (DOWN, or CLOSED with a posted opening time)
    *   'closed' it was running and is now CLOSED with no time (the caller decides whether that can be the day's end)
@@ -2695,6 +2712,7 @@ const PARKLIVE = (function () {
   function change(prev, next, nowMs) {
     if (!prev || !next) return null;
     const runs = x => x.status === 'OPERATING';
+    if (runs(prev) && between(next, nowMs)) return null;
     if (runs(prev) && (next.status === 'DOWN' || (next.status === 'CLOSED' && opensAt(next, nowMs) !== null))) return 'down';
     if (runs(prev) && next.status === 'CLOSED') return 'closed';
     if (runs(next) && prev.status === 'DOWN') return 'up';
@@ -2707,7 +2725,7 @@ const PARKLIVE = (function () {
       const o = { name: String(x.name), status: x.status || null, entityType: x.entityType || null };
       if (x.queue && x.queue.STANDBY && typeof x.queue.STANDBY.waitTime === 'number') o.queue = { STANDBY: { waitTime: x.queue.STANDBY.waitTime } };
       if (Array.isArray(x.showtimes)) o.showtimes = x.showtimes.filter(s => s && s.startTime).map(s => ({ startTime: s.startTime }));
-      if (Array.isArray(x.operatingHours)) o.operatingHours = x.operatingHours.filter(h => h && h.startTime).map(h => ({ type: h.type || null, startTime: h.startTime }));
+      if (Array.isArray(x.operatingHours)) o.operatingHours = x.operatingHours.filter(h => h && h.startTime).map(h => ({ type: h.type || null, startTime: h.startTime, ...(h.endTime ? { endTime: h.endTime } : {}) }));
       if (Array.isArray(x.forecast)) o.forecast = x.forecast.filter(f => f && f.time && typeof f.waitTime === 'number').map(f => ({ time: f.time, waitTime: f.waitTime }));
       return o;
     });
@@ -2720,7 +2738,7 @@ const PARKLIVE = (function () {
     return age >= 0 && age <= (maxMin || 60);
   }
 
-  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, recentLow, rising, slowLine, pace, dropPick, skipToFit, opensAt, change, trim, usable };
+  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, recentLow, rising, slowLine, pace, dropPick, skipToFit, opensAt, between, change, trim, usable };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKLIVE;
 
@@ -4856,10 +4874,10 @@ for(const f of F){if(f.p.length<3)continue;const c=cen(f.p),L=landOf(c[0],c[1]),
   else if(f.k==='K'){ROCK.push({p:f.p,h:2+rnd()*2,c})}}
 const TREES=PTS.filter(p=>p.k==='t').map(p=>({x:p.x,y:p.y,r:2.4+rnd()*1.4,h:4.5+rnd()*2.5,g:rnd()}));
 // trees inside mapped woods (y near the walks, z further away): the woods are surveyed, each tree's spot and shape is illustrative
-const WOODMIX=(PACK.model&&PACK.model.woods)||{};
+const WOODMIX=(PACK.model&&PACK.model.woods)||{},WOODSIZE=(PACK.model&&PACK.model.woodSize)||1;
 // none of these illustrative trees stands over an entrance piece (pack props clear) or a line that ride vehicles run on (pack movers)
 const OPENAIR=((PACK.model||{}).clear||[]).concat((PACK.movers||[]).flatMap(m=>{const out=[];m.line.forEach((a,i)=>{const b=m.line[(i+1)%m.line.length],n=i===m.line.length-1&&!m.loop?0:Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/4));for(let k=0;k<n;k++)out.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n,6.5])});return out}));
-for(const p of PTS)if((p.k==='y'||p.k==='z')&&!OPENAIR.some(q=>Math.abs(q[0]-p.x)<q[2]&&Math.abs(q[1]-p.y)<q[2]&&Math.hypot(q[0]-p.x,q[1]-p.y)<q[2])){const far=p.k==='z',g=rnd();TREES.push({x:p.x,y:p.y,r:far?5:3.5,h:(far?9:7)+rnd()*4,g,wide:far?1.45:1.05,wood:far?2:1})}
+for(const p of PTS)if((p.k==='y'||p.k==='z')&&!OPENAIR.some(q=>Math.abs(q[0]-p.x)<q[2]&&Math.abs(q[1]-p.y)<q[2]&&Math.hypot(q[0]-p.x,q[1]-p.y)<q[2])){const far=p.k==='z',g=rnd();TREES.push({x:p.x,y:p.y,r:(far?5:3.5)*WOODSIZE,h:((far?9:7)+rnd()*4)*WOODSIZE,g,wide:far?1.45:1.05,wood:far?2:1})}
 // tree shape by land (pack model.json lands.<land>.trees: { shape: share }; the shapes are illustrative, the spots are surveyed)
 for(const [i,t] of TREES.entries()){const mix=t.wood?WOODMIX:((PACK.model&&PACK.model.trees)||{})[landOf(t.x,t.y)]||{};let u=(i*0.61803)%1;t.kind='';for(const k in mix){if(u<mix[k]){t.kind=k;break}u-=mix[k]}}
 const LAMPS=PTS.filter(p=>p.k==='l'),FOUNT=PTS.filter(p=>p.k==='f'),WC=PTS.filter(p=>p.k==='w');
@@ -5620,10 +5638,13 @@ function updateOcc(){const paths=cam.t>0.05?activePaths():[],key='p'+paths.map(p
   for(const r of BROOT){const runs=by.get(r)||[],seg=[];for(const p of runs.slice(0,SEEN)){const q=thinTo(p,Math.floor(SEEN/Math.min(SEEN,runs.length))+1);for(let i=1;i<q.length;i++)seg.push([q[i-1],q[i]])}
     for(const m of r.userData.ms){const mat=m.material,u=mat.userData.see;u.n.value=seg.length;seg.forEach(([a,b],i)=>u.s.value[i].set(a[0]-CX,a[1]-CY,b[0]-CX,b[1]-CY));mat.transparent=seg.length>0||mat.userData.mat0.transparent}}}
 const TCOL={no:'#ff9500',ex:'#0a84ff',show:'#af52de',food:'#a2845e',go:'#636366'};
-function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0,q=s.xy;const g=P(q[0],q[1],0),t=P(q[0],q[1],z);
+/* stops at one door (two films in one theater, a ride you go on twice): their pins stand side by side, not on top of each other.
+   How far this one's head moves on the screen, in px (its name moves 22 px further the same way) */
+function fanOut(l,s){const m=l.filter(o=>o===s||Math.hypot(o.xy[0]-s.xy[0],o.xy[1]-s.xy[1])<7);return m.length>4?0:(m.indexOf(s)-(m.length-1)/2)*34}
+function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0,q=s.xy;const g=P(q[0],q[1],0),t=P(q[0],q[1],z),fo=fanOut(STOPS.slice(1),s);t[0]+=fo;
   if(st>0.05){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
   const dn=typeof DONE!=='undefined'&&DONE[i]!==undefined;const r=on?17:12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=dn?'#8b958f':stp.cat==='food'?TCOL.food:TCOL[stp.type];ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
-  ctx.fillStyle='#fff';ctx.font=`700 ${on?15:12}px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dn?'\u2713':String(i),t[0],t[1]+1);s._pc=[t[0],t[1],r+6];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,i]);{const lv=liveText(liveFor(i));if(lv&&!dn)BQ.push({i,lv,x:t[0],y:t[1],r,on})}s._scr=[t[0],t[1]-r-4]}
+  ctx.fillStyle='#fff';ctx.font=`700 ${on?15:12}px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dn?'\u2713':String(i),t[0],t[1]+1);s._pc=[t[0],t[1],r+6];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,i]);{const lv=liveText(liveFor(i));if(lv&&!dn)BQ.push({i,lv,x:t[0],y:t[1],r,on})}s._scr=[t[0]+Math.sign(fo)*22,t[1]-r-4]}
 
 let PB=[],BQ=[];
 const hitB=(b,list,skip)=>list.some(o=>o[4]!==skip&&!(b[2]<o[0]||b[0]>o[2]||b[3]<o[1]||b[1]>o[3]));
@@ -5632,7 +5653,7 @@ function badges(){const placed=[];BQ.sort((a,b)=>(b.on-a.on)||(a.lv.c==='dn'?-1:
     const opts=[[q.x+q.r+3,q.y-9],[q.x-q.r-3-tw,q.y-9],[q.x-tw/2,q.y-q.r-22]];let got=null;
     for(const o of opts){const b=[o[0],o[1],o[0]+tw,o[1]+18,q.i];if(!hitB(b,PB,q.i)&&!hitB(b,placed,-1)){got=b;break}}
     if(!got){if(!q.on)continue;got=[opts[0][0],opts[0][1],opts[0][0]+tw,opts[0][1]+18,q.i]}
-    placed.push(got);ctx.fillStyle=q.lv.c==='dn'?'#b3261e':'rgba(20,33,28,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(got[0],got[1],tw,18,9):ctx.rect(got[0],got[1],tw,18);ctx.fill();
+    placed.push(got);ctx.fillStyle=q.lv.c==='dn'&&!q.lv.later?'#b3261e':'rgba(20,33,28,.9)';ctx.beginPath();ctx.roundRect?ctx.roundRect(got[0],got[1],tw,18,9):ctx.rect(got[0],got[1],tw,18);ctx.fill();
     ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(q.lv.short,got[0]+5,got[1]+9.5);ctx.textAlign='center'}
   return placed}
 /* the person's own GPS marker: the style they picked in Layers (or the season's, with Seasonal on), from PARKMARK (src/core/markers.js).
@@ -5711,7 +5732,7 @@ const RIDEON={key:'',m:{}};
 function rideOn(id){const now=Date.now(),key=Math.floor(now/15000)+'|'+SCHED.v;if(RIDEON.key!==key||RIDEON.live!==LIVE.map){RIDEON.key=key;RIDEON.live=LIVE.map;RIDEON.m={}}
   if(!(id in RIDEON.m)){const n=parkTime(now),y=parkTime(now-864e5).date,a=id&&ATTR[id]||null,ci=a?CIDX[id]:undefined,x=ci!==undefined&&LIVE.t&&now-LIVE.t<LIVEMAX*60000?LIVE.map[norm(CSTEPS[ci].title)]:null;
     // the feed's own hours for the ride win over the usual ones in the pack
-    const own=d=>{if(!a)return null;const l=x&&d===n.date?feedHours(x):{};return l.until!==undefined?l:PLANSETUP.runs(a,sunsetOn(d))};
+    const own=d=>{if(!a)return null;const l=x&&d===n.date?feedHours(x,n.min):{};return l.until!==undefined?l:PLANSETUP.runs(a,sunsetOn(d),n.min)};
     RIDEON.m[id]=PLANSETUP.running({days:[{h:hoursFor(n.date,{}),t:n.min,own:own(n.date)},{h:hoursFor(y,{}),t:n.min+1440,own:own(y)}],ride:a,status:x?x.status:null})}
   return RIDEON.m[id]}
 /* one train on each circuit; speed follows the track height, slow through the station (illustrative, not live) */
@@ -5820,11 +5841,11 @@ function fitAll(){const p=[];for(const l of LANDS)p.push(...l.p);fit(p,10)}
    is read or saved: the open visit's day, stop, camera, layers and Find me are put back when the preview ends. */
 const PRE={pins:[],sel:'',keep:null};
 function prePins(){const sel=pop.style.display==='block'?PRE.sel:'';for(const a of PRE.pins)a._scr=a._pc=null;
-  for(const a of PRE.pins.slice().sort((p,q)=>depth(p.xy[0],p.xy[1])-depth(q.xy[0],q.xy[1]))){const on=a.id===sel,z=st>0.05?(on?20:14):0,g=P(a.xy[0],a.xy[1],0),t=P(a.xy[0],a.xy[1],z),r=on?17:12;if(g[0]===-9999||t[0]===-9999)continue;
+  for(const a of PRE.pins.slice().sort((p,q)=>depth(p.xy[0],p.xy[1])-depth(q.xy[0],q.xy[1]))){const on=a.id===sel,z=st>0.05?(on?20:14):0,g=P(a.xy[0],a.xy[1],0),t=P(a.xy[0],a.xy[1],z),r=on?17:12;if(g[0]===-9999||t[0]===-9999)continue;const fo=fanOut(PRE.pins,a);t[0]+=fo;
     if(z){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=a.kind==='show'?TCOL.show:TCOL.ex;ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
     const k=r*1.45/PARKICON.GRID;ctx.save();ctx.translate(t[0]-r*0.725,t[1]-r*0.725);ctx.scale(k,k);ctx.strokeStyle='#fff';ctx.lineWidth=on?3.4:4;ctx.lineCap='round';ctx.lineJoin='round';for(const q of ICP(a.ic))ctx.stroke(q);ctx.restore();
-    a._pc=[t[0],t[1],r+6];a._scr=[t[0],t[1]-r-4];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,a.id]);const lv=liveText(preLive(a));if(lv)BQ.push({i:a.id,lv,x:t[0],y:t[1],r,on})}}
+    a._pc=[t[0],t[1],r+6];a._scr=[t[0]+Math.sign(fo)*22,t[1]-r-4];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,a.id]);const lv=liveText(preLive(a));if(lv)BQ.push({i:a.id,lv,x:t[0],y:t[1],r,on})}}
 // today's live waits, only while the park is open now (after close every ride would just say Closed)
 function preLive(a){return LIVE.t&&!LIVE.off&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')&&LIVE.map[norm(a.title)]||null}
 function preBar(){const h=hoursFor(TODAY(),{}),est=h.src==='schedule'||h.src==='posted'?'':'~';
@@ -5833,8 +5854,8 @@ function preBar(){const h=hoursFor(TODAY(),{}),est=h.src==='schedule'||h.src==='
 // a place's card: what it is and where, and for rides today's wait, height and length. Nothing here adds it to a day
 function prePop(d){const at=ATTR[d.sid]||null,ln=landAt(d.xy[0],d.xy[1]),lv=at?liveText(preLive({title:CSTEPS[CIDX[at.id]].title})):null,f=[];
   if(lv)f.push(`<b class="lv ${lv.c}">${esc(lv.t)}</b>`);else if(at&&at.kind==='ride'&&at.typicalWait)f.push(`Usually ~${at.typicalWait} min wait (estimate)`);
-  if(at)f.push(at.kind==='show'?`About ${at.showMin||25} min`:at.minHeightIn?`${at.minHeightIn} in or taller`:'Any height');if(at&&at.kind==='ride'&&at.rideMin)f.push(`~${at.rideMin} min ride`);
-  document.getElementById('popB').innerHTML=`<h2>${esc(d.n)}</h2><div>${d.k!==d.n?`<span class="badge">${esc(d.k)}</span> `:''}${esc(ln)}</div>${f.length?`<div class="pfx">${f.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+  if(at)f.push(at.kind==='show'?`About ${at.showMin||25} min`:at.minHeightIn?`${at.minHeightIn} in or taller`:'Any height');if(at&&at.kind==='ride'&&at.rideMin)f.push(`~${at.rideMin} min ${at.noun==='meet'?'visit':at.noun||'ride'}`);
+  document.getElementById('popB').innerHTML=`<h2>${esc(d.n)}</h2><div>${d.k!==d.n?`<span class="badge">${esc(kindOf(d)[0])}</span> `:''}${esc(ln)}</div>${f.length?`<div class="pfx">${f.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
    ${at?`<div class="lk"><a href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(PACK.name+' '+d.n)}" target="_blank" rel="noopener">Photos</a></div>`:''}`;
   PRE.sel=at?at.id:'';info.classList.remove('open');toast.classList.remove('show');pop.style.display='block';req();return true}
 // the whole park: every ride and show on the screen
@@ -6032,13 +6053,15 @@ function rideState(ci,Tnow){const id=CSTOPS[ci].id,x=liveC(ci),open=parkOpen();
   if(open&&x){if(x.status==='REFURBISHMENT')return {closed:true,refurb:true};
     // a posted opening time (the park's "opens at") counts as down until then, so the plan knows when it is back
     if(x.status==='CLOSED'||x.status==='DOWN'){const oa=PARKLIVE.opensAt(x,Date.now()),pt=oa!==null?parkTime(oa):null,posted=pt&&pt.date===TODAY()?pt.min:undefined;
+      // one that has hours of its own is not down before them or between two parts of its day: the plan waits for them
+      if(x.status==='CLOSED'&&posted!==undefined&&(ATTR[CSTOPS[ci].ref||id]||{}).hours)return {id,base:null,fc:null};
       return x.status==='DOWN'||posted!==undefined?{down:true,posted}:{closed:true}}}
   let base=null;if(open&&x&&x.queue&&x.queue.STANDBY&&typeof x.queue.STANDBY.waitTime==='number')base={w:x.queue.STANDBY.waitTime,at:Tnow};
   return {base,id,fc:liveForecast(x)}}
 /* today's own hours of an attraction that doesn't run all day, from the live feed: { from, until } or {} */
-const liveRuns=ci=>feedHours(liveC(ci));
-function feedHours(x){const l=x&&Array.isArray(x.operatingHours)?x.operatingHours.filter(o=>o&&/^operating$/i.test(o.type)).map(o=>[Date.parse(o.startTime),Date.parse(o.endTime)]).filter(o=>!isNaN(o[0])&&!isNaN(o[1])).map(o=>o.map(parkTime)).filter(o=>o[0].date===TODAY()&&o[1].date===TODAY()&&o[1].min>o[0].min):[];
-  return l.length?{from:Math.min(...l.map(o=>o[0].min)),until:Math.max(...l.map(o=>o[1].min))}:{}}
+const liveRuns=(ci,t)=>feedHours(liveC(ci),t);
+function feedHours(x,t){const l=x&&Array.isArray(x.operatingHours)?x.operatingHours.filter(o=>o&&/^operating$/i.test(o.type)).map(o=>[Date.parse(o.startTime),Date.parse(o.endTime)]).filter(o=>!isNaN(o[0])&&!isNaN(o[1])).map(o=>o.map(parkTime)).filter(o=>o[0].date===TODAY()&&o[1].date===TODAY()&&o[1].min>o[0].min):[];
+  return PLANSETUP.openPart(l.map(o=>({from:o[0].min,until:o[1].min})),t)||{}}
 /* the park's own wait forecast, when the live feed carries one: [{time, waitTime}] -> [[minute, wait]] for today */
 const PARKCLOCK=new Intl.DateTimeFormat('en-CA',{timeZone:PACK.timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function parkTime(ms){const p={};for(const x of PARKCLOCK.formatToParts(new Date(ms)))p[x.type]=x.value;return {date:p.year+'-'+p.month+'-'+p.day,min:(+p.hour)*60+(+p.minute)}}
@@ -6105,7 +6128,7 @@ function planStandby(){const W=walkMatrix();const now=nowMin(),nowDay=liveDay()?
     const s=rideState(ci,now);s.typ=TYPWAIT[bid];const xp=XP&&ty==='ex'&&!CSTOPS[ci].ref;if(xp){s.base=null;s.fc=null;s.typ=0;s.ex=true}else{if(liveDay()&&lineCur().pace)s.pace=lineCur().pace;if(srOn(bid))singleState(s,ci,bid,now)}s.dur=xp?(a.expressMin||(RIDEMIN[bid]||6)+15):RIDEMIN[bid]||6;if(CSTOPS[ci].ref&&CIDX[CSTOPS[ci].ref]!==undefined)s.follows=CIDX[CSTOPS[ci].ref];s.outdoor=!!a.outdoor;if(CSTOPS[ci].after&&CIDX[CSTOPS[ci].after]!==undefined)s.after=CIDX[CSTOPS[ci].after];st[ci]=s;
     const ps=CSTOPS[ci].ref?null:passFor(bid,now);if(ps){s.ps=ps;if(ps.win){s.base=null;s.fc=null;s.typ=0;s.win=ps.win;s.line=ps.line;s.sr=undefined}else passLine(s,ps.line)}
     // attractions that don't run all day (pack attraction hours), and the ones closed in the evening extra hours
-    const rn=PLANSETUP.runs(a,sunsetMin());if(a.hours&&liveDay())Object.assign(rn,liveRuns(ci));const le=(HOURS.used||[]).find(x=>x.when==='evening');if(rn.from!==null&&rn.from>OPEN&&nowDay<rn.from){s.availFrom=Math.max(s.availFrom||0,rn.from);s.notEarly=true}
+    const rn=PLANSETUP.runs(a,sunsetMin(),nowDay);if(a.hours&&liveDay())Object.assign(rn,liveRuns(ci,nowDay));const le=(HOURS.used||[]).find(x=>x.when==='evening');if(rn.from!==null&&rn.from>OPEN&&nowDay<rn.from){s.availFrom=Math.max(s.availFrom||0,rn.from);s.notEarly=true}
     if(rn.until!==null&&rn.until<CLOSE)s.until=rn.until;if(le&&!PLANSETUP.inExtra(le,a))s.until=Math.min(s.until===undefined?1e9:s.until,HOURS.regClose);
     if(s.until!==undefined&&T0>s.until){s.ended=true;s.shut=true;ended.push(ci);continue}
     // early entry: rides outside its lands open at the regular time (closed in the feed until then is not "down")
@@ -6378,7 +6401,7 @@ function liveFor(i){const x=LIVE.map[norm(STEPS[i].title)]||null;if(!x)return nu
 function liveToday(){return !liveDay()&&!!LIVE.t&&!LIVE.off&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')}
 function nextShow(x){if(!x||!x.showtimes)return null;const now=Date.now();const n=x.showtimes.map(s=>new Date(s.startTime).getTime()).filter(v=>v>now-60000).sort((a,b)=>a-b);return n.length?n:null}
 const hm=ms=>{const d=new Date(ms);return fmt(d.getHours()*60+d.getMinutes())};
-function liveText(x){if(!x)return null;const st=x.status;if(st==='DOWN')return {t:'Down now',c:'dn',short:'Down'};if(st==='CLOSED')return {t:'Closed now',c:'dn',short:'Closed'};if(st==='REFURBISHMENT')return {t:'Closed for refurbishment',c:'dn',short:'Refurb'};
+function liveText(x){if(!x)return null;const st=x.status;if(st==='DOWN')return {t:'Down now',c:'dn',short:'Down'};if(st==='CLOSED'){const o=PARKLIVE.opensAt(x,Date.now()),p=o===null?null:parkTime(o);return p&&p.date===TODAY()?{t:'Closed now, opens '+fmt(p.min),c:'dn',later:true,short:'Opens '+fmt(p.min).replace(':00','')}:{t:'Closed now',c:'dn',short:'Closed'}}if(st==='REFURBISHMENT')return {t:'Closed for refurbishment',c:'dn',short:'Refurb'};
   const ns=nextShow(x);if(ns)return {t:'Next show '+hm(ns[0]),c:'ok',short:hm(ns[0])};
   const w=x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')return {t:w+' min posted wait',c:'ok',short:w+'m'};return null}
 /* rides in the visitor's day that changed between two feeds: went down (or closed for now), closed with no time, back up */
@@ -7530,7 +7553,7 @@ function whyNotThere(id,early){const ci=CIDX[id],st=(PLANINFO.st||{})[ci]||{},nm
   if(st.closed)return `${nm} is closed right now, so it can't go ${w}. It waits at the end and moves back in when it reopens.`;
   if((PLANINFO.later||[]).includes(ci))return `${nm} is down and may not reopen before close, so it waits at the end. The plan moves it back in when it reopens.`;
   if(st.down&&st.availFrom!==undefined)return st.posted!==undefined?`${nm} is closed until ${fmt(st.posted)}, so it goes after that.`:`${nm} is down right now${st.weather?' (likely weather)':''} and likely back ~${fmt(st.availFrom)} (estimate), so it goes after that.`;
-  if(st.notEarly)return `${nm} opens at ${fmt(HOURS.regOpen)}, after early entry, so it goes after that.`;
+  if(st.notEarly)return `${nm} opens at ${fmt(st.availFrom===undefined?HOURS.regOpen:st.availFrom)}, so it goes after that.`;
   if((PLANINFO.nofit||[]).includes(ci))return `${nm} doesn't fit before the ${fmt(CLOSE)} close.`;
   const lk=Object.keys(SETUP.locks||{}).filter(x=>x!==id&&CIDX[x]!==undefined);if(lk.length)return `${nm} moved next to ${String(CSTEPS[CIDX[lk[0]]].short).replace(/<[^>]*>/g,'')}, which is locked in its spot.`;
   if(st.after!==undefined||st.follows!==undefined)return `${nm} has to come after ${String(CSTEPS[st.after!==undefined?st.after:st.follows].short).replace(/<[^>]*>/g,'')}, so it went as close as it can.`;

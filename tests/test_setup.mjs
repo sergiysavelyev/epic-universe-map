@@ -485,3 +485,12 @@ test('a park open past midnight keeps its rides moving until it closes', () => {
   const days = t => [{ h: P.hoursFor(pk, '2027-01-01', [e]), t }, { h: P.hoursFor(pk, '2026-12-31', [e]), t: t + 1440 }];
   assert.deepEqual([30, 59, 60, 300].map(t => P.running({ days: days(t), ride: { id: 'a' } })), [true, true, false, false]);
 });
+
+test('hours in several parts: the part that counts now', () => {
+  const a = { hours: [{ from: '9:00 AM', until: '9:30 AM' }, { from: '7:00 PM', until: '8:45 PM' }] }, m = { from: 540, until: 570 }, e = { from: 1140, until: 1245 };
+  assert.deepEqual(P.runs(a, null), e, 'planning ahead: the longest');
+  assert.deepEqual(P.runs(a, null, 480), e, 'before both: the longest still ahead');
+  assert.deepEqual(P.runs(a, null, 545), m, 'inside the first'); assert.deepEqual(P.runs(a, null, 560), e, 'too late for the first');
+  assert.deepEqual(P.runs(a, null, 800), e); assert.deepEqual(P.runs(a, null, 1300), e, 'over for today');
+  assert.equal(P.openPart([], 600), null);
+});

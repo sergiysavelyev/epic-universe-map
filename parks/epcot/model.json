@@ -220,10 +220,12 @@
  ],
  "woods": {
   "mix": {
-   "wood": 0.7,
-   "pine": 0.2,
-   "palm": 0.1
-  }
+   "wood": 0.3,
+   "palm": 0.45,
+   "round": 0.2,
+   "pine": 0.05
+  },
+  "size": 0.72
  },
  "beams": {
   "_about": "Monorail guideway on its OpenStreetMap line; height, width and pylon spots are estimates.",
@@ -241,26 +243,6 @@
   "gap": 4.4,
   "heights": [
    [
-    411,
-    295,
-    4.5
-   ],
-   [
-    421,
-    307,
-    5.5
-   ],
-   [
-    424,
-    320,
-    4.5
-   ],
-   [
-    429,
-    325,
-    6.5
-   ],
-   [
     355,
     268,
     3.8
@@ -270,6 +252,160 @@
     613,
     3
    ]
+  ],
+  "crags": [
+   {
+    "at": [
+     403.5,
+     287
+    ],
+    "edge": 2.5,
+    "gap": 2.8,
+    "peaks": [
+     [
+      403,
+      287.5,
+      4.4,
+      6,
+      1
+     ],
+     [
+      413,
+      289,
+      5.4,
+      7,
+      1
+     ],
+     [
+      424,
+      290.5,
+      4.6,
+      6,
+      1
+     ]
+    ],
+    "falls": [
+     [
+      412.5,
+      285,
+      1.7,
+      -90
+     ],
+     [
+      423.5,
+      287,
+      1.5,
+      -80
+     ],
+     [
+      418,
+      293.5,
+      1.4,
+      95
+     ]
+    ],
+    "rock": [
+     "#a9764c",
+     "#bd8a5c",
+     "#c99c6e"
+    ],
+    "moss": "#7f9a50",
+    "mossTop": 5,
+    "columns": [
+     1.7,
+     1.5
+    ],
+    "step": 1.15
+   },
+   {
+    "at": [
+     421,
+     309
+    ],
+    "edge": 2.3,
+    "gap": 2.8,
+    "peaks": [
+     [
+      421,
+      307.5,
+      4.8,
+      6,
+      1
+     ]
+    ],
+    "falls": [
+     [
+      415.5,
+      313,
+      1.3,
+      150
+     ]
+    ],
+    "rock": [
+     "#a9764c",
+     "#bd8a5c",
+     "#c99c6e"
+    ],
+    "moss": "#7f9a50",
+    "mossTop": 5,
+    "columns": [
+     1.7,
+     1.5
+    ],
+    "step": 1.15
+   },
+   {
+    "at": [
+     424,
+     318
+    ],
+    "edge": 2.9,
+    "gap": 2.4,
+    "peaks": [
+     [
+      424,
+      318.5,
+      4.2,
+      5,
+      1
+     ],
+     [
+      431,
+      323,
+      4.8,
+      5,
+      1
+     ]
+    ],
+    "arches": [
+     [
+      427,
+      319.4,
+      2.5,
+      2.5,
+      4.3
+     ],
+     [
+      430.6,
+      323.2,
+      2.9,
+      2.5,
+      4.7
+     ]
+    ],
+    "rock": [
+     "#a9764c",
+     "#bd8a5c",
+     "#c99c6e"
+    ],
+    "moss": "#7f9a50",
+    "mossTop": 5,
+    "columns": [
+     1.7,
+     1.5
+    ],
+    "step": 1.15
+   }
   ]
  },
  "lands": {
@@ -3285,6 +3421,95 @@
     "postW": 0.35,
     "h": 4.2,
     "rise": 1.2
+   }
+  }
+ },
+ "greens": {
+  "_about": "Journey of Water: the walk-through area, its beds and its rocks are OpenStreetMap outlines; every plant on them is illustrative.",
+  "trail": {
+   "order": 0,
+   "bare": true,
+   "cut": true,
+   "walk": {
+    "width": 3.4,
+    "edge": 0.3,
+    "core": "#f0dcc2",
+    "border": "#d3ab86"
+   },
+   "tint": [
+    0.97,
+    0.85,
+    0.71
+   ],
+   "bridge": [
+    0.72,
+    0.52,
+    0.36
+   ],
+   "shrubs": {
+    "step": 2.7,
+    "walk": 2.9,
+    "edge": 0.9,
+    "colors": [
+     "#5d8f42",
+     "#4f7f3a",
+     "#b98a5c",
+     "#c99c6e",
+     "#7a9f4a"
+    ],
+    "leaf": [
+     "#5f9a3e",
+     "#7fb04a",
+     "#d08a3a"
+    ],
+    "flowers": [
+     "#e58ab0",
+     "#f4ece2"
+    ],
+    "share": [
+     0.4,
+     0.1
+    ]
+   }
+  },
+  "tropic": {
+   "order": 1,
+   "tint": [
+    0.62,
+    0.8,
+    0.5
+   ],
+   "shrubs": {
+    "step": 2.1,
+    "colors": [
+     "#4f7f3a",
+     "#5d8f42",
+     "#3f6f38",
+     "#7a9f4a",
+     "#74395a"
+    ],
+    "leaf": [
+     "#5f9a3e",
+     "#7fb04a",
+     "#93345a",
+     "#d08a3a"
+    ],
+    "flowers": [
+     "#e58ab0",
+     "#f2d36b",
+     "#f4ece2"
+    ],
+    "share": [
+     0.38,
+     0.2
+    ],
+    "clear": [
+     [
+      409,
+      307,
+      4.4
+     ]
+    ]
    }
   }
  }

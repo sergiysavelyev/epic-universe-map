@@ -529,10 +529,22 @@ const PLANSETUP = (function () {
 
   /* When an attraction runs, for one that doesn't run all day: a.hours = { from?, until? }, each "9:00 AM" or
    * "sunset+30" / "sunset-15". until = the last entry. sunset = that day's sunset (minute) or null.
-   * Returns { from, until } (null where it follows the park). */
-  function runs(a, sunset) {
+   * A list of those when it runs in parts of the day (a film shown early and again in the evening).
+   * Returns { from, until } (null where it follows the park); with several parts, the one for t (see openPart). */
+  function runs(a, sunset, t) {
     const at = s => { if (!s) return null; const m = String(s).match(/^sunset([+-]\d+)?$/); return m ? (Number.isFinite(sunset) ? Math.round(sunset + (+m[1] || 0)) : null) : toMin(s); };
-    const h = (a && a.hours) || {}; return { from: at(h.from), until: at(h.until) };
+    const one = h => ({ from: at(h.from), until: at(h.until) }), h = (a && a.hours) || {};
+    return Array.isArray(h) ? openPart(h.map(one), t) || one({}) : one(h);
+  }
+  /* The part of the day that counts at minute t, of [{ from, until }]: the one it is in with at least 15 minutes left, else the
+   * longest one still ahead, else the last one (over for today). Without t: the longest. null for an empty list. */
+  function openPart(list, t) {
+    const lo = p => p.from === null ? 0 : p.from, hi = p => p.until === null ? 1800 : p.until, l = list.slice().sort((a, b) => lo(a) - lo(b));
+    if (!l.length) return null;
+    const long = m => m.reduce((a, b) => hi(b) - lo(b) > hi(a) - lo(a) ? b : a);
+    if (!Number.isFinite(t)) return long(l);
+    const cur = l.find(p => t >= lo(p) && t <= hi(p) - 15), next = l.filter(p => lo(p) > t);
+    return cur || (next.length ? long(next) : l[l.length - 1]);
   }
   /* Is a ride running right now, so that its trains, trucks or boats move on the map?
    *   days    [{ h: hoursFor(...), t: minute now on that date's clock, own: { from, until } the ride's own hours or nothing }]
@@ -648,7 +660,7 @@ const PLANSETUP = (function () {
     return { t0, live, late };
   }
 
-  return { VERSION, inExtra, runs, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { VERSION, inExtra, runs, openPart, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, groupFor, groupNext, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

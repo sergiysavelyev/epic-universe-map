@@ -131,6 +131,11 @@ const PARKLIVE = (function () {
     return best;
   }
 
+  // Closed because a part of its listed day is over (ended within the last hour) and it runs again later: a film shown early and in the evening.
+  function between(x, nowMs) {
+    return !!x && x.status === 'CLOSED' && opensAt(x, nowMs) !== null && (x.operatingHours || []).some(h => { const e = Date.parse(h && h.endTime); return e <= nowMs && nowMs - e < 3600000; });
+  }
+
   /* What happened to a ride between two feeds (prev, next: its live entries):
    *   'down'   it was running and stopped (DOWN, or CLOSED with a posted opening time)
    *   'closed' it was running and is now CLOSED with no time (the caller decides whether that can be the day's end)
@@ -139,6 +144,7 @@ const PARKLIVE = (function () {
   function change(prev, next, nowMs) {
     if (!prev || !next) return null;
     const runs = x => x.status === 'OPERATING';
+    if (runs(prev) && between(next, nowMs)) return null;
     if (runs(prev) && (next.status === 'DOWN' || (next.status === 'CLOSED' && opensAt(next, nowMs) !== null))) return 'down';
     if (runs(prev) && next.status === 'CLOSED') return 'closed';
     if (runs(next) && prev.status === 'DOWN') return 'up';
@@ -151,7 +157,7 @@ const PARKLIVE = (function () {
       const o = { name: String(x.name), status: x.status || null, entityType: x.entityType || null };
       if (x.queue && x.queue.STANDBY && typeof x.queue.STANDBY.waitTime === 'number') o.queue = { STANDBY: { waitTime: x.queue.STANDBY.waitTime } };
       if (Array.isArray(x.showtimes)) o.showtimes = x.showtimes.filter(s => s && s.startTime).map(s => ({ startTime: s.startTime }));
-      if (Array.isArray(x.operatingHours)) o.operatingHours = x.operatingHours.filter(h => h && h.startTime).map(h => ({ type: h.type || null, startTime: h.startTime }));
+      if (Array.isArray(x.operatingHours)) o.operatingHours = x.operatingHours.filter(h => h && h.startTime).map(h => ({ type: h.type || null, startTime: h.startTime, ...(h.endTime ? { endTime: h.endTime } : {}) }));
       if (Array.isArray(x.forecast)) o.forecast = x.forecast.filter(f => f && f.time && typeof f.waitTime === 'number').map(f => ({ time: f.time, waitTime: f.waitTime }));
       return o;
     });
@@ -164,6 +170,6 @@ const PARKLIVE = (function () {
     return age >= 0 && age <= (maxMin || 60);
   }
 
-  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, recentLow, rising, slowLine, pace, dropPick, skipToFit, opensAt, change, trim, usable };
+  return { KEEP_MIN, LOOKBACK, COOLDOWN, MAX_WALK, track, recentHigh, recentLow, rising, slowLine, pace, dropPick, skipToFit, opensAt, between, change, trim, usable };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKLIVE;
