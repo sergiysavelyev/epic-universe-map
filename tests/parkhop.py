@@ -1,7 +1,7 @@
 # Park hop: two or more parks of one resort on the same day. Adding a second park plans the way between them (order, leave time,
 # Skyliner, boat, bus, walk or your own car), the first park's plan ends in time to leave, the next one starts on arrival, and
 # Home, the map, My day and the notices say the same whichever park's page is open.
-# Run from tests/ with the site served at :8765; ONLY=add,day,universal,three runs parts. Writes hop_*.png.
+# Run from tests/ with the site served at :8765; ONLY=add,day,universal,car,three runs parts. Writes hop_*.png.
 import asyncio,datetime,json,os,sys
 from helpers import FITOFF
 from twoparks import NODRAW,r
@@ -98,10 +98,26 @@ async def three(b,vp,scheme):   # three parks and a day the Skyliner is closed
     await pg.goto('about:blank');await pg.goto(BASE+EP+'.html#map');await ready(pg,EP);await ev(f"__map.openDay('{D}')");await pg.wait_for_timeout(500);await ev("document.getElementById('lySetup').click()");await pg.wait_for_timeout(400);await pg.click('[data-go="hop"]');await pg.wait_for_timeout(300);await shot(pg,f'three_{w}')
     t=await pg.inner_text('#setupBody');check('Closed for yearly maintenance' in t and 'Animal Kingdom to EPCOT' in t,'closed dates are shown');x=await ev("[...document.querySelectorAll('#setupBody *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('svg')).length");check(x==0,'nothing runs off the side')
     check(not pg.errs,f'{w} no script errors {pg.errs[:3]}');await pg.context.close()
+async def car(b,vp,scheme):   # your own car, storms, taking a park off the day
+    w=vp[0];D='2026-12-28';go=lambda by:{D:{'order':[EP,HS],'go':{EP+'>'+HS:{'by':by,'leave':900}}}}
+    pg=await page(b,vp,scheme,'2026-12-28T12:00:00-05:00',seed([(D,EP),(D,HS)],go('drive'),"localStorage.setItem('parkCar:epcot:2026-12-28',JSON.stringify({x:500,y:60,t:1}));localStorage.setItem('parkDone:epcot:2026-12-28',JSON.stringify({start:520}));"));ev=pg.evaluate
+    await pg.goto(BASE+EP+'.html#map');await ready(pg,EP)
+    h=await ev("(()=>{const m=__map,k=m.STOPS.findIndex(s=>s.id==='hop');return [m.hopOut().by,m.STOPS[k].xy,m.STEPS[k].title,m.STEPS[k].walk]})()");check(h[0]=='drive' and h[1]==[500,60] and h[3]>1,f'{w} driving: the way out leads to your saved car {h}')
+    await ev(f"__map.hopSave(()=>({json.dumps({'v':1,'days':go('skyliner')})}))");await ev("__map.WX.risk=()=>0.6;__map.checkNudges()");await pg.wait_for_timeout(200)
+    n=await ev("__map.stormText(__map.hopOut())");check('Storms may stop the Skyliner around 3:00 PM' in n and 'The Disney bus is your backup' in n,f'{w} storms: the bus is the backup, never a walk in lightning ({n})')
+    end=await ev("__map.dayEnd()");await pg.goto('about:blank');await pg.goto(BASE+EP+'.html');await ready(pg,EP)
+    await pg.click(f'#hVis [data-edit="{D}/{HS}"]');await pg.wait_for_timeout(500)
+    if await ev("__map.PACK.id")!=HS: pass
+    async def gone(park):
+        await pg.click('#hPage [data-del]');await pg.wait_for_timeout(900);rows=await ev(ROWS);check(len(rows)==1 and not any('hopr' in l for l in rows[0][1]),f'{w} the way there goes with the second park')
+    await gone(HS);await pg.click('#hToast button');await pg.wait_for_timeout(900);check(await ev("__map.hopIn()&&__map.hopIn().from")==EP and any('hopr' in l for v in await ev(ROWS) for l in v[1]),'Undo brings the hop back')
+    await pg.click(f'#hVis [data-edit="{D}/{HS}"]');await pg.wait_for_timeout(500);await gone(HS)
+    await ready(pg,EP,900);e2=await ev("[__map.hopOut(),__map.dayEnd(),__map.STOPS.some(s=>s.id==='hop')]");check(end==900 and e2[0] is None and e2[1]>900 and not e2[2],f'{w} the first park runs to closing again {e2}')
+    check(not pg.errs,f'{w} no script errors {pg.errs[:3]}');await pg.context.close()
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        T=[(add,(412,915),'dark'),(add,(375,667),'light'),(day,(412,915),'dark'),(universal,(412,915),'dark'),(universal,(375,667),'light'),(three,(375,667),'dark'),(three,(915,412),'dark')]
+        T=[(add,(412,915),'dark'),(add,(375,667),'light'),(day,(412,915),'dark'),(universal,(412,915),'dark'),(universal,(375,667),'light'),(car,(412,915),'dark'),(three,(375,667),'dark'),(three,(915,412),'dark')]
         T=[t for t in T if not ONLY or t[0].__name__ in ONLY]
         for i in range(0,len(T),3): await asyncio.gather(*[f(b,vp,s) for f,vp,s in T[i:i+3]])
         await b.close()
