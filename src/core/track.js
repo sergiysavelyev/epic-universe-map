@@ -2,6 +2,7 @@
  * A survey map gives where a track runs but not how high it is, so a park pack can add a height profile:
  *   z:    [[d, metres above ground], ...]  d = distance along the mapped line, from its first point
  *   roll: [[d, degrees], ...]              extra twist along the way (a spin), on top of the banking in turns
+ *   inside: [[from, to], ...]          metres of the line that run in a tunnel or a building: nothing is drawn there
  * Profiles are estimates (published peak height, ride descriptions, photos); the map line itself never moves.
  * Unit tests: tests/test_track.mjs. Inlined into the app by build.py.
  */
@@ -126,6 +127,29 @@ const PARKTRACK = (function () {
     ends.forEach((e, k) => { if (!used[e.i]) walk(k); });
     return out;
   }
+  // Is distance d (metres) in one of the pack's `inside` stretches? A stretch may run over the start of a circuit: [from, to] with from > to.
+  const isInside = (inside, d) => (inside || []).some(r => r[0] <= r[1] ? d > r[0] && d < r[1] : d > r[0] || d < r[1]);
+  // The point at distance d along a layout, between its two neighbours.
+  function pointAt(lay, d) {
+    const N = lay.pts.length, f = (lay.open ? Math.max(0, Math.min(lay.L, d)) : ((d % lay.L) + lay.L) % lay.L) / lay.L * lay.n, i = Math.min(Math.floor(f), lay.open ? N - 2 : N - 1), u = f - i;
+    const a = lay.pts[i], b = lay.pts[(i + 1) % N], m = (p, q) => p + (q - p) * u, v = k => a[k].map((p, j) => m(p, b[k][j]));
+    return { d, x: m(a.x, b.x), y: m(a.y, b.y), z: m(a.z, b.z), side: v('side'), up: v('up'), dir: v('dir') };
+  }
+  /* The stretches of a layout that show: everything but `inside`. Each is a list of points from one mouth to the next (the
+   * layout's own points, plus one exactly at each mouth). A circuit's stretch may run over the start: then its d goes past L. */
+  function showing(lay, inside) {
+    const L = lay.L, cut = (inside || []).filter(r => r[0] !== r[1]);
+    if (!cut.length) return null;
+    const ends = [...new Set(cut.flat().map(d => lay.open ? Math.max(0, Math.min(L, d)) : ((d % L) + L) % L).concat(lay.open ? [0, L] : []))].sort((a, b) => a - b), out = [];
+    const spans = ends.map((a, i) => i + 1 < ends.length ? [a, ends[i + 1]] : lay.open ? null : [a, ends[0] + L]).filter(Boolean);
+    for (const [a, b] of spans) {
+      if (b - a < 1 || isInside(cut, ((a + b) / 2) % L)) continue;
+      const P = [pointAt(lay, a)], s = L / lay.n;
+      for (let k = Math.ceil((a + 0.8) / s); k * s < b - 0.8; k++) P.push(Object.assign({}, lay.pts[k % lay.pts.length], { d: k * s }));
+      P.push(lay.open ? pointAt(lay, b) : Object.assign(pointAt(lay, b), { d: b })); out.push(P);
+    }
+    return out;
+  }
   // Seconds from the start of the lap to each point of a layout. slow: [from, to] metres run at walking pace (station).
   function clock(lay, slow) {
     const t = [0], ds = lay.L / lay.n;
@@ -145,6 +169,6 @@ const PARKTRACK = (function () {
     const span = slow[1] - slow[0] + (slow[0] <= slow[1] ? 0 : lay.L), d = slow[0] + span / 2 + len / 2;
     return (d % lay.L) / lay.L;
   }
-  return { heightAt, rollAt, specFor, clashes, layout, chains, clock, lapAt, rest };
+  return { heightAt, rollAt, specFor, clashes, layout, isInside, pointAt, showing, chains, clock, lapAt, rest };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PARKTRACK;

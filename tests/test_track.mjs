@@ -64,3 +64,16 @@ test('a train that is not running waits inside the station, all of its cars', ()
   const u = T.rest(lay, [L - 20, 20], 10) * L; assert.ok(Math.abs(u - 5) < 1e-6, String(u));   // the station lies over the start of the line
   assert.equal(T.rest(lay, null, 10), 0);
 });
+
+test('a stretch marked inside is hidden: isInside, showing and pointAt', () => {
+  const lay = T.layout([[0, 0], [100, 0], [100, 100], [0, 100], [0, 0]], [[0, 5], [200, 20]], null, 4), L = lay.L;
+  assert.ok(T.isInside([[10, 30]], 20) && !T.isInside([[10, 30]], 31) && !T.isInside(null, 20));
+  assert.ok(T.isInside([[L - 20, 15]], 5) && T.isInside([[L - 20, 15]], L - 5) && !T.isInside([[L - 20, 15]], 50), 'a stretch may run over the start');
+  assert.equal(T.showing(lay, null), null);
+  for (const ins of [[[50, 90], [200, 260]], [[L - 20, 15], [100, 140]]]) {
+    const runs = T.showing(lay, ins), hid = ins.reduce((t, [a, b]) => t + (b > a ? b - a : L - a + b), 0);
+    assert.equal(runs.length, 2);
+    assert.ok(Math.abs(runs.reduce((t, r) => t + r.at(-1).d - r[0].d, 0) - (L - hid)) < .01, 'all that is outside shows, and no more');
+  }
+  const p = T.pointAt(lay, 50), q = T.pointAt(lay, 50 + L); assert.ok(Math.hypot(p.x - q.x, p.y - q.y) < .01 && Math.abs(p.z - T.heightAt([[0, 5], [200, 20]], 50)) < .6);
+});

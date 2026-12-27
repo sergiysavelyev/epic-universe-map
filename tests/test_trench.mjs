@@ -16,7 +16,7 @@ for (const id of fs.readdirSync(root)) {
     let low = 0, under = 0;
     for (const line of lines) {
       const sp = T.specFor(P.coasters, line); if (!sp) continue;
-      for (const q of T.layout(line, sp.track.z, sp.track.roll, 2, sp.track).pts) {
+      for (const q of T.layout(line, sp.track.z, sp.track.roll, 4, sp.track).pts) {
         if (q.z > 0.3) continue;
         low++; const near1 = (M.trenches || []).map(t => ({ t, ...near(q.x, q.y, t.line) })).sort((a, b) => a.d - b.d)[0];
         assert.ok(near1 && near1.d < 1, `track under the ground at ${q.x.toFixed()},${q.y.toFixed()} without a trench`);

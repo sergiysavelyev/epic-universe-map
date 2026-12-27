@@ -1648,6 +1648,7 @@
    ],
    "wood": true,
    "support": "#7d5f45",
+   "mouth": "#7a5c3c",
    "cars": [
     "#4b4238",
     "#a9793f",
@@ -1657,7 +1658,7 @@
     "#a9793f"
    ],
    "trains": 2,
-   "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
+   "_note": "Track line and the covered stretches (inside) from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
    "tracks": [
     {
      "first": [
@@ -1665,6 +1666,48 @@
       496
      ],
      "color": "#6f5138",
+     "inside": [
+      [
+       870,
+       84
+      ],
+      [
+       118,
+       134
+      ],
+      [
+       150,
+       170
+      ],
+      [
+       223,
+       253
+      ],
+      [
+       296,
+       319
+      ],
+      [
+       337,
+       345
+      ],
+      [
+       506,
+       529
+      ],
+      [
+       556,
+       572
+      ],
+      [
+       598,
+       659
+      ],
+      [
+       741,
+       756
+      ]
+     ],
      "slow": [
       850,
       893
@@ -1727,16 +1770,20 @@
        1.5
       ],
       [
-       328,
+       330,
        1.5
       ],
       [
-       357,
-       6.6
+       345,
+       3.2
+      ],
+      [
+       373,
+       11.5
       ],
       [
        385,
-       11.5
+       11.9
       ],
       [
        401,
@@ -1764,27 +1811,39 @@
       ],
       [
        529,
-       4.8
+       4.6
       ],
       [
-       588,
-       16
+       556,
+       4
       ],
       [
-       600,
-       16.6
+       572,
+       3.4
       ],
       [
-       616,
-       16.2
+       598,
+       4
+      ],
+      [
+       606,
+       5.6
+      ],
+      [
+       655,
+       15.5
+      ],
+      [
+       663,
+       15.8
       ],
       [
        684,
-       7.8
+       8.6
       ],
       [
        693,
-       7.4
+       7.6
       ],
       [
        704,
@@ -1833,6 +1892,7 @@
     436
    ],
    "wood": true,
+   "mouth": "#7a5a3a",
    "support": "#7a5c40",
    "cars": [
     "#5a4a3a",
@@ -1842,7 +1902,7 @@
     "#8a6238"
    ],
    "trains": 2,
-   "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
+   "_note": "Track line and the covered stretches (inside) from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
    "tracks": [
     {
      "first": [
@@ -1850,6 +1910,16 @@
       420
      ],
      "color": "#7a4f2c",
+     "inside": [
+      [
+       3,
+       42
+      ],
+      [
+       301,
+       367
+      ]
+     ],
      "slow": [
       2,
       36
@@ -1916,12 +1986,12 @@
        8
       ],
       [
-       376,
-       14
+       374,
+       12.6
       ],
       [
        395,
-       13.6
+       12.2
       ],
       [
        437,
@@ -1980,7 +2050,7 @@
     "#3f8a7f",
     "#d9a441"
    ],
-   "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
+   "_note": "Track line and the covered stretches (inside) from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
    "tracks": [
     {
      "first": [
@@ -2095,7 +2165,7 @@
    "cars": [
     "#39c0d8"
    ],
-   "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground]. Only this outdoor loop is mapped; the rest of the ride is inside the building. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
+   "_note": "Track line and the covered stretches (inside) from OpenStreetMap; z = [metres along the line, metres above ground]. Only this outdoor loop is mapped; the rest of the ride is inside the building. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
    "tracks": [
     {
      "first": [
@@ -2144,6 +2214,7 @@
     590
    ],
    "support": "#8a7a66",
+   "mouth": "#7a6248",
    "cars": [
     "#7a5638"
    ],
@@ -2153,7 +2224,7 @@
     4.2
    ],
    "trains": 5,
-   "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground]. A log flume: drawn as a water channel. The big drop is 52 ft in published descriptions; the channel runs below ground level under the mapped bridge. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
+   "_note": "Track line and the covered stretches (inside) from OpenStreetMap; z = [metres along the line, metres above ground]. A log flume: drawn as a water channel. The big drop is 52 ft in published descriptions; the channel runs below ground level under the mapped bridge. Heights are estimates that follow published ride descriptions, set so crossing tracks stay clear of each other.",
    "tracks": [
     {
      "first": [
@@ -2162,23 +2233,42 @@
      ],
      "color": "#a08a6a",
      "deck": 2.6,
+     "bank": 0.03,
      "road": "#7fb9cf",
+     "inside": [
+      [
+       147,
+       293
+      ],
+      [
+       330,
+       361
+      ],
+      [
+       500,
+       818
+      ]
+     ],
      "z": [
       [
        0,
        15.5
       ],
       [
-       5,
-       15
+       3,
+       14.6
       ],
       [
-       21,
-       -1.6
+       14,
+       2.6
+      ],
+      [
+       20,
+       -2.2
       ],
       [
        24,
-       -2.9
+       -3
       ],
       [
        30,
@@ -2210,79 +2300,75 @@
       ],
       [
        258,
-       2.2
+       2.4
       ],
       [
        293,
-       4.6
-      ],
-      [
-       312,
-       5.6
-      ],
-      [
-       344,
-       4.6
-      ],
-      [
-       365,
-       4.2
-      ],
-      [
-       386,
-       4.6
-      ],
-      [
-       414,
-       5
-      ],
-      [
-       444,
-       5.3
-      ],
-      [
-       461,
        6.2
       ],
       [
-       478,
-       8
-      ],
-      [
-       505,
+       306,
        8.4
       ],
       [
-       539,
+       320,
        8.7
       ],
       [
+       340,
+       8.3
+      ],
+      [
+       365,
+       7.8
+      ],
+      [
+       386,
+       7.4
+      ],
+      [
+       414,
+       8.6
+      ],
+      [
+       444,
+       10.2
+      ],
+      [
+       470,
+       11.1
+      ],
+      [
+       500,
+       11.2
+      ],
+      [
        568,
-       8.8
+       11.3
       ],
       [
        610,
-       9
+       11.4
       ],
       [
        660,
-       10.5
+       11.5
       ],
       [
        706,
-       12.2
+       11.6
       ],
       [
        750,
-       13
+       11.6
       ],
       [
        787,
-       14
+       11.7
       ],
       [
        802,
-       15
+       14
       ],
       [
        820,

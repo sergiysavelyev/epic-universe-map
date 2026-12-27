@@ -450,6 +450,14 @@ def roof(M, ring, h, style, a, pal, conv):
                 tmp.free(); STATS['flat'] = STATS.get('flat', 0) + 1; return h
     except Exception as e: ERR.append(repr(e))
     tmp.free()
+    inn = [q for q in shrink(ring, .4) if area(q) > 2] if a > 60 and len(ring) > 3 else []   # an outline with a very short wall somewhere: the same edge, cut to shape instead of moved in corner by corner
+    if inn:
+        d = min(ST['parapet'], 0.12 * sq); lp = [[Vector((x, y, 0)) for x, y in r] for r in [list(ring)] + inn]; pts = [v for r in lp for v in r]
+        for t in tessellate_polygon(lp): M.face([(pts[i].x, pts[i].y, h) for i in t], tc, (0, 0, 1))
+        for I in inn:
+            for A, Bp in zip(I, I[1:] + I[:1]): M.face([(*A, h), (*A, h - d), (*Bp, h - d), (*Bp, h)], mul(wc, 0.86), (-(Bp[1] - A[1]), Bp[0] - A[0], 0))
+            M.face([(x, y, h - d) for x, y in I], rc, (0, 0, 1))
+        STATS['flat'] = STATS.get('flat', 0) + 1; return h
     M.face([(x, y, h) for x, y in ring], rc, (0, 0, 1)); return h
 
 def fit_rects(ring, a, most=4, cell=0.5, holes=(), minside=3.0, share=0.07):
@@ -1384,8 +1392,14 @@ def full_roof(M, ring, h, a, pal):
     """One pitched roof over the whole outline (pack roofStyle 'hipped'): every wall has its own slope and the slopes meet in hips,
     valleys and ridges, so no flat deck shows. roofPitch = rise per metre inwards, roofRise = where a wide building levels off."""
     from mathutils.geometry import delaunay_2d_cdt
-    r0 = ccw(thin(ring, min(0.7, 0.35 + a / 4000))); rc = hexc(pal['roof']); tc = hexc(pal['trim']); pitch = pal.get('roofPitch', 0.55); most = pal.get('roofRise', 6.0) / pitch
+    r0 = ccw(thin(ring, min(0.7, 0.35 + a / 4000))); rc = hexc(pal['roof']); tc = hexc(pal['trim']); pitch = pal.get('roofPitch', 0.55); dk = pal.get('roofDeck'); most = (dk[1] if dk and a > dk[0] else pal.get('roofRise', 6.0)) / pitch   # roofDeck [area, rise]: a larger building gets a sloped rim round a level middle
     if len(r0) < 3 or abs(area(r0) - area(ring)) > 0.08 * area(ring): r0 = ccw(ring)
+    if pal.get('roofTidy') and a > 60:   # roofTidy: bays and steps of the wall narrower than twice this (metres) get a flat cap; the sloped roof keeps to the plain shape behind them
+        from shapely.geometry import Polygon
+        t = pal['roofTidy']; g_ = Polygon(ring).buffer(0); q = g_.buffer(-t, join_style='mitre', mitre_limit=3).buffer(t, join_style='mitre', mitre_limit=3).intersection(g_)
+        q = max(getattr(q, 'geoms', [q]), key=lambda v: v.area); q = q.simplify(.7)
+        if q.geom_type == 'Polygon' and q.area > .8 * g_.area and len(q.exterior.coords) > 3: r0 = ccw(clean([tuple(v) for v in q.exterior.coords[:-1]]))
+        else: return False
     if len(r0) < len(ring): M.face([(x, y, h) for x, y in ring], mul(rc, 0.8), (0, 0, 1))   # closes the slivers where the roof line is simpler than the wall
     Z = lambda d: h + 0.02 + d * pitch
     def slope(poly, d0, d1):   # one roof plane: tone by the way it faces
@@ -1490,6 +1504,65 @@ def surface(ring, height_at, step, keep=()):
         c = [sum(out[i][k] for i in f) / 3 for k in (0, 1)]
         if inside(*c, ring): tr.append(tuple(f))
     return out, tr, list(range(n))
+def track_points(ride, step=1.0):
+    """[(x, y, z, shown)] every step metres along the tracks of a ride (park.json coasters: height profile and `inside` stretches),
+    on their OSM lines, in the model's frame. The heights are the ones the app draws (src/core/track.js heightAt)."""
+    out = []
+    for c in json.load(open(os.path.join(PARK, 'park.json'), encoding='utf-8')).get('coasters', []):
+        if c['ride'] != ride: continue
+        for t in c['tracks']:
+            ln = next((f['p'] for f in F if f['k'] == 'C' and tuple(f['p'][0]) == tuple(t['first'])), None)
+            if not ln: raise SystemExit(f'park.json coasters: no track line starts at {t["first"]}')
+            if not t.get('open') and tuple(ln[0]) != tuple(ln[-1]): ln = list(ln) + [ln[0]]
+            L = sum(math.dist(a, b) for a, b in zip(ln, ln[1:])); z = t['z']; n = len(z)
+            if not t.get('open'): z = [[q[0] - L, q[1]] for q in z[-2:]] + z + [[q[0] + L, q[1]] for q in z[:2]]; n = len(z)
+            sl = [(b[1] - a[1]) / max(1e-6, b[0] - a[0]) for a, b in zip(z, z[1:])]; tn = [0] + [0 if a * b <= 0 else 2 * a * b / (a + b) for a, b in zip(sl, sl[1:])] + [0]
+            def hz(d):
+                if d <= z[0][0]: return z[0][1]
+                if d >= z[-1][0]: return z[-1][1]
+                i = next(i for i in range(n - 1) if z[i + 1][0] >= d); h = z[i + 1][0] - z[i][0]; u = (d - z[i][0]) / h
+                return (2 * u ** 3 - 3 * u * u + 1) * z[i][1] + (u ** 3 - 2 * u * u + u) * h * tn[i] + (3 * u * u - 2 * u ** 3) * z[i + 1][1] + (u ** 3 - u * u) * h * tn[i + 1]
+            hid = lambda d: any(a < d < b if a <= b else d > a or d < b for a, b in t.get('inside', []))
+            d = 0.0
+            for a, b in zip(ln, ln[1:]):
+                l = math.dist(a, b); m = max(1, round(l / step))
+                for k in range(m): q = d + l * k / m; out.append((*B(a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m), hz(q), not hid(q)))
+                d += l
+    return out
+def round_track(hz, mt):
+    """Rock heights that leave a ride's track free (rocks.crags `track`): below the rails with a bank up either side where the track
+    shows, and over it where it runs in a tunnel. Returns the new height function and extra corners along the open track."""
+    T = track_points(mt['track']); cell = {}; w = mt.get('half', 2.3); bank = mt.get('bank', 2.4)
+    for q in T: cell.setdefault((int(q[0] // 6), int(q[1] // 6)), []).append(q)
+    def near(x, y, r=2): i, j = int(x // 6), int(y // 6); return [q for a in range(i - r, i + r + 1) for b in range(j - r, j + r + 1) for q in cell.get((a, b), ())]
+    def hz2(x, y):
+        h = hz(x, y); lo, hi = 0, 1e9
+        for qx, qy, qz, shown in near(x, y):
+            d = math.hypot(x - qx, y - qy)
+            if shown: hi = min(hi, max(.03, qz - 1.5) + max(0, d - w) * bank)
+            elif d < 5: lo = max(lo, qz + 4 - max(0, d - 2.6) * 1.5)
+        return min(max(h, lo), hi)
+    keep = []
+    for a, b in zip(T, T[1:]):
+        L_ = math.dist(a[:2], b[:2])
+        if not 0 < L_ < 3: continue
+        nx, ny = -(b[1] - a[1]) / L_, (b[0] - a[0]) / L_
+        if not a[3] and not any(q[3] for q in near(*a[:2], 1) if abs(q[2] - a[2]) < 3): continue   # in a tunnel only the rock round its mouths needs its own corners
+        for k in (-w, w, -w - 1.6, w + 1.6) if a[3] else (-2.4, 2.4, -5, 5):
+            q = (a[0] + nx * k, a[1] + ny * k)
+            if all(math.dist(q, v) > (2.7 if abs(k) == w else 3.3) for v in keep[-160:]) and all(math.dist(q, v) > 1.8 for v in keep): keep.append(q)
+    return hz2, keep
+def butte(M, x, y, w, top, cols, cap, seed=1, n=9):
+    """An upright weathered rock (rocks.crags `buttes`): it narrows upwards in ledges, with bands of colour and a rounded top; cap = colour of the top."""
+    rr = random.Random(seed); lv = [(0, 1.12), (.14, 1.0), (.33, .8), (.4, .88), (.57, .62), (.63, .7), (.8, .46), (.86, .52), (.95, .36), (1, .14)]; rib = [1 + rr.uniform(-.2, .12) for _ in range(n)]; rg = []
+    for i, (t, k) in enumerate(lv):
+        rg.append([(x + math.cos(a) * w * k * r * rr.uniform(.93, 1.07), y + math.sin(a) * w * k * r * rr.uniform(.93, 1.07), top * t + (rr.uniform(-.025, .025) * top if 0 < i < len(lv) - 1 else 0)) for a, r in ((2 * math.pi * (j + .5 * (i % 2)) / n, rib[j]) for j in range(n))])
+    for i, (lo_, up) in enumerate(zip(rg, rg[1:])):
+        c = cols[(i + seed) % len(cols)] if not cap or i < len(lv) - 3 else cap
+        for j in range(n):
+            k = (j + 1) % n; o = (lo_[j][0] + lo_[k][0] - 2 * x, lo_[j][1] + lo_[k][1] - 2 * y, .3)
+            for t in ((lo_[j], lo_[k], up[j]), (lo_[k], up[k], up[j])) if i % 2 == 0 else ((lo_[j], lo_[k], up[k]), (lo_[j], up[k], up[j])): M.face(t, mul(c, rr.uniform(.9, 1.06)), o)
+    M.face(rg[-1], mul(cap or cols[-1], 1.05), (0, 0, 1))
 def mountain(M, ring, mt, seed=1):
     """Rock massif on a building outline (pack special mountain). peaks: [x, y, top, spread, sharpness]; edge: height at the outline;
     snow: height where the snow line starts, or [from, to] for streaks that grow denser with height; rock colours from low to high; step: size of the facets in metres."""
@@ -1506,7 +1579,9 @@ def mountain(M, ring, mt, seed=1):
                     if e_ < bd: bd = e_; bx = q_.random()
             return max(1.5, base_ + max(0, t - base_) * (.45 + .55 * k) + cl[1] * (bx - .35))
         return max(1.5, base_ * (1 - k * .15) + max(0, t - base_) * (.35 + .65 * k) + ru * k * (rough(x, y, 9, seed) + .6 * rough(x, y, 4.3, seed + 3)) * (0.4 if any(math.dist((x, y), q[:2]) < 2 for q in pk) else 1))
-    vs, tr, ed = surface(ring, hz, mt.get('step', 3.2), [q[:2] for q in pk]); cols = [hexc(c) for c in mt['rock']]; sn = mt.get('snow'); hi = max(q[2] for q in pk); rr = random.Random(seed)
+    more = []
+    if mt.get('track'): hz, more = round_track(hz, mt)
+    vs, tr, ed = surface(ring, hz, mt.get('step', 3.2), [q[:2] for q in pk] + more); cols = [hexc(c) for c in mt['rock']]; sn = mt.get('snow'); hi = max(q[2] for q in pk); rr = random.Random(seed)
     def tone(tri):
         z = sum(v[2] for v in tri) / 3; u = [tri[1][i] - tri[0][i] for i in range(3)]; w = [tri[2][i] - tri[0][i] for i in range(3)]
         n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]); L_ = math.sqrt(sum(q * q for q in n)) or 1; up = abs(n[2]) / L_
@@ -1756,7 +1831,8 @@ def beams(b, tag=''):
                 e, f = P_(s_, low, low); g, h_ = P_(s_, za, zc); M.face([e, f, h_, g], mul(side, 1 if i % 2 else .96), (ax * sg, ay * sg, 0)); e, f = P_(s_ + sg * .12, za - .3, zc - .3); g, h_ = P_(s_ + sg * .12, za + .1, zc + .1); M.face([e, f, h_, g], pc, (ax * sg, ay * sg, 0)); i0, i1 = P_(s_, za + .1, zc + .1); M.face([g, h_, i1, i0], pc, (0, 0, 1))
             if low: e, f = P_(hw, low, low); g, h_ = P_(-hw, low, low); M.face([e, f, h_, g], mul(side, .6), (0, 0, -1))
             for s_ in (-.55, .55): e, f = P_(s_ - .06, za + .14, zc + .14); g, h_ = P_(s_ + .06, za + .14, zc + .14); M.face([e, f, h_, g], st_, (0, 0, 1))
-            for t in [(j_ + .5) / max(1, round(math.dist(a, c) / 1.5)) for j_ in range(max(1, round(math.dist(a, c) / 1.5)))]:
+            tn_ = max(1, round(math.dist(a, c) / b.get('tieGap', 1.5)))
+            for t in [(j_ + .5) / tn_ for j_ in range(tn_)]:
                 z_ = za + (zc - za) * t; box(M, a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, .12, .95, z_ + .02, z_ + .09, hexc(b.get('tie', '#6a5140')), math.atan2(c[1] - a[1], c[0] - a[0]))
             for j, (en, nx) in enumerate(((L_[i], i > 0 and Point(*[(p[i - 1][k] + p[i][k]) / 2 for k in (0, 1)]).distance(walks) < b.get('open', 3.2)), (L_[i + 1], i + 2 < n and Point(*[(p[i + 1][k] + p[i + 2][k]) / 2 for k in (0, 1)]).distance(walks) < b.get('open', 3.2)))):
                 if low == 0 and nx: M.face([(en[0][0] + en[1] * hw, en[0][1] + en[2] * hw, 0), (en[0][0] - en[1] * hw, en[0][1] - en[2] * hw, 0), (en[0][0] - en[1] * hw, en[0][1] - en[2] * hw, en[3]), (en[0][0] + en[1] * hw, en[0][1] + en[2] * hw, en[3])], mul(side, .85), ((a[0] - c[0]) * (1 if j == 0 else -1), (a[1] - c[1]) * (1 if j == 0 else -1), 0))   # the end walls beside an opening
@@ -1900,7 +1976,7 @@ def plan_doors(f, ring, holes, name, sp, h, pal, a):
     """The doors of one building: [{at, n, w, h, cell, kind, src}] in Blender's frame. First the doors mapped in OpenStreetMap, snapped to the
     wall; then one for each place inside it (shop, restaurant, restrooms) and one where the building meets the walkway, on walls that
     guests walk past (spots estimated); a plain service door goes on a wall at the back."""
-    if any(k in sp for k in ('sphere', 'mountain', 'greatTree', 'pavilion', 'archHall', 'passage', 'portal', 'arch')) or h < 2.6 or sp.get('noDoors') or not DOORS['on']: return []
+    if any(k in sp for k in ('sphere', 'mountain', 'greatTree', 'pavilion', 'archHall', 'slantHall', 'passage', 'portal', 'arch')) or h < 2.6 or sp.get('noDoors') or not DOORS['on']: return []
     if DOORS['walk'] is None: walk_setup()
     if 'osm' not in DOORS:
         q = os.path.join(PARK, 'doors.json'); DOORS['osm'] = [d for d in json.load(open(q, encoding='utf-8'))['doors'] if d['kind'] in ('door', 'main')] if os.path.exists(q) else []
@@ -2036,6 +2112,7 @@ def building(idx, f, ghost):
     elif SP.get(name, {}).get('steps'):
         top_at = stepped(M, ring, h, SP[name]['steps'], pal, no + 1)
     elif SP.get(name, {}).get('archHall'): arch_hall(M, ring, SP[name]['archHall'], no + 1)
+    elif SP.get(name, {}).get('slantHall'): slant_hall(M, ring, holes, h, SP[name]['slantHall'], pal)
     elif SP.get(name, {}).get('pavilion'):
         pavilion(M, ring, h, SP[name]['pavilion'], pal)
     else:
@@ -2317,6 +2394,66 @@ def portal(M, name, ring, h, po, pal):
                 M.face([(o_[0] + v[0] * rr * math.cos(2 * math.pi * k / n_), o_[1] + v[1] * rr * math.cos(2 * math.pi * k / n_), zd + rr * math.sin(2 * math.pi * k / n_)) for k in range(n_)], hexc('#f4ead0'), (u[0] * s, u[1] * s, 0)); hoop(M, (*o_, zd), rr, .16, (u[0], u[1], 0), g_, 16)
     if po.get('needle'):
         nd = po['needle']; x, y = B(nd[0], nd[1]); needle(M, x, y, h - 1, nd[2], nd[3], hexc(po.get('needleColor', '#3c3a3a')), hexc(po.get('needleBand', '#a88a52'))); ball(M, x, y, nd[2] + .5, po.get('needleBall', .8), hexc(po.get('needleBand', '#a88a52')))
+
+def slant_hall(M, ring, holes, h, q, pal):
+    """A long hotel hall whose room sides lean inwards over an open hall (pack special slantHall), with a glass wall set back between solid
+    slabs at both ends. line = the middle of its two ends (map), width = at the ground, lean = how far each side leans in at the top, base =
+    height of the ground part, floors and bays of rooms, slab = length of the end slabs, inner = [ground, top] distance of their inner edge
+    from the middle, recess = how far the glass stands back, rails = [[off the middle, half width, from, to], ...] openings in the glass that
+    a railway runs through, roof = [[along, off the middle, half length, half width, height], ...] blocks on the roof. What the mapped
+    outline has outside line x width becomes a low block, base high. Heights and all sizes but the outline are estimates."""
+    from shapely.geometry import Polygon
+    x0, y0, x1, y1 = q['line']; L = math.dist((x0, y0), (x1, y1)); u = ((x1 - x0) / L, (y1 - y0) / L); n = (-u[1], u[0]); W = q['width'] / 2; ln = q['lean']; zb = q['base']; nf = q['floors']; nb = q['bays']; sl = q['slab']; rc = q['recess']; i0, i1 = q['inner']
+    co = hexc(pal['wall']); tr = hexc(pal['trim']); dk = hexc(q.get('dark', '#3a3f45')); gd = hexc(q.get('ground', pal['base'])); cap = 1.8; fh = (h - cap - zb) / nf; d = 1.5; rs = nb // 2
+    def P(s, v, z): return (*B(x0 + u[0] * s + n[0] * v, y0 + u[1] * s + n[1] * v), z)
+    def D(s, v, z=0): return (u[0] * s + n[0] * v, -(u[1] * s + n[1] * v), z)
+    off = lambda z: W - ln * z / h; inn = lambda z: i0 + (i1 - i0) * z / h; k_ = ln / h
+    g0 = .5   # a plinth on the whole outline
+    for A, Bp in zip(ring, ring[1:] + ring[:1]): wall(M, A, Bp, 0, g0, [], [(0, g0, mul(gd, .85))])
+    M.face([(x, y, g0) for x, y in ring], mul(gd, .95), (0, 0, 1))
+    foot = Polygon(ring, holes).buffer(0); body = Polygon([P(s, v, 0)[:2] for s, v in ((0, -W), (L, -W), (L, W), (0, W))])
+    for t in getattr(foot.difference(body.buffer(-.05)), 'geoms', [foot.difference(body.buffer(-.05))]):
+        if t.area < 6 or t.geom_type != 'Polygon': continue
+        r = ccw([tuple(v) for v in t.simplify(.6).exterior.coords[:-1]])
+        for A, Bp in zip(r, r[1:] + r[:1]): wall(M, A, Bp, g0, zb, [], [(g0, zb - .5, gd), (zb - .5, zb, tr)])
+        M.face([(x, y, zb) for x, y in r], hexc(pal['roof']), (0, 0, 1))
+    for g in (-1, 1):
+        O = D(0, g, k_); a, b = sl, L - sl; row = lambda z, z2, e, c, *m: M.face([P(a, g * (off(z) - e), z), P(b, g * (off(z) - e), z), P(b, g * (off(z2) - e), z2), P(a, g * (off(z2) - e), z2)], c, O, *m)
+        shelf = lambda z, c, up: M.face([P(a, g * off(z), z), P(b, g * off(z), z), P(b, g * (off(z) - d), z), P(a, g * (off(z) - d), z)], c, (0, 0, up))
+        row(g0, zb, d, mul(co, .74))
+        for i in range(nf):   # each storey: a parapet at the sloping face and, behind it, the shaded balcony with its windows
+            z = zb + i * fh; zp = z + .4 * fh; z2 = z + fh; row(z, zp, .2, co); shelf(zp, mul(co, .9), 1); shelf(z, mul(co, .55), -1)
+            for j in range(rs):
+                s0, s1 = (a + (b - a) * (j + e) / rs for e in (0, 1)); M.face([P(s0, g * (off(zp) - d), zp), P(s1, g * (off(zp) - d), zp), P(s1, g * (off(z2) - d), z2), P(s0, g * (off(z2) - d), z2)], (.78, .78, .8), O, cell_uv(11), 1)
+        row(h - cap, h, 0, tr); shelf(h - cap, mul(co, .55), -1)
+        for j in range(1, nb):   # the sloping concrete frames between the rooms, down to the ground
+            s0 = a + (b - a) * j / nb; w = .4
+            M.face([P(s0 - w, g * off(g0), g0), P(s0 + w, g * off(g0), g0), P(s0 + w, g * off(h - cap), h - cap), P(s0 - w, g * off(h - cap), h - cap)], tr, O)
+            for e in (-w, w): M.face([P(s0 + e, g * off(g0), g0), P(s0 + e, g * (off(g0) - d), g0), P(s0 + e, g * (off(h - cap) - d), h - cap), P(s0 + e, g * off(h - cap), h - cap)], mul(co, .82), D(e, 0))
+        ht = h + 1.0
+        for s0, s1, e in ((0, sl, -1), (L, L - sl, 1)):   # end slabs, with the balconies that step out towards the glass
+            M.face([P(s0, g * off(g0), g0), P(s1, g * off(g0), g0), P(s1, g * off(ht), ht), P(s0, g * off(ht), ht)], tr, O)
+            M.face([P(s0, g * off(g0), g0), P(s0, g * inn(g0), g0), P(s0, g * inn(ht), ht), P(s0, g * off(ht), ht)], tr, D(e, 0)); M.face([P(s1, g * off(g0), g0), P(s1, g * inn(g0), g0), P(s1, g * inn(ht), ht), P(s1, g * off(ht), ht)], mul(co, .86), D(-e, 0))
+            M.face([P(s0, g * inn(g0), g0), P(s1, g * inn(g0), g0), P(s1, g * inn(ht), ht), P(s0, g * inn(ht), ht)], mul(co, .8), D(0, -g)); M.face([P(s0, g * off(ht), ht), P(s1, g * off(ht), ht), P(s1, g * inn(ht), ht), P(s0, g * inn(ht), ht)], hexc(pal['roof']), (0, 0, 1))
+            for i in range(1, nf + 1):
+                z = zb + i * fh; f = s0 - e * .5; b2 = s0 - e * rc; v0, v1 = inn(z), inn(z) - 2.8
+                M.face([P(f, g * v0, z), P(b2, g * v0, z), P(b2, g * v1, z), P(f, g * v1, z)], co, (0, 0, 1)); M.face([P(f, g * v0, z), P(f, g * v1, z), P(f, g * v1, z - 1.1), P(f, g * v0, z - 1.1)], tr, D(e, 0)); M.face([P(f, g * v1, z), P(b2, g * v1, z), P(b2, g * v1, z - 1.1), P(f, g * v1, z - 1.1)], mul(co, .85), D(0, -g))
+        M.face([P(sl, g * i1, h), P(L - sl, g * i1, h), P(L - sl, g * off(h), h), P(sl, g * off(h), h)], hexc(pal['roof']), (0, 0, 1))
+    for s0, e in ((0, -1), (L, 1)):
+        g_ = s0 - e * rc; zt = h - 4.5; nc, nr = 4, 4
+        M.face([P(s0, -i0, zb), P(s0, i0, zb), P(g_, i0, zb), P(g_, -i0, zb)], hexc(pal['roof']), (0, 0, 1)); M.face([P(s0, -i0, g0), P(s0, i0, g0), P(s0, i0, zb), P(s0, -i0, zb)], gd, D(e, 0))
+        for i in range(nr):
+            z, z2 = (zb + (zt - zb) * (i + t) / nr for t in (0, 1))
+            for j in range(nc): v0, v1 = -1 + 2 * j / nc, -1 + 2 * (j + 1) / nc; M.face([P(g_, v0 * inn(z), z), P(g_, v1 * inn(z), z), P(g_, v1 * inn(z2), z2), P(g_, v0 * inn(z2), z2)], (.6, .6, .63), D(e, 0), cell_uv(5), 1)
+        M.face([P(g_, -inn(zt), zt), P(g_, inn(zt), zt), P(g_, inn(h), h), P(g_, -inn(h), h)], tr, D(e, 0))
+        for v, hw, z, z2 in q.get('rails', []):
+            f = g_ + e * .5
+            M.face([P(f, v - hw, z), P(f, v + hw, z), P(f, v + hw, z2), P(f, v - hw, z2)], hexc('#1d2023'), D(e, 0))
+            for v0, v1, za, ze in ((v - hw - .7, v - hw, z, z2 + .7), (v + hw, v + hw + .7, z, z2 + .7), (v - hw, v + hw, z2, z2 + .7)):
+                f1 = g_ + e * .9; M.face([P(f1, v0, za), P(f1, v1, za), P(f1, v1, ze), P(f1, v0, ze)], co, D(e, 0)); M.face([P(f1, v0, ze), P(f1, v1, ze), P(g_, v1, ze), P(g_, v0, ze)], co, (0, 0, 1))
+                for v_, t in ((v0, -1), (v1, 1)): M.face([P(f1, v_, za), P(f1, v_, ze), P(g_, v_, ze), P(g_, v_, za)], mul(co, .8), D(0, t))
+    M.face([P(rc, -i1, h), P(L - rc, -i1, h), P(L - rc, i1, h), P(rc, i1, h)], mul(hexc(pal['roof']), .94), (0, 0, 1))
+    for s, v, hs, hv, dz in q.get('roof', []): x, y, _ = P(s, v, 0); box(M, x, y, hs, hv, h - .05, h + dz, co, math.atan2(-u[1], u[0]), hexc(pal['roof']))
 
 def arch_hall(M, ring, hall, no):
     """Open-air theatre under one wide arched roof (pack special archHall): lattice arches carry the roof from low piers on both sides,
@@ -2672,8 +2809,10 @@ def crags():
     for f in F + [{'k': 'K', 'p': [tuple(q) for q in c['outline']], 'cr': c} for c in rk.get('crags', []) if c.get('outline')]:
         cr = f.get('cr') or (crag_of(f['p']) if f['k'] == 'K' and len(clean(f['p'])) > 2 else None)
         if not cr or (cr.get('outline') and 'cr' not in f): continue
-        walks = unary_union([l.buffer(cr.get('gap', 3) / 2, 3) for l in lines])
+        walks = unary_union([l.buffer(cr.get('gap', 3) / 2, 3) for l in lines] + ([CUT.buffer(.4)] if CUT is not None else []))
         for i, p in enumerate(pieces(Polygon(f['p']).buffer(0).difference(walks), 1.5)): mountain(M, ccw([B(*v) for v in clean(p)]), cr, 5 + i)
+        for i, q in enumerate(cr.get('buttes', [])):   # tall upright rocks standing on the massif: x, y, half width, top
+            butte(M, *B(q[0], q[1]), q[2], q[3], [hexc(c) for c in cr['rock']], hexc(cr['cap']) if cr.get('cap') else None, 40 + i, cr.get('sides', 9))
         for i, q in enumerate(cr.get('arches', [])): rock_mass(M, lambda a, r=q[2], i=i: r * (1 + .12 * math.cos(3 * a + i)), B(q[0], q[1]), q[3], q[3] + .5, q[4], .92, [hexc(c) for c in cr['rock']], hexc(cr.get('moss', '#7f9a57')), 60 + i, 11, 2)
     if any(c.get('falls') for c in rk.get('crags', [])):   # [x, y, width, way it faces]: from the top of the rock there down to the water
         from mathutils.bvhtree import BVHTree
@@ -2853,6 +2992,25 @@ for f in F:
         from shapely.geometry import Polygon
         g_ = Polygon(p).simplify(pal['canopy']['tol']); p = ccw([tuple(q) for q in g_.exterior.coords[:-1]]) if g_.geom_type == 'Polygon' and len(g_.exterior.coords) > 4 else p; n = len(p)
     M = Mesh(); cn = pal.get('canopy') or {}; zc = cn.get('h', 6.0); fas = hexc(cn['trim']) if 'trim' in cn else tc
+    if cn.get('over'):   # a roof that follows the ride below it: `clear` metres over its track (park.json coasters), bent down by `droop` at the edge
+        T_ = track_points(cn['over'], 3.0)
+        def over(x, y):
+            w_ = [(1 / (4 + (x - q[0]) ** 2 + (y - q[1]) ** 2) ** 1.5, q[2]) for q in T_]; e_ = min(seg_dist((x, y), p[i - 1], p[i]) for i in range(n)); tz = sum(a * b for a, b in w_) / sum(a for a, _ in w_)
+            return max(zc, tz + cn.get('clear', 4.5) - cn.get('droop', 1.5) * max(0, 1 - e_ / 4) ** 2)
+        vs_, tr_, ed_ = surface(p, over, cn.get('step', 5)); top = soft(hexc(cn.get('roof', '#dfe6ea')), .84); fas = hexc(cn.get('trim', '#ffffff'))
+        for f_ in tr_:
+            t_ = [vs_[i] for i in f_]; u_ = [[t_[k][i] - t_[0][i] for i in range(3)] for k in (1, 2)]; nx, ny = u_[0][1] * u_[1][2] - u_[0][2] * u_[1][1], u_[0][2] * u_[1][0] - u_[0][0] * u_[1][2]; k_ = 1 + max(-.09, min(.09, (nx * .6 + ny * .8) / (abs(area([q[:2] for q in t_])) * 2 + .01) * .5))
+            M.face(t_, mul(top, k_), (0, 0, 1)); M.face([(q[0], q[1], q[2] - .45) for q in t_], mul(top, .8), (0, 0, -1))
+        for i, a_ in enumerate(ed_):
+            A, Bp = vs_[a_], vs_[ed_[(i + 1) % len(ed_)]]; M.face([(A[0], A[1], A[2] - .45), (Bp[0], Bp[1], Bp[2] - .45), Bp, A], fas, (Bp[1] - A[1], A[0] - Bp[0], 0))
+        got = []   # posts just inside the edge, clear of the track and the walks
+        for i in range(n):
+            A, Bp = p[i], p[(i + 1) % n]; L_ = math.dist(A, Bp)
+            for k in range(int(L_ // 3) + 1):
+                t = min(L_, k * 3 + 1) / (L_ or 1); x, y = A[0] + (Bp[0] - A[0]) * t - (Bp[1] - A[1]) / (L_ or 1) * 1.4, A[1] + (Bp[1] - A[1]) * t + (Bp[0] - A[0]) / (L_ or 1) * 1.4
+                if inside(x, y, p) and all(math.dist((x, y), q) > cn.get('gap', 14) for q in got) and min(math.dist((x, y), q[:2]) for q in T_) > 3: got.append((x, y))
+        for x, y in off_walk(got, p): box(M, x, y, cn.get('postW', .5) / 2, cn.get('postW', .5) / 2, 0, over(x, y) - .9, hexc(cn.get('post', '#cfd8dd')))
+        M.finish(f"R_{f['n'] or 'canopy'}", [MATS['MAT_building']], {'nm': f['n']}, CB); continue
     # canopy: 0.4 m deck with a trim fascia; pack canopy can colour it, raise its middle (rise) and add corner pillars
     for i in range(n):
         wall(M, p[i], p[(i + 1) % n], zc - 0.4, zc, [], [(zc - 0.4, zc, fas)])
@@ -3019,9 +3177,10 @@ def drop_cut():
     for ob in bpy.data.objects:
         if ob.type != 'MESH' or ob.get('proto') or ob.name.startswith(('G_', 'P_', 'R_shrubs', 'R_cable')): continue
         me = ob.data; m = ob.matrix_world; k0 = len(V); V += [m @ v.co for v in me.vertices]; win = [i for i, q in enumerate(me.materials) if q and q.name == 'MAT_window']
+        own = 'slantHall' in SP.get(ob.get('nm') or '-', {})   # its windows are drawn to stand behind the frames
         for p in me.polygons:
             if p.material_index in win:
-                if abs(p.normal.z) < .3: wins.append((ob, p.index, [m @ me.vertices[i].co for i in p.vertices], (m.to_3x3() @ p.normal).normalized()))
+                if abs(p.normal.z) < .3 and not own: wins.append((ob, p.index, [m @ me.vertices[i].co for i in p.vertices], (m.to_3x3() @ p.normal).normalized()))
             else: T.append([k0 + i for i in p.vertices])
     tree = BVHTree.FromPolygons(V, T); cut = {}; n = 0
     for ob, i, q, d in wins:

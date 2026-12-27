@@ -4336,6 +4336,7 @@ if (typeof module === 'object' && module.exports) module.exports = PARKSKY;
  * A survey map gives where a track runs but not how high it is, so a park pack can add a height profile:
  *   z:    [[d, metres above ground], ...]  d = distance along the mapped line, from its first point
  *   roll: [[d, degrees], ...]              extra twist along the way (a spin), on top of the banking in turns
+ *   inside: [[from, to], ...]          metres of the line that run in a tunnel or a building: nothing is drawn there
  * Profiles are estimates (published peak height, ride descriptions, photos); the map line itself never moves.
  * Unit tests: tests/test_track.mjs. Inlined into the app by build.py.
  */
@@ -4460,6 +4461,29 @@ const PARKTRACK = (function () {
     ends.forEach((e, k) => { if (!used[e.i]) walk(k); });
     return out;
   }
+  // Is distance d (metres) in one of the pack's `inside` stretches? A stretch may run over the start of a circuit: [from, to] with from > to.
+  const isInside = (inside, d) => (inside || []).some(r => r[0] <= r[1] ? d > r[0] && d < r[1] : d > r[0] || d < r[1]);
+  // The point at distance d along a layout, between its two neighbours.
+  function pointAt(lay, d) {
+    const N = lay.pts.length, f = (lay.open ? Math.max(0, Math.min(lay.L, d)) : ((d % lay.L) + lay.L) % lay.L) / lay.L * lay.n, i = Math.min(Math.floor(f), lay.open ? N - 2 : N - 1), u = f - i;
+    const a = lay.pts[i], b = lay.pts[(i + 1) % N], m = (p, q) => p + (q - p) * u, v = k => a[k].map((p, j) => m(p, b[k][j]));
+    return { d, x: m(a.x, b.x), y: m(a.y, b.y), z: m(a.z, b.z), side: v('side'), up: v('up'), dir: v('dir') };
+  }
+  /* The stretches of a layout that show: everything but `inside`. Each is a list of points from one mouth to the next (the
+   * layout's own points, plus one exactly at each mouth). A circuit's stretch may run over the start: then its d goes past L. */
+  function showing(lay, inside) {
+    const L = lay.L, cut = (inside || []).filter(r => r[0] !== r[1]);
+    if (!cut.length) return null;
+    const ends = [...new Set(cut.flat().map(d => lay.open ? Math.max(0, Math.min(L, d)) : ((d % L) + L) % L).concat(lay.open ? [0, L] : []))].sort((a, b) => a - b), out = [];
+    const spans = ends.map((a, i) => i + 1 < ends.length ? [a, ends[i + 1]] : lay.open ? null : [a, ends[0] + L]).filter(Boolean);
+    for (const [a, b] of spans) {
+      if (b - a < 1 || isInside(cut, ((a + b) / 2) % L)) continue;
+      const P = [pointAt(lay, a)], s = L / lay.n;
+      for (let k = Math.ceil((a + 0.8) / s); k * s < b - 0.8; k++) P.push(Object.assign({}, lay.pts[k % lay.pts.length], { d: k * s }));
+      P.push(lay.open ? pointAt(lay, b) : Object.assign(pointAt(lay, b), { d: b })); out.push(P);
+    }
+    return out;
+  }
   // Seconds from the start of the lap to each point of a layout. slow: [from, to] metres run at walking pace (station).
   function clock(lay, slow) {
     const t = [0], ds = lay.L / lay.n;
@@ -4479,7 +4503,7 @@ const PARKTRACK = (function () {
     const span = slow[1] - slow[0] + (slow[0] <= slow[1] ? 0 : lay.L), d = slow[0] + span / 2 + len / 2;
     return (d % lay.L) / lay.L;
   }
-  return { heightAt, rollAt, specFor, clashes, layout, chains, clock, lapAt, rest };
+  return { heightAt, rollAt, specFor, clashes, layout, isInside, pointAt, showing, chains, clock, lapAt, rest };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PARKTRACK;
 
@@ -5781,15 +5805,15 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
     lamps.forEach((l,i)=>{M.makeTranslation(l.x-CX,3.55,l.y-CY);wm.setMatrixAt(i,M);for(let k=0;k<3;k++){const a=k*2.094;bulb(l.x-CX+Math.cos(a)*0.46,3.62,l.y-CY+Math.sin(a)*0.46,1,[C(0xffd166)])}});SEASONG.add(wm)}
   // bulbs along the rooflines of the buildings in the decorated lands
   // a giant tree has no roofline: its strings lie on the crown itself, found by looking at the model from outside
-  const MT=(PACK.model||{}).bigTrees||{},noTrim=new Set((PACK.model||{}).noTrim||[]);
+  const MT=(PACK.model||{}).bigTrees||{},NT=new Set((PACK.model||{}).noTrim||[]),noTrim=b=>NT.has(b.n||'@'+b.p[0][0]+','+b.p[0][1]);
   const LOWF=(PACK.model||{}).lowFronts||{},eaveH=(b,a,q)=>{const f=LOWF[b.n];return f&&Math.hypot((a[0]+q[0])/2-f[0],(a[1]+q[1])/2-f[1])<=f[2]?f[3]:b.h};   // a front that stands lower than the box behind it carries its lights at its own height
   if(L.treeLights)for(const n in MT){const [tx,ty,H,R]=MT[n];if(!inL(tx,ty))continue;const pts=TREEPTS[n]||(TREEPTS[n]=crownPts(n,tx-CX,ty-CY,H,R));pts.forEach((q,k)=>bulb(q[0],q[1],q[2],k))}
-  if(L.roof){const rc=L.roof.map(h=>C(h));for(const b of BLD){if(b.ghost||noTrim.has(b.n))continue;const c=cen(b.p);if(!inL(c[0],c[1]))continue;let k=0;
+  if(L.roof){const rc=L.roof.map(h=>C(h));for(const b of BLD){if(b.ghost||noTrim(b))continue;const c=cen(b.p);if(!inL(c[0],c[1]))continue;let k=0;
     for(let i=0;i<b.p.length;i++){const a=b.p[i],q=b.p[(i+1)%b.p.length],d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<0.5)continue;const eh=eaveH(b,a,q);
       for(let t=0;t<d;t+=1.8){const x=a[0]+(q[0]-a[0])*t/d,y=a[1]+(q[1]-a[1])*t/d,ox=x-c[0],oy=y-c[1],ol=Math.hypot(ox,oy)||1;bulb(x-CX+ox/ol*0.25,eh+0.25,y-CY+oy/ol*0.25,k++,rc)}}}}
   // facade decor under the rooflines: bunting fans (patriotic, civic, autumn) or green garland swags with gold bulbs (winter)
   if(L.bunting||L.garland){const P=[],Cl=[],bc=(L.bunting||[]).map(h=>C(h)),gc=C(0x4c9a5b),gc2=C(0x5fae6b),tri=(a,b,c,cl)=>{P.push(...a,...b,...c);for(let v=0;v<3;v++)Cl.push(cl.r,cl.g,cl.b)};
-    for(const b of BLD){if(b.ghost||b.h<4||noTrim.has(b.n))continue;const c=cen(b.p);if(!inL(c[0],c[1]))continue;
+    for(const b of BLD){if(b.ghost||b.h<4||noTrim(b))continue;const c=cen(b.p);if(!inL(c[0],c[1]))continue;
       for(let i=0;i<b.p.length;i++){const a=b.p[i],q=b.p[(i+1)%b.p.length],d=Math.hypot(q[0]-a[0],q[1]-a[1]);if(d<3.5)continue;const z0=eaveH(b,a,q)-0.35;
         const ux=(q[0]-a[0])/d,uy=(q[1]-a[1])/d;let nx=-uy,ny=ux;const mx=(a[0]+q[0])/2,my=(a[1]+q[1])/2;if(nx*(mx-c[0])+ny*(my-c[1])<0){nx=-nx;ny=-ny}
         const n=Math.max(1,Math.round(d/(L.garland?3.2:4.5))),st=d/n,W=(x,y,z)=>[x-CX+nx*0.12,z,y-CY+ny*0.12];
@@ -5833,7 +5857,7 @@ new THREE.GLTFLoader().load('universal-studios-florida.json',g=>{const root=g.sc
           const fm=o.material.clone();fm.vertexColors=false;fm.userData={c0:fm.color.clone(),e0:fm.emissive?fm.emissive.clone():null,sw:1};wetable(fm,0.4);SEASONMATS.base.push(fm);far.material=fm;far.receiveShadow=true}
         if(top==='G_water'){o.material=WATER;o.receiveShadow=false}}
       else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}}});
-  scene.add(root);
+  scene.add(root);MODELR=root;
   // the turning part of a spinning ride: extras spin = axis x, y, z and seconds per turn; hubs = x, height, z, start phase of each copy (modelled at the first one)
   root.children.slice().forEach(o=>{const q=o.userData.spin,h=o.userData.hubs;if(!q||!h)return;o.traverse(c=>{if(c.isMesh)c.castShadow=false});
     for(let i=h.length-4;i>=0;i-=4){const m=i?o.clone():o;if(i){m.position.x+=h[i]-h[0];m.position.y+=h[i+1]-h[1];m.position.z+=h[i+2]-h[2];root.add(m)}
@@ -5858,29 +5882,37 @@ function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layou
   const V=(q,s,u)=>new THREE.Vector3(q.x-CX+q.side[0]*s+q.up[0]*u,q.z+q.side[2]*s+q.up[2]*u,q.y-CY+q.side[1]*s+q.up[1]*u);
   const loop=(s,u)=>new THREE.CatmullRomCurve3(lay.pts.map(q=>V(q,s,u)),shut,'centripetal');
   const mt=(c,k)=>{const m=C(new THREE.Color(c));m.multiplyScalar(k||1);return new THREE.MeshStandardMaterial({color:m,metalness:wd?0:0.2,roughness:wd?0.9:0.45})};
-  const n=Math.max(2,Math.round(lay.L/2.5)),body=mt(tk.color,0.82),rail=mt(tk.color,1.08);
+  const body=mt(tk.color,0.82),rail=mt(tk.color,1.08),runs=PARKTRACK.showing(lay,tk.inside)||[null];   // pack `inside`: stretches in a tunnel or a building aren't drawn; null = the whole circuit
   if(tk.deck){   // a car road instead of rails (pack track `deck`: width, metres): a banked slab with a low wall on both sides
-    const h=tk.deck/2,P=lay.pts,N=P.length,E=[[-h,0.75],[-h,-0.5],[h,-0.5],[h,0.75],[h-0.28,0.75],[h-0.28,0],[-h+0.28,0],[-h+0.28,0.75]],road=mt(tk.road||'#6f777d'),wall=mt(tk.color);road.metalness=wall.metalness=0;
-    for(const [m,faces] of [[wall,[0,1,2,3,4,6,7]],[road,[5]]]){const pos=[];for(let i=0;i<(shut?N:N-1);i++){const a=P[i],b=P[(i+1)%N];for(const e of faces){const f=(e+1)%8,q=[V(a,...E[e]),V(b,...E[e]),V(b,...E[f]),V(a,...E[f])];for(const k of [0,1,2,0,2,3])pos.push(q[k].x,q[k].y,q[k].z)}}
-      const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.computeVertexNormals();m.side=THREE.DoubleSide;const w=new THREE.Mesh(o,m);w.castShadow=w.receiveShadow=true;g.add(w)}}
-  else for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const o=new THREE.Mesh(new THREE.TubeGeometry(loop(s,u),n,r,sd,shut),m);o.castShadow=true;g.add(o)}
+    const h=tk.deck/2,E=[[-h,0.75],[-h,-0.5],[h,-0.5],[h,0.75],[h-0.28,0.75],[h-0.28,0],[-h+0.28,0],[-h+0.28,0.75]],road=mt(tk.road||'#6f777d'),wall=mt(tk.color);road.metalness=wall.metalness=0;
+    for(const run of runs){const P=run||lay.pts,N=P.length,round=shut&&!run;for(const [m,faces] of [[wall,[0,1,2,3,4,6,7]],[road,[5]]]){const pos=[];for(let i=0;i<(round?N:N-1);i++){const a=P[i],b=P[(i+1)%N];for(const e of faces){const f=(e+1)%8,q=[V(a,...E[e]),V(b,...E[e]),V(b,...E[f]),V(a,...E[f])];for(const k of [0,1,2,0,2,3])pos.push(q[k].x,q[k].y,q[k].z)}}
+      const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.computeVertexNormals();m.side=THREE.DoubleSide;const w=new THREE.Mesh(o,m);w.castShadow=w.receiveShadow=true;g.add(w)}}}
+  else for(const run of runs){const n=Math.max(2,Math.round((run?run[run.length-1].d-run[0].d:lay.L)/2.5));for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const cv=run?new THREE.CatmullRomCurve3(run.map(q=>V(q,s,u)),false,'centripetal'):loop(s,u),o=new THREE.Mesh(new THREE.TubeGeometry(cv,n,r,sd,shut&&!run),m);o.castShadow=true;g.add(o)}}
+  if(co.mouth&&runs[0]){   // pack `mouth`: a frame in this colour with a dark opening where the track goes into rock; a building's wall has its own opening (trackMouths)
+    const fr=mt(co.mouth),dk=new THREE.MeshBasicMaterial({color:C(0x15171a),side:THREE.DoubleSide}),w=(tk.deck||1.5)/2+0.85,hi=3.1,lo=1.0;dk.name=fr.name='mouth';
+    for(const run of runs)for(const [q,o] of [[run[0],-1],[run[run.length-1],1]]){if(tk.open&&(q.d<0.5||q.d>lay.L-0.5)||BLD.some(b=>!b.ghost&&(inPoly(q.x,q.y,b.p)||edgeD(q.x,q.y,b.p)<2.5)))continue;
+      const p=new THREE.Group();p.position.set(q.x-CX,q.z,q.y-CY);p.rotation.y=Math.atan2(q.dir[0]*o,q.dir[1]*o);   // +z points into the rock
+      const add=(x,y,z,a,b,c,m)=>{const e=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),m);e.position.set(x,y,z);e.castShadow=true;p.add(e)};
+      for(const k of [-1,1])add(k*(w+0.25),(hi-lo)/2,0,0.5,hi+lo,1.3,fr);add(0,hi+0.25,0,w*2+1.5,0.55,1.5,fr);add(0,(hi-lo)/2,0.5,w*2+0.1,hi+lo,0.1,dk);g.add(p)}}
   scene.add(g);
   CIRCUITS.push({co,tk,lay,line:loop(0,0),up:lay.pts.map(q=>new THREE.Vector3(q.up[0],q.up[2],q.up[1])),times:PARKTRACK.clock(lay,tk.slow)})}
 // a dark opening where a track runs into or out of a building (its size is estimated): a grid of rays along the track finds the wall or rock
 function trackMouths(){const P=[],by=new Map(),R=new THREE.Raycaster(),X=new THREE.Vector3(),D=new THREE.Vector3();for(const m of BMESH){const k=m.userData.root.userData.bid;(by.get(k)||by.set(k,[]).get(k)).push(m);m.updateWorldMatrix(true,false)}
   for(const c of CIRCUITS){const Q=c.lay.pts,N=Q.length,hw=(c.tk.deck||1.5)/2+0.9;for(let i=0;i<(c.tk.open?N-1:N);i++){const a=Q[i],b=Q[(i+1)%N],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l<0.1)continue;
-    BLD.forEach((B,k)=>{const ms=by.get(k);if(!ms||B.ghost)return;for(let j=0;j<B.p.length;j++){const u=B.p[j],v=B.p[(j+1)%B.p.length],ex=v[0]-u[0],ey=v[1]-u[1],d=dx*ey-dy*ex;if(Math.abs(d)<0.2*l*Math.hypot(ex,ey))continue;
+    BLD.forEach((B,k)=>{const ms=by.get(k);if(!ms||B.ghost)return;for(let j=0;j<B.p.length;j++){const u=B.p[j],v=B.p[(j+1)%B.p.length],ex=v[0]-u[0],ey=v[1]-u[1],d=dx*ey-dy*ex;if(Math.abs(d)<0.2*l*Math.hypot(ex,ey)||buried(c,a.d))continue;
       const s=((u[0]-a.x)*ey-(u[1]-a.y)*ex)/d,t=((u[0]-a.x)*dy-(u[1]-a.y)*dx)/d;if(s<0||s>=1||t<0||t>1)continue;
       const x=a.x+dx*s,y=a.y+dy*s,z=a.z+(b.z-a.z)*s,o=inPoly(x+dx/l*0.3,y+dy/l*0.3,B.p)?1:-1,ux=dx/l*o,uy=dy/l*o,C=6,W=4,top=ms[0].userData.root.userData.h||B.h,z0=Math.max(0.02,z-1.3),z1=Math.min(z+2.5,top-0.3),H=[];if(z1-z0<1)continue;D.set(ux,0,uy);
       for(let r=0;r<W;r++)for(let q=0;q<C;q++){const w=(q/(C-1)*2-1)*hw;X.set(x-CX-uy*w-ux*4,z0+(z1-z0)*r/(W-1),y-CY+ux*w-uy*4);R.set(X,D);R.far=9;const f=R.intersectObjects(ms,false)[0];H.push(f?[f.point.x-ux*0.09,f.point.y,f.point.z-uy*0.09,f.distance]:null)}
       for(let r=0;r<W-1;r++)for(let q=0;q<C-1;q++){const e=[H[r*C+q],H[r*C+q+1],H[r*C+C+q+1],H[r*C+C+q]];if(e.some(f=>!f))continue;const ds=e.map(f=>f[3]);if(Math.max(...ds)-Math.min(...ds)>2.5)continue;for(const n of [0,1,2,0,2,3])P.push(e[n][0],e[n][1],e[n][2])}}})}}
   if(!P.length)return;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:C(0x15171a),side:THREE.DoubleSide}));m.name='mouths';scene.add(m)}
+// a wall in the middle of a stretch that isn't drawn needs no opening
+const buried=(c,d)=>[-5,0,5].every(k=>PARKTRACK.isInside(c.tk.inside,((d+k)%c.lay.L+c.lay.L)%c.lay.L));
 // supports of the circuits: a post every few metres, an A-frame where the track is high; none where a lower track is in the way
 function circuitPosts(){const by=new Map();for(const c of CIRCUITS){if(!by.has(c.co))by.set(c.co,[]);by.get(c.co).push(c)}
   for(const [co,cs] of by){const legs=[],all=cs.flatMap(c=>c.lay.pts);
     const free=(x,y,z)=>!all.some(q=>q.z<z-1.5&&Math.hypot(q.x-x,q.y-y)<2.4);
     const gap=Math.max(1,Math.round((co.every||12)/4));
-    for(const c of cs)c.lay.pts.forEach((q,k)=>{if(k%gap||q.z<(co.wood?1.2:2.5)||q.up[2]<0.3)return;const x=q.x-q.up[0]*0.55,y=q.y-q.up[1]*0.55,z=q.z-0.9;
+    for(const c of cs)c.lay.pts.forEach((q,k)=>{if(k%gap||q.z<(co.wood?1.2:2.5)||q.up[2]<0.3||PARKTRACK.isInside(c.tk.inside,q.d))return;const x=q.x-q.up[0]*0.55,y=q.y-q.up[1]*0.55,z=q.z-0.9;
       const f=Math.hypot(q.dir[0],q.dir[1])||1,sx=-q.dir[1]/f,sy=q.dir[0]/f,w=z>13?z*0.2:0;
       for(const s of w?[-1,1]:[0]){const fx=x+sx*w*s,fy=y+sy*w*s;if(free(fx,fy,z)&&free((x+fx)/2,(y+fy)/2,z))legs.push([fx,fy,x,y,z])}});
     if(!legs.length)continue;
@@ -6226,6 +6258,9 @@ function wallGeo(lines,h,th){const pos=[],nor=[];const quad=(a,b,c,d,n)=>{pos.pu
 function addWalls(lines,h,th,col,opts){if(!lines.length)return;const m=new THREE.Mesh(wallGeo(lines,h,th),new THREE.MeshLambertMaterial(Object.assign({color:C(col),side:THREE.DoubleSide},opts||{})));m.castShadow=!(opts&&opts.transparent);m.receiveShadow=true;scene.add(m);return m}
 // open water: more than 1.5 m from the bank
 const WATERS=F.filter(f=>f.k==='W'&&f.p.length>2),afloat=(x,y)=>WATERS.some(f=>inPoly(x,y,f.p)&&edgeD(x,y,f.p)>1.5);
+// a ring of low wall with mapped water or a building inside it is a pool or a base, not a planter
+const basin=p=>{let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const q of p){x0=Math.min(x0,q[0]);y0=Math.min(y0,q[1]);x1=Math.max(x1,q[0]);y1=Math.max(y1,q[1])}let n=0,k=0;
+  for(let i=0;i<9;i++)for(let j=0;j<9;j++){const x=x0+(x1-x0)*(i+0.5)/9,y=y0+(y1-y0)*(j+0.5)/9;if(!inPoly(x,y,p)||edgeD(x,y,p)<0.4)continue;n++;if(WATERS.some(f=>inPoly(x,y,f.p))||BLD.some(b=>!b.ghost&&inPoly(x,y,b.p)))k++}return n>0&&k/n>0.4};
 // a mapped wall or fence is open where a mapped walkway runs through it (a gate, or a bridge over a canal wall)
 const WAYS=F.filter(f=>(f.k==='F'||f.k==='ST')&&f.p.length>1).map(f=>({p:f.p,w:2.6,b:[Math.min(...f.p.map(q=>q[0])),Math.min(...f.p.map(q=>q[1])),Math.max(...f.p.map(q=>q[0])),Math.max(...f.p.map(q=>q[1]))]}));
 const DECKS=F.filter(f=>f.k==='BR'&&f.p.length>2);
@@ -6245,7 +6280,7 @@ const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
     // a wall mapped out in open water is a breakwater or the edge of a float: drawn low
     if((e.k==='RW'||e.k==='WL')&&e.p.every((q,i)=>afloat(q[0],q[1])&&(!i||afloat((q[0]+e.p[i-1][0])/2,(q[1]+e.p[i-1][1])/2)))){low.push(e.p);continue}
     const lw=lwOf(land);if(lw&&(e.k==='RW'||e.k==='WL'))(themed[lw]||(themed[lw]=[])).push(...gapped(e.p));
-    if(e.k==='RW'){if(!lw)stoneW.push(...gapped(e.p));if(closed&&polyArea(e.p)<400&&!(MLOOK.noPlanter||[]).includes(e.n))planterTops.push(e.p)}
+    if(e.k==='RW'){if(!lw)stoneW.push(...gapped(e.p));if(closed&&polyArea(e.p)<400&&!(MLOOK.noPlanter||[]).includes(e.n)&&!basin(e.p))planterTops.push(e.p)}
     else if(e.k==='WL'&&land){if(!lw)garden.push(...gapped(e.p))}
     else if(e.k==='FN'&&land){const c=RL[Object.keys(RL).find(k=>land.includes(k))]||'#5d655c';(railed[c]||(railed[c]=[])).push(...gapped(e.p))}
     else if(e.k==='SC'&&e.p.length>3)scrub.push(e.p)}
@@ -6335,8 +6370,25 @@ const TCOL={no:'#ff9500',ex:'#0a84ff',show:'#af52de',food:'#a2845e',go:'#636366'
 /* stops at one door (two films in one theater, a ride you go on twice): their pins stand side by side, not on top of each other.
    How far this one's head moves on the screen, in px (its name moves 22 px further the same way) */
 function fanOut(l,s){const m=l.filter(o=>o===s||Math.hypot(o.xy[0]-s.xy[0],o.xy[1]-s.xy[1])<7);return m.length>4?0:(m.indexOf(s)-(m.length-1)/2)*34}
+/* the post of a pin. Its foot stands on the ground at the entrance; where a building, a canopy or rock is in front of it, that part
+   isn't drawn, so an entrance behind a building doesn't look like a spot on its roof (Sergiy 2026-12-27). footH: how high the
+   hidden part reaches, from TOPS, the height of what stands on each 1.5 m square of the map. */
+let TOPS=null,MODELR=null;
+function topsMap(){const c=1.5,cell=new Map(),v=new THREE.Vector3(),q=[[0,0,0],[0,0,0],[0,0,0]];let hi=0;const put=(x,y,z)=>{if(z<2.2)return;const k=Math.floor(x/c)*65536+Math.floor(y/c);if(z>(cell.get(k)||0))cell.set(k,z);hi=Math.max(hi,z)};
+  const list=new Set(BMESH);MODELR.traverse(o=>{if(!o.isMesh)return;let n=o.name;for(let a=o;a&&a!==MODELR;a=a.parent)if(/^(G|P)_/.test(a.name))n=a.name;if(!/^(G|P)_/.test(n)||n.startsWith('G_rock'))list.add(o)});
+  for(const m of list){m.updateWorldMatrix(true,false);const p=m.geometry.attributes.position,ix=m.geometry.index,n=ix?ix.count:p.count;
+    for(let i=0;i<n;i+=3){for(let k=0;k<3;k++){v.fromBufferAttribute(p,ix?ix.getX(i+k):i+k).applyMatrix4(m.matrixWorld);q[k][0]=v.x;q[k][1]=v.z;q[k][2]=v.y}
+      const [A,B,D]=q,x0=Math.min(A[0],B[0],D[0]),x1=Math.max(A[0],B[0],D[0]),y0=Math.min(A[1],B[1],D[1]),y1=Math.max(A[1],B[1],D[1]),d=(B[1]-D[1])*(A[0]-D[0])+(D[0]-B[0])*(A[1]-D[1]);if(Math.abs(d)<0.02)continue;
+      if(x1-x0<c&&y1-y0<c){put((A[0]+B[0]+D[0])/3,(A[1]+B[1]+D[1])/3,(A[2]+B[2]+D[2])/3);continue}
+      for(let x=(Math.floor(x0/c)+0.5)*c;x<=x1;x+=c)for(let y=(Math.floor(y0/c)+0.5)*c;y<=y1;y+=c){const s=((B[1]-D[1])*(x-D[0])+(D[0]-B[0])*(y-D[1]))/d,t=((D[1]-A[1])*(x-D[0])+(A[0]-D[0])*(y-D[1]))/d;if(s<-0.01||t<-0.01||s+t>1.01)continue;put(x,y,s*A[2]+t*B[2]+(1-s-t)*D[2])}}}
+  return {at:(x,y)=>cell.get(Math.floor(x/c)*65536+Math.floor(y/c))||0,hi}}
+function footH(q,z){if(!parkLoaded)return 0;if(!TOPS)TOPS=topsMap();const x=q[0]-CX,y=q[1]-CY,e=camera.position,dx=e.x-x,dy=e.z-y,l=Math.hypot(dx,dy)||1,ux=dx/l,uy=dy/l;
+  const hid=h=>{const k=(e.y-h)/l;for(let d=1.8;d<l;d+=1){const r=h+k*d;if(r>TOPS.hi)return false;if(TOPS.at(x+ux*d,y+uy*d)>r)return true}return false};
+  if(!hid(0.2))return 0;if(hid(z))return z;let a=0.2,b=z;for(let i=0;i<5;i++){const m=(a+b)/2;if(hid(m))a=m;else b=m}return b}
+function stem(s,z,g,t){const h=z?footH(s.xy,z):0;s._foot=h;if(z&&h>=z)return;const b=h?P(s.xy[0],s.xy[1],h):g,k=z?h/z:0,x=b[0]+(t[0]-P(s.xy[0],s.xy[1],z)[0])*k;
+  ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,b[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();if(h)return;ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
 function pin(i){const s=STOPS[i],stp=STEPS[i],on=i===S.step;const z=st>0.05?(on?20:14):0,q=s.xy;const g=P(q[0],q[1],0),t=P(q[0],q[1],z),fo=fanOut(STOPS.slice(1),s);t[0]+=fo;
-  if(st>0.05){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
+  if(st>0.05){stem(s,z,g,t)}
   const dn=typeof DONE!=='undefined'&&DONE[i]!==undefined;const r=on?17:12;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=dn?'#8b958f':stp.cat==='food'?TCOL.food:TCOL[stp.type];ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
   ctx.fillStyle='#fff';ctx.font=`700 ${on?15:12}px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dn?'\u2713':String(i),t[0],t[1]+1);s._pc=[t[0],t[1],r+6];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,i]);{const lv=liveText(liveFor(i));if(lv&&!dn)BQ.push({i,lv,x:t[0],y:t[1],r,on})}s._scr=[t[0]+Math.sign(fo)*22,t[1]-r-4]}
 
@@ -6435,7 +6487,7 @@ function moveTrains(t){
   if(!TRAINS.length)CIRCUITS.forEach(c=>{if(!c.co.cars||c.lay.open)return;const z=c.co.carSize||[1.7,1.0,2.3],cg=new THREE.BoxGeometry(...z);   // pack `carSize`: width, height, length; `trains`: how many run
     for(let i=0;i<(c.co.trains||1);i++){const cars=c.co.cars.map(h=>{const col=C(new THREE.Color(h)),m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.35,metalness:0.3,roughness:0.4}));m.castShadow=true;scene.add(m);return m});TRAINS.push({c,cars,i,gap:z[2]+0.4,up:z[1]/2+0.25})}});
   for(const {c,cars,i,gap,up} of TRAINS){const n=c.up.length,len=cars.length*gap,T=c.times[c.times.length-1],u=rideOn(c.co.ride)?PARKTRACK.lapAt(c.times,t+20+T*i/(c.co.trains||1)):PARKTRACK.rest(c.lay,c.tk.slow,((c.co.trains||1)*(len+1)-1))-i*(len+1)/c.lay.L;
-    cars.forEach((m,j)=>{const w=(((u-j*gap/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;
+    cars.forEach((m,j)=>{const w=(((u-j*gap/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;m.visible=!PARKTRACK.isInside(c.tk.inside,w*c.lay.L);
       const p=c.line.getPoint(w),q=c.line.getPoint((w+0.0015)%1);m.up.copy(c.up[a]).lerp(c.up[(a+1)%n],k-Math.floor(k)).normalize();
       p.addScaledVector(m.up,up);q.addScaledVector(m.up,up);m.position.copy(p);m.lookAt(q)})}}
 /* vehicles on mapped lines: ride trucks, a train, rafts (pack movers, src/core/movers.js; illustrative, not live) */
@@ -6555,7 +6607,7 @@ function fitAll(){const p=[];for(const l of LANDS)p.push(...l.p);fit(p,10)}
 const PRE={pins:[],sel:'',keep:null};
 function prePins(){const sel=pop.style.display==='block'?PRE.sel:'';for(const a of PRE.pins)a._scr=a._pc=null;
   for(const a of PRE.pins.slice().sort((p,q)=>depth(p.xy[0],p.xy[1])-depth(q.xy[0],q.xy[1]))){const on=a.id===sel,z=st>0.05?(on?20:14):0,g=P(a.xy[0],a.xy[1],0),t=P(a.xy[0],a.xy[1],z),r=on?17:12;if(g[0]===-9999||t[0]===-9999)continue;const fo=fanOut(PRE.pins,a);t[0]+=fo;
-    if(z){ctx.strokeStyle='rgba(20,30,25,.7)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(g[0],g[1]);ctx.lineTo(t[0],t[1]);ctx.stroke();ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(g[0],g[1],5,5*ct,0,0,7);ctx.fill()}
+    if(z){stem(a,z,g,t)}
     ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(t[0],t[1],r+2.5,0,7);ctx.fill();ctx.fillStyle=a.kind==='show'?TCOL.show:TCOL.ex;ctx.beginPath();ctx.arc(t[0],t[1],r,0,7);ctx.fill();
     const k=r*1.45/PARKICON.GRID;ctx.save();ctx.translate(t[0]-r*0.725,t[1]-r*0.725);ctx.scale(k,k);ctx.strokeStyle='#fff';ctx.lineWidth=on?3.4:4;ctx.lineCap='round';ctx.lineJoin='round';for(const q of ICP(a.ic))ctx.stroke(q);ctx.restore();
     a._pc=[t[0],t[1],r+6];a._scr=[t[0]+Math.sign(fo)*22,t[1]-r-4];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,a.id]);const lv=liveText(preLive(a));if(lv)BQ.push({i:a.id,lv,x:t[0],y:t[1],r,on})}}
@@ -8501,7 +8553,7 @@ function dayList(){return STEPS.map((x,k)=>({k,id:STOPS[k]?STOPS[k].id:undefined
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].hop?d.wait:STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={stormText,hopDay,hopActive,hopAdd,hopSync,hopSig,hopIn,hopOut,dayEnd,hopHours,hopSave,hopLink:(a,b)=>!!PARKHOP.linkOf(HOPDATA,a,b),endShort:()=>fmt(dayEnd()),dive,skyLook,DV,stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={stormText,footH,CIRCUITS,hopDay,hopActive,hopAdd,hopSync,hopSig,hopIn,hopOut,dayEnd,hopHours,hopSave,hopLink:(a,b)=>!!PARKHOP.linkOf(HOPDATA,a,b),endShort:()=>fmt(dayEnd()),dive,skyLook,DV,stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>

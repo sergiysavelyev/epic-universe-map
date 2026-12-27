@@ -54,6 +54,8 @@ Rock over mapped roofs (first used by Animal Kingdom's Pandora; outlines OSM, he
 
 Roofs over the whole outline: `roofStyle: hipped` slopes the roof up from every wall of the OSM footprint and meets in ridges (`full_roof()`), so wings and corners never sit as loose blocks on a flat deck. `roofPitch` is the slope, `roofRise` the most a roof may rise. Prefer it to `steep` for new parks.
 
+Tidy hipped roofs on stepped outlines: `roofTidy` (metres, in a land or a special) leaves out steps of the wall smaller than that when the roof is made, so no slivers appear; `roofDeck: [area, rise]` gives buildings above that area (m²) a flat deck after `rise` metres of slope instead of one huge peak.
+
 More parts for `props.json` pieces: `pagoda` (`[x, y, width, z, tiers, tier height, wall, roof, trim]`), `flags` (`[from, to, sag, count, colours, size]`), `lit` (`[x, y, width, bottom, top, atlas cell, [left, bottom, right, top]]`, a window from the shared window designs that glows at night like the buildings' own; the last list is the share of the cell to show) and `turn` with a quarter or free angle. `clear` (metres) keeps the app's illustrative trees out of the space in front of a piece. Rails take `tieGap`, the distance between ties: wider gaps save a lot of data on a long railway.
 
 `seedSkips` in `model.json` lists building numbers (their place in the pack's map) that left the list, for example because a building became a roof on posts (`shelters` in `osm.json`). The buildings after them then keep their wall and roof tones.
@@ -69,6 +71,8 @@ Ground layers whose texture lies flat over the map are stored without texture co
 Parts first used by Hollywood Studios: `plate` (`[[x, z]...], front y, back y, colour, edge colour`: a flat shape standing upright, such as a sign fin, a wing or a stepped wall top), `hips` (`x, y, [[width, depth, z]...], colour, top colour`: a tapering block from ring to ring) and a fifth value under 1 in a `domes` entry for a low dome without a finial. `tallpalm` is a slim street palm for the `trees` shares of a land. A roof level with fewer than three corners is skipped, so steep hipped roofs may rise as far as they like.
 
 Open-air theatre (`archHall` in a building's `special`, first used by Hollywood Studios): one wide arched roof on lattice arches with open sides, a cloth screen with a scalloped edge in the front arch (`screen`, plain `cloths` on it), bench rows and a stage house with nested arches (`stage`, `bands`, `curtain`). The floor slab is the OSM outline; the field list is in `arch_hall()` in `gen.py`. Add `noTrim` so the app hangs no roofline lights where there is no flat roofline.
+
+Hotel hall with leaning sides (`slantHall` in a building's `special`, first used by Magic Kingdom): room storeys behind sloping concrete frames, solid slabs and a set-back glass wall at both ends, openings that a railway runs through. The fields are explained at `slant_hall()` in gen.py. It stands on a plinth in the mapped outline; parts of the outline beside the hall become low blocks. Its windows light up at night like all others.
 
 Tracks below ground (`trenches` in `model.json`): `line` (`[x, y, floor height]` along the mapped track), `half` (half the width), `cover` (outlines of mapped bridges where the ground stays closed) and `colors` (wall, floor, cope, rail, post, portal). Every ground layer is cut open there, a bridge over it lies level with the walk, the app's endless ground gets the same hole and its illustrative trees stay out. Only for tracks that OpenStreetMap maps below ground; depth and width are estimates. `tests/model.py` checks that no ground covers the open part. The coaster's height profile (`coasters` in `park.json`) has to go down with it (`tests/test_trench.mjs`).
 
@@ -93,6 +97,12 @@ Room to move: `off_walk()` keeps canopy posts out of the middle of mapped walks,
 Windows and doors that something covers: at the end `drop_cut()` leaves out every painted window or door that a set piece, a wing or a roof cuts in half or hides (awnings, posts and porches don't count). In `props.json` a door is `["door", x, y, width, height, frame, round, bottom]`; the build stops when a height stands where `round` belongs.
 
 Trails with rocks and planting of their own (a water garden, an exploration trail): in `osm.json` `ground` names the mapped areas that get their own surface, `streams` = mapped streams with a width in metres, `woods.areas` / `woods.clear` = where trees may stand. In `model.json` `rocks.crags` = [{ `at`: a point in a mapped rock outline, `peaks`, `columns`, `gap` (kept open along mapped walks), `rock`, `moss`, `arches`, `falls`: [x, y, width, way it faces] }] (outlines are survey data, heights are estimates), `greens.<ground>` can have `walk` (the walk's own colours there), `bridge`, `shrubs` (step in metres) and `cut`; `woods.size` scales the trees. Prop part `clump` = a leafy mound.
+
+Rock round a coaster or flume: `rocks.crags` and a building's `mountain` take `track` (the ride's id): the rock stays below the open track with a bank up either side and closes over the stretches that `park.json` marks `inside`. `half` = metres kept free either side of the line (2.3), `bank` = steepness of the bank (2.4). `buttes: [[x, y, half width, top], …]` are tall weathered rocks standing on it, `sides` their number of sides (9), `cap` the colour of their tops. A trench is always left open in the rock.
+
+A roof over a ride: `canopy.over` (the ride's id) makes the roof follow the track underneath, at least `clear` metres above it; `droop` = how far its edges hang lower, `step` = size of its pieces, `gap` = metres between posts. `tests/rides3d.py` checks that it is above the track everywhere.
+
+Embankments (`beams` with `solid`): `tieGap` = metres between the ties (1.5); a larger one saves faces.
 
 No two faces in one plane: a building part mapped inside a bigger outline stands a few centimetres proud of it (`part_of()`), and painted ribbons lie in layers. `python3 tests/clean3d.py parks/<id>` finds faces that would flicker, posts on walkways, doors in the wrong place and large faces as red as the route.
 
