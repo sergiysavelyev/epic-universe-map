@@ -6702,7 +6702,7 @@ function restoreDay(date,snap){if(!snap||!PLANSETUP.isDate(date))return;try{if(s
   if(date===VDAY.date){loadVisitSetup(date);loadCar(date);DONEID=loadDone(date);syncDone();PLANINFO.next=undefined;replan();render()}}
 function applyArrival(){HOPS0.a=hopKey();const hi=hopIn(),m=PLANSETUP.arrivalMode(PACK,hi?hi.opt.to:SETUP.arrival);ARR=m;
   Object.assign(CSTEPS[0],START0.step,{title:m.title,short:m.short,desc:m.desc,meta:m.meta,cue:m.cue,walk:m.walk});
-  if((m.fromLot||m.from)&&/\{m\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=routeMin(r);CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',udist(r.m)).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\}( m)?/,'Walk')}
+  if((m.fromLot||m.from)&&/\{m(in)?\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=routeMin(r);CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',udist(r.m)).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\}( m)?/,'Walk').replace("{min}",m.walk)}
   if(m.xy){CSTOPS[0]=Object.assign({},START0.stop,{xy:m.xy.slice()});const r=walkRoute(m.xy,CSTOPS[1].xy);CLEGS[0]={path:r.path,m:r.m}}
   else{CSTOPS[0]=START0.stop;CLEGS[0]=START0.leg}
   WM=null;applyOrder.c={};_pp=null;routeKey='';occKey=''}

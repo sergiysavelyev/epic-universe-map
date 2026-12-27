@@ -8,7 +8,36 @@
   "Polynesian Village Resort": 9,
   "Wilderness Lodge": 22,
   "Monorail and ferry station": 12.6,
-  "Monorail station": 12.6
+  "Monorail station": 12.6,
+  "Cinderella Castle": 11,
+  "Main Street Station": 9.4,
+  "Space Mountain": 7.5,
+  "TRON Lightcycle / Run": 15,
+  "it's a small world": 12,
+  "Haunted Mansion": 9,
+  "The Hall of Presidents": 9.5,
+  "Pirates of the Caribbean": 9,
+  "Enchanted Tiki Room": 6,
+  "City Hall": 8.6,
+  "@507,759": 7.4,
+  "Carousel of Progress": 8.6,
+  "Town Square Theater": 10,
+  "@599,888": 8.4,
+  "@627,844": 10.6,
+  "Big Top Souvenirs": 7,
+  "Pete's Silly Sideshow": 7,
+  "@794,486": 6.5,
+  "Be Our Guest Restaurant": 7,
+  "Under the Sea": 8,
+  "@222,493": 8,
+  "Rapunzel's Tower": 13,
+  "Fantasyland Station": 7,
+  "Frontierland Station": 7.5,
+  "@741,649": 9,
+  "Prince Charming Regal Carrousel": 0.55,
+  "@781,675": 6.2,
+  "@906,573": 6.2,
+  "@346,666": 0.8
  },
  "defaultHeights": [
   [
@@ -48,12 +77,14 @@
   "show": 1400,
   "plinth": 0.6,
   "coping": 0.35,
-  "parapet": 0.8
+  "parapet": 0.8,
+  "panels": false
  },
  "paths": {
   "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
   "width": 4.4,
   "edge": 0.4,
+  "tol": 0.22,
   "core": "#e6d3c4",
   "border": "#c4a898"
  },
@@ -77,12 +108,12 @@
    "names": [
     ""
    ],
-   "tol": 0.25,
+   "tol": 0.45,
    "head": false,
    "h": 8.2,
    "depth": 1.5,
    "width": 0.95,
-   "gap": 42,
+   "gap": 72,
    "clear": 3.4,
    "color": "#d8d4ca",
    "side": "#c9c4b8",
@@ -93,11 +124,11 @@
    "names": [
     "PeopleMover"
    ],
-   "tol": 0.06,
+   "tol": 0.15,
    "h": 5.7,
    "depth": 0.7,
    "width": 1.9,
-   "gap": 16,
+   "gap": 30,
    "clear": 2.6,
    "color": "#cfd9de",
    "side": "#8fb0c4",
@@ -133,6 +164,7 @@
     ]
    },
    "solid": true,
+   "step": 9,
    "width": 3.4,
    "depth": 0.8,
    "h": 4.4,
@@ -163,16 +195,448 @@
    ],
    "width": 2.6,
    "gauge": 0.95,
-   "tieGap": 4,
+   "tol": 0.08,
+   "tieGap": 8,
    "core": "#c9bfae",
    "border": "#a59a86",
    "steel": "#5f6165",
    "tie": "#7a5f48"
   }
  },
+ "trenches": [
+  {
+   "_about": "The log ride runs below ground level round the foot of its hill and under the mapped bridge. Line from OpenStreetMap; depth and width are estimates.",
+   "line": [
+    [
+     244.0,
+     588.12,
+     -1.87
+    ],
+    [
+     254.69,
+     587.62,
+     -1.95
+    ],
+    [
+     262.06,
+     587.38,
+     -2.0
+    ],
+    [
+     266.12,
+     587.38,
+     -2.03
+    ],
+    [
+     268.19,
+     588.31,
+     -2.05
+    ],
+    [
+     269.69,
+     589.81,
+     -2.05
+    ],
+    [
+     270.62,
+     591.88,
+     -2.05
+    ],
+    [
+     271.0,
+     594.12,
+     -2.05
+    ],
+    [
+     270.44,
+     596.38,
+     -2.05
+    ],
+    [
+     269.12,
+     597.88,
+     -2.05
+    ],
+    [
+     267.44,
+     598.81,
+     -2.05
+    ],
+    [
+     265.5,
+     599.0,
+     -2.05
+    ],
+    [
+     263.88,
+     598.81,
+     -2.05
+    ],
+    [
+     262.06,
+     598.0,
+     -2.05
+    ],
+    [
+     260.12,
+     596.88,
+     -2.05
+    ],
+    [
+     257.81,
+     595.5,
+     -2.05
+    ],
+    [
+     256.25,
+     594.62,
+     -2.05
+    ],
+    [
+     254.56,
+     594.06,
+     -2.05
+    ],
+    [
+     252.12,
+     594.06,
+     -2.05
+    ],
+    [
+     249.38,
+     594.38,
+     -2.05
+    ],
+    [
+     247.62,
+     594.62,
+     -2.05
+    ],
+    [
+     244.88,
+     595.31,
+     -2.05
+    ],
+    [
+     243.12,
+     596.25,
+     -2.05
+    ],
+    [
+     240.69,
+     596.88,
+     -2.05
+    ],
+    [
+     239.0,
+     597.0,
+     -2.05
+    ],
+    [
+     237.0,
+     597.0,
+     -2.05
+    ],
+    [
+     235.31,
+     597.06,
+     -2.05
+    ],
+    [
+     232.88,
+     597.38,
+     -2.01
+    ],
+    [
+     231.38,
+     598.06,
+     -1.93
+    ],
+    [
+     229.88,
+     599.5,
+     -1.83
+    ],
+    [
+     228.38,
+     601.31,
+     -1.71
+    ],
+    [
+     226.88,
+     602.38,
+     -1.62
+    ],
+    [
+     225.0,
+     602.94,
+     -1.52
+    ]
+   ],
+   "half": 1.9,
+   "cover": [
+    [
+     [
+      234,
+      606
+     ],
+     [
+      247,
+      605
+     ],
+     [
+      245,
+      602
+     ],
+     [
+      245,
+      599
+     ],
+     [
+      247,
+      597
+     ],
+     [
+      246,
+      593
+     ],
+     [
+      244,
+      591
+     ],
+     [
+      244,
+      587
+     ],
+     [
+      246,
+      584
+     ],
+     [
+      233,
+      585
+     ],
+     [
+      234,
+      587
+     ],
+     [
+      234,
+      592
+     ],
+     [
+      232,
+      594
+     ],
+     [
+      233,
+      598
+     ],
+     [
+      235,
+      600
+     ],
+     [
+      236,
+      603
+     ]
+    ]
+   ],
+   "colors": {
+    "wall": "#8c7a5e",
+    "floor": "#5f8f9c",
+    "cope": "#b09a78",
+    "rail": "#7a6248",
+    "post": "#8f6d4a",
+    "portal": "#7a6248"
+   }
+  }
+ ],
  "rocks": {
+  "_about": "Rockwork on OpenStreetMap rock outlines; heights and colours estimated. The bayou hill has no outline in OpenStreetMap: its shape is an estimate too; 87 ft published.",
   "gap": 4.8,
-  "step": 6
+  "step": 6,
+  "crags": [
+   {
+    "at": [
+     215,
+     450
+    ],
+    "gap": 3,
+    "peaks": [
+     [
+      200,
+      428,
+      33,
+      15,
+      1.5
+     ],
+     [
+      222,
+      440,
+      38,
+      14,
+      1.6
+     ],
+     [
+      212,
+      468,
+      29,
+      13,
+      1.5
+     ],
+     [
+      232,
+      462,
+      26,
+      11,
+      1.5
+     ],
+     [
+      196,
+      455,
+      24,
+      12,
+      1.4
+     ],
+     [
+      238,
+      430,
+      21,
+      10,
+      1.4
+     ]
+    ],
+    "edge": 3.2,
+    "rough": 1.5,
+    "step": 6.5,
+    "rock": [
+     "#c98a56",
+     "#b9743f",
+     "#d9a06b"
+    ],
+    "moss": "#c98a56",
+    "mossTop": 0
+   },
+   {
+    "at": [
+     191,
+     588
+    ],
+    "outline": [
+     [
+      162,
+      572
+     ],
+     [
+      172,
+      567
+     ],
+     [
+      192,
+      566
+     ],
+     [
+      212,
+      570
+     ],
+     [
+      222,
+      580
+     ],
+     [
+      223,
+      590
+     ],
+     [
+      216,
+      602
+     ],
+     [
+      204,
+      609
+     ],
+     [
+      182,
+      608
+     ],
+     [
+      166,
+      600
+     ],
+     [
+      160,
+      586
+     ]
+    ],
+    "gap": 3,
+    "peaks": [
+     [
+      190,
+      588,
+      25,
+      21,
+      1.25
+     ],
+     [
+      195,
+      589.5,
+      26,
+      20,
+      1.25
+     ],
+     [
+      177,
+      586,
+      17,
+      15,
+      1.3
+     ],
+     [
+      210,
+      592,
+      16,
+      10,
+      1.3
+     ]
+    ],
+    "edge": 2.2,
+    "rough": 1.1,
+    "step": 6,
+    "rock": [
+     "#8c7a5e",
+     "#7c6b51",
+     "#9a8768"
+    ],
+    "moss": "#6f9450",
+    "mossTop": 30
+   },
+   {
+    "at": [
+     655,
+     393
+    ],
+    "gap": 2.4,
+    "peaks": [
+     [
+      655,
+      393,
+      10.5,
+      9,
+      1.3
+     ]
+    ],
+    "edge": 1.8,
+    "rough": 0.8,
+    "step": 4,
+    "rock": [
+     "#9a8a72",
+     "#87785f"
+    ],
+    "moss": "#7ba653",
+    "mossTop": 14
+   }
+  ]
  },
  "lands": {
   "": {
@@ -199,7 +663,8 @@
     "trim": "#8fa3a8",
     "post": "#cfd6d9",
     "postW": 0.35,
-    "h": 4.2
+    "h": 4.2,
+    "tol": 0.5
    }
   },
   "Main Street, U.S.A.": {
@@ -229,7 +694,7 @@
     "floor": 4.2,
     "sill": 0.8,
     "shop": true,
-    "courses": true,
+    "showFacade": true,
     "houses": {
      "w": 9.5,
      "walls": [
@@ -591,8 +1056,26 @@
     "trim": "#5f8fb4",
     "post": "#cfd8dd",
     "postW": 0.4,
-    "h": 4.6
+    "h": 4.6,
+    "tol": 0.3
    }
+  },
+  "construction": {
+   "name": "Under construction",
+   "wall": "#c3bcae",
+   "roof": "#a7a49b",
+   "trim": "#cfcabf",
+   "glass": "#4a4f52",
+   "base": "#aaa498",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "showWall": "#b9b3a6",
+   "showRoof": "#a9a59b",
+   "groundTint": [
+    0.78,
+    0.66,
+    0.52
+   ]
   }
  },
  "special": {
@@ -601,21 +1084,21 @@
    "roof": "#c9c7be",
    "trim": "#efece2",
    "base": "#dedbd0",
-   "plain": 6
+   "plain": 5
   },
   "Bay Lake Tower": {
    "wall": "#e3dfd3",
    "roof": "#cfccc2",
    "trim": "#f4f1e8",
    "base": "#e3dfd3",
-   "plain": 7
+   "plain": 3
   },
   "Grand Floridian Resort": {
    "wall": "#f3f0e8",
    "roof": "#a8745c",
    "trim": "#ffffff",
    "base": "#f3f0e8",
-   "plain": 4
+   "plain": 3
   },
   "Polynesian Village Resort": {
    "wall": "#b9966a",
@@ -629,7 +1112,7 @@
    "roof": "#6f8060",
    "trim": "#c7a273",
    "base": "#9a7350",
-   "plain": 5
+   "plain": 3
   },
   "Monorail and ferry station": {
    "wall": "#e9e7df",
@@ -668,6 +1151,842 @@
     "floor": 4.8,
     "sill": 0.8
    }
+  },
+  "Cinderella Castle": {
+   "tiers": [
+    9.6
+   ],
+   "passage": {
+    "walk": [
+     [
+      568.5,
+      576
+     ],
+     [
+      568.5,
+      530
+     ]
+    ],
+    "open": 5.2,
+    "spring": 4.2,
+    "attic": 1.6,
+    "stone": "#b9b6b2",
+    "trim": "#d9d4c8"
+   },
+   "wall": "#b9b6b2",
+   "roof": "#a9adb0",
+   "trim": "#d9d4c8",
+   "base": "#a19e9a",
+   "facade": {},
+   "showWall": "#b9b6b2",
+   "showRoof": "#a9adb0",
+   "noDoors": true,
+   "towerRoof": "#c9a24a",
+   "castle": {
+    "wall": "#ece6da",
+    "trim": "#cfc7b6",
+    "roof": "#3f6d94",
+    "rise": 3,
+    "facade": {
+     "cells": [
+      9
+     ],
+     "w": 1.1,
+     "h": 2.4,
+     "bay": 4.6,
+     "floor": 7,
+     "sill": 2.4
+    },
+    "bodies": [
+     [
+      568.5,
+      551.5,
+      24,
+      21,
+      18,
+      0
+     ],
+     [
+      568.5,
+      550,
+      17,
+      15,
+      28,
+      0
+     ],
+     [
+      566.5,
+      549,
+      10,
+      10,
+      35,
+      0
+     ]
+    ],
+    "towers": [
+     [
+      560.6,
+      565.4,
+      2.1,
+      17.5,
+      8.5
+     ],
+     [
+      576.4,
+      565.4,
+      2.1,
+      17.5,
+      8.5
+     ],
+     [
+      557.2,
+      560.8,
+      2.0,
+      14.5,
+      7
+     ],
+     [
+      580.4,
+      561.2,
+      2.2,
+      15,
+      7.5
+     ],
+     [
+      556,
+      546,
+      2.2,
+      15.5,
+      7.5
+     ],
+     [
+      583,
+      543.5,
+      2,
+      15,
+      7
+     ],
+     [
+      582.6,
+      554,
+      1.9,
+      21,
+      7
+     ],
+     [
+      558.6,
+      553,
+      1.7,
+      22,
+      7
+     ],
+     [
+      561.8,
+      556.4,
+      1.4,
+      27,
+      7
+     ],
+     [
+      575.4,
+      556.4,
+      1.5,
+      29,
+      8
+     ],
+     [
+      576,
+      545,
+      1.4,
+      33,
+      8
+     ],
+     [
+      561.6,
+      544.6,
+      1.5,
+      34.5,
+      9
+     ],
+     [
+      563.4,
+      552.6,
+      1.1,
+      38,
+      7
+     ],
+     [
+      570.6,
+      550.4,
+      2.5,
+      38.2,
+      0.6
+     ]
+    ]
+   }
+  },
+  "Main Street Station": {
+   "wall": "#a86f55",
+   "roof": "#6d7f88",
+   "trim": "#f3ead6",
+   "base": "#8a5a45",
+   "glass": "#3a4752",
+   "roofStyle": "flat",
+   "showWall": "#a86f55",
+   "showRoof": "#8b8f90",
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.5,
+    "h": 2.4,
+    "bay": 3.6,
+    "floor": 4.6,
+    "sill": 1.0
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       582.0,
+       874.0
+      ],
+      [
+       555.0,
+       874.0
+      ],
+      [
+       555.0,
+       878.69
+      ],
+      [
+       557.5,
+       879.73
+      ],
+      [
+       557.53,
+       882.0
+      ],
+      [
+       578.49,
+       882.0
+      ],
+      [
+       578.41,
+       880.13
+      ],
+      [
+       582.0,
+       878.7
+      ]
+     ],
+     "top": 11.4,
+     "wall": "#e9dcc0",
+     "style": "hipped",
+     "pitch": 0.9,
+     "rise": 3.2,
+     "eaves": 0.6,
+     "roof": "#6d7f88"
+    },
+    {
+     "ring": [
+      [
+       562.5,
+       886.0
+      ],
+      [
+       575.0,
+       886.0
+      ],
+      [
+       575.0,
+       873.2
+      ],
+      [
+       562.5,
+       873.2
+      ]
+     ],
+     "top": 13.2,
+     "wall": "#e9dcc0",
+     "style": "hipped",
+     "pitch": 1.2,
+     "rise": 4.4,
+     "eaves": 0.7,
+     "roof": "#6d7f88"
+    }
+   ],
+   "towers": [
+    [
+     558.8,
+     885.4,
+     1.8,
+     16,
+     5.5,
+     9
+    ],
+    [
+     579,
+     885.4,
+     1.8,
+     16,
+     5.5,
+     9
+    ]
+   ],
+   "towerRoof": "#6d7f88",
+   "doorways": [
+    [
+     542,
+     895,
+     4.6,
+     4.2,
+     "#f3ead6",
+     true,
+     0.05
+    ],
+    [
+     593.4,
+     895,
+     4.6,
+     4.2,
+     "#f3ead6",
+     true,
+     0.05
+    ]
+   ]
+  },
+  "Space Mountain": {
+   "wall": "#e9edf0",
+   "roof": "#d3d9dd",
+   "trim": "#ffffff",
+   "base": "#c2cad0",
+   "showWall": "#e4e9ec",
+   "showRoof": "#d3d9dd"
+  },
+  "TRON Lightcycle / Run": {
+   "wall": "#8f9fb0",
+   "roof": "#a9b6c2",
+   "trim": "#d9e6ef",
+   "base": "#74828f",
+   "showWall": "#90a0b0",
+   "showRoof": "#aab6c1"
+  },
+  "it's a small world": {
+   "wall": "#f1efe9",
+   "roof": "#c9ced0",
+   "trim": "#d8b25a",
+   "base": "#d9e2e6",
+   "showWall": "#dfe0dc",
+   "showRoof": "#b6bcbf",
+   "front": {
+    "near": [
+     492,
+     447
+    ],
+    "r": 24,
+    "top": 9,
+    "depth": 5
+   },
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.2,
+    "h": 1.8,
+    "bay": 3.4,
+    "floor": 4.2,
+    "sill": 1
+   }
+  },
+  "Haunted Mansion": {
+   "wall": "#96604c",
+   "roof": "#5d6a70",
+   "trim": "#cfc6b2",
+   "base": "#7d7468",
+   "showWall": "#a59a88",
+   "showRoof": "#8c8f8a",
+   "roofStyle": "flat",
+   "front": {
+    "near": [
+     381,
+     446
+    ],
+    "r": 15,
+    "top": 8.6,
+    "depth": 8
+   },
+   "facade": {
+    "cells": [
+     12
+    ],
+    "w": 1.5,
+    "h": 2.5,
+    "bay": 3.2,
+    "floor": 4.1,
+    "sill": 0.9
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       373.0,
+       450.0
+      ],
+      [
+       388.5,
+       450.0
+      ],
+      [
+       388.5,
+       441.0
+      ],
+      [
+       373.0,
+       441.0
+      ]
+     ],
+     "top": 12.4,
+     "wall": "#96604c",
+     "style": "hipped",
+     "pitch": 1.1,
+     "rise": 4,
+     "eaves": 0.5,
+     "roof": "#5d6a70"
+    }
+   ]
+  },
+  "The Hall of Presidents": {
+   "wall": "#a45f4a",
+   "roof": "#6f7a80",
+   "trim": "#f6f0e2",
+   "base": "#8b8074",
+   "showWall": "#b09a86",
+   "showRoof": "#8f9492",
+   "front": {
+    "near": [
+     466,
+     562
+    ],
+    "r": 16,
+    "top": 8.6,
+    "depth": 9
+   },
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.4,
+    "h": 2.2,
+    "bay": 3.3,
+    "floor": 4,
+    "sill": 0.9
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       455.0,
+       559.6
+      ],
+      [
+       464.0,
+       559.6
+      ],
+      [
+       470.0,
+       556.6
+      ],
+      [
+       482.0,
+       559.4
+      ],
+      [
+       482.0,
+       551.0
+      ],
+      [
+       455.0,
+       551.0
+      ]
+     ],
+     "top": 9,
+     "wall": "#a45f4a",
+     "style": "flat",
+     "rise": 2
+    }
+   ]
+  },
+  "Pirates of the Caribbean": {
+   "wall": "#e8dcc2",
+   "roof": "#b4683f",
+   "trim": "#cdb893",
+   "base": "#b5a68b",
+   "showWall": "#d6c8a8",
+   "showRoof": "#b3a78d",
+   "front": {
+    "near": [
+     272,
+     730
+    ],
+    "r": 32,
+    "top": 7.6,
+    "depth": 8
+   },
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.5,
+    "h": 2.2,
+    "bay": 4,
+    "floor": 4.2,
+    "sill": 1
+   },
+   "domes": [],
+   "keeps": [
+    [
+     273.5,
+     741,
+     6.4,
+     14,
+     2.6,
+     0
+    ]
+   ],
+   "towers": [
+    [
+     279,
+     713,
+     1.7,
+     10.5,
+     2.6
+    ]
+   ],
+   "towerRoof": "#b4683f"
+  },
+  "Enchanted Tiki Room": {
+   "wall": "#8d6a45",
+   "roof": "#a8895a",
+   "trim": "#5f4930",
+   "base": "#6d5539",
+   "facade": {
+    "cells": [
+     13
+    ],
+    "w": 2,
+    "h": 2.2,
+    "bay": 4,
+    "floor": 4.4,
+    "sill": 0.9
+   },
+   "roofStyle": "flat",
+   "masses": [
+    {
+     "ring": [
+      [
+       290.0,
+       675.0
+      ],
+      [
+       314.0,
+       675.0
+      ],
+      [
+       314.0,
+       662.0
+      ],
+      [
+       290.0,
+       662.0
+      ]
+     ],
+     "top": 6.4,
+     "wall": "#8d6a45",
+     "style": "hipped",
+     "pitch": 1.15,
+     "rise": 8.5,
+     "eaves": 0.8,
+     "roof": "#a8895a"
+    }
+   ]
+  },
+  "City Hall": {
+   "wall": "#a8644c",
+   "roof": "#6d7a80",
+   "trim": "#f6f0e0",
+   "base": "#8a5442",
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     4
+    ],
+    "w": 1.4,
+    "h": 2.3,
+    "bay": 2.9,
+    "floor": 4.2,
+    "sill": 0.8
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       513.0,
+       863.0
+      ],
+      [
+       528.0,
+       863.0
+      ],
+      [
+       528.0,
+       849.0
+      ],
+      [
+       513.0,
+       849.0
+      ]
+     ],
+     "top": 9.2,
+     "style": "hipped",
+     "pitch": 1.1,
+     "rise": 3,
+     "eaves": 0.2,
+     "roof": "#6d7a80",
+     "wall": "#a8644c"
+    }
+   ],
+   "towers": [
+    [
+     530.4,
+     852.4,
+     1.7,
+     11.5,
+     4.6
+    ]
+   ],
+   "towerRoof": "#6d7a80"
+  },
+  "@507,759": {
+   "wall": "#f6f7f4",
+   "roof": "#cfdcdc",
+   "trim": "#ffffff",
+   "base": "#d9dfdc",
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3,
+    "h": 2.7,
+    "bay": 3.4,
+    "floor": 3.7,
+    "sill": 0.4
+   },
+   "showWall": "#eef1ee",
+   "showRoof": "#c5d2d2"
+  },
+  "Carousel of Progress": {
+   "wall": "#dfe6ea",
+   "roof": "#c3ccd2",
+   "trim": "#4f86b0",
+   "base": "#8fa3b2",
+   "facade": {},
+   "showWall": "#d6dee3",
+   "showRoof": "#c0c9cf",
+   "domes": [
+    [
+     800,
+     740,
+     14,
+     1.2,
+     0.25
+    ]
+   ],
+   "domeColor": "#5f8fb4"
+  },
+  "@599,888": {
+   "wall": "#d9c48c",
+   "roof": "#7f8a90",
+   "trim": "#f8f3e6",
+   "base": "#a3917c",
+   "facade": {
+    "cells": [
+     4,
+     10
+    ],
+    "w": 1.4,
+    "h": 2.2,
+    "bay": 3.2,
+    "floor": 4.2,
+    "sill": 0.8,
+    "shop": false,
+    "houses": {
+     "w": 10,
+     "walls": [
+      "#d9c48c",
+      "#e6d3ab",
+      "#c4d0c6"
+     ]
+    }
+   }
+  },
+  "@627,844": {
+   "wall": "#e9dcb8",
+   "roof": "#6d7f88",
+   "trim": "#ffffff",
+   "base": "#a3917c",
+   "facade": {
+    "cells": [
+     4
+    ],
+    "w": 1.5,
+    "h": 2.4,
+    "bay": 3,
+    "floor": 4.6,
+    "sill": 0.8
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       605.0,
+       868.0
+      ],
+      [
+       617.0,
+       868.0
+      ],
+      [
+       617.0,
+       846.0
+      ],
+      [
+       605.0,
+       846.0
+      ]
+     ],
+     "top": 10.8,
+     "style": "hipped",
+     "pitch": 1.2,
+     "rise": 3.4,
+     "roof": "#6d7f88"
+    }
+   ]
+  },
+  "Big Top Souvenirs": {
+   "wall": "#efe3c2",
+   "roof": "#4f8f8a",
+   "trim": "#4f8f8a",
+   "base": "#b98d5c",
+   "tentColors": [
+    "#4f8f8a",
+    "#f6ecd0"
+   ],
+   "tentTrim": "#c9a24a",
+   "facade": {},
+   "tents": [
+    [
+     771,
+     385.3,
+     19.6,
+     6.6,
+     15.5,
+     16
+    ]
+   ]
+  },
+  "Pete's Silly Sideshow": {
+   "wall": "#efe3c2",
+   "roof": "#d9a441",
+   "trim": "#d9a441",
+   "base": "#b98d5c",
+   "tentColors": [
+    "#d9a441",
+    "#f6ecd0"
+   ],
+   "tentTrim": "#c9a24a",
+   "facade": {},
+   "tents": [
+    [
+     777,
+     346.8,
+     16.8,
+     6.6,
+     14.5,
+     16
+    ]
+   ]
+  },
+  "Under the Sea": {
+   "wall": "#c9ad84",
+   "roof": "#a8a596",
+   "trim": "#d9c49a",
+   "base": "#9c8a6c",
+   "showWall": "#b7a688",
+   "showRoof": "#a3a496",
+   "front": {
+    "near": [
+     668,
+     378
+    ],
+    "r": 24,
+    "top": 7,
+    "depth": 6
+   },
+   "facade": {}
+  },
+  "Be Our Guest Restaurant": {
+   "wall": "#b7ada0",
+   "roof": "#5f7f9a",
+   "trim": "#cfc6b8",
+   "base": "#958c80"
+  },
+  "Rapunzel's Tower": {
+   "wall": "#d8cdb8",
+   "roof": "#7a5f93",
+   "trim": "#a8916c",
+   "base": "#8f877a",
+   "facade": {},
+   "noDoors": true,
+   "towers": [
+    [
+     416.5,
+     450.5,
+     2.0,
+     14,
+     5.5,
+     12
+    ]
+   ],
+   "towerRoof": "#7a5f93"
+  },
+  "Prince Charming Regal Carrousel": {
+   "wall": "#cbb48c",
+   "roof": "#d9c9a8",
+   "trim": "#e6d9ba",
+   "base": "#b9a37c",
+   "facade": {},
+   "noDoors": true,
+   "roofStyle": "flat",
+   "noTrim": true
+  },
+  "@762,674": {
+   "wall": "#c3ccd6",
+   "roof": "#aebac4",
+   "trim": "#7f94b8",
+   "base": "#8f9fae",
+   "facade": {},
+   "roofStyle": "flat"
+  },
+  "@346,666": {
+   "wall": "#cdb893",
+   "roof": "#d9c49a",
+   "trim": "#e6d9ba",
+   "base": "#b9a37c",
+   "facade": {},
+   "noDoors": true,
+   "roofStyle": "flat"
   }
  }
 }

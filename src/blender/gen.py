@@ -259,7 +259,7 @@ def openings(L, h, pal, show):
     """Recessed panel joints for windowless show buildings (wall edge of length L, building height h)."""
     ops = []; body = hexc(pal.get('showWall', pal['wall'])); pl = ST['plinth']
     if not show: return ops
-    n = int(L // 8)
+    n = int(L // 8) if ST.get('panels', True) else 0   # style.panels false: no upright joints (a big park saves its triangles for the fronts)
     for i in range(1, n + 1):
         u = L * i / (n + 1)
         if 1.0 < u < L - 1.0: ops.append((u - 0.14, u + 0.14, pl, h - 2.6, 0.14, mul(body, 0.72)))
@@ -799,7 +799,7 @@ def arch_gate(M, ring, h, ar, pal):
         if len(part) >= 3 and area(part) > 0.5: prism(M, part, 0.0, h, rows, hexc(pal['roof']))
     mid = clip_half(clip_half(ring, fv, hw), lambda q: -fv(q), hw)
     if len(mid) < 3: return
-    mrows = [(r[0], r[1], r[2]) for r in rows if r[1] > top] or [(top, h, st)]
+    mrows = [(max(r[0], top), r[1], r[2]) for r in rows if r[1] > top] or [(top, h, st)]
     prism(M, mid, top, h, [(top, max(top, mrows[0][0]), st)] + mrows, hexc(pal['roof']))
     u0 = min(fu(q) for q in mid); u1 = max(fu(q) for q in mid); seg = 10
     P = lambda uu, vv, z: (ax + u[0] * uu + v[0] * vv, ay + u[1] * uu + v[1] * vv, z)
@@ -1233,15 +1233,15 @@ def facing(M, x, y, face, z=0.0):
     k = math.hypot(*face); fx, fy = face[0] / k, face[1] / k
     return Local(M, ((-fy, -fx, 0), (fx, -fy, 0), (0, 0, 1)), (x, y, z))
 
-def lathe(M, x, y, prof, cols, seg=12, a0=0.0):
-    """Turned shape: profile [(radius, z)], panels in turn take the colours (tents, domes, posts, pads)."""
+def lathe(M, x, y, prof, cols, seg=12, a0=0.0, level=False):
+    """Turned shape: profile [(radius, z)], panels in turn take the colours (tents, domes, posts, pads); level: each step of the profile takes the next colour."""
     P = lambda k, r, z: (x + r * math.cos(a0 + 2 * math.pi * k / seg), y + r * math.sin(a0 + 2 * math.pi * k / seg), z)
-    for (r0, z0), (r1, z1) in zip(prof, prof[1:]):
+    for i, ((r0, z0), (r1, z1)) in enumerate(zip(prof, prof[1:])):
         for k in range(seg):
             q = [P(k, r0, z0), P(k + 1, r0, z0), P(k + 1, r1, z1), P(k, r1, z1)]
             if r1 < 1e-3: q = q[:3]
             elif r0 < 1e-3: q = q[1:]
-            a = a0 + 2 * math.pi * (k + .5) / seg; M.face(q, mul(cols[k % len(cols)], 1.0 if k % 2 else .94), (math.cos(a) * abs(z1 - z0), math.sin(a) * abs(z1 - z0), (r0 - r1) * (1 if z1 >= z0 else -1) + 1e-4))
+            a = a0 + 2 * math.pi * (k + .5) / seg; M.face(q, mul(cols[(i if level else k) % len(cols)], 1.0 if k % 2 else .94), (math.cos(a) * abs(z1 - z0), math.sin(a) * abs(z1 - z0), (r0 - r1) * (1 if z1 >= z0 else -1) + 1e-4))
 
 def bow_roof(M, x, y, z, w, d, rise, t, col, edge, seg=6):
     """Curved wagon roof: an arc across its width with a thick coloured edge."""
@@ -1266,6 +1266,7 @@ def part(M, q):
         for i in range(n): limb(M, L(i / n), L((i + 1) / n), a[2] + (a[3] - a[2]) * i / n, a[2] + (a[3] - a[2]) * (i + 1) / n, c(a[4][i]), g(5, 6))
     elif k == 'ball': ball(M, a[0], a[1], a[2], a[3], c(a[4]), g(5, 8), g(6, 5))                                   # x, y, z, radius, colour
     elif k == 'turn': lathe(M, a[0], a[1], a[2], c(a[3]), g(4, 12), math.radians(g(5, 0)))   # x, y, [[radius, z]...], [colours], sides, turn
+    elif k == 'spun': lathe(M, a[0], a[1], a[2], c(a[3]), g(4, 12), math.radians(g(5, 0)), True)   # like turn, but each step of the profile has its own colour
     elif k == 'sheet': M.face([tuple(v) for v in a[0]], c(a[1]), (0, -1, 0))                                       # corners, colour
     elif k == 'cloth':                                                                                           # x, y, width, bottom, top, colour, border: hanging cloth
         x, y, w, z0, z1 = a[:5]
@@ -1717,7 +1718,7 @@ def beams(b, tag=''):
     """Elevated guideway over the pack's mapped railway lines (extra.txt RL): a deep beam on T-shaped pylons that keep off walks, water edges and
     buildings. h = its top, depth, width, gap = metres between pylons, clear = metres a pylon keeps from a mapped walk. Heights are estimates.
     names = only the lines with these OSM names ("" = lines without one). heights = {at: [x, y], z: [[metres from it, top], ...]} for a line that comes
-    down to the ground; tol = how far (metres) the drawn line may cut a bend, for long lines; head = false leaves out the wider top of the pylons; solid = an embankment with walls down to the ground, open where a walk passes under it (open = metres each side); rails = steel colour on top."""
+    down to the ground; tol = how far (metres) the drawn line may cut a bend, for long lines; head = false leaves out the wider top of the pylons; step = length of its pieces (3 m); solid = an embankment with walls down to the ground, open where a walk passes under it (open = metres each side); rails = steel colour on top."""
     from shapely.geometry import LineString, Point, Polygon
     from shapely.ops import unary_union
     RL = []
@@ -1737,7 +1738,7 @@ def beams(b, tag=''):
             return k_[-1][1]
         cut_ = []
         for p in RL:
-            g_ = LineString(smooth(p)); n_ = max(1, round(g_.length / 3)); q_ = [g_.interpolate(i / n_, True).coords[0] for i in range(n_ + 1)]; run = []
+            g_ = LineString(smooth(p)); n_ = max(1, round(g_.length / b.get('step', 3))); q_ = [g_.interpolate(i / n_, True).coords[0] for i in range(n_ + 1)]; run = []
             for q in q_ + [None]:
                 if q and top_(*q) > .35: run.append(q)
                 elif run: cut_.append(run) if len(run) > 1 else None; run = []
@@ -1755,7 +1756,7 @@ def beams(b, tag=''):
                 e, f = P_(s_, low, low); g, h_ = P_(s_, za, zc); M.face([e, f, h_, g], mul(side, 1 if i % 2 else .96), (ax * sg, ay * sg, 0)); e, f = P_(s_ + sg * .12, za - .3, zc - .3); g, h_ = P_(s_ + sg * .12, za + .1, zc + .1); M.face([e, f, h_, g], pc, (ax * sg, ay * sg, 0)); i0, i1 = P_(s_, za + .1, zc + .1); M.face([g, h_, i1, i0], pc, (0, 0, 1))
             if low: e, f = P_(hw, low, low); g, h_ = P_(-hw, low, low); M.face([e, f, h_, g], mul(side, .6), (0, 0, -1))
             for s_ in (-.55, .55): e, f = P_(s_ - .06, za + .14, zc + .14); g, h_ = P_(s_ + .06, za + .14, zc + .14); M.face([e, f, h_, g], st_, (0, 0, 1))
-            for t in (.2, .7):
+            for t in [(j_ + .5) / max(1, round(math.dist(a, c) / 1.5)) for j_ in range(max(1, round(math.dist(a, c) / 1.5)))]:
                 z_ = za + (zc - za) * t; box(M, a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, .12, .95, z_ + .02, z_ + .09, hexc(b.get('tie', '#6a5140')), math.atan2(c[1] - a[1], c[0] - a[0]))
             for j, (en, nx) in enumerate(((L_[i], i > 0 and Point(*[(p[i - 1][k] + p[i][k]) / 2 for k in (0, 1)]).distance(walks) < b.get('open', 3.2)), (L_[i + 1], i + 2 < n and Point(*[(p[i + 1][k] + p[i + 2][k]) / 2 for k in (0, 1)]).distance(walks) < b.get('open', 3.2)))):
                 if low == 0 and nx: M.face([(en[0][0] + en[1] * hw, en[0][1] + en[2] * hw, 0), (en[0][0] - en[1] * hw, en[0][1] - en[2] * hw, 0), (en[0][0] - en[1] * hw, en[0][1] - en[2] * hw, en[3]), (en[0][0] + en[1] * hw, en[0][1] + en[2] * hw, en[3])], mul(side, .85), ((a[0] - c[0]) * (1 if j == 0 else -1), (a[1] - c[1]) * (1 if j == 0 else -1), 0))   # the end walls beside an opening
@@ -1999,7 +2000,7 @@ def building(idx, f, ghost):
         # stepped tower: each tier set back 1 m from the one below (footprint stays the OSM ring)
         levels = [0] + tiers + [h]; cur = ring
         for i in range(len(levels) - 1):
-            if i == 0 and SP[name].get('passage'): arch_gate(M, cur, levels[1], SP[name]['passage'], pal)   # walk-through ground tier
+            if i == 0 and SP[name].get('passage'): arch_gate(M, cur, levels[1] - .03, SP[name]['passage'], pal)   # walk-through ground tier, its top just under the ledge
             else: prism_walls(M, cur, levels[i], levels[i + 1], pal, i == 0, bands=(i == 0))
             tmp = bmesh.new(); top = tmp.faces.new([tmp.verts.new((x, y, levels[i + 1])) for x, y in cur]); tmp.normal_update()
             if i < len(levels) - 2:
@@ -2559,14 +2560,20 @@ def lawn_part(rings, paved):
     return pieces(U(rings).difference(U(paved)), 0.5)
 
 lawn = []; paved = []
+def off_site(rings):
+    """Paving without the building sites (lands with no `ground` rules beside lands that have them), so no two surfaces share a height."""
+    from shapely.geometry import Polygon
+    from shapely.ops import unary_union
+    site = unary_union([Polygon(q['p']).buffer(0) for q in LANDS if lkey(q['n']) == 'construction'])
+    return rings if site.is_empty or not any(Polygon(q).buffer(0).intersects(site) for q in rings) else pieces(unary_union([Polygon(q).buffer(0) for q in rings]).difference(site), 0.5)
 for l in LANDS:
     k = lkey(l['n'])
     gd = (LP.get(k) or {}).get('ground')
     if gd:   # paving only near mapped walks, squares and buildings; the rest of the land's outline is lawn (illustrative)
-        pv = paved_part(l['p'], gd)
+        pv = off_site(paved_part(l['p'], gd))
         flat_polys('G_land_' + k, pv, 0.0, MATS['pave'], 8, tint=tuple(LP[k].get('groundTint', (1, 1, 1))))
         lawn.append(l['p']); paved += pv; continue
-    flat_polys('G_land_' + k, [l['p']], 0.0, MATS['pave'], 8, tint=tuple((LP.get(k) or {}).get('groundTint', (1, 1, 1))))
+    flat_polys('G_land_' + k, [l['p']], 0.0, MATS['pave'], 8, tint=tuple((LP.get(k) or {}).get('groundTint', (1, 1, 1)))); paved += [l['p']] if k == 'construction' else []
 for gp in MODEL.get('groundPaint', []):   # painted ground inside a mapped courtyard (OSM inner ring) with soft patches and a chequered disc; patterns illustrative
     from shapely.geometry import Polygon, Point
     from shapely import affinity
@@ -2764,6 +2771,7 @@ def path_net(lines, w, edge, z, name, m, core=None, border=None):
     # one merged outline per layer: clean junctions and far fewer triangles than a strip per walk
     for hw, zz, k in ((w / 2 + edge, z, kb), (w / 2, z + 0.02, kc)):
         net = unary_union([q.buffer(hw, 3) for q in qs])
+        if PW.get('tol'): net = net.simplify(PW['tol'])   # metres the drawn edge may cut a bend, for a big park
         if CUT is not None: net = net.difference(affinity_b(CUT))
         if name == 'G_paths' and OWNWALK is not None: net = net.difference(affinity_b(OWNWALK))
         for ring in pieces(net, 0.5):
@@ -2795,6 +2803,9 @@ def smooth(p):
 if LN['DR']: d_ = TK['road']; path_net([smooth(p) for p in LN['DR']], d_['width'], d_.get('edge', .5), 0.045, 'G_track_road', MATS['path'], d_['core'], d_['border'])
 if LN['RL']:
     d_ = TK['rail']; RLS = [smooth(p) for p in LN['RL']]
+    if d_.get('tol'):   # metres the drawn rails may cut a bend, for long lines
+        from shapely.geometry import LineString
+        RLS = [list(LineString(p).simplify(d_['tol']).coords) for p in RLS]
     if d_.get('skip'):   # [x, y, metres]: where an embankment (beams) carries the rails instead
         from shapely.geometry import LineString, Point
         k_ = Point(*d_['skip'][:2]).buffer(d_['skip'][2], 24); RLS = [list(g.coords) for p in RLS for c in [LineString(p).difference(k_)] for g in getattr(c, 'geoms', [c]) if not g.is_empty and g.length > .5]
@@ -2838,6 +2849,9 @@ for f in F:
     if so.get('canopy'): pal = dict(pal, canopy=so['canopy'])
     if so.get('rock') or so.get('mountain'):
         M = Mesh(); (cliff(M, p, so, pal['rockwork']) if so.get('mountain') else rock_roof(M, p, so['rock'], pal['rockwork'], len(f['p']))); M.finish('R_rock', [MATS['MAT_building']], {'nm': f['n']}, CB, ao=False); continue
+    if (pal.get('canopy') or {}).get('tol'):   # metres the roof's edge may cut a bend, for long winding roofs
+        from shapely.geometry import Polygon
+        g_ = Polygon(p).simplify(pal['canopy']['tol']); p = ccw([tuple(q) for q in g_.exterior.coords[:-1]]) if g_.geom_type == 'Polygon' and len(g_.exterior.coords) > 4 else p; n = len(p)
     M = Mesh(); cn = pal.get('canopy') or {}; zc = cn.get('h', 6.0); fas = hexc(cn['trim']) if 'trim' in cn else tc
     # canopy: 0.4 m deck with a trim fascia; pack canopy can colour it, raise its middle (rise) and add corner pillars
     for i in range(n):
