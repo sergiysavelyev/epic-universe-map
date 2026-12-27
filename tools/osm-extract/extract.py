@@ -298,11 +298,15 @@ for o, t, g in AREA:
         if p.area < 300: continue
         lots.append(p); s = p.simplify(0.5)
         PTXT.append('PK|%s|%s' % (n, ' '.join('%d,%d' % v for v in ints(s.exterior.coords, True))))
+        if t.get('parking') == 'multi-storey': continue   # its openings are light wells, not lawns
         for h in s.interiors:
             if Polygon(h).area > 40: pj['grass'].append(r1(h.coords))
     lot = {'n': n, 'osm': o}
     if t.get('capacity', '').isdigit(): lot['capacity'] = int(t['capacity'])
     if t.get('access') in ('permit', 'private', 'customers'): lot['access'] = t['access']
+    if t.get('parking') == 'multi-storey':   # a garage: how many levels, its exact outline and the light wells inside
+        q = max(polys(g), key=lambda v: v.area).simplify(0.4); lot['levels'] = int(float(t.get('building:levels') or 1)); lot['p'] = r1(q.exterior.coords)
+        lot['wells'] = [r1(h.coords) for h in q.interiors if Polygon(h).area > 40]
     lot.update(c.get('set', {})); pj['lots'].append(lot)
 LOTS = unary_union(lots) if lots else Polygon(); NEAR = LOTS.buffer(60); ROADS = LOTS.buffer(PK.get('roadReach', 250))
 for i, (nd, t) in WAY.items():
@@ -311,8 +315,10 @@ for i, (nd, t) in WAY.items():
     L = LineString(p); mid = L.interpolate(0.5, normalized=True)
     if walk(t):
         if closed(i) and t.get('area') == 'yes': continue
-        if L.intersection(CLIP).length < 0.4 * L.length and L.distance(LOTS) < PK.get('walkReach', 90):
-            pj['walks'].append({'k': 'steps' if hw == 'steps' else 'wide' if hw == 'pedestrian' else 'foot', 'osm': 'way/' + i, 'p': r1(p)})
+        if L.distance(LOTS) >= PK.get('walkReach', 90): continue
+        # mostly outside the map's area: as mapped; otherwise only what the edge of that area cut off
+        for q in [p] if L.intersection(CLIP).length < 0.4 * L.length else [list(v.coords) for v in lines(L.difference(CLIP)) if v.length > 1]:
+            pj['walks'].append({'k': 'steps' if hw == 'steps' else 'moving' if t.get('conveying') not in (None, 'no') else 'wide' if hw == 'pedestrian' else 'foot', 'osm': 'way/' + i, 'p': r1(q)})
         continue
     if INSIDE.contains(mid) or t.get('access') in ('no',): continue
     bus = hw == 'busway' or t.get('service') == 'busway'
@@ -328,8 +334,8 @@ for o, t, g in AREA:
     if t.get('landuse') in ('grass', 'forest') or t.get('leisure') == 'garden':
         for p in polys(g):
             if p.area > 15: pj['grass'].append(r1(p.simplify(0.4).exterior.coords))
-    elif 'building' in t:
-        for p in polys(g): pj['buildings'].append({'osm': o, 'k': t['building'], 'p': r1(p.exterior.coords)})
+    elif 'building' in t and o not in {l['osm'] for l in pj['lots']}:
+        for p in polys(g): pj['buildings'].append({'osm': o, 'k': 'roof' if o in PK.get('roofs', []) else t['building'], 'p': r1(p.exterior.coords)})
 seen = [Point(p) for p in many['l']]
 for p in [NODE[i][0] for i in NODE if NODE[i][1].get('highway') == 'street_lamp']:
     if NEAR.contains(Point(p)) and not INSIDE.buffer(25).contains(Point(p)): pj['lamps'].append(r1([p])[0])
