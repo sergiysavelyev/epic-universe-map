@@ -534,6 +534,7 @@ body{background:var(--bg)}
 .hpage .pback{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .hpage .pkick.plike{margin:24px 8px 8px}
 .hpage .pkick{margin:12px 4px 0;font-size:16px;font-weight:600;color:var(--actink)}
+.hpage .pgrp{margin:20px 8px 8px}.hpage h2+.pgrp{margin-top:0}.hpage .pdiv{flex:none;align-self:center;width:1px;height:24px;background:var(--line)}
 .hpage h2{margin:2px 4px 20px;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .hpage .group{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:16px}
 .hpage .row{position:relative;width:100%;display:flex;align-items:center;gap:16px;padding:12px 16px;min-height:60px;background:transparent;border-radius:0;text-align:left;font-weight:600;font-size:16px;color:var(--ink)}
@@ -1385,6 +1386,7 @@ new THREE.GLTFLoader().load('__PARK_MODEL__',g=>{const root=g.scene;const aniso=
   root.traverse(o=>{const ud=o.userData||{};
     if(ud.bid!==undefined){const ms=[];o.traverse(c=>{if(c.isMesh)ms.push(c)});for(const c of ms){c.material=c.material.clone();c.castShadow=true;c.receiveShadow=true;BMESH.push(c);c.userData.root=o;if(c.material.name==='MAT_window')winLit(c.material);if(c.material.name==='MAT_wash'&&ud.wash)washLit(c.material,ud.wash)}
       if(ud.fire)addFire(ud.fire);o.userData.ms=ms;BROOT.push(o);for(const c of ms)seeThru(c.material)}
+    else if(o.isMesh&&o.material.name==='MAT_window'&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.material=o.material.clone();winLit(o.material)}   // windows on set pieces light up like the buildings' own
     if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];for(const m of mats){if(m.map){m.map.anisotropy=aniso}}
       const top=o.parent&&o.parent.name&&o.parent.name.startsWith('G_')?o.parent.name:o.name;
       if(top.startsWith('G_')||o.name.startsWith('G_')){if(Array.isArray(o.material))o.material=o.material.map(m=>m.clone());else o.material=o.material.clone();mats.length=0;(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>mats.push(m));o.castShadow=top==='G_rock';o.receiveShadow=true;const off=LAYOFF[top]||LAYOFF[top.split('_').slice(0,2).join('_')];if(off){for(const m of mats){m.polygonOffset=true;m.polygonOffsetFactor=off[0];m.polygonOffsetUnits=off[1]}}
@@ -3815,6 +3817,9 @@ const PARKS=__PARKS__,M=window.__map,PK=M?M.PACK:null;
 const VKEY='parkVisits',SEEDKEY='parkVisitsSeeded';
 const $=id=>document.getElementById(id),home=$('home'),vis=$('hVis'),page=$('hPage'),pageB=$('hPageB'),hToast=$('hToast');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// parks by the company that runs them (pack `group`), in catalog order; headings only when there is more than one company
+const PARKGROUPS=PARKS.reduce((o,p)=>{const g=o.find(x=>x.name===(p.group||''));if(g)g.parks.push(p);else o.push({name:p.group||'',parks:[p]});return o},[]);
+const parkGroups=row=>PARKGROUPS.map(g=>(PARKGROUPS.length>1?`<h3 class="pkick pgrp">${esc(g.name||'More parks')}</h3>`:'')+`<div class="group">${g.parks.map(row).join('')}</div>`).join('');
 const parkOf=id=>PARKS.find(p=>p.id===id)||{id,name:id,short:id,place:'',icon:{},map:false};
 /* this page shows one park (PK); every other built park has a page of its own (p.page). Opening, planning or previewing
    another park goes to its page with a note of what to do there (sessionStorage parkGo, read once at the end of this file) */
@@ -4093,8 +4098,8 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     h=`<h2 id="hPageH" tabindex="-1">Pick a day</h2>`+calHTML(s.mon,{min:t,all:true},'Pick the day of your visit')+
       `<div class="group"><label class="row" data-import="1">${IC.file}<span class="rt">Open a shared day<small>A plan file a friend sent you</small></span>${IC.chev}<input type="file" id="hImport" accept=".json,application/json" hidden></label></div>`}
   else if(s.kind==='add'){const on=PARKVISITS.on(V,s.date).map(v=>v.park);
-    h=`<p class="pkick">${esc(WEEKDAY.format(U(s.date)))}</p><h2 id="hPageH" tabindex="-1">${esc(MDAY.format(U(s.date)))}</h2><div class="group">`;
-    h+=PARKS.map(p=>{const dup=on.includes(p.id);return `<button type="button" class="row" data-pick="${esc(p.id)}"${p.map&&!dup?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${dup?' · already planned':p.map?'':' · coming later'}</small></span>${dup||!p.map||!p.crowdModel?'':(c=>`<span class="pcr" role="img" aria-label="Expected crowd ${c.level} of 10, ${esc(c.word.toLowerCase())} (estimate)">${crDots(crN(c))}</span>`)(PARKCROWD.overall([p.crowdModel],s.date))}${IC.chev}</button>`}).join('')+'</div>';
+    h=`<p class="pkick">${esc(WEEKDAY.format(U(s.date)))}</p><h2 id="hPageH" tabindex="-1">${esc(MDAY.format(U(s.date)))}</h2>`;
+    h+=parkGroups(p=>{const dup=on.includes(p.id);return `<button type="button" class="row" data-pick="${esc(p.id)}"${p.map&&!dup?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${dup?' · already planned':p.map?'':' · coming later'}</small></span>${dup||!p.map||!p.crowdModel?'':(c=>`<span class="pcr" role="img" aria-label="Expected crowd ${c.level} of 10, ${esc(c.word.toLowerCase())} (estimate)">${crDots(crN(c))}</span>`)(PARKCROWD.overall([p.crowdModel],s.date))}${IC.chev}</button>`});
     // or the same picks as a past visit: the plan is made fresh for this day
     const past=allPast().filter(x=>!on.includes(x.park)&&PARKVISITS.on(V,x.date).some(v=>v.park===x.park)).slice(0,5);
     if(s.like){const x=past.find(q=>q.date===s.like&&q.park===s.likePark)||{date:s.like,park:s.likePark||mapPark.id,sum:''},n=Object.entries(doneOf(x.park,x.date)).filter(([id,q])=>id!=='start'&&typeof q==='number').length;
@@ -4112,10 +4117,10 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     h=`<div class="vhead vrow">${icon(p)}<div><h2 id="hPageH" tabindex="-1">${esc(p.short)}</h2><p>${esc(dLong(v.date))}</p></div></div>`;
     if(p.map&&M)h+=`<div class="group"><button type="button" class="row" data-myday="1">${IC.day}<span class="rt">My day<small>Rides, food, arrival and lines</small></span>${IC.chev}</button></div>`;
     h+=calHTML(s.mon,{sel:v.date,min},'Move this visit to another day');
-    if(PARKS.length>1)h+=`<div class="pkrow" role="group" aria-label="Park">`+PARKS.map(q=>`<button type="button" data-park="${esc(q.id)}" aria-pressed="${q.id===v.park}"${q.map&&(q.id===v.park||!PARKVISITS.on(V,v.date).some(x=>x.park===q.id))?'':' disabled'}>${icon(q)}<b>${esc(q.short)}</b></button>`).join('')+'</div>';
+    if(PARKS.length>1)h+=`<div class="pkrow" role="group" aria-label="Park">`+PARKGROUPS.map(g=>g.parks.map(q=>`<button type="button" data-park="${esc(q.id)}" aria-pressed="${q.id===v.park}"${q.map&&(q.id===v.park||!PARKVISITS.on(V,v.date).some(x=>x.park===q.id))?'':' disabled'}>${icon(q)}<b>${esc(q.short)}</b></button>`).join('')).join('<i class="pdiv" aria-hidden="true"></i>')+'</div>';
     h+=`<div class="group"><button type="button" class="row del" data-del="${esc(v.id)}">${IC.bin}<span class="rt">Remove visit</span></button></div>`}
   // preview: the park's map to look around, with no day and no visit
-  else if(s.kind==='preview')h=`<h2 id="hPageH" tabindex="-1">Preview a park</h2><div class="group">`+PARKS.map(p=>`<button type="button" class="row" data-peek="${esc(p.id)}"${p.map?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${p.map?'':' · coming later'}</small></span>${IC.chev}</button>`).join('')+'</div>';
+  else if(s.kind==='preview')h=`<h2 id="hPageH" tabindex="-1">Preview a park</h2>`+parkGroups(p=>`<button type="button" class="row" data-peek="${esc(p.id)}"${p.map?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${p.map?'':' · coming later'}</small></span>${IC.chev}</button>`);
   pageB.innerHTML=h}
 function moveVisit(v,d){if(v&&away(v.park)){hop(v.park,{do:'move',date:v.date,to:d});return}if(!v||d===v.date)return;if(v.park===mapPark.id&&M)M.moveDay(v.date,d);
   V=PARKVISITS.update(V,v.id,{date:d});saveV();focusDay(d);PG.id=d+'/'+v.park;PG.mon=ymOf(d);draw();drawPage();buzz();say(`Moved to ${dLabel(d)}.`)}

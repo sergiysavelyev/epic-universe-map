@@ -4,6 +4,7 @@
   "name": "Universal Epic Universe",
   "shortName": "Epic Universe",
   "place": "Orlando, Florida",
+  "group": "Universal",
   "icon": {
     "glyph": "orbit",
     "bg": "#26305f",

@@ -1307,6 +1307,9 @@ def part(M, q):
             for i in range(n):
                 x = x0 + (x1 - x0) * (i + .5) / n; M.face([(x - w / 2 - .22, y, z - .2), (x + w / 2 + .22, y, z - .2), (x + w / 2 + .22, y, z + h_ + .22), (x - w / 2 - .22, y, z + h_ + .22)], c(a[7]), (0, -1, 0))
                 for s in (-1, 1): e = s * w * .27; M.face([(x + e - w * .22, y - .03, z), (x + e + w * .22, y - .03, z), (x + e + w * .22, y - .03, z + h_), (x + e - w * .22, y - .03, z + h_)], c(a[8]), (0, -1, 0))
+    elif k == 'lit':                                                                                             # x, y, width, bottom, top, atlas cell, [left, bottom, right, top] share of the cell: a window from the shared designs, so it lights up at night
+        x, y, w, z0, z1, cell = a[:6]; u0, v0, u1, v1 = g(6, [0, 0, 1, 1]); q = cell_uv(cell); U = lambda s, t: (q[0][0] + (q[2][0] - q[0][0]) * s, q[0][1] + (q[2][1] - q[0][1]) * t)
+        M.face([(x - w / 2, y, z0), (x + w / 2, y, z0), (x + w / 2, y, z1), (x - w / 2, y, z1)], (1, 1, 1), (0, -1, 0), [U(u0, v0), U(u1, v0), U(u1, v1), U(u0, v1)], 1)
     elif k == 'pagoda':                                                                                          # x, y, width, bottom, tiers, tier height, wall, roof, trim: roofs in tiers with a spire
         x, y, w, z, n, th = a[:6]; wc, rf, tr = c(a[6]), c(a[7]), c(a[8])
         for i in range(n):
@@ -1776,7 +1779,7 @@ def props():
     for st in MODEL.get('stands', []): stands(M, st)
     vn = MODEL.get('vines')
     if vn: V_ = Mesh(); vines(V_, vn['sets'], hexc(vn['color']), hexc(vn['green'])); [waterfall(V_, *B(w[0], w[1]), w[2], .1, w[3], w[4], hexc('#bfe6f2'), hexc('#f2fbff')) for w in vn.get('falls', [])]; V_.finish('R_vines', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
-    if MODEL.get('props'): M.finish('R_props', [MATS['MAT_building']], {'nm': ''}, CB)
+    if MODEL.get('props'): M.finish('R_props', [MATS['MAT_building']] + ([MATS['MAT_window']] if any(q[0] == 'lit' for p in MODEL['props'] for q in p['parts']) else []), {'nm': ''}, CB)
     # spinning rides: the part that turns is its own object; the app turns it about its axis while the map is moving
     for i, r in enumerate(MODEL.get('spinRides', [])):
         S_ = [(*B(q[0], q[1]), q[2] if len(q) > 2 else 0) for q in r['spots']]; x, y = S_[0][:2]; fc = r.get('low', [0, 1]); k = math.hypot(*fc); d = (fc[0] / k, -fc[1] / k); t = math.radians(r['tilt']); c_, s_ = math.cos(t), math.sin(t)

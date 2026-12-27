@@ -53,3 +53,10 @@ async def mday(pg,page='hub'):
         await pg.click('#setupBack');await pg.wait_for_timeout(150);c=await cur()
     if page!='hub' and c!=page:
         await pg.click(f'[data-go="{page}"]');await pg.wait_for_timeout(200)
+# the lists that pick a park: what the page shows, and what the packs in parks/ say (company, then folder order)
+PARKLISTS="[...document.querySelectorAll('#hPage .pgrp')].map(h=>[h.textContent,[...h.nextElementSibling.querySelectorAll('[data-peek],[data-pick]')].map(b=>b.dataset.peek||b.dataset.pick)])"
+def parkgroups():
+    import glob,json,os
+    out={}
+    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../parks/*/park.json'))): d=json.load(open(f,encoding='utf-8'));out.setdefault(d['group'],[]).append(d['id'])
+    return [[g,out[g]] for g in sorted(out)]

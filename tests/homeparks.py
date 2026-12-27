@@ -3,7 +3,7 @@
 # Fixed clock: Mon Dec 28 2026, 2 PM, on the day of the Hollywood Studios visit; Animal Kingdom is the day after.
 # Run from tests/ with the site served at :8765; ONLY=rows,fresh,past,alerts runs parts.
 import asyncio,datetime,json,os,sys
-from helpers import FITOFF
+from helpers import FITOFF,PARKLISTS,parkgroups
 from twoparks import NODRAW,r
 from playwright.async_api import async_playwright
 BASE=os.environ.get('BASE','http://localhost:8765/');HS,AK='hollywood-studios','animal-kingdom'
@@ -67,6 +67,7 @@ async def fresh(b,w,scheme):
     await pg.click('#hAddV');await pg.wait_for_timeout(500);h=await dots();check('Expected crowd' in h,f'{w} the add calendar shows expected crowds')
     await pg.click('#hPage [data-d="2026-12-30"]');await pg.wait_for_timeout(300)
     check(await ev("(()=>{const n=document.querySelectorAll('#hPage [data-pick]').length;return n>=4&&document.querySelectorAll('#hPage [data-pick] .pcr .cr').length===n})()"),f'{w} each park shows its own expected crowd for the day')
+    check(await ev(PARKLISTS)==parkgroups(),f'{w} parks are listed by the company that runs them')
     await pg.screenshot(path=f'homeparks_pick_{w}.png')
     await pg.click(f'#hPage [data-pick="{AK}"]');await ready(pg,AK)
     s=await ev("({h:__map.SETUP.riderIn,n:__map.SETUP.needs,g:JSON.parse(localStorage.getItem('parkGroup'))})")

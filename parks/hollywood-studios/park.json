@@ -4,6 +4,7 @@
  "name": "Disney's Hollywood Studios",
  "shortName": "Hollywood Studios",
  "place": "Lake Buena Vista, Florida",
+ "group": "Disney",
  "icon": {
   "glyph": "clapper",
   "bg": "#1f4e79",

@@ -4,6 +4,7 @@
  "name": "Disney's Animal Kingdom",
  "shortName": "Animal Kingdom",
  "place": "Lake Buena Vista, Florida",
+ "group": "Disney",
  "icon": {
   "glyph": "acacia",
   "bg": "#8a3f1d",

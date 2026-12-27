@@ -54,7 +54,7 @@ Rock over mapped roofs (first used by Animal Kingdom's Pandora; outlines OSM, he
 
 Roofs over the whole outline: `roofStyle: hipped` slopes the roof up from every wall of the OSM footprint and meets in ridges (`full_roof()`), so wings and corners never sit as loose blocks on a flat deck. `roofPitch` is the slope, `roofRise` the most a roof may rise. Prefer it to `steep` for new parks.
 
-More parts for `props.json` pieces: `pagoda` (`[x, y, width, z, tiers, tier height, wall, roof, trim]`), `flags` (`[from, to, sag, count, colours, size]`) and `turn` with a quarter or free angle. `clear` (metres) keeps the app's illustrative trees out of the space in front of a piece. Rails take `tieGap`, the distance between ties: wider gaps save a lot of data on a long railway.
+More parts for `props.json` pieces: `pagoda` (`[x, y, width, z, tiers, tier height, wall, roof, trim]`), `flags` (`[from, to, sag, count, colours, size]`), `lit` (`[x, y, width, bottom, top, atlas cell, [left, bottom, right, top]]`, a window from the shared window designs that glows at night like the buildings' own; the last list is the share of the cell to show) and `turn` with a quarter or free angle. `clear` (metres) keeps the app's illustrative trees out of the space in front of a piece. Rails take `tieGap`, the distance between ties: wider gaps save a lot of data on a long railway.
 
 `seedSkips` in `model.json` lists building numbers (their place in the pack's map) that left the list, for example because a building became a roof on posts (`shelters` in `osm.json`). The buildings after them then keep their wall and roof tones.
 

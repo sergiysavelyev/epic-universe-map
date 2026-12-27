@@ -12,6 +12,7 @@ Every park is a folder here; the app, the planner and the 3D generator hold noth
 
 ## Fields worth knowing
 
+- `group`: the company that runs the park, in plain words (`Disney`, `Universal`). The lists that pick a park (adding a visit, **Preview a park**, moving a visit to another park) keep one group's parks together under its name. A park without one comes last, under "More parks".
 - `lineSkip.products`: passes the visitor can buy. `kind: booked` = a return window per ride (`ahead` = how many can be held at once), `anytime` = one walk-up per ride, `alone` = replaces the others. `groups` = rides of which only `max` can be held until the first pass has been used (`name` is what the app calls them). `scheduleName` is the pass's name in the ThemeParks.wiki schedule, which says for each date whether any are left (the app shows no prices). A pack without `products` (Epic Universe) keeps the Express mode.
 - `extraHours`: `rides` or `lands` = what is open then; `match` = the name the schedule uses for these hours.
 - `attractions.json`: `hours` (`from`, `until`, a time or `sunset-55`) for what closes before the park, or a list of those when it runs in parts of the day (a film shown early and again in the evening); on the day the live feed's hours win. `times` = usual show times. `liveName` = the feed's name when it differs. `building` = the mapped building it is in, when that has another name or stands away from the entrance. `noun` (`trail`, `meet`) and `icon` for what isn't a ride. `pick: false` = not ticked to begin with.

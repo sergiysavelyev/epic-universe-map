@@ -2,7 +2,7 @@
 # off, and an open visit comes back exactly as it was. Run from tests/ with the site served at :8765.
 # SHOTS=dir python3 preview.py also writes pictures (dark/light, portrait/landscape) with mocked waits.
 import asyncio,datetime,json,os,sys
-from helpers import route,SEED,GO,LIVEJ
+from helpers import route,SEED,GO,LIVEJ,PARKLISTS,parkgroups
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html';ok=True;SHOTS=os.environ.get('SHOTS')
 BACK="window.__exit=0;window.__cbs=[];window.Capacitor={isNativePlatform:()=>true,Plugins:{App:{addListener:(n,f)=>{if(n==='backButton')__cbs.push(f)},exitApp:()=>{__exit++}}}};"
@@ -38,6 +38,7 @@ async def novisit(b):
     check(await pg.evaluate("document.querySelector('#hPeek .pt').getClientRects().length")==1,'nothing planned: the button has its name')
     await pg.click('#hPeek');await pg.wait_for_timeout(600)
     check(await pg.inner_text('#hPageH')=='Preview a park' and await pg.locator('#hPage [data-peek]').count()>=1,'a page to pick the park')
+    want=parkgroups();check(len(want)>1 and await pg.evaluate(PARKLISTS)==want,f'parks are listed by the company that runs them {[g[0] for g in want]}')
     await pg.evaluate("history.back()");await pg.wait_for_timeout(600);check(await pg.evaluate("!document.getElementById('home').hidden&&!location.hash"),'Back from the park page: Home')
     await peek(pg)
     check(await pg.evaluate("location.hash==='#preview'&&__map.S.pre&&document.getElementById('home').hidden"),'the map opens as a preview')

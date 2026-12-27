@@ -4,6 +4,7 @@
  "name": "Universal Studios Florida",
  "shortName": "Universal Studios",
  "place": "Orlando, Florida",
+ "group": "Universal",
  "icon": {
   "glyph": "filmcamera",
   "bg": "#24526b",
