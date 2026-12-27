@@ -529,8 +529,16 @@ const PLANSETUP = (function () {
 
   /* Known closures and shows that only run for a season: a.closedDates = [{ from?, to?, note?, hide? }] (dates YYYY-MM-DD, both
    * included; without `to` it has no known end). The one that covers this date, or null. hide: true = leave it off the
-   * list of attractions on those dates (a holiday parade in spring), instead of listing it as closed. */
-  function shutOn(a, date) { return ((a && a.closedDates) || []).find(c => (!c.from || c.from <= date) && (!c.to || date <= c.to)) || null; }
+   * list of attractions on those dates (a holiday parade in spring), instead of listing it as closed.
+   * h = that date's hours (hoursFor), optional: a show whose starts all come over an hour after a posted closing time (an evening
+   * show on a day the park closes early) isn't on that day either. */
+  function shutOn(a, date, h) {
+    const c = ((a && a.closedDates) || []).find(c => (!c.from || c.from <= date) && (!c.to || date <= c.to));
+    if (c) return c;
+    if (!h || h.src === 'typical' || !a || a.kind !== 'show' || !(a.times || a.timesOn)) return null;
+    const t = usualTimes(a, { date, close: h.regClose });
+    return t && t.length && t.every(m => m > h.regClose + 60) ? { hide: true, early: true } : null;
+  }
 
   /* When an attraction runs, for one that doesn't run all day: a.hours = { from?, until? }, each "9:00 AM" or
    * "sunset+30" / "sunset-15". until = the last entry. sunset = that day's sunset (minute) or null.

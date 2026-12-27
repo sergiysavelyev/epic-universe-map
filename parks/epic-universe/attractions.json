@@ -14,7 +14,7 @@
     {"id": "yoshi", "name": "Yoshi's Adventure", "icon": "tour", "land": "nintendo", "kind": "ride", "intensity": "gentle", "minHeightIn": 34, "companionUnderIn": 48, "outdoor": true, "rideMin": 7, "typicalWait": 35, "expressMin": 37, "flags": []},
     {"id": "monsters", "name": "Monsters Unchained: The Frankenstein Experiment", "icon": "robotarm", "land": "dark", "kind": "ride", "intensity": "thrill", "minHeightIn": 48, "rideMin": 9, "typicalWait": 45, "expressMin": 43, "singleRider": true, "singleRiderNote": "The single rider line skips the story pre-show; ride standby the first time if you want it.", "flags": ["transfer", "spin", "drop"]},
     {"id": "werewolf", "name": "Curse of the Werewolf", "icon": "spincoaster", "land": "dark", "kind": "ride", "intensity": "thrill", "minHeightIn": 40, "companionUnderIn": 48, "outdoor": true, "rideMin": 4, "typicalWait": 40, "expressMin": 37, "singleRider": true, "flags": ["transfer", "spin", "drop", "backward"]},
-    {"id": "goodnight", "name": "Universal Celestial Goodnight", "icon": "firework", "land": "celestial", "kind": "show", "outdoor": true, "showMin": 10, "times": ["close"], "line": false, "pick": false, "note": "Fireworks and dancing fountains as the park closes. Most nights; the park can cut the fireworks for weather", "flags": ["loud"]},
+    {"id": "goodnight", "name": "Universal Celestial Goodnight", "icon": "firework", "main": true, "land": "celestial", "kind": "show", "outdoor": true, "showMin": 10, "times": ["close"], "line": false, "pick": false, "note": "Fireworks and dancing fountains as the park closes. Most nights; the park can cut the fireworks for weather", "flags": ["loud"]},
     {"id": "lunch", "name": "Lunch break", "land": null, "kind": "meal", "mealMin": 40}
   ]
 }

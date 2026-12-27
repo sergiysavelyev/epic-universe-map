@@ -2556,8 +2556,16 @@ const PLANSETUP = (function () {
 
   /* Known closures and shows that only run for a season: a.closedDates = [{ from?, to?, note?, hide? }] (dates YYYY-MM-DD, both
    * included; without `to` it has no known end). The one that covers this date, or null. hide: true = leave it off the
-   * list of attractions on those dates (a holiday parade in spring), instead of listing it as closed. */
-  function shutOn(a, date) { return ((a && a.closedDates) || []).find(c => (!c.from || c.from <= date) && (!c.to || date <= c.to)) || null; }
+   * list of attractions on those dates (a holiday parade in spring), instead of listing it as closed.
+   * h = that date's hours (hoursFor), optional: a show whose starts all come over an hour after a posted closing time (an evening
+   * show on a day the park closes early) isn't on that day either. */
+  function shutOn(a, date, h) {
+    const c = ((a && a.closedDates) || []).find(c => (!c.from || c.from <= date) && (!c.to || date <= c.to));
+    if (c) return c;
+    if (!h || h.src === 'typical' || !a || a.kind !== 'show' || !(a.times || a.timesOn)) return null;
+    const t = usualTimes(a, { date, close: h.regClose });
+    return t && t.length && t.every(m => m > h.regClose + 60) ? { hide: true, early: true } : null;
+  }
 
   /* When an attraction runs, for one that doesn't run all day: a.hours = { from?, until? }, each "9:00 AM" or
    * "sunset+30" / "sunset-15". until = the last entry. sunset = that day's sunset (minute) or null.
@@ -6371,8 +6379,9 @@ function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const box
 
 // the route seen through buildings (3D only), then the moving arrows along it (2D and 3D)
 function xray(){if(cam.t>=0.05){ctx.save();ctx.globalAlpha=0.5;for(const pp of activePaths()){path(pp,0.2);ctx.setLineDash([6,7]);ctx.strokeStyle=routeHex();ctx.lineWidth=2.5;ctx.stroke()}ctx.restore();ctx.setLineDash([])}
-  for(const p of activePaths()){let acc=0;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const fl=ANIM.on?(ANIM.t*9)%30:0;let d=((15+fl-acc)%30+30)%30;
-    while(d<L){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;const s0=P(x,y,0.3),s1=P(x+(b[0]-a[0])/L,y+(b[1]-a[1])/L,0.3);if(s0[0]!==-9999&&s1[0]!==-9999){const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);const k=5;ctx.save();ctx.translate(s0[0],s0[1]);ctx.rotate(ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(-k*.7,-k*.75);ctx.lineTo(-k*.3,0);ctx.lineTo(-k*.7,k*.75);ctx.closePath();ctx.fill();ctx.restore()}d+=30}acc+=L}}}
+  /* an arrow every 30 m; zoomed far out at least 20 px apart, so the route's colour shows between them */const G=Math.max(30,20/cam.s);
+  for(const p of activePaths()){let acc=0;for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j],L=Math.hypot(b[0]-a[0],b[1]-a[1]);const fl=ANIM.on?(ANIM.t*9)%G:0;let d=((G/2+fl-acc)%G+G)%G;
+    while(d<L){const x=a[0]+(b[0]-a[0])*d/L,y=a[1]+(b[1]-a[1])*d/L;const s0=P(x,y,0.3),s1=P(x+(b[0]-a[0])/L,y+(b[1]-a[1])/L,0.3);if(s0[0]!==-9999&&s1[0]!==-9999){const ang=Math.atan2(s1[1]-s0[1],s1[0]-s0[0]);const k=5;ctx.save();ctx.translate(s0[0],s0[1]);ctx.rotate(ang);ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(k,0);ctx.lineTo(-k*.7,-k*.75);ctx.lineTo(-k*.3,0);ctx.lineTo(-k*.7,k*.75);ctx.closePath();ctx.fill();ctx.restore()}d+=G}acc+=L}}}
 const ISR='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.5 20.5c0-3.8 2.9-6.6 6.5-6.6s6.5 2.8 6.5 6.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 const ITRASH='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style="vertical-align:-4px;margin-right:6px"><path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 12.5h9l1-12.5M10.3 11v5M13.7 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const REDUCED=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -6516,9 +6525,11 @@ function fitPads(){if(!LANDQ.matches)return [12,58,52,78];const wl=wrap.getBound
   // the preview's bar is one short line, so the park uses the width above it
   return [l,58,16,S.pre?barEl.offsetHeight+16:16]}
 LANDQ.addEventListener('change',()=>setTimeout(()=>{if(W&&parkLoaded&&!AR.on)focusNow(S.step)},120));
+/* the widest view: a park whose mapped area is long (car parks across a lake) can be zoomed out further */
+const ZMIN=0.35*Math.min(1,1800/Math.max(PACK.bounds.x[1]-PACK.bounds.x[0],PACK.bounds.y[1]-PACK.bounds.y[0]));
 function fit(pts,pad){if(!W)return;const [PL,PR,PT,PB]=fitPads();let cx=0,cy=0;for(const q of pts){cx+=q[0];cy+=q[1]}cam.x=cx/pts.length;cam.y=cy/pts.length;
   for(let it=0;it<4;it++){camUpdate();let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const q of pts){const s=P(q[0],q[1],0);if(s[0]===-9999)continue;a=Math.min(a,s[0]);c=Math.max(c,s[0]);b=Math.min(b,s[1]);d=Math.max(d,s[1])}
-    if(a>c)break;const k=Math.min((W-PL-PR-pad)/Math.max(20,c-a),(H-PT-PB-pad)/Math.max(20,d-b));cam.s=Math.max(0.35,Math.min(9,cam.s*k));camUpdate();
+    if(a>c)break;const k=Math.min((W-PL-PR-pad)/Math.max(20,c-a),(H-PT-PB-pad)/Math.max(20,d-b));cam.s=Math.max(ZMIN,Math.min(9,cam.s*k));camUpdate();
     let a2=1e9,b2=1e9,c2=-1e9,d2=-1e9;for(const q of pts){const s=P(q[0],q[1],0);if(s[0]===-9999)continue;a2=Math.min(a2,s[0]);c2=Math.max(c2,s[0]);b2=Math.min(b2,s[1]);d2=Math.max(d2,s[1])}
     const g0=ground((a2+c2)/2,(b2+d2)/2),g1=ground(PL+(W-PL-PR)/2,PT+(H-PT-PB)/2);if(g0&&g1){cam.x+=g0.x-g1.x;cam.y+=g0.z-g1.z}}
   req()}
@@ -6672,7 +6683,9 @@ function freshSetup(st,was){const g=groupNow(),o=g?PLANSETUP.groupFor(PACK,g):{r
 {let saved=null;try{saved=JSON.parse(localStorage.getItem(SETUPKEY)||'null')}catch(e){}const r=PLANSETUP.normalize(PACK,saved);SETUP=r.fresh?freshSetup(r.setup,null):r.setup;SETUP_FRESH=r.fresh;if(!r.fresh&&!groupNow()&&(SETUP.riderIn!==null||SETUP.needs.length))saveGroup();setHours()/* the visitor's own early or evening hours count from the start, also with no signal */}
 const chosen=id=>{const ci=CIDX[id],c=ci>=BASEN?CSTOPS[ci]:null;if(c&&c.hop)return true;if(c&&c.ref)return SETUP.rides.includes(c.ref)&&!shutOn(c.ref);if(c&&c.place)return true;return SETUP.rides.includes(id)&&!shutOn(id)};
 /* closed on the visit date for a reason known ahead: a refurbishment, a show out of season (pack closedDates). It stays picked, so it is back on a date it runs. */
-const shutOn=(id,date)=>PLANSETUP.shutOn(ATTR[id],date||VDAY.date);
+/* why an attraction isn't on that day, or null: the pack's dates and an early closing; a show the live feed lists for today is on */
+const SHUTC={v:-1,m:{}};function shutOn(id,date){const d=date||VDAY.date,k=id+d;if(d===TODAY()&&CIDX[id]!==undefined&&((liveC(CIDX[id])||{}).showtimes||[]).some(s=>{const ms=Date.parse(s&&s.startTime);return !isNaN(ms)&&parkTime(ms).date===d}))return null;
+  if(SHUTC.v!==SCHED.v){SHUTC.v=SCHED.v;SHUTC.m={}}return k in SHUTC.m?SHUTC.m[k]:SHUTC.m[k]=PLANSETUP.shutOn(ATTR[id],d,hoursFor(d))}
 /* picks belong to one visit (Sergiy: removing or re-adding a visit must not carry another visit's plan).
    SETUPKEY holds the open visit's picks, as before; every visit's own copy sits under SETUPKEY+':'+date. */
 const visitSetupKey=d=>SETUPKEY+':'+d;
@@ -6845,6 +6858,8 @@ const SPLIT_MIN=15,WALK_COST=0.5,AREAC={};
 /* the land a stop is in: where it stands on the map (OSM land outlines), else its attraction's land in the pack */
 function stopArea(ci){const c=CSTOPS[ci];if(!c)return null;const k=c.id+'@'+(c.xy||[]).join(',');if(k in AREAC)return AREAC[k];
   let a='';try{if(c.xy)a=packLand(c.xy[0],c.xy[1])}catch(e){}if(!a){const at=ATTR[c.ref||c.id];a=at&&at.land||''}return AREAC[k]=a||null}
+/* the evening's main shows that were picked (pack attraction main: true, the fireworks) stay in the plan while one of their starts can be made; rides give way */
+const mainShows=(st,todo,T0,END)=>todo.filter(ci=>{const s=st[ci],a=ATTR[CSTOPS[ci].id];return a&&a.main&&s.show&&(s.closing||s.show.list.some(v=>v>=T0+8&&v+s.dur<=END+5))});
 function planStandby(){const W=walkMatrix();const now=nowMin(),nowDay=liveDay()?now:0;/* another day has not started yet, whatever the clock says now */const risk=wxRisk();const PS=PLANSETUP.planStart({date:VDAY.date,today:TODAY(),now,open:OPEN,close:CLOSE,arrive:arriveMin()}),T0=PS.t0,HO=hopOut(),END=dayEnd();const XP=MODE!=='standby';const crowd=crowdLevel();const walkF=crowd&&crowd>7?1.12:1;
   const doneIds=Object.keys(DONEID).filter(id=>CIDX[id]!==undefined).sort((a,b)=>DONEID[a]-DONEID[b]);const doneSet=new Set(doneIds.map(id=>CIDX[id]));doneSet.add(0);
   const last=doneIds.length?CIDX[doneIds[doneIds.length-1]]:0;let from=W[last];let fromLabel=CSTEPS[last].short;
@@ -6877,7 +6892,7 @@ function planStandby(){const W=walkMatrix();const now=nowMin(),nowDay=liveDay()?
   // keep each land's stops together: leaving a land with stops still to do there and coming back later counts as
   // SPLIT_MIN extra minutes, and every walking minute as WALK_COST more, so the plan only crosses the park again when
   // the lines really pay for it (Sergiy 2026-12-19). Pack lands marked hub (a central area you cross anyway) are free.
-  const po={todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,area:stopArea,hubs:(PACK.lands||[]).filter(l=>l.hub).map(l=>l.id),splitMin:SPLIT_MIN,walkCost:WALK_COST,close:END,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next,risk,stormMin:40,startKey:last,prefix,locks,keep:prefix.concat(fitAck().map(id=>CIDX[id]).filter(ci=>ci!==undefined),HO?[CIDX.hop]:[])};
+  const po={todo,st,from:ci=>from[ci],walk:(a,b)=>W[a][b],T0,crowd,walkF,area:stopArea,hubs:(PACK.lands||[]).filter(l=>l.hub).map(l=>l.id),splitMin:SPLIT_MIN,walkCost:WALK_COST,close:END,lunch:LUNCH,curve:CURVE,beam:260,keepNext:PLANINFO.next,risk,stormMin:40,startKey:last,prefix,locks,keep:prefix.concat(fitAck().map(id=>CIDX[id]).filter(ci=>ci!==undefined),HO?[CIDX.hop]:[],mainShows(st,todo,T0,END))};
   // fit the day into park hours (not once today's park has closed); stops the visitor chose to keep are never left out
   const useFit=!(PS.live&&now>=CLOSE);
   const best=useFit?PLANNER.fit(po):PLANNER.plan(po),nofit=useFit?best.drop.slice().reverse():[];
@@ -7073,7 +7088,7 @@ function stat(shift){return shift>2?`<span class="late">${shift} min behind plan
 const CAPI=Object.fromEntries(PARKICON.NAMES.map(n=>[n,PARKICON.inner(n)]));
 const stripEl=document.getElementById('strip');let stripKey='';
 // own stops show what they are: a coffee or a bar is food, a store is a shop (Sergiy 2026-12-16)
-function capKind(k){const x=STEPS[k],id=STOPS[k]&&STOPS[k].id;if(k===0)return 'start';if(x.hop)return x.icon;if(id&&id.indexOf('place:')===0)return x.cat||'place';return x.type==='show'?'show':x.type==='food'?'food':x.type==='go'?'place':CAPI[(ATTR[id]||{}).icon||(ATTR[id]||{}).noun]?(ATTR[id].icon||ATTR[id].noun):'ride'}
+function capKind(k){const x=STEPS[k],id=STOPS[k]&&STOPS[k].id;if(k===0)return 'start';if(x.hop)return x.icon;if(id&&id.indexOf('place:')===0)return x.cat||'place';return x.type==='show'?(CAPI[(ATTR[id]||{}).icon]?ATTR[id].icon:'show'):x.type==='food'?'food':x.type==='go'?'place':CAPI[(ATTR[id]||{}).icon||(ATTR[id]||{}).noun]?(ATTR[id].icon||ATTR[id].noun):'ride'}
 function capCol(k){const kd=capKind(k);return kd==='food'?TC.food:kd==='place'||kd==='start'||kd==='shop'?TC.go:TC[STEPS[k].type]||TC.no}
 /* minutes in line at stop k, for its hill on the track: the plan's expected wait when you get there, or the shorter line of
    a pass (all estimates). Finished stops keep the minutes they were planned with, saved on this phone for that day. */
@@ -7365,7 +7380,7 @@ const KC={Car:'#1a73e8',Parking:'#55665e',Ride:'#0a84ff',Show:'#6a3fc2',Food:'#8
 // Search place icons: Parkloop's own set (src/core/icons.js); Restroom is the map's figure glyph
 const kIcon=k=>PARKICON.svg(k,16,2.8);
 // what a place is called in the list, and its icon: a trail or a character greeting is not a ride
-const kindOf=d=>{const a=d.k==='Ride'&&d.sid&&ATTR[d.sid]||{};return a.noun?[a.noun==='meet'?'Meet and greet':a.noun[0].toUpperCase()+a.noun.slice(1),a.icon||a.noun]:[d.k,a.icon||d.k]};
+const kindOf=d=>{const a=(d.k==='Ride'||d.k==='Show')&&d.sid&&ATTR[d.sid]||{};return a.noun?[a.noun==='meet'?'Meet and greet':a.noun[0].toUpperCase()+a.noun.slice(1),a.icon||a.noun]:[d.k,a.icon||d.k]};
 const findEl=document.getElementById('find'),fq=document.getElementById('fq'),fres=document.getElementById('fres'),custEl=document.getElementById('cust');
 function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short:'Security'):STEPS[S.step-1].short,gps:false}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -7570,10 +7585,10 @@ cv.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;if(tap&&M
   if(ptrs.size===1){if(!PINCHED)PANM+=Math.hypot(e.clientX-prev[0],e.clientY-prev[1]);camUpdate();const g0=ground(prev[0]-r.left,prev[1]-r.top),g1=ground(e.clientX-r.left,e.clientY-r.top);if(g0&&g1){cam.x-=g1.x-g0.x;cam.y-=g1.z-g0.z;req()}}
   else if(ptrs.size===2){const [p1,p2]=[...ptrs.values()];const d=Math.hypot(p1[0]-p2[0],p1[1]-p2[1]),an=Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),my=(p1[1]+p2[1])/2;
     if(last){const zr=d/last.d,ar=an-last.an,dy=my-last.my;if(Math.abs(zr-1)<0.012&&Math.abs(ar)<0.012&&Math.abs(dy)>0.5){cam.t=Math.max(0,Math.min(1.2,cam.t-dy*0.006));document.getElementById('tilt').textContent=cam.t>0.05?'2D':'3D'}
-      else{cam.s=Math.max(0.35,Math.min(9,cam.s*zr));if(!headOn){cam.a+=ar;comp()}}}last={d,an,my};req()}});
+      else{cam.s=Math.max(ZMIN,Math.min(9,cam.s*zr));if(!headOn){cam.a+=ar;comp()}}}last={d,an,my};req()}});
 const up=e=>{ptrs.delete(e.pointerId);last=null;if(!ptrs.size){if(!PINCHED&&PANM>=30)exploring();else if(follow&&S.gps&&inPark(S.gps.x,S.gps.y)){camOn(S.gps.x,S.gps.y);req()}PINCHED=false;PANM=0}if(tap&&e.type==='pointerup'&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)<10&&Date.now()-tap.t<600){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=-1,bd=1e9;(S.pre?[0,...PRE.pins]:STOPS).forEach((s,i)=>{if(i===0||!s._pc)return;const d=Math.hypot(x-s._pc[0],y-s._pc[1]);if(d<Math.max(22,s._pc[2])&&d<bd){bd=d;best=i}});let tp=null;if(best<0){let td=1e9;for(const t of TAPS){const b=t.b;if(x>=b[0]-8&&x<=b[2]+8&&y>=b[1]-10&&y<=b[3]+8){const d=Math.hypot(x-(b[0]+b[2])/2,y-(b[1]+b[3])/2);if(d<td){td=d;tp=t}}}}
   if(best>0){if(S.pre)prePop(preDest(PRE.pins[best-1]));else openPop(best);dtap=null}else if(tp&&openPlacePop(tp)){dtap=null}else if(dtap&&Date.now()-dtap.t<400&&Math.hypot(x-dtap.x,y-dtap.y)<40){dtap=null;tapZoom(x,y)}else dtap={x,y,t:Date.now()}}else dtap=null;tap=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(0.35,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();TW=null;kick();cam.s=Math.max(ZMIN,Math.min(9,cam.s*(e.deltaY<0?1.15:1/1.15)));req()},{passive:false});
 
 const msg=document.getElementById('gpsmsg'),locB=document.getElementById('loc');const locSet=s=>{locB.setAttribute('aria-label',s);locB.title=s};let watch=null,follow=false,wantMe=false,quiet=false,ARRPICK='';const GATE=(PACK.gate&&PACK.gate.xy)||STOPS[0].xy;
 let SAYK=0,FARSAID=0;function say(t){SAYK++;msg.textContent=t;msg.style.display=t?'block':'none'}

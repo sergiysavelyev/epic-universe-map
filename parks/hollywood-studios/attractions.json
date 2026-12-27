@@ -329,7 +329,7 @@
    ],
    "line": false,
    "note": "On an outdoor lake. Be seated 30 to 45 minutes early on busy nights",
-   "icon": "firework",
+   "icon": "firework", "main": true,
    "timesOn": [
     {
      "to": "2026-12-31",
@@ -483,7 +483,7 @@
    "name": "Wonderful World of Animation",
    "land": "hollywood",
    "kind": "show",
-   "icon": "firework",
+   "icon": "firework", "main": true,
    "flags": [
     "loud"
    ],
@@ -501,7 +501,7 @@
    "name": "New Year Countdown Fireworks",
    "land": "hollywood",
    "kind": "show",
-   "icon": "firework",
+   "icon": "firework", "main": true,
    "flags": [
     "loud"
    ],

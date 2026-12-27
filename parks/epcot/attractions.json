@@ -426,7 +426,7 @@
    "line": false,
    "liveName": "Luminous The Symphony of Us",
    "note": "Fireworks and fountains over the lake at closing time. Pick a spot along the rail 20 to 30 minutes early",
-   "icon": "firework",
+   "icon": "firework", "main": true,
    "timesOn": [
     {
      "to": "2026-12-30",
@@ -448,7 +448,7 @@
    "name": "Cheers to the New Year: A Sparkling Celebration",
    "land": "showcase",
    "kind": "show",
-   "icon": "firework",
+   "icon": "firework", "main": true,
    "flags": [
     "loud"
    ],

@@ -478,7 +478,14 @@
    ],
    "line": false,
    "note": "On the lagoon, on nights the park lists it",
-   "icon": "firework"
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true,
+     "_why": "A seasonal show (it ran April 5 to August 23, 2026, then the holidays). From January 4, 2027 the park closes at 6 to 8 PM by its posted hours, before the show's 9 PM start; no 2027 dates announced on 2026-12-27. The live feed still brings it back on a night it lists it."
+    }
+   ],
+   "icon": "firework", "main": true
   },
   {
    "id": "illumeet",

@@ -502,3 +502,24 @@ test('an attraction that is closed on known dates', () => {
   assert.equal(P.shutOn(a, '2027-01-04'), null); assert.equal(P.shutOn(a, '2027-01-05').note, 'Refurbishment'); assert.equal(P.shutOn(a, '2027-01-07').to, '2027-01-07');
   assert.equal(P.shutOn(a, '2027-01-08'), null); assert.ok(P.shutOn(a, '2027-06-01'), 'no end known'); assert.equal(P.shutOn({ id: 'y' }, '2027-01-05'), null); assert.equal(P.shutOn(undefined, '2027-01-05'), null);
 });
+
+test('an evening show is off the day when the park closes long before it', () => {
+  const a = { id: 'x', kind: 'show', times: ['9:00 PM'], timesOn: [{ from: '2027-02-01', to: '2027-02-02', times: ['6:30 PM', '9:00 PM'] }] }, h = (c, src) => ({ regClose: c, src: src || 'posted' });
+  assert.equal(P.shutOn(a, '2027-01-20', h(1260)), null); assert.equal(P.shutOn(a, '2027-01-20', h(1200)), null, 'starts at the end of the day');
+  assert.equal(P.shutOn(a, '2027-01-20', h(1140)).hide, true); assert.equal(P.shutOn(a, '2027-01-20', h(1140, 'typical')), null, 'the hours are only a guess');
+  assert.equal(P.shutOn(a, '2027-02-01', h(1140)), null, 'an earlier start that day'); assert.equal(P.shutOn({ id: 'r', kind: 'ride' }, '2027-01-20', h(600)), null);
+});
+
+test('fireworks and seasonal shows of every park are on the list only on dates they run', () => {
+  const root = new URL('../parks/', import.meta.url), read = p => { const k = JSON.parse(readFileSync(new URL(p + '/park.json', root))); k.attractions = JSON.parse(readFileSync(new URL(p + '/attractions.json', root))).attractions; return k; };
+  const on = (p, d) => { const k = read(p), h = P.hoursFor(k, d, null); return k.attractions.filter(a => ['firework', 'parade'].includes(a.icon) && !P.shutOn(a, d, h)).map(a => a.id).sort(); };
+  const MK = 'magic-kingdom', US = 'universal-studios-florida', EP = 'epcot', HS = 'hollywood-studios';
+  assert.deepEqual(on(MK, '2026-12-28'), ['starlight', 'xmasfire', 'xmasparade']);
+  assert.deepEqual(on(MK, '2026-12-31'), ['parade', 'skyfire', 'starlight']);
+  for (const d of ['2027-01-01', '2027-01-20', '2027-02-20', '2027-06-01']) assert.deepEqual(on(MK, d), ['fireworks', 'parade', 'starlight'], d);
+  assert.deepEqual(on(MK, '2027-01-26'), ['parade'], 'the park closes at 4:30 PM');
+  assert.deepEqual(on(US, '2027-01-03'), ['cinesational', 'parade']); assert.deepEqual(on(US, '2027-01-04'), []); assert.deepEqual(on(US, '2027-03-15'), []);
+  assert.deepEqual(on(EP, '2026-12-31'), ['luminous', 'newyear']); assert.deepEqual(on(EP, '2026-12-30'), ['luminous']); assert.deepEqual(on(EP, '2027-01-01'), ['luminous']);
+  assert.deepEqual(on(HS, '2026-12-31'), ['fantasmic', 'newyear', 'wonderful']); assert.deepEqual(on(HS, '2027-01-02'), ['fantasmic', 'wonderful']); assert.deepEqual(on(HS, '2027-01-03'), ['fantasmic'], 'closes at 7 PM');
+  for (const d of ['2026-12-28', '2027-01-20']) assert.deepEqual(on('epic-universe', d), ['goodnight']);
+});
