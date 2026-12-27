@@ -328,7 +328,60 @@
     "loud"
    ],
    "line": false,
-   "note": "On an outdoor lake. Be seated 30 to 45 minutes early on busy nights"
+   "note": "On an outdoor lake. Be seated 30 to 45 minutes early on busy nights",
+   "icon": "firework",
+   "timesOn": [
+    {
+     "to": "2026-12-31",
+     "times": [
+      "6:30 PM",
+      "8:00 PM",
+      "9:30 PM"
+     ]
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-02",
+     "times": [
+      "8:00 PM",
+      "9:30 PM"
+     ]
+    },
+    {
+     "from": "2027-01-03",
+     "to": "2027-01-03",
+     "times": [
+      "6:30 PM"
+     ]
+    },
+    {
+     "from": "2027-01-04",
+     "to": "2027-01-04",
+     "times": [
+      "9:30 PM"
+     ]
+    },
+    {
+     "from": "2027-01-05",
+     "to": "2027-01-05",
+     "times": [
+      "6:30 PM"
+     ]
+    },
+    {
+     "from": "2027-01-06",
+     "to": "2027-02-13",
+     "times": [
+      "9:30 PM"
+     ]
+    },
+    {
+     "from": "2027-02-14",
+     "times": [
+      "8:00 PM"
+     ]
+    }
+   ]
   },
   {
    "id": "animation",
@@ -424,6 +477,52 @@
    "typicalWait": 15,
    "flags": [],
    "pick": false
+  },
+  {
+   "id": "wonderful",
+   "name": "Wonderful World of Animation",
+   "land": "hollywood",
+   "kind": "show",
+   "icon": "firework",
+   "flags": [
+    "loud"
+   ],
+   "outdoor": true,
+   "showMin": 12,
+   "times": [
+    "9:00 PM"
+   ],
+   "line": false,
+   "note": "Projections and fireworks on the big theater at the end of the main street",
+   "pick": false
+  },
+  {
+   "id": "newyear",
+   "name": "New Year Countdown Fireworks",
+   "land": "hollywood",
+   "kind": "show",
+   "icon": "firework",
+   "flags": [
+    "loud"
+   ],
+   "outdoor": true,
+   "showMin": 10,
+   "times": [
+    "11:57 PM"
+   ],
+   "line": false,
+   "note": "Only on December 31",
+   "pick": false,
+   "closedDates": [
+    {
+     "to": "2026-12-30",
+     "hide": true
+    },
+    {
+     "from": "2027-01-01",
+     "hide": true
+    }
+   ]
   },
   {
    "id": "lunch",

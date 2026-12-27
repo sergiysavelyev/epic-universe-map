@@ -1713,22 +1713,54 @@ def geosphere(M, x, y, q):
         M.face([tuple(p) for p in F_], lc, tuple(u)); M.face([tuple(p) for p in K_], mul(lc, .8), tuple(-u))
         for i in range(4): j = (i + 1) % 4; M.face([tuple(F_[i]), tuple(F_[j]), tuple(K_[j]), tuple(K_[i])], mul(lc, .9), tuple((F_[i] + F_[j]) / 2 - (F_[0] + F_[2]) / 2))
 
-def beams(b):
+def beams(b, tag=''):
     """Elevated guideway over the pack's mapped railway lines (extra.txt RL): a deep beam on T-shaped pylons that keep off walks, water edges and
-    buildings. h = its top, depth, width, gap = metres between pylons, clear = metres a pylon keeps from a mapped walk. Heights are estimates."""
+    buildings. h = its top, depth, width, gap = metres between pylons, clear = metres a pylon keeps from a mapped walk. Heights are estimates.
+    names = only the lines with these OSM names ("" = lines without one). heights = {at: [x, y], z: [[metres from it, top], ...]} for a line that comes
+    down to the ground; tol = how far (metres) the drawn line may cut a bend, for long lines; head = false leaves out the wider top of the pylons; solid = an embankment with walls down to the ground, open where a walk passes under it (open = metres each side); rails = steel colour on top."""
     from shapely.geometry import LineString, Point, Polygon
     from shapely.ops import unary_union
     RL = []
     for ln_ in open(source(PARK, 'extra.txt'), encoding='utf-8').read().split('\n'):
         q_ = ln_.split('|')
-        if q_[0] != 'RL': continue
+        if q_[0] != 'RL' or (b.get('names') is not None and q_[1] not in b['names']): continue
         v_ = [tuple(map(int, c.split(','))) for c in q_[-1].split()]; o_ = [v_[0]]
         for d_ in v_[1:]: o_.append((o_[-1][0] + d_[0], o_[-1][1] + d_[1]))
         RL.append(o_)
     walks = unary_union([LineString(f['p']) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1]); blds_ = unary_union([Polygon(f['p']).buffer(0) for f in F if f['k'] in ('B', 'R') and len(f['p']) > 2])
+    if b.get('heights'):   # only the raised part, cut into short pieces so it can slope
+        at_, k_ = b['heights']['at'], b['heights']['z']
+        def top_(x, y):
+            d = math.dist((x, y), at_)
+            for (d0, z0), (d1, z1) in zip(k_, k_[1:]):
+                if d <= d1: return z0 + (z1 - z0) * max(0, d - d0) / (d1 - d0)
+            return k_[-1][1]
+        cut_ = []
+        for p in RL:
+            g_ = LineString(smooth(p)); n_ = max(1, round(g_.length / 3)); q_ = [g_.interpolate(i / n_, True).coords[0] for i in range(n_ + 1)]; run = []
+            for q in q_ + [None]:
+                if q and top_(*q) > .35: run.append(q)
+                elif run: cut_.append(run) if len(run) > 1 else None; run = []
+        RL = cut_
     M = Mesh(); col, side, pc = hexc(b['color']), hexc(b.get('side', b['color'])), hexc(b.get('pylon', b['color'])); zt, zb, hw = b['h'], b['h'] - b.get('depth', 1.5), b.get('width', .9) / 2
-    for p in RL:
-        q = [B(*v) for v in smooth(p)]; n = len(q); L_ = [];
+    for p in RL if b.get('solid') else []:
+        q = [B(*v) for v in p]; n = len(q); dp = b.get('depth', .8); st_ = hexc(b.get('rails', '#6d6f73')); L_ = []
+        for i in range(n):
+            a, c = q[max(0, i - 1)], q[min(n - 1, i + 1)]; d = math.dist(a, c) or 1; L_.append((q[i], -(c[1] - a[1]) / d, (c[0] - a[0]) / d, top_(*p[i]) - .12))
+        for i, ((a, ax, ay, za), (c, cx_, cy_, zc)) in enumerate(zip(L_, L_[1:])):
+            m_ = Point((p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); low = (min(za, zc) - dp) if m_.distance(walks) < b.get('open', 3.2) else 0
+            P_ = lambda s, z0, z1: ((a[0] + ax * s, a[1] + ay * s, z0), (c[0] + cx_ * s, c[1] + cy_ * s, z1))
+            u, v = P_(hw, za, zc); w, x = P_(-hw, za, zc); M.face([u, v, x, w], col, (0, 0, 1))
+            for s_, sg in ((hw, 1), (-hw, -1)):
+                e, f = P_(s_, low, low); g, h_ = P_(s_, za, zc); M.face([e, f, h_, g], mul(side, 1 if i % 2 else .96), (ax * sg, ay * sg, 0)); e, f = P_(s_ + sg * .12, za - .3, zc - .3); g, h_ = P_(s_ + sg * .12, za + .1, zc + .1); M.face([e, f, h_, g], pc, (ax * sg, ay * sg, 0)); i0, i1 = P_(s_, za + .1, zc + .1); M.face([g, h_, i1, i0], pc, (0, 0, 1))
+            if low: e, f = P_(hw, low, low); g, h_ = P_(-hw, low, low); M.face([e, f, h_, g], mul(side, .6), (0, 0, -1))
+            for s_ in (-.55, .55): e, f = P_(s_ - .06, za + .14, zc + .14); g, h_ = P_(s_ + .06, za + .14, zc + .14); M.face([e, f, h_, g], st_, (0, 0, 1))
+            for t in (.2, .7):
+                z_ = za + (zc - za) * t; box(M, a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t, .12, .95, z_ + .02, z_ + .09, hexc(b.get('tie', '#6a5140')), math.atan2(c[1] - a[1], c[0] - a[0]))
+            for j, (en, nx) in enumerate(((L_[i], i > 0 and Point(*[(p[i - 1][k] + p[i][k]) / 2 for k in (0, 1)]).distance(walks) < b.get('open', 3.2)), (L_[i + 1], i + 2 < n and Point(*[(p[i + 1][k] + p[i + 2][k]) / 2 for k in (0, 1)]).distance(walks) < b.get('open', 3.2)))):
+                if low == 0 and nx: M.face([(en[0][0] + en[1] * hw, en[0][1] + en[2] * hw, 0), (en[0][0] - en[1] * hw, en[0][1] - en[2] * hw, 0), (en[0][0] - en[1] * hw, en[0][1] - en[2] * hw, en[3]), (en[0][0] + en[1] * hw, en[0][1] + en[2] * hw, en[3])], mul(side, .85), ((a[0] - c[0]) * (1 if j == 0 else -1), (a[1] - c[1]) * (1 if j == 0 else -1), 0))   # the end walls beside an opening
+    for p in [] if b.get('solid') else RL:
+        q = [B(*v) for v in (list(LineString(smooth(p)).simplify(b['tol']).coords) if b.get('tol') else smooth(p))]; n = len(q); L_ = [];
         for i in range(n):
             a, c = q[max(0, i - 1)], q[min(n - 1, i + 1)]; d = math.dist(a, c) or 1; nx, ny = -(c[1] - a[1]) / d * hw, (c[0] - a[0]) / d * hw; L_.append(((q[i][0] + nx, q[i][1] + ny), (q[i][0] - nx, q[i][1] - ny), (nx, ny)))
         for (a0, a1, na), (b0, b1, nb) in zip(L_, L_[1:]):
@@ -1740,9 +1772,11 @@ def beams(b):
                 pt = g_.interpolate(k + e)
                 if 0 < k + e < g_.length and pt.distance(walks) > b.get('clear', 3.2) and pt.distance(blds_) > 1:
                     x, y = B(pt.x, pt.y); q2 = B(*g_.interpolate(min(g_.length, k + e + 1)).coords[0]); an = math.atan2(q2[1] - y, q2[0] - x) if math.dist(q2, (x, y)) > .1 else 0
-                    box(M, x, y, .55, .8, 0, zb - 1.0, pc, an); box(M, x, y, .75, 1.35, zb - 1.0, zb, mul(pc, 1.05), an); break
+                    box(M, x, y, .55, .8, 0, zb - (1.0 if b.get('head', True) else 0), pc, an)
+                    if b.get('head', True): box(M, x, y, .75, 1.35, zb - 1.0, zb, mul(pc, 1.05), an)
+                    break
             k += b['gap']
-    M.finish('R_beam', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
+    M.finish('R_beam' + tag, [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
 
 def cables(cs):
     """Cable cars (pack movers.json `cables`): the rope follows the very line and heights the cabins run on, grip metres above their floor
@@ -1950,13 +1984,18 @@ def building(idx, f, ghost):
     L = landkey(cx, cy); name = f['n'] or e.get('ref', '') or skey(f); pal = palette(L, name, no + 1, area(p) >= ST['show'], (cx, cy))
     h = height(name, area(f['p']))
     ring = ccw([B(*v) for v in p]); holes = [ccw([B(*v) for v in thin(hl)]) for hl in e.get('holes', [])]
+    plain = pal.get('plain') and not holes and not (set(SP.get(name, {})) - {'wall', 'roof', 'trim', 'base', 'plain'})   # a building far from the guests' walks (`plain`): walls and a flat roof, no doors or roof edge; plain = 2 or more: as many dark window bands
     inn = 0 if e.get('holes') is not None else min(3, int(part_of(ring)))
     if inn: ring = ccw(shrink([B(*v) for v in e.get('ring', p)], -.01 - .035 * inn)[0]); h += .3 * inn   # a part mapped inside a bigger outline stands 4 cm proud and a little higher, so two walls or two flat roofs never share a plane and flicker
-    M = Mesh(); top_at = lambda q: h; DOORS['plan'] = plan_doors(f, ring, holes, name, SP.get(name, {}), h, pal, a)
+    M = Mesh(); top_at = lambda q: h; DOORS['plan'] = [] if plain else plan_doors(f, ring, holes, name, SP.get(name, {}), h, pal, a)
     conv = a / max(1e-6, area(hull([tuple(v) for v in p])))
     show = a >= ST['show'] and ('facade' not in SP.get(name, {}) or 'front' in SP.get(name, {}))   # a themed front keeps the plain show box
     tiers = SP.get(name, {}).get('tiers')
-    if tiers:
+    if plain:
+        nb = int(pal['plain']); fh = (h - 1) / nb; wc_ = hexc(pal['wall']); gl_ = hexc(pal.get('glass', '#3a4752')); rw = [(0, h, wc_)] if nb < 2 else [(0, 1.4, wc_)] + [r for i in range(nb) for r in ((1.4 + i * fh, 1.4 + (i + .5) * fh, gl_), (1.4 + (i + .5) * fh, min(h, 1.4 + (i + 1) * fh), wc_))]
+        for A, Bp in zip(ring, ring[1:] + ring[:1]): wall(M, A, Bp, 0, h, [], rw)
+        M.face([(x, y, h) for x, y in ring], hexc(pal['roof']), (0, 0, 1))
+    elif tiers:
         # stepped tower: each tier set back 1 m from the one below (footprint stays the OSM ring)
         levels = [0] + tiers + [h]; cur = ring
         for i in range(len(levels) - 1):
@@ -2619,13 +2658,13 @@ def crag_of(p):
     return next((c for c in MODEL.get('rocks', {}).get('crags', []) if inside(*c['at'], p)), None)
 def crags():
     """Rockwork on an OSM rock outline (pack rocks.crags): upright columns or worn boulders like `mountain`, open along the mapped walks
-    (`gap` metres wide); `arches` [x, y, reach, underside, top] are rocks lying over a walk that OSM maps as a tunnel; `falls` [x, y, width, way it faces] run down the rock face there."""
+    (`gap` metres wide); `outline` (map points) = a hill that OpenStreetMap has no outline for: then its shape on the map is an estimate too; `arches` [x, y, reach, underside, top] are rocks lying over a walk that OSM maps as a tunnel; `falls` [x, y, width, way it faces] run down the rock face there."""
     from shapely.geometry import Polygon, LineString
     from shapely.ops import unary_union
     rk = MODEL.get('rocks', {}); M = Mesh(); lines = [LineString(f['p']) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1]
-    for f in F:
-        cr = crag_of(f['p']) if f['k'] == 'K' and len(clean(f['p'])) > 2 else None
-        if not cr: continue
+    for f in F + [{'k': 'K', 'p': [tuple(q) for q in c['outline']], 'cr': c} for c in rk.get('crags', []) if c.get('outline')]:
+        cr = f.get('cr') or (crag_of(f['p']) if f['k'] == 'K' and len(clean(f['p'])) > 2 else None)
+        if not cr or (cr.get('outline') and 'cr' not in f): continue
         walks = unary_union([l.buffer(cr.get('gap', 3) / 2, 3) for l in lines])
         for i, p in enumerate(pieces(Polygon(f['p']).buffer(0).difference(walks), 1.5)): mountain(M, ccw([B(*v) for v in clean(p)]), cr, 5 + i)
         for i, q in enumerate(cr.get('arches', [])): rock_mass(M, lambda a, r=q[2], i=i: r * (1 + .12 * math.cos(3 * a + i)), B(q[0], q[1]), q[3], q[3] + .5, q[4], .92, [hexc(c) for c in cr['rock']], hexc(cr.get('moss', '#7f9a57')), 60 + i, 11, 2)
@@ -2640,12 +2679,15 @@ def crags():
     else: M.bm.free()
 crags()
 for p in rock_parts():
-    q = ccw([B(*v) for v in p]); h = 2 + R.random() * 2.5
+    q = ccw([B(*v) for v in p]); h = 2 + R.random() * 2.5; RSTEP = MODEL.get('rocks', {}).get('step', 3)
+    if RSTEP > 3:
+        from shapely.geometry import Polygon
+        q = ccw([tuple(v) for v in Polygon(q).simplify(.5).exterior.coords[:-1]])
     rc = (sum(v[0] for v in p) / len(p), sum(v[1] for v in p) / len(p))
     for rx, ry, rh in MODEL.get('rocks', {}).get('heights', []):
         if math.dist(rc, (rx, ry)) < 12: h = rh
-    # boulder: edges split every 3 m, two rings that lean inwards with a little jitter
-    pts = [(A[0] + (Bp[0] - A[0]) * k / n_, A[1] + (Bp[1] - A[1]) * k / n_) for A, Bp in zip(q, q[1:] + q[:1]) for n_ in [max(1, round(math.dist(A, Bp) / 3))] for k in range(n_)]; n = len(pts)
+    # boulder: edges split every rocks.step (3) metres, two rings that lean inwards with a little jitter
+    pts = [(A[0] + (Bp[0] - A[0]) * k / n_, A[1] + (Bp[1] - A[1]) * k / n_) for A, Bp in zip(q, q[1:] + q[:1]) for n_ in [max(1, round(math.dist(A, Bp) / RSTEP))] for k in range(n_)]; n = len(pts)
     ins_ = min(0.9, 0.45 * area(q) / sum(math.dist(pts[i - 1], pts[i]) for i in range(n))); nor = []
     for i in range(n): a, b = pts[i - 1], pts[(i + 1) % n]; d = math.dist(a, b) or 1; nor.append((-(b[1] - a[1]) / d, (b[0] - a[0]) / d))
     lay = [[bm.verts.new((x + o[0] * ins_ * k * R.uniform(.6, 1.2), y + o[1] * ins_ * k * R.uniform(.6, 1.2), h * z * (R.uniform(.82, 1.1) if z else 1))) for (x, y), o in zip(pts, nor)] for k, z in ((0, 0), (.35, .5), (1, .95))]
@@ -2743,7 +2785,7 @@ LN = {'DR': [], 'RL': []}; TK = MODEL.get('tracks', {})
 if TK:
     for ln_ in open(source(PARK, 'extra.txt'), encoding='utf-8').read().split('\n'):
         q_ = ln_.split('|')
-        if q_[0] in LN:
+        if q_[0] in LN and not (q_[0] == 'RL' and TK['rail'].get('names') is not None and q_[1] not in TK['rail']['names']):
             v_ = [tuple(map(int, c.split(','))) for c in q_[-1].split()]; o_ = [v_[0]]
             for d_ in v_[1:]: o_.append((o_[-1][0] + d_[0], o_[-1][1] + d_[1]))
             LN[q_[0]].append(o_)
@@ -2752,7 +2794,11 @@ def smooth(p):
     return p
 if LN['DR']: d_ = TK['road']; path_net([smooth(p) for p in LN['DR']], d_['width'], d_.get('edge', .5), 0.045, 'G_track_road', MATS['path'], d_['core'], d_['border'])
 if LN['RL']:
-    d_ = TK['rail']; RLS = [smooth(p) for p in LN['RL']]; path_net(RLS, d_['width'], .3, 0.05, 'G_track_bed', MATS['path'], d_['core'], d_['border'])
+    d_ = TK['rail']; RLS = [smooth(p) for p in LN['RL']]
+    if d_.get('skip'):   # [x, y, metres]: where an embankment (beams) carries the rails instead
+        from shapely.geometry import LineString, Point
+        k_ = Point(*d_['skip'][:2]).buffer(d_['skip'][2], 24); RLS = [list(g.coords) for p in RLS for c in [LineString(p).difference(k_)] for g in getattr(c, 'geoms', [c]) if not g.is_empty and g.length > .5]
+    path_net(RLS, d_['width'], .3, 0.05, 'G_track_bed', MATS['path'], d_['core'], d_['border'])
     M = Mesh(); rc_ = hexc(d_.get('steel', '#6d6f73')); tc_ = hexc(d_.get('tie', '#6a5140')); g_ = d_.get('gauge', 1.0) / 2 + .06; ts_ = d_.get('tieGap', 1.6)
     for p in RLS:
         q = [B(*v) for v in p]; acc = 0
@@ -2767,7 +2813,7 @@ if LN['RL']:
             acc += L_
     M.finish('R_rails', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
 
-if MODEL.get('beams'): beams(MODEL['beams'])
+for i, b in enumerate(MODEL['beams'] if isinstance(MODEL.get('beams'), list) else [MODEL['beams']] if MODEL.get('beams') else []): beams(b, str(i or ''))
 CW_ = source(PARK, 'movers.json')
 if os.path.exists(CW_):
     CW_ = json.load(open(CW_, encoding='utf-8'))

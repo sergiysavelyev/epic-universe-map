@@ -146,6 +146,16 @@
    "short": "Carousel",
    "desc": "Down to the domed carousel on the lake island. After this: re-rides, character meets, shopping and the nighttime show. Check the app for its time.",
    "cue": "The domed carousel on the island in the lake."
+  },
+  {
+   "id": "goodnight",
+   "time": "9:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Universal Celestial Goodnight",
+   "short": "Celestial Goodnight",
+   "desc": "Fireworks, fountains and lights over the big fountain, about 10 minutes at closing time.",
+   "cue": "Benches ring the big fountain in the middle of the park. Come 20 to 45 minutes early for a seat."
   }
  ]
 }

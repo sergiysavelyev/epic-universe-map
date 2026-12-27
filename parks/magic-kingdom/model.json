@@ -1,0 +1,673 @@
+{
+ "_about": "How the 3D model is styled for Magic Kingdom. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights are estimates except those in heightsNote. Colours by eye from photos (look only); windows are the shared generic designs. Illustrative style: no logos, signs, lettering, characters or branded detail; red stays reserved for the route, so real-life red is drawn wine, orange or brown.",
+ "heightsNote": "Metres. Published: the castle is 189 ft, Space Mountain 183 ft, the bayou hill 87 ft with a 52 ft drop. Every other height is an estimate; buildings not listed get one from their footprint area.",
+ "heights": {
+  "Contemporary Resort": 46,
+  "Bay Lake Tower": 50,
+  "Grand Floridian Resort": 17,
+  "Polynesian Village Resort": 9,
+  "Wilderness Lodge": 22,
+  "Monorail and ferry station": 12.6,
+  "Monorail station": 12.6
+ },
+ "defaultHeights": [
+  [
+   40,
+   2.9
+  ],
+  [
+   120,
+   3.7
+  ],
+  [
+   300,
+   5
+  ],
+  [
+   900,
+   6.6
+  ],
+  [
+   2500,
+   8
+  ],
+  [
+   1000000000000.0,
+   10
+  ]
+ ],
+ "ghost": {
+  "gate": "Portal",
+  "solidGates": [],
+  "firstPoints": [],
+  "unnamedLayer": "2",
+  "solidRefs": []
+ },
+ "style": {
+  "floor": 4.2,
+  "show": 1400,
+  "plinth": 0.6,
+  "coping": 0.35,
+  "parapet": 0.8
+ },
+ "paths": {
+  "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
+  "width": 4.4,
+  "edge": 0.4,
+  "core": "#e6d3c4",
+  "border": "#c4a898"
+ },
+ "lawnTint": [
+  0.86,
+  0.98,
+  0.76
+ ],
+ "woods": {
+  "mix": {
+   "wood": 0.5,
+   "palm": 0.15,
+   "round": 0.2,
+   "pine": 0.15
+  },
+  "size": 0.75
+ },
+ "beams": [
+  {
+   "_about": "Monorail guideways on their OpenStreetMap lines; height, width and pylon spots are estimates.",
+   "names": [
+    ""
+   ],
+   "tol": 0.25,
+   "head": false,
+   "h": 8.2,
+   "depth": 1.5,
+   "width": 0.95,
+   "gap": 42,
+   "clear": 3.4,
+   "color": "#d8d4ca",
+   "side": "#c9c4b8",
+   "pylon": "#cfcabe"
+  },
+  {
+   "_about": "Raised guideway of the PeopleMover: OpenStreetMap line, height estimated.",
+   "names": [
+    "PeopleMover"
+   ],
+   "tol": 0.06,
+   "h": 5.7,
+   "depth": 0.7,
+   "width": 1.9,
+   "gap": 16,
+   "clear": 2.6,
+   "color": "#cfd9de",
+   "side": "#8fb0c4",
+   "pylon": "#dfe6ea"
+  },
+  {
+   "_about": "The railway climbs to its station above the entrance tunnels: line OpenStreetMap, heights estimated.",
+   "names": [
+    "Walt Disney World Railroad"
+   ],
+   "heights": {
+    "at": [
+     568,
+     897
+    ],
+    "z": [
+     [
+      0,
+      4.4
+     ],
+     [
+      70,
+      4.4
+     ],
+     [
+      150,
+      0.2
+     ],
+     [
+      5000,
+      0.2
+     ]
+    ]
+   },
+   "solid": true,
+   "width": 3.4,
+   "depth": 0.8,
+   "h": 4.4,
+   "open": 3.0,
+   "color": "#b9ab94",
+   "side": "#b08a6c",
+   "pylon": "#e3d6bd",
+   "rails": "#5f6165",
+   "tie": "#7a5f48"
+  }
+ ],
+ "tracks": {
+  "_about": "Race track and railway: centre lines OpenStreetMap, widths estimated.",
+  "road": {
+   "width": 4.2,
+   "edge": 0.5,
+   "core": "#8f9294",
+   "border": "#c9c4b8"
+  },
+  "rail": {
+   "names": [
+    "Walt Disney World Railroad"
+   ],
+   "skip": [
+    568,
+    897,
+    144
+   ],
+   "width": 2.6,
+   "gauge": 0.95,
+   "tieGap": 4,
+   "core": "#c9bfae",
+   "border": "#a59a86",
+   "steel": "#5f6165",
+   "tie": "#7a5f48"
+  }
+ },
+ "rocks": {
+  "gap": 4.8,
+  "step": 6
+ },
+ "lands": {
+  "": {
+   "name": "Outside the lands",
+   "wall": "#d6cfc0",
+   "roof": "#a9aca8",
+   "trim": "#e6e0d2",
+   "glass": "#3a4752",
+   "base": "#b7b1a4",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.93,
+    0.86,
+    0.8
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {},
+   "plain": true,
+   "wallAlt": "#cfc9bd",
+   "wallAltShare": 0.4,
+   "canopy": {
+    "roof": "#dfe3e3",
+    "trim": "#8fa3a8",
+    "post": "#cfd6d9",
+    "postW": 0.35,
+    "h": 4.2
+   }
+  },
+  "Main Street, U.S.A.": {
+   "name": "Main Street, U.S.A.",
+   "wall": "#e6d3ab",
+   "roof": "#7f8a90",
+   "trim": "#f8f3e6",
+   "glass": "#3a4752",
+   "base": "#a3917c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.93,
+    0.86,
+    0.8
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.3,
+    "h": 2.1,
+    "bay": 3.0,
+    "floor": 4.2,
+    "sill": 0.8,
+    "shop": true,
+    "courses": true,
+    "houses": {
+     "w": 9.5,
+     "walls": [
+      "#e6d3ab",
+      "#c4d0c6",
+      "#d8b79a",
+      "#cfd6de",
+      "#ead9c2",
+      "#b9c2a4",
+      "#dcc7d0",
+      "#d9c48c"
+     ]
+    }
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "showWall": "#d8ccb4",
+   "showRoof": "#a7aaa6",
+   "trees": {
+    "round": 0.45,
+    "wood": 0.35
+   },
+   "canopy": {
+    "roof": "#e9dcb8",
+    "trim": "#7f9a86",
+    "post": "#f3ecd9",
+    "postW": 0.22,
+    "h": 3.8,
+    "rise": 0.9
+   }
+  },
+  "Adventureland": {
+   "name": "Adventureland",
+   "wall": "#d9c39c",
+   "roof": "#a88a5e",
+   "trim": "#f0e3c4",
+   "glass": "#3a4752",
+   "base": "#a08a6c",
+   "roofStyle": "hipped",
+   "roofMax": 900,
+   "groundTint": [
+    0.93,
+    0.86,
+    0.8
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     10,
+     13,
+     6
+    ],
+    "w": 1.5,
+    "h": 2,
+    "bay": 4.2,
+    "floor": 3.9,
+    "sill": 0.9,
+    "shop": true
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.6,
+   "roofRise": 4,
+   "wallAlt": "#c9ad84",
+   "wallAltShare": 0.35,
+   "showWall": "#cdb893",
+   "showRoof": "#a89a80",
+   "trees": {
+    "palm": 0.6,
+    "wood": 0.2,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#b08d5a",
+    "trim": "#7a5c3c",
+    "post": "#7a5c3c",
+    "postW": 0.28,
+    "h": 3.6,
+    "rise": 1.1
+   }
+  },
+  "Frontierland": {
+   "name": "Frontierland",
+   "wall": "#a97f55",
+   "roof": "#7d6a55",
+   "trim": "#d9c49a",
+   "glass": "#3a4752",
+   "base": "#8a7359",
+   "roofStyle": "hipped",
+   "roofMax": 900,
+   "groundTint": [
+    0.93,
+    0.86,
+    0.8
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     10,
+     13
+    ],
+    "w": 1.3,
+    "h": 1.9,
+    "bay": 3.6,
+    "floor": 3.8,
+    "sill": 0.9,
+    "shop": true,
+    "houses": {
+     "w": 10,
+     "walls": [
+      "#a97f55",
+      "#c3a273",
+      "#8f6d4c",
+      "#b59a80",
+      "#9d8b6b"
+     ]
+    }
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.5,
+   "roofRise": 3,
+   "wallAlt": "#c4a67c",
+   "wallAltShare": 0.35,
+   "showWall": "#b89d78",
+   "showRoof": "#94856f",
+   "trees": {
+    "wood": 0.55,
+    "conifer": 0.2,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#8d7458",
+    "trim": "#5f4a36",
+    "post": "#5f4a36",
+    "postW": 0.3,
+    "h": 3.7,
+    "rise": 0.7
+   },
+   "rail": "#7a5f45"
+  },
+  "Liberty Square": {
+   "name": "Liberty Square",
+   "wall": "#a8755a",
+   "roof": "#6f7a80",
+   "trim": "#f3ead6",
+   "glass": "#3a4752",
+   "base": "#8b8074",
+   "roofStyle": "hipped",
+   "roofMax": 1700,
+   "groundTint": [
+    0.93,
+    0.86,
+    0.8
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     10,
+     4
+    ],
+    "w": 1.3,
+    "h": 2,
+    "bay": 3.6,
+    "floor": 3.7,
+    "sill": 0.9,
+    "shop": true
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.8,
+   "roofRise": 5,
+   "wallAlt": "#d8cba8",
+   "wallAltShare": 0.4,
+   "showWall": "#b59a80",
+   "showRoof": "#8d8f8c",
+   "trees": {
+    "wood": 0.65,
+    "round": 0.2
+   },
+   "canopy": {
+    "roof": "#6f7a80",
+    "trim": "#f3ead6",
+    "post": "#f3ead6",
+    "postW": 0.28,
+    "h": 3.7,
+    "rise": 0.9
+   }
+  },
+  "Fantasyland": {
+   "name": "Fantasyland",
+   "wall": "#e3d6bd",
+   "roof": "#5f7f9a",
+   "trim": "#f6efdd",
+   "glass": "#3a4752",
+   "base": "#a79d8d",
+   "roofStyle": "steep",
+   "roofMax": 900,
+   "groundTint": [
+    0.93,
+    0.86,
+    0.8
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     12,
+     8,
+     10
+    ],
+    "w": 1.4,
+    "h": 1.9,
+    "bay": 3.8,
+    "floor": 3.7,
+    "sill": 0.9,
+    "shop": true
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "wallAlt": "#d9c6a2",
+   "wallAltShare": 0.35,
+   "showWall": "#cfc6b3",
+   "showRoof": "#a3a7a6",
+   "trees": {
+    "wood": 0.5,
+    "round": 0.3,
+    "conifer": 0.1
+   },
+   "canopy": {
+    "roof": "#6f8fa5",
+    "trim": "#efe3c8",
+    "post": "#8a745a",
+    "postW": 0.26,
+    "h": 3.7,
+    "rise": 1
+   }
+  },
+  "Storybook Circus": {
+   "name": "Storybook Circus",
+   "wall": "#c9a878",
+   "roof": "#6f8f8a",
+   "trim": "#f3e6c4",
+   "glass": "#3a4752",
+   "base": "#9d8566",
+   "roofStyle": "hipped",
+   "roofMax": 900,
+   "groundTint": [
+    0.95,
+    0.84,
+    0.7
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.4,
+    "h": 1.9,
+    "bay": 4,
+    "floor": 3.8,
+    "sill": 0.9,
+    "shop": true
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "roofPitch": 0.6,
+   "roofRise": 3.5,
+   "wallAlt": "#b98d5c",
+   "wallAltShare": 0.35,
+   "showWall": "#cdb78e",
+   "showRoof": "#9aa39c",
+   "trees": {
+    "wood": 0.6,
+    "round": 0.2
+   },
+   "canopy": {
+    "roof": "#d9a441",
+    "trim": "#4f8f8a",
+    "post": "#f3e6c4",
+    "postW": 0.25,
+    "h": 3.8,
+    "rise": 1.2
+   }
+  },
+  "Tomorrowland": {
+   "name": "Tomorrowland",
+   "wall": "#c6ced4",
+   "roof": "#b9c2c8",
+   "trim": "#eef2f4",
+   "glass": "#3a4752",
+   "base": "#7f8d98",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.86,
+    0.88,
+    0.92
+   ],
+   "lowWall": "#c9b9a4",
+   "facade": {
+    "cells": [
+     5,
+     11
+    ],
+    "w": 2.8,
+    "h": 2.2,
+    "bay": 4.8,
+    "floor": 4.6,
+    "sill": 0.8
+   },
+   "ground": {
+    "near": 5,
+    "square": 1.5,
+    "canopy": 3,
+    "wall": 3,
+    "water": 0.8
+   },
+   "wallAlt": "#aebcc6",
+   "wallAltShare": 0.35,
+   "showWall": "#bcc6cd",
+   "showRoof": "#c3cace",
+   "trees": {
+    "palm": 0.35,
+    "tallpalm": 0.2,
+    "round": 0.2
+   },
+   "canopy": {
+    "roof": "#dfe6ea",
+    "trim": "#5f8fb4",
+    "post": "#cfd8dd",
+    "postW": 0.4,
+    "h": 4.6
+   }
+  }
+ },
+ "special": {
+  "Contemporary Resort": {
+   "wall": "#dedbd0",
+   "roof": "#c9c7be",
+   "trim": "#efece2",
+   "base": "#dedbd0",
+   "plain": 6
+  },
+  "Bay Lake Tower": {
+   "wall": "#e3dfd3",
+   "roof": "#cfccc2",
+   "trim": "#f4f1e8",
+   "base": "#e3dfd3",
+   "plain": 7
+  },
+  "Grand Floridian Resort": {
+   "wall": "#f3f0e8",
+   "roof": "#a8745c",
+   "trim": "#ffffff",
+   "base": "#f3f0e8",
+   "plain": 4
+  },
+  "Polynesian Village Resort": {
+   "wall": "#b9966a",
+   "roof": "#7f6a50",
+   "trim": "#d9bd8c",
+   "base": "#b9966a",
+   "plain": 2
+  },
+  "Wilderness Lodge": {
+   "wall": "#9a7350",
+   "roof": "#6f8060",
+   "trim": "#c7a273",
+   "base": "#9a7350",
+   "plain": 5
+  },
+  "Monorail and ferry station": {
+   "wall": "#e9e7df",
+   "roof": "#dfe1df",
+   "trim": "#f8f8f4",
+   "base": "#b9b7ad",
+   "showWall": "#e9e7df",
+   "showRoof": "#dfe1df",
+   "wallAlt": null,
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3.6,
+    "h": 2.8,
+    "bay": 5.4,
+    "floor": 4.8,
+    "sill": 0.8
+   }
+  },
+  "Monorail station": {
+   "wall": "#ece9df",
+   "roof": "#7f9aa3",
+   "trim": "#f8f6ee",
+   "base": "#b9b4a6",
+   "showWall": "#ece9df",
+   "showRoof": "#7f9aa3",
+   "wallAlt": null,
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3.6,
+    "h": 2.8,
+    "bay": 5.4,
+    "floor": 4.8,
+    "sill": 0.8
+   }
+  }
+ }
+}

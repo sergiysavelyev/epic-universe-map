@@ -453,7 +453,14 @@
    ],
    "line": false,
    "liveName": "Universal's Holiday Parade Featuring Macy's",
-   "note": "Through January 3, 2027"
+   "note": "Through January 3, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true
+    }
+   ],
+   "icon": "parade"
   },
   {
    "id": "cinesational",
@@ -470,7 +477,8 @@
     "loud"
    ],
    "line": false,
-   "note": "On the lagoon, on nights the park lists it"
+   "note": "On the lagoon, on nights the park lists it",
+   "icon": "firework"
   },
   {
    "id": "illumeet",

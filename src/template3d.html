@@ -1411,7 +1411,7 @@ new THREE.GLTFLoader().load('__PARK_MODEL__',g=>{const root=g.scene;const aniso=
   root.traverse(o=>{if(o.userData.proto&&o.name.startsWith('P_tree'))trees[o.name.slice(7)||'']=o;if(o.name==='P_lamp')lampP=o});
   for(const k in trees)trees[k].parent.remove(trees[k]);if(lampP)lampP.parent.remove(lampP);
   // flat ground layers come without texture coordinates and upward normals: one tile covers uvs metres of the map (glb2json.py)
-  root.traverse(o=>{const m=o.isMesh&&(o.userData.uvs||(o.parent&&o.parent.userData.uvs));if(!m||o.geometry.attributes.uv)return;const p=o.geometry.attributes.position,t=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){t[i*2]=p.getX(i)/m;t[i*2+1]=1+p.getZ(i)/m}o.geometry.setAttribute('uv',new THREE.BufferAttribute(t,2));if(!o.geometry.attributes.normal){const n=new Float32Array(p.count*3);for(let i=1;i<n.length;i+=3)n[i]=1;o.geometry.setAttribute('normal',new THREE.BufferAttribute(n,3))}});
+  root.traverse(o=>{const m=o.isMesh&&(o.userData.uvs||(o.parent&&o.parent.userData.uvs));if(!m||o.geometry.attributes.uv)return;const q=o.userData.uvs?o:o.parent,sc=q.scale,at=q.position,p=o.geometry.attributes.position,t=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){t[i*2]=(p.getX(i)*sc.x+at.x)/m;t[i*2+1]=1+(p.getZ(i)*sc.z+at.z)/m}o.geometry.setAttribute('uv',new THREE.BufferAttribute(t,2));if(q.userData.tint){const c=new Uint8Array(p.count*4);for(let i=0;i<c.length;i++)c[i]=q.userData.tint[i%4];o.geometry.setAttribute('color',new THREE.BufferAttribute(c,4,true));o.material=o.material.clone();o.material.vertexColors=true}if(!o.geometry.attributes.normal){const n=new Float32Array(p.count*3);for(let i=1;i<n.length;i+=3)n[i]=1;o.geometry.setAttribute('normal',new THREE.BufferAttribute(n,3))}});
   root.traverse(o=>{const ud=o.userData||{};
     if(ud.bid!==undefined){const ms=[];o.traverse(c=>{if(c.isMesh)ms.push(c)});for(const c of ms){c.material=c.material.clone();c.castShadow=true;c.receiveShadow=true;BMESH.push(c);c.userData.root=o;if(c.material.name==='MAT_window')winLit(c.material);if(c.material.name==='MAT_wash'&&ud.wash)washLit(c.material,ud.wash)}
       if(ud.fire)addFire(ud.fire);o.userData.ms=ms;BROOT.push(o);for(const c of ms)seeThru(c.material)}
@@ -2183,7 +2183,7 @@ function restoreDay(date,snap){if(!snap||!PLANSETUP.isDate(date))return;try{if(s
   if(date===VDAY.date){loadVisitSetup(date);loadCar(date);DONEID=loadDone(date);syncDone();PLANINFO.next=undefined;replan();render()}}
 function applyArrival(){HOPS0.a=hopKey();const hi=hopIn(),m=PLANSETUP.arrivalMode(PACK,hi?hi.opt.to:SETUP.arrival);ARR=m;
   Object.assign(CSTEPS[0],START0.step,{title:m.title,short:m.short,desc:m.desc,meta:m.meta,cue:m.cue,walk:m.walk});
-  if((m.fromLot||m.from)&&/\{m\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=routeMin(r);CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',udist(r.m)).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\}( m)?/,'Walk')}
+  if((m.fromLot||m.from)&&/\{m(in)?\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=routeMin(r);CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',udist(r.m)).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\}( m)?/,'Walk').replace("{min}",m.walk)}
   if(m.xy){CSTOPS[0]=Object.assign({},START0.stop,{xy:m.xy.slice()});const r=walkRoute(m.xy,CSTOPS[1].xy);CLEGS[0]={path:r.path,m:r.m}}
   else{CSTOPS[0]=START0.stop;CLEGS[0]=START0.leg}
   WM=null;applyOrder.c={};_pp=null;routeKey='';occKey=''}
@@ -2285,7 +2285,7 @@ function liveForecast(x){if(!x||!Array.isArray(x.forecast))return null;const tod
 function showTimes(ci){const x=liveC(ci),dk=(ATTR[CSTOPS[ci].ref||CSTOPS[ci].id]||{}).dark;/* a show that runs all evening: the feed lists only its first start */
   if(x&&!dk&&Array.isArray(x.showtimes)){const today=TODAY(),all=x.showtimes.map(s=>Date.parse(s&&s.startTime)).filter(ms=>!isNaN(ms)&&parkTime(ms).date===today);
     if(all.length){const now=nowMin(),l=all.map(ms=>parkTime(ms).min).filter(m=>m>=now+8).sort((a,b)=>a-b);return {est:false,list:l,ended:!l.length}}}
-  const a=ATTR[CSTOPS[ci].ref||CSTOPS[ci].id],u=PLANSETUP.usualTimes(a,{sunset:sunsetMin(),close:HOURS.regClose});
+  const a=ATTR[CSTOPS[ci].ref||CSTOPS[ci].id],u=PLANSETUP.usualTimes(a,{sunset:sunsetMin(),close:HOURS.regClose,date:VDAY.date});
   if(u)return {est:true,list:u,ended:!u.length||(liveDay()&&nowMin()>u[u.length-1]-8)};
   const base=CA[ci];const l=[];for(let k=-2;k<=5;k++)l.push(base+k*120);return {est:true,list:l}}
 let SUNSETC={};const sunsetMin=()=>sunsetOn(VDAY.date);function sunsetOn(d){if(!(d in SUNSETC)){let v=null;try{v=PARKSUN.times(d,PACK.geo.lat,PACK.geo.lon,PACK.timeZone).sunset}catch(e){}SUNSETC[d]=v}return SUNSETC[d]}

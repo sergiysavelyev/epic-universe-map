@@ -734,6 +734,23 @@
    "times": [
     "3:00 PM"
    ],
+   "timesOn": [
+    {
+     "from": "2026-12-30",
+     "to": "2027-01-01",
+     "times": [
+      "12:00 PM",
+      "3:00 PM"
+     ]
+    },
+    {
+     "from": "2027-01-02",
+     "to": "2027-01-03",
+     "times": [
+      "12:00 PM"
+     ]
+    }
+   ],
    "closedDates": [
     {
      "from": "2026-12-01",
@@ -757,6 +774,30 @@
    "flags": [],
    "times": [
     "7:45 PM"
+   ],
+   "timesOn": [
+    {
+     "to": "2026-12-31",
+     "times": [
+      "6:45 PM",
+      "9:45 PM"
+     ]
+    },
+    {
+     "from": "2027-01-01",
+     "to": "2027-01-04",
+     "times": [
+      "6:45 PM",
+      "9:00 PM"
+     ]
+    },
+    {
+     "from": "2027-01-05",
+     "to": "2027-02-13",
+     "times": [
+      "6:45 PM"
+     ]
+    }
    ]
   },
   {
@@ -831,6 +872,15 @@
    ],
    "times": [
     "9:00 PM"
+   ],
+   "timesOn": [
+    {
+     "from": "2027-01-01",
+     "to": "2027-02-13",
+     "times": [
+      "8:00 PM"
+     ]
+    }
    ],
    "note": "From the hub or Main Street, facing the castle. Good spots fill 45 minutes ahead on busy nights",
    "closedDates": [

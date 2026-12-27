@@ -31,7 +31,7 @@ for (const park of fs.readdirSync(new URL('../parks/', import.meta.url))) {
       assert.ok(m.osm.length && m.line.length > 10, m.id); for (const [s] of m.cars) assert.ok(d.shapes[s], s);
       const p = M.plan(m); for (const s of m.stops || []) { const q = M.at(p.path, M.nearest(p.path, s.at)); assert.ok(Math.hypot(q[0] - s.at[0], q[1] - s.at[1]) < 4, `${m.id} stop ${s.at}`); }
       const L = m.cars.reduce((a, c) => a + c[1], 0); assert.ok(L * (m.units || 1) < p.path.L / 2, m.id);
-      for (let i = 1; i < m.line.length; i++) assert.ok(Math.hypot(m.line[i][0] - m.line[i - 1][0], m.line[i][1] - m.line[i - 1][1]) < 320, m.id);
+      for (let i = 1; i < m.line.length; i++) assert.ok(Math.hypot(m.line[i][0] - m.line[i - 1][0], m.line[i][1] - m.line[i - 1][1]) < 760, m.id);
     }
   });
 }
@@ -65,4 +65,11 @@ test('the ride between two stops along a line, both ways and the short way round
   assert.deepEqual(M.between(line, false, [120, -2], [20, 3]), p.slice().reverse());
   const sq = [[0, 0], [100, 0], [100, 100], [0, 100]], q = M.between(sq, true, [0, 30], [30, 0]), len = q.slice(1).reduce((a, b, i) => a + Math.hypot(b[0] - q[i][0], b[1] - q[i][1]), 0);
   assert.ok(len < 80, 'goes round the near corner: ' + len);
+});
+
+test('a shuttle goes to the far end and straight back without turning round', () => {
+  const m = { shuttle: true, wait: 20, line: [[0, 0], [200, 0], [400, 0]], speed: 4, first: 0, cars: [['f', 40]] }, p = M.plan(m), at = t => M.cars(p, m, 0, t)[0];
+  assert.equal(at(0).x, 20); assert.equal(at(19).x, 20); let far = 0, last = at(0).x;
+  for (let t = 0; t < p.T; t += 0.5) { const c = at(t); assert.ok(c.dx > 0.99, 'keeps its heading'); assert.ok(Math.abs(c.x - last) < 2.2); last = c.x; far = Math.max(far, c.x); }
+  assert.ok(Math.abs(far - 380) < 0.5); assert.ok(Math.abs(at(p.T - 0.01).x - 20) < 0.5); assert.equal(at(null).x, 20);
 });

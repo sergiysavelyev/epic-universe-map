@@ -566,10 +566,12 @@ const PLANSETUP = (function () {
       return t >= Math.max(h.regOpen, from) && t < Math.min(h.regClose, until);
     });
   }
-  /* A show's usual start times on any date (minutes), or null when the pack has none: a.times = ["10:00 AM", ...], or
+  /* A show's usual start times on any date (minutes), or null when the pack has none: a.times = ["10:00 AM", ...]
+   * ("close" = when the park closes; a.timesOn = [{ from, to, times }] for dates with other times, the first that fits), or
    * a.dark = { after, every }: every so many minutes from `after` minutes past sunset until the park closes. */
   function usualTimes(a, o) {
-    if (a && Array.isArray(a.times)) return a.times.map(toMin).filter(v => v !== null);
+    const on = o && o.date && ((a && a.timesOn) || []).find(q => (!q.from || q.from <= o.date) && (!q.to || o.date <= q.to)), l = on ? on.times : a && a.times;
+    if (Array.isArray(l)) return l.map(v => v === 'close' ? (Number.isFinite(o && o.close) ? o.close : null) : toMin(v)).filter(v => v !== null);
     if (a && a.dark && Number.isFinite(o.sunset)) { const l = [], e = a.dark.every || 15; for (let t = Math.ceil((o.sunset + (a.dark.after || 0)) / e) * e; t <= o.close - e; t += e) l.push(t); return l; }
     return null;
   }

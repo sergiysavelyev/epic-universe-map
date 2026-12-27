@@ -1,6 +1,8 @@
 /* Vehicles that run along a mapped line: ride trucks, a railway, rafts. Pure functions, no DOM, no 3D library.
  * A park pack lists them in parks/<park>/movers.json:
  *   line   [[x, y], ...] map metres, from OpenStreetMap (tools/osm-extract/movers.py); loop: the end joins the start
+ *   shuttle: true = one vehicle or train that goes to the end of an open line and straight back without turning round,
+ *          like a double-ended ferry; wait = seconds at each end
  *   speed  metres a second between stops; stops: [{ at: [x, y], wait: seconds }] = where the front stands still
  *   units  how many run; first: metres along the line where the first one starts (the others follow at even gaps)
  *   heights { at: [x, y], z: [[metres from it, height], ...] } for a line that climbs, such as a cable car (z when it is level)
@@ -52,6 +54,14 @@ const PARKMOVERS = (() => {
   }
   // A lap as [seconds, metres] knots: it eases off before a stop, stands, and eases away again.
   function plan(m) {
+    if (m.shuttle) {   // out and back: metres run from one end stop to the other (run) and back to 2 x run
+      const pa = path(m.line, false), half = m.cars.reduce((a, c) => a + c[1], 0) * (m.scale || 1) / 2, run = Math.max(1, pa.L - 2 * half), v = m.speed || 3, brake = Math.min(v * v / 0.2, run / 6), k = [[0, 0]], add = (sec, d) => k.push([k[k.length - 1][0] + sec, d]);
+      for (const o of [0, run]) {
+        add(m.wait || 0, o); for (let i = 1; i <= 4; i++) add(brake * (2 * i - 1) / 16 / (v * (2 * i - 0.4) / 9), o + brake * i * i / 16);
+        add((run - 2 * brake) / v, o + run - brake); for (let i = 3; i >= 0; i--) add(brake * (2 * i + 1) / 16 / (v * (2 * i + 1.6) / 9), o + run - brake * i * i / 16);
+      }
+      return { path: Object.assign({}, pa, { L: 2 * run }), line: pa, half, run, knots: k, T: k[k.length - 1][0] };
+    }
     const pa = path(m.line, m.loop), v = m.speed || 5, brake = Math.min(v * v / 1.2, pa.L / 8), stops = (m.stops || []).map(s => ({ d: nearest(pa, s.at), wait: s.wait || 0 })).sort((a, b) => a.d - b.d), k = [[0, 0]];
     const go = (d, speed) => { const l = k[k.length - 1]; if (d > l[1] + 1e-6) k.push([l[0] + (d - l[1]) / speed, d]); };
     for (const s of stops) {
@@ -66,6 +76,7 @@ const PARKMOVERS = (() => {
   // Metres along the lap of the front of unit n at t seconds. t = null: the ride is not running, so the units stand in
   // a row behind its first stop (with no stop on the line, where they start).
   function front(plan, m, n, t) {
+    if (t === null && m.shuttle) return (m.first || 0) < plan.run ? 0 : plan.run;   // tied up at the dock it starts from
     if (t === null) {
       if (m.stops && m.stops.length) { const L = plan.path.L, len = m.cars.reduce((a, c) => a + c[1], 0) * (m.scale || 1), d = nearest(plan.path, m.stops[0].at) - n * (len + 2); return ((d % L) + L) % L; }
       t = 0;
@@ -85,6 +96,14 @@ const PARKMOVERS = (() => {
   // Every car of unit n at t seconds: { shape, x, y, z, k, dx, dy } = its middle, height, size share and the way it points (it stands on the line at two points).
   function cars(plan, m, n, t) {
     let d = front(plan, m, n, t); const out = [];
+    if (m.shuttle) {
+      const c = plan.half + (d <= plan.run ? d : 2 * plan.run - d); let e = c + plan.half;
+      for (const [shape, l0] of m.cars) {
+        const len = l0 * (m.scale || 1), a = at(plan.line, e - len * 0.2), b = at(plan.line, e - len * 0.8), l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;
+        out.push({ shape, x, y, z: height(m, x, y), k: shown(m, x, y), dx: (a[0] - b[0]) / l, dy: (a[1] - b[1]) / l }); e -= len;
+      }
+      return out;
+    }
     for (const [shape, len] of m.cars) {
       const a = at(plan.path, d - len * 0.2), b = at(plan.path, d - len * 0.8), l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1;
       const x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2;

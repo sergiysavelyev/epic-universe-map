@@ -10,13 +10,14 @@ It also slims the model for phones without changing what is drawn:
 - vertex colours are stored as normalized unsigned bytes instead of shorts, and normals as signed bytes;
 - texture coordinates that stay inside 0..1 (the window atlas) are stored as normalized shorts;
 - building and canopy corners (nodes B###, R_*) are stored as whole steps of a 16-bit grid over the mesh (KHR_mesh_quantization,
-  finer than 3 mm for a 150 m building); the node's scale and position put them back. Ground layers keep full precision,
-  since they lie millimetres apart;
+  finer than 3 mm for a 150 m building); the node's scale and position put them back. Ground layers lie millimetres apart, so their
+  height has a scale of its own and all of them share one grid over the map (a few centimetres), so that edges that meet still meet;
 - corners of flat-shaded meshes that agree in place, colour and window coordinates are stored once (no normals, so nothing shows);
+- a ground layer of one colour keeps that colour once (extras.tint) and the app gives it to every corner;
 - the buffer is repacked with only the data that is still used.
 Usage: python3 glb2json.py park.glb ../../park.json"""
 import base64, json, math, struct, sys
-FLAT = {'MAT_building', 'MAT_window', 'MAT_wash'}   # flat-shaded: no normals
+FLAT = {'MAT_building', 'MAT_window', 'MAT_wash', 'rock'}   # flat-shaded: no normals
 NOUV = {'MAT_building', 'MAT_wash'}     # vertex colours only: no texture coordinates
 src, dst = sys.argv[1], sys.argv[2]
 b = open(src, 'rb').read()
@@ -63,6 +64,7 @@ for m in gj['meshes']:
         new[ni] = b''.join(struct.pack('<4b', *(max(-127, min(127, round(v * 127))) for v in f[i:i + 3]), 0) for i in range(0, len(f), 3))
         acc[ni].update(componentType=5120, normalized=True); [acc[ni].pop(k, None) for k in ('min', 'max')]
 users = [n['mesh'] for n in gj['nodes'] if 'mesh' in n]
+up = set()   # meshes of ground layers that face straight up: the app makes their normals
 # ground layers whose texture is laid flat over the map (u = x / s, v = 1 + z / s): the app works these out from the corners
 for n in gj['nodes']:
     if 'mesh' not in n or not n['name'].startswith('G_') or any(k in n for k in ('matrix', 'translation', 'rotation', 'scale')) or users.count(n['mesh']) > 1: continue
@@ -75,6 +77,7 @@ for n in gj['nodes']:
         n.setdefault('extras', {})['uvs'] = s_
         for q in ps: q.pop('TEXCOORD_0')
         if all(new.get(q.get('NORMAL'), b'x') == struct.pack('<4b', 0, 127, 0, 0) * acc[q['NORMAL']]['count'] for q in ps if 'NORMAL' in q):   # and it all faces up
+            up.add(n['mesh'])
             for q in ps: q.pop('NORMAL', None)
 for n in gj['nodes']:
     if 'mesh' not in n or not (n['name'][0] in 'BR') or any(k in n for k in ('matrix', 'translation', 'rotation', 'scale')) or users.count(n['mesh']) > 1: continue
@@ -87,6 +90,19 @@ for n in gj['nodes']:
         iv = [tuple(round((v[i] - lo[i]) / s) for i in range(3)) for v in q]
         quant[ai] = b''.join(struct.pack('<4H', *v, 0) for v in iv)
         acc[ai].update(componentType=5123, min=[min(v[i] for v in iv) for i in range(3)], max=[max(v[i] for v in iv) for i in range(3)]); acc[ai].pop('normalized', None)
+# ground layers: one grid over the map for all of them, each with its own scale in height
+gn = [n for n in gj['nodes'] if 'mesh' in n and n['name'].startswith('G_') and not any(k in n for k in ('matrix', 'translation', 'rotation', 'scale')) and users.count(n['mesh']) == 1]
+gp = {n['name']: {p['attributes']['POSITION'] for p in gj['meshes'][n['mesh']]['primitives']} for n in gn}
+if gn:
+    P = {ai: struct.unpack('<%df' % (3 * acc[ai]['count']), raw(ai)) for q in gp.values() for ai in q}
+    lo = [min(min(f[i::3]) for f in P.values()) for i in (0, 2)]; s = max(max(f[i::3]) - l for f in P.values() for i, l in zip((0, 2), lo)) / 65535
+    for n in gn:
+        ys = [v for ai in gp[n['name']] for v in P[ai][1::3]]; y0, sy = min(ys), (s if max(ys) - min(ys) < 1e-6 else max(max(ys) - min(ys), .5) / 65535)
+        n['translation'] = [lo[0], y0, lo[1]]; n['scale'] = [s, sy, s]
+        for ai in gp[n['name']]:
+            f = P[ai]; iv = [(round((x - lo[0]) / s), round((y - y0) / sy), round((z - lo[1]) / s)) for x, y, z in zip(f[::3], f[1::3], f[2::3])]
+            quant[ai] = b''.join(struct.pack('<4H', *v, 0) for v in iv)
+            acc[ai].update(componentType=5123, min=[min(v[i] for v in iv) for i in range(3)], max=[max(v[i] for v in iv) for i in range(3)]); acc[ai].pop('normalized', None)
 if quant or small:
     for k in ('extensionsUsed', 'extensionsRequired'): gj[k] = sorted(set(gj.get(k, [])) | {'KHR_mesh_quantization'})
 # weld: identical corners of a flat-shaded primitive become one, and the triangle list points at it
@@ -94,10 +110,10 @@ share = {}
 for m in gj['meshes']:
     for p in m['primitives']:
         for ai in list(p['attributes'].values()) + [p.get('indices')]: share[ai] = share.get(ai, 0) + 1
-for m in gj['meshes']:
+for mi, m in enumerate(gj['meshes']):
     for p in m['primitives']:
         at = list(p['attributes'].values())
-        if 'NORMAL' in p['attributes'] or 'indices' not in p or mats[p['material']]['name'] not in FLAT or any(share[a] > 1 for a in at + [p['indices']]): continue
+        if 'NORMAL' in p['attributes'] or 'indices' not in p or (mats[p['material']]['name'] not in FLAT and mi not in up) or any(share[a] > 1 for a in at + [p['indices']]): continue
         n = acc[at[0]]['count']; D = [quant.get(a) or new.get(a) or raw(a) for a in at]; W = [len(d) // n for d in D]
         seen, mp, keep = {}, [], []
         for i in range(n):
@@ -109,6 +125,10 @@ for m in gj['meshes']:
         for a, d, w in zip(at, D, W):
             q = b''.join(d[i * w:i * w + w] for i in keep); acc[a]['count'] = len(keep); (quant if a in quant else new)[a] = q
         ii.update(count=len(J), componentType=5125 if big else 5123); [ii.pop(k, None) for k in ('min', 'max')]; new[p['indices']] = struct.pack('<%d%s' % (len(J), 'I' if big else 'H'), *J)
+for n in gj['nodes']:   # a ground layer of one colour: the colour once
+    if n.get('mesh') not in up: continue
+    ps = [p['attributes'] for p in gj['meshes'][n['mesh']]['primitives']]; cs = {d[i:i + 4] for q in ps if 'COLOR_0' in q for d in [new.get(q['COLOR_0']) or raw(q['COLOR_0'])] for i in range(0, len(d), 4)}
+    if len(cs) == 1 and all('COLOR_0' in q and acc[q['COLOR_0']]['componentType'] == 5121 and share[q['COLOR_0']] == 1 for q in ps): n['extras']['tint'] = list(cs.pop()); [q.pop('COLOR_0') for q in ps]
 used = set()
 for m in gj['meshes']:
     for p in m['primitives']:
@@ -121,7 +141,6 @@ for o in order:
     a = dict(acc[o]); data = quant.get(o) or new.get(o) or raw(o)
     while len(out) % 4: out.append(0)
     v = {'buffer': 0, 'byteOffset': len(out), 'byteLength': len(data)}
-    if a['type'] != 'SCALAR': v['target'] = 34962
     if o in quant: v['byteStride'] = 8
     elif o in small: v['byteStride'] = 4
     out += data; a['bufferView'] = len(views); a.pop('byteOffset', None); views.append(v); accs.append(a)
@@ -140,7 +159,7 @@ for a in accs:   # bounds of ground layers need no more than a tenth of a millim
     for k, f in (('min', math.floor), ('max', math.ceil)):
         if a['componentType'] == 5126 and k in a: a[k] = [f(v * 1e4) / 1e4 for v in a[k]]
 for n in gj['nodes']:
-    if n.get('name', '')[:1] in 'BR' and 'translation' in n: n['translation'] = [round(v, 5) for v in n['translation']]; n['scale'] = [float('%.9g' % v) for v in n['scale']]
+    if (n.get('name', '')[:1] in 'BR' or n.get('name', '').startswith('G_')) and 'translation' in n: n['translation'] = [round(v, 5) for v in n['translation']]; n['scale'] = [float('%.9g' % v) for v in n['scale']]
 for m in gj['meshes']: m.pop('name', None)
 gj['buffers'] = [{'byteLength': len(out), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(bytes(out)).decode()}]
 json.dump(gj, open(dst, 'w'), separators=(',', ':'))

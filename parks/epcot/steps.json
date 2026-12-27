@@ -256,6 +256,16 @@
    "short": "Luminous",
    "desc": "Fireworks, fountains and lights over the lake. Pick a spot along the rail 20 to 30 minutes early.",
    "cue": "The lake rail at Showcase Plaza, where the gardens meet the lake."
+  },
+  {
+   "id": "newyear",
+   "time": "11:54 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Cheers to the New Year",
+   "short": "New Year fireworks",
+   "desc": "Fireworks over the lake with a countdown to midnight.",
+   "cue": "Anywhere along the rail round the lake; good spots fill early on this night."
   }
  ]
 }

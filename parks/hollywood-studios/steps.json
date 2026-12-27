@@ -236,6 +236,26 @@
    "short": "Fantasmic!",
    "desc": "A 30 minute night show with water, fire and boats. Be seated 30 to 45 minutes early on busy nights.",
    "cue": "The outdoor amphitheater up the hill from Sunset Boulevard, right of the Tower of Terror."
+  },
+  {
+   "id": "wonderful",
+   "time": "9:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Wonderful World of Animation",
+   "short": "World of Animation",
+   "desc": "A 12 minute show of film scenes on the big theater front, with music and some fireworks.",
+   "cue": "Stand in the plaza facing the big theater at the end of the main street."
+  },
+  {
+   "id": "newyear",
+   "time": "11:57 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "New Year Countdown Fireworks",
+   "short": "New Year fireworks",
+   "desc": "A countdown to midnight with fireworks over the park.",
+   "cue": "Stand in the plaza facing the big theater at the end of the main street."
   }
  ]
 }

@@ -90,6 +90,8 @@ FARM = NEARBY = CLIP.buffer(CFG.get('nature', 0))
 # osm.json scenery: areas around the park that only add ground, water, rails and buildings (a lake and the hotels on it),
 # never walks, shops or restrooms. Out there buildings under sceneryKeep and planting under sceneryGreen square metres are left out
 SCENE = unary_union([box(*b) for b in CFG.get('scenery', [])] or [Polygon()]); FARM = unary_union([FARM, SCENE])
+# osm.json coarse: areas beside the park (a hotel's grounds) whose planting under 250 square metres is left out and the rest drawn with fewer corners
+COARSE = unary_union([box(*b) for b in CFG.get('coarse', [])] or [Polygon()])
 RN = CFG.get('rename', {})
 def name(t, o=''):
     if o in RN: return RN[o]
@@ -123,8 +125,9 @@ def fill(k, n, g, small=6, simp=0.35, ly=''):
     for p in polys(g):
         if p.area < small: continue
         far = not SCENE.is_empty and not NEARBY.intersects(p)
-        if far and p.area < CFG.get('sceneryGreen', 500): continue
-        s = p.simplify(1.6 if far else simp); s = s if s.geom_type == 'Polygon' and not s.is_empty else p
+        half = not far and k == 'G' and not COARSE.is_empty and COARSE.contains(p.representative_point())
+        if (far and p.area < CFG.get('sceneryGreen', 500)) or (half and p.area < 250): continue
+        s = p.simplify(1.6 if far else 1.2 if half else simp); s = s if s.geom_type == 'Polygon' and not s.is_empty else p
         s = Polygon(s.exterior, [h for h in s.interiors if Polygon(h).area > 8]); feat(k, n, keyhole(s), ly=ly)
 PTS = {}
 def spot(k, n, p): PTS.setdefault(k, []).append((n, p))

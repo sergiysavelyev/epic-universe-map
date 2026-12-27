@@ -83,7 +83,7 @@ test('normalize: first run, bad data and a good save', () => {
   assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], single: true }).setup.sr, SR, 'old all-rides switch turns single rider on for every ride that has it');
   assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], single: 'yes' }).setup.sr, []);
   assert.deepEqual(P.normalize(PACK, { v: 1, rides: ['mine'], sr: ['mine', 'drr', 'nope', 'mine'] }).setup.sr, SR.includes('mine') ? ['mine'] : [], 'per-ride single rider keeps only rides with a single rider line');
-  assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.length);
+  assert.equal(P.normalize(PACK, { v: 1, rides: null }).setup.rides.length, PACK.attractions.filter(a => a.pick !== false).length);
 });
 
 test('arrival modes: driving has the car, the in-park hotel has its own entrance point', () => {
@@ -445,6 +445,8 @@ test('attractions that do not run all day, and shows after dark', () => {
   assert.deepEqual(P.runs({ hours: { from: '9:00 AM', until: 'sunset+90' } }, 1050), { from: 540, until: 1140 });
   assert.deepEqual(P.runs({}, 1050), { from: null, until: null });
   assert.deepEqual(P.usualTimes({ times: ['10:00 AM', '1:00 PM'] }, {}), [600, 780]); assert.equal(P.usualTimes({}, {}), null);
+  const f = { times: ['9:00 PM'], timesOn: [{ to: '2026-12-31', times: ['6:30 PM', 'close'] }, { from: '2027-01-05', to: '2027-01-05', times: ['8:00 PM'] }] };
+  assert.deepEqual(P.usualTimes(f, { date: '2026-12-30', close: 1380 }), [1110, 1380]); assert.deepEqual(P.usualTimes(f, { date: '2027-01-05' }), [1200]); assert.deepEqual(P.usualTimes(f, { date: '2027-01-06' }), [1260]);
   assert.deepEqual(P.usualTimes({ dark: { after: 30, every: 10 } }, { sunset: 1052, close: 1120 }), [1090, 1100, 1110]);
 });
 
