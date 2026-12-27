@@ -1,0 +1,430 @@
+{
+ "_about": "What belongs to this park in OpenStreetMap, for tools/osm-extract/extract.py. OSM downloads of 2026-12-27 (api.openstreetmap.org), © OpenStreetMap contributors, ODbL. The park stands by a lake; the parking lots and the ferry and monorail station are on the far shore, so the map reaches across it. scenery = the lake and its hotels.",
+ "geo": {
+  "lat": 28.4245,
+  "lon": -81.587,
+  "x0": 0,
+  "y0": 0
+ },
+ "boundary": "way/297428432",
+ "clipToBoundary": false,
+ "reach": 30,
+ "nature": 40,
+ "streets": true,
+ "lands": [
+  {
+   "osm": "way/452350177",
+   "name": "Main Street, U.S.A."
+  },
+  {
+   "osm": "way/826072113",
+   "name": "Adventureland"
+  },
+  {
+   "osm": "way/401534780",
+   "name": "Frontierland"
+  },
+  {
+   "osm": "way/826072111",
+   "name": "Liberty Square"
+  },
+  {
+   "osm": "way/401346669",
+   "name": "Storybook Circus"
+  },
+  {
+   "osm": "way/1159563505",
+   "name": "Fantasyland"
+  },
+  {
+   "osm": "way/1159563522",
+   "name": "Tomorrowland"
+  },
+  {
+   "osm": "relation/136369",
+   "name": "Under construction",
+   "closed": true
+  }
+ ],
+ "ground": {},
+ "rideTracks": [
+  "Tomorrowland Speedway"
+ ],
+ "rename": {
+  "Parade Storage North": "",
+  "Parade Storage Building": "",
+  "Jungle Cruise Storage Dock": "",
+  "Magic Kingdom Engineering Services": "",
+  "Foods Garage": "",
+  "The Walt Disney Cast Theatre": "",
+  "Maintenance Building B": "",
+  "Maintenance Building A": "",
+  "Break Room": "",
+  "AVAC Station": "",
+  "Big Thunder Mountain Railroad Train Shed": "",
+  "Magic Music Days Complex": "",
+  "Big Thunder Mountain Maintenance Shed": "",
+  "AVAC Equipment Control Building": "",
+  "Walt Disney Imagineering Trailer": "",
+  "Parade Engineering Administration": "",
+  "Walt Disney Imagineering": "",
+  "Magic Kingdom Operations": "",
+  "Magic Kingdom Custodian Canopy": "",
+  "Big Al's": "",
+  "Contemporary HVAC Plant": "",
+  "The Magic Carpets of Aladdin Operators Booth": "",
+  "Park 3 Marina": "",
+  "DVC Booth": "",
+  "DVC Kiosk": "",
+  "Tomorrowland Speedway Maintenance Building": "",
+  "Great Goofini Maintenance Building": "",
+  "Fantasyland Cast Support Building": "",
+  "Disney Visa Kiosk": "",
+  "Water Treatment Plant #1": "",
+  "Water Treatment Plant #2": "",
+  "MK Park 2 Annex": "",
+  "Magic Kingdom Paint Booth": "",
+  "Magic Kingdom Paint Shed": "",
+  "West Foods Storage Area": "",
+  "Decorating Department": "",
+  "Space Ranger Photos": "",
+  "Bus Coordinators' Office": "",
+  "The Pirates League": "",
+  "Club 33": "",
+  "Westward Ho!": "",
+  "The Mausoleum": "",
+  "Ghost Effect Room": "",
+  "Hitchhiking Ghosts": "",
+  "The Graveyard": "",
+  "The Attic": "",
+  "Grand Ballroom": "",
+  "Madame Leota's Instrument Room": "",
+  "The Clock Room": "",
+  "The Viewing Room": "",
+  "Endless Hallway": "",
+  "The Stairs Room": "",
+  "The Piano Room": "",
+  "The Library": "",
+  "The Gallery": "",
+  "Doom Buggey Route": "",
+  "Quotes": "",
+  "Island Supply by Sunglass Hut": "",
+  "Tribute to Gaston": "",
+  "Walt Disney World": "",
+  "MyMagic+ Service Center": "",
+  "way/1351742682": "Tomorrowland Speedway",
+  "way/1351742683": "Tomorrowland Speedway",
+  "way/296366633": "Tomorrowland Speedway",
+  "way/321091070": "Tomorrowland Speedway",
+  "way/296366632": "Tomorrowland Speedway",
+  "way/296366634": "Tomorrowland Speedway",
+  "Starbucks": "Main Street Bakery",
+  "Columbia Harbor House": "Columbia Harbour House",
+  "Pecos Bill Tale Tale Inn and Café": "Pecos Bill Tall Tale Inn and Cafe",
+  "City Hall - Guest Relations": "City Hall",
+  "The Seven Dwarf's Cottage": "",
+  "Prince Charming Regal Carrousel": "Prince Charming Regal Carrousel",
+  "Under the Sea: Journey of the Little Mermaid": "Under the Sea",
+  "The Many Adventures of Winnie the Pooh": "Winnie the Pooh",
+  "Walt Disney's Enchanted Tiki Room": "Enchanted Tiki Room",
+  "Walt Disney's Carousel of Progress": "Carousel of Progress",
+  "Country Bear Musical Jamboree": "Country Bear Jamboree",
+  "Buzz Lightyear's Space Ranger Spin": "Space Ranger Spin",
+  "Monsters, Inc. Laugh Floor": "Laugh Floor",
+  "Tomorrowland Transit Authority PeopleMover": "PeopleMover",
+  "People Mover": "PeopleMover",
+  "\"it's a small world\"": "it's a small world",
+  "The Haunted Mansion": "Haunted Mansion",
+  "The Haunted Mansion Line Queue": "",
+  "The Haunted Mansion Line Queue Weather & Sun Shelter": "",
+  "Main Street Chamber of Commerce - Package Pickup": "Package Pickup",
+  "Magic Kingdom Bus Station": "Bus stops",
+  "Magic Kingdom Monorail Station": "Monorail station",
+  "Jungle Navigation Co. LTD. Skipper Canteen": "Skipper Canteen",
+  "Seven Dwarfs Mine Train": "Seven Dwarfs Mine Train",
+  "Security Check": "Security",
+  "Aloha Isle Refreshments": "Aloha Isle",
+  "Tomorrowland Terrace Restaurant": "",
+  "Caribe Bazaar": "",
+  "Magic Kingdom Locker Rental": "Lockers",
+  "Stroller and Wheelchair Rental": "",
+  "Tomorrowland Launch Depot": "Tomorrowland Launch Depot",
+  "Baby Care Center": "Baby Care Center",
+  "Cambodian Temple": "",
+  "Main Street Transportation Co.": "",
+  "La Princesa Cristal-Caribbean Plaza": "",
+  "Popcorn": "Popcorn cart",
+  "Joffrey's Revive": "Joffrey's",
+  "Tuvalu": "",
+  "Tonga": "",
+  "Tokelau": "",
+  "Samoa": "",
+  "Rarotonga": "",
+  "Pago Pago": "",
+  "Niue": "",
+  "Moorea": "",
+  "Hawaii": "",
+  "Fiji": "",
+  "Aotearoa": "",
+  "Sugar Loaf Key": "",
+  "Sago Cay": "",
+  "Conch Key": "",
+  "Boca Chica": "",
+  "Big Pine Key": "",
+  "Senses - A Disney Spa": "",
+  "South Garden Wing": "",
+  "Torre del Cielo": "",
+  "Seven Seas Rental": "",
+  "Cove Bar": "",
+  "Courtyard Pool Bar": "",
+  "Beach Pool Bar": "",
+  "Oasis Bar & Grill": "",
+  "Tangaroa Terrace": "",
+  "Franck's Studio": "",
+  "Checkpoint": "",
+  "Disney Security": "",
+  "Contemporary Convention Center": "",
+  "Grand Floridian Convention Center": "",
+  "The Villas at Disney's Grand Floridian Resort & Spa": "",
+  "Island Tower": "",
+  "Narcoossee's": "",
+  "Pirates queue": "",
+  "Joffrey's Coffee": "",
+  "The Grand Floridian Station": "",
+  "The Polynesian Village Station": "",
+  "Transportation & Ticket Center": "",
+  "Westgate": "",
+  "Eastgate": "",
+  "Critter Co-Op": "",
+  "Disney's Contemporary Resort": "Contemporary Resort",
+  "Bay Lake Tower at Disney's Contemporary Resort": "Bay Lake Tower",
+  "Disney's Grand Floridian Resort & Spa": "Grand Floridian Resort",
+  "Disney Polynesian Village Resort": "Polynesian Village Resort",
+  "Disney's Wilderness Lodge": "Wilderness Lodge",
+  "Disney's Wedding Pavillion": "",
+  "Transportation and Ticket Center": "Monorail and ferry station"
+ },
+ "circuits": [
+  {
+   "name": "Big Thunder Mountain",
+   "layer": "1",
+   "ways": [
+    "71194272",
+    "820348480",
+    "71194300",
+    "71194287",
+    "1351939293",
+    "1351939292",
+    "71194288",
+    "71194279",
+    "1351939291",
+    "1351939290",
+    "683642206",
+    "1351939289",
+    "71194292",
+    "71194289",
+    "71194297",
+    "1351939288",
+    "71194298",
+    "1351939287",
+    "71194274",
+    "71194276",
+    "71194281",
+    "71194273",
+    "1351939284",
+    "1351939283",
+    "71194299",
+    "71194271",
+    "1228692341",
+    "1228692337"
+   ]
+  },
+  {
+   "name": "Seven Dwarfs Mine Train",
+   "layer": "1",
+   "ways": [
+    "1351675202",
+    "346646028",
+    "295016221",
+    "989772764",
+    "989772763",
+    "989772769",
+    "346646029",
+    "989772773",
+    "295016225",
+    "989772768",
+    "295038738",
+    "295038729"
+   ]
+  },
+  {
+   "name": "The Barnstormer",
+   "layer": "1",
+   "ways": [
+    "989772770",
+    "989772772",
+    "989772771",
+    "989772767",
+    "989772765",
+    "655715819",
+    "655715820"
+   ]
+  },
+  {
+   "name": "TRON Lightcycle / Run",
+   "layer": "2",
+   "ways": [
+    "1283031001",
+    "1283031000"
+   ]
+  },
+  {
+   "name": "Tiana's Bayou Adventure",
+   "layer": "1",
+   "ways": [
+    "625187727",
+    "1286973606",
+    "1286973608",
+    "625187732",
+    "1286973610",
+    "625187736",
+    "1286973607",
+    "1286973603",
+    "957994154",
+    "625187741",
+    "1286973612",
+    "1286973604"
+   ]
+  }
+ ],
+ "drop": [],
+ "noLabel": [
+  "Cove Bar",
+  "The Sand Bar",
+  "California Grill",
+  "Chef Mickey's",
+  "Outer Rim Lounge",
+  "Steakhouse 71",
+  "Contemporary Grounds",
+  "Contempo Café",
+  "Guest Laundry",
+  "Bayview Gifts",
+  "Fantasia Market",
+  "Fantasia"
+ ],
+ "islands": [
+  "1212469980",
+  "1482301238",
+  "1272672111",
+  "1272671429",
+  "1272672114",
+  "70201489",
+  "368890458",
+  "1089980031",
+  "1272672117",
+  "931029414",
+  "931029415",
+  "1212469938",
+  "344020880"
+ ],
+ "boxes": [
+  [
+   -130,
+   950,
+   420,
+   1160
+  ],
+  [
+   690,
+   840,
+   965,
+   1090
+  ],
+  [
+   415,
+   890,
+   965,
+   1090
+  ],
+  [
+   950,
+   810,
+   1480,
+   1310
+  ],
+  [
+   540,
+   1985,
+   880,
+   2290
+  ]
+ ],
+ "scenery": [
+  [
+   -440,
+   890,
+   1480,
+   2290
+  ]
+ ],
+ "parking": {
+  "lots": {
+   "Woody": {
+    "name": "Woody lot"
+   },
+   "Simba": {
+    "name": "Simba lot"
+   },
+   "Peter Pan": {
+    "name": "Peter Pan lot"
+   },
+   "Aladdin": {
+    "name": "Aladdin lot"
+   },
+   "Jafar": {
+    "name": "Jafar lot"
+   },
+   "Hook": {
+    "name": "Hook lot"
+   },
+   "Scar": {
+    "name": "Scar lot"
+   },
+   "Zurg": {
+    "name": "Zurg lot"
+   },
+   "Mulan": {
+    "name": "Mulan lot"
+   },
+   "Rapunzel": {
+    "name": "Rapunzel lot"
+   },
+   "Ursula": {
+    "name": "Ursula lot"
+   },
+   "Cruella": {
+    "name": "Cruella lot"
+   },
+   "Disabled": {
+    "name": "Accessible parking",
+    "set": {
+     "accessible": true
+    }
+   }
+  },
+  "walk": []
+ },
+ "sidewalks": true,
+ "walks": [
+  "298485935",
+  "298485910",
+  "310187172",
+  "1272672112",
+  "44683465",
+  "368890466",
+  "574363886",
+  "1272672107",
+  "1272672108",
+  "1272672109"
+ ]
+}

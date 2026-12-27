@@ -1,0 +1,1643 @@
+{
+ "_about": "Park pack for Disney's Magic Kingdom Park. Facts checked 2026-12-27 against the sources named in each block; re-check before relying on them. Names are used only to say which place is meant: no logos, artwork, photos or characters.",
+ "id": "magic-kingdom",
+ "name": "Disney's Magic Kingdom",
+ "shortName": "Magic Kingdom",
+ "place": "Bay Lake, Florida",
+ "group": "Disney",
+ "icon": {
+  "glyph": "castle",
+  "bg": "#3a4f9e",
+  "fg": "#e8eeff",
+  "_note": "Generic castle, drawn by the app (no park logos or artwork). Colours are our own."
+ },
+ "timeZone": "America/New_York",
+ "geo": {
+  "lat": 28.4245,
+  "lon": -81.587,
+  "x0": 0,
+  "y0": 0,
+  "_note": "Origin of the map grid (local metres, x east, y south): x = (lon - lon0) * kx - x0."
+ },
+ "gate": {
+  "xy": [
+   568,
+   934
+  ],
+  "_note": "Map point used for \"you are N km from the park entrance\": the plaza in front of the turnstiles."
+ },
+ "bounds": {
+  "x": [
+   -60,
+   1240
+  ],
+  "y": [
+   280,
+   3060
+  ],
+  "_note": "The mapped area (guest side) in map metres, from the park over the lagoon to the parking lots: inside it the location dot is followed."
+ },
+ "boundary": {
+  "osm": "way/297428432",
+  "_note": "The park grounds (tourism=theme_park) from OpenStreetMap, in map metres.",
+  "p": [
+   [
+    1011.1,
+    320.6
+   ],
+   [
+    1005.8,
+    320.5
+   ],
+   [
+    995.2,
+    307.4
+   ],
+   [
+    995.0,
+    303.9
+   ],
+   [
+    990.8,
+    299.0
+   ],
+   [
+    987.6,
+    303.2
+   ],
+   [
+    945.7,
+    255.3
+   ],
+   [
+    944.6,
+    240.3
+   ],
+   [
+    933.1,
+    225.8
+   ],
+   [
+    928.8,
+    226.4
+   ],
+   [
+    921.3,
+    230.3
+   ],
+   [
+    918.4,
+    227.1
+   ],
+   [
+    924.3,
+    216.7
+   ],
+   [
+    903.8,
+    195.0
+   ],
+   [
+    888.7,
+    174.7
+   ],
+   [
+    877.9,
+    163.3
+   ],
+   [
+    797.6,
+    168.7
+   ],
+   [
+    753.8,
+    169.5
+   ],
+   [
+    754.0,
+    178.3
+   ],
+   [
+    759.1,
+    178.4
+   ],
+   [
+    759.2,
+    194.1
+   ],
+   [
+    754.5,
+    194.1
+   ],
+   [
+    754.9,
+    214.3
+   ],
+   [
+    724.2,
+    203.4
+   ],
+   [
+    671.7,
+    204.1
+   ],
+   [
+    632.8,
+    199.5
+   ],
+   [
+    519.6,
+    202.1
+   ],
+   [
+    417.7,
+    202.1
+   ],
+   [
+    384.7,
+    199.7
+   ],
+   [
+    370.7,
+    197.4
+   ],
+   [
+    350.3,
+    190.3
+   ],
+   [
+    307.9,
+    148.2
+   ],
+   [
+    290.9,
+    138.6
+   ],
+   [
+    272.3,
+    135.2
+   ],
+   [
+    243.1,
+    137.6
+   ],
+   [
+    232.4,
+    142.9
+   ],
+   [
+    216.9,
+    157.1
+   ],
+   [
+    168.9,
+    213.1
+   ],
+   [
+    157.5,
+    224.0
+   ],
+   [
+    113.5,
+    328.3
+   ],
+   [
+    91.2,
+    371.7
+   ],
+   [
+    89.1,
+    389.1
+   ],
+   [
+    61.6,
+    432.1
+   ],
+   [
+    60.9,
+    433.8
+   ],
+   [
+    65.2,
+    437.1
+   ],
+   [
+    62.6,
+    443.9
+   ],
+   [
+    59.9,
+    441.0
+   ],
+   [
+    58.6,
+    444.3
+   ],
+   [
+    53.4,
+    449.9
+   ],
+   [
+    61.4,
+    456.5
+   ],
+   [
+    41.7,
+    485.7
+   ],
+   [
+    35.8,
+    487.0
+   ],
+   [
+    17.9,
+    511.8
+   ],
+   [
+    4.5,
+    535.5
+   ],
+   [
+    1.2,
+    556.7
+   ],
+   [
+    0.2,
+    576.7
+   ],
+   [
+    0.7,
+    751.1
+   ],
+   [
+    3.8,
+    981.9
+   ],
+   [
+    1.8,
+    1023.6
+   ],
+   [
+    1.8,
+    1045.3
+   ],
+   [
+    3.9,
+    1061.9
+   ],
+   [
+    38.2,
+    1035.5
+   ],
+   [
+    42.6,
+    1026.6
+   ],
+   [
+    86.0,
+    997.6
+   ],
+   [
+    136.4,
+    959.8
+   ],
+   [
+    154.0,
+    943.8
+   ],
+   [
+    205.4,
+    921.3
+   ],
+   [
+    231.1,
+    913.8
+   ],
+   [
+    263.6,
+    908.0
+   ],
+   [
+    288.6,
+    906.9
+   ],
+   [
+    321.0,
+    912.1
+   ],
+   [
+    370.7,
+    912.1
+   ],
+   [
+    371.6,
+    909.5
+   ],
+   [
+    407.6,
+    917.0
+   ],
+   [
+    422.2,
+    915.4
+   ],
+   [
+    447.4,
+    909.5
+   ],
+   [
+    459.0,
+    904.8
+   ],
+   [
+    507.9,
+    914.8
+   ],
+   [
+    511.7,
+    914.8
+   ],
+   [
+    515.3,
+    918.6
+   ],
+   [
+    522.1,
+    918.5
+   ],
+   [
+    526.7,
+    923.1
+   ],
+   [
+    533.6,
+    925.9
+   ],
+   [
+    542.5,
+    925.9
+   ],
+   [
+    542.5,
+    928.9
+   ],
+   [
+    552.6,
+    928.9
+   ],
+   [
+    552.6,
+    925.8
+   ],
+   [
+    560.8,
+    925.8
+   ],
+   [
+    560.8,
+    923.9
+   ],
+   [
+    575.5,
+    923.9
+   ],
+   [
+    575.5,
+    925.8
+   ],
+   [
+    583.7,
+    925.8
+   ],
+   [
+    583.7,
+    928.8
+   ],
+   [
+    593.8,
+    928.8
+   ],
+   [
+    593.8,
+    925.7
+   ],
+   [
+    602.5,
+    925.8
+   ],
+   [
+    609.7,
+    922.8
+   ],
+   [
+    613.9,
+    918.6
+   ],
+   [
+    618.1,
+    922.9
+   ],
+   [
+    630.8,
+    922.8
+   ],
+   [
+    630.8,
+    921.8
+   ],
+   [
+    638.3,
+    921.6
+   ],
+   [
+    638.2,
+    920.6
+   ],
+   [
+    649.3,
+    920.4
+   ],
+   [
+    649.2,
+    909.3
+   ],
+   [
+    688.4,
+    903.3
+   ],
+   [
+    693.8,
+    896.7
+   ],
+   [
+    727.0,
+    889.5
+   ],
+   [
+    732.4,
+    899.5
+   ],
+   [
+    736.2,
+    908.8
+   ],
+   [
+    741.2,
+    906.2
+   ],
+   [
+    744.7,
+    907.6
+   ],
+   [
+    753.8,
+    902.5
+   ],
+   [
+    753.3,
+    901.2
+   ],
+   [
+    757.0,
+    897.8
+   ],
+   [
+    769.7,
+    903.8
+   ],
+   [
+    852.2,
+    876.9
+   ],
+   [
+    929.7,
+    846.7
+   ],
+   [
+    933.6,
+    838.4
+   ],
+   [
+    943.4,
+    827.9
+   ],
+   [
+    939.9,
+    825.9
+   ],
+   [
+    935.6,
+    821.6
+   ],
+   [
+    935.3,
+    814.1
+   ],
+   [
+    964.2,
+    767.4
+   ],
+   [
+    972.4,
+    737.0
+   ],
+   [
+    976.7,
+    731.2
+   ],
+   [
+    992.7,
+    704.3
+   ],
+   [
+    1002.6,
+    680.5
+   ],
+   [
+    1015.3,
+    645.9
+   ],
+   [
+    1038.7,
+    589.1
+   ],
+   [
+    1044.2,
+    566.6
+   ],
+   [
+    1045.4,
+    557.9
+   ],
+   [
+    1052.5,
+    557.6
+   ],
+   [
+    1051.6,
+    549.0
+   ],
+   [
+    1065.1,
+    544.7
+   ],
+   [
+    1077.6,
+    518.0
+   ],
+   [
+    1087.0,
+    491.2
+   ],
+   [
+    1090.6,
+    470.4
+   ],
+   [
+    1090.7,
+    455.2
+   ],
+   [
+    1087.0,
+    430.9
+   ],
+   [
+    1082.4,
+    415.8
+   ],
+   [
+    1076.7,
+    402.4
+   ],
+   [
+    1072.0,
+    394.6
+   ],
+   [
+    1062.2,
+    381.7
+   ],
+   [
+    1011.1,
+    320.6
+   ]
+  ]
+ },
+ "parkingWalks": true,
+ "transit": [
+  {
+   "id": "ferry",
+   "name": "Ferry",
+   "mover": "ferry",
+   "a": [
+    618,
+    2006
+   ],
+   "b": [
+    655,
+    1010
+   ],
+   "min": 18
+  },
+  {
+   "id": "monorail",
+   "name": "Express monorail",
+   "mover": "express",
+   "a": [
+    738,
+    2085
+   ],
+   "b": [
+    470,
+    945
+   ],
+   "min": 15
+  }
+ ],
+ "live": {
+  "provider": "themeparks.wiki",
+  "name": "ThemeParks.wiki",
+  "entityId": "75ea578a-adc8-4116-a54d-dccb60765ef9"
+ },
+ "_transit": "Rides across the lagoon that are part of the walk from the parking lots. Lines: the vehicles in movers.json (OpenStreetMap). min = usual minutes with the usual wait, an estimate (touringplans.com blog on the ticket center: about 15 min for either).",
+ "hours": {
+  "open": "9:00 AM",
+  "close": "9:00 PM",
+  "note": "Usual hours, used when the live schedule is not available. Check the park's app that morning.",
+  "dates": [
+   {
+    "from": "2026-12-27",
+    "to": "2026-12-29",
+    "open": "8:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2026-12-30",
+    "to": "2026-12-30",
+    "open": "8:00 AM",
+    "close": "12:00 AM"
+   },
+   {
+    "from": "2026-12-31",
+    "to": "2026-12-31",
+    "open": "8:00 AM",
+    "close": "1:00 AM"
+   },
+   {
+    "from": "2027-01-01",
+    "to": "2027-01-04",
+    "open": "9:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2027-01-05",
+    "to": "2027-01-05",
+    "open": "9:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-01-06",
+    "to": "2027-01-06",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-01-07",
+    "to": "2027-01-11",
+    "open": "9:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-01-12",
+    "to": "2027-01-14",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-01-15",
+    "to": "2027-01-16",
+    "open": "9:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2027-01-17",
+    "to": "2027-01-17",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-01-18",
+    "to": "2027-01-18",
+    "open": "9:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-01-19",
+    "to": "2027-01-25",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-01-26",
+    "to": "2027-01-26",
+    "open": "9:00 AM",
+    "close": "4:30 PM"
+   },
+   {
+    "from": "2027-01-27",
+    "to": "2027-01-31",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-02-01",
+    "to": "2027-02-01",
+    "open": "9:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-02-02",
+    "to": "2027-02-07",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-02-08",
+    "to": "2027-02-08",
+    "open": "9:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-02-09",
+    "to": "2027-02-14",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-02-15",
+    "to": "2027-02-15",
+    "open": "9:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-02-16",
+    "to": "2027-02-21",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-02-22",
+    "to": "2027-02-22",
+    "open": "9:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-02-23",
+    "to": "2027-02-28",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-03-01",
+    "to": "2027-03-03",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-03-04",
+    "to": "2027-03-04",
+    "open": "9:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-03-05",
+    "to": "2027-03-07",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-03-08",
+    "to": "2027-03-08",
+    "open": "9:00 AM",
+    "close": "10:00 PM"
+   }
+  ],
+  "source": "The park's published schedule as listed by ThemeParks.wiki, through March 8, 2027",
+  "checked": "2026-12-27"
+ },
+ "closedWalks": [],
+ "solidGaps": true,
+ "strollerParking": {
+  "_about": "Stroller parking is outside the attractions; the park moves the areas around. The app draws it beside each ride's entrance; the exact spot is estimated.",
+  "kinds": [
+   "ride"
+  ]
+ },
+ "rideWalk": {
+  "_about": "Walking inside a ride for the day's walked total: the line, the walk to the ride vehicle and the exit, never the ride itself. Queue paths are not surveyed, so it is an estimate: k x the square root of the ride building's floor area (OSM outline), between min and max metres; outdoor = a ride with no building of its own.",
+  "k": 2.5,
+  "min": 60,
+  "max": 500,
+  "outdoor": 150
+ },
+ "mobileOrder": {
+  "app": "My Disney Experience app",
+  "prepare": "I'm Here, Prepare My Order",
+  "leadMin": 30,
+  "_note": "Order in the app, pick an arrival window, then tap I'm Here, Prepare My Order at the restaurant (disneyworld.disney.go.com mobile order pages). leadMin is our estimate."
+ },
+ "lunchWindow": [
+  "11:00 AM",
+  "2:00 PM"
+ ],
+ "mealSlots": [
+  {
+   "id": "lunch",
+   "label": "Lunch",
+   "window": [
+    "11:00 AM",
+    "2:00 PM"
+   ],
+   "hint": "11 AM to 2 PM, placed where it fits best"
+  },
+  {
+   "id": "early",
+   "label": "Early lunch",
+   "window": [
+    "10:30 AM",
+    "11:30 AM"
+   ],
+   "hint": "10:30 to 11:30 AM, ahead of the lunch rush"
+  },
+  {
+   "id": "late",
+   "label": "Late lunch",
+   "window": [
+    "1:30 PM",
+    "3:00 PM"
+   ],
+   "hint": "1:30 to 3 PM, after the lunch rush"
+  },
+  {
+   "id": "dinner",
+   "label": "Dinner",
+   "window": [
+    "4:30 PM",
+    "7:00 PM"
+   ],
+   "hint": "4:30 to 7 PM"
+  }
+ ],
+ "typicalDownMin": 30,
+ "weather": {
+  "provider": "nws",
+  "name": "US National Weather Service",
+  "short": "NWS forecast",
+  "note": "Hourly forecast for the park area. Thunderstorm and rain chances feed the planner's storm risk; this is an estimate, not the park's own call."
+ },
+ "holidays": "us",
+ "needs": [
+  {
+   "id": "chair",
+   "label": "Stay in wheelchair",
+   "avoid": [
+    "transfer"
+   ]
+  },
+  {
+   "id": "calm",
+   "label": "No drops or spins",
+   "avoid": [
+    "drop",
+    "spin",
+    "inversion",
+    "backward"
+   ]
+  },
+  {
+   "id": "dry",
+   "label": "Stay dry",
+   "avoid": [
+    "wet"
+   ]
+  },
+  {
+   "id": "quiet",
+   "label": "No loud effects",
+   "avoid": [
+    "loud"
+   ]
+  }
+ ],
+ "needsSource": {
+  "name": "Walt Disney World's guide for guests with mobility disabilities, and TouringPlans' wheelchair lists for this park",
+  "url": "https://disneyworld.disney.go.com/guest-services/guests-with-disabilities/",
+  "checked": "2026-12-26"
+ },
+ "crowdCurve": [
+  [
+   510,
+   0.45
+  ],
+  [
+   540,
+   0.6
+  ],
+  [
+   570,
+   0.8
+  ],
+  [
+   630,
+   0.98
+  ],
+  [
+   720,
+   1.08
+  ],
+  [
+   780,
+   1.1
+  ],
+  [
+   840,
+   1.1
+  ],
+  [
+   900,
+   1.06
+  ],
+  [
+   960,
+   1.02
+  ],
+  [
+   1020,
+   0.98
+  ],
+  [
+   1080,
+   0.92
+  ],
+  [
+   1140,
+   0.85
+  ],
+  [
+   1200,
+   0.72
+  ],
+  [
+   1260,
+   0.55
+  ],
+  [
+   1320,
+   0.42
+  ]
+ ],
+ "lands": [
+  {
+   "id": "main",
+   "name": "Main Street, U.S.A.",
+   "hub": true
+  },
+  {
+   "id": "adventure",
+   "name": "Adventureland"
+  },
+  {
+   "id": "frontier",
+   "name": "Frontierland"
+  },
+  {
+   "id": "liberty",
+   "name": "Liberty Square"
+  },
+  {
+   "id": "fantasy",
+   "name": "Fantasyland"
+  },
+  {
+   "id": "circus",
+   "name": "Storybook Circus"
+  },
+  {
+   "id": "tomorrow",
+   "name": "Tomorrowland"
+  }
+ ],
+ "lineSkip": {
+  "id": "lightning",
+  "name": "Lightning Lane",
+  "plan": "Lightning Lane plan",
+  "uses": "oncePerRide",
+  "badge": "Lightning Lane",
+  "noneBadge": "Standby",
+  "_about": "Paid line-skip passes that replaced Genie+ and FastPass. kind booked = you pick arrival windows; anytime = one entry to each covered attraction at any time. ahead = how many windows can be booked before the visit. groups = no more than max picks from these rides until the first pass has been used.",
+  "windowMin": 60,
+  "lineMin": 10,
+  "bookAt": "7:00 AM",
+  "bookDays": 3,
+  "app": "My Disney Experience app",
+  "rules": "One entry per attraction. Not refundable, but a return time can be changed until it starts. Passes work in regular park hours, not in early entry or evening hours.",
+  "products": [
+   {
+    "id": "multi",
+    "name": "Multi Pass",
+    "kind": "booked",
+    "ahead": 3,
+    "scheduleName": "Lightning Lane Multi Pass",
+    "groups": [
+     {
+      "name": "top ride",
+      "max": 1,
+      "rides": [
+       "bigthunder",
+       "jungle",
+       "peterpan",
+       "space",
+       "tiana"
+      ],
+      "until": "2027-01-10"
+     },
+     {
+      "name": "top ride",
+      "max": 1,
+      "rides": [
+       "bigthunder",
+       "jungle",
+       "peterpan",
+       "tiana"
+      ],
+      "from": "2027-01-11"
+     }
+    ],
+    "rides": [
+     "bigthunder",
+     "jungle",
+     "peterpan",
+     "space",
+     "tiana",
+     "barnstormer",
+     "buzz",
+     "dumbo",
+     "mansion",
+     "smallworld",
+     "teacups",
+     "carpets",
+     "pooh",
+     "philhar",
+     "laughfloor",
+     "pirates",
+     "speedway",
+     "undersea"
+    ],
+    "hint": "Book 3 return times ahead, one of them a top ride, then one more each time you use one"
+   },
+   {
+    "id": "single",
+    "name": "Single Pass",
+    "kind": "booked",
+    "ahead": 2,
+    "scheduleName": "Lightning Lane for Seven Dwarfs Mine Train",
+    "rides": [
+     "minetrain",
+     "tron"
+    ],
+    "hint": "One return time each for Mine Train and TRON"
+   },
+   {
+    "id": "premier",
+    "name": "Premier Pass",
+    "kind": "anytime",
+    "alone": true,
+    "scheduleName": "Lightning Lane Premier Pass",
+    "rides": [
+     "bigthunder",
+     "jungle",
+     "peterpan",
+     "space",
+     "tiana",
+     "barnstormer",
+     "buzz",
+     "dumbo",
+     "mansion",
+     "smallworld",
+     "teacups",
+     "carpets",
+     "pooh",
+     "philhar",
+     "laughfloor",
+     "pirates",
+     "speedway",
+     "undersea",
+     "minetrain",
+     "tron"
+    ],
+    "hint": "Walk up once to each, no return times. Sells out"
+   }
+  ],
+  "source": [
+   "https://disneyworld.disney.go.com/lightning-lane-passes/",
+   "https://blogmickey.com (Magic Kingdom ride groups; Space Mountain leaves the top group on January 11, 2027)",
+   "Pass names per date: ThemeParks.wiki schedule"
+  ],
+  "checked": "2026-12-27"
+ },
+ "riderHeights": [
+  {
+   "in": null,
+   "label": "Everyone 48 in+"
+  },
+  {
+   "in": 44,
+   "label": "44 to 47 in"
+  },
+  {
+   "in": 40,
+   "label": "40 to 43 in"
+  },
+  {
+   "in": 38,
+   "label": "38 or 39 in"
+  },
+  {
+   "in": 35,
+   "label": "35 to 37 in"
+  },
+  {
+   "in": 32,
+   "label": "32 to 34 in"
+  },
+  {
+   "in": 0,
+   "label": "Under 32 in"
+  }
+ ],
+ "presets": [
+  {
+   "id": "all",
+   "label": "Everything",
+   "rule": {}
+  },
+  {
+   "id": "top",
+   "label": "Top picks",
+   "rule": {
+    "picks": true
+   }
+  },
+  {
+   "id": "thrills",
+   "label": "Big thrills",
+   "rule": {
+    "intensity": [
+     "thrill",
+     "moderate"
+    ],
+    "shows": false
+   }
+  },
+  {
+   "id": "little",
+   "label": "Little ones",
+   "rule": {
+    "ids": [
+     "peterpan",
+     "smallworld",
+     "carrousel",
+     "pooh",
+     "undersea",
+     "dumbo",
+     "carpets",
+     "buzz",
+     "peoplemover",
+     "belle",
+     "mickey",
+     "friendship",
+     "lunch"
+    ]
+   }
+  },
+  {
+   "id": "none",
+   "label": "Clear",
+   "rule": {
+    "none": true
+   }
+  }
+ ],
+ "arrival": {
+  "default": "drive",
+  "beforeOpenMin": 60,
+  "modes": [
+   {
+    "id": "drive",
+    "label": "Drive and park",
+    "hint": "You park at the Transportation and Ticket Center, across the lagoon. Security is there, then the ferry or the express monorail. Save your car spot.",
+    "car": true,
+    "from": [
+     748,
+     2286
+    ],
+    "title": "Parking to the park",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
+    "desc": "Park where you are sent and note the lot and row. Walk or take the tram to the ticket center and go through security. Then take the ferry or the express monorail across the lagoon, whichever has the shorter line; both take about 15 minutes with the wait. The park opens at {open}.",
+    "meta": "About {min} min from security with the ferry or monorail, plus 5 to 15 min from your parking row · doors open {open}",
+    "walk": 25
+   },
+   {
+    "id": "monorail",
+    "label": "Resort monorail",
+    "hint": "From the Contemporary, Polynesian and Grand Floridian. Bags are checked at the hotel station.",
+    "from": [
+     480,
+     944
+    ],
+    "title": "Monorail station to the turnstiles",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
+    "desc": "The station is right beside the park. Take the ramp down and turn left to the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the station · doors open {open}",
+    "walk": 3
+   },
+   {
+    "id": "bus",
+    "label": "Disney bus",
+    "hint": "Free buses from the other Disney hotels, from about 45 min before opening. They stop close to the gate.",
+    "from": [
+     762,
+     968
+    ],
+    "title": "Bus stops to the turnstiles",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
+    "desc": "The bus bays are east of the entrance. Follow the walk to security, then on to the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus bays · doors open {open}",
+    "walk": 4
+   },
+   {
+    "id": "boat",
+    "label": "Boat",
+    "hint": "From Wilderness Lodge and Fort Wilderness, and from the Polynesian and Grand Floridian. No boats in lightning.",
+    "from": [
+     568,
+     998
+    ],
+    "title": "Boat dock to the turnstiles",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
+    "desc": "The docks are in front of the park. Go through security beside the dock, then up to the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the dock · doors open {open}",
+    "walk": 3
+   },
+   {
+    "id": "walk",
+    "label": "Walk from the hotel",
+    "hint": "Contemporary and Bay Lake Tower ~10 min, Grand Floridian ~15 min, Polynesian ~30 min.",
+    "from": [
+     1177,
+     881
+    ],
+    "title": "Hotel path to the turnstiles",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
+    "desc": "From the Contemporary you come past the bus stops, from the Grand Floridian along the lagoon. There is a security check at the park end of both paths. The park opens at {open}.",
+    "meta": "The walk from the Contemporary is about {m}, ~{min} min · doors open {open}",
+    "walk": 11
+   },
+   {
+    "id": "shuttle",
+    "label": "Hotel shuttle",
+    "hint": "Partner hotel shuttles stop at the Transportation and Ticket Center, across the lagoon. Check the times and the return spot with the hotel.",
+    "from": [
+     748,
+     2286
+    ],
+    "title": "Shuttle to the park",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
+    "desc": "Your hotel's shuttle stops at the ticket center. Go through security there, then take the ferry or the express monorail across the lagoon. The park opens at {open}.",
+    "meta": "About {min} min from the ticket center with the ferry or monorail · doors open {open}",
+    "walk": 25
+   },
+   {
+    "id": "rideshare",
+    "label": "Rideshare or drop-off",
+    "hint": "Cars stop at the Transportation and Ticket Center, across the lagoon. Closer: be dropped off at the Contemporary with a dining booking and walk.",
+    "from": [
+     748,
+     2286
+    ],
+    "title": "Drop-off to the park",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
+    "desc": "Rideshare cars stop at the ticket center. Go through security there, then take the ferry or the express monorail across the lagoon. The park opens at {open}.",
+    "meta": "About {min} min from the ticket center with the ferry or monorail · doors open {open}",
+    "walk": 25
+   }
+  ],
+  "_source": "Monorail stops and hours: disneyworld.disney.go.com; ticket center, tram and security: touringplans.com blog; walking times from the hotels: touringplans.com and disneytouristblog.com. Checked 2026-12-27. Stops, docks and paths are OpenStreetMap; the lines across the lagoon too."
+ },
+ "stays": {
+  "_about": "Where the group is staying. extra = extraHours ids that come with the stay; bookDays = how many days before the stay Lightning Lane passes can be booked. Monorail, boat and walking: disneyworld.disney.go.com and disneytouristblog.com. Hotel lists for early entry: Disney's early theme park entry page and dismornings.com (dates through 2027).",
+  "default": "elsewhere",
+  "checked": "2026-12-27",
+  "options": [
+   {
+    "id": "contemporary",
+    "label": "Contemporary or Bay Lake Tower",
+    "hint": "Walk ~10 min, or one stop on the monorail",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "walk",
+    "bookDays": 7
+   },
+   {
+    "id": "floridian",
+    "label": "Grand Floridian",
+    "hint": "Monorail or boat, or a ~15 min walk by the lagoon",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "monorail",
+    "bookDays": 7
+   },
+   {
+    "id": "polynesian",
+    "label": "Polynesian Village",
+    "hint": "Monorail or boat",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "monorail",
+    "bookDays": 7
+   },
+   {
+    "id": "wilderness",
+    "label": "Wilderness Lodge",
+    "hint": "Boat across Bay Lake, or the bus",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "boat",
+    "bookDays": 7
+   },
+   {
+    "id": "fort",
+    "label": "Fort Wilderness",
+    "hint": "Boat from the campground dock",
+    "extra": [
+     "early"
+    ],
+    "arrival": "boat",
+    "bookDays": 7
+   },
+   {
+    "id": "deluxe",
+    "label": "Other Disney deluxe or villa resort",
+    "hint": "Animal Kingdom Lodge, Yacht and Beach Club, BoardWalk, Riviera, Old Key West, Saratoga Springs, and Shades of Green: bus",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "bus",
+    "bookDays": 7
+   },
+   {
+    "id": "swan",
+    "label": "Swan, Dolphin or Swan Reserve",
+    "hint": "Partner hotels with early entry and the evening hours: their bus stops at the ticket center",
+    "extra": [
+     "early",
+     "late"
+    ],
+    "arrival": "shuttle",
+    "bookDays": 7
+   },
+   {
+    "id": "disney",
+    "label": "Other Disney value or moderate resort",
+    "hint": "All-Star, Pop Century, Art of Animation, Caribbean Beach, Coronado Springs, Port Orleans: bus",
+    "extra": [
+     "early"
+    ],
+    "arrival": "bus",
+    "bookDays": 7
+   },
+   {
+    "id": "partner",
+    "label": "Another partner hotel",
+    "hint": "Four Seasons, Waldorf Astoria, Signia, Hilton Buena Vista Palace, Hilton Lake Buena Vista, Drury Plaza, DoubleTree, Holiday Inn, Renaissance, Wyndham Garden, Wyndham Lake Buena Vista",
+    "extra": [
+     "early"
+    ],
+    "arrival": "shuttle",
+    "bookDays": 3
+   },
+   {
+    "id": "elsewhere",
+    "label": "Somewhere else",
+    "hint": "Home, a day trip or another hotel",
+    "bookDays": 3
+   }
+  ]
+ },
+ "extraHours": [
+  {
+   "id": "early",
+   "match": "Early Entry",
+   "when": "morning",
+   "label": "Early entry",
+   "minutes": 30,
+   "until": "2027-12-31",
+   "who": "Guests of Disney hotels and of the listed partner hotels, with a valid ticket",
+   "whoShort": "Disney and partner hotel guests",
+   "rides": [
+    "smallworld",
+    "astro",
+    "buzz",
+    "dumbo",
+    "teacups",
+    "peterpan",
+    "carrousel",
+    "minetrain",
+    "space",
+    "barnstormer",
+    "pooh",
+    "speedway",
+    "peoplemover",
+    "undersea"
+   ],
+   "note": "30 minutes before opening, every day. These rides in Fantasyland and Tomorrowland run; Lightning Lanes open with the park.",
+   "source": "Rides: ThemeParks.wiki live feed of 2026-12-27; https://disneyworld.disney.go.com/guest-services/early-theme-park-entry/; dismornings.com (2027 hotel list)",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "late",
+   "match": "Extended Evening",
+   "when": "evening",
+   "label": "Evening hours",
+   "fromSchedule": true,
+   "dates": {
+    "2027-01-06": 120,
+    "2027-01-13": 120,
+    "2027-01-20": 120,
+    "2027-01-27": 120,
+    "2027-02-10": 120,
+    "2027-02-17": 120,
+    "2027-02-24": 120,
+    "2027-03-01": 120
+   },
+   "who": "Guests of Disney deluxe and villa resorts, Swan, Dolphin, Swan Reserve and Shades of Green",
+   "whoShort": "deluxe hotel guests",
+   "rides": [
+    "smallworld",
+    "astro",
+    "barnstormer",
+    "bigthunder",
+    "buzz",
+    "countrybears",
+    "dumbo",
+    "mansion",
+    "teacups",
+    "carpets",
+    "pooh",
+    "philhar",
+    "laughfloor",
+    "peterpan",
+    "pirates",
+    "carrousel",
+    "minetrain",
+    "space",
+    "treehouse",
+    "speedway",
+    "tron",
+    "undersea",
+    "tiki"
+   ],
+   "note": "Two hours after closing, most Wednesdays. Only these run.",
+   "source": "Dates: ThemeParks.wiki schedule; ride list: undercovertourist.com and mickeyvisit.com; the live schedule wins when it lists more",
+   "checked": "2026-12-27"
+  }
+ ],
+ "crowdModel": {
+  "_about": "Crowd estimate weights for any date (1-10, 5 = this pack's typical waits). Day-of-week and month weights are our reading of general Walt Disney World crowd calendars, not a count for this park. School breaks: Orange County Public Schools 2026-27 calendar as listed by floridaschoolcalendar.com. All values are estimates; re-check yearly.",
+  "base": 5,
+  "dow": [
+   -0.1,
+   0.6,
+   0.3,
+   0,
+   0,
+   0.2,
+   0.1
+  ],
+  "month": [
+   0,
+   0.5,
+   0.8,
+   0.5,
+   -0.2,
+   0.2,
+   0,
+   -1,
+   -1.5,
+   0,
+   0.2,
+   0.3
+  ],
+  "holidays": {
+   "thanksgivingWeek": 1.5,
+   "easterWeek": 1.5,
+   "longWeekend": 1.0,
+   "holiday": 0.3
+  },
+  "periods": [
+   {
+    "name": "Christmas and New Year holidays",
+    "from": "12-19",
+    "to": "01-03",
+    "add": 2.5
+   },
+   {
+    "name": "spring break season",
+    "from": "03-07",
+    "to": "04-12",
+    "add": 1.0
+   }
+  ],
+  "schoolBreaks": [
+   {
+    "name": "Orlando school break",
+    "add": 0.5,
+    "ranges": [
+     [
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     [
+      "2026-12-21",
+      "2027-01-04"
+     ],
+     [
+      "2027-01-18",
+      "2027-01-18"
+     ],
+     [
+      "2027-02-15",
+      "2027-02-15"
+     ],
+     [
+      "2027-03-12",
+      "2027-03-19"
+     ],
+     [
+      "2027-04-23",
+      "2027-04-23"
+     ]
+    ]
+   }
+  ],
+  "hours": {
+   "typicalMin": 600,
+   "perHour": 0.4,
+   "max": 1.2
+  },
+  "weather": {
+   "rainPop": 60,
+   "rainAdd": -0.7,
+   "thunderAdd": -0.5
+  }
+ },
+ "seasons": [
+  {
+   "id": "holidays-2026",
+   "name": "Holiday season",
+   "from": "2026-11-08",
+   "to": "2027-01-04",
+   "style": "winter",
+   "lands": [
+    "main",
+    "adventure",
+    "frontier",
+    "liberty",
+    "fantasy",
+    "circus",
+    "tomorrow"
+   ],
+   "note": "Garlands and a tall tree on Main Street, lights on the castle and holiday touches in every land.",
+   "source": "mickeyvisit.com 2027 calendar (Jingle Cruise ends January 4) and laughingplace.com holiday photos; the last day of the decorations is our estimate",
+   "checked": "2026-12-27"
+  }
+ ],
+ "lotGo": {},
+ "coasters": []
+}

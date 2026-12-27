@@ -1,0 +1,34 @@
+{
+ "_about": "Places the park lists that OpenStreetMap has no point for. approx entries are labelled approximate in the app.",
+ "names": {},
+ "approx": [
+  {
+   "n": "Stroller & wheelchair rental",
+   "k": "b",
+   "xy": [
+    597,
+    898
+   ],
+   "where": "under the train station, on the right as you come in",
+   "sources": [
+    "OpenStreetMap way named Stroller and Wheelchair Rental beside the right-hand tunnel",
+    "https://allears.net (Magic Kingdom guest services)"
+   ],
+   "checked": "2026-12-27"
+  },
+  {
+   "n": "First aid",
+   "k": "h",
+   "xy": [
+    509,
+    741
+   ],
+   "where": "beside the Crystal Palace, next to the Baby Care Center",
+   "sources": [
+    "https://disneyworld.disney.go.com/guest-services/first-aid/",
+    "The exact door is estimated"
+   ],
+   "checked": "2026-12-27"
+  }
+ ]
+}

@@ -25,6 +25,22 @@ const P = {
   // ride kinds (Sergiy 2026-12-23: each ride's icon shows what kind of ride it is; the pack picks one with "icon", see parks/README.md)
   // a boat with a water cannon (interactive boat ride)
   waterboat: '<path d="M3 28h31l-4 8a3 3 0 0 1-2.700 1.700H10.200a3 3 0 0 1-2.700-1.700z"/><path d="M8 28v-5a4 4 0 0 1 8 0v5"/><circle cx="12" cy="13.500" r="3.200"/><path d="M23 28v-6l7-4M21.500 22l3.500 1"/><path d="M32.500 15.500C34 7 42.500 6 43.500 14"/><path d="M43.500 20c-1.700 2.500-2.300 3.400-2.300 4.600a2.300 2.300 0 0 0 4.600 0c0-1.200-.6-2.100-2.300-4.600z"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
+  // a cup and saucer that turns
+  teacup: '<path d="M10 16h24v7a11 11 0 0 1-11 11h-2A11 11 0 0 1 10 23z"/><path d="M34 19h3a4 4 0 0 1 0 9h-4.500"/><path d="M5 38q17 6 34 0"/><path d="M14 10a11 4 0 0 1 16-1M30 5v4.500h-4.500"/>',
+  // an old house with a tower, bare windows and a crescent moon
+  manor: '<path d="M8 42V24l9-7 9 7v18M26 42V18h12v24M24 18l8-10 8 10"/><path d="M4 42h40"/><path d="M14 42v-7a3 3 0 0 1 6 0v7M17 24v4M32 22v5M32 32v4"/><path d="M12 5a5 5 0 1 0 4 8a5 5 0 0 1-4-8"/>',
+  // a rider leaning over a two-wheeled light cycle on its track
+  bike: '<circle cx="11" cy="31" r="6.500"/><circle cx="37" cy="31" r="6.500"/><path d="M11 24.500q10-8 26 0M17 31h14"/><circle cx="33" cy="12" r="3.500"/><path d="M29 15 17 20l5 4M29 16l3 6"/><path d="M4 42h40M8 9h10M4 14h9"/>',
+  // a flying carpet with tassels
+  carpet: '<path d="M6 25q9-8 18 0t18 0l-4 9q-7 6-15 0t-15 0z"/><path d="M6 25l-3 3M42 25l3-3M10 34l-3 3M38 34l3 3"/><circle cx="24" cy="12" r="4"/><path d="M18 24a6 6 0 0 1 12 1"/><path d="M6 43h9M31 43h9"/>',
+  // a tree house: crown, trunk, a hut on a platform and a ladder
+  treehouse: '<path d="M14 20a8 8 0 0 1 3-13a9 9 0 0 1 15 1a7 7 0 0 1 3 12"/><path d="M16 28v-8l8-6 8 6v8M12 28h24"/><path d="M21 28l-2 15M27 28l2 15M14 43h20"/><path d="M36 28v15M41 28v15M36 33h5M36 38h5M24 28v-5"/>',
+  // a sailing ship over the clouds
+  sail: '<path d="M9 27h30l-5 8H15z"/><path d="M24 27V6M24 8l11 13H24M22 12l-9 10h9"/><path d="M5 41a4 4 0 0 1 7-2a5 5 0 0 1 9 0M27 41a5 5 0 0 1 9 0a4 4 0 0 1 7 1"/>',
+  // two bursts of fireworks
+  firework: '<path d="M19 6v6M19 24v6M7 18h6M25 18h6M10.500 9.500l4 4M23.500 22.500l4 4M27.500 9.500l-4 4M14.500 22.500l-4 4"/><path d="M37 24v4M37 34v4M30 31h4M40 31h4"/><path d="M19 34v9M37 41v3"/>',
+  // a parade float: flags, a star and wheels
+  parade: '<path d="M6 34V24h12l4-8h20v18z"/><path d="M32 20l1.500 3.200 3.500.4-2.600 2.400.7 3.500-3.100-1.700-3.100 1.700.7-3.500-2.600-2.400 3.500-.4z"/><circle cx="14" cy="38" r="4"/><circle cx="34" cy="38" r="4"/><path d="M12 24V8l7 3-7 3M27 16V6l6 2.500-6 2.500"/>',
   // a carousel: scalloped canopy, poles, two seats, the platform
   carousel: '<path d="M24 4v3M24 7 6 17h36z"/><path d="M6 17v2a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0v-2"/><path d="M24 23v16M13 23v16M35 23v16"/><path d="M8.500 29q4.500 4 9 0M30.500 32q4.500 4 9 0"/><path d="M5 39h38M9 43h30"/>',
   // a little coaster car on a stretched spring, over low humps

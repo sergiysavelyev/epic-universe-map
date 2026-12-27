@@ -58,3 +58,11 @@ for (const park of fs.readdirSync(new URL('../parks/', import.meta.url), { withF
     for (const m of read('movers.json').movers || []) assert.ok(m.ride === null || ids.has(m.ride), m.id);   // null: no ride of its own, follows the park's hours
   });
 }
+
+test('the ride between two stops along a line, both ways and the short way round a loop', () => {
+  const line = [[0, 0], [50, 0], [100, 0], [150, 0]], p = M.between(line, false, [20, 3], [120, -2]);
+  assert.deepEqual(p[0], [20, 0]); assert.deepEqual(p[p.length - 1], [120, 0]);
+  assert.deepEqual(M.between(line, false, [120, -2], [20, 3]), p.slice().reverse());
+  const sq = [[0, 0], [100, 0], [100, 100], [0, 100]], q = M.between(sq, true, [0, 30], [30, 0]), len = q.slice(1).reduce((a, b, i) => a + Math.hypot(b[0] - q[i][0], b[1] - q[i][1]), 0);
+  assert.ok(len < 80, 'goes round the near corner: ' + len);
+});

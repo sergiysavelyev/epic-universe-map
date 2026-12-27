@@ -1578,9 +1578,10 @@ function buildRoute(){if(S.pre){if(routeKey!=='pre'){routeKey='pre';while(routeG
   /* your route turns in curves, not sharp corners (Sergiy 2026-12-20): each corner of the surveyed walkway line becomes a
      curve that stays within ~1.8 m of it (ARVIEW.smoothPath), so the line stays on the walkway */
   const rd=p=>ARVIEW.smoothPath(p,{dev:1.8,maxCut:10,step:1});
-  LEGS.forEach((L,i)=>{if(activeLeg(i)){const p=rd(mappedPart(legPath(i)));if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}else if(DONE[i+1]===undefined||!liveDay())routeG.add(ribbon(rd(L.path),w*0.4,0.09,RM.grey))});
-  if(S.custom){const p=rd(mappedPart(customPath()));if(p.length>1){routeG.add(ribbon(p,w+1.4,0.1,RM.case));routeG.add(ribbon(p,w,0.14,RM.red))}}
-  else if((S.step===0||S.all)&&!arrivedIn()&&parkPathCached().length>1){const pp=rd(parkPathCached());routeG.add(ribbon(pp,w+1.4,0.1,RM.case));routeG.add(ribbon(pp,w,0.14,RM.red))}}
+  const draw=q=>{for(const s of routeParts(q)){const p=rd(s.p);if(p.length<2)continue;for(const l of s.ride?dashes(p,w*4,w*3):[p]){if(l.length<2)continue;routeG.add(ribbon(l,w+1.4,0.1,RM.case));routeG.add(ribbon(l,w,0.14,RM.red))}}};
+  LEGS.forEach((L,i)=>{if(activeLeg(i))draw(mappedPart(legPath(i)));else if(DONE[i+1]===undefined||!liveDay())routeG.add(ribbon(rd(L.path),w*0.4,0.09,RM.grey))});
+  if(S.custom)draw(mappedPart(customPath()));
+  else if((S.step===0||S.all)&&!arrivedIn()&&parkPathCached().length>1)draw(parkPathCached())}
 
 /* ---------- parking lots, center walkway, saved car ---------- */
 const LEVELH=3.2;
@@ -2035,7 +2036,7 @@ function preview(on){on=!!on;if(on===S.pre)return;
   const lay=v=>{for(const k in PRELAY){S[k]=v[k];const b=document.getElementById(PRELAY[k]);if(b)b.setAttribute('aria-pressed',S[k])}};
   if(on){resetView();PRE.keep={cam:Object.assign({},cam),fitted,follow,paused:PAUSED,wantMe,lay:{food:S.food,shop:S.shop,wc:S.wc,stroll:S.stroll,all:S.all}};
     setFollow(false);PAUSED=0;wantMe=false;S.pre=true;
-    PRE.pins=(PACK.attractions||[]).filter(a=>(a.kind==='ride'||a.kind==='show')&&CIDX[a.id]!==undefined).map(a=>{const ci=CIDX[a.id];return {id:a.id,kind:a.kind,ic:a.icon||a.noun||a.kind,title:CSTEPS[ci].title,short:String(CSTEPS[ci].short).replace(/<[^>]*>/g,''),xy:CSTOPS[ci].xy}});
+    PRE.pins=(PACK.attractions||[]).filter(a=>(a.kind==='ride'||a.kind==='show')&&CIDX[a.id]!==undefined&&!(shutOn(a.id,TODAY())||{}).hide).map(a=>{const ci=CIDX[a.id];return {id:a.id,kind:a.kind,ic:a.icon||a.noun||a.kind,title:CSTEPS[ci].title,short:String(CSTEPS[ci].short).replace(/<[^>]*>/g,''),xy:CSTOPS[ci].xy}});
     lay(Object.assign({},PRE.keep.lay,{all:false}))}
   else{resetView();const K=PRE.keep;S.pre=false;PRE.sel='';PRE.pins=[];TW=null;lay(K.lay);const a=cam.a;Object.assign(cam,K.cam);if(headOn)cam.a=a;fitted=K.fitted;PAUSED=K.paused;wantMe=K.wantMe;setFollow(K.follow)}
   document.documentElement.classList.toggle('pre',on);document.getElementById('tilt').textContent=cam.t>0.05?'2D':'3D';comp();routeKey='';occKey='';
@@ -2148,7 +2149,9 @@ const GROUPKEY='parkGroup',groupNow=()=>{try{return JSON.parse(localStorage.getI
 function freshSetup(st,was){const g=groupNow(),o=g?PLANSETUP.groupFor(PACK,g):{riderIn:was?was.riderIn:null,needs:was&&was.needs?was.needs.slice():[]};
   return Object.assign({},st,{rides:PLANSETUP.heightPicks(PACK,st.rides,[],null,o.riderIn).rides,riderIn:o.riderIn,needs:o.needs})}
 {let saved=null;try{saved=JSON.parse(localStorage.getItem(SETUPKEY)||'null')}catch(e){}const r=PLANSETUP.normalize(PACK,saved);SETUP=r.fresh?freshSetup(r.setup,null):r.setup;SETUP_FRESH=r.fresh;if(!r.fresh&&!groupNow()&&(SETUP.riderIn!==null||SETUP.needs.length))saveGroup();setHours()/* the visitor's own early or evening hours count from the start, also with no signal */}
-const chosen=id=>{const ci=CIDX[id],c=ci>=BASEN?CSTOPS[ci]:null;if(c&&c.hop)return true;if(c&&c.ref)return SETUP.rides.includes(c.ref);if(c&&c.place)return true;return SETUP.rides.includes(id)};
+const chosen=id=>{const ci=CIDX[id],c=ci>=BASEN?CSTOPS[ci]:null;if(c&&c.hop)return true;if(c&&c.ref)return SETUP.rides.includes(c.ref)&&!shutOn(c.ref);if(c&&c.place)return true;return SETUP.rides.includes(id)&&!shutOn(id)};
+/* closed on the visit date for a reason known ahead: a refurbishment, a show out of season (pack closedDates). It stays picked, so it is back on a date it runs. */
+const shutOn=(id,date)=>PLANSETUP.shutOn(ATTR[id],date||VDAY.date);
 /* picks belong to one visit (Sergiy: removing or re-adding a visit must not carry another visit's plan).
    SETUPKEY holds the open visit's picks, as before; every visit's own copy sits under SETUPKEY+':'+date. */
 const visitSetupKey=d=>SETUPKEY+':'+d;
@@ -2180,7 +2183,7 @@ function restoreDay(date,snap){if(!snap||!PLANSETUP.isDate(date))return;try{if(s
   if(date===VDAY.date){loadVisitSetup(date);loadCar(date);DONEID=loadDone(date);syncDone();PLANINFO.next=undefined;replan();render()}}
 function applyArrival(){HOPS0.a=hopKey();const hi=hopIn(),m=PLANSETUP.arrivalMode(PACK,hi?hi.opt.to:SETUP.arrival);ARR=m;
   Object.assign(CSTEPS[0],START0.step,{title:m.title,short:m.short,desc:m.desc,meta:m.meta,cue:m.cue,walk:m.walk});
-  if((m.fromLot||m.from)&&/\{m\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=Math.max(1,Math.ceil(r.m/65));CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',udist(r.m)).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\}( m)?/,'Walk')}
+  if((m.fromLot||m.from)&&/\{m\}/.test(m.meta)){const af=arrFrom();if(af){const r=walkRoute(af,(m.xy||START0.stop.xy));const mn=routeMin(r);CSTEPS[0].walk=mn;CSTEPS[0].meta=m.meta.replace('{m}',udist(r.m)).replace('{min}',mn)}else CSTEPS[0].meta=m.meta.replace(/Walk ~\{min\} min, about \{m\}( m)?/,'Walk')}
   if(m.xy){CSTOPS[0]=Object.assign({},START0.stop,{xy:m.xy.slice()});const r=walkRoute(m.xy,CSTOPS[1].xy);CLEGS[0]={path:r.path,m:r.m}}
   else{CSTOPS[0]=START0.stop;CLEGS[0]=START0.leg}
   WM=null;applyOrder.c={};_pp=null;routeKey='';occKey=''}
@@ -2299,7 +2302,7 @@ function passLeft(id){const ci=CIDX[id],x=ci===undefined||LIVE.off?null:LIVE.map
 function suggestPasses(st,todo){PLANINFO.book=null;if(!PASSED||!(passOf().on||[]).length)return;const mid=Math.max(PLANINFO.start||0,HOURS.regOpen+150),L=PACK.lineSkip.lineMin||10,cr=crowdLevel(),list=[],from={};
   for(const ci of todo){const c=CSTOPS[ci],s=st[ci];if(c.ref||c.place||s.ps||!PARKPASS.covers(PACK,passOf(),c.id)||(ATTR[c.id]||{}).kind!=='ride')continue;const lf=liveDay()?passLeft(c.id):null;if(lf&&!lf.on)continue;if(lf)from[c.id]=lf.at;
     list.push({id:c.id,save:Math.round(PLANNER.waitAt({typ:s.typ},mid,cr,CURVE)-L)})}
-  const g=PARKPASS.suggest(PACK,passOf(),list,todo.filter(ci=>st[ci].ps).map(ci=>CSTOPS[ci].id));PLANINFO.book={now:g.now,later:g.later};
+  const g=PARKPASS.suggest(PARKPASS.onDate(PACK,VDAY.date),passOf(),list,todo.filter(ci=>st[ci].ps).map(ci=>CSTOPS[ci].id));PLANINFO.book={now:g.now,later:g.later};
   for(const id of g.now){const s=st[CIDX[id]],p=PARKPASS.covers(PACK,passOf(),id);s.ps={product:p,kind:'open',line:L};passLine(s,L);if(from[id]!==undefined){s.availFrom=Math.max(s.availFrom||0,from[id]);s.notEarly=true}}}
 // a stop done in the pass line: no regular wait, and never before the park's regular opening (passes don't work in early entry)
 function passLine(s,line){s.base=null;s.fc=null;s.pace=null;s.typ=0;s.dur+=line;s.sr=undefined;if(HOURS.regOpen>HOURS.open)s.availFrom=Math.max(s.availFrom||0,HOURS.regOpen),s.notEarly=true}
@@ -2721,7 +2724,7 @@ if(PA){try{
   document.addEventListener('visibilitychange',()=>{if(document.hidden)return;alertsTake();alertsSync(true);
     if(PENDNUDGE){const n=PENDNUDGE;PENDNUDGE=null;if(Date.now()-n.t<15*60000)setTimeout(()=>{if(n.home&&homeUp()&&window.HOME&&HOME.say)HOME.say(n.home,'',null,12000);else nudge(n.html,n.btn||'OK',n.fn)},600)}});
   setTimeout(()=>{alertsTake();alertsSync(true);PA.takeOpen&&PA.takeOpen().then(r=>{if(r&&r.id!==undefined)openFromCard(r.id)}).catch(()=>{})},2500)}catch(e){}}
-function liveIn(list,t,stale){const m={};for(const x of list||[])m[norm(x.name)]=x;for(const a of PACK.attractions){const ci=CIDX[a.id],x=a.liveName&&m[norm(a.liveName)];if(x&&ci!==undefined)m[norm(CSTEPS[ci].title)]=x}const ch=stale?{down:[],closed:[],up:[]}:statusChanges(LIVE.map,m),news=ch.down.length+ch.closed.length+ch.up.length>0;
+function liveIn(list,t,stale){const m={};for(const x of list||[])m[norm(x.name)]=x;for(const a of PACK.attractions){const ci=CIDX[a.id],x=[].concat(a.liveName||[]).map(n=>m[norm(n)]).filter(Boolean).sort((p,q)=>(p.status==='OPERATING'?0:1)-(q.status==='OPERATING'?0:1))[0];if(x&&ci!==undefined)m[norm(CSTEPS[ci].title)]=x}const ch=stale?{down:[],closed:[],up:[]}:statusChanges(LIVE.map,m),news=ch.down.length+ch.closed.length+ch.up.length>0;
   const nx0=nextUndone(),prevNext=nx0>0?STOPS[nx0].id:null;LIVE.map=m;LIVE.t=t;LIVE.err='';LIVE.off=!!stale;
   if(!stale&&liveDay()){const tm=nowMin();for(const a of PACK.attractions){if(a.kind!=='ride')continue;const ci=CIDX[a.id];if(ci===undefined)continue;const x=LIVE.map[norm(CSTEPS[ci].title)];const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')LHIST=PARKLIVE.track(LHIST,a.id,tm,w)}}
   replan(news?'news':'live');render();req();if(news)statusTell(ch,prevNext);
@@ -2763,7 +2766,9 @@ async function pullWeather(){if(!PACK.weather||PACK.weather.provider!=='nws')ret
     replan();render()}catch(e){WX.err='Weather forecast unavailable.'}}
 
 /* ---------- walking router on the mapped walkways ---------- */
-let GR=null;
+let GR=null;const RIDEPT=new Set();   // the points of a ride's line, to draw it dashed
+// minutes for a route: walking at 65 m a minute, plus the rides on the way
+const routeMin=r=>Math.max(1,Math.ceil((r.m||0)/65)+(r.ride||0));
 function buildGraph(){const nodes=[],adj=[],key=new Map();
   const nid=(x,y)=>{const k=Math.round(x*2)+','+Math.round(y*2);let i=key.get(k);if(i===undefined){i=nodes.length;key.set(k,i);nodes.push([x,y]);adj.push([])}return i};
   const edge=(a,b,f)=>{if(a===b)return;const d=Math.hypot(nodes[a][0]-nodes[b][0],nodes[a][1]-nodes[b][1])*(f||1);adj[a].push([b,d]);adj[b].push([a,d])};
@@ -2777,6 +2782,11 @@ function buildGraph(){const nodes=[],adj=[],key=new Map();
   for(const cw of PACK.closedWalks||[]){const [ax,ay]=cw.a,[bx,by]=cw.b,w=cw.width||3,f=cw.factor||8,L2=(bx-ax)**2+(by-ay)**2||1;
     const near=p=>{const t=Math.max(0,Math.min(1,((p[0]-ax)*(bx-ax)+(p[1]-ay)*(by-ay))/L2));return Math.hypot(p[0]-ax-t*(bx-ax),p[1]-ay-t*(by-ay))<=w};
     const on=nodes.map(near);adj.forEach((es,i)=>{if(!on[i])return;for(const e of es)if(on[e[0]])e[1]*=f})}
+  /* pack transit: rides that are part of a walk, such as the ferry or the monorail between far parking and the gate. Each runs
+     between two stops along the line of one of the pack's vehicles and costs its usual minutes (with the wait), not its length. */
+  for(const t of PACK.transit||[]){const mv=(PACK.movers||[]).find(m=>m.id===t.mover);if(!mv)continue;const near=q=>{let b=0,bd=1e18;for(let i=0;i<nodes.length;i++){const d=(nodes[i][0]-q[0])**2+(nodes[i][1]-q[1])**2;if(d<bd){bd=d;b=i}}return b};
+    const a=near(t.a),b=near(t.b),p=PARKMOVERS.between(mv.line,mv.loop,t.a,t.b),c=t.min*65;if(a===b)continue;for(const q of p)RIDEPT.add(q.join(','));
+    adj[a].push([b,c,{t,p}]);adj[b].push([a,c,{t,p:p.slice().reverse()}])}
   // which walkways join up: a walk never starts on a piece that leads nowhere (a corridor inside a garage)
   const comp=new Int32Array(nodes.length).fill(-1);for(let i=0,c=0;i<nodes.length;i++){if(comp[i]>=0)continue;comp[i]=c;const st=[i];while(st.length)for(const [v] of adj[st.pop()])if(comp[v]<0){comp[v]=c;st.push(v)}c++}
   GR={nodes,adj,comp}}
@@ -2801,15 +2811,19 @@ function mappedPart(p){if(p.length<3)return p;const t=TAILS.get(tailK(p[p.length
 function tailMarks(){for(const p of activePaths()){if(p.length<2||mappedPart(p).length===p.length)continue;const a=P(p[p.length-2][0],p[p.length-2][1],0.2),b=P(p[p.length-1][0],p[p.length-1][1],0.2);if(a[0]===-9999||b[0]===-9999)continue;
   ctx.save();ctx.lineCap='round';ctx.setLineDash([2,9]);ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.strokeStyle=routeHex();ctx.lineWidth=4.5;ctx.stroke();ctx.restore()}}
 function nearestNode(x,y,c){let b=0,bd=1e18;const n=GR.nodes;for(let i=0;i<n.length;i++){if(c!==undefined&&GR.comp[i]!==c)continue;const d=(n[i][0]-x)**2+(n[i][1]-y)**2;if(d<bd){bd=d;b=i}}return b}
-function walkRoute(a,b){if(!GR)buildGraph();const N=GR.nodes.length;let s=nearestNode(a[0],a[1]),t=nearestNode(b[0],b[1]);if(GR.comp[s]!==GR.comp[t]){const n=[0,0];for(const c of GR.comp){if(c===GR.comp[s])n[0]++;if(c===GR.comp[t])n[1]++}if(n[0]<n[1])s=nearestNode(a[0],a[1],GR.comp[t]);else t=nearestNode(b[0],b[1],GR.comp[s])}const D=new Float64Array(N).fill(Infinity),pv=new Int32Array(N).fill(-1);D[s]=0;
+function walkRoute(a,b){if(!GR)buildGraph();const N=GR.nodes.length;let s=nearestNode(a[0],a[1]),t=nearestNode(b[0],b[1]);if(GR.comp[s]!==GR.comp[t]){const n=[0,0];for(const c of GR.comp){if(c===GR.comp[s])n[0]++;if(c===GR.comp[t])n[1]++}if(n[0]<n[1])s=nearestNode(a[0],a[1],GR.comp[t]);else t=nearestNode(b[0],b[1],GR.comp[s])}const D=new Float64Array(N).fill(Infinity),pv=new Int32Array(N).fill(-1),on=new Map();D[s]=0;
   // off the walkways: any walkway point within 60 m with a clear line to the place may end the mapped part
   let cand=null,best=Infinity,bt=-1;const nb=GR.nodes[t];if(Math.hypot(nb[0]-b[0],nb[1]-b[1])>8){cand=new Map();GR.nodes.forEach((q,i)=>{const d=Math.hypot(q[0]-b[0],q[1]-b[1]);if(d<=60&&clearLine(q,b))cand.set(i,d)});if(!cand.size)cand=null}
   const H=[[0,s]];const push=v=>{H.push(v);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};
   const pop=()=>{const top=H[0],last=H.pop();if(H.length){H[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<H.length&&H[l][0]<H[m][0])m=l;if(r<H.length&&H[r][0]<H[m][0])m=r;if(m===i)break;[H[m],H[i]]=[H[i],H[m]];i=m}}return top};
-  while(H.length){const [d,u]=pop();if(d>D[u])continue;if(cand){if(d>=best)break;const h=cand.get(u);if(h!==undefined&&d+h<best){best=d+h;bt=u}}else if(u===t)break;for(const [v,w] of GR.adj[u]){if(d+w<D[v]){D[v]=d+w;pv[v]=u;push([d+w,v])}}}
+  while(H.length){const [d,u]=pop();if(d>D[u])continue;if(cand){if(d>=best)break;const h=cand.get(u);if(h!==undefined&&d+h<best){best=d+h;bt=u}}else if(u===t)break;for(const [v,w,rd] of GR.adj[u]){if(d+w<D[v]){D[v]=d+w;pv[v]=u;if(rd)on.set(v,rd);else on.delete(v);push([d+w,v])}}}
   if(cand&&bt>=0)t=bt;const tn=GR.nodes[t];if(Math.hypot(tn[0]-b[0],tn[1]-b[1])>6)TAILS.set(tailK(b),tn);else TAILS.delete(tailK(b));
-  let pts=[];if(isFinite(D[t])){let c=t;while(c!==-1){pts.push(GR.nodes[c]);c=pv[c]}pts.reverse()}
-  const path=[a,...pts,b];let m=0;for(let i=1;i<path.length;i++)m+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);return {path,m:Math.round(m),ok:isFinite(D[t])}}
+  let pts=[],ride=0,skip=0,by=[];if(isFinite(D[t])){let c=t;while(c!==-1){pts.push(GR.nodes[c]);const r=on.get(c);if(r){for(let i=r.p.length-1;i>=0;i--)pts.push(r.p[i]);ride+=r.t.min;by.unshift(r.t);skip+=pathLen([GR.nodes[pv[c]],...r.p,GR.nodes[c]])}c=pv[c]}pts.reverse()}
+  // m = metres on foot; ride = minutes on a ferry or monorail along the way (by = which), 0 for a walk
+  const path=[a,...pts,b];let m=0;for(let i=1;i<path.length;i++)m+=Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]);return {path,m:Math.max(0,Math.round(m-skip)),ride,by,ok:isFinite(D[t])}}
+// a route in parts: { p, ride } with ride = true for the stretch on a ferry or monorail, which is drawn dashed
+function routeParts(p){if(!RIDEPT.size)return [{p,ride:false}];const on=q=>RIDEPT.has(q.join(',')),out=[];for(let i=1;i<p.length;i++){const r=on(p[i-1])&&on(p[i])||(i===1&&on(p[1])&&Math.hypot(p[1][0]-p[0][0],p[1][1]-p[0][1])>12),l=out[out.length-1];if(l&&l.ride===r)l.p.push(p[i]);else out.push({p:[p[i-1],p[i]],ride:r})}return out}
+function dashes(p,on,off){const out=[];let cur=[p[0]],left=on,ink=true;for(let i=1;i<p.length;i++){let [x,y]=p[i-1],d=Math.hypot(p[i][0]-x,p[i][1]-y);while(d>left){const k=left/d;x+=(p[i][0]-x)*k;y+=(p[i][1]-y)*k;d-=left;if(ink){cur.push([x,y]);out.push(cur)}ink=!ink;cur=[[x,y]];left=ink?on:off}left-=d;if(ink)cur.push(p[i])}if(ink&&cur.length>1)out.push(cur);return out}
 
 /* ---------- Find: search places and route to them ---------- */
 const DEST=[];{const seen=new Set();const add=(n,k,xy,step)=>{const key=n+'|'+Math.round(xy[0]/15)+Math.round(xy[1]/15);if(!n||seen.has(key))return;seen.add(key);DEST.push({n,k,xy,step})};
@@ -2837,7 +2851,7 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
 const FIND={pick:false};
 const IPLUS='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',ICHECK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function showFind(){const o=origin();document.getElementById('ffrom').innerHTML=IWALK+' From '+esc(o.label);
-  const q=norm(fq.value);let list=DEST.map(d=>({d,dist:Math.hypot(d.xy[0]-o.xy[0],d.xy[1]-o.xy[1])}));
+  const q=norm(fq.value);let list=DEST.filter(d=>!(d.sid&&(shutOn(d.sid)||{}).hide)).map(d=>({d,dist:Math.hypot(d.xy[0]-o.xy[0],d.xy[1]-o.xy[1])}));
   if(q){list=list.filter(x=>norm(x.d.n+' '+x.d.k).includes(q))}
   const rest=list.filter(x=>x.d.k==='Restroom').sort((a,b)=>a.dist-b.dist);list=list.filter(x=>x.d.k!=='Restroom');
   list.sort((a,b)=>(q?0:(a.d.k==='Ride'||a.d.k==='Show'?-1e6:0)-(b.d.k==='Ride'||b.d.k==='Show'?-1e6:0))+a.dist-b.dist);
@@ -2879,7 +2893,7 @@ function goThere(d){const ak=addKind(d);pop.style.display='none';
   const j=STOPS.findIndex(s=>s.id===id);if(j>0){pick(j);focus(j);const lk=lockedAhead(j);say(lk?`${d.n} comes after ${lk}, which you locked, around ${STEPS[j].time}.`:`${d.n} is next, around ${STEPS[j].time}. Change it under My day.`);sayClear(6000)}}
 // the name of a locked stop still to do before stop j (it holds its place, so j can't be next), or ''
 function lockedAhead(j){for(let i=1;i<j;i++)if(DONE[i]===undefined&&PLANSETUP.isLocked(SETUP.locks,STOPS[i].id))return String(STEPS[i].short).replace(/<[^>]*>/g,'');return ''}
-function openPlacePop(t){const d=destFor(t);if(!d)return false;if(S.pre)return prePop(d);const o=origin(),r=walkRoute(o.xy,d.xy),mn=Math.max(1,Math.ceil(r.m/65)),ln=landAt(d.xy[0],d.xy[1]);
+function openPlacePop(t){const d=destFor(t);if(!d)return false;if(S.pre)return prePop(d);const o=origin(),r=walkRoute(o.xy,d.xy),mn=routeMin(r),ln=landAt(d.xy[0],d.xy[1]);
   document.getElementById('popB').innerHTML=`<h2>${esc(d.n)}</h2><div>${d.k!==d.n?`<span class="badge">${esc(d.k)}</span> `:''}${ln?esc(ln)+' · ':''}${IWALK} ${mn} min from ${esc(o.label)}</div>
    <div class="lk">${goingTo(d)?'<button class="go" type="button" id="popStop">Stop going there</button>':'<button class="go" type="button" id="popWalk">Go there</button>'}</div>`;
   info.classList.remove('open');toast.classList.remove('show');pop.style.display='block';
@@ -2897,9 +2911,9 @@ function stopGoing(d){const how=goingTo(d);pop.style.display='none';if(!how)retu
   if(how==='stop'){const undo=dropStopAt(i);try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}if(window.HOME&&HOME.redraw)HOME.redraw();const n=nextUndone();if(n>0){pick(n);focus(n)}
     if(undo){say(`Stopped going to ${d.n}. It's off your day.`);sayClear(6000)}return}
   if(GOFIRST===hereId())hereDrop();GOFIRST=null;PLANINFO.next=undefined;replan();render();const n=nextUndone();if(n>0){pick(n);focus(n)}say(`Stopped going to ${d.n} first. It keeps its planned spot in your day.`);sayClear(6000)}
-function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={id:Date.now(),name:d.n,dest:d,path:r.path,m:r.m,gps:o.gps,from:o.xy.slice(),ok:r.ok};
+function startCustom(d){const o=origin();const r=walkRoute(o.xy,d.xy);S.custom={id:Date.now(),name:d.n,dest:d,path:r.path,m:r.m,ride:r.ride,by:r.by,gps:o.gps,from:o.xy.slice(),ok:r.ok};
   findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.remove('open');pop.style.display='none';custText();custEl.style.display='flex';focus(S.step)}
-function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: walk ~${Math.max(1,Math.ceil(c.m/65))} min, ${udist(c.m)}${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}${c.path&&mappedPart(c.path).length<c.path.length?' · dashed part not mapped':''}`}
+function custText(){const c=S.custom;if(!c)return;const lv=c.dest.sid?liveText(liveC(CIDX[c.dest.sid])):null;document.getElementById('custT').textContent=`To ${c.name}: ${c.ride?`~${routeMin(c)} min with the ${esc(c.by[0].name).toLowerCase()}`:`walk ~${routeMin(c)} min`}, ${udist(c.m)}${c.ride?' on foot':''}${lv?' · '+lv.t:''}${c.ok?'':' (approximate)'}${c.path&&mappedPart(c.path).length<c.path.length?' · dashed part not mapped':''}`}
 document.getElementById('custX').onclick=()=>{S.custom=null;custEl.style.display='none';focus(S.step)};
 document.getElementById('lyFind').onclick=e=>{const on=findEl.style.display==='none';findEl.style.display=on?'flex':'none';e.currentTarget.setAttribute('aria-pressed',on);if(on){info.classList.remove('open');pop.style.display='none';closeLayers();fq.value='';showFind();setTimeout(()=>fq.focus(),50)}};
 document.getElementById('findX').onclick=()=>{findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false')};
@@ -3047,7 +3061,7 @@ function sayClear(ms){const k=SAYK;setTimeout(()=>{if(k===SAYK)say('')},ms)}
 /* walking time from where you are now (GPS on the mapped paths); without a fix the plan's walk from the previous stop shows */
 const GW={key:'',m:null};
 function gpsWalkM(i){if(i&&i===S.step&&hereKey())return 0;if(!S.gps||!i||!inPark(S.gps.x,S.gps.y)||!STOPS[i])return null;const key=i+':'+Math.round(S.gps.x/6)+':'+Math.round(S.gps.y/6);
-  if(GW.key!==key){GW.key=key;try{const r=walkRoute([S.gps.x,S.gps.y],STOPS[i].xy);GW.m=r&&Number.isFinite(r.m)?r.m:null}catch(e){GW.m=null}}return GW.m}
+  if(GW.key!==key){GW.key=key;try{const r=walkRoute([S.gps.x,S.gps.y],STOPS[i].xy);GW.m=r&&Number.isFinite(r.m)?r.m+(r.ride||0)*65:null}catch(e){GW.m=null}}return GW.m}
 function gwText(i,dn,after){const m=dn?null:gpsWalkM(i);if(m===null)return '';return `${after?' · ':''}${m<25?'you\'re here':'walk ~'+Math.max(1,Math.ceil(m/65))+' min from you'}`}
 function distText(){const g=info.querySelector('.gw');if(!g||S.pre)return;const i=S.step,t=gwText(i,DONE[i]!==undefined,!!STEPS[i].meta);if(g.textContent!==t)g.textContent=t}
 // INAPP: running inside the mobile app shell (Capacitor), not a browser tab.
@@ -3100,7 +3114,7 @@ function startWatch(auto){if(watch!==null||!('geolocation' in navigator))return;
     if(wantMe&&(wantMe==='auto'?inGrounds(x,y):inside)){wantMe=false;toMe()}else if(follow&&inside&&!TW&&!ptrs.size)camOn(x,y);else resumeFollow();
     // in the park with Security still open on the map: show your first stop (its walk starts where you are)
     if(S.step===0&&ARRPICK!==VDAY.date&&arrivedIn()){ARRPICK=VDAY.date;const n=nextUndone();if(n>0)pick(n)}
-    try{liveLeg()}catch(e){}distText();awake();if(S.custom&&inPark(x,y)&&(!S.custom.gps||Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25)){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,from:[x,y],id:Date.now(),ok:r.ok,gps:true});custText()}req()},
+    try{liveLeg()}catch(e){}distText();awake();if(S.custom&&inPark(x,y)&&(!S.custom.gps||Math.hypot(x-S.custom.from[0],y-S.custom.from[1])>25)){const r=walkRoute([x,y],S.custom.dest.xy);Object.assign(S.custom,{path:r.path,m:r.m,ride:r.ride,by:r.by,from:[x,y],id:Date.now(),ok:r.ok,gps:true});custText()}req()},
     err=>{if(quiet){if(err.code===1){watch!==null&&navigator.geolocation.clearWatch(watch);watch=null;wantMe=false;setFollow(false)}return}
       say(err.code===1?(INAPP?'Location is blocked. In Android Settings open Apps, then this app, then Permissions, then Location, then Allow.':'Location is blocked. In Chrome tap the lock icon by the address, then Permissions, then Location, then Allow.'):S.gps?'GPS signal is weak right now. The map shows your last position.':'Couldn\'t get a GPS fix yet. Step outside or wait a few seconds.');
       // a lost signal or a slow fix is temporary: keep watching. Only a blocked permission stops it.
@@ -3456,7 +3470,7 @@ function placeOpts(m){const D=DRAFT,f=D.food,p=m.place,Dn=PACK.dining;let h='';i
   return h?`<div class="fopts">${h}</div>`:''}
 function draftNewDay(){DRAFT.newDay=true;DRAFT.date=VDAY.date;{const p=allPicks(DRAFT.riderIn);DRAFT.rides=new Set(p.rides);DRAFT.hOff=p.off}DRAFT.food=PLANSETUP.defaultFood(PACK);DRAFT.fres=false;DRAFT.fat=null;DRAFT.arriveAt=null;DRAFT.adds=[];if(PASSED)DRAFT.pass=PARKPASS.normalize(PACK,{on:DRAFT.pass&&DRAFT.pass.on})}
 function draftDone(){return DRAFT&&(DRAFT.newDay||DRAFT.date!==VDAY.date)?(DRAFT.newDay&&DRAFT.date===VDAY.date?{}:loadDone(DRAFT.date)):DONEID}
-function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.attractions.filter(a=>done.has(a.id)||(DRAFT.rides.has(a.id)&&!PLANSETUP.unmet(PACK,a,DRAFT.needs))).map(a=>a.id)}
+function draftIds(){const done=new Set(Object.keys(draftDone()));return PACK.attractions.filter(a=>done.has(a.id)||(DRAFT.rides.has(a.id)&&!PLANSETUP.unmet(PACK,a,DRAFT.needs)&&!shutOn(a.id,DRAFT.date))).map(a=>a.id)}
 /* My day is a short hub of rows (iOS settings style); each row opens its own page inside the sheet.
    One way to do each thing: rides on Rides, the meal on Meal, any other place on Extra stops (search
    and "where in your day" stay inside the sheet, also when My day is opened from Home). */
@@ -3486,14 +3500,14 @@ const draftHrs=()=>{const h=hoursFor(DRAFT.date,DRAFT.extra);return {open:h.regO
 // a booking that no longer takes a slot: ridden, not in the day any more, or its window is over
 function passUsed(){const dn=draftDone(),ids=new Set(draftIds()),w=PACK.lineSkip.windowMin||60,now=DRAFT.date===TODAY()?nowMin():-1;return id=>dn[id]!==undefined||!ids.has(id)||now>((DRAFT.pass.at||{})[id]||0)+w+15}
 function passDone(){const dn=draftDone();return id=>dn[id]!==undefined}
-function passTime(id,min){const r=PARKPASS.book(PACK,DRAFT.pass,id,min,Object.assign({used:passUsed(),done:passDone()},draftHrs()));DRAFT.pass=r.pass;DRAFT.ptErr=r.why==='closed'?id:null}
+function passTime(id,min){const r=PARKPASS.book(PARKPASS.onDate(PACK,DRAFT.date),DRAFT.pass,id,min,Object.assign({used:passUsed(),done:passDone()},draftHrs()));DRAFT.pass=r.pass;DRAFT.ptErr=r.why==='closed'?id:null}
 function passHTML(){const D=DRAFT,L=PACK.lineSkip,H=draftHrs(),P=D.pass=PARKPASS.tidy(PACK,D.pass,H.open,H.close),used=passUsed(),wasUsed=passDone(),ids=draftIds(),dn=new Set(Object.keys(draftDone())),nm=id=>String((CSTEPS[CIDX[id]]||{}).short||(ATTR[id]||{}).name||id);let h='<div class="flist">';
   for(const p of L.products){const on=P.on.includes(p.id);h+=`<label class="sit swrow"><span class="snm"><b>${esc(p.name)}</b><span>${esc(p.hint||'')}${PARKPASS.soldOut(p,SCHED.list,D.date)?' · none left for this day':''}</span></span><input type="checkbox" class="sw" role="switch" data-pass="${esc(p.id)}"${on?' checked':''}></label>`}
   h+='</div>';const bk=L.products.filter(p=>p.kind==='booked'&&P.on.includes(p.id));
   if(bk.length){const sug={};if(D.date===VDAY.date&&!D.wiz)for(const x of bookList())sug[x.id]=x.t;const rows=[],left={};if(D.date===TODAY())for(const p of bk)for(const id of p.rides)left[id]=passLeft(id);
     for(const p of bk)for(const id of p.rides)if(ids.includes(id)&&!dn.has(id))rows.push(id);
     h+=`<div class="sgh">Return times you booked</div><div class="flist">`;
-    for(const id of rows){const v=P.at[id],sl=PARKPASS.slots(PACK,P,id,used,wasUsed),over=v!==undefined&&(sl.held>=sl.ahead||sl.group),lim=sl.group&&sl.held<sl.ahead?`${sl.group.max} ${esc(sl.group.name)} until you use one`:'',full=sl.full&&v===undefined,show=(ATTR[id]||{}).kind==='show';h+=`<div class="sit swrow prow${full?' off':''}"><label class="snm" for="pt-${esc(id)}"><b>${esc(nm(id))}</b><span${D.ptErr===id||over?' class="bad"':''}>${D.ptErr===id?`Park open ${hrange([H.open,H.close])}`:over?lim||`${esc(sl.product.name)} holds ${sl.ahead} at a time`:full?lim||'After you use one':v!==undefined?(show?`Show at ${fmt(v)}`:hrange([v,v+(L.windowMin||60)])):left[id]&&!left[id].on?'None left today':left[id]?`Next return ${fmt(left[id].at)}`:sug[id]!==undefined?`Look for ~${fmt(sug[id])}`:show?'Show time':'Not booked'}</span></label><input type="time" id="pt-${esc(id)}" data-pt="${esc(id)}"${full?' disabled':''} step="300" value="${v!==undefined?hhmm(v):''}">${v!==undefined?`<button type="button" class="srep" data-ptx="${esc(id)}" aria-label="Clear the return time for ${esc(nm(id))}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`:''}</div>`}
+    for(const id of rows){const v=P.at[id],sl=PARKPASS.slots(PARKPASS.onDate(PACK,D.date),P,id,used,wasUsed),over=v!==undefined&&(sl.held>=sl.ahead||sl.group),lim=sl.group&&sl.held<sl.ahead?`${sl.group.max} ${esc(sl.group.name)} until you use one`:'',full=sl.full&&v===undefined,show=(ATTR[id]||{}).kind==='show';h+=`<div class="sit swrow prow${full?' off':''}"><label class="snm" for="pt-${esc(id)}"><b>${esc(nm(id))}</b><span${D.ptErr===id||over?' class="bad"':''}>${D.ptErr===id?`Park open ${hrange([H.open,H.close])}`:over?lim||`${esc(sl.product.name)} holds ${sl.ahead} at a time`:full?lim||'After you use one':v!==undefined?(show?`Show at ${fmt(v)}`:hrange([v,v+(L.windowMin||60)])):left[id]&&!left[id].on?'None left today':left[id]?`Next return ${fmt(left[id].at)}`:sug[id]!==undefined?`Look for ~${fmt(sug[id])}`:show?'Show time':'Not booked'}</span></label><input type="time" id="pt-${esc(id)}" data-pt="${esc(id)}"${full?' disabled':''} step="300" value="${v!==undefined?hhmm(v):''}">${v!==undefined?`<button type="button" class="srep" data-ptx="${esc(id)}" aria-label="Clear the return time for ${esc(nm(id))}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`:''}</div>`}
     h+='</div>';if(!rows.length)h+='<p class="snote">None of your picks use this pass.</p>'}
   if(P.on.length){const b=PARKPASS.bookFrom(PACK,D.stay,D.date);h+=`<p class="snote">Book in the ${esc(L.app||'park app')} from ${esc(b.at)}, ${b.stay?`${b.days} days before you check in`:b.date?esc(PLANSETUP.dayLabel(b.date,TODAY())):''}. ${esc(L.rules||'')}</p>`}
   return h}
@@ -3563,13 +3577,14 @@ function ridesHTML(){const D=DRAFT,done=new Set(Object.keys(draftDone()));
   let h=`<div class="chips" role="group" aria-label="Quick picks">${(PACK.presets||[]).map(p=>`<button type="button" data-preset="${p.id}" aria-pressed="${preset===p.id}">${esc(p.label)}</button>`).join('')}</div>`;
   h+=`<span class="slab" id="hLab">Shortest rider in your group</span><div class="chips" role="group" aria-labelledby="hLab">${(PACK.riderHeights||[]).map((r,k)=>`<button type="button" data-h="${k}" aria-pressed="${r.in===D.riderIn}">${esc(r.label)}</button>`).join('')}</div>`;
   if((PACK.needs||[]).length)h+=`<span class="slab" id="nLab">Access needs</span><div class="chips" role="group" aria-labelledby="nLab">${PACK.needs.map(n=>`<button type="button" data-need="${esc(n.id)}" aria-pressed="${D.needs.includes(n.id)}">${esc(n.label)}</button>`).join('')}</div>`;
-  for(const g of PACK.lands||[]){const items=PACK.attractions.filter(a=>a.land===g.id&&a.kind!=='meal');if(!items.length)continue;h+=`<div class="sgh">${esc(g.name)}</div>`;
-    for(const a of items){const dn=done.has(a.id),tall=PLANSETUP.fits(a,D.riderIn),nd=PLANSETUP.unmet(PACK,a,D.needs),fit=!nd,on=dn||(fit&&D.rides.has(a.id));const bits=[];
+  for(const g of PACK.lands||[]){const items=PACK.attractions.filter(a=>a.land===g.id&&a.kind!=='meal'&&(done.has(a.id)||!(shutOn(a.id,D.date)||{}).hide));if(!items.length)continue;h+=`<div class="sgh">${esc(g.name)}</div>`;
+    for(const a of items){const dn=done.has(a.id),tall=PLANSETUP.fits(a,D.riderIn),nd=PLANSETUP.unmet(PACK,a,D.needs),sh=dn?null:shutOn(a.id,D.date),fit=!nd&&!sh,on=dn||(fit&&D.rides.has(a.id));const bits=[];
       if(a.kind==='show')bits.push('Show, about '+(a.showMin||25)+' min');else if(a.noun){bits.push(a.noun[0].toUpperCase()+a.noun.slice(1)+(a.noun==='meet'?' and greet':', about '+a.rideMin+' min'));if(a.note)bits.push(a.note)}else{bits.push(a.minHeightIn?a.minHeightIn+' in minimum':'Any height');if(INTENS[a.intensity])bits.push(INTENS[a.intensity]);if(a.note)bits.push(a.note)}
       const unc=(PACK.needs||[]).find(x=>D.needs.includes(x.id)&&x.unclear&&(a.flags||[]).includes(x.unclear));if(unc&&fit)bits.push(unc.unclearNote);
       // too tall for the shortest rider only suggests: the rest of the group can still ride (Sergiy 2026-12-22)
       if(on&&!dn&&!tall)bits.push('Shortest rider waits');
-      const why=dn?'Done':nd?'Not for your group':!tall&&!on?'Too short':'',n=PLANSETUP.rideTimes(D.adds,a.id),rc=PLANSETUP.rideCap(draftDone(),a.id),
+      if(sh){bits.length=0;bits.push(sh.note||'Closed '+(sh.to?`until ${PLANSETUP.dayLabel(addDays(sh.to,1),TODAY())}`:'for now'))}
+      const why=dn?'Done':sh?'Closed':nd?'Not for your group':!tall&&!on?'Too short':'',n=PLANSETUP.rideTimes(D.adds,a.id),rc=PLANSETUP.rideCap(draftDone(),a.id),
         left=n-(dn?1:0)-[...done].filter(x=>x.startsWith('again:'+a.id+':')).length;
       const rep=a.kind==='ride'&&on?`<button type="button" class="srep${n>1?' on':''}" data-rep="${a.id}" aria-label="${n>1?`Planned ${n} times`:'Planned once'}. Tap to ride it ${n>=rc.cap?(rc.low>1?rc.low+' times, as done so far':'once'):'once more'}">${IREP}${n>1?`<b>${n}×</b>`:''}</button>`:'';
       const srOk=a.kind==='ride'&&on&&left>0&&a.singleRider&&PACK.singleRider&&(D.mode==='standby'||n>1),sro=srOk&&D.sr.has(a.id);
@@ -3865,6 +3880,7 @@ function addTo(d,adds,rides,riderIn,after){const k=addKind(d);if(!k)return {no:t
     if(adds.length>=20)return {no:true,msg:'Your day is full of extra stops. Remove one under My day first.'};return {adds:PLANSETUP.addStop(adds,s),rides,id:s.id,msg:`Added ${d.n} to your day.`}}
   const a=ATTR[d.sid],wait=PLANSETUP.fits(a,riderIn)?'':` It needs ${a.minHeightIn} in, so your shortest rider waits.`;
   {const nd=PLANSETUP.unmet(PACK,a,SETUP.needs);if(nd)return {no:true,msg:`${a.name} doesn't suit "${nd.label}", so it isn't added. Change access needs under My day.`}}
+  {const sh=shutOn(a.id);if(sh)return {no:true,msg:`${a.name} is closed on this day.${sh.note?' '+sh.note+'.':''}`}}
   if(!rides.includes(a.id))return {adds,rides:rides.concat(a.id),id:a.id,msg:`Added ${a.name} to your day.${wait}`,free:!!after};
   if(a.kind!=='ride')return {no:true,msg:`${a.name} is already in your day.`};
   const n=PLANSETUP.rideTimes(adds,a.id);if(n>=PLANSETUP.rideCap(DONEID,a.id).cap)return {no:true,msg:`${a.name} is already planned ${n} times.`};
@@ -4021,6 +4037,7 @@ const GLYPH={
   clapper:(f)=>`<path d="M9 21h30v17.500a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="${f}"/><g transform="rotate(-13 9 21)"><path d="M9 12.500h30V21H9z" fill="#fff"/><path d="M13 12.500h5.500L23 21h-5.500zM24 12.500h5.500L34 21h-5.500z" fill="${f}"/></g><path d="M21 26l8.500 5-8.500 5z" fill="#fff" opacity=".9"/><circle cx="37.500" cy="8" r="1.300" fill="#fff" opacity=".8"/>`,
   globe:(f)=>`<circle cx="24" cy="22" r="14" fill="${f}" opacity=".28"/><circle cx="24" cy="22" r="14" fill="none" stroke="${f}" stroke-width="2.4"/><path d="M24 8v28M10 22h28M12.600 14h22.800M12.600 30h22.800" stroke="${f}" stroke-width="1.6"/><ellipse cx="24" cy="22" rx="7" ry="14" fill="none" stroke="${f}" stroke-width="1.6"/><path d="M14 41h20" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/><path d="M39.500 4.500l1.200 3 3 1.200-3 1.200-1.200 3-1.200-3-3-1.200 3-1.200z" fill="#fff"/>`,
   filmcamera:(f)=>`<path d="M20 33l-6 9M22 33l6 9" stroke="${f}" stroke-width="2.4" stroke-linecap="round" opacity=".7"/><circle cx="15.500" cy="13" r="6.500" fill="#fff"/><circle cx="28" cy="14.500" r="5" fill="#fff"/><g fill="${f}"><circle cx="15.500" cy="13" r="2"/><circle cx="28" cy="14.500" r="1.500"/></g><rect x="9" y="20" width="24" height="14" rx="2.500" fill="${f}"/><path d="M34.500 25l7-4v12l-7-4z" fill="${f}"/>`,
+  castle:(f)=>`<path d="M9 41V25h7v-8h16v8h7v16z" fill="${f}"/><path d="M7 25l5.500-10L18 25zM30 25l5.500-10L41 25zM15 17l9-13 9 13z" fill="#fff"/><path d="M20 41v-7a4 4 0 0 1 8 0v7z" fill="#1c2550" opacity=".55"/><path d="M22.300 26v-3a1.700 1.700 0 0 1 3.400 0v3z" fill="#1c2550" opacity=".5"/><path d="M39 6l1 2.600 2.600 1-2.600 1-1 2.600-1-2.600-2.600-1 2.600-1z" fill="#fff"/>`,
   orbit:(f)=>`<g transform="rotate(-22 24 25)"><path d="M7.5 25a16.5 5.6 0 0 1 33 0" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><circle cx="24" cy="25" r="9.6" fill="${f}"/><circle cx="21" cy="21.6" r="3.2" fill="#fff" opacity=".35"/><path d="M7.5 25a16.5 5.6 0 0 0 33 0" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round"/></g><path d="M36.5 7.5l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#fff" opacity=".8"/>`,
   wheel:(f)=>`<circle cx="24" cy="21" r="12" fill="none" stroke="${f}" stroke-width="2.4"/><g stroke="${f}" stroke-width="1.6">${[0,45,90,135].map(a=>{const c=(12*Math.cos(a*Math.PI/180)).toFixed(1),s=(12*Math.sin(a*Math.PI/180)).toFixed(1);return `<path d="M24 21l${c} ${s}M24 21l${-c} ${-s}"/>`}).join('')}</g><path d="M24 21l-7 17M24 21l7 17" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="21" r="2.6" fill="${f}"/>`,
   coaster:(f)=>`<path d="M6 36c5 0 6-22 12-22s5 22 10 22 6-14 9-14 4 14 5 14" fill="none" stroke="${f}" stroke-width="2.8" stroke-linecap="round"/><path d="M6 39h36" stroke="${f}" stroke-width="2" opacity=".6"/><path d="M18 16v20M28 30v6M37 24v12" stroke="${f}" stroke-width="1.4" opacity=".6"/>`};

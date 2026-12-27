@@ -116,3 +116,10 @@ test('groups in the suggested bookings', () => {
   assert.deepEqual(L.suggest(pk, { on: ['multi'], at: { b: 600 } }, l).now, ['c', 'd']);
   assert.deepEqual(L.suggest(pk, { on: ['multi'], at: { a: 600 } }, l.slice(1)).now, ['b', 'c', 'd']);   // a was used: the rule is over
 });
+
+test('a pass group that only counts on some dates', () => {
+  const pk = { lineSkip: { products: [{ id: 'multi', kind: 'booked', ahead: 3, groups: [{ name: 'top ride', max: 1, rides: ['a', 'b'] }, { name: 'top ride', max: 1, rides: ['a', 'b', 'c'], until: '2027-01-10' }], rides: ['a', 'b', 'c', 'd'] }] } };
+  const n = d => L.onDate(pk, d).lineSkip.products[0].groups.length;
+  assert.equal(n('2027-01-10'), 2); assert.equal(n('2027-01-11'), 1);
+  const plain = { lineSkip: { products: [{ id: 'm', groups: [{ rides: ['a'] }] }] } }; assert.equal(L.onDate(plain, '2027-01-01'), plain, 'nothing dated: the pack as it is');
+});

@@ -494,3 +494,9 @@ test('hours in several parts: the part that counts now', () => {
   assert.deepEqual(P.runs(a, null, 800), e); assert.deepEqual(P.runs(a, null, 1300), e, 'over for today');
   assert.equal(P.openPart([], 600), null);
 });
+
+test('an attraction that is closed on known dates', () => {
+  const a = { id: 'x', closedDates: [{ from: '2027-01-05', to: '2027-01-07', note: 'Refurbishment' }, { from: '2027-03-01' }] };
+  assert.equal(P.shutOn(a, '2027-01-04'), null); assert.equal(P.shutOn(a, '2027-01-05').note, 'Refurbishment'); assert.equal(P.shutOn(a, '2027-01-07').to, '2027-01-07');
+  assert.equal(P.shutOn(a, '2027-01-08'), null); assert.ok(P.shutOn(a, '2027-06-01'), 'no end known'); assert.equal(P.shutOn({ id: 'y' }, '2027-01-05'), null); assert.equal(P.shutOn(undefined, '2027-01-05'), null);
+});

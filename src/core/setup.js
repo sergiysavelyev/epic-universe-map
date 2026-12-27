@@ -527,6 +527,11 @@ const PLANSETUP = (function () {
   // Is this attraction open during these extra hours (one entry of extrasFor)?
   function inExtra(x, a) { return (!x.lands || x.lands.includes(a.land)) && (!x.rides || x.rides.includes(a.id)); }
 
+  /* Known closures and shows that only run for a season: a.closedDates = [{ from?, to?, note?, hide? }] (dates YYYY-MM-DD, both
+   * included; without `to` it has no known end). The one that covers this date, or null. hide: true = leave it off the
+   * list of attractions on those dates (a holiday parade in spring), instead of listing it as closed. */
+  function shutOn(a, date) { return ((a && a.closedDates) || []).find(c => (!c.from || c.from <= date) && (!c.to || date <= c.to)) || null; }
+
   /* When an attraction runs, for one that doesn't run all day: a.hours = { from?, until? }, each "9:00 AM" or
    * "sunset+30" / "sunset-15". until = the last entry. sunset = that day's sunset (minute) or null.
    * A list of those when it runs in parts of the day (a film shown early and again in the evening).
@@ -660,7 +665,7 @@ const PLANSETUP = (function () {
     return { t0, live, late };
   }
 
-  return { VERSION, inExtra, runs, openPart, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { shutOn, VERSION, inExtra, runs, openPart, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, groupFor, groupNext, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

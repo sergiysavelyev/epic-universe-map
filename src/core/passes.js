@@ -5,7 +5,8 @@
  *   kind 'booked'   you pick a return window for each ride (windowMin long); `ahead` = how many can be booked at a time
  *   kind 'anytime'  one entry to each covered ride whenever you like
  *   alone           this pass replaces the others
- *   groups          [{ name, max, rides }]: no more than max picks from these rides until the first pass has been used
+ *   groups          [{ name, max, rides, from?, until? }]: no more than max picks from these rides until the first pass has
+ *                   been used; from / until = the visit dates (YYYY-MM-DD) it holds for, when the park changes its list
  * lineSkip.lineMin = minutes in the pass line (an estimate), windowMin = length of a return window.
  *
  * A visitor's passes are { on: [product ids], at: { attractionId: minute } }: at = the start of a booked return window
@@ -15,6 +16,13 @@ const PARKPASS = (function () {
   const products = pack => (pack && pack.lineSkip && Array.isArray(pack.lineSkip.products) && pack.lineSkip.products) || [];
   const has = pack => products(pack).length > 0;
   const okMin = v => Number.isFinite(v) && v >= 0 && v < 1440;
+
+  /* The pack as it stands on one visit date: only the groups that hold then. The pack itself when none is dated. */
+  function onDate(pack, date) {
+    const L = products(pack), dated = g => g.from || g.until; if (!L.some(p => (p.groups || []).some(dated))) return pack;
+    const on = g => !dated(g) || ((!g.from || g.from <= date) && (!g.until || date <= g.until));
+    return Object.assign({}, pack, { lineSkip: Object.assign({}, pack.lineSkip, { products: L.map(p => p.groups ? Object.assign({}, p, { groups: p.groups.filter(on) }) : p) }) });
+  }
 
   // the visitor's pass that covers this attraction, or null
   function covers(pack, pass, id) { return products(pack).find(p => pass && (pass.on || []).includes(p.id) && p.rides.includes(id)) || null; }
@@ -124,6 +132,6 @@ const PARKPASS = (function () {
     return { days, stay, at: L.bookAt || '', date: stay || isNaN(d) ? null : d.toISOString().slice(0, 10) };
   }
 
-  return { has, products, covers, normalize, toggle, setAt, slots, clock, book, tidy, state, suggest, windowFor, soldOut, bookFrom };
+  return { has, products, onDate, covers, normalize, toggle, setAt, slots, clock, book, tidy, state, suggest, windowFor, soldOut, bookFrom };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKPASS;

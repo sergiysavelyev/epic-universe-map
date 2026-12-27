@@ -86,7 +86,10 @@ SITE = unary_union([g for l, g in LAND if l.get('closed')] or [Polygon()])
 INSIDE = unary_union([g for l, g in LAND])
 CLIP = INSIDE.buffer(CFG.get('reach', 60)).intersection(geom(CFG['boundary']).buffer(15)) if CFG.get('clipToBoundary', True) else INSIDE.buffer(CFG.get('reach', 60))
 CLIP = unary_union([CLIP] + [box(*b) for b in CFG.get('boxes', [])])
-FARM = CLIP.buffer(CFG.get('nature', 0))
+FARM = NEARBY = CLIP.buffer(CFG.get('nature', 0))
+# osm.json scenery: areas around the park that only add ground, water, rails and buildings (a lake and the hotels on it),
+# never walks, shops or restrooms. Out there buildings under sceneryKeep and planting under sceneryGreen square metres are left out
+SCENE = unary_union([box(*b) for b in CFG.get('scenery', [])] or [Polygon()]); FARM = unary_union([FARM, SCENE])
 RN = CFG.get('rename', {})
 def name(t, o=''):
     if o in RN: return RN[o]
@@ -119,7 +122,9 @@ def keyhole(p):
 def fill(k, n, g, small=6, simp=0.35, ly=''):
     for p in polys(g):
         if p.area < small: continue
-        s = p.simplify(simp); s = s if s.geom_type == 'Polygon' and not s.is_empty else p
+        far = not SCENE.is_empty and not NEARBY.intersects(p)
+        if far and p.area < CFG.get('sceneryGreen', 500): continue
+        s = p.simplify(1.6 if far else simp); s = s if s.geom_type == 'Polygon' and not s.is_empty else p
         s = Polygon(s.exterior, [h for h in s.interiors if Polygon(h).area > 8]); feat(k, n, keyhole(s), ly=ly)
 PTS = {}
 def spot(k, n, p): PTS.setdefault(k, []).append((n, p))
@@ -150,10 +155,10 @@ for o, t, g in sorted(AREA, key=lambda a: -a[2].area):
 for o, t, g in AREA:
     b = t.get('building')
     if not b or b == 'no': continue
-    c = g.representative_point()
-    if not CLIP.contains(c): continue
-    shut = SITE.contains(c); n = '' if shut else name(t, o)
-    if shut and g.area < CFG.get('siteKeep', 400): continue
+    c = g.representative_point(); far = not CLIP.contains(c)
+    if far and not (SCENE.contains(c) and g.area >= CFG.get('sceneryKeep', 60)): continue
+    shut = SITE.contains(c) or far; n = '' if SITE.contains(c) else name(t, o)
+    if shut and not far and g.area < CFG.get('siteKeep', 400): continue
     for p in polys(g):
         if p.area < 3: continue
         if b == 'roof' or o.split('/')[-1] in CFG.get('shelters', {}): feat('R', n, p.exterior.coords); continue
@@ -179,6 +184,8 @@ decks = [g for o, t, g in AREA if t.get('man_made') == 'bridge' and g.intersects
 DECK = unary_union(decks) if decks else Polygon()
 for g in decks: fill('BR', '', g, ly='1')
 KEEP = set(CFG.get('walks', [])); PATHS = []
+# osm.json sidewalks: true = the park has streets with sidewalks of their own, so those inside its lands are guest walks
+if CFG.get('sidewalks'): KEEP |= {i for i, (nd, t) in WAY.items() if walk(t) and t.get('footway') in ('sidewalk', 'crossing') and len(line(i)) > 1 and OPEN.intersection(INSIDE).contains(LineString(line(i)))}
 for i, (nd, t) in WAY.items():
     if not walk(t) or 'w' + i in SKIP or len(line(i)) < 2: continue
     if closed(i) and (t.get('area') == 'yes' or t.get('area:highway')): fill('FA', '', ring_poly(line(i)).intersection(OPEN)); continue
@@ -222,7 +229,7 @@ for i, (nd, t) in WAY.items():
     if t.get('roller_coaster') == 'track': feat('C', name(t), p, ly=t.get('layer', ''), shut=False); continue
     k = None
     if t.get('railway') in ('narrow_gauge', 'light_rail', 'monorail', 'funicular'): k = 'RL'
-    elif t.get('highway') == 'track' and name(t) in CFG.get('rideTracks', []): k = 'DR'
+    elif t.get('highway') in ('track', 'raceway') and name(t, 'way/' + i) in CFG.get('rideTracks', []): k = 'DR'
     elif t.get('barrier') == 'retaining_wall': k = 'RW'
     elif t.get('barrier') == 'wall': k = 'WL'
     elif t.get('barrier') in ('fence', 'guard_rail', 'gard_rail'): k = 'FN'
@@ -266,7 +273,7 @@ if WD:
     from shapely import prepared
     rr = random.Random(11); W_ = unary_union([g.intersection(FARM) for o, t, g in AREA if (o in WD['areas'] if 'areas' in WD else PLANT.get(t.get('natural') or t.get('landuse')) == 'wood' and 'building' not in t and o not in GN)]).buffer(0)
     W_ = W_.difference(unary_union([Point(q[:2]).buffer(q[2]) for q in WD.get('clear', [])]))
-    walks = unary_union([p for i, t, p in PATHS]); near = walks.buffer(WD.get('near', 38)); rails = [LineString(line(i)) for i, (nd, t) in WAY.items() if (t.get('railway') or name(t) in CFG.get('rideTracks', []) or t.get('roller_coaster') or t.get('highway') in ('service', 'unclassified', 'track')) and len(line(i)) > 1]
+    walks = unary_union([p for i, t, p in PATHS]); near = walks.buffer(WD.get('near', 38)); rails = [LineString(line(i)) for i, (nd, t) in WAY.items() if (t.get('railway') or name(t, 'way/' + i) in CFG.get('rideTracks', []) or t.get('roller_coaster') or t.get('highway') in ('service', 'unclassified', 'track')) and len(line(i)) > 1]
     solid = [g.buffer(1.6) for o, t, g in AREA if 'building' in t or t.get('area') == 'yes' or (t.get('natural') or t.get('landuse')) in ('meadow', 'sand', 'wetland')]
     ok = W_.difference(unary_union([walks.buffer(3.4), WATER.buffer(1.2), unary_union(rails).buffer(3.6)] + solid)); fine, wide = prepared.prep(ok.intersection(near)), prepared.prep(ok.buffer(-1).difference(near)); fill_ = []
     for test, st in ((fine, WD.get('step', 6)), (wide, WD.get('wideStep', 13))):

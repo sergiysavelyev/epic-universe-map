@@ -42,6 +42,14 @@ const PARKMOVERS = (() => {
     }
     return best[1];
   }
+  /* The part of a line from the spot nearest a to the spot nearest b, as map points in that order (the shorter way round on a
+   * loop): what a passenger rides between two stops. */
+  function between(line, loop, a, b) {
+    const pa = path(line, loop), da = nearest(pa, a), db = nearest(pa, b), r = v => Math.round(v * 10) / 10, out = [];
+    let len = db - da; if (pa.loop && Math.abs(len) > pa.L / 2) len -= Math.sign(len) * pa.L;
+    const n = Math.max(1, Math.ceil(Math.abs(len) / 6)); for (let i = 0; i <= n; i++) out.push(at(pa, da + len * i / n).map(r));
+    return out;
+  }
   // A lap as [seconds, metres] knots: it eases off before a stop, stands, and eases away again.
   function plan(m) {
     const pa = path(m.line, m.loop), v = m.speed || 5, brake = Math.min(v * v / 1.2, pa.L / 8), stops = (m.stops || []).map(s => ({ d: nearest(pa, s.at), wait: s.wait || 0 })).sort((a, b) => a.d - b.d), k = [[0, 0]];
@@ -84,6 +92,6 @@ const PARKMOVERS = (() => {
     }
     return out;
   }
-  return { path, at, nearest, plan, front, cars };
+  return { path, at, nearest, between, plan, front, cars };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PARKMOVERS;
