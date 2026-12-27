@@ -1,0 +1,1523 @@
+{
+ "_about": "Park pack for Universal Studios Florida. Facts checked 2026-12-27 against the sources named in each block; re-check before relying on them. Names are used only to say which place is meant: no logos, artwork, photos or characters.",
+ "id": "universal-studios-florida",
+ "name": "Universal Studios Florida",
+ "shortName": "Universal Studios",
+ "place": "Orlando, Florida",
+ "icon": {
+  "glyph": "filmcamera",
+  "bg": "#24526b",
+  "fg": "#f3c66a",
+  "_note": "Generic film camera, drawn by the app (no park logos or artwork). Colours are our own."
+ },
+ "timeZone": "America/New_York",
+ "geo": {
+  "lat": 28.4835,
+  "lon": -81.4745,
+  "x0": 0,
+  "y0": 0,
+  "_note": "Origin of the map grid (local metres, x east, y south): x = (lon - lon0) * kx - x0."
+ },
+ "gate": {
+  "xy": [
+   790,
+   947
+  ],
+  "_note": "Map point used for \"you are N km from the park entrance\": the round plaza in front of the entrance arch."
+ },
+ "bounds": {
+  "x": [
+   340,
+   1200
+  ],
+  "y": [
+   230,
+   1150
+  ],
+  "_note": "The mapped area (guest side) in map metres, with the way in from the parking hub: inside it the location dot is followed."
+ },
+ "boundary": {
+  "osm": "way/449808332",
+  "_note": "The park grounds (tourism=theme_park) from OpenStreetMap, in map metres. Its edge at the entrance runs through the turnstiles.",
+  "p": [
+   [
+    568.5,
+    946.3
+   ],
+   [
+    644.9,
+    973.7
+   ],
+   [
+    652.5,
+    977.9
+   ],
+   [
+    660.4,
+    991.9
+   ],
+   [
+    663.8,
+    994.8
+   ],
+   [
+    672.4,
+    998.2
+   ],
+   [
+    689.2,
+    1009.1
+   ],
+   [
+    705.8,
+    1023.5
+   ],
+   [
+    710.2,
+    1025.3
+   ],
+   [
+    716.0,
+    1024.3
+   ],
+   [
+    722.8,
+    1020.5
+   ],
+   [
+    726.2,
+    1016.5
+   ],
+   [
+    727.8,
+    1012.5
+   ],
+   [
+    727.8,
+    1008.6
+   ],
+   [
+    726.0,
+    1005.7
+   ],
+   [
+    724.9,
+    1001.6
+   ],
+   [
+    732.1,
+    987.9
+   ],
+   [
+    724.8,
+    985.1
+   ],
+   [
+    733.4,
+    962.8
+   ],
+   [
+    728.3,
+    960.8
+   ],
+   [
+    728.8,
+    959.6
+   ],
+   [
+    724.9,
+    957.6
+   ],
+   [
+    724.8,
+    952.1
+   ],
+   [
+    723.9,
+    950.9
+   ],
+   [
+    721.2,
+    949.8
+   ],
+   [
+    719.9,
+    947.9
+   ],
+   [
+    719.7,
+    945.9
+   ],
+   [
+    722.1,
+    939.6
+   ],
+   [
+    724.5,
+    940.6
+   ],
+   [
+    729.7,
+    928.1
+   ],
+   [
+    727.0,
+    927.0
+   ],
+   [
+    731.0,
+    917.0
+   ],
+   [
+    733.3,
+    918.1
+   ],
+   [
+    737.0,
+    908.8
+   ],
+   [
+    734.4,
+    907.8
+   ],
+   [
+    735.3,
+    905.5
+   ],
+   [
+    738.9,
+    903.4
+   ],
+   [
+    744.0,
+    905.4
+   ],
+   [
+    749.5,
+    902.6
+   ],
+   [
+    752.2,
+    903.5
+   ],
+   [
+    755.3,
+    896.3
+   ],
+   [
+    753.7,
+    892.3
+   ],
+   [
+    766.7,
+    886.8
+   ],
+   [
+    764.4,
+    881.7
+   ],
+   [
+    766.9,
+    880.6
+   ],
+   [
+    766.4,
+    879.4
+   ],
+   [
+    790.3,
+    869.0
+   ],
+   [
+    778.3,
+    842.2
+   ],
+   [
+    787.9,
+    817.3
+   ],
+   [
+    782.8,
+    815.2
+   ],
+   [
+    849.8,
+    640.0
+   ],
+   [
+    853.2,
+    641.4
+   ],
+   [
+    855.4,
+    635.6
+   ],
+   [
+    857.5,
+    630.1
+   ],
+   [
+    854.3,
+    628.6
+   ],
+   [
+    863.0,
+    605.0
+   ],
+   [
+    871.6,
+    607.1
+   ],
+   [
+    872.7,
+    600.4
+   ],
+   [
+    882.6,
+    603.2
+   ],
+   [
+    891.0,
+    593.0
+   ],
+   [
+    901.5,
+    578.2
+   ],
+   [
+    892.6,
+    570.9
+   ],
+   [
+    897.1,
+    559.4
+   ],
+   [
+    888.9,
+    540.4
+   ],
+   [
+    912.8,
+    476.5
+   ],
+   [
+    937.0,
+    430.1
+   ],
+   [
+    933.0,
+    362.4
+   ],
+   [
+    927.0,
+    347.8
+   ],
+   [
+    929.4,
+    208.3
+   ],
+   [
+    756.2,
+    204.7
+   ],
+   [
+    710.8,
+    206.1
+   ],
+   [
+    653.7,
+    214.3
+   ],
+   [
+    605.9,
+    231.0
+   ],
+   [
+    330.3,
+    340.9
+   ],
+   [
+    338.3,
+    361.0
+   ],
+   [
+    321.0,
+    361.3
+   ],
+   [
+    307.1,
+    367.0
+   ],
+   [
+    307.1,
+    379.8
+   ],
+   [
+    302.3,
+    380.0
+   ],
+   [
+    303.1,
+    512.0
+   ],
+   [
+    277.4,
+    511.7
+   ],
+   [
+    276.7,
+    557.1
+   ],
+   [
+    277.4,
+    616.1
+   ],
+   [
+    165.7,
+    615.4
+   ],
+   [
+    165.1,
+    623.9
+   ],
+   [
+    165.6,
+    641.0
+   ],
+   [
+    93.0,
+    640.5
+   ],
+   [
+    93.0,
+    664.8
+   ],
+   [
+    107.8,
+    664.8
+   ],
+   [
+    107.8,
+    717.8
+   ],
+   [
+    109.0,
+    736.7
+   ],
+   [
+    114.8,
+    737.2
+   ],
+   [
+    119.2,
+    741.1
+   ],
+   [
+    120.0,
+    747.9
+   ],
+   [
+    121.6,
+    752.9
+   ],
+   [
+    124.5,
+    756.2
+   ],
+   [
+    130.5,
+    758.8
+   ],
+   [
+    129.0,
+    836.1
+   ],
+   [
+    126.1,
+    894.3
+   ],
+   [
+    130.5,
+    894.9
+   ],
+   [
+    129.2,
+    918.6
+   ],
+   [
+    129.5,
+    923.3
+   ],
+   [
+    149.9,
+    923.9
+   ],
+   [
+    150.7,
+    931.2
+   ],
+   [
+    182.5,
+    940.3
+   ],
+   [
+    203.5,
+    947.9
+   ],
+   [
+    212.3,
+    947.6
+   ],
+   [
+    239.0,
+    956.3
+   ],
+   [
+    277.7,
+    967.4
+   ],
+   [
+    268.3,
+    995.6
+   ],
+   [
+    276.9,
+    998.6
+   ],
+   [
+    276.1,
+    1001.1
+   ],
+   [
+    289.6,
+    1006.1
+   ],
+   [
+    298.0,
+    984.5
+   ],
+   [
+    355.9,
+    1007.9
+   ],
+   [
+    357.1,
+    1004.4
+   ],
+   [
+    510.0,
+    1062.8
+   ],
+   [
+    511.4,
+    1061.9
+   ],
+   [
+    516.2,
+    1062.8
+   ],
+   [
+    517.3,
+    1064.1
+   ],
+   [
+    530.6,
+    1067.2
+   ],
+   [
+    585.6,
+    1066.3
+   ],
+   [
+    596.3,
+    1067.6
+   ],
+   [
+    600.5,
+    1069.5
+   ],
+   [
+    604.8,
+    1072.8
+   ],
+   [
+    607.6,
+    1077.3
+   ],
+   [
+    610.5,
+    1085.7
+   ],
+   [
+    620.5,
+    1156.2
+   ],
+   [
+    623.4,
+    1156.0
+   ],
+   [
+    627.3,
+    1179.9
+   ],
+   [
+    647.3,
+    1180.0
+   ],
+   [
+    647.4,
+    1176.3
+   ],
+   [
+    633.6,
+    1176.3
+   ],
+   [
+    633.0,
+    1145.7
+   ],
+   [
+    641.2,
+    1145.1
+   ],
+   [
+    641.2,
+    1132.6
+   ],
+   [
+    645.8,
+    1132.2
+   ],
+   [
+    650.1,
+    1118.5
+   ],
+   [
+    627.6,
+    1109.6
+   ],
+   [
+    632.0,
+    1097.5
+   ],
+   [
+    628.1,
+    1095.6
+   ],
+   [
+    638.6,
+    1064.8
+   ],
+   [
+    646.4,
+    1067.5
+   ],
+   [
+    651.4,
+    1053.9
+   ],
+   [
+    648.2,
+    1050.2
+   ],
+   [
+    613.7,
+    1037.9
+   ],
+   [
+    612.1,
+    1042.3
+   ],
+   [
+    602.1,
+    1039.1
+   ],
+   [
+    604.7,
+    1031.5
+   ],
+   [
+    597.9,
+    1029.0
+   ],
+   [
+    599.4,
+    1024.8
+   ],
+   [
+    594.2,
+    1022.9
+   ],
+   [
+    595.0,
+    1020.3
+   ],
+   [
+    542.9,
+    1001.1
+   ],
+   [
+    552.6,
+    975.4
+   ],
+   [
+    556.9,
+    977.0
+   ],
+   [
+    568.5,
+    946.3
+   ]
+  ]
+ },
+ "live": {
+  "provider": "themeparks.wiki",
+  "name": "ThemeParks.wiki",
+  "entityId": "eb3f4560-2383-4a36-9152-6b3e5ed6bc57"
+ },
+ "hours": {
+  "open": "10:00 AM",
+  "close": "7:00 PM",
+  "note": "Usual winter hours, used when the live schedule is not available. Check the park's app that morning.",
+  "dates": [
+   {
+    "from": "2026-12-22",
+    "to": "2026-12-30",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2026-12-31",
+    "to": "2026-12-31",
+    "open": "9:00 AM",
+    "close": "11:59 PM"
+   },
+   {
+    "from": "2027-01-01",
+    "to": "2027-01-03",
+    "open": "9:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-01-04",
+    "to": "2027-01-11",
+    "open": "10:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-01-12",
+    "to": "2027-01-12",
+    "open": "10:00 AM",
+    "close": "6:00 PM"
+   },
+   {
+    "from": "2027-01-13",
+    "to": "2027-01-15",
+    "open": "10:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-01-16",
+    "to": "2027-01-16",
+    "open": "10:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-01-17",
+    "to": "2027-01-21",
+    "open": "10:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-01-22",
+    "to": "2027-01-23",
+    "open": "9:00 AM",
+    "close": "6:00 PM"
+   },
+   {
+    "from": "2027-01-24",
+    "to": "2027-01-24",
+    "open": "9:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-01-25",
+    "to": "2027-01-29",
+    "open": "10:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-01-30",
+    "to": "2027-01-30",
+    "open": "10:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-01-31",
+    "to": "2027-01-31",
+    "open": "10:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-02-01",
+    "to": "2027-02-01",
+    "open": "10:00 AM",
+    "close": "6:00 PM"
+   },
+   {
+    "from": "2027-02-02",
+    "to": "2027-02-04",
+    "open": "10:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-02-05",
+    "to": "2027-02-05",
+    "open": "10:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-02-06",
+    "to": "2027-02-06",
+    "open": "10:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-02-07",
+    "to": "2027-02-08",
+    "open": "10:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-02-09",
+    "to": "2027-02-09",
+    "open": "10:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-02-10",
+    "to": "2027-02-10",
+    "open": "10:00 AM",
+    "close": "7:00 PM"
+   },
+   {
+    "from": "2027-02-11",
+    "to": "2027-02-11",
+    "open": "10:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-02-12",
+    "to": "2027-02-14",
+    "open": "10:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-02-15",
+    "to": "2027-02-18",
+    "open": "10:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-02-19",
+    "to": "2027-02-20",
+    "open": "10:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-02-21",
+    "to": "2027-02-25",
+    "open": "10:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-02-26",
+    "to": "2027-02-27",
+    "open": "10:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-02-28",
+    "to": "2027-02-28",
+    "open": "10:00 AM",
+    "close": "8:00 PM"
+   }
+  ],
+  "source": "The park's published schedule as listed by ThemeParks.wiki, through February 28, 2027",
+  "checked": "2026-12-27"
+ },
+ "closedWalks": [],
+ "solidGaps": true,
+ "coasters": [
+  {
+   "ride": "trolls",
+   "near": [
+    812,
+    576
+   ],
+   "support": "#7d6ab0",
+   "cars": [
+    "#3f8f8a",
+    "#e0a63a",
+    "#8fb84a",
+    "#d98fb8",
+    "#5f9fd0"
+   ],
+   "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground]. Top 28 ft (8.5 m) published (rcdb.com, 2026-12); the other heights are estimates, set so crossing tracks stay clear of each other.",
+   "tracks": [
+    {
+     "first": [
+      790,
+      571
+     ],
+     "color": "#d98a2b",
+     "slow": [
+      149,
+      200
+     ],
+     "z": [
+      [
+       0,
+       8.5
+      ],
+      [
+       8,
+       8
+      ],
+      [
+       25,
+       5.4
+      ],
+      [
+       40,
+       1.8
+      ],
+      [
+       52,
+       3.4
+      ],
+      [
+       62,
+       4.6
+      ],
+      [
+       75,
+       3
+      ],
+      [
+       85,
+       1.3
+      ],
+      [
+       96,
+       1.5
+      ],
+      [
+       106,
+       3.6
+      ],
+      [
+       118,
+       4.2
+      ],
+      [
+       130,
+       2.2
+      ],
+      [
+       140,
+       1.5
+      ],
+      [
+       149,
+       1.2
+      ],
+      [
+       165,
+       1.2
+      ],
+      [
+       170,
+       1.8
+      ],
+      [
+       198,
+       8.3
+      ],
+      [
+       202,
+       8.5
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "strollerParking": {
+  "_about": "Stroller parking is outside the attractions, look for signs. The app draws it beside each ride's entrance; the exact spot is estimated.",
+  "kinds": [
+   "ride"
+  ]
+ },
+ "rideWalk": {
+  "_about": "Walking inside a ride for the day's walked total: the line, the walk to the ride vehicle and the exit, never the ride itself. Queue paths are not surveyed, so it is an estimate: k x the square root of the ride building's floor area (OSM outline), between min and max metres; outdoor = a ride with no building of its own.",
+  "k": 2.5,
+  "min": 60,
+  "max": 500,
+  "outdoor": 150
+ },
+ "mobileOrder": {
+  "app": "Universal Orlando Resort app",
+  "prepare": "Prepare My Order",
+  "leadMin": 30,
+  "_note": "Mobile ordering works only on Universal property: order and pick a pickup time in the app, then tap Prepare My Order at the restaurant; the kitchen starts only then (universalorlando.com mobile food ordering page; Orlando Informer and Undercover Tourist guides, checked 2026-12-19). On very busy days pickup can close for a while (Undercover Tourist). leadMin (remind this long before you get there) is our estimate."
+ },
+ "lunchWindow": [
+  "11:30 AM",
+  "2:30 PM"
+ ],
+ "mealSlots": [
+  {
+   "id": "lunch",
+   "label": "Lunch",
+   "window": [
+    "11:30 AM",
+    "2:30 PM"
+   ],
+   "hint": "11:30 AM to 2:30 PM, placed where it fits best"
+  },
+  {
+   "id": "early",
+   "label": "Early lunch",
+   "window": [
+    "11:00 AM",
+    "12:00 PM"
+   ],
+   "hint": "11 AM to noon, ahead of the lunch rush"
+  },
+  {
+   "id": "late",
+   "label": "Late lunch",
+   "window": [
+    "1:30 PM",
+    "3:00 PM"
+   ],
+   "hint": "1:30 to 3 PM, after the lunch rush"
+  },
+  {
+   "id": "dinner",
+   "label": "Dinner",
+   "window": [
+    "5:00 PM",
+    "7:30 PM"
+   ],
+   "hint": "5 to 7:30 PM"
+  }
+ ],
+ "typicalDownMin": 30,
+ "weather": {
+  "provider": "nws",
+  "name": "US National Weather Service",
+  "short": "NWS forecast",
+  "note": "Hourly forecast for the park area. Thunderstorm and rain chances feed the planner's storm risk; this is an estimate, not the park's own call."
+ },
+ "holidays": "us",
+ "crowdCurve": [
+  [
+   510,
+   0.5
+  ],
+  [
+   540,
+   0.65
+  ],
+  [
+   570,
+   0.85
+  ],
+  [
+   630,
+   1.0
+  ],
+  [
+   720,
+   1.08
+  ],
+  [
+   780,
+   1.08
+  ],
+  [
+   840,
+   1.05
+  ],
+  [
+   900,
+   1.0
+  ],
+  [
+   960,
+   0.95
+  ],
+  [
+   1020,
+   0.9
+  ],
+  [
+   1080,
+   0.82
+  ],
+  [
+   1140,
+   0.72
+  ],
+  [
+   1200,
+   0.6
+  ],
+  [
+   1260,
+   0.45
+  ]
+ ],
+ "lands": [
+  {
+   "id": "hollywood",
+   "name": "Hollywood",
+   "hub": true
+  },
+  {
+   "id": "minion",
+   "name": "Illumination Avenue",
+   "hub": true
+  },
+  {
+   "id": "newyork",
+   "name": "New York"
+  },
+  {
+   "id": "sanfran",
+   "name": "San Francisco"
+  },
+  {
+   "id": "diagon",
+   "name": "Wizarding World - Diagon Alley"
+  },
+  {
+   "id": "expo",
+   "name": "World Expo"
+  },
+  {
+   "id": "springfield",
+   "name": "Springfield"
+  },
+  {
+   "id": "dreamworks",
+   "name": "DreamWorks Land"
+  }
+ ],
+ "lineSkip": {
+  "id": "express",
+  "name": "Universal Express",
+  "plan": "Express plan",
+  "uses": "oncePerRide",
+  "noneBadge": "No Express",
+  "badge": "Express",
+  "planHint": "Express lines, in the best order for your picks",
+  "repeatNote": "The regular Express pass is one use per ride, so repeat rides use the regular line. With Express Unlimited you can use Express again.",
+  "repeatSource": "Universal Orlando Express pages and undercovertourist.com / orlandoinformer.com guides: Express (once per ride) and Express Unlimited; Unlimited comes free with Hard Rock Hotel, Portofino Bay and Royal Pacific, not with Helios Grand. Checked 2026-12-27."
+ },
+ "singleRider": {
+  "name": "Single rider",
+  "factor": 0.33,
+  "factorNote": "When the park posts no single rider wait, the plan assumes about a third of the standby wait (a rough rule from Disney Tourist Blog; it varies widely and sometimes saves little).",
+  "split": "Your group rides separately: single riders fill empty seats and are not seated together.",
+  "closes": "The park closes single rider lines when they get too long or when standby is short.",
+  "sources": [
+   "crowdlevels.com ride pages for Men in Black and Revenge of the Mummy (August 2026)",
+   "https://www.disneytouristblog.com/single-rider-lines-epic-universe-universal-orlando/ (updated 2025-09-06, for how the lines work)"
+  ],
+  "checked": "2026-12-27"
+ },
+ "riderHeights": [
+  {
+   "in": null,
+   "label": "Everyone 48 in+"
+  },
+  {
+   "in": 42,
+   "label": "42 to 47 in"
+  },
+  {
+   "in": 40,
+   "label": "40 or 41 in"
+  },
+  {
+   "in": 36,
+   "label": "36 to 39 in"
+  },
+  {
+   "in": 34,
+   "label": "34 or 35 in"
+  },
+  {
+   "in": 0,
+   "label": "Under 34 in"
+  }
+ ],
+ "needs": [
+  {
+   "id": "chair",
+   "label": "Stay in wheelchair",
+   "avoid": [
+    "transfer"
+   ],
+   "unclear": "chairUnclear",
+   "unclearNote": "Universal's guide is unclear for this one. Ask the ride attendant."
+  },
+  {
+   "id": "calm",
+   "label": "No drops or spins",
+   "avoid": [
+    "drop",
+    "spin",
+    "inversion",
+    "backward"
+   ]
+  },
+  {
+   "id": "dry",
+   "label": "Stay dry",
+   "avoid": [
+    "wet"
+   ]
+  },
+  {
+   "id": "quiet",
+   "label": "No loud effects",
+   "avoid": [
+    "loud"
+   ]
+  }
+ ],
+ "needsSource": {
+  "name": "Universal Orlando's Riders Guide for Safety and Accessibility (effective November 2026)",
+  "url": "https://www.universalorlando.com/webdata/k2/en/us/files/Documents/universal-orlando-riders-guide.pdf",
+  "checked": "2026-12-27"
+ },
+ "presets": [
+  {
+   "id": "all",
+   "label": "Everything",
+   "rule": {}
+  },
+  {
+   "id": "top",
+   "label": "Top picks",
+   "rule": {
+    "picks": true
+   }
+  },
+  {
+   "id": "thrills",
+   "label": "Big thrills",
+   "rule": {
+    "intensity": [
+     "thrill",
+     "moderate"
+    ],
+    "shows": false
+   }
+  },
+  {
+   "id": "little",
+   "label": "Little ones",
+   "rule": {
+    "ids": [
+     "et",
+     "trolls",
+     "kang",
+     "villaincon",
+     "dwceleb",
+     "shrek",
+     "spongebob",
+     "illumeet",
+     "lunch"
+    ]
+   }
+  },
+  {
+   "id": "none",
+   "label": "Clear",
+   "rule": {
+    "none": true
+   }
+  }
+ ],
+ "arrival": {
+  "default": "drive",
+  "beforeOpenMin": 45,
+  "modes": [
+   {
+    "id": "drive",
+    "label": "Drive and park",
+    "hint": "Two garages, a moving walkway to security, then a walk past the CityWalk shops. Note your level and row.",
+    "car": true,
+    "from": [
+     1135,
+     1015
+    ],
+    "title": "Parking to the gate",
+    "short": "Gate",
+    "cue": "The tall entrance arch behind the round plaza, then the ticket scanners under the palms.",
+    "desc": "From the garages, moving walkways lead to the round security hall. After security, follow the covered walkway to the shops and restaurants, turn right at the round plaza and cross the bridge to the big globe. At the big globe, keep right over the plaza, go under the entrance arch and on to the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from security, plus the way through the garage · doors open {open}",
+    "walk": 10
+   },
+   {
+    "id": "shuttle",
+    "label": "Universal hotel shuttle",
+    "hint": "Free buses from Endless Summer, Stella Nova, Terra Luna, Helios Grand and Cabana Bay stop below the security hall.",
+    "from": [
+     1086,
+     1118
+    ],
+    "title": "Shuttle to the gate",
+    "short": "Gate",
+    "cue": "The tall entrance arch behind the round plaza, then the ticket scanners under the palms.",
+    "desc": "Buses stop below the round security hall. Go up and through security, then follow the covered walkway to the shops and cross the bridge to the big globe. At the big globe, keep right over the plaza, go under the entrance arch and on to the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus stops · doors open {open}",
+    "walk": 11
+   },
+   {
+    "id": "boat",
+    "label": "Water taxi",
+    "hint": "Free boats from Portofino Bay, Hard Rock Hotel, Royal Pacific and Sapphire Falls. The dock has its own security.",
+    "from": [
+     812,
+     1062
+    ],
+    "title": "Boat dock to the gate",
+    "short": "Gate",
+    "cue": "The tall entrance arch behind the round plaza, then the ticket scanners under the palms.",
+    "desc": "The boat stops at the CityWalk dock. Walk up to the shops and cross the bridge to the big globe. At the big globe, keep right over the plaza, go under the entrance arch and on to the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the dock · doors open {open}",
+    "walk": 4
+   },
+   {
+    "id": "walk",
+    "label": "Walk from the hotel",
+    "hint": "Garden paths: Hard Rock ~6 to 10 min, Royal Pacific ~8 to 10, Portofino Bay ~10 to 20, Sapphire Falls ~10 to 17, Aventura ~15 to 23, Cabana Bay ~15 to 30.",
+    "title": "Hotel path to the gate",
+    "short": "Gate",
+    "cue": "The tall entrance arch behind the round plaza, then the ticket scanners under the palms.",
+    "desc": "The garden paths from the hotels have their own security. From Hard Rock and Portofino Bay you arrive beside the entrance arch, from the others at CityWalk. Only the last part is on this map. At the big globe, keep right over the plaza, go under the entrance arch and on to the turnstiles. The park opens at {open}.",
+    "meta": "The walk from the hotels isn't drawn · doors open {open}",
+    "walk": 10
+   },
+   {
+    "id": "rideshare",
+    "label": "Rideshare or drop-off",
+    "hint": "Rideshare stops on Level 5 of the North garage. No parking.",
+    "from": [
+     1135,
+     1015
+    ],
+    "title": "Drop-off to the gate",
+    "short": "Gate",
+    "cue": "The tall entrance arch behind the round plaza, then the ticket scanners under the palms.",
+    "desc": "Follow the signs to the moving walkways and the round security hall. After security, follow the covered walkway to the shops, turn right at the round plaza and cross the bridge to the big globe. At the big globe, keep right over the plaza, go under the entrance arch and on to the turnstiles. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from security · doors open {open}",
+    "walk": 10
+   }
+  ],
+  "_source": "Garages, security hall and rideshare level: universalorlando.com parking page and orlandoinformer.com; walking times: magicguides.com and touringplans.com blog. Checked 2026-12-27. The bus bays and the dock are OpenStreetMap points."
+ },
+ "stays": {
+  "_about": "Where the group is staying. extra = extraHours ids that come with the stay; arrival = the arrival mode usually used from there. Hotel perks: universalorlando.com and undercovertourist.com, December 2026.",
+  "default": "elsewhere",
+  "checked": "2026-12-27",
+  "options": [
+   {
+    "id": "premier",
+    "label": "Hard Rock Hotel, Portofino Bay or Royal Pacific",
+    "hint": "Express Unlimited for this park is included. Walk ~6 to 20 min, or the boat",
+    "extra": [
+     "early"
+    ],
+    "arrival": "walk"
+   },
+   {
+    "id": "preferred",
+    "label": "Sapphire Falls, Aventura or Cabana Bay",
+    "hint": "Garden walk ~10 to 30 min; Sapphire Falls also has the boat",
+    "extra": [
+     "early"
+    ],
+    "arrival": "walk"
+   },
+   {
+    "id": "universal",
+    "label": "Another Universal hotel",
+    "hint": "Endless Summer, Stella Nova, Terra Luna, Helios Grand: free shuttle",
+    "extra": [
+     "early"
+    ],
+    "arrival": "shuttle"
+   },
+   {
+    "id": "partner",
+    "label": "Partner hotel, Universal package",
+    "hint": "Only if the package includes park tickets",
+    "extra": [
+     "early"
+    ]
+   },
+   {
+    "id": "elsewhere",
+    "label": "Somewhere else",
+    "hint": "Home, a day trip or another hotel"
+   }
+  ]
+ },
+ "extraHours": [
+  {
+   "id": "early",
+   "when": "morning",
+   "label": "Early entry",
+   "fromSchedule": true,
+   "minutes": 60,
+   "who": "Guests of Universal Orlando's own hotels, and of partner hotels booked as a Universal vacation package with park tickets (room key and park ticket)",
+   "whoShort": "Universal hotel guests",
+   "rides": [
+    "despicable",
+    "gringotts",
+    "ollivanders"
+   ],
+   "note": "Universal picks which park opens early. Through December 31, 2026 it is Islands of Adventure next door, not this park, so the app shows it here only on dates when the schedule lists it.",
+   "source": "undercovertourist.com early park admission guide (December 15, 2026)",
+   "checked": "2026-12-27"
+  },
+  {
+   "id": "late",
+   "when": "evening",
+   "label": "Late hours",
+   "fromSchedule": true,
+   "ticketed": true,
+   "who": "Only with a separate event ticket (such as a Halloween or after-hours night)",
+   "whoShort": "separate event ticket",
+   "note": "Shown only on dates when the park's schedule lists an after-hours event or extra evening hours.",
+   "source": "ThemeParks.wiki schedule",
+   "checked": "2026-12-27"
+  }
+ ],
+ "crowdModel": {
+  "_about": "Crowd estimate weights for any date (1-10, 5 = this pack's typical waits). Day-of-week and month weights are our reading of general Universal Orlando crowd calendars, not a count for this park. School breaks: Orange County Public Schools 2026-27 calendar as listed by floridaschoolcalendar.com. All values are estimates; re-check yearly.",
+  "base": 5,
+  "dow": [
+   0.1,
+   0.2,
+   0,
+   -0.2,
+   -0.2,
+   0.1,
+   0.4
+  ],
+  "month": [
+   0,
+   0.4,
+   0.9,
+   0.5,
+   -0.2,
+   0.4,
+   0.4,
+   -0.8,
+   -1.2,
+   0,
+   0,
+   0.3
+  ],
+  "holidays": {
+   "thanksgivingWeek": 1.5,
+   "easterWeek": 1.5,
+   "longWeekend": 1.0,
+   "holiday": 0.3
+  },
+  "periods": [
+   {
+    "name": "Christmas and New Year holidays",
+    "from": "12-19",
+    "to": "01-03",
+    "add": 2.5
+   },
+   {
+    "name": "spring break season",
+    "from": "03-07",
+    "to": "04-12",
+    "add": 1.0
+   }
+  ],
+  "schoolBreaks": [
+   {
+    "name": "Orlando school break",
+    "add": 0.5,
+    "ranges": [
+     [
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     [
+      "2026-12-21",
+      "2027-01-04"
+     ],
+     [
+      "2027-01-18",
+      "2027-01-18"
+     ],
+     [
+      "2027-02-15",
+      "2027-02-15"
+     ],
+     [
+      "2027-03-12",
+      "2027-03-19"
+     ],
+     [
+      "2027-04-23",
+      "2027-04-23"
+     ]
+    ]
+   }
+  ],
+  "hours": {
+   "typicalMin": 600,
+   "perHour": 0.4,
+   "max": 1.2
+  },
+  "weather": {
+   "rainPop": 60,
+   "rainAdd": -0.7,
+   "thunderAdd": -0.5
+  }
+ },
+ "seasons": [
+  {
+   "id": "holidays-2026",
+   "name": "Universal Orlando Holidays",
+   "from": "2026-11-14",
+   "to": "2027-01-03",
+   "style": "winter",
+   "lands": [
+    "hollywood",
+    "minion",
+    "newyork",
+    "diagon",
+    "dreamworks"
+   ],
+   "note": "Holiday lights and garlands on the front streets, in New York and in Diagon Alley, and a tree on Hollywood Boulevard.",
+   "source": "Universal Orlando Holidays 2026 dates: laughingplace.com and attractionsmagazine.com",
+   "checked": "2026-12-27"
+  }
+ ],
+ "lotGo": {}
+}

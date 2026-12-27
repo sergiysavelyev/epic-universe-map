@@ -4,7 +4,7 @@
 import asyncio,datetime,json,math
 from helpers import route,SEED
 from playwright.async_api import async_playwright
-MV={k:json.load(open(f'../parks/{k}/movers.json',encoding='utf-8'))['movers'] for k in ('animal-kingdom','hollywood-studios','epcot')}
+MV={k:json.load(open(f'../parks/{k}/movers.json',encoding='utf-8'))['movers'] for k in ('animal-kingdom','hollywood-studios','epcot','universal-studios-florida')}
 ok=True
 def check(c,msg):
     global ok
@@ -20,7 +20,7 @@ async def still(r):   # no live feed: tonight's closed rides must not stop the v
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        for name,calm in (('animal-kingdom',False),('animal-kingdom',True),('hollywood-studios',False),('epcot',False),('index',False)):
+        for name,calm in (('animal-kingdom',False),('animal-kingdom',True),('hollywood-studios',False),('epcot',False),('universal-studios-florida',False),('index',False)):
             ctx=await b.new_context(viewport={'width':412,'height':915},reduced_motion='reduce' if calm else 'no-preference',timezone_id='America/New_York')
             pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
             await pg.clock.set_fixed_time(datetime.datetime.fromisoformat('2026-12-26T13:00:00-05:00'));await pg.add_init_script(SEED);await pg.route('**/*',still);await pg.goto(f'http://localhost:8765/{name}.html#map')

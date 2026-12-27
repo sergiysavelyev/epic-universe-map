@@ -1,0 +1,1198 @@
+{
+ "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights are estimates except those in heightsNote. Colours by eye (look only); windows are the shared generic designs. Illustrative style: no logos, signs, characters or branded detail; red stays reserved for the route (real-life red is drawn wine, orange or brown).",
+ "heightsNote": "Metres. Published: the Trolls coaster is 27.9 ft (8.5 m) high (rcdb.com, 2026-12). Every building height is an estimate; buildings not listed get one from their footprint area.",
+ "heights": {
+  "Entrance Arch": 6.4,
+  "Universal Globe": 3,
+  "Guest Services": 5,
+  "Tickets": 4.4,
+  "Stroller Rental": 5.2,
+  "It's A Wrap!": 5.4,
+  "Mel's Drive-In": 5.4,
+  "Horror Make-Up Show": 13,
+  "The Bourne Stuntacular": 16,
+  "Cafe La Bamba": 6.4,
+  "DreamWorks Imagination Café": 7,
+  "@697,587": 11,
+  "@721,912": 9.6,
+  "Universal Studios Store": 8.4,
+  "@670,779": 7.6,
+  "@697,853": 8.6,
+  "@656,813": 6.4,
+  "NBC Media Center": 7,
+  "Despicable Me Minion Mayhem": 10.5,
+  "Villain-Con Minion Blast": 12,
+  "Illumination's Minion Cafe": 8.6,
+  "Revenge of the Mummy": 17,
+  "Race Through New York Starring Jimmy Fallon": 20,
+  "Transformers: The Ride-3D": 18,
+  "@504,770": 12,
+  "Louie's Italian Restaurant": 11.6,
+  "@541,741": 13.4,
+  "@562,750": 11,
+  "Music Plaza Stage": 1.3,
+  "@456,621": 12,
+  "@456,600": 11,
+  "@494,608": 10.4,
+  "@494,607": 9.4,
+  "Lombard's Seafood Grille": 7.4,
+  "Richter's Burger Co.": 7.2,
+  "Chez Alcatraz": 3.6,
+  "Harry Potter and the Escape from Gringotts": 19,
+  "King's Cross Station": 10.5,
+  "Leaky Cauldron": 10.6,
+  "@485,411": 9.4,
+  "@446,400": 9.8,
+  "Men in Black: Alien Attack": 12,
+  "@656,342": 21,
+  "@653,347": 17,
+  "@514,306": 8,
+  "The Simpsons Ride": 14,
+  "Fast Food Boulevard": 7.6,
+  "Duff Brewery": 4.6,
+  "Lard Lad Donuts": 3.6,
+  "Bumblebee Man's Taco Truck": 3.1,
+  "DreamWorks Imagination Celebration": 11,
+  "E.T. Adventure": 15,
+  "Trolls Trollercoaster": 5.2,
+  "Universal Cinemark": 13,
+  "@1123,1050": 14,
+  "Security": 4.4
+ },
+ "defaultHeights": [
+  [
+   30,
+   3.2
+  ],
+  [
+   100,
+   3.8
+  ],
+  [
+   300,
+   5
+  ],
+  [
+   900,
+   8
+  ],
+  [
+   2500,
+   10
+  ],
+  [
+   99999,
+   13
+  ]
+ ],
+ "ghost": {
+  "gate": "Portal",
+  "solidGates": [],
+  "firstPoints": [],
+  "unnamedLayer": "2",
+  "solidRefs": []
+ },
+ "style": {
+  "floor": 4.2,
+  "show": 1400,
+  "plinth": 0.6,
+  "coping": 0.35,
+  "parapet": 0.9
+ },
+ "paths": {
+  "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
+  "width": 4.2,
+  "edge": 0.4,
+  "core": "#e6d9c9",
+  "border": "#bfae9c"
+ },
+ "lawnTint": [
+  0.9,
+  0.98,
+  0.82
+ ],
+ "woods": {
+  "mix": {
+   "wood": 0.6,
+   "palm": 0.3,
+   "pine": 0.1
+  }
+ },
+ "beams": {
+  "_about": "Viaduct of the train between the two parks, on its OpenStreetMap line; height, width and pylon spots are estimates.",
+  "h": 5.6,
+  "depth": 1.1,
+  "width": 3.4,
+  "gap": 24,
+  "clear": 3.4,
+  "color": "#a79d90",
+  "side": "#b5aa9a",
+  "pylon": "#a79d90"
+ },
+ "lands": {
+  "": {
+   "name": "Outside the lands",
+   "wall": "#d3cdc0",
+   "roof": "#b3b5b0",
+   "trim": "#dedad0",
+   "glass": "#3e4a55",
+   "base": "#b7b1a4",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8"
+  },
+  "Hollywood": {
+   "name": "Hollywood",
+   "wall": "#efd2b6",
+   "roof": "#c4b9aa",
+   "trim": "#f8f1e3",
+   "glass": "#3e4a55",
+   "base": "#b9977f",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#dfe0c8",
+   "wallAltShare": 0.45,
+   "roofAlt": "#b5aca0",
+   "roofAltShare": 0.4,
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#e3d6c2",
+   "showRoof": "#c1baae",
+   "trees": {
+    "tallpalm": 0.65,
+    "palm": 0.12,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#5fa9a6",
+    "trim": "#f4f1e8",
+    "post": "#e9e4d8",
+    "postW": 0.3,
+    "h": 4.4
+   }
+  },
+  "Illumination Avenue": {
+   "name": "Illumination Avenue",
+   "wall": "#e9dcc4",
+   "roof": "#b9b4ab",
+   "trim": "#f6f1e5",
+   "glass": "#3e4a55",
+   "base": "#9d948a",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#cfd9dc",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     4,
+     10
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#d8d3ca",
+   "showRoof": "#b9b7b0",
+   "trees": {
+    "tallpalm": 0.3,
+    "palm": 0.2,
+    "wood": 0.25
+   },
+   "canopy": {
+    "roof": "#e0b64a",
+    "trim": "#f4f1e8",
+    "post": "#8b8f94",
+    "postW": 0.25,
+    "h": 4.2
+   }
+  },
+  "New York": {
+   "name": "New York",
+   "wall": "#a07459",
+   "roof": "#9b958c",
+   "trim": "#d9cbb2",
+   "glass": "#3e4a55",
+   "base": "#6f6258",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "roofAlt": "#88837c",
+   "roofAltShare": 0.4,
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.5,
+    "h": 2.2,
+    "bay": 3.6,
+    "floor": 4,
+    "sill": 0.9,
+    "shop": true,
+    "courses": true,
+    "houses": {
+     "w": 11,
+     "walls": [
+      "#a07459",
+      "#b8967a",
+      "#8b7264",
+      "#c9b594",
+      "#a98a74",
+      "#94806f"
+     ]
+    }
+   },
+   "showWall": "#c3b7a4",
+   "showRoof": "#aaa69d",
+   "trees": {
+    "wood": 0.45,
+    "round": 0.25,
+    "palm": 0.05
+   },
+   "canopy": {
+    "roof": "#7f948b",
+    "trim": "#d9cbb2",
+    "post": "#4f524f",
+    "postW": 0.25,
+    "h": 4.2
+   }
+  },
+  "San Francisco": {
+   "name": "San Francisco",
+   "wall": "#a9785c",
+   "roof": "#8f8a80",
+   "trim": "#e4d8c2",
+   "glass": "#3e4a55",
+   "base": "#75655a",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#c6b79c",
+   "wallAltShare": 0.45,
+   "facade": {
+    "cells": [
+     10,
+     4
+    ],
+    "w": 1.8,
+    "h": 2.1,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#bfae99",
+   "showRoof": "#a39d92",
+   "trees": {
+    "wood": 0.35,
+    "palm": 0.15,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#6f8a86",
+    "trim": "#e4d8c2",
+    "post": "#6d5a48",
+    "postW": 0.3,
+    "h": 4
+   }
+  },
+  "Wizarding World - Diagon Alley": {
+   "name": "Wizarding World - Diagon Alley",
+   "wall": "#8d7b6a",
+   "roof": "#5f5c60",
+   "trim": "#c9b994",
+   "glass": "#3e4a55",
+   "base": "#5b524b",
+   "roofStyle": "steep",
+   "roofMax": 520,
+   "groundTint": [
+    0.86,
+    0.84,
+    0.82
+   ],
+   "lowWall": "#8f867a",
+   "facade": {
+    "cells": [
+     8,
+     12,
+     13
+    ],
+    "w": 1.9,
+    "h": 2.2,
+    "bay": 3.4,
+    "floor": 3.8,
+    "sill": 0.8,
+    "shop": true,
+    "courses": true,
+    "showFacade": true,
+    "houses": {
+     "w": 8,
+     "walls": [
+      "#5d7a76",
+      "#77596f",
+      "#b3925c",
+      "#66727f",
+      "#94725c",
+      "#cdbfa2",
+      "#6f7f63",
+      "#8a6a52"
+     ]
+    }
+   },
+   "showWall": "#a79d90",
+   "showRoof": "#8f8c88",
+   "trees": {
+    "wood": 0.3,
+    "round": 0.2
+   },
+   "canopy": {
+    "roof": "#8fa3a0",
+    "trim": "#5b524b",
+    "post": "#3f3b38",
+    "postW": 0.25,
+    "h": 5.2
+   }
+  },
+  "World Expo": {
+   "name": "World Expo",
+   "wall": "#dfe4e5",
+   "roof": "#c3c9cb",
+   "trim": "#f4f6f6",
+   "glass": "#3e4a55",
+   "base": "#9aa5aa",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#c9d6da",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 3.0,
+    "h": 1.7,
+    "bay": 4.6,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "showWall": "#d3d9da",
+   "showRoof": "#c6cbcc",
+   "trees": {
+    "palm": 0.35,
+    "tallpalm": 0.15,
+    "round": 0.2
+   },
+   "canopy": {
+    "roof": "#e6ebec",
+    "trim": "#8fb4bd",
+    "post": "#a9b3b7",
+    "postW": 0.3,
+    "h": 4.6
+   }
+  },
+  "Springfield": {
+   "name": "Springfield",
+   "wall": "#f2dc97",
+   "roof": "#c9b9a4",
+   "trim": "#fbf6e8",
+   "glass": "#3e4a55",
+   "base": "#b79f7e",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#a9d6cc",
+   "wallAltShare": 0.45,
+   "facade": {
+    "cells": [
+     10,
+     4
+    ],
+    "w": 1.9,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#e2d6bd",
+   "showRoof": "#c2bbae",
+   "trees": {
+    "palm": 0.35,
+    "round": 0.3,
+    "tallpalm": 0.1
+   },
+   "canopy": {
+    "roof": "#e8b0c4",
+    "trim": "#fbf6e8",
+    "post": "#8fa9b0",
+    "postW": 0.28,
+    "h": 4.4
+   }
+  },
+  "DreamWorks Land": {
+   "name": "DreamWorks Land",
+   "wall": "#cfe0a8",
+   "roof": "#b9b59f",
+   "trim": "#fbf4dd",
+   "glass": "#3e4a55",
+   "base": "#9aa67c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#f1c98c",
+   "wallAltShare": 0.45,
+   "facade": {
+    "cells": [
+     10,
+     6
+    ],
+    "w": 1.9,
+    "h": 2.0,
+    "bay": 4.6,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#d9d6bd",
+   "showRoof": "#bcb9a8",
+   "trees": {
+    "wood": 0.4,
+    "round": 0.3,
+    "palm": 0.1
+   },
+   "canopy": {
+    "roof": "#8cbf6a",
+    "trim": "#fbf4dd",
+    "post": "#8a6a48",
+    "postW": 0.3,
+    "h": 4.2
+   }
+  }
+ },
+ "special": {
+  "Entrance Arch": {
+   "canopy": {
+    "roof": "#efe3cb",
+    "trim": "#fbf5e8",
+    "post": "#e3d3b4",
+    "postW": 0.5,
+    "h": 6.4
+   }
+  },
+  "Universal Globe": {
+   "sphere": {
+    "at": [
+     790.8,
+     989.2
+    ],
+    "r": 3.7,
+    "z": 5.6,
+    "n": 6,
+    "spike": 0,
+    "color": "#4d86b8",
+    "color2": "#5c93c1",
+    "low": "#37658f"
+   }
+  },
+  "Mel's Drive-In": {
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3.4,
+    "h": 2.4,
+    "bay": 4,
+    "floor": 4.6,
+    "sill": 0.5,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f4f1e8",
+   "roof": "#dcdad2",
+   "trim": "#5bb3ae",
+   "base": "#cfcac0",
+   "showWall": "#f4f1e8",
+   "showRoof": "#dcdad2"
+  },
+  "Horror Make-Up Show": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#ecdcb8",
+   "roof": "#b9b1a2",
+   "trim": "#c9a45c",
+   "base": "#b59a72",
+   "showWall": "#ecdcb8",
+   "showRoof": "#b9b1a2",
+   "front": {
+    "near": [
+     705,
+     765
+    ],
+    "r": 22
+   }
+  },
+  "The Bourne Stuntacular": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#aeb6bc",
+   "roof": "#b9bdbf",
+   "trim": "#d9dee1",
+   "base": "#7f888f",
+   "showWall": "#aeb6bc",
+   "showRoof": "#b9bdbf",
+   "front": {
+    "near": [
+     724,
+     806
+    ],
+    "r": 30
+   }
+  },
+  "Cafe La Bamba": {
+   "wall": "#f3ead8",
+   "wallAlt": null,
+   "roof": "#ad7a58",
+   "roofAlt": null,
+   "trim": "#fbf6ea",
+   "base": "#cbb79b",
+   "roofStyle": "hipped",
+   "roofMax": 1400,
+   "roofPitch": 0.5,
+   "roofRise": 3.4,
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.5,
+    "h": 2.2,
+    "bay": 4.4,
+    "floor": 4.6,
+    "sill": 0.9,
+    "shop": false
+   }
+  },
+  "DreamWorks Imagination Café": {
+   "wall": "#f1d08e",
+   "wallAlt": null,
+   "roof": "#b9b59f",
+   "trim": "#5aa5a0",
+   "base": "#a98c62"
+  },
+  "@697,587": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d9cfb9",
+   "roof": "#bdb8aa",
+   "trim": "#e9e2d0",
+   "base": "#a89c84",
+   "showWall": "#d9cfb9",
+   "showRoof": "#bdb8aa"
+  },
+  "@721,912": {
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 3.2,
+    "h": 2.2,
+    "bay": 4,
+    "floor": 4.4,
+    "sill": 0.9,
+    "shop": true
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d3dbe0",
+   "roof": "#bcc2c5",
+   "trim": "#f2f4f4",
+   "base": "#8b979f",
+   "showWall": "#d3dbe0",
+   "showRoof": "#bcc2c5",
+   "front": {
+    "near": [
+     728,
+     900
+    ],
+    "r": 26
+   }
+  },
+  "Universal Studios Store": {
+   "facade": {
+    "cells": [
+     4,
+     6
+    ],
+    "w": 1.8,
+    "h": 2.2,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f2d9bb",
+   "roof": "#c4b9aa",
+   "trim": "#fbf3e4",
+   "base": "#b9977f",
+   "showWall": "#f2d9bb",
+   "showRoof": "#c4b9aa",
+   "front": {
+    "near": [
+     678,
+     915
+    ],
+    "r": 32
+   }
+  },
+  "@670,779": {
+   "wall": "#e9d3b1",
+   "wallAlt": null
+  },
+  "@697,853": {
+   "wall": "#d9e0cf",
+   "wallAlt": null
+  },
+  "NBC Media Center": {
+   "wall": "#cfd5da",
+   "wallAlt": null,
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 3,
+    "h": 1.9,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   }
+  },
+  "Despicable Me Minion Mayhem": {
+   "facade": {
+    "cells": [
+     10,
+     4
+    ],
+    "w": 1.7,
+    "h": 2,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#e6dcc9",
+   "roof": "#b9b4ab",
+   "trim": "#f6f1e5",
+   "base": "#9d948a",
+   "showWall": "#e6dcc9",
+   "showRoof": "#b9b4ab",
+   "front": {
+    "near": [
+     621,
+     889
+    ],
+    "r": 24
+   }
+  },
+  "Villain-Con Minion Blast": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8aa0",
+   "roof": "#a7a5ad",
+   "trim": "#c9c6d4",
+   "base": "#625e74",
+   "showWall": "#8f8aa0",
+   "showRoof": "#a7a5ad",
+   "front": {
+    "near": [
+     617,
+     866
+    ],
+    "r": 30
+   }
+  },
+  "Illumination's Minion Cafe": {
+   "facade": {
+    "cells": [
+     4,
+     6
+    ],
+    "w": 1.8,
+    "h": 2.1,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f1e6cc",
+   "roof": "#b9b4ab",
+   "trim": "#e3b13c",
+   "base": "#a99a80",
+   "showWall": "#f1e6cc",
+   "showRoof": "#b9b4ab",
+   "front": {
+    "near": [
+     590,
+     838
+    ],
+    "r": 60
+   }
+  },
+  "Revenge of the Mummy": {
+   "facade": {
+    "cells": [
+     4
+    ],
+    "w": 1.6,
+    "h": 2.6,
+    "bay": 4.2,
+    "floor": 5.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8c9a8",
+   "roof": "#b5ab98",
+   "trim": "#ebe0c6",
+   "base": "#a3927a",
+   "showWall": "#c8baa0",
+   "showRoof": "#b5ab98",
+   "front": {
+    "near": [
+     482,
+     745
+    ],
+    "r": 34
+   }
+  },
+  "Race Through New York Starring Jimmy Fallon": {
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.5,
+    "h": 2.4,
+    "bay": 3.1,
+    "floor": 4.4,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d6cdb9",
+   "roof": "#b3ada0",
+   "trim": "#ece5d4",
+   "base": "#8f867a",
+   "showWall": "#c4bbaa",
+   "showRoof": "#b3ada0",
+   "front": {
+    "near": [
+     492,
+     836
+    ],
+    "r": 44
+   }
+  },
+  "Transformers: The Ride-3D": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#aab0b3",
+   "roof": "#b1b4b4",
+   "trim": "#c9ced0",
+   "base": "#747c81",
+   "showWall": "#aab0b3",
+   "showRoof": "#b1b4b4"
+  },
+  "Music Plaza Stage": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c9c2b4",
+   "roof": "#8c8378",
+   "trim": "#e6dfd0",
+   "base": "#9a9184",
+   "showWall": "#c9c2b4",
+   "showRoof": "#8c8378",
+   "noDoors": true
+  },
+  "@456,621": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a98068",
+   "roof": "#a39d92",
+   "trim": "#d9cbb2",
+   "base": "#75655a",
+   "showWall": "#b7a591",
+   "showRoof": "#a39d92"
+  },
+  "@456,600": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b09a84",
+   "roof": "#a39d92",
+   "trim": "#d9cbb2",
+   "base": "#75655a",
+   "showWall": "#b09a84",
+   "showRoof": "#a39d92"
+  },
+  "Lombard's Seafood Grille": {
+   "wall": "#e7e2d4",
+   "wallAlt": null,
+   "roof": "#7f9a86",
+   "roofAlt": null,
+   "trim": "#fbf8ee",
+   "base": "#8c8274",
+   "roofStyle": "hipped",
+   "roofMax": 1400,
+   "roofPitch": 0.55,
+   "roofRise": 3.6,
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.7,
+    "h": 2,
+    "bay": 3.8,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   }
+  },
+  "Richter's Burger Co.": {
+   "wall": "#9f6f55",
+   "wallAlt": null,
+   "roof": "#8b8a84",
+   "trim": "#e4d8c2",
+   "roofStyle": "hipped",
+   "roofMax": 1200,
+   "roofPitch": 0.5,
+   "roofRise": 3.2,
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.7,
+    "h": 2.4,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   }
+  },
+  "Chez Alcatraz": {
+   "roofStyle": "hipped",
+   "roofMax": 200,
+   "roofPitch": 0.6,
+   "roofRise": 2,
+   "roof": "#7f9a86"
+  },
+  "Harry Potter and the Escape from Gringotts": {
+   "facade": {
+    "cells": [
+     8,
+     12
+    ],
+    "w": 1.9,
+    "h": 2.2,
+    "bay": 3.4,
+    "floor": 3.8,
+    "sill": 0.8,
+    "shop": true,
+    "courses": true
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b3aaa0",
+   "roof": "#97938d",
+   "trim": "#cfc6b8",
+   "base": "#5b524b",
+   "showWall": "#b7aea2",
+   "showRoof": "#97938d",
+   "front": {
+    "near": [
+     440,
+     410
+    ],
+    "r": 58,
+    "top": 9.4,
+    "depth": 7,
+    "plain": 7
+   }
+  },
+  "King's Cross Station": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c9a970",
+   "roof": "#9a9388",
+   "trim": "#e2cfa2",
+   "base": "#8f7a55",
+   "showWall": "#c1ab80",
+   "showRoof": "#9a9388"
+  },
+  "Leaky Cauldron": {
+   "roofMax": 0,
+   "roofStyle": "flat",
+   "roof": "#77736f"
+  },
+  "Men in Black: Alien Attack": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#e8ebec",
+   "roof": "#c9cfd1",
+   "trim": "#f7f9f9",
+   "base": "#9aa5aa",
+   "showWall": "#d9dfe1",
+   "showRoof": "#c9cfd1",
+   "front": {
+    "near": [
+     634,
+     334
+    ],
+    "r": 24
+   }
+  },
+  "@656,342": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#dfe5e7",
+   "roof": "#eef1f2",
+   "trim": "#f7f9f9",
+   "base": "#9aa5aa",
+   "showWall": "#dfe5e7",
+   "showRoof": "#eef1f2",
+   "noTrim": true
+  },
+  "@653,347": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#dfe5e7",
+   "roof": "#eef1f2",
+   "trim": "#f7f9f9",
+   "base": "#9aa5aa",
+   "showWall": "#dfe5e7",
+   "showRoof": "#eef1f2",
+   "noTrim": true
+  },
+  "@514,306": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#cfd4d2",
+   "roof": "#bfc4c4",
+   "trim": "#e4e8e8",
+   "base": "#99a19f",
+   "showWall": "#cfd4d2",
+   "showRoof": "#bfc4c4"
+  },
+  "The Simpsons Ride": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8c7ae",
+   "roof": "#bdb3a4",
+   "trim": "#fbf6e8",
+   "base": "#a58c6e",
+   "showWall": "#d8ccb8",
+   "showRoof": "#bdb3a4",
+   "domes": [
+    [
+     684,
+     446,
+     10.5,
+     2.4,
+     0.75
+    ]
+   ],
+   "domeColor": "#dfe3e2"
+  },
+  "Fast Food Boulevard": {
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 2,
+    "h": 2,
+    "bay": 4.4,
+    "floor": 4,
+    "sill": 0.9,
+    "shop": true
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f2dc97",
+   "roof": "#c9b9a4",
+   "trim": "#fbf6e8",
+   "base": "#b79f7e",
+   "showWall": "#f2dc97",
+   "showRoof": "#c9b9a4",
+   "front": {
+    "near": [
+     640,
+     515
+    ],
+    "r": 30
+   }
+  },
+  "Duff Brewery": {
+   "wall": "#a9774c",
+   "wallAlt": null,
+   "trim": "#f0d27a"
+  },
+  "Lard Lad Donuts": {
+   "wall": "#f4b8c8",
+   "wallAlt": null,
+   "trim": "#fbf6e8"
+  },
+  "Bumblebee Man's Taco Truck": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f2c94c",
+   "roof": "#f7efda",
+   "trim": "#d97f2e",
+   "base": "#6a6a66",
+   "showWall": "#f2c94c",
+   "showRoof": "#f7efda"
+  },
+  "DreamWorks Imagination Celebration": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a9d4cf",
+   "roof": "#b9b59f",
+   "trim": "#fbf4dd",
+   "base": "#7f9f9a",
+   "showWall": "#d9d6bd",
+   "showRoof": "#b9b59f",
+   "front": {
+    "near": [
+     768,
+     515
+    ],
+    "r": 34
+   }
+  },
+  "E.T. Adventure": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b9ad93",
+   "roof": "#b1ab9a",
+   "trim": "#cfc5ae",
+   "base": "#8b7f69",
+   "showWall": "#c4b99f",
+   "showRoof": "#b1ab9a"
+  },
+  "Trolls Trollercoaster": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#7fbf9a",
+   "roof": "#e48fb0",
+   "trim": "#fbf4dd",
+   "base": "#8a6fae",
+   "showWall": "#7fbf9a",
+   "showRoof": "#e48fb0",
+   "roofStyle": "hipped",
+   "roofMax": 400,
+   "roofPitch": 0.5,
+   "roofRise": 2
+  },
+  "Universal Cinemark": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c9b6a4",
+   "roof": "#aaa59c",
+   "trim": "#e3d8c8",
+   "base": "#9b8a7a",
+   "showWall": "#c9b6a4",
+   "showRoof": "#aaa59c"
+  },
+  "@1123,1050": {
+   "canopy": {
+    "roof": "#e6e9ea",
+    "trim": "#c9d0d3",
+    "post": "#b3babd",
+    "postW": 0.7,
+    "h": 14
+   }
+  }
+ }
+}

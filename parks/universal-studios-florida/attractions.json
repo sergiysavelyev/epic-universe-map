@@ -1,0 +1,547 @@
+{
+ "_about": "Attractions the day planner can include. minHeightIn and companionUnderIn from Universal's ride height page and the ride pages (under 48 in needs a companion of 14 or older). typicalWait: average posted waits of December 12 to 26, 2026 from urtrip.com, rounded; greetings are our estimate; used when there is no live data. rideMin and expressMin (minutes in the Express line plus the ride) are our estimates. times = the show times in the live feed on December 27, 2026, used until the feed has the day's times; they change by day. CineSational plays only on some nights. singleRider: crowdlevels.com, August 2026. flags are from Universal Orlando's Riders Guide for Safety and Accessibility (effective November 2026): transfer = leave the wheelchair; chairUnclear = the guide does not say it clearly; drop, spin, backward, loud = what the guide lists. Express does not cover greetings and street shows; the big indoor shows give Express guests an earlier door. pick false = not ticked to begin with. Closed and left out (checked 2026-12-27): Fast & Furious: Supercharged, Animal Actors on Location, Po Live, Hollywood Rip Ride Rockit; the new coaster Hollywood Drift is announced for 2027.",
+ "checked": "2026-12-27",
+ "attractions": [
+  {
+   "id": "gringotts",
+   "name": "Harry Potter and the Escape from Gringotts",
+   "land": "diagon",
+   "kind": "ride",
+   "icon": "minecart",
+   "intensity": "thrill",
+   "minHeightIn": 42,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 50,
+   "expressMin": 20,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin"
+   ],
+   "companionUnderIn": 48,
+   "liveName": "Harry Potter and the Escape from Gringotts™"
+  },
+  {
+   "id": "mummy",
+   "name": "Revenge of the Mummy",
+   "land": "newyork",
+   "kind": "ride",
+   "icon": "loopcoaster",
+   "intensity": "thrill",
+   "minHeightIn": 48,
+   "outdoor": false,
+   "rideMin": 3,
+   "typicalWait": 40,
+   "expressMin": 16,
+   "flags": [
+    "transfer",
+    "drop",
+    "backward",
+    "loud"
+   ],
+   "singleRider": true
+  },
+  {
+   "id": "despicable",
+   "name": "Despicable Me Minion Mayhem",
+   "land": "minion",
+   "kind": "ride",
+   "icon": "cabin",
+   "intensity": "moderate",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 35,
+   "expressMin": 17,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "companionUnderIn": 48,
+   "liveName": "Despicable Me Minion Mayhem™",
+   "note": "Stationary seats are available on request"
+  },
+  {
+   "id": "transformers",
+   "name": "Transformers: The Ride-3D",
+   "land": "newyork",
+   "kind": "ride",
+   "icon": "rover",
+   "intensity": "thrill",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 35,
+   "expressMin": 17,
+   "flags": [
+    "drop",
+    "spin",
+    "loud",
+    "chairUnclear"
+   ],
+   "companionUnderIn": 48,
+   "liveName": "TRANSFORMERS™: The Ride-3D"
+  },
+  {
+   "id": "et",
+   "name": "E.T. Adventure",
+   "land": "dreamworks",
+   "kind": "ride",
+   "icon": "glider",
+   "intensity": "gentle",
+   "minHeightIn": 34,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 35,
+   "expressMin": 17,
+   "flags": [],
+   "companionUnderIn": 48
+  },
+  {
+   "id": "trolls",
+   "name": "Trolls Trollercoaster",
+   "land": "dreamworks",
+   "kind": "ride",
+   "intensity": "moderate",
+   "minHeightIn": 36,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 30,
+   "expressMin": 13,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "companionUnderIn": 48
+  },
+  {
+   "id": "fallon",
+   "name": "Race Through New York Starring Jimmy Fallon",
+   "land": "newyork",
+   "kind": "ride",
+   "icon": "flight",
+   "intensity": "moderate",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 30,
+   "expressMin": 16,
+   "flags": [
+    "drop",
+    "loud",
+    "chairUnclear"
+   ],
+   "companionUnderIn": 48
+  },
+  {
+   "id": "mib",
+   "name": "Men in Black: Alien Attack",
+   "land": "expo",
+   "kind": "ride",
+   "icon": "shooter",
+   "intensity": "moderate",
+   "minHeightIn": 42,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 25,
+   "expressMin": 14,
+   "flags": [
+    "spin",
+    "chairUnclear"
+   ],
+   "companionUnderIn": 48,
+   "singleRider": true,
+   "liveName": "MEN IN BLACK™ Alien Attack!"
+  },
+  {
+   "id": "simpsons",
+   "name": "The Simpsons Ride",
+   "land": "springfield",
+   "kind": "ride",
+   "icon": "cockpit",
+   "intensity": "moderate",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 6,
+   "typicalWait": 25,
+   "expressMin": 16,
+   "flags": [
+    "drop",
+    "loud",
+    "chairUnclear"
+   ],
+   "companionUnderIn": 48,
+   "liveName": "The Simpsons Ride™"
+  },
+  {
+   "id": "kang",
+   "name": "Kang & Kodos' Twirl 'n' Hurl",
+   "land": "springfield",
+   "kind": "ride",
+   "icon": "saucer",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 20,
+   "expressMin": 11,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "companionUnderIn": 48,
+   "hours": {
+    "from": "10:00 AM"
+   }
+  },
+  {
+   "id": "villaincon",
+   "name": "Illumination's Villain-Con Minion Blast",
+   "land": "minion",
+   "kind": "ride",
+   "icon": "tour",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 6,
+   "typicalWait": 15,
+   "expressMin": 13,
+   "flags": [
+    "loud"
+   ],
+   "note": "A moving floor and a blaster game. Infants can't be held in arms"
+  },
+  {
+   "id": "hogwarts",
+   "name": "Hogwarts Express: King's Cross Station",
+   "land": "diagon",
+   "kind": "ride",
+   "icon": "train",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 30,
+   "expressMin": 16,
+   "flags": [
+    "loud"
+   ],
+   "companionUnderIn": 48,
+   "pick": false,
+   "liveName": "Hogwarts Express™ - King's Cross Station",
+   "note": "Needs a park-to-park ticket: it takes you to Islands of Adventure"
+  },
+  {
+   "id": "ollivanders",
+   "name": "Ollivanders Experience",
+   "land": "diagon",
+   "kind": "ride",
+   "icon": "meet",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 8,
+   "typicalWait": 10,
+   "flags": [],
+   "noun": "show",
+   "lineSkip": false,
+   "liveName": "Ollivanders™ Experience in Diagon Alley™"
+  },
+  {
+   "id": "bourne",
+   "name": "The Bourne Stuntacular",
+   "land": "hollywood",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 25,
+   "times": [
+    "11:15 AM",
+    "12:00 PM",
+    "12:45 PM",
+    "1:30 PM",
+    "2:15 PM",
+    "3:15 PM",
+    "4:45 PM",
+    "5:30 PM",
+    "6:15 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false
+  },
+  {
+   "id": "horror",
+   "name": "Horror Make-Up Show",
+   "land": "hollywood",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 25,
+   "times": [
+    "11:00 AM",
+    "11:45 AM",
+    "12:30 PM",
+    "1:15 PM",
+    "2:30 PM",
+    "3:15 PM",
+    "4:00 PM",
+    "4:45 PM",
+    "6:00 PM",
+    "6:45 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "liveName": "Universal Horror Make-Up Show featuring Blumhouse",
+   "note": "Mock gore and rude jokes: best for teens and up"
+  },
+  {
+   "id": "dwceleb",
+   "name": "DreamWorks Imagination Celebration",
+   "land": "dreamworks",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 25,
+   "times": [
+    "11:30 AM",
+    "12:30 PM",
+    "1:30 PM",
+    "2:45 PM",
+    "3:45 PM",
+    "4:45 PM",
+    "5:45 PM",
+    "6:45 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false
+  },
+  {
+   "id": "celestina",
+   "name": "Celestina Warbeck and the Banshees",
+   "land": "diagon",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 15,
+   "times": [
+    "10:30 AM",
+    "11:30 AM",
+    "12:30 PM",
+    "2:00 PM",
+    "3:00 PM",
+    "4:00 PM",
+    "5:30 PM",
+    "6:30 PM",
+    "7:30 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "pick": false
+  },
+  {
+   "id": "beedle",
+   "name": "The Tales of Beedle the Bard",
+   "land": "diagon",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 15,
+   "times": [
+    "10:00 AM",
+    "11:00 AM",
+    "12:00 PM",
+    "1:30 PM",
+    "2:30 PM",
+    "3:30 PM",
+    "5:00 PM",
+    "6:00 PM",
+    "7:00 PM"
+   ],
+   "flags": [],
+   "line": false,
+   "pick": false
+  },
+  {
+   "id": "blues",
+   "name": "The Blues Brothers Show",
+   "land": "newyork",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 20,
+   "times": [
+    "11:20 AM",
+    "12:20 PM",
+    "1:20 PM",
+    "2:40 PM",
+    "3:40 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "pick": false,
+   "liveName": "The Blues Brothers® Show"
+  },
+  {
+   "id": "vamos",
+   "name": "¡Vamos! Báilalo",
+   "land": "newyork",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 15,
+   "times": [
+    "10:40 AM",
+    "11:40 AM",
+    "12:40 PM",
+    "2:00 PM",
+    "3:00 PM",
+    "4:00 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "pick": false,
+   "liveName": "¡Vamos! – Báilalo"
+  },
+  {
+   "id": "marilyn",
+   "name": "Marilyn and the Diamond Bellas",
+   "land": "hollywood",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 10,
+   "times": [
+    "10:10 AM",
+    "11:10 AM",
+    "12:10 PM",
+    "1:40 PM",
+    "2:40 PM",
+    "3:40 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "pick": false
+  },
+  {
+   "id": "parade",
+   "name": "Holiday Parade featuring Macy's",
+   "land": "hollywood",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 25,
+   "times": [
+    "5:30 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "liveName": "Universal's Holiday Parade Featuring Macy's",
+   "note": "Through January 3, 2027"
+  },
+  {
+   "id": "cinesational",
+   "name": "CineSational: A Symphonic Spectacular",
+   "land": "hollywood",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 20,
+   "times": [
+    "9:00 PM"
+   ],
+   "flags": [
+    "loud"
+   ],
+   "line": false,
+   "note": "On the lagoon, on nights the park lists it"
+  },
+  {
+   "id": "illumeet",
+   "name": "Meet the Minions at Illumination Theater",
+   "land": "minion",
+   "kind": "ride",
+   "noun": "meet",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "pick": false,
+   "liveName": "Illumination Theater"
+  },
+  {
+   "id": "metransf",
+   "name": "Meet the Transformers",
+   "land": "newyork",
+   "kind": "ride",
+   "noun": "meet",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "pick": false,
+   "liveName": "Meet The TRANSFORMERS™"
+  },
+  {
+   "id": "shrek",
+   "name": "Shrek's Swamp Meet",
+   "land": "dreamworks",
+   "kind": "ride",
+   "noun": "meet",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "pick": false,
+   "liveName": "Shrek’s Swamp Meet"
+  },
+  {
+   "id": "spongebob",
+   "name": "Meet SpongeBob and Friends",
+   "land": "dreamworks",
+   "kind": "ride",
+   "noun": "meet",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "pick": false,
+   "liveName": "Meet SpongeBob SquarePants and Friends"
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch break",
+   "land": null,
+   "kind": "meal",
+   "mealMin": 40
+  }
+ ]
+}

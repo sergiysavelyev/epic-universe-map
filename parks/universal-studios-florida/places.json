@@ -1,0 +1,58 @@
+{
+ "_about": "Places the park lists that OpenStreetMap has no point for. approx entries are labelled approximate in the app.",
+ "names": {},
+ "approx": [
+  {
+   "n": "Stroller & wheelchair rental",
+   "k": "b",
+   "xy": [
+    706,
+    961
+   ],
+   "where": "beside the turnstiles, on the left as you come in",
+   "sources": [
+    "Building: OpenStreetMap way/222740029 (Stroller Rental); the counter is estimated"
+   ],
+   "checked": "2026-12-27"
+  },
+  {
+   "n": "First aid",
+   "k": "h",
+   "xy": [
+    733,
+    893
+   ],
+   "where": "at Family Services, near the front of the park",
+   "sources": [
+    "https://www.universalorlando.com/web/en/us/plan-your-visit/hours-information/theme-park-services"
+   ],
+   "checked": "2026-12-27"
+  },
+  {
+   "n": "First aid",
+   "k": "h",
+   "xy": [
+    480,
+    659
+   ],
+   "where": "beside Louie's, between New York and San Francisco",
+   "sources": [
+    "OpenStreetMap node/2959417651 (First Aid)"
+   ],
+   "checked": "2026-12-27"
+  },
+  {
+   "n": "All-day lockers",
+   "k": "k",
+   "xy": [
+    716,
+    940
+   ],
+   "where": "near the park entrance; ride lockers are at Gringotts, Mummy and Men in Black",
+   "sources": [
+    "https://www.universalorlando.com/web/en/us/plan-your-visit/hours-information/theme-park-services"
+   ],
+   "checked": "2026-12-27"
+  }
+ ]
+}

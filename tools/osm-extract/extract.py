@@ -218,9 +218,10 @@ for i, (nd, t) in WAY.items():
     if len(p) < 2 or 'w' + i in SKIP: continue
     L = LineString(p)
     if i in JOINED: continue
+    if t.get('roller_coaster') == 'track' and not L.intersects(CLIP): continue   # a ride of the park next door
     if t.get('roller_coaster') == 'track': feat('C', name(t), p, ly=t.get('layer', ''), shut=False); continue
     k = None
-    if t.get('railway') in ('narrow_gauge', 'light_rail', 'monorail'): k = 'RL'
+    if t.get('railway') in ('narrow_gauge', 'light_rail', 'monorail', 'funicular'): k = 'RL'
     elif t.get('highway') == 'track' and name(t) in CFG.get('rideTracks', []): k = 'DR'
     elif t.get('barrier') == 'retaining_wall': k = 'RW'
     elif t.get('barrier') == 'wall': k = 'WL'

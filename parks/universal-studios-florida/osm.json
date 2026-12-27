@@ -1,0 +1,186 @@
+{
+ "_about": "What belongs to this park in OpenStreetMap, for tools/osm-extract/extract.py. OSM downloads of 2026-12-27 (api.openstreetmap.org), © OpenStreetMap contributors, ODbL. The box adds the public way in from the parking garages, through the shops outside the gate.",
+ "geo": {
+  "lat": 28.4835,
+  "lon": -81.4745,
+  "x0": 0,
+  "y0": 0
+ },
+ "boundary": "way/449808332",
+ "clipToBoundary": false,
+ "reach": 30,
+ "nature": 130,
+ "lands": [
+  {
+   "osm": "way/1256489651",
+   "name": "Wizarding World - Diagon Alley"
+  },
+  {
+   "osm": "way/398402815",
+   "name": "New York"
+  },
+  {
+   "osm": "way/1256489650",
+   "name": "San Francisco"
+  },
+  {
+   "osm": "way/1256489645",
+   "name": "World Expo"
+  },
+  {
+   "osm": "way/1256489646",
+   "name": "Springfield"
+  },
+  {
+   "osm": "way/1285233826",
+   "name": "DreamWorks Land"
+  },
+  {
+   "osm": "way/1256489649",
+   "name": "Illumination Avenue"
+  },
+  {
+   "osm": "way/1256489647",
+   "name": "Hollywood"
+  }
+ ],
+ "rename": {
+  "way/292385851": "Despicable Me Minion Mayhem",
+  "way/292385853": "Villain-Con Minion Blast",
+  "way/1442942161": "Illumination's Minion Cafe",
+  "way/292385856": "Transformers: The Ride-3D",
+  "way/292386181": "Revenge of the Mummy",
+  "way/292386178": "Race Through New York Starring Jimmy Fallon",
+  "way/292388098": "Harry Potter and the Escape from Gringotts",
+  "way/475734450": "Men in Black: Alien Attack",
+  "way/292388487": "The Simpsons Ride",
+  "way/477033524": "E.T. Adventure",
+  "way/477306656": "Horror Make-Up Show",
+  "way/477313586": "The Bourne Stuntacular",
+  "way/477306681": "DreamWorks Imagination Celebration",
+  "way/477026644": "DreamWorks Imagination Café",
+  "way/292388489": "Fast Food Boulevard",
+  "way/475731313": "Leaky Cauldron",
+  "way/292386184": "",
+  "way/292387527": "Lombard's Seafood Grille",
+  "way/292387525": "Richter's Burger Co.",
+  "way/477313569": "Trolls Trollercoaster",
+  "way/475731312": "King's Cross Station",
+  "way/449160289": "Music Plaza Stage",
+  "way/232600583": "",
+  "way/232600592": "",
+  "way/238151380": "",
+  "way/222740042": "",
+  "way/477384547": "",
+  "way/477319383": "",
+  "way/238151382": "",
+  "way/222740029": "Stroller Rental",
+  "way/292385838": "Tickets",
+  "way/621676663": "Security",
+  "way/46203795": "Entrance Arch",
+  "way/346109258": "Universal Cinemark",
+  "way/346109259": "",
+  "way/45792816": "Hard Rock Cafe",
+  "way/475739665": "Bumblebee Man's Taco Truck",
+  "way/626549862": "",
+  "way/477019501": "",
+  "way/292387531": "",
+  "way/475739631": "",
+  "way/449162077": "Universal Globe",
+  "way/449302597": "Pop-A-Nana",
+  "way/292387526": "Chez Alcatraz",
+  "way/449624288": "",
+  "way/670566428": "",
+  "Simpsons Fast Food Boulevard": "Fast Food Boulevard",
+  "node/2409455452": "Moe's Tavern",
+  "KidZone Pizza Company": "DreamWorks Imagination Café",
+  "Spongebob Storepants": "SpongeBob StorePants",
+  "node/2959417632": "Häagen-Dazs",
+  "Florean Fortescue's Ice-Cream Parlor": "Florean Fortescue's Ice-Cream Parlour",
+  "Universal Studios Florida": "",
+  "Universal studios": "",
+  "Animal Actors on Location!": "",
+  "Fast & Furious: Supercharged": "",
+  "Piece of Berlin Wall": "",
+  "Sahara Traders": "Sahara Traders",
+  "S.F. Beer Company": "",
+  "Amazing Pictures": "",
+  "Popcorn": "",
+  "Beverages": "",
+  "Cold Drinks": "",
+  "Hot Dogs": "",
+  "Turkey Legs": "",
+  "Backlot Bistro": "",
+  "Universal Radio Broadcast Center": "",
+  "The DeLorean Time Machine": ""
+ },
+ "parking": {
+  "lots": {},
+  "walk": [],
+  "roadReach": 0
+ },
+ "boxes": [
+  [
+   690,
+   985,
+   1176,
+   1138
+  ],
+  [
+   680,
+   880,
+   850,
+   1010
+  ]
+ ],
+ "drop": [
+  "n11090175350",
+  "n2959424466",
+  "n2959424467",
+  "n11158117836",
+  "n4694456531",
+  "n4694549366",
+  "n2409455843",
+  "n2959429878",
+  "n3527272567"
+ ],
+ "noLabel": [
+  "NBC Sports Grill & Brew",
+  "Burger King",
+  "Panda Express",
+  "Fusion Bistro Sushi & Sake Bar",
+  "Bubba Gump Shrimp Co.",
+  "Breadbox Hand Crafted Sandwiches",
+  "Voodoo Doughnut",
+  "Mechie's Frozen Yogurt",
+  "Cinnabon",
+  "Hart & Huntington Tattoo Company",
+  "Quiet Flight Surf Shop",
+  "Pearl Factory",
+  "Duff Beer",
+  "Rosie's Irish Shop"
+ ],
+ "shelters": {
+  "46203795": 1,
+  "562748385": 1,
+  "562748381": 1
+ },
+ "islands": [
+  "477313561",
+  "477384549",
+  "449161672",
+  "670542759"
+ ],
+ "circuits": [
+  {
+   "name": "Trolls Trollercoaster",
+   "layer": "",
+   "ways": [
+    "477313570",
+    "477313571",
+    "477313572",
+    "658330794"
+   ]
+  }
+ ]
+}

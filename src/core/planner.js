@@ -99,7 +99,8 @@ const PLANNER = (function () {
    * evening ones (Sergiy 2026-12-17: finish the picked stops fast, don't spread them until close). */
   function showRest(s, end) {
     const dur = s.dur || 25, L = s.show.list.filter(v => v >= end + 8);
-    if (!L.length) return dur + 180;
+    // a show with one start (a parade): the whole charge at once, or the search walks past it and only pays at the end
+    if (!L.length) return dur + (s.show.est === false && s.show.list.length === 1 ? 1000 : 180);
     let gap = 0; for (let i = 1; i < L.length; i++) gap += L[i] - L[i - 1];
     const avg = L.length > 1 ? gap / (L.length - 1) : Math.min(120, L[0] - end);
     return dur + Math.min(avg / 2, L[0] - end);

@@ -1,0 +1,291 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "9:15 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "despicable",
+   "time": "10:00 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Despicable Me Minion Mayhem",
+   "short": "Minion Mayhem",
+   "desc": "A 3D motion ride with moving benches. 40 in minimum. The first popular ride past the gate, so its line builds early.",
+   "cue": "The colorful house front on the left of Illumination Avenue."
+  },
+  {
+   "id": "villaincon",
+   "time": "10:25 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Illumination's Villain-Con Minion Blast",
+   "short": "Villain-Con",
+   "desc": "You stand on a slow moving floor and play a blaster game on big screens. Any height, but no babies in arms.",
+   "cue": "Across the street from Minion Mayhem."
+  },
+  {
+   "id": "illumeet",
+   "time": "10:40 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet the Minions at Illumination Theater",
+   "short": "Minions",
+   "desc": "An indoor greeting that moves through a few small scenes.",
+   "cue": "The theater front on the side of the Minion Cafe block."
+  },
+  {
+   "id": "transformers",
+   "time": "10:55 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Transformers: The Ride-3D",
+   "short": "Transformers",
+   "desc": "A fast motion vehicle with 3D screens. 40 in minimum. Loud.",
+   "cue": "The big gray military-style building near the lagoon end of the street."
+  },
+  {
+   "id": "mummy",
+   "time": "11:30 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Revenge of the Mummy",
+   "short": "Mummy",
+   "desc": "An indoor coaster in the dark with a launch and a stretch backward. 48 in minimum. Loose items go in the free lockers.",
+   "cue": "The museum front with tall columns at the end of the side street."
+  },
+  {
+   "id": "fallon",
+   "time": "12:00 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Race Through New York Starring Jimmy Fallon",
+   "short": "Fallon",
+   "desc": "A flying theater with 3D glasses. 40 in minimum. You wait in a lounge, not in a line.",
+   "cue": "The tall stone office front south of the little park."
+  },
+  {
+   "id": "blues",
+   "time": "12:20 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Blues Brothers Show",
+   "short": "Blues show",
+   "desc": "A 20 minute street show with singers and a band.",
+   "cue": "The stoop on the side street behind the coffee shop."
+  },
+  {
+   "id": "vamos",
+   "time": "12:40 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "¡Vamos! Báilalo",
+   "short": "Báilalo",
+   "desc": "A 15 minute street dance show.",
+   "cue": "The street in front of Louie's."
+  },
+  {
+   "id": "gringotts",
+   "time": "1:00 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Harry Potter and the Escape from Gringotts",
+   "short": "Gringotts",
+   "desc": "A coaster in mine carts mixed with 3D scenes. 42 in minimum. Usually the longest line in the park. Free lockers inside.",
+   "cue": "Through the brick opening beside the station fronts, then the leaning white bank at the end of the alley."
+  },
+  {
+   "id": "ollivanders",
+   "time": "1:35 PM",
+   "type": "no",
+   "badge": "Show",
+   "title": "Ollivanders Experience",
+   "short": "Ollivanders",
+   "desc": "A small group watches a wand choose its owner. About 8 minutes.",
+   "cue": "The narrow dark shop front on the main alley."
+  },
+  {
+   "id": "beedle",
+   "time": "2:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Tales of Beedle the Bard",
+   "short": "Beedle",
+   "desc": "A 15 minute puppet play on a small stage.",
+   "cue": "The covered market right of the main alley."
+  },
+  {
+   "id": "celestina",
+   "time": "2:20 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Celestina Warbeck and the Banshees",
+   "short": "Celestina",
+   "desc": "A 15 minute song and dance show.",
+   "cue": "The same stage in the covered market."
+  },
+  {
+   "id": "hogwarts",
+   "time": "2:40 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Hogwarts Express: King's Cross Station",
+   "short": "Hogwarts Express",
+   "desc": "A train ride to Hogsmeade in Islands of Adventure next door. You need a park-to-park ticket, and you come out in the other park.",
+   "cue": "The brick station with the big arched windows and the clock."
+  },
+  {
+   "id": "mib",
+   "time": "3:00 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Men in Black: Alien Attack",
+   "short": "Men in Black",
+   "desc": "You shoot at targets from a spinning car. 42 in minimum. There is a single rider line.",
+   "cue": "The two round towers behind the arch at the north end."
+  },
+  {
+   "id": "simpsons",
+   "time": "3:30 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "The Simpsons Ride",
+   "short": "Simpsons",
+   "desc": "A motion ride in front of a giant dome screen. 40 in minimum.",
+   "cue": "The carnival front with the big round entrance."
+  },
+  {
+   "id": "kang",
+   "time": "3:50 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Kang & Kodos' Twirl 'n' Hurl",
+   "short": "Twirl 'n' Hurl",
+   "desc": "Small saucers that circle and go up and down. Any height. Opens at 10 AM.",
+   "cue": "The saucer ride beside the lagoon, across from the Kwik-E-Mart."
+  },
+  {
+   "id": "lunch",
+   "time": "4:05 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch break",
+   "short": "Lunch",
+   "desc": "Fast Food Boulevard, Leaky Cauldron and Richter's have indoor tables. Order ahead in the Universal Orlando Resort app.",
+   "cue": "Fast Food Boulevard, the long row of fronts in Springfield."
+  },
+  {
+   "id": "trolls",
+   "time": "4:40 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Trolls Trollercoaster",
+   "short": "Trollercoaster",
+   "desc": "A short family coaster. 36 in minimum.",
+   "cue": "The caterpillar train at the back of DreamWorks Land."
+  },
+  {
+   "id": "dwceleb",
+   "time": "4:45 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "DreamWorks Imagination Celebration",
+   "short": "Imagination show",
+   "desc": "A 25 minute indoor show with songs and dancing.",
+   "cue": "The big theater on the left as you walk into DreamWorks Land."
+  },
+  {
+   "id": "shrek",
+   "time": "5:05 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Shrek's Swamp Meet",
+   "short": "Shrek",
+   "desc": "An outdoor character greeting.",
+   "cue": "The little swamp house on the main path."
+  },
+  {
+   "id": "spongebob",
+   "time": "5:10 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet SpongeBob and Friends",
+   "short": "SpongeBob",
+   "desc": "A character greeting inside the shop.",
+   "cue": "The round shop front near the E.T. forest."
+  },
+  {
+   "id": "et",
+   "time": "5:15 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "E.T. Adventure",
+   "short": "E.T.",
+   "desc": "A gentle ride on flying bikes. 34 in minimum. The line winds through an indoor forest.",
+   "cue": "The big barn-like building with the trees in front."
+  },
+  {
+   "id": "horror",
+   "time": "5:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Horror Make-Up Show",
+   "short": "Make-Up show",
+   "desc": "A 25 minute comedy about film make-up, with mock gore.",
+   "cue": "The gold theater front on Hollywood Boulevard."
+  },
+  {
+   "id": "bourne",
+   "time": "5:45 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Bourne Stuntacular",
+   "short": "Bourne",
+   "desc": "A 25 minute stunt show with a huge moving screen.",
+   "cue": "The modern gray building near the end of Hollywood Boulevard."
+  },
+  {
+   "id": "marilyn",
+   "time": "6:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Marilyn and the Diamond Bellas",
+   "short": "Marilyn",
+   "desc": "A 10 minute song and dance number.",
+   "cue": "The street in front of Mel's Drive-In."
+  },
+  {
+   "id": "metransf",
+   "time": "6:10 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet the Transformers",
+   "short": "Transformers meet",
+   "desc": "Talk to a giant robot. Outdoors.",
+   "cue": "Beside the ride building, across from Mel's."
+  },
+  {
+   "id": "parade",
+   "time": "6:20 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Holiday Parade featuring Macy's",
+   "short": "Parade",
+   "desc": "Floats and big balloons on the park's streets, through January 3, 2027. Find a spot 30 minutes early.",
+   "cue": "The curb along Hollywood Boulevard."
+  },
+  {
+   "id": "cinesational",
+   "time": "9:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "CineSational: A Symphonic Spectacular",
+   "short": "CineSational",
+   "desc": "A 20 minute night show on the lagoon with fountains, drones and film scenes. Only on nights the park lists it.",
+   "cue": "The railing at the south end of the lagoon, or the terraces of Central Park."
+  }
+ ]
+}

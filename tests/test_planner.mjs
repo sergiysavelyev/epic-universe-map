@@ -319,3 +319,14 @@ test('with a show at closing time, minutes saved in lines still decide the order
   const r = P.plan({ ...base, T0: 600, curve, todo: ['s1', 's2', 'end', 'big'], st, from: () => 100, walk: () => 100, walkCost: 0.5 });
   assert.equal(r.seq[0], 'big'); assert.equal(r.seq[3], 'end');
 });
+
+test('a parade with one start in the afternoon is reached, not left until after it is over', () => {
+  // a day on which the search used to keep only orders that miss it (it charged a missed show less while searching than at the end)
+  const st = {}, todo = [], at = {}, add = (k, x, s) => { st[k] = s; at[k] = x; todo.push(k); };
+  [[10, 0], [40, 0], [10, 240], [10, 360], [35, 0], [10, 300], [45, 360], [35, 360], [40, 480]].forEach(([typ, x], i) => add('r' + i, x, { typ, dur: 5 }));
+  [[750, 60], [825, 240], [750, 300]].forEach(([t, x], i) => add('s' + i, x, { show: { list: [0, 1, 2, 3, 4].map(k => t + k * 75), est: false }, dur: 25 }));
+  add('parade', 200, { show: { list: [1050], est: false }, dur: 25 });
+  add('end', 400, { show: { list: [1260], est: false }, dur: 20, closing: true });
+  const r = P.plan({ ...base, T0: 770, close: 1260, beam: 60, todo, st, from: k => at[k], walk: (p, q) => Math.abs(at[p] - at[q]) });
+  assert.equal(r.det[r.seq.indexOf('parade')].start, 1050);
+});

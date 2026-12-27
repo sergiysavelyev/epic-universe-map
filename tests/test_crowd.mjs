@@ -51,7 +51,7 @@ test('live level and daytime rain', () => {
 });
 
 test('before a park is picked: the average of the parks, whatever their order', () => {
-  const m = ['epic-universe', 'animal-kingdom', 'hollywood-studios', 'epcot'].map(p => JSON.parse(readFileSync(new URL(`../parks/${p}/park.json`, import.meta.url))).crowdModel);
+  const m = ['epic-universe', 'animal-kingdom', 'hollywood-studios', 'epcot', 'universal-studios-florida'].map(p => JSON.parse(readFileSync(new URL(`../parks/${p}/park.json`, import.meta.url))).crowdModel);
   const d = '2027-01-19', l = m.map(x => C.estimate(x, d).level), o = C.overall(m, d);
   assert.equal(o.level, Math.round(l.reduce((a, b) => a + b) / l.length)); assert.ok(o.word);
   assert.deepEqual(C.overall(m.slice().reverse(), d), o);
