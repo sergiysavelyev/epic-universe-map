@@ -794,6 +794,28 @@ b,strong,h1,h2,h3,th{font-weight:600}
 #fit.over{position:fixed;z-index:61}
 /* app start: Home comes first, so the map stays covered until the script decides */
 html.boot body>*:not(#home):not(script){visibility:hidden}
+/* the dive from the clouds when a park opens from Home (Sergiy 2026-12-27; src/core/dive.js): cloud pictures over the map.
+   They wait there while the 3D park loads. After a while they go behind the menu, so nothing is ever out of reach */
+#dive{position:fixed;inset:0;z-index:45;overflow:hidden;background:none;touch-action:none}
+#dive[hidden]{display:none}
+html.boot body>#dive#dive{visibility:visible}
+#dive.low{z-index:1}
+#dive .air,#dive .fl{position:absolute;inset:0}
+#dive .fl{background:#eef2ff;opacity:0}
+#dive .cl{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform,opacity}
+#dive .cl i{position:absolute;display:block;animation:diveDrift 28s ease-in-out infinite alternate}
+#dive .cl canvas{display:block;width:100%;height:100%}
+#dive.fly .cl i{animation-play-state:paused}
+@keyframes diveDrift{from{transform:translate3d(-1.6%,-.8%,0)}to{transform:translate3d(1.6%,1.2%,0) scale(1.05)}}
+#dive.out{opacity:0;transition:opacity .22s;pointer-events:none}
+html.diving #map{opacity:0}
+#map{transition:opacity .3s}
+html.diving #loadmsg{z-index:46;animation:diveMsg .3s .9s both}
+@keyframes diveMsg{from{opacity:0}to{opacity:1}}
+html.diving :is(.layers,#bar,#tkt,.ctl){animation:diveMsg .3s both}
+/* Home opens like a window onto the sky */
+#home.leave,#home.leave[hidden]{display:flex;z-index:46;pointer-events:none;overflow:hidden;animation:homeOut .26s ease-in both}
+@keyframes homeOut{to{opacity:0;transform:scale(1.1)}}
 /* one corner system (Sergiy, build 63: panels looked mismatched): every floating panel and sheet uses --rp,
    everything inside a panel uses --rc (panel radius minus its 8 px inset, so corners stay concentric) */
 :root{--rp:24px;--rc:16px}
@@ -985,6 +1007,191 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 .hpage .mcal .hgrid .d{height:clamp(30px,calc((100vh - 150px) / 6 - 4px),40px)}
 }
 </style>
+<div id="dive" aria-hidden="true" hidden><b class="air"></b><div class="cl"><i><canvas></canvas></i></div><div class="cl"><i><canvas></canvas></i></div><div class="cl"><i><canvas></canvas></i></div><div class="cl"><i><canvas></canvas></i></div><div class="cl rn"><i><canvas></canvas></i></div><b class="fl"></b></div>
+<script>
+/* The dive from the clouds down to the park when its map opens: what the sky looks like, the cloud pictures, and where
+ * everything is at each moment of the flight.
+ * Pure functions, no DOM, no network, nothing about a park. The app feeds in the light (PARKSUN.light) and the weather
+ * (PARKSKY) it already uses for the map, so the clouds match the map underneath.
+ * Unit tests: tests/test_dive.mjs. Inlined into the app by build.py.
+ */
+const PARKDIVE = (function () {
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const ss = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+
+  // top, low = the air behind the clouds; lit, shade = the sunny (or moonlit) and the shadow side of a cloud
+  const DAY = { top: [104, 164, 219], low: [176, 210, 238], lit: [255, 255, 255], shade: [168, 192, 220] };
+  const DUSK = { top: [122, 118, 176], low: [255, 178, 128], lit: [255, 226, 194], shade: [206, 142, 158] };
+  const NIGHT = { top: [9, 15, 36], low: [20, 30, 62], lit: [104, 122, 168], shade: [26, 36, 70] };
+  const GREY = { top: [134, 146, 160], low: [172, 182, 192], lit: [228, 233, 238], shade: [142, 153, 167] };
+  const SLATE = { top: [62, 71, 88], low: [92, 102, 120], lit: [150, 160, 178], shade: [62, 70, 88] };
+  const KEYS = ['top', 'low', 'lit', 'shade'];
+  const blend = (a, b, t) => { const o = {}; for (const k of KEYS) o[k] = mix(a[k], b[k], t); return o; };
+
+  /* The look of the sky.
+   *   w  { day, warm, night } 0..1 from PARKSUN.light
+   *   s  { cloud, rain, storm, fog } 0..1 from PARKSKY, or null when there is no forecast (a fair sky)
+   * -> colours [r,g,b]; cover 0..1 how closed the clouds are; haze 0..1 how long the air stays milky; rain, storm 0..1 */
+  function look(w, s) {
+    w = w || { day: 1, warm: 0, night: 0 }; s = s || {};
+    const cloud = clamp(+s.cloud || 0), rain = clamp(+s.rain || 0), storm = clamp(+s.storm || 0), fog = clamp(+s.fog || 0);
+    const night = clamp(+w.night || 0), dark = clamp(1 - (+w.day || 0));
+    let c = blend(DAY, DUSK, clamp((+w.warm || 0) * 1.1) * (1 - 0.75 * cloud));
+    c = blend(c, GREY, clamp(Math.max((cloud - 0.35) * 1.3, rain, fog * 0.8)));
+    c = blend(c, SLATE, storm * 0.85);
+    c = blend(c, NIGHT, clamp(Math.max(night, (dark - 0.88) * 1.2)));
+    // an overcast night has no moon on the clouds
+    if (night) { const m = night * Math.max(cloud * 0.35, rain * 0.45, storm * 0.5); c.lit = mix(c.lit, c.shade, m); }
+    return Object.assign(c, { cover: clamp(0.42 + 0.4 * cloud + 0.1 * rain + 0.1 * storm + 0.15 * fog, 0, 0.95), haze: Math.max(fog, 0.5 * rain, 0.3 * cloud), rain, storm, night });
+  }
+  // two looks are the same picture when nothing a person could see has changed
+  const lookKey = l => KEYS.map(k => l[k].map(v => Math.round(v / 6)).join(' ')).join('|') + '|' + Math.round(l.cover * 12) + '|' + (l.rain > 0) + (l.storm > 0);
+  const css = (c, a) => a === undefined ? `rgb(${c.map(Math.round)})` : `rgba(${c.map(Math.round)},${a})`;
+
+  // Repeatable random numbers.
+  function rng(seed) { let r = (seed * 48271) % 2147483647 || 1; return () => (r = (r * 16807) % 2147483647) / 2147483647; }
+
+  // Smooth noise 0..1, n x n: every octave is turned, so no grid shows through.
+  function noise(n, seed, cells, octaves) {
+    const R = rng(seed), G = 64, v = new Float32Array(G * G), out = new Float32Array(n * n); for (let i = 0; i < v.length; i++) v[i] = R();
+    let amp = 1, sum = 0;
+    for (let o = 0; o < octaves; o++, amp *= 0.55, cells *= 2.03) {
+      const a = 0.6 + o * 1.1, c = Math.cos(a) * cells / n, s = Math.sin(a) * cells / n, ox = 512 + o * 17.3, oy = 512 + o * 9.7; sum += amp;
+      for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i++) {
+        const fx = x * c - y * s + ox, fy = x * s + y * c + oy, ix = fx | 0, iy = fy | 0; let tx = fx - ix, ty = fy - iy; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+        const x0 = ix & 63, x1 = (ix + 1) & 63, y0 = (iy & 63) * G, y1 = ((iy + 1) & 63) * G, p = v[y0 + x0] + (v[y0 + x1] - v[y0 + x0]) * tx, q = v[y1 + x0] + (v[y1 + x1] - v[y1 + x0]) * tx;
+        out[i] += amp * (p + (q - p) * ty);
+      }
+    }
+    for (let i = 0; i < out.length; i++) out[i] = clamp((out[i] / sum - 0.5) * 1.7 + 0.5);
+    return out;
+  }
+
+  // Cloud shape seen from above, n x n: { h: how much cloud there is 0..1, l: how much light reaches it 0..1 }.
+  // Heaps of round puffs, big in the middle and small at the rim, each lit like a ball from the upper left.
+  function shape(n, seed) {
+    const R = rng(seed), N = n * n, h = new Float32Array(N), z = new Float32Array(N), l = new Float32Array(N);
+    const puff = (cx, cy, r, lift) => {
+      const x0 = Math.max(0, Math.floor(cx - r)), x1 = Math.min(n - 1, Math.ceil(cx + r)), y0 = Math.max(0, Math.floor(cy - r)), y1 = Math.min(n - 1, Math.ceil(cy + r));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const q = ((x - cx) * (x - cx) + (y - cy) * (y - cy)) / (r * r); if (q >= 1) continue;
+        const i = y * n + x, w = 1 - q; h[i] += w * w * 0.55; const t = lift + r * Math.sqrt(w) * 0.8; if (t > z[i]) z[i] = t;
+      }
+    };
+    // heaps on a loose honeycomb, so they never line up and never leave one side empty
+    const K = 4, cell = n / K;
+    for (let gy = -1; gy <= K; gy++) for (let gx = -1; gx <= K; gx++) {
+      const cx = (gx + 0.5 + (gy & 1 ? 0.5 : 0) + (R() - 0.5) * 0.7) * cell, cy = (gy + 0.5 + (R() - 0.5) * 0.7) * cell, big = cell * (0.3 + 0.42 * R()), wide = 1.1 + R() * 0.7;
+      for (let k = 0; k < 46; k++) {
+        const u = Math.sqrt(R()), a = R() * 6.283, d = u * big * 1.25, r = big * (0.5 - 0.36 * u) * (0.7 + 0.6 * R());
+        puff(cx + Math.cos(a) * d * wide, cy + Math.sin(a) * d, Math.max(n / 90, r), big * (1 - u * u) * 0.75);
+      }
+    }
+    const at = (x, y) => z[(y < 0 ? 0 : y >= n ? n - 1 : y) * n + (x < 0 ? 0 : x >= n ? n - 1 : x)];
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const gx = (at(x + 1, y) - at(x - 1, y)) / 2, gy = (at(x, y + 1) - at(x, y - 1)) / 2, far = at(x - 9, y - 9) - at(x, y);  // far: a taller heap in front of the sun
+      l[y * n + x] = clamp(0.66 + (gx * 0.55 + gy * 0.8) * 0.42 / Math.sqrt(1 + gx * gx + gy * gy) - clamp(far / 26, 0, 0.35) + (z[y * n + x] / cell - 0.35) * 0.5);
+    }
+    // soften: round tops, no hard outline where two puffs meet
+    const soft = (f, r) => { const t = new Float32Array(N); for (const [sx, sy, src, dst] of [[1, 0, f, t], [0, 1, t, f]]) for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      let s = 0; for (let k = -r; k <= r; k++) { const X = clamp(x + k * sx, 0, n - 1), Y = clamp(y + k * sy, 0, n - 1); s += src[Y * n + X]; } dst[y * n + x] = s / (2 * r + 1); } };
+    soft(l, 2); soft(l, 2); soft(h, 4);
+    // then ragged: fine noise frays the edges and moves the outline about, so nothing looks like a bubble
+    const f1 = noise(n, seed + 1, 7, 5), f2 = noise(n, seed + 2, 9, 4), H = new Float32Array(N), L = new Float32Array(N), wob = n / 16;
+    for (let y = 0, i = 0; y < n; y++) for (let x = 0; x < n; x++, i++) {
+      const X = clamp(Math.round(x + (f1[i] - 0.5) * wob * 2), 0, n - 1), Y = clamp(Math.round(y + (f2[i] - 0.5) * wob * 2), 0, n - 1), j = Y * n + X;
+      H[i] = clamp(clamp(h[j], 0, 0.95) + (f1[i] - 0.5) * 0.75); L[i] = clamp(l[j] + (f2[i] - 0.5) * 0.45 + (f1[i] - 0.5) * 0.3);
+    }
+    h.set(H); l.set(L);
+    return { n, h, l };
+  }
+
+  // Colour a shape into RGBA bytes. cover 0..1: how much of the picture is cloud. clear 0..1: size of the opening in the
+  // middle, which the flight goes through.
+  function colour(sh, lk, out, cover, clear) {
+    const { n, h, l } = sh, t0 = 0.86 - 0.62 * cover, A = lk.shade, B = lk.lit;
+    for (let y = 0, i = 0, k = 0; y < n; y++) {
+      const v = (y / n - 0.5) * 2;
+      for (let x = 0; x < n; x++, i++, k += 4) {
+        const u = (x / n - 0.5) * 2, r = Math.sqrt(u * u + v * v);
+        const th = t0 + (clear ? 0.45 * clear * (1 - ss(0, 0.55, r)) : 0), a = ss(th - 0.12, th + 0.42, h[i]), s = l[i];
+        out[k] = A[0] + (B[0] - A[0]) * s; out[k + 1] = A[1] + (B[1] - A[1]) * s; out[k + 2] = A[2] + (B[2] - A[2]) * s;
+        out[k + 3] = 255 * a * (1 - ss(0.86, 1, r > 1 ? 1 : r));
+      }
+    }
+    return out;
+  }
+
+  // The cloud layers from the farthest down to the nearest: which shape, how it is turned, where on the way down the camera
+  // goes through it (0..1 of the drop), and its opening.
+  const LAYERS = [
+    { shape: 0, turn: 0, at: 0.97, cover: 0.06, clear: 0 },
+    { shape: 1, turn: 1, at: 0.74, cover: 0.04, clear: 0 },
+    { shape: 0, turn: 2, at: 0.52, cover: 0, clear: 0.3 },
+    { shape: 1, turn: 3, at: 0.36, cover: -0.06, clear: 0.6 }
+  ];
+  const MS = { full: 1700, quick: 900 };
+
+  // Drop done (0..1) at time p (0..1): a short lean in, then fast, then a soft landing.
+  function drop(p) { p = clamp(p); const q = p < 0.12 ? p * p / 0.24 : p - 0.06; return 1 - Math.pow(1 - q / 0.94, 2.3); }
+
+  // How high the flight starts, as a share of the final zoom: always from about the same height, whether it lands on the
+  // whole park or close beside you.  dist = metres from the final camera to the ground it looks at.
+  const TOP = 8000, start = dist => clamp(dist / TOP, 0.05, 0.3);
+
+  /* Everything at time p of the flight (0 = waiting above the clouds, 1 = landed); high = start(dist).
+   *   cam     zoom: share of the final zoom, tilt: share of the final tilt, turn: radians still to turn
+   *   air     how solid the sky behind the clouds is (1 hides the map)
+   *   layers  scale and opacity of each cloud layer
+   *   rain    opacity and scale of the streaks, flash: lightning inside the clouds */
+  function frame(p, lk, high) {
+    const d = drop(p), hz = lk ? lk.haze : 0, last = 1 - d;
+    const layers = LAYERS.map(L => {
+      const gap = L.at - d, scale = gap <= 0.02 ? 50 : L.at / gap;       // perspective: grows without limit as it is reached
+      return { scale: Math.min(scale, 9), opacity: 1 - ss(3, 8.5, scale) };
+    });
+    const st = lk ? lk.storm : 0, rn = lk ? lk.rain : 0;
+    return {
+      cam: { zoom: Math.exp(Math.log(high || 0.2) * last), tilt: 0.35 + 0.65 * ss(0.25, 1, d), turn: 0.5 * last * last },
+      air: 1 - ss(0.2, 0.52 + 0.25 * hz, d),
+      layers,
+      rain: { opacity: rn ? (0.35 + 0.4 * rn) * ss(0.02, 0.12, p) * (1 - ss(0.55, 0.9, p)) : 0, scale: 1 + 2.2 * ((p * 3) % 1) },
+      flash: st ? 0.55 * st * (ss(0.05, 0.08, p) * (1 - ss(0.08, 0.17, p)) + 0.6 * ss(0.19, 0.21, p) * (1 - ss(0.21, 0.32, p))) : 0
+    };
+  }
+  return { look, lookKey, css, rng, noise, shape, colour, LAYERS, MS, TOP, start, drop, frame };
+})();
+if (typeof module === 'object' && module.exports) module.exports = PARKDIVE;
+
+/* Draws the dive. cover(look) puts the clouds up at once; run(ms, step, end) flies down, calling step(camera) for every
+   picture so the map and the clouds move together; stop() takes them away. It runs before the rest of the page, so a park
+   that is on another page opens in the same clouds the last page left (they drift by the clock). */
+const DIVE=(function(){const E=document.getElementById('dive'),RD=matchMedia('(prefers-reduced-motion: reduce)').matches,N=256,DOC=document.documentElement;
+  const air=E.querySelector('.air'),fl=E.querySelector('.fl'),CL=[...E.querySelectorAll('.cl:not(.rn)')],RN=E.querySelector('.rn');let SH=null,LK=null,key='',on=false,raf=0,lowT=0,outT=0,fin=null;
+  const shapes=()=>SH||(SH=[PARKDIVE.shape(N,7),PARKDIVE.shape(N,23)]);
+  function size(){const d=Math.ceil(Math.hypot(innerWidth,innerHeight)*1.25);E.querySelectorAll('.cl i').forEach((el,i)=>{el.style.cssText=`left:${-d/2}px;top:${-d/2}px;width:${d}px;height:${d}px;animation-delay:${-((Date.now()/1000+i*9)%56).toFixed(2)}s`})}
+  // streaks of rain that run outwards, the way they look when you fall with them
+  function rainPic(){const c=RN.querySelector('canvas'),g=c.getContext('2d'),R=PARKDIVE.rng(5),n=c.width=c.height=512;g.strokeStyle=PARKDIVE.css(LK.lit,.75);g.lineCap='round';
+    for(let i=0;i<150;i++){const a=R()*6.283,r=40+R()*210,l=r*(.05+.07*R()),x=Math.cos(a),y=Math.sin(a);g.lineWidth=.5+r/300;g.globalAlpha=.35+.65*R();g.beginPath();g.moveTo(n/2+x*r,n/2+y*r);g.lineTo(n/2+x*(r+l),n/2+y*(r+l));g.stroke()}}
+  function paint(lk){const k=PARKDIVE.lookKey(lk);LK=lk;if(k===key)return;key=k;air.style.background=`linear-gradient(${PARKDIVE.css(lk.top)},${PARKDIVE.css(lk.low)})`;
+    CL.forEach((el,i)=>{const L=PARKDIVE.LAYERS[i],c=el.querySelector('canvas');if(c.width!==N)c.width=c.height=N;const im=new ImageData(N,N);PARKDIVE.colour(shapes()[L.shape],lk,im.data,Math.min(1,lk.cover+L.cover),L.clear);c.getContext('2d').putImageData(im,0,0);c.style.transform=`rotate(${L.turn*90}deg)`});
+    RN.style.display=lk.rain?'':'none';if(lk.rain)rainPic()}
+  function put(p,high){const f=PARKDIVE.frame(p,LK,high);air.style.opacity=f.air;f.layers.forEach((l,i)=>{const s=CL[i].style;s.opacity=l.opacity;s.visibility=l.opacity>.004?'visible':'hidden';s.transform=`scale(${l.scale.toFixed(4)})`});
+    if(LK.rain){RN.style.opacity=f.rain.opacity;RN.style.transform=`scale(${f.rain.scale.toFixed(3)})`}fl.style.opacity=f.flash;return f}
+  function cover(lk){if(RD||document.hidden)return false;clearTimeout(outT);cancelAnimationFrame(raf);raf=0;fin=null;size();paint(lk);put(0);E.classList.remove('out','low','fly');E.hidden=false;on=true;DOC.classList.add('diving');
+    clearTimeout(lowT);lowT=setTimeout(()=>{if(on&&!raf)E.classList.add('low')},2500);return true}
+  function off(){E.hidden=true;E.classList.remove('out','low','fly');for(const c of E.querySelectorAll('canvas'))c.width=c.height=0;key=''}
+  // fade: when it ends early, what is left of the clouds melts away
+  function stop(fade){if(!on)return;on=false;cancelAnimationFrame(raf);raf=0;clearTimeout(lowT);DOC.classList.remove('diving');const f=fin;fin=null;
+    if(fade){E.classList.add('out');outT=setTimeout(off,240)}else off();if(f)f()}
+  function run(ms,high,step,end){if(!on)return;clearTimeout(lowT);E.classList.add('fly');fin=end;let p=0,last=0;
+    const go=now=>{raf=requestAnimationFrame(go);if(last)p+=Math.min(50,now-last)/ms;last=now;if(p>=1){stop();return}step(put(p,high).cam)};raf=requestAnimationFrame(go)}
+  // a tap ends the flight at once
+  E.addEventListener('pointerdown',()=>{if(raf)stop(true)});document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf)stop()});addEventListener('resize',()=>{if(on)size()});
+  try{const g=JSON.parse(sessionStorage.getItem('parkGo')||'null');if(g&&g.dive&&g.park==='epcot')cover(g.dive)}catch(e){}
+  return {cover,paint,put,run,stop,warm:shapes,get on(){return on},get flying(){return !!raf}}})();
+</script>
 <div id="app">
 <div id="mapwrap">
   <canvas id="gl" aria-hidden="true"></canvas>
@@ -6055,9 +6262,9 @@ new THREE.GLTFLoader().load('epcot.json',g=>{const root=g.scene;const aniso=rend
     for(const t of TREES){const r=room.get(t.x+','+t.y);if(r===undefined)continue;const tall=/palm|slim|conifer/.test(t.kind),c=(tall?1.5:2.5)*t.h/5.6*(0.9+t.g*0.25)*(t.wide||1);t.fit=r<0.9?0:Math.min(1,Math.max(0.45,r/c))}}
   for(const far of [0,1])for(const k in trees){const ix=TREES.map((t,i)=>i).filter(i=>TREES[i].fit!==0&&(trees[TREES[i].kind]?TREES[i].kind:'')===k&&(TREES[i].wood===2)===!!far);if(!ix.length)continue;const ims=instance(trees[k],ix.map(i=>TREES[i]),(M,t)=>{const s=t.h/5.6,w=s*(0.9+t.g*0.25)*(t.wide||1)*(t.fit||1),hi=s*(0.55+0.45*(t.fit||1));M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(w,hi,w))});ix.forEach((i,n)=>{TREEIM[i]=[ims,n]});if(far)for(const m of ims){m.castShadow=false;m.receiveShadow=false}/* woods away from the walks: no shadows, to save the phone's battery */}
   if(lampP){lampP.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='bulb')BULB=m})});instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,0,l.y-CY)})}
-  trackMouths();makeGlow();parkLoaded=true;LIGHT.key='';applySeason();shKey='';loadMsg.style.display='none';kick()},
+  trackMouths();makeGlow();parkLoaded=true;LIGHT.key='';applySeason();shKey='';loadMsg.style.display='none';kick();diveGo()},
   ev=>{if(ev.total)loadMsg.textContent=`Loading 3D park… ${Math.round(ev.loaded/ev.total*100)}%`;else loadMsg.textContent=`Loading 3D park… ${(ev.loaded/1048576).toFixed(1)} MB`},
-  err=>{loadMsg.innerHTML='The 3D map didn\'t load. <button type="button" id="loadRetry" style="margin-left:8px;color:#fff;background:transparent;border:1px solid currentColor;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;font-size:14px;font-family:inherit">Try again</button>';document.getElementById('loadRetry').onclick=()=>location.reload()});
+  err=>{DIVE.stop(true);loadMsg.innerHTML='The 3D map didn\'t load. <button type="button" id="loadRetry" style="margin-left:8px;color:#fff;background:transparent;border:1px solid currentColor;border-radius:12px;min-height:44px;padding:0 16px;font-weight:600;font-size:14px;font-family:inherit">Try again</button>';document.getElementById('loadRetry').onclick=()=>location.reload()});
 let FOUNTIM=null;const CIRCUITS=[],TRAINS=[],SPINS=[];
 { // fountain jets
   const g=new THREE.ConeGeometry(0.28,1.6,8);g.translate(0,0.8,0);const m=new THREE.MeshPhongMaterial({color:C(0xe8f6ff),transparent:true,opacity:0.75,shininess:100});
@@ -6929,7 +7136,23 @@ let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;return;/* 
     else{const w=5.4*u,h=8.4*u,x0=s[0]-w/2,y0=s[1]-h/2;ctx.beginPath();ctx.roundRect?ctx.roundRect(x0,y0,w,h,1.2*u):ctx.rect(x0,y0,w,h);ctx.fill();ctx.fillStyle='#1c1c1e';ctx.beginPath();ctx.arc(x0+w-1.6*u,s[1]+0.4*u,0.8*u,0,7);ctx.fill()}
     d._scr=[s[0],s[1]+r+18];d._r=r;DB.push([s[0]-r-2,s[1]-r-2,s[0]+r+2,s[1]+r+2])}
   ctx.restore()}
-function draw(){stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0);turnRides(ANIM.t,rideOn);moveVehicles(ANIM.t,rideOn)}camUpdate();
+/* ---------- the dive (Sergiy 2026-12-27): a park opened from Home is reached through its sky ----------
+   The clouds (DIVE, top of the page) cover the map until the 3D park is ready, then both fly down together. The light and
+   the weather are the map's own. The camera the rest of the app sees (cam) stays at the final view all the time; only the
+   picture is taken from higher up. The first time is the full flight, coming back within half an hour a short one. */
+const DV={cam:null,want:0,last:0};
+function skyLook(ll,fair){const a=ll?PARKSUN.position(Date.now(),ll[0],ll[1]).alt:LIGHT.alt;return PARKDIVE.look(PARKSUN.light(LIGHT.force?LIGHT.alt:a),fair?null:SKYW)}
+function dive(quick){if(REDUCED||AR.on||!setupEl.hidden||!fitEl.hidden){DIVE.stop(true);return false}sunTick();
+  if(!DIVE.on&&!DIVE.cover(skyLook()))return false;DV.want=quick||(DV.last&&Date.now()-DV.last<18e5)?PARKDIVE.MS.quick:PARKDIVE.MS.full;diveGo();return true}
+function diveGo(){if(!DIVE.on||!DV.want||!parkLoaded||DV.cam)return;if(!W){requestAnimationFrame(diveGo);return}
+  const ms=DV.want;DV.want=0;if(TW){TW.t0=-1e9;stepTween()}sunTick();DIVE.paint(skyLook());
+  // one picture at the final view first: it prepares the shaders and the shadows behind the clouds, so the flight is smooth
+  const end=()=>{DV.cam=null;DV.last=Date.now();shKey='';kick()};DV.cam={zoom:1,tilt:1,turn:0};draw();const high=PARKDIVE.start(H/(2*Math.tan(FOV*Math.PI/360)*cam.s));DV.cam=PARKDIVE.frame(0,null,high).cam;draw();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(!DIVE.on){end();return}DIVE.run(ms,high,c=>{DV.cam=c;draw(true)},end)}))}
+function draw(fly){if(DIVE.on&&!fly&&(!DV.cam||DIVE.flying))return;stepTween();sunTick();if(!REDUCED){const now=performance.now()/1000;if(ANIM.on)ANIM.t=now;UT.value=ANIM.t;danceFountains(ANIM.on?ANIM.t:0);moveTrains(ANIM.on?ANIM.t:0);turnRides(ANIM.t,rideOn);moveVehicles(ANIM.t,rideOn)}camUpdate();
+  if(DV.cam){buildRoute();updateOcc();const K=Object.assign({},cam),c=DV.cam;renderer.shadowMap.autoUpdate=false;cam.s*=c.zoom;cam.t*=c.tilt;cam.a+=c.turn;camUpdate();
+    // from high up the haze starts farther away, else the ground would be hidden until the last moment
+    const F=scene.fog,n0=F.near,f0=F.far,D=H/(2*Math.tan(FOV*Math.PI/360)*cam.s);F.near=Math.max(n0,D*1.05);F.far=Math.max(f0,D*2.4);renderer.render(scene,camera);F.near=n0;F.far=f0;Object.assign(cam,K);ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);return}
   {const k=[cam.x,cam.y,cam.s,cam.a,cam.t,parkLoaded].map(v=>typeof v==='number'?v.toFixed(2):v).join();renderer.shadowMap.autoUpdate=false;if(k!==shKey){shKey=k;renderer.shadowMap.needsUpdate=true}}buildRoute();if(parkLoaded)updateOcc();renderer.render(scene,camera);
   ctx.setTransform(DPR,0,0,DPR,0,0);ctx.clearRect(0,0,W,H);xray();tailMarks();doorMarks();pkMarks();holdMarks();
   const order=S.pre?[]:STOPS.map((s,i)=>i).filter(i=>i>0).sort((a,b)=>depth(STOPS[a].xy[0],STOPS[a].xy[1])-depth(STOPS[b].xy[0],STOPS[b].xy[1]));PB=[];BQ=[];for(const i of order)pin(i);if(S.pre)prePins();arrivedMark();const BB=badges();
@@ -8793,7 +9016,7 @@ function dayList(){return STEPS.map((x,k)=>({k,id:STOPS[k]?STOPS[k].id:undefined
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={dive,skyLook,DV,stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -8945,7 +9168,7 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
 <script>
 /* ---------- Home: the calendar of park days. UI only; visit rules live in PARKVISITS (src/core/visits.js) ---------- */
 {
-const PARKS=[{"id":"animal-kingdom","name":"Disney's Animal Kingdom","short":"Animal Kingdom","place":"Lake Buena Vista, Florida","icon":{"glyph":"acacia","bg":"#8a3f1d","fg":"#ffd27a"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[0.5,0.3,-0.5,-0.9,-0.6,0.3,0.9],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"animal-kingdom.html"},{"id":"epcot","name":"Disney's EPCOT","short":"EPCOT","place":"Bay Lake, Florida","icon":{"glyph":"globe","bg":"#2b3f8f","fg":"#dfe9ff"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[0.4,0.2,0,-0.2,-0.1,0.3,0.6],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0},{"name":"Festival of the Arts","from":"01-15","to":"03-01","add":0.2}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true},{"id":"epic-universe","name":"Universal Epic Universe","short":"Epic Universe","place":"Orlando, Florida","icon":{"glyph":"orbit","bg":"#26305f","fg":"#f2c75c"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[-1.0,0.7,0.5,0.3,0.1,-0.3,-0.5],"month":[0,0.3,0.8,0.5,-0.3,0.3,0.2,-1.2,-1.5,-0.5,0,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":720,"perHour":0.5,"max":1.5},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"index.html"},{"id":"hollywood-studios","name":"Disney's Hollywood Studios","short":"Hollywood Studios","place":"Lake Buena Vista, Florida","icon":{"glyph":"clapper","bg":"#1f4e79","fg":"#ffd9a0"},"timeZone":"America/New_York","crowdModel":{"base":5,"dow":[0.2,0.4,0.2,-0.2,-0.2,0,0.3],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"hollywood-studios.html"}],M=window.__map,PK=M?M.PACK:null;
+const PARKS=[{"id":"animal-kingdom","name":"Disney's Animal Kingdom","short":"Animal Kingdom","place":"Lake Buena Vista, Florida","icon":{"glyph":"acacia","bg":"#8a3f1d","fg":"#ffd27a"},"timeZone":"America/New_York","geo":[28.3585,-81.59],"crowdModel":{"base":5,"dow":[0.5,0.3,-0.5,-0.9,-0.6,0.3,0.9],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"animal-kingdom.html"},{"id":"epcot","name":"Disney's EPCOT","short":"EPCOT","place":"Bay Lake, Florida","icon":{"glyph":"globe","bg":"#2b3f8f","fg":"#dfe9ff"},"timeZone":"America/New_York","geo":[28.3745,-81.5495],"crowdModel":{"base":5,"dow":[0.4,0.2,0,-0.2,-0.1,0.3,0.6],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0},{"name":"Festival of the Arts","from":"01-15","to":"03-01","add":0.2}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true},{"id":"epic-universe","name":"Universal Epic Universe","short":"Epic Universe","place":"Orlando, Florida","icon":{"glyph":"orbit","bg":"#26305f","fg":"#f2c75c"},"timeZone":"America/New_York","geo":[28.4435,-81.4477],"crowdModel":{"base":5,"dow":[-1.0,0.7,0.5,0.3,0.1,-0.3,-0.5],"month":[0,0.3,0.8,0.5,-0.3,0.3,0.2,-1.2,-1.5,-0.5,0,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":720,"perHour":0.5,"max":1.5},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"index.html"},{"id":"hollywood-studios","name":"Disney's Hollywood Studios","short":"Hollywood Studios","place":"Lake Buena Vista, Florida","icon":{"glyph":"clapper","bg":"#1f4e79","fg":"#ffd9a0"},"timeZone":"America/New_York","geo":[28.3575,-81.5597],"crowdModel":{"base":5,"dow":[0.2,0.4,0.2,-0.2,-0.2,0,0.3],"month":[0,0.5,0.8,0.5,-0.2,0.2,0,-1,-1.5,0,0.2,0.3],"holidays":{"thanksgivingWeek":1.5,"easterWeek":1.5,"longWeekend":1.0,"holiday":0.3},"periods":[{"name":"Christmas and New Year holidays","from":"12-19","to":"01-03","add":2.5},{"name":"spring break season","from":"03-07","to":"04-12","add":1.0}],"schoolBreaks":[{"name":"Orlando school break","add":0.5,"ranges":[["2026-11-23","2026-11-27"],["2026-12-21","2027-01-04"],["2027-01-18","2027-01-18"],["2027-02-15","2027-02-15"],["2027-03-12","2027-03-19"],["2027-04-23","2027-04-23"]]}],"hours":{"typicalMin":600,"perHour":0.4,"max":1.2},"weather":{"rainPop":60,"rainAdd":-0.7,"thunderAdd":-0.5}},"map":true,"page":"hollywood-studios.html"}],M=window.__map,PK=M?M.PACK:null;
 const VKEY='parkVisits',SEEDKEY='parkVisitsSeeded';
 const $=id=>document.getElementById(id),home=$('home'),vis=$('hVis'),page=$('hPage'),pageB=$('hPageB'),hToast=$('hToast');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -8953,7 +9176,12 @@ const parkOf=id=>PARKS.find(p=>p.id===id)||{id,name:id,short:id,place:'',icon:{}
 /* this page shows one park (PK); every other built park has a page of its own (p.page). Opening, planning or previewing
    another park goes to its page with a note of what to do there (sessionStorage parkGo, read once at the end of this file) */
 const mapPark=PARKS.find(p=>PK&&p.id===PK.id)||PARKS[0],here=id=>!!PK&&id===PK.id,away=id=>!here(id)&&!!parkOf(id).page;
-let HOPS=false;function hop(id,what){const p=parkOf(id);if(!p.page||HOPS)return false;HOPS=true;try{sessionStorage.setItem('parkGo',JSON.stringify(Object.assign({park:id},what)))}catch(e){}location.replace(p.page);return true}
+/* the map of a park on another page: the clouds come up here and that page carries on in them. Its own sun; the weather only
+   when it is around the corner (same time zone), and it is checked again before the flight */
+function skyOut(p,what){if(!M||!M.skyLook||(what.do!=='map'&&what.do!=='preview')||home.hidden&&page.hidden)return null;
+  const l=p.timeZone===PK.timeZone?M.skyLook(p.geo):M.skyLook(p.geo,true);if(!DIVE.cover(l))return null;homeOut();hidePage();return l}
+function homeOut(){if(!DIVE.on)return;home.classList.add('leave');setTimeout(()=>home.classList.remove('leave'),280)}
+let HOPS=false;function hop(id,what){const p=parkOf(id);if(!p.page||HOPS)return false;HOPS=true;const sky=skyOut(p,what);try{sessionStorage.setItem('parkGo',JSON.stringify(Object.assign({park:id},what,sky?{dive:sky}:null)))}catch(e){}if(sky)setTimeout(()=>location.replace(p.page),240);else location.replace(p.page);return true}
 /* the day line of a visit as it was last drawn, so Home can show another park's day too */
 const viewKey=(park,d)=>'parkDayView:'+park+':'+d;
 function keepView(v,D){try{const o=JSON.stringify(PARKVISITS.saveLine(D.L,{hrs:D.hrs,close:D.close,sum:M.daySum()}));if(localStorage.getItem(viewKey(v.park,v.date))!==o)localStorage.setItem(viewKey(v.park,v.date),o)}catch(e){}}
@@ -9302,14 +9530,18 @@ function nowView(){const n=vis.querySelector('.tl>li.nowl');if(!n)return;let sc=
   while(sc&&sc!==document.documentElement&&!(sc.scrollHeight>sc.clientHeight+2&&/auto|scroll/.test(getComputedStyle(sc).overflowY)))sc=sc.parentElement;
   if(!sc||sc===document.documentElement)return;const r=n.getBoundingClientRect(),c=sc.getBoundingClientRect(),top=Math.max(c.top,0),bot=Math.min(c.bottom,innerHeight);
   if(r.top>=top+8&&r.bottom<=bot-24)return;sc.scrollTop+=r.top-top-Math.min(140,(bot-top)*0.25)}
-function showHome(){document.documentElement.classList.remove('boot');if(M&&M.preview)M.preview(false);const was=home.hidden;home.hidden=false;if(was)tlBuild();draw();if(was)requestAnimationFrame(nowView);if(M&&M.arOn)M.arClose();if(M&&M.awake)M.awake();document.title='Park Days'}
-function showMap(){EDITK=null;DRAG=null;document.documentElement.classList.remove('boot');const was=!home.hidden;home.hidden=true;hidePage();hToast.classList.remove('show');if(M&&M.preview)M.preview(false);if(was&&M&&M.resetView){M.resetView();if(M.fitPrompt)setTimeout(()=>{try{M.fitPrompt()}catch(e){}},500)}document.title=(PK&&PK.shortName||'Park')+' day map'}
+function showHome(){DIVE.stop();home.classList.remove('leave');document.documentElement.classList.remove('boot');if(M&&M.preview)M.preview(false);const was=home.hidden;home.hidden=false;if(was)tlBuild();draw();if(was)requestAnimationFrame(nowView);if(M&&M.arOn)M.arClose();if(M&&M.awake)M.awake();document.title='Park Days'}
+function showMap(){EDITK=null;DRAG=null;document.documentElement.classList.remove('boot');const was=!home.hidden;home.hidden=true;hidePage();hToast.classList.remove('show');if(M&&M.preview)M.preview(false);if(was&&M&&M.resetView){M.resetView();if(M.fitPrompt){const ask=()=>{if(DIVE.on){setTimeout(ask,250);return}try{if(home.hidden)M.fitPrompt()}catch(e){}};setTimeout(ask,500)}}document.title=(PK&&PK.shortName||'Park')+' day map'}
 function openVisit(v){if(!v)return;if(!parkOf(v.park).map){say(`${parkOf(v.park).short}'s map isn't in this version yet.`);return}
   if(away(v.park)){hop(v.park,{do:'map',date:v.date});return}
-  if(location.hash!=='#map')history.pushState({v:'map'},'','#map');showMap();if(M)M.openDay(v.date)}
+  if(location.hash!=='#map')history.pushState({v:'map'},'','#map');const from=!home.hidden;showMap();if(M)M.openDay(v.date);if(from)fly(true)}
+// from Home to a map through the clouds
+function fly(from,quick){if(M&&M.dive&&M.dive(quick)){if(from)homeOut()}else DIVE.stop()}
+// the cloud shapes are worked out while Home rests, so they are ready at the tap
+if(!REDUCEDH)setTimeout(()=>(window.requestIdleCallback||setTimeout)(()=>DIVE.warm()),2500);
 /* preview a park (Sergiy 2026-12-22): its map without a visit. It takes the place of the pick-a-park page in the history, so
    Back or Home goes straight to the calendar; no visit is added or opened */
-function openPreview(id){if(!M||!M.preview||!parkOf(id).map)return;if(away(id)){hop(id,{do:'preview'});return}const st={v:'preview',park:id};if(location.hash==='#visit')history.replaceState(st,'','#preview');else if(location.hash!=='#preview')history.pushState(st,'','#preview');showPreview()}
+function openPreview(id){if(!M||!M.preview||!parkOf(id).map)return;if(away(id)){hop(id,{do:'preview'});return}const st={v:'preview',park:id};if(location.hash==='#visit')history.replaceState(st,'','#preview');else if(location.hash!=='#preview')history.pushState(st,'','#preview');const from=!home.hidden&&!DIVE.on;showPreview();if(from||DIVE.on)fly(from)}
 function showPreview(){EDITK=null;DRAG=null;document.documentElement.classList.remove('boot');home.hidden=true;hidePage();hToast.classList.remove('show');M.preview(true);document.title=(PK&&PK.shortName||'Park')+' preview'}
 function goHome(){const hs=history.state&&history.state.v;if((hs==='map'&&location.hash==='#map')||(hs==='preview'&&location.hash==='#preview'))history.back();else{history.replaceState(null,'',location.pathname+location.search);showHome()}}
 window.addEventListener('popstate',()=>{if(location.hash==='#map'){showMap();if(M)M.openDay(M.VDAY.date)}else if(location.hash==='#preview'&&M&&M.preview)showPreview();else{if(location.hash!=='#visit')hidePage();if(home.hidden)showHome()}});
@@ -9350,12 +9582,13 @@ function toToday(){const vs=PARKVISITS.on(V,today());if(!vs.length||vs.some(v=>h
 document.addEventListener('visibilitychange',()=>setTimeout(()=>{if(!HOPS)toToday()},300));
 addEventListener('pageshow',()=>{HOPS=false});
 
+if(!M)DIVE.stop();
 /* start: what another park's page asked for (hop), else on the map if the address says so (reload, or a link), else on the calendar */
 let GO=null;try{GO=JSON.parse(sessionStorage.getItem('parkGo')||'null');sessionStorage.removeItem('parkGo')}catch(e){}
 const goV=()=>PARKVISITS.on(V,GO.date).find(v=>v.park===PK.id);
 if(GO&&GO.park===(PK&&PK.id)&&M){history.replaceState(null,'',location.pathname+location.search);
   if(GO.date)focusDay(GO.date);
-  if(GO.do==='map'){history.pushState({v:'map'},'','#map');showMap();if(GO.date)M.openDay(GO.date);{const i=GO.stopId?M.STOPS.findIndex(x=>x.id===GO.stopId):GO.stop;if(i>0&&M.pick)setTimeout(()=>M.pick(i),50)}}
+  if(GO.do==='map'){history.pushState({v:'map'},'','#map');showMap();if(GO.date)M.openDay(GO.date);{const i=GO.stopId?M.STOPS.findIndex(x=>x.id===GO.stopId):GO.stop;if(i>0&&M.pick)setTimeout(()=>M.pick(i),50)}if(DIVE.on)fly(false,GO.stopId!==undefined)}
   else if(GO.do==='preview')openPreview(PK.id);
   else{showHome();const v=GO.date?goV():null;
     if(GO.do==='new'){PG={kind:'add',date:GO.date};const b=document.createElement('button');b.dataset.pick=PK.id;page.appendChild(b);b.click();b.remove()}

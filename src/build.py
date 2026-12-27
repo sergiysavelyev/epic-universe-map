@@ -26,6 +26,7 @@ t=t.replace('/*__ICON_CORE__*/',open('core/icons.js',encoding='utf-8').read())
 t=t.replace('/*__MARK_CORE__*/',open('core/markers.js',encoding='utf-8').read())
 t=t.replace('/*__ARLOOK_CORE__*/',open('core/arlooks.js',encoding='utf-8').read())
 t=t.replace('/*__SKY_CORE__*/',open('core/sky.js',encoding='utf-8').read())
+t=t.replace('/*__DIVE_CORE__*/',open('core/dive.js',encoding='utf-8').read())
 t=t.replace('/*__TRACK_CORE__*/',open('core/track.js',encoding='utf-8').read())
 t=t.replace('/*__MOVERS_CORE__*/',open('core/movers.js',encoding='utf-8').read())
 t=t.replace('/*__FOLLOW_CORE__*/',open('core/follow.js',encoding='utf-8').read())
@@ -52,7 +53,7 @@ for d in sorted(os.listdir('../parks')):
     if not os.path.isfile(f): continue
     pk=json.load(open(f,encoding='utf-8'))
     ic={k:v for k,v in (pk.get('icon') or {}).items() if not k.startswith('_')}
-    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),icon=ic,timeZone=pk['timeZone'],**({'crowdModel':{k:v for k,v in pk['crowdModel'].items() if k[0]!='_'}} if pk.get('crowdModel') else {}),map=pk['id']==PACK['id'] or has_map(os.path.join('../parks',d)),**({} if pk['id']==PACK['id'] else {'page':page_of(pk)['html']})))
+    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),icon=ic,timeZone=pk['timeZone'],geo=[pk['geo']['lat'],pk['geo']['lon']] if pk.get('geo') else None,**({'crowdModel':{k:v for k,v in pk['crowdModel'].items() if k[0]!='_'}} if pk.get('crowdModel') else {}),map=pk['id']==PACK['id'] or has_map(os.path.join('../parks',d)),**({} if pk['id']==PACK['id'] else {'page':page_of(pk)['html']})))
 def trench_ring(t):
     """Outline of a track trench (model.json trenches): the app's endless ground has a hole there too."""
     L=t['line'];l=[];r=[]
