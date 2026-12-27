@@ -85,9 +85,9 @@ async def past(b,w,scheme):
     ex="localStorage.setItem('parkSetup:%s:2026-12-05','%s');localStorage.setItem('parkDone:%s:2026-12-05','{\"start\":500,\"kali\":560,\"everest\":620}');localStorage.setItem('parkSetup:%s:2026-12-08','%s');"%(AK,picks(['everest','kali','fop']),AK,HS,picks(['rise','slinky']))
     pg=await page(b,w,scheme,'2026-12-24T10:00:00-05:00',seed([('2026-12-05',AK),('2026-12-08',HS),('2026-12-28',HS),('2026-12-28',AK)],ex));ev=pg.evaluate
     await pg.goto(BASE+HS+'.html');await ready(pg,HS)
-    # two parks on one day: a visit can't be turned into the one that is already there (one plan would be lost)
-    await pg.click(f'#hVis [data-edit="2026-12-28/{HS}"]');await pg.wait_for_timeout(500);x=await ev("[...document.querySelectorAll('#hPage .pkrow [data-park]')].filter(b=>b.disabled).map(b=>b.dataset.park)")
-    check(x==[AK],f'{w} a park already planned that day can\'t be picked for another visit ({x})');await ev("document.getElementById('hBack').click()");await pg.wait_for_timeout(500)
+    # a visit keeps its park: no list of parks when editing it, only Park hop (Sergiy 2026-12-27)
+    await pg.click(f'#hVis [data-edit="2026-12-28/{HS}"]');await pg.wait_for_timeout(500);x=await ev("[document.querySelectorAll('#hPage [data-park]').length,!!document.querySelector('#hPage [data-del]'),!!document.querySelector('#hPage [data-hopadd]')]")
+    check(x==[0,True,True],f'{w} editing a visit shows no list of parks ({x})');await ev("document.getElementById('hBack').click()");await pg.wait_for_timeout(500)
     await pg.click('#hAddV');await pg.wait_for_timeout(500);await pg.click('#hPage [data-d="2026-12-31"]');await pg.wait_for_timeout(300)
     l=await ev("[...document.querySelectorAll('#hPage [data-like]')].map(x=>x.dataset.park+' '+x.dataset.like+' '+x.querySelector('small').textContent)")
     check(len(l)==2 and l[0].startswith(HS+' 2026-12-08') and l[1]==AK+' 2026-12-05 3 stops',f'{w} past visits of both parks can be copied {l}')

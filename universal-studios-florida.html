@@ -563,7 +563,7 @@ body{background:var(--bg)}
 .hpage .pback{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .hpage .pkick.plike{margin:24px 8px 8px}
 .hpage .pkick{margin:12px 4px 0;font-size:16px;font-weight:600;color:var(--actink)}
-.hpage .pgrp{margin:20px 8px 8px}.hpage h2+.pgrp{margin-top:0}.hpage .pdiv{flex:none;align-self:center;width:1px;height:24px;background:var(--line)}
+.hpage .pgrp{margin:20px 8px 8px}.hpage h2+.pgrp{margin-top:0}
 .hpage h2{margin:2px 4px 20px;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .hpage .group{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:16px}
 .hpage .row{position:relative;width:100%;display:flex;align-items:center;gap:16px;padding:12px 16px;min-height:60px;background:transparent;border-radius:0;text-align:left;font-weight:600;font-size:16px;color:var(--ink)}
@@ -574,9 +574,6 @@ body{background:var(--bg)}
 .hpage .row .rt small{color:var(--soft);font-size:14px;font-weight:400}
 .hpage .row .chev{color:var(--soft);opacity:.6}
 .hpage .row:disabled{opacity:.45}
-.hpage .pkrow{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 16px;padding:0 16px}.hpage .pkrow::-webkit-scrollbar{display:none}
-.hpage .pkrow button{flex:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:4px 16px 4px 6px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:16px}
-.hpage .pkrow button[aria-pressed=true]{border-color:var(--act);background:color-mix(in srgb,var(--act) 14%,var(--card))}.hpage .pkrow button b{font-weight:600}.hpage .pkrow button:disabled{opacity:.45}.hpage .pkrow .pi{width:36px;height:36px}
 .hpage .row[aria-pressed=true] .chev{color:var(--actink);opacity:1}
 .hpage .row.del,.hpage .row.del>svg:first-child{color:light-dark(#c93400,#ff9f0a)}
 .hpage .vhead{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 20px}
@@ -8877,11 +8874,11 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     h=`<div class="vhead vrow">${icon(p)}<div><h2 id="hPageH" tabindex="-1">${esc(p.short)}</h2><p>${esc(dLong(v.date))}</p></div></div>`;
     if(p.map&&M)h+=`<div class="group"><button type="button" class="row" data-myday="1">${IC.day}<span class="rt">My day<small>Rides, food, arrival and lines</small></span>${IC.chev}</button>${(()=>{const on=PARKVISITS.on(V,v.date).map(x=>x.park),l=v.date<t||!M.hopLink?[]:PARKS.filter(q=>q.map&&!on.includes(q.id)&&M.hopLink(v.park,q.id));return l.length?`<button type="button" class="row" data-hopadd="1"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${PARKICON.inner('hop')}</g></svg><span class="rt">Park hop<small>Add ${esc(l.map(q=>q.short).join(' or '))} on the same day</small></span>${IC.chev}</button>`:''})()}</div>`;
     h+=calHTML(s.mon,{sel:v.date,min},'Move this visit to another day');
-    if(PARKS.length>1)h+=`<div class="pkrow" role="group" aria-label="Park">`+PARKGROUPS.map(g=>g.parks.map(q=>`<button type="button" data-park="${esc(q.id)}" aria-pressed="${q.id===v.park}"${q.map&&(q.id===v.park||!PARKVISITS.on(V,v.date).some(x=>x.park===q.id))?'':' disabled'}>${icon(q)}<b>${esc(q.short)}</b></button>`).join('')).join('<i class="pdiv" aria-hidden="true"></i>')+'</div>';
     h+=`<div class="group"><button type="button" class="row del" data-del="${esc(v.id)}">${IC.bin}<span class="rt">Remove visit</span></button></div>`}
   // preview: the park's map to look around, with no day and no visit
   else if(s.kind==='preview')h=`<h2 id="hPageH" tabindex="-1">Preview a park</h2>`+parkGroups(p=>`<button type="button" class="row" data-peek="${esc(p.id)}"${p.map?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${p.map?'':' · coming later'}</small></span>${IC.chev}</button>`);
   pageB.innerHTML=h}
+// a visit keeps its park: another park the same day is a Park hop, a different one is a new visit (Sergiy 2026-12-27)
 function moveVisit(v,d){if(v&&away(v.park)){hop(v.park,{do:'move',date:v.date,to:d});return}if(!v||d===v.date)return;if(v.park===mapPark.id&&M)M.moveDay(v.date,d);
   if(M&&M.hopSave)M.hopSave(s=>PARKHOP.moveDay(s,v.date,d));V=PARKVISITS.update(V,v.id,{date:d});saveV();focusDay(d);PG.id=d+'/'+v.park;PG.mon=ymOf(d);draw();drawPage();buzz();say(`Moved to ${dLabel(d)}.`)}
 // My day for any visit: the plan sheet opens over home for that date
@@ -8913,8 +8910,7 @@ page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG|
     history.replaceState({v:'map'},'','#map');showMap();M.importShared(p)}
   else if(b.dataset.myday)openMyDay(PARKVISITS.find(V,PG.id));
   else if(b.dataset.mpk){const [y,m]=b.dataset.mpk.split('-').map(Number);openDrum(b,PG.mon,{y,m},monHi(),o=>{if(!PG)return;PG.mon=o;drawPage()})}
-  else if(b.dataset.d){if(PG.kind==='add'){PG.date=b.dataset.d;PG.like=null;drawPage();page.scrollTop=0}else moveVisit(PARKVISITS.find(V,PG.id),b.dataset.d)}
-  else if(b.dataset.park){const v=PARKVISITS.find(V,PG.id);if(!v||v.park===b.dataset.park)return;V=PARKVISITS.update(V,v.id,{park:b.dataset.park});saveV();if(away(b.dataset.park)){hop(b.dataset.park,{do:'myday',date:v.date,fresh:1});return}PG.id=v.date+'/'+b.dataset.park;drawPage();draw()}});
+  else if(b.dataset.d){if(PG.kind==='add'){PG.date=b.dataset.d;PG.like=null;drawPage();page.scrollTop=0}else moveVisit(PARKVISITS.find(V,PG.id),b.dataset.d)}});
 $('hBack').onclick=pageBack;
 page.addEventListener('change',async e=>{if(e.target.id!=='hImport')return;const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   if(f.size>PARKSHARE.MAX_FILE){say("That file is too big to be a Parkloop day plan.");return}let t='';try{t=await f.text()}catch(x){}openShared(t)});
@@ -9007,7 +9003,7 @@ if(GO&&GO.park===(PK&&PK.id)&&M){history.replaceState(null,'',location.pathname+
     if(GO.do==='new'){PG={kind:'add',date:GO.date};const b=document.createElement('button');b.dataset.pick=PK.id;page.appendChild(b);b.click();b.remove()}
     else if(GO.do==='edit'&&v)openPage({kind:'edit',id:v.id});
     else if(GO.do==='move'&&v){openPage({kind:'edit',id:v.id});moveVisit(v,GO.to)}
-    else if(GO.do==='myday'&&v)openMyDay(v,!!GO.fresh);
+    else if(GO.do==='myday'&&v)openMyDay(v);
     else if(GO.do==='like'){PG={kind:'add',date:GO.date,like:GO.from,likePark:PK.id};const b=document.createElement('button');Object.assign(b.dataset,{likego:GO.same?'same':'plan',like2:GO.from,park:PK.id});page.appendChild(b);b.click();b.remove()}
     else if(GO.do==='fit'&&v){M.openDay(v.date);setTimeout(()=>M.openFit(true),200)}
     else if(GO.do==='share')openShared(GO.text);
