@@ -221,14 +221,16 @@ const PLANNER = (function () {
     return { seq: best.seq, det: best.det };
   }
 
-  /* Minutes a planned day runs past the park's close (negative: time left). The show at closing time (state closing: its
+  /* Minutes a planned day runs past the park's close (negative: time left). A show at closing time (state closing: its
    * only starts left are around close) may end after close; getting there after its last start counts as running over. */
   function overrun(r, st, close, T0) {
     const n = r.det.length; if (!n) return T0 - close;
-    const d = r.det[n - 1], s = st[r.seq[n - 1]] || {};
-    if (!s.closing || !s.show) return d.end - close;
-    const L = s.show.list, before = n > 1 ? r.det[n - 2].end : T0;
-    return Math.max(before - close, d.arr + (s.lead === undefined ? 8 : s.lead) - L[L.length - 1]);
+    let i = n, late = -Infinity;   // there can be more than one (fireworks after the last film on the wall)
+    for (; i > 0; i--) {
+      const s = st[r.seq[i - 1]] || {}; if (!s.closing || !s.show) break;
+      const L = s.show.list; late = Math.max(late, r.det[i - 1].arr + (s.lead === undefined ? 8 : s.lead) - L[L.length - 1]);
+    }
+    return Math.max((i ? r.det[i - 1].end : T0) - close, late);
   }
 
   /* Where each locked stop goes: { at: Map(slot -> key), locked: Set(key) }. A stop's slot is how many of its `before`

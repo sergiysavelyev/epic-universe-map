@@ -330,3 +330,12 @@ test('a parade with one start in the afternoon is reached, not left until after 
   const r = P.plan({ ...base, T0: 770, close: 1260, beam: 60, todo, st, from: k => at[k], walk: (p, q) => Math.abs(at[p] - at[q]) });
   assert.equal(r.det[r.seq.indexOf('parade')].start, 1050);
 });
+
+test('two shows at closing time: the first one ending after close leaves no ride out', () => {
+  const at = (v, dur) => ({ show: { est: true, list: [v] }, dur, closing: true });
+  const st = { a: { typ: 20, dur: 10 }, b: { typ: 20, dur: 10 }, film: at(base.close, 12), fire: at(base.close + 30, 30) };
+  const o = Object.assign({}, base, { todo: ['a', 'b', 'film', 'fire'], st, from: () => 100, walk: () => 100, T0: base.close - 300, keep: ['film', 'fire'] });
+  const r = P.fit(o); assert.deepEqual(r.drop, []); assert.deepEqual(r.seq.slice(-2), ['film', 'fire']); assert.equal(r.over, 0);
+  // no way to be at the second one in time
+  const l = P.fit(Object.assign({}, o, { st: Object.assign({}, st, { fire: at(base.close + 2, 30) }) })); assert.ok(l.over > 0);
+});

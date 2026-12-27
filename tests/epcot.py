@@ -48,7 +48,7 @@ async def plan(b):
     pg=await page(b,{'width':412,'height':915},'dark','2026-12-30T07:20:00-05:00',BASEP,live=False);ev=pg.evaluate
     d=await ev(DET);n=await ev('__map.STEPS.length-1');nf=await ev("(__map.PLANINFO.nofit||[]).map(k=>__map.CSTOPS[k].id)")
     check(n>=12 and not nf,f'{n} stops planned, left out: {nf}')
-    last=max(d,key=lambda k:d[k][1]);check(last=='luminous' and d['luminous'][1]==1260 and d['luminous'][2]<=1290,f"the lake show comes last, at 9:00 PM ({last}, {d['luminous'][1]/60:.1f} h)")
+    last=max(d,key=lambda k:d[k][1]);check(last=='luminous' and d['luminous'][1]==1275 and d['luminous'][2]<=1305,f"the lake show comes last, at 9:15 PM (its time through December 30, 2026) ({last}, {d['luminous'][1]/60:.1f} h)")
     check(all(v[2]<=1260 for k,v in d.items() if k!='luminous'),'everything else ends by the 9 PM close')
     check('impressions' not in d or 1140<=d['impressions'][1]<=1245,f"the French film in its evening hours ({d.get('impressions')})")
     check('american' not in d or d['american'][1] in (705,750,795,840,885,930,990,1050,1110,1170),f"the American show at a listed time ({d.get('american')})")

@@ -1,12 +1,12 @@
 # Park hop: two or more parks of one resort on the same day. Adding a second park plans the way between them (order, leave time,
 # Skyliner, boat, bus, walk or your own car), the first park's plan ends in time to leave, the next one starts on arrival, and
 # Home, the map, My day and the notices say the same whichever park's page is open.
-# Run from tests/ with the site served at :8765; ONLY=add,day,universal,car,three runs parts. Writes hop_*.png.
+# Run from tests/ with the site served at :8765; ONLY=add,day,universal,car,three,magic runs parts. Writes hop_*.png.
 import asyncio,datetime,json,os,sys
 from helpers import FITOFF
 from twoparks import NODRAW,r
 from playwright.async_api import async_playwright
-BASE=os.environ.get('BASE','http://localhost:8765/');EP,HS,AK,EU,US='epcot','hollywood-studios','animal-kingdom','epic-universe','universal-studios-florida'
+BASE=os.environ.get('BASE','http://localhost:8765/');EP,HS,AK,EU,US,MK='epcot','hollywood-studios','animal-kingdom','epic-universe','universal-studios-florida','magic-kingdom'
 PG={EU:'index.html'};ONLY=[x for x in os.environ.get('ONLY','').split(',') if x];ok=True
 def check(c,msg):
     global ok
@@ -32,7 +32,7 @@ async def add(b,vp,scheme):
     await pg.goto(BASE+EP+'.html');await ready(pg,EP)
     await pg.click(f'#hVis [data-edit="{D}/{EP}"]');await pg.wait_for_timeout(500);await shot(pg,f'edit_{w}')
     await pg.click('#hPage [data-hopadd]');await pg.wait_for_timeout(300)
-    l=await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick+' '+x.querySelector('small').textContent)");check(sorted(x.split()[0] for x in l)==[AK,HS] and all('Park hop with EPCOT' in x for x in l),f'{w} edit a visit > Park hop lists the linked parks {l}')
+    l=await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick+' '+x.querySelector('small').textContent)");check(sorted(x.split()[0] for x in l)==[AK,HS,MK] and all('Park hop with EPCOT' in x for x in l),f'{w} edit a visit > Park hop lists the linked parks {l}')
     await shot(pg,f'pick_{w}');await pg.click(f'#hPage [data-pick="{HS}"]');await ready(pg,HS)
     check(await ev("document.getElementById('setup').dataset.page")=='hop','the first planning step is the hop');await shot(pg,f'step_{w}')
     t=await pg.inner_text('#setupBody');check(all(x in t for x in ('Skyliner','Walk','Boat','Disney bus','Drive','Park Hopper')) and '$' not in t and '{' not in t,'every way there is offered, no prices')
@@ -114,10 +114,24 @@ async def car(b,vp,scheme):   # your own car, storms, taking a park off the day
     await pg.click(f'#hVis [data-edit="{D}/{HS}"]');await pg.wait_for_timeout(500);await gone(HS)
     await ready(pg,EP,900);e2=await ev("[__map.hopOut(),__map.dayEnd(),__map.STOPS.some(s=>s.id==='hop')]");check(end==900 and e2[0] is None and e2[1]>900 and not e2[2],f'{w} the first park runs to closing again {e2}')
     check(not pg.errs,f'{w} no script errors {pg.errs[:3]}');await pg.context.close()
+async def magic(b,vp,scheme):   # Magic Kingdom: monorail to and from EPCOT with its real track, bus or car to the others, the fireworks end the day
+    w=vp[0];D='2027-01-20'
+    for q,to,way in ((EP,MK,'monorail'),(MK,EP,'monorail'),(HS,MK,'bus'),(MK,AK,'bus')):
+        pg=await page(b,vp,scheme,'2026-12-28T10:00:00-05:00',seed([(D,q),(D,to)],{D:{'order':[q,to],'go':{q+'>'+to:{'by':way,'leave':900}}}}));ev=pg.evaluate
+        await pg.goto(BASE+q+'.html#map');await ready(pg,q);await ev(f"__map.openDay('{D}')");await pg.wait_for_timeout(400)
+        h=await ev("(()=>{const m=__map,o=m.hopOut(),k=m.STOPS.findIndex(s=>s.id==='hop');m.pick(k);return [o&&o.to,o&&o.by,m.STEPS[k].walk,m.STEPS[k].title,m.STOPS.map(s=>s.id)]})()");check(h[0]==to and h[1]==way and 1<=h[2]<=25,f'{w} {q} to {to}: {h[3]}, {h[2]} min walk to its stop')
+        check(q!=MK or 'fireworks' not in h[4] or await ev("(()=>{const k=__map.STOPS.findIndex(s=>s.id==='fireworks');return !!__map.STEPS[k].nofit})()"),f'{w} {q}: no evening fireworks before a 3 PM hop')
+        await pg.wait_for_timeout(500);await shot(pg,f'{q}_{to}_{w}')
+        await ev("document.getElementById('lySetup').click()");await pg.wait_for_timeout(400);await pg.click('[data-go="hop"]');await pg.wait_for_timeout(400);t=await pg.inner_text('#setupBody')
+        check(('Monorail' in t)==(way=='monorail') and 'Disney bus' in t and 'Drive' in t and '{' not in t and '$' not in t and 'Universal' not in t,f'{w} {q} to {to}: the ways there');await shot(pg,f'ways_{q}_{to}_{w}')
+        await pg.goto('about:blank');await pg.goto(BASE+to+'.html#map');await ready(pg,to);await ev(f"__map.openDay('{D}')");await pg.wait_for_timeout(500);a=await ev("[__map.hopIn()&&__map.hopIn().arrive,__map.STEPS[0].title,__map.PLANINFO.start,__map.STOPS.map(s=>s.id),(__map.PLANINFO.nofit||[]).map(k=>__map.CSTOPS[k].id)]")
+        check(a[0] and a[0]>900 and a[2]>=a[0]-1,f'{w} {to} starts on arrival {a[:3]}')
+        night={MK:'fireworks',EP:'luminous'}.get(to);check(not night or night in a[3] and night not in a[4],f'{w} {to}: the evening fireworks are in the second half of the day')
+        check(not pg.errs,f'{w} no script errors {pg.errs[:3]}');await pg.context.close()
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        T=[(add,(412,915),'dark'),(add,(375,667),'light'),(day,(412,915),'dark'),(universal,(412,915),'dark'),(universal,(375,667),'light'),(car,(412,915),'dark'),(three,(375,667),'dark'),(three,(915,412),'dark')]
+        T=[(add,(412,915),'dark'),(add,(375,667),'light'),(day,(412,915),'dark'),(universal,(412,915),'dark'),(universal,(375,667),'light'),(car,(412,915),'dark'),(three,(375,667),'dark'),(three,(915,412),'dark'),(magic,(412,915),'dark')]
         T=[t for t in T if not ONLY or t[0].__name__ in ONLY]
         for i in range(0,len(T),3): await asyncio.gather(*[f(b,vp,s) for f,vp,s in T[i:i+3]])
         await b.close()

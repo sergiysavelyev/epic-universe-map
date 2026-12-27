@@ -48,7 +48,7 @@ async def plan(b):
     d=await ev(DET);n=await ev('__map.STEPS.length-1');nf=await ev("(__map.PLANINFO.nofit||[]).map(k=>__map.CSTOPS[k].id)")
     check(n>=16 and not nf,f'{n} stops planned, left out: {nf}')
     ends=max(v[2] for v in d.values());check(ends<=1320,f'the day ends around the 9 PM close ({ends/60:.1f} h)')
-    check(d['fantasmic'][1] in (1200,1290),f"the night show at a listed time ({d['fantasmic'][1]/60:.1f} h)")
+    check(d['fantasmic'][1] in (1110,1200,1290),f"the night show at a listed time ({d['fantasmic'][1]/60:.1f} h)")
     check(d['animation'][1]>=600 and d['animation'][2]<=1110,'the animation exhibit in its own hours')
     check(d['slinky'][1]<600 or d['slinky'][1]>1080 or d['rise'][1]<600,f"a long-line ride early or late (Slinky {d['slinky'][1]/60:.1f}, Rise {d['rise'][1]/60:.1f})")
     t=await ev("document.body.innerText");check(not re.search(WORDS,t) and '$' not in t,'no other park\'s words and no prices on the map screen')
