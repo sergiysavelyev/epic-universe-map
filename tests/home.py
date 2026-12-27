@@ -56,6 +56,8 @@ async def main():
             await pg.click('#hPage .mpk');await pg.wait_for_timeout(400)
             check(await pg.is_visible('#mDrum') and await pg.locator('#mDrum [data-dm]').count()==24 and 'December' in await pg.inner_text('#mDrum .on'),'tapping the month opens the month drum at this month')
             await pg.evaluate("(()=>{const r=document.querySelector('#mDrum .dr');r.scrollTop=r.querySelector('button').offsetHeight})();0");await pg.wait_for_timeout(500)
+            try: await pg.wait_for_function("document.querySelector('#mDrum .on').innerText.includes('January')&&document.querySelector('#hPage .mcal h2').innerText.includes('January')",timeout=4000)   # a busy machine settles the scroll later
+            except Exception: pass
             check('January' in await pg.inner_text('#hPage .mcal h2') and 'January' in await pg.inner_text('#mDrum .on'),'rolling the drum shows the next month')
             await pg.click('#mDrum [data-dm="0"]');await pg.wait_for_timeout(800)
             check(not await pg.is_visible('#mDrum') and 'December' in await pg.inner_text('#hPage .mcal h2'),'tapping a month picks it and closes the drum')

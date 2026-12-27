@@ -79,10 +79,27 @@ async def look(b):
     pg=await page(b,{'width':390,'height':844},'light','2026-12-28T12:00:00-05:00',BASEP,home=True);ev=pg.evaluate
     await pg.shot('home_390');await pg.click('#hPeek');await pg.clock.run_for(600);await pg.shot('peek_390');await pg.click('#hPage [data-peek="universal-studios-florida"]');await pg.clock.run_for(2500);await pg.shot('preview_390');check(not pg.errs,pg.errs[:2] or 'no script errors')
     t=await ev("document.body.innerText");check(not re.search(WORDS,t),'preview has no other park\'s words')
+async def parking(b):
+    # both garages from OpenStreetMap: on the map with their walks, in Find, inside the followed area; the line starts at the saved car
+    pg=await page(b,{'width':412,'height':915},'dark','2026-12-30T08:20:00-05:00',BASEP,live=False);ev=pg.evaluate
+    L=await ev("__map.PACK.parking.lots.map(l=>[l.n,l.levels,l.p.length>4,l.wells.length])");check(sorted(x[0] for x in L)==['North Garage','South Garage'] and all(x[1]>=5 and x[2] and x[3]>=4 for x in L),f'both garages with their levels, outline and light wells {L}')
+    k=await ev("(()=>{const q=__map.PACK.parking.walks.reduce((o,w)=>(o[w.k]=(o[w.k]||0)+1,o),{}),B=__map.PACK.bounds;return [q.moving,__map.PACK.parking.lots.every(l=>l.p.every(p=>p[0]>B.x[0]&&p[0]<B.x[1]&&p[1]>B.y[0]&&p[1]<B.y[1]))]})()");check(k[0]>=4 and k[1],f'moving walkways ({k[0]}) and garages inside the followed map area')
+    P="(()=>{const p=__map.activePaths()[0];let m=0;for(let i=1;i<p.length;i++)m+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return [p[0],p[p.length-1],m]})()"
+    p0=await ev(P);await pg.shot('parking_412');gate=p0[1];near=lambda a,q,m:((a[0]-q[0])**2+(a[1]-q[1])**2)**.5<m
+    check(near(p0[0],(1135,1015),15) and 400<p0[2]<1100,f'with no car saved the walk starts at security ({p0[2]:.0f} m)')
+    await pg.click('#lyFind');await pg.clock.run_for(400);await pg.fill('#find input','garage');await pg.clock.run_for(400);t=await pg.inner_text('#find');check('North Garage' in t and 'South Garage' in t,'Find knows both garages');await pg.shot('parking_find_412')
+    check(not pg.errs,pg.errs[:2] or 'no script errors')
+    for n,xy,hi in (('South',(1240,1350),1300),('North',(1330,740),1300)):
+        await ev("q=>localStorage.setItem('parkCar:universal-studios-florida:2026-12-30',JSON.stringify({x:q[0],y:q[1],t:Date.now()}))",list(xy));await pg.reload();await pg.wait_for_function('window.__map');await pg.clock.run_for(1500);await pg.wait_for_timeout(2500);await pg.clock.run_for(500)
+        q=await ev(P);check(near(q[0],xy,2) and near(q[1],gate,5) and p0[2]+150<q[2]<hi,f'car in the {n} Garage: the line runs from it to the gate ({q[2]:.0f} m)')
+        await pg.shot('parking_car_'+n.lower())
+        h=await ev("(()=>{const p=__map.activePaths()[0];return Math.min(...p.map(q=>Math.hypot(q[0]-1135,q[1]-1015)))})()");check(h<30,f'by way of security, not cutting across ({h:.0f} m from it)')
+        s=await ev("__map.SEEP.map(x=>x.r.userData.nm)");check(any(n in x for x in s),f'the garage turns see-through along the walk {s}')
+        check(not pg.errs,pg.errs[:2] or 'no script errors')
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        res=await asyncio.gather(*[f(b) for f in (plan,live,express,early,wide,look) if not os.environ.get('ONLY') or f.__name__ in os.environ['ONLY'].split(',')],return_exceptions=True)
+        res=await asyncio.gather(*[f(b) for f in (plan,live,express,early,wide,look,parking) if not os.environ.get('ONLY') or f.__name__ in os.environ['ONLY'].split(',')],return_exceptions=True)
         for x in res:
             if isinstance(x,Exception): check(False,repr(x)[:600])
         await b.close()

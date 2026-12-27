@@ -112,12 +112,22 @@
   "Turkey Legs": "",
   "Backlot Bistro": "",
   "Universal Radio Broadcast Center": "",
-  "The DeLorean Time Machine": ""
+  "The DeLorean Time Machine": "",
+  "relation/6706649": "North Garage",
+  "relation/6706650": "South Garage"
  },
  "parking": {
-  "lots": {},
+  "lots": {
+   "North Garage": {},
+   "South Garage": {}
+  },
   "walk": [],
-  "roadReach": 0
+  "roadReach": 75,
+  "walkReach": 60,
+  "roofs": [
+   "way/72209960",
+   "way/46274744"
+  ]
  },
  "boxes": [
   [

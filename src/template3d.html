@@ -1373,6 +1373,7 @@ function applySeason(){SEASON=PLANSETUP.seasonFor(PACK,S.pre?TODAY():VDAY.date);
       void main(){vC=color;vA=0.6+0.4*sin(uTime*2.2+ph);vec4 mv=modelViewMatrix*vec4(position,1.0);gl_Position=projectionMatrix*mv;gl_PointSize=clamp(380.0/-mv.z,2.5,11.0)*uPx;}`,
     fragmentShader:`varying vec3 vC;varying float vA;void main(){vec2 d=gl_PointCoord-0.5;float r=dot(d,d);if(r>0.25)discard;float a=smoothstep(0.25,0.0,r);gl_FragColor=vec4(vC*(0.9+0.6*a),a*vA);}`});
   const pts=new THREE.Points(g,m);pts.renderOrder=3;SEASONG.add(pts);scene.add(SEASONG);req()}
+const SEEN=12;   // line pieces a building can hold; longer passages are drawn with coarser pieces
 const BMESH=[],BROOT=[];let parkLoaded=false;const loadMsg=document.getElementById('loadmsg');
 const LAYOFF={G_base:[1,1],G_grass:[-1,-1],G_green:[-1.5,-1.5],G_track:[-3.5,-3.5],G_water:[-2,-2],G_plaza:[-3,-3],G_bridge:[-3.6,-3.6],G_play:[-3,-3],G_paths:[-4,-4]};
 function instance(proto,list,mk){proto.updateMatrixWorld(true);const meshes=[],out=[];proto.traverse(o=>{if(o.isMesh)meshes.push(o)});
@@ -1554,24 +1555,51 @@ function buildRoute(){if(S.pre){if(routeKey!=='pre'){routeKey='pre';while(routeG
   else if((S.step===0||S.all)&&!arrivedIn()&&parkPathCached().length>1){const pp=rd(parkPathCached());routeG.add(ribbon(pp,w+1.4,0.1,RM.case));routeG.add(ribbon(pp,w,0.14,RM.red))}}
 
 /* ---------- parking lots, center walkway, saved car ---------- */
+const LEVELH=3.2;
+function garage(l,aisles,stairs,am){const H=l.levels*LEVELH,wells=l.wells||[],closed=p=>{const a=p[0],b=p[p.length-1];return Math.hypot(a[0]-b[0],a[1]-b[1])<0.2?p:p.concat([a])},rings=[l.p,...wells].map(closed),P=[],N=[],K=[];
+  const put=(g,hex,y,top)=>{if(g.index)g=g.toNonIndexed();const c=C(hex),t=top===undefined?c:C(top),p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i+=3){const q=n[i+1]>0.9?t:c;P.push(p[i],p[i+1]+y,p[i+2]);N.push(n[i],n[i+1],n[i+2]);K.push(q.r,q.g,q.b)}};
+  const V=p=>p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))),sh=new THREE.Shape(V(l.p));for(const w of wells)sh.holes.push(new THREE.Path(V(w)));
+  const body=new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false});body.rotateX(-Math.PI/2);put(body,0x565c62,0,0x9a9da0);
+  for(let k=1;k<=l.levels;k++)put(wallGeo(rings,1.25,0.7),0xd9d4c8,k*LEVELH-0.35);
+  for(const q of rings)for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(L/9);for(let j=0;j<n;j++){const t=(j+0.5)/n,g=new THREE.BoxGeometry(0.8,H-0.4,0.9);g.rotateY(-Math.atan2(b[1]-a[1],b[0]-a[0]));g.translate(a[0]+(b[0]-a[0])*t-CX,(H-0.4)/2,a[1]+(b[1]-a[1])*t-CY);put(g,0xc6c0b3,0)}}
+  for(const w of stairs){const a=w.p[0],b=w.p[w.p.length-1],g=new THREE.BoxGeometry(Math.hypot(b[0]-a[0],b[1]-a[1])+2,3,4);g.rotateY(-Math.atan2(b[1]-a[1],b[0]-a[0]));g.translate((a[0]+b[0])/2-CX,1.5,(a[1]+b[1])/2-CY);put(g,0xd9d4c8,H,0xeae6dc)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true})),root=new THREE.Group();m.castShadow=m.receiveShadow=true;root.userData={bid:'garage '+l.n,nm:l.n,ms:[m]};m.userData.root=root;root.add(m);
+  for(const r of aisles)root.add(ribbon(r.p,6,H+0.06,am));
+  // painted spaces on the top deck: along the mapped aisles; where none are mapped, in rows beside the light wells (illustrative)
+  let rows=aisles.map(r=>r.p);const w0=wells.slice().sort((a,b)=>polyArea(b)-polyArea(a))[0];
+  if(!rows.length&&w0){let e=[1,0],bl=0;const w=closed(w0);for(let i=1;i<w.length;i++){const L=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);if(L>bl){bl=L;e=[(w[i][0]-w[i-1][0])/L,(w[i][1]-w[i-1][1])/L]}}
+    const c=cen(l.p);for(let k=-14;k<=14;k++){const x=c[0]-e[1]*k*17,y=c[1]+e[0]*k*17;rows.push([[x-e[0]*400,y-e[1]*400],[x+e[0]*400,y+e[1]*400]])}}
+  const T=[],free=(x,y)=>inPoly(x,y,l.p)&&edgeD(x,y,l.p)>2&&wells.every(w=>!inPoly(x,y,w)&&edgeD(x,y,w)>2);
+  for(const p of rows)for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<8)continue;const ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L;
+    for(let d=4;d<L-4;d+=2.8)for(const sd of [-1,1]){const x=a[0]+ux*d,y=a[1]+uy*d,x1=x-uy*sd*3.3,y1=y+ux*sd*3.3,x2=x-uy*sd*8,y2=y+ux*sd*8;if(!free(x1,y1)||!free(x2,y2))continue;
+      const h=0.14,q=[[x1-ux*h,y1-uy*h],[x1+ux*h,y1+uy*h],[x2+ux*h,y2+uy*h],[x2-ux*h,y2-uy*h]].map(v=>[v[0]-CX,H+0.05,v[1]-CY]);T.push(...q[0],...q[1],...q[2],...q[0],...q[2],...q[3])}}
+  if(T.length){const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(T,3));root.add(new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:C(0xd6d8d8),side:THREE.DoubleSide})))}
+  scene.add(root);seeThru(m.material);BMESH.push(m);BROOT.push(root)}   // like any building: see-through along the walk you are on
 const PARKRAW=`__PARK__`;const LOTS=[],AISLES=[];let WALK=[];const PKD=PACK.parking||{},PKLOT={};for(const l of PKD.lots||[])PKLOT[l.n]=l;
 
 for(const ln of PARKRAW.trim().split('\n')){const parts=ln.split('|');const pts=parts[parts.length-1].trim().split(' ').map(s=>s.split(',').map(Number));
   if(parts[0]==='PK')LOTS.push({n:parts[1],p:pts});else if(parts[0]==='AI')AISLES.push(pts);else if(parts[0]==='WK')WALK=pts}
 {const mk=(pts,y,col)=>{const sh=new THREE.Shape(pts.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ShapeGeometry(sh);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(col),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m)};
-  for(const L of LOTS)mk(L.p,0.02,area(L.p)>20000?0x6a6e70:0x7a7e80);
+  for(const L of LOTS)if(!(PKLOT[L.n]||{}).levels)mk(L.p,0.02,area(L.p)>20000?0x6a6e70:0x7a7e80);
   const am=new THREE.MeshBasicMaterial({color:C(0x9a9ea0),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   /* surveyed parking detail from the pack (OpenStreetMap): drive lanes, kerbs, grass islands, light poles, small buildings */
+  // a parking garage (pack lots[].levels, p, wells): a dark body with one pale band per level, open light wells, piers, an
+  // open top deck with its mapped aisles and stair heads. Level height and piers are illustrative.
+  const GAR=(PKD.lots||[]).filter(l=>l.levels>0&&l.p),onDeck=p=>GAR.find(l=>p.every(q=>inPoly(q[0],q[1],l.p)||edgeD(q[0],q[1],l.p)<1));
+  for(const l of GAR)garage(l,(PKD.roads||[]).filter(r=>r.k==='aisle'&&onDeck(r.p)===l),(PKD.walks||[]).filter(w=>w.k==='steps'&&onDeck(w.p)===l),am);
   if(PKD.roads&&PKD.roads.length){const rm=new THREE.MeshBasicMaterial({color:C(0x8c9092),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-    for(const r of PKD.roads)scene.add(ribbon(r.p,r.k==='road'?10:r.k==='aisle'?6:7,0.06,r.k==='aisle'?am:rm))}
+    for(const r of PKD.roads)if(!onDeck(r.p))scene.add(ribbon(r.p,r.k==='road'?10:r.k==='aisle'?6:7,0.06,r.k==='aisle'?am:rm))}
   else for(const a of AISLES)scene.add(ribbon(a,7,0.04,am));
   {const km=new THREE.MeshBasicMaterial({color:C(0xd9d7d0),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});for(const k of PKD.kerbs||[])scene.add(ribbon(k,0.6,0.09,km))}
   for(const g of PKD.grass||[])mk(g,0.05,0x8fae78);
   // walkways from the lots to the gates (OSM footways and pedestrian ways; Sergiy 2026-12-16: none showed): pale paving with a kerb edge
   {const wm=new THREE.MeshBasicMaterial({color:C(0xe4ddcf),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),we=new THREE.MeshBasicMaterial({color:C(0xb9b2a4),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
-    for(const w of PKD.walks||[]){const wd=w.k==='wide'?6:w.k==='steps'?3:2.6;scene.add(ribbon(w.p,wd+0.8,0.1,we));scene.add(ribbon(w.p,wd,0.12,wm))}}
+    const mv=new THREE.MeshBasicMaterial({color:C(0x59646b),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5});
+    for(const w of PKD.walks||[]){if(onDeck(w.p))continue;const wd=w.k==='wide'?6:w.k==='steps'?3:w.k==='moving'?3.4:2.6;scene.add(ribbon(w.p,wd+0.8,0.1,we));scene.add(ribbon(w.p,wd,0.12,wm));if(w.k==='moving')scene.add(ribbon(w.p,1.6,0.14,mv))}}   // a moving walkway: its dark belt between pale edges
   for(const l of PKD.lamps||[])LAMPS.push({k:'l',n:'',x:l[0],y:l[1]});
-  {const bm=new THREE.MeshLambertMaterial({color:C(0xc9c4ba)});for(const b of PKD.buildings||[]){const sh=new THREE.Shape(b.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:b.k==='roof'?0.6:4,bevelEnabled:false});const m=new THREE.Mesh(g,bm);m.rotation.x=-Math.PI/2;m.position.y=b.k==='roof'?3.6:0;m.castShadow=m.receiveShadow=true;scene.add(m)}}
+  {const bm=new THREE.MeshLambertMaterial({color:C(0xc9c4ba)});for(const b of PKD.buildings||[]){const sh=new THREE.Shape(b.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:b.k==='roof'?0.6:4,bevelEnabled:false});const m=new THREE.Mesh(g,bm);m.rotation.x=-Math.PI/2;m.position.y=b.k==='roof'?3.6:0;m.castShadow=m.receiveShadow=true;scene.add(m);
+    if(b.k==='roof')for(let i=1;i<b.p.length;i++){const u=b.p[i-1],v=b.p[i],L=Math.hypot(v[0]-u[0],v[1]-u[1]),n=Math.round(L/10);for(let j=0;j<n;j++){const t=(j+0.5)/n,o=new THREE.Mesh(new THREE.BoxGeometry(0.4,3.6,0.4),bm);o.position.set(u[0]+(v[0]-u[0])*t-CX,1.8,u[1]+(v[1]-u[1])*t-CY);scene.add(o)}}}}
   scene.add(ribbon(WALK,5,0.05,new THREE.MeshLambertMaterial({color:C(0xe9dcc0),polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})))}
 /* ---------- simple entrance looks (pack looks[]): generic low-poly shapes, no logos, text, characters or photos ---------- */
 const LOOKG=new THREE.Group();LOOKG.name='looks';scene.add(LOOKG);
@@ -1695,7 +1723,7 @@ function loadCar(d){if(LEGACY.car)try{const o=JSON.parse(localStorage.getItem(LE
   try{CAR=JSON.parse(localStorage.getItem(carKey(d))||'null')}catch(e){CAR=null}_pp=null}
 function moveCar(from,to){try{const a=localStorage.getItem(carKey(from));if(a&&!localStorage.getItem(carKey(to))){localStorage.setItem(carKey(to),a);localStorage.removeItem(carKey(from))}}catch(e){}}
 function arrFrom(){if(!ARR)return null;if(Array.isArray(ARR.from))return ARR.from;if(!ARR.fromLot)return null;const L=LOTS.find(l=>l.n===ARR.fromLot);return L?cen(L.p):null}
-function parkPath(){const af=arrFrom();if(af)return walkRoute(af,STOPS[0].xy).path;if(ARR&&!ARR.car)return [];if(CAR){const r=walkRoute([CAR.x,CAR.y],STOPS[0].xy);return r.path}const lw=PACK.arrival.lotWalk;if(!lw)return walkRoute(WALK[0],STOPS[0].xy).path;const i=WALK.findIndex(q=>q[0]===lw[0]);return WALK.slice(Math.max(0,i))}
+function parkPath(){if(ARR&&ARR.car&&CAR)return walkRoute([CAR.x,CAR.y],STOPS[0].xy).path;const af=arrFrom();if(af)return walkRoute(af,STOPS[0].xy).path;if(ARR&&!ARR.car)return [];if(CAR){const r=walkRoute([CAR.x,CAR.y],STOPS[0].xy);return r.path}const lw=PACK.arrival.lotWalk;if(!lw)return walkRoute(WALK[0],STOPS[0].xy).path;const i=WALK.findIndex(q=>q[0]===lw[0]);return WALK.slice(Math.max(0,i))}
 let _pp=null,_ppk='';function parkPathCached(){const k=(CAR?CAR.x+','+CAR.y:'')+(ARR?ARR.id:'');if(!_pp||k!==_ppk){_pp=parkPath();_ppk=k}return _pp}
 function pathLen(p){let m=0;for(let i=1;i<p.length;i++)m+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return Math.round(m)}
 function saveCar(){if(!S.gps){say('Tap the locate arrow at the lower right first, wait for the blue dot, then save your car.');sayClear(6000);return}CAR={x:S.gps.x,y:S.gps.y,t:Date.now()};try{localStorage.setItem(carKey(VDAY.date),JSON.stringify(CAR))}catch(e){}_pp=null;routeKey='';occKey='';render();req();say('Car spot saved. Find › My car walks you back to it.');sayClear(5000)}
@@ -1717,7 +1745,6 @@ function seePaths(paths){const out=[],step=1.5,low=2.2,ext=9;/* about 13 m eithe
       // a door just inside an outline is not a passage: where the walk begins or ends under the building, it must run there for about 4 m
       if(pathLen(sm.slice(k,e+1))>=(k===0||e===sm.length-1?4:1))out.push({r,pts:sm.slice(Math.max(0,k-ext),e+1+ext)});k=e}}
   return out}
-const SEEN=12;   // line pieces a building can hold; longer passages are drawn with coarser pieces
 function seeThru(m){const u={n:{value:0},s:{value:Array.from({length:SEEN},()=>new THREE.Vector4())}},prev=m.onBeforeCompile,key='see|'+m.customProgramCacheKey();m.userData.see=u;m.userData.mat0={transparent:m.transparent};
   m.customProgramCacheKey=()=>key;m.onBeforeCompile=sh=>{prev.call(m,sh);sh.uniforms.uSeeN=u.n;sh.uniforms.uSee=u.s;
   sh.vertexShader='varying vec3 vSee;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n  vSee=(modelMatrix*vec4(transformed,1.0)).xyz;');
@@ -2658,16 +2685,18 @@ function buildGraph(){const nodes=[],adj=[],key=new Map();
   const nid=(x,y)=>{const k=Math.round(x*2)+','+Math.round(y*2);let i=key.get(k);if(i===undefined){i=nodes.length;key.set(k,i);nodes.push([x,y]);adj.push([])}return i};
   const edge=(a,b,f)=>{if(a===b)return;const d=Math.hypot(nodes[a][0]-nodes[b][0],nodes[a][1]-nodes[b][1])*(f||1);adj[a].push([b,d]);adj[b].push([a,d])};
   const line=(p,solid)=>{for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j];const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6));let pv=nid(a[0],a[1]);for(let k=1;k<=n;k++){const c=nid(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n);if(!solid||!walled(nodes[pv],nodes[c]))edge(pv,c);pv=c}}};
-  for(const f of F)if(f.k==='F'||f.k==='ST'||f.k==='FA')line(f.p,PACK.solidGaps&&f.k==='FA');for(const L of LEGS)line(L.path);for(const a of AISLES)line(a);line(WALK);if(PACK.parkingWalks)for(const w of PKD.walks||[])line(w.p);
+  for(const f of F)if(f.k==='F'||f.k==='ST'||f.k==='FA')line(f.p,PACK.solidGaps&&f.k==='FA');for(const L of LEGS)line(L.path);for(const a of AISLES)line(a);line(WALK);const n0=nodes.length;if(PACK.parkingWalks)for(const w of PKD.walks||[])line(w.p);
   const cs=9,G=new Map();nodes.forEach((p,i)=>{const k=Math.floor(p[0]/cs)+','+Math.floor(p[1]/cs);if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
-  nodes.forEach((p,i)=>{const gx=Math.floor(p[0]/cs),gy=Math.floor(p[1]/cs);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of G.get((gx+dx)+','+(gy+dy))||[]){if(j<=i)continue;const d=Math.hypot(p[0]-nodes[j][0],p[1]-nodes[j][1]);if(d>0&&d<9&&!(PACK.solidGaps&&walled(p,nodes[j])))edge(i,j,1.3)}});
+  nodes.forEach((p,i)=>{const gx=Math.floor(p[0]/cs),gy=Math.floor(p[1]/cs);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of G.get((gx+dx)+','+(gy+dy))||[]){if(j<=i)continue;const d=Math.hypot(p[0]-nodes[j][0],p[1]-nodes[j][1]);if(d>0&&d<9&&!(PACK.solidGaps&&!(d<1.5&&j>=n0&&i<n0)&&walled(p,nodes[j])))edge(i,j,1.3)}});   // i < n0 <= j: a walk from the parking meets the park's own at the same surveyed point, rounded
   /* walkways the park keeps closed (pack closedWalks): e.g. the centre gate between the security canopies at the main
      entrance is shut when guests leave, so walks out go round the sides (Sergiy 2026-12-20). Costly, not removed, so a
      route still exists if nothing else connects. */
   for(const cw of PACK.closedWalks||[]){const [ax,ay]=cw.a,[bx,by]=cw.b,w=cw.width||3,f=cw.factor||8,L2=(bx-ax)**2+(by-ay)**2||1;
     const near=p=>{const t=Math.max(0,Math.min(1,((p[0]-ax)*(bx-ax)+(p[1]-ay)*(by-ay))/L2));return Math.hypot(p[0]-ax-t*(bx-ax),p[1]-ay-t*(by-ay))<=w};
     const on=nodes.map(near);adj.forEach((es,i)=>{if(!on[i])return;for(const e of es)if(on[e[0]])e[1]*=f})}
-  GR={nodes,adj}}
+  // which walkways join up: a walk never starts on a piece that leads nowhere (a corridor inside a garage)
+  const comp=new Int32Array(nodes.length).fill(-1);for(let i=0,c=0;i<nodes.length;i++){if(comp[i]>=0)continue;comp[i]=c;const st=[i];while(st.length)for(const [v] of adj[st.pop()])if(comp[v]<0){comp[v]=c;st.push(v)}c++}
+  GR={nodes,adj,comp}}
 /* a place off the mapped walkways (Sergiy 2026-12-19: the Isle of Berk restroom; OSM has no path into its passage, so
    the walk ended at Hiccup's Wing Gliders and cut straight through a building): the walk leaves the mapped walkways at
    the point from which a straight line to the place does not cross another building, and that last stretch is drawn
@@ -2688,8 +2717,8 @@ function clearLine(a,b){const x0=Math.min(a[0],b[0]),x1=Math.max(a[0],b[0]),y0=M
 function mappedPart(p){if(p.length<3)return p;const t=TAILS.get(tailK(p[p.length-1])),q=p[p.length-2];return t&&Math.hypot(q[0]-t[0],q[1]-t[1])<0.6?p.slice(0,-1):p}
 function tailMarks(){for(const p of activePaths()){if(p.length<2||mappedPart(p).length===p.length)continue;const a=P(p[p.length-2][0],p[p.length-2][1],0.2),b=P(p[p.length-1][0],p[p.length-1][1],0.2);if(a[0]===-9999||b[0]===-9999)continue;
   ctx.save();ctx.lineCap='round';ctx.setLineDash([2,9]);ctx.strokeStyle='#fff';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.strokeStyle=routeHex();ctx.lineWidth=4.5;ctx.stroke();ctx.restore()}}
-function nearestNode(x,y){let b=0,bd=1e18;const n=GR.nodes;for(let i=0;i<n.length;i++){const d=(n[i][0]-x)**2+(n[i][1]-y)**2;if(d<bd){bd=d;b=i}}return b}
-function walkRoute(a,b){if(!GR)buildGraph();const s=nearestNode(a[0],a[1]),N=GR.nodes.length;let t=nearestNode(b[0],b[1]);const D=new Float64Array(N).fill(Infinity),pv=new Int32Array(N).fill(-1);D[s]=0;
+function nearestNode(x,y,c){let b=0,bd=1e18;const n=GR.nodes;for(let i=0;i<n.length;i++){if(c!==undefined&&GR.comp[i]!==c)continue;const d=(n[i][0]-x)**2+(n[i][1]-y)**2;if(d<bd){bd=d;b=i}}return b}
+function walkRoute(a,b){if(!GR)buildGraph();const N=GR.nodes.length;let s=nearestNode(a[0],a[1]),t=nearestNode(b[0],b[1]);if(GR.comp[s]!==GR.comp[t]){const n=[0,0];for(const c of GR.comp){if(c===GR.comp[s])n[0]++;if(c===GR.comp[t])n[1]++}if(n[0]<n[1])s=nearestNode(a[0],a[1],GR.comp[t]);else t=nearestNode(b[0],b[1],GR.comp[s])}const D=new Float64Array(N).fill(Infinity),pv=new Int32Array(N).fill(-1);D[s]=0;
   // off the walkways: any walkway point within 60 m with a clear line to the place may end the mapped part
   let cand=null,best=Infinity,bt=-1;const nb=GR.nodes[t];if(Math.hypot(nb[0]-b[0],nb[1]-b[1])>8){cand=new Map();GR.nodes.forEach((q,i)=>{const d=Math.hypot(q[0]-b[0],q[1]-b[1]);if(d<=60&&clearLine(q,b))cand.set(i,d)});if(!cand.size)cand=null}
   const H=[[0,s]];const push=v=>{H.push(v);let i=H.length-1;while(i>0){const p=(i-1)>>1;if(H[p][0]<=H[i][0])break;[H[p],H[i]]=[H[i],H[p]];i=p}};

@@ -29,13 +29,13 @@
  "bounds": {
   "x": [
    340,
-   1200
+   1480
   ],
   "y": [
    230,
-   1150
+   1470
   ],
-  "_note": "The mapped area (guest side) in map metres, with the way in from the parking hub: inside it the location dot is followed."
+  "_note": "The mapped area (guest side) in map metres, both parking garages included: inside it the location dot is followed."
  },
  "boundary": {
   "osm": "way/449808332",
@@ -671,6 +671,7 @@
    ]
   ]
  },
+ "parkingWalks": true,
  "live": {
   "provider": "themeparks.wiki",
   "name": "ThemeParks.wiki",
@@ -1262,7 +1263,7 @@
    {
     "id": "drive",
     "label": "Drive and park",
-    "hint": "Two garages, a moving walkway to security, then a walk past the CityWalk shops. Note your level and row.",
+    "hint": "Two garages, North and South. Moving walkways on Level 3 lead to security, then a walk past the CityWalk shops. Save your car spot and note your section, level and row.",
     "car": true,
     "from": [
      1135,
@@ -1272,7 +1273,7 @@
     "short": "Gate",
     "cue": "The tall entrance arch behind the round plaza, then the ticket scanners under the palms.",
     "desc": "From the garages, moving walkways lead to the round security hall. After security, follow the covered walkway to the shops and restaurants, turn right at the round plaza and cross the bridge to the big globe. At the big globe, keep right over the plaza, go under the entrance arch and on to the turnstiles. The park opens at {open}.",
-    "meta": "Walk ~{min} min, about {m} from security, plus the way through the garage · doors open {open}",
+    "meta": "Walk ~{min} min, about {m} from security, plus 5 to 8 min from your parking level · doors open {open}",
     "walk": 10
    },
    {
@@ -1520,5 +1521,14 @@
    "checked": "2026-12-27"
   }
  ],
- "lotGo": {}
+ "lotGo": {
+  "North Garage": [
+   1229.1,
+   982.0
+  ],
+  "South Garage": [
+   1187.7,
+   1088.9
+  ]
+ }
 }
