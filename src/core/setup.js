@@ -472,7 +472,7 @@ const PLANSETUP = (function () {
     let h;
     // hours the park has posted for this date (pack hours.dates: [{ from, to, open, close }]), else the usual ones
     const pd = (ph.dates || []).find(x => x.from <= date && date <= x.to);
-    if (!op.length) h = { open: toMin((pd || ph).open), close: toMin((pd || ph).close), src: pd || (ph.date && ph.date === date) ? 'posted' : 'typical', early: null };
+    if (!op.length) h = { open: toMin((pd || ph).open), close: toMin((pd || ph).close), src: pd || (ph.date && ph.date === date) ? 'posted' : 'typical', early: null }, h.close <= h.open && (h.close += 1440);   // posted close after midnight
     else {
       const ex = day.filter(e => e.type === 'EXTRA_HOURS').map(e => localMin(e.openingTime, date)).filter(v => v !== null);
       const open = Math.min(...op.map(x => x.o)), close = Math.max(...op.map(x => x.c));

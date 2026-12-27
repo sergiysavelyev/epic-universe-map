@@ -29,3 +29,12 @@ Every park is a folder here; the app, the planner and the 3D generator hold noth
 - `osm.json` options: `streets: true` counts the park's streets (`highway=living_street`) as walks; `noLabel` keeps a mapped name (shops, food) off the map; `boxes` adds areas outside the walls; `drop` leaves out single OSM objects; `parking.walk` + `parking.walkCut` (two points) = the part of a mapped walk used as the way in from the parking lot.
 - `park.json` `solidGaps: true`: the short steps the app adds between walkways, and the edges of plazas, never go through a building's wall. For parks where streets run close behind the shops.
 - Land names can be written in full in `model.json` (`Star Wars: Galaxy's Edge`) when two lands end in the same word; the last word alone is enough otherwise.
+
+## Parks on the same day (park hopping)
+
+`links.json` says how guests get from one park to another over the resorts' own transport: one entry per pair of parks, in both directions. Two parks without an entry can still be planned on the same day, but nothing connects their days.
+
+- `options[]`: each way there. `modes` names the `arrival.modes` entry of each park that stands for its stop, so the walk to the stop and from there to the gate come from that park's own map. `min` = usual minutes with the usual wait, an estimate, always shown with ~. `from`, `closed`, `storm`: when it doesn't run. Look these up again and set `checked`.
+- `groups`: the ticket and parking lines for one company's parks.
+- Route pictures: give an option an `osm` entry and run `python3 tools/osm-extract/links.py area.osm`, which writes `links-lines.json`. Nothing is drawn that OpenStreetMap doesn't have; an option without `osm` has no picture.
+- The rules (order, when to leave, when you get there) are in `src/core/hops.js`, tested by `tests/test_hops.mjs`; the screens by `tests/parkhop.py`.

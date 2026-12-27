@@ -14,6 +14,7 @@ t=t.replace('/*__AR_CORE__*/',open('core/arview.js',encoding='utf-8').read())
 t=t.replace('/*__PLANNER_CORE__*/',open('core/planner.js',encoding='utf-8').read())
 t=t.replace('/*__PASS_CORE__*/',open('core/passes.js',encoding='utf-8').read())
 t=t.replace('/*__SETUP_CORE__*/',open('core/setup.js',encoding='utf-8').read())
+t=t.replace('/*__HOPS_CORE__*/',open('core/hops.js',encoding='utf-8').read())
 t=t.replace('/*__VISITS_CORE__*/',open('core/visits.js',encoding='utf-8').read())
 t=t.replace('/*__CROWD_CORE__*/',open('core/crowd.js',encoding='utf-8').read())
 t=t.replace('/*__LIVE_CORE__*/',open('core/live.js',encoding='utf-8').read())
@@ -53,8 +54,12 @@ for d in sorted(os.listdir('../parks')):
     if not os.path.isfile(f): continue
     pk=json.load(open(f,encoding='utf-8'))
     ic={k:v for k,v in (pk.get('icon') or {}).items() if not k.startswith('_')}
-    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),group=pk.get('group',''),icon=ic,timeZone=pk['timeZone'],geo=[pk['geo']['lat'],pk['geo']['lon']] if pk.get('geo') else None,**({'crowdModel':{k:v for k,v in pk['crowdModel'].items() if k[0]!='_'}} if pk.get('crowdModel') else {}),map=pk['id']==PACK['id'] or has_map(os.path.join('../parks',d)),**({} if pk['id']==PACK['id'] else {'page':page_of(pk)['html']})))
+    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),group=pk.get('group',''),hours={k:v for k,v in pk['hours'].items() if k!='note'},sched=pk['live']['entityId'],**({'passes':True} if (pk.get('lineSkip') or {}).get('products') else {}),arr=dict(by=pk['arrival']['default'],car=[m['id'] for m in pk['arrival']['modes'] if m.get('car')]),icon=ic,timeZone=pk['timeZone'],geo=[pk['geo']['lat'],pk['geo']['lon']] if pk.get('geo') else None,**({'crowdModel':{k:v for k,v in pk['crowdModel'].items() if k[0]!='_'}} if pk.get('crowdModel') else {}),map=pk['id']==PACK['id'] or has_map(os.path.join('../parks',d)),**({} if pk['id']==PACK['id'] else {'page':page_of(pk)['html']})))
 PARKS.sort(key=lambda p:(not p['group'],p['group']))   # one company's parks together, in folder order
+# park hopping: which parks are linked and how to get from one to the next (parks/links.json), with the ways drawn from
+# OpenStreetMap (links-lines.json, made by tools/osm-extract/links.py)
+LINKS=json.load(open('../parks/links.json',encoding='utf-8'));LL=json.load(open('../parks/links-lines.json',encoding='utf-8'))
+LINKS=dict(groups=LINKS['groups'],links=[dict(parks=l['parks'],options=[dict({k:v for k,v in o.items() if k!='osm'},**({'osm':{'stops':o['osm']['stops']}} if (o.get('osm') or {}).get('stops') else {})) for o in l['options']]) for l in LINKS['links']],lines=LL['lines'],water=LL['water'])
 def trench_ring(t):
     """Outline of a track trench (model.json trenches): the app's endless ground has a hole there too."""
     L=t['line'];l=[];r=[]
@@ -135,7 +140,7 @@ for i,(sid,tm,ty,badge,title,short,desc) in enumerate(S):
     steps.append(dict(time=tm,type=ty,badge=badge,title=title,short=short,desc=desc,meta=meta,walk=walk,cue=CUES[sid]))
 park=open(source(PARKDIR,'parking.txt'),encoding='utf-8').read().strip()
 extra=open(source(PARKDIR,'extra.txt'),encoding='utf-8').read().strip()
-out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__BUILD__',BUILD).replace('__PARKS__',json.dumps(PARKS,ensure_ascii=False,separators=(',',':'))).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
+out=t.replace('__EXTRA__',extra).replace('__PARK__',park).replace('__DATA__',data).replace('__STOPS__',json.dumps(stops,separators=(',',':'))).replace('__LEGS__',json.dumps(legs,separators=(',',':'))).replace('__STEPS__',json.dumps(steps,ensure_ascii=False)).replace('__BUILD__',BUILD).replace('__PARKS__',json.dumps(PARKS,ensure_ascii=False,separators=(',',':'))).replace('__LINKS__',json.dumps(LINKS,ensure_ascii=False,separators=(',',':'))).replace('__PACK__',json.dumps(PACK,ensure_ascii=False,separators=(',',':')))
 # the interface typeface (Bricolage Grotesque, SIL OFL 1.1, src/fonts/), inlined so the app works offline
 import base64
 FONTS=''.join("@font-face{font-family:Bricolage;font-style:normal;font-display:swap;font-weight:%s;src:url(data:font/woff2;base64,%s) format('woff2')}"%(w,base64.b64encode(open('fonts/bricolage-grotesque-latin-%s-normal.woff2'%w,'rb').read()).decode()) for w in (400,600))

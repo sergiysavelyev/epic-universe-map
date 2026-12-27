@@ -13,7 +13,7 @@
  *         until = last minute to join it (it closes before the park does)
  *         win = [from, to]: a booked return window; arriving early means waiting for it, arriving late loses it
  *         line = minutes in the pass line, used with win instead of the regular wait
- *   show: { show: { list: [start minutes], est }, dur }
+ *   show: { show: { list: [start minutes], est }, dur, lead? }   lead = minutes to be there before the start (default 8)
  *   meal: { food: true, dur, win?, at?, typ?, base? }
  *                               win = [from, to] minutes to eat in (defaults to o.lunch),
  *                               at = reservation minute (a fixed time, like a show),
@@ -114,7 +114,7 @@ const PLANNER = (function () {
       const wm = (first ? o.from(k) : o.walk(pos, k)) * walkF; const walk = wm / WALK_M_PER_MIN;
       let arr = t + walk, wait = 0, dur = 0, pen = 0, start = arr; const s = st[k];
       if (s.show) {
-        start = null; for (const v of s.show.list) if (v >= arr + 8) { start = v; break; }
+        start = null; for (const v of s.show.list) if (v >= arr + (s.lead === undefined ? 8 : s.lead)) { start = v; break; }
         // no start left to reach: much worse when the times are the park's own (est false) than our every-2-hours guess
         if (start === null) { start = arr; pen += s.show.est === false ? 1000 : 180; }
         wait = start - arr; dur = s.dur || 25;
@@ -226,9 +226,9 @@ const PLANNER = (function () {
   function overrun(r, st, close, T0) {
     const n = r.det.length; if (!n) return T0 - close;
     const d = r.det[n - 1], s = st[r.seq[n - 1]] || {};
-    if (!s.closing) return d.end - close;
+    if (!s.closing || !s.show) return d.end - close;
     const L = s.show.list, before = n > 1 ? r.det[n - 2].end : T0;
-    return Math.max(before - close, d.arr + 8 - L[L.length - 1]);
+    return Math.max(before - close, d.arr + (s.lead === undefined ? 8 : s.lead) - L[L.length - 1]);
   }
 
   /* Where each locked stop goes: { at: Map(slot -> key), locked: Set(key) }. A stop's slot is how many of its `before`

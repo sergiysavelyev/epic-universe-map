@@ -1,0 +1,70 @@
+// Park hopping core (src/core/hops.js) with the real links in parks/links.json.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const H = require('../src/core/hops.js'), I = require('../src/core/icons.js');
+const read = f => JSON.parse(readFileSync(new URL('../parks/' + f, import.meta.url), 'utf8'));
+const data = Object.assign(read('links.json'), read('links-lines.json'));
+const parks = readdirSync(new URL('../parks/', import.meta.url)).filter(p => existsSync(new URL(`../parks/${p}/park.json`, import.meta.url)));
+const EP = 'epcot', HS = 'hollywood-studios', AK = 'animal-kingdom', EU = 'epic-universe', US = 'universal-studios-florida', D = '2026-12-30';
+const hours = p => ({ [EP]: { open: 540, close: 1260 }, [HS]: { open: 540, close: 1260 }, [AK]: { open: 480, close: 1080 }, [EU]: { open: 600, close: 1320 }, [US]: { open: 540, close: 1320 } }[p]);
+const day = (ps, saved, x) => H.day(Object.assign({ data, saved, date: D, parks: ps, hours, names: { [EP]: 'EPCOT', [HS]: 'Hollywood Studios' } }, x));
+
+test('links name real parks of one group, real arrival modes and drawn icons', () => {
+  for (const l of data.links) {
+    const pk = l.parks.map(p => read(p + '/park.json')); assert.equal(pk[0].group, pk[1].group); assert.ok(data.groups[pk[0].group].ticket);
+    for (const o of l.options) { assert.ok(I.NAMES.includes(o.icon), o.icon); o.modes.forEach((m, i) => assert.ok(pk[i].arrival.modes.some(x => x.id === m), `${pk[i].id} ${m}`)); assert.ok(o.min[0] < o.min[1]); }
+  }
+  const by = {}; for (const p of parks) (by[read(p + '/park.json').group] = by[read(p + '/park.json').group] || []).push(p);
+  for (const g of Object.values(by)) for (const a of g) for (const b of g) if (a !== b) assert.ok(H.linkOf(data, a, b), a + ' ' + b);
+  assert.equal(H.linkOf(data, EP, EU), null);
+});
+test('options turn around for the way back', () => {
+  const o = H.options(data, EP, HS, D, { [EP]: 'EPCOT', [HS]: 'Studios' }), b = H.options(data, HS, EP, D, { [EP]: 'EPCOT', [HS]: 'Studios' });
+  assert.equal(o[0].id, 'skyliner'); assert.equal(o[0].steps[0], 'Board at EPCOT'); assert.equal(b[0].steps[0], 'Board at Studios');
+  assert.deepEqual(o[0].line[0], b[0].line[b[0].line.length - 1]); assert.equal(o[0].mins, 25);
+  const u = H.options(data, US, EU, D)[0]; assert.match(u.steps[0], /CityWalk/);
+  for (const x of o.concat(b)) assert.doesNotMatch(x.steps.join() + x.hint, /\{[ab]\}/);
+});
+test('a way that is closed that day is not picked', () => {
+  const d = H.day({ data, date: '2027-01-26', parks: [EP, HS], hours, saved: H.setGo(null, '2027-01-26', EP, HS, { by: 'skyliner' }) });
+  assert.equal(d.hops[0].by, 'walk'); assert.equal(d.hops[0].options[0].shut.to, '2027-01-30');
+});
+test('the day is split between the parks, in quarter hours', () => {
+  const h = day([EP, HS]).hops[0];
+  assert.equal(h.leave, 900); assert.equal(h.arrive, 925); assert.equal(h.set, false);
+  const three = day([AK, EP, HS]); assert.equal(three.hops.length, 2);
+  assert.ok(three.hops[0].leave < three.hops[1].leave && three.hops[1].leave < 1260); assert.equal(three.hops[1].leave % 15, 0);
+});
+test('saved order, way and leave time win, within what is possible', () => {
+  let s = H.setOrder(null, D, [HS, EP]); s = H.setGo(s, D, HS, EP, { by: 'boat', leave: 780 }); s = H.setGo(s, D, HS, EP, { leave: 795 });
+  const d = day([EP, HS], s); assert.deepEqual(d.order, [HS, EP]); assert.equal(d.hops[0].by, 'boat'); assert.equal(d.hops[0].leave, 795); assert.equal(d.hops[0].arrive, 830);
+  assert.equal(day([EP, HS], H.setGo(null, D, EP, HS, { leave: 1300 })).hops[0].leave, 1185);   // time left for the second park
+  assert.ok(day([EP, HS], H.setGo(null, D, EP, HS, { leave: 300, by: 'bus' })).hops[0].leave >= 600);   // the bus starts at 10
+  assert.ok(day([EP, HS], H.setGo(null, D, EP, HS, { leave: 1185, by: 'boat' })).hops[0].leave <= 1170);
+});
+test('parks of two companies: a hop only inside each company', () => {
+  const d = day([AK, EU, EP, US]); assert.deepEqual(d.order, [AK, EP, EU, US]); assert.deepEqual(d.hops.map(h => h.from + h.to), [AK + EP, EU + US]);
+  assert.deepEqual(day([AK, EU]).hops, []); assert.deepEqual(day([EP]).hops, []);
+});
+test('which park the visitor is in', () => {
+  const d = day([EP, HS]);   // leave 3:00 PM, there 3:25
+  assert.equal(H.active(d, 700, {}), EP); assert.equal(H.active(d, 930, {}), HS); assert.equal(H.active(d, 915, {}), EP);
+  assert.equal(H.active(d, 930, { [EP]: 905 }), EP);           // still doing stops in the first park
+  assert.equal(H.active(d, 800, { [EP]: 700, [HS]: 790 }), HS);
+  const l = day([EP, HS], null, { left: { [EP]: 840 } }); assert.equal(l.hops[0].arrive, 865); assert.equal(H.active(l, 841, { [EP]: 840 }), HS);
+});
+test('the signature changes with the way and the times', () => {
+  const a = day([EP, HS]), b = day([EP, HS], H.setGo(null, D, EP, HS, { leave: 840 }));
+  assert.notEqual(H.sig(a, EP), H.sig(b, EP)); assert.notEqual(H.sig(a, HS), H.sig(b, HS)); assert.equal(H.sig(day([EP]), EP), '|');
+});
+test('damaged saved data and moved days', () => {
+  assert.deepEqual(H.normalize('x'), { v: 1, days: {} }); assert.deepEqual(H.normalize({ v: 1, days: { x: {}, [D]: { order: 'a', go: { q: 3 } } } }).days, { [D]: { order: [], go: {} } });
+  const s = H.moveDay(H.setOrder(null, D, [HS, EP]), D, '2027-01-02'); assert.deepEqual(s.days['2027-01-02'].order, [HS, EP]);
+});
+test('the route picture stays inside its box', () => {
+  for (const o of H.options(data, EP, HS, D)) { const s = H.sketch(data, o, 320, 180); if (!o.line) { assert.equal(s, null); continue; }
+    const n = s.line.slice(1).split('L').map(p => p.split(' ').map(Number)); assert.ok(n.every(([x, y]) => x >= 13.9 && x <= 306.1 && y >= 13.9 && y <= 166.1), o.id); assert.ok(s.water.length); }
+});

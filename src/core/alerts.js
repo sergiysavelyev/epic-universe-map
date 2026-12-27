@@ -82,7 +82,7 @@ const PARKALERTS = (function () {
     const ride = s.kind === 'ride', reach = ride ? 'in line' : 'there';
     const w = Number.isFinite(s.wait) ? Math.round(s.wait) : null;
     const t2 = ride ? (w >= 1 ? `In line, about ${w} min. Mark done after the ride.` : 'Mark done after the ride.')
-      : s.kind === 'show' && Number.isFinite(s.start) ? `Show at ${fmt(s.start)}. Mark done after.` : "Mark done when you're finished here.";
+      : s.kind === 'hop' ? "Mark done when you're on your way." : s.kind === 'show' && Number.isFinite(s.start) ? `Show at ${fmt(s.start)}. Mark done after.` : "Mark done when you're finished here.";
     // t1f: the walking text with %s for the arrival time, for when the phone re-times the walk itself (Mark done on the card)
     return { go, at: s.at, t0: `Leave ~${fmt(go)} · ${reach} ~${fmt(s.at)}`, t1: `Walk ~${walk} min · ${reach} ~${fmt(s.at)}`, t2,
       t1f: `Walk ~${walk} min · ${reach} ~%s` };
@@ -120,7 +120,7 @@ const PARKALERTS = (function () {
     return { state: s, fire: null };
   }
 
-  /* Time-to-go reminders. items: [{ id, name, start (minute), walk (minutes), kind: 'table'|'show'|'order', lead?, title?, body? }]
+  /* Time-to-go reminders. items: [{ id, name, start (minute), walk (minutes), kind: 'table'|'show'|'order'|'hop', by? (how, for a hop), lead?, title?, body? }]
    * Returns [{ id, at (minute), title, body }] for the ones still ahead of `now`, soonest first. */
   function reminders(items, now, o, fmt) {
     o = Object.assign({}, DEFAULTS, o || {});
@@ -138,7 +138,7 @@ const PARKALERTS = (function () {
       const walk = Number.isFinite(it.walk) ? Math.max(1, Math.round(it.walk)) : 5;
       const at = it.start - walk - o.leaveBufferMin;
       if (at <= now) continue;
-      const what = it.kind === 'table' ? `Your table at ${it.name} is at ${f(it.start)}` : `${it.name} starts at ${f(it.start)}`;
+      const what = it.kind === 'hop' ? `${it.by} at ${f(it.start)}` : it.kind === 'table' ? `Your table at ${it.name} is at ${f(it.start)}` : `${it.name} starts at ${f(it.start)}`;
       out.push({ id: String(it.id), at: Math.round(at * 10) / 10, title: `Time to go: ${it.name}`, body: `${what}. About ${walk} min walk.` });
     }
     return out.sort((a, b) => a.at - b.at);

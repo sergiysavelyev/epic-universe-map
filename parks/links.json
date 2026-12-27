@@ -1,0 +1,88 @@
+{
+  "_about": "How guests get from one park to another on the same day (park hopping), over the resorts' own transport. One entry per pair of parks. Each option names the arrival mode (park.json arrival.modes) that stands for its stop in each park, so the walk to the stop and from the stop to the gate come from that park's own map. min = usual minutes from the stop in the first park to the entrance of the next one, with the usual wait: estimates from guide sites, always shown with ~. from = when it starts running. closed = dates it doesn't run. storm: true = stops for lightning. steps = what to do, {a} and {b} are the parks, {m} the distance (from links-lines.json). osm = what tools/osm-extract/links.py draws the route from (links-lines.json); an option without it has no route picture. Nothing here is a timetable: neither resort publishes one.",
+  "checked": "2026-12-27",
+  "sources": [
+    "https://www.themeparkcompass.com/routes/hollywood-studios-to-epcot/",
+    "https://whistlewhileyouwork.com/guides/disney-world-transportation/",
+    "https://plandisney.disney.go.com/question/best-park-park-start-animal-kingdom-go-epcot-next-day-646106/",
+    "https://www.themeparkcompass.com/parks/animal-kingdom/",
+    "https://www.themeparkcompass.com/parks/epcot/",
+    "https://www.resortsgal.com/blog/hollywood-studios-options/",
+    "https://disneyworld.disney.go.com/en-gb/faq/directions-parking/parking-multiple-parks/",
+    "https://supapark.com/blog/park-hopper-time-disney-world-when-you-can-hop",
+    "https://www.wdwmagic.com/transportation/walt-disney-world-gondola-system/news/19sep2025-disney-skyliner-refurbishment-announced-for-january-2027.htm",
+    "https://theunofficialguides.com/2026/01/15/unofficial-guide-to-epic-universe-transportation/",
+    "https://www.planuniversal.com/epic-universe/epic-universe-faq/how-to-get-to-epic-universe-from-universal-studios/",
+    "https://www.universalorlando.com/web/en/us/plan-your-visit/hours-information/directions-and-parking",
+    "https://dismornings.com/epic-universe-park-hopping-coming-in-2026/"
+  ],
+  "groups": {
+    "Disney": { "ticket": "Your ticket needs the Park Hopper option. You can hop at any time of day.", "car": "One parking fee covers every Disney park that day." },
+    "Universal": { "ticket": "Hopping with Epic Universe takes a park-to-park ticket of 3 days or more.", "car": "Keep your parking receipt and ID: the same day's parking counts at both places." }
+  },
+  "links": [
+    {
+      "parks": ["epcot", "hollywood-studios"],
+      "options": [
+        { "id": "skyliner", "label": "Skyliner", "icon": "cablecar", "modes": ["skyliner", "skyliner"], "min": [20, 30], "storm": true,
+          "closed": [{ "from": "2027-01-24", "to": "2027-01-30", "why": "Closed for yearly maintenance" }],
+          "hint": "Free gondola, change once at Caribbean Beach",
+          "steps": ["Board at {a}", "Change lines at Caribbean Beach", "Get off at {b}"],
+          "osm": { "ways": [702033001, 702033000, 689003190, 689003194, 689003210, 689155664], "stops": [["Caribbean Beach", 28.3591280, -81.5446980]] } },
+        { "id": "walk", "label": "Walk", "icon": "walk", "modes": ["walk", "walk"], "min": [25, 30],
+          "hint": "{m} by the water, past BoardWalk. Little shade",
+          "steps": ["Follow the waterside path past BoardWalk", "Keep to the canal past Swan and Dolphin", "Come in by the boat dock at {b}"],
+          "stepsBack": ["Take the path by the boat dock", "Follow the canal past Swan and Dolphin", "Pass BoardWalk to the {b} gateway"],
+          "osm": { "walk": [[28.3703200, -81.5535800], [28.3594500, -81.5582200]], "stops": [["BoardWalk", 28.3676, -81.5560]] } },
+        { "id": "boat", "label": "Boat", "icon": "boat", "modes": ["boat", "boat"], "min": [30, 40], "storm": true,
+          "hint": "Free boat, stops at the hotels on the way",
+          "steps": ["Board at the {a} dock", "Stay on past the hotel stops", "Get off at {b}, the last stop"],
+          "osm": { "ways": [44957636, 44957630, 44957632, 44957633] } },
+        { "id": "bus", "label": "Disney bus", "icon": "bus", "modes": ["bus", "bus"], "min": [25, 40], "from": "10:00 AM",
+          "hint": "Main gate to main gate. Doesn't always run: check the sign at the bus stops",
+          "steps": ["Find the {b} sign at the bus stops", "Ride to the {b} bus stops"],
+          "osm": { "relations": [2747103, 2747105] } },
+        { "id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [30, 45], "car": true,
+          "hint": "Your own car, park again at the next park",
+          "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and go through security again"] }
+      ]
+    },
+    {
+      "parks": ["animal-kingdom", "epcot"],
+      "options": [
+        { "id": "bus", "label": "Disney bus", "icon": "bus", "modes": ["bus", "bus"], "min": [25, 40], "from": "10:00 AM",
+          "hint": "Free, about every 20 min",
+          "steps": ["Find the {b} sign at the bus stops", "Ride to the {b} main gate"],
+          "stepsBack": ["Find the {b} sign at the bus stops", "Ride to the {b} gate"],
+          "osm": { "relations": [23152317, 23152318] } },
+        { "id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [30, 45], "car": true,
+          "hint": "Your own car, park again at the next park",
+          "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and go through security again"] }
+      ]
+    },
+    {
+      "parks": ["animal-kingdom", "hollywood-studios"],
+      "options": [
+        { "id": "bus", "label": "Disney bus", "icon": "bus", "modes": ["bus", "bus"], "min": [20, 35], "from": "10:00 AM",
+          "hint": "Free, about every 20 min",
+          "steps": ["Find the {b} sign at the bus stops", "Ride to the {b} bus stops"] },
+        { "id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [30, 45], "car": true,
+          "hint": "Your own car, park again at the next park",
+          "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and go through security again"] }
+      ]
+    },
+    {
+      "parks": ["epic-universe", "universal-studios-florida"],
+      "options": [
+        { "id": "bus", "label": "Universal bus", "icon": "bus", "modes": ["shuttle", "shuttle"], "min": [30, 45],
+          "hint": "Free, on its own bus lanes for most of the way",
+          "steps": ["Go to the bus stops in front of {a}", "Ride about 15 min to the parking hub", "Go through security, then past the CityWalk shops"],
+          "stepsBack": ["Walk past the CityWalk shops to the parking hub", "Take the {b} bus below the security hall", "Go through security at {b}"] },
+        { "id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [35, 50], "car": true,
+          "hint": "Your own car, park again at the next park",
+          "steps": ["Walk back to your car", "Follow the signs to the Universal garages", "Go through security, then past the CityWalk shops"],
+          "stepsBack": ["Walk past the CityWalk shops to the garage", "Follow the signs to Epic Universe parking", "Go through security at {b}"] }
+      ]
+    }
+  ]
+}

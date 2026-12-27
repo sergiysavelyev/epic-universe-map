@@ -93,6 +93,12 @@ const P = {
   gate: '<path d="M3 42H45"/><path d="M7 42V18M13 42V18M35 42V18M41 42V18"/><path d="M5 18H15M33 18H43"/><path d="M13 42V27a11 11 0 0 1 22 0v15"/><path d="M8 14h4l-2-5zM36 14h4l-2-5z"/><path d="M13 22c3.5-8 18.5-8 22 0"/><path d="M24 12v3"/>',
   // a flag on a pole
   landmark: '<path d="M14 44V5"/><path d="M14 7c5-3 9 3 14 0s9-3 12-1v15c-3-2-7-2-12 1s-9-3-14 0"/><path d="M6 44c2-4 5-6 8-6s6 2 8 6z"/>',
+  // a gondola on its cable
+  cablecar: '<path d="M3 9.5 45 5.500M24 7.500v8"/><path d="M17.500 15.500h13a4 4 0 0 1 4 3.600L36 36a4 4 0 0 1-4 4.500H16a4 4 0 0 1-4-4.500l1.500-16.900a4 4 0 0 1 4-3.600z"/><path d="M13 29.500h22M24 20v9.500M17 20h14M19 40.500V44h10v-3.500"/>',
+  // a bus from the front
+  bus: '<path d="M12 6h24a4 4 0 0 1 4 4v26a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a4 4 0 0 1 4-4z"/><path d="M8 27h32M13 15h22v12H13zM19 10.500h10M8 16H4.500v6M40 16h3.500v6"/><circle cx="14" cy="32.500" r="1.800"/><circle cx="34" cy="32.500" r="1.800"/><path d="M12 38v4.500h5V38M31 38v4.500h5V38"/>',
+  // from one park gate to the next
+  hop: '<path d="M4 41V27a7 7 0 0 1 14 0v14M30 41V27a7 7 0 0 1 14 0v14M2 41h18M28 41h18"/><path d="M12 14C16 6.500 31 6 36 13"/><path d="M37 6.500V14h-7.500"/>',
   // a parking sign
   parking: '<rect x="8" y="4" width="32" height="30" rx="5"/><path d="M24 34v10M18 44h12"/><path d="M19 27V11h6.5a5 5 0 0 1 0 10H19"/>',
   // a car from the side
