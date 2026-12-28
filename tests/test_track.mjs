@@ -77,3 +77,15 @@ test('a stretch marked inside is hidden: isInside, showing and pointAt', () => {
   }
   const p = T.pointAt(lay, 50), q = T.pointAt(lay, 50 + L); assert.ok(Math.hypot(p.x - q.x, p.y - q.y) < .01 && Math.abs(p.z - T.heightAt([[0, 5], [200, 20]], 50)) < .6);
 });
+
+test('a switch keeps its corner and splits the drawn track there', () => {
+  const line = [[0, 0], [40, 0], [80, 0], [50, 20], [0, 20]], z = [[0, 3]], at = 80;
+  const plain = T.layout(line, z, null, 4, {}), lay = T.layout(line, z, null, 4, { switch: at });
+  assert.equal(plain.sw, -1); assert.equal(T.showing(plain, null), null);
+  const q = lay.pts[lay.sw]; assert.deepEqual([q.x, q.y], [80, 0]);
+  const runs = T.showing(lay, null); assert.equal(runs.length, 1);
+  const a = runs[0][0], b = runs[0][runs[0].length - 1];
+  for (const p of [a, b]) assert.ok(Math.hypot(p.x - 80, p.y) < 1e-6);
+  assert.ok(a.dir[0] < -0.7 && b.dir[0] > 0.95);   // out one way, in the other
+  assert.equal(T.showing(lay, [[10, 20]]).length, 2);
+});

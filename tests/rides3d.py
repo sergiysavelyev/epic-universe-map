@@ -7,7 +7,8 @@
 #   openings where its trains go through and a closed building a tunnel mouth (model.json mouths) (Magic Kingdom's monorail station was a closed box, December 2026);
 # - a stop (where the walk ends and the pin stands) isn't inside a building, on a lawn or a flower bed, or closed off from the walkways by a fence;
 # - a track is only left out (`inside`) where something covers it: a roof, rock, a tube or a bridge, else the rails end in the air
-#   (Islands of Adventure, December 2026).
+#   (Islands of Adventure, December 2026);
+# - a track that goes into a building reaches its wall, and a side track meets the track it branches off from.
 # Usage: python3 tests/rides3d.py [parks/<park-id> ...]   (needs node, numpy and shapely; run from the repo root, after ./build.sh model)
 import glob, json, math, os, subprocess, sys
 import numpy as np, shapely
@@ -19,6 +20,9 @@ return (T.showing(l,track.inside)||[[{d:0},{d:l.L}]]).map(r=>{const a=r[0].d,b=r
 
 HJS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,4,track);
 return [...Array(Math.floor(l.L)).keys()].filter(d=>(track.inside||[]).some(([a,b])=>a<=b?d>a+1&&d<b-1:d>a+1||d<b-1)).map(d=>{const p=T.pointAt(l,d);return [d,p.x,p.y,p.z]})})))"""
+
+EJS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,4,track);
+return (T.showing(l,track.inside)||(track.open?[l.pts]:[])).flatMap(r=>[[r[0],-1],[r[r.length-1],1]].map(([p,o])=>[p.d%l.L,p.x,p.y,p.z,p.dir[0]*o,p.dir[1]*o,!!track.open&&(p.d<.5||p.d>l.L-.5)]))})))"""
 
 MJS = """const M=require('./src/core/movers.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(m=>{const p=M.path(m.line,m.loop);
 return [...Array(Math.floor(p.L/1.5)).keys()].map(i=>{const v=M.at(p,i*1.5);return [...v,M.height(m,...v)]})})))"""
@@ -61,7 +65,8 @@ def check(park):
         T, _, O, N, _, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json'); own = {n['name'] for n in nodes if n.get('extras', {}).get('bid') is not None}; wall = np.array([names[o][0] in own for o in O]) & (np.abs(N[:, 1]) < .35)
         spin = np.array([names[o][0].startswith('R_spin') for o in O]); AT, AN = T[~spin], N[~spin]; T, N, O = T[~wall & ~spin], N[~wall & ~spin], O[~wall & ~spin]; lo, hi = AT.min(1), AT.max(1); ALL = (AT, AN, STRtree(shapely.box(lo[:, 0], lo[:, 2], hi[:, 0], hi[:, 2])))
         lo, hi = T.min(1), T.max(1); tree = STRtree(shapely.box(lo[:, 0], lo[:, 2], hi[:, 0], hi[:, 2])); over = {k: v['canopy']['over'] for k, v in J('model.json').get('special', {}).items() if (v.get('canopy') or {}).get('over')}; roofs = [(over[k], Polygon(f['p']).buffer(0)) for f in F if f['k'] == 'R' and len(f['p']) > 3 for k in [f['n'] or '@%d,%d' % tuple(f['p'][0])] if k in over]
-        for (ride, t, _), R in zip(Q, json.loads(subprocess.run(['node', '-e', JS], input=json.dumps([dict(line=l, track=t) for _, t, l in Q]), capture_output=True, text=True, check=True).stdout)):
+        RUNS = json.loads(subprocess.run(['node', '-e', JS], input=json.dumps([dict(line=l, track=t) for _, t, l in Q]), capture_output=True, text=True, check=True).stdout)
+        for (ride, t, _), R in zip(Q, RUNS):
             half = max(.9, t.get('deck', 0) / 2); bad = {}
             M = lambda q, s, u: np.array([q[0] - X0 + q[3] * s + q[6] * u, q[2] + q[5] * s + q[8] * u, q[1] - Y0 + q[4] * s + q[7] * u])
             def under(q): m = M(q, 0, .5); return {names[O[k]][0] for k in cuts(T, N, tree, m, m + np.array([0, 60, 0]))} & own
@@ -78,6 +83,14 @@ def check(park):
                         m = M(p, 0, .3); c = cuts(T, N, tree, m, m + np.array([0, 60, 0]))
                         if not len(c): bad.setdefault('over', []).append((round(p[0]), round(p[1]), round(float(p[2]), 1)))
             fails += [f'{ride}: {len(v)} m of track run into {k}, for example at x, y, height {v[len(v) // 2]}' if k != 'over' else f'{ride}: {len(v)} m of track on top of the roof that belongs over it, for example at {v[len(v) // 2]}' for k, v in bad.items() if len(v) > 1]
+        ends = json.loads(subprocess.run(['node', '-e', EJS], input=json.dumps([dict(line=l, track=t) for _, t, l in Q]), capture_output=True, text=True, check=True).stdout)
+        for (ride, t, _), E in zip(Q, ends):   # where a shown stretch begins or ends
+            for d, x, y, z, hx, hy, tip in E:
+                p = Point(x, y); go = LineString([(x, y), (x + 3.5 * hx, y + 3.5 * hy)])
+                if tip:   # the end of a side track: on the ride's other track, or a real dead end
+                    near = min([LineString([q[:2] for q in r]).distance(p) for (r2, t2, _), R in zip(Q, RUNS) if r2 == ride and t2 is not t for r in R if len(r) > 1] or [99])
+                    if .5 < near < 6: fails.append(f'{ride}: the side track ends {near:.1f} m short of the other track at {x:.0f}, {y:.0f}')
+                elif not any(abs(d - k) < 1.5 for k in t.get('frames', [])) and not any(g.contains(p) for _, g in B) and (hit := [(round(g.distance(p), 1), n) for n, g in B if .4 < g.distance(p) < 2.5 and go.intersects(g)]): fails.append(f'{ride}: the track stops {min(hit)[0]} m in front of {min(hit)[1]} at {x:.0f}, {y:.0f} (metre {d:.0f})')
     path = shapely.union_all([Polygon(f['p']).buffer(1) for f in F if f['k'] in ('FA', 'BR') and len(f['p']) > 3] + [LineString(f['p']).buffer(4.5) for f in F if f['k'] == 'F' and len(f['p']) > 1])
     if Q:   # hidden track with open sky above it
         for (ride, t, _), H in zip(Q, json.loads(subprocess.run(['node', '-e', HJS], input=json.dumps([dict(line=l, track=t) for _, t, l in Q]), capture_output=True, text=True, check=True).stdout)):

@@ -4364,6 +4364,8 @@ if (typeof module === 'object' && module.exports) module.exports = PARKSKY;
  *   z:    [[d, metres above ground], ...]  d = distance along the mapped line, from its first point
  *   roll: [[d, degrees], ...]              extra twist along the way (a spin), on top of the banking in turns
  *   inside: [[from, to], ...]          metres of the line that run in a tunnel or a building: nothing is drawn there
+ *   switch: d                          a switch where the train changes direction: the line keeps its sharp corner there and
+ *                                      is drawn as two tracks that meet, so a side track can start at exactly that point
  * Profiles are estimates (published peak height, ride descriptions, photos); the map line itself never moves.
  * Unit tests: tests/test_track.mjs. Inlined into the app by build.py.
  */
@@ -4435,13 +4437,18 @@ const PARKTRACK = (function () {
       const u = Math.min(1, (d - cum[i]) / Math.max(1e-9, cum[i + 1] - cum[i]));
       P.push({ d, x: ring[i][0] + u * (ring[i + 1][0] - ring[i][0]), y: ring[i][1] + u * (ring[i + 1][1] - ring[i][1]), z: heightAt(z, d, open ? 0 : L) });
     }
+    let sw = -1;   // the sample that stands on the switch
+    if (opt && opt.switch !== undefined && !open) {
+      const c = ring.reduce((b, q, i) => Math.abs(cum[i] - opt.switch) < Math.abs(cum[b] - opt.switch) ? i : b, 0);
+      sw = Math.round(cum[c] / L * n) % n; P[sw].x = ring[c][0]; P[sw].y = ring[c][1];
+    }
     for (let pass = 0; pass < 2; pass++) {
-      const Q = P.map((q, k) => { if (open && (!k || k === N - 1)) return [q.x, q.y]; const a = P[at(k - 1)], b = P[at(k + 1)]; return [(a.x + 2 * q.x + b.x) / 4, (a.y + 2 * q.y + b.y) / 4]; });
+      const Q = P.map((q, k) => { if (k === sw || open && (!k || k === N - 1)) return [q.x, q.y]; const a = P[at(k - 1)], b = P[at(k + 1)]; return [(a.x + 2 * q.x + b.x) / 4, (a.y + 2 * q.y + b.y) / 4]; });
       P.forEach((q, k) => { q.x = Q[k][0]; q.y = Q[k][1]; });
     }
     const top = Math.max(...P.map(q => q.z)) + 3, w = Math.max(1, Math.round(8 / (L / n)));
     const bank = P.map((q, k) => {
-      const a = P[at(k - w)], b = P[at(k + w)]; if (a === q || b === q) return 0;
+      const a = P[at(k - w)], b = P[at(k + w)]; if (a === q || b === q || sw >= 0 && Math.min(Math.abs(k - sw), n - Math.abs(k - sw)) <= w + 2) return 0;
       const h1 = Math.atan2(q.y - a.y, q.x - a.x), h2 = Math.atan2(b.y - q.y, b.x - q.x);
       const turn = Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1)) / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y) / 2);
       return Math.max(-most, Math.min(most, Math.atan(2 * (top - q.z) * turn)));
@@ -4455,7 +4462,7 @@ const PARKTRACK = (function () {
       q.side = s.map((v, i) => v * c - up[i] * e); q.up = up.map((v, i) => v * c + s[i] * e); q.dir = t;
       q.v = Math.max(6, Math.sqrt(2 * 9.8 * Math.max(0, top - q.z)));
     });
-    return { L, n, open, pts: P };
+    return { L, n, open, pts: P, sw };
   }
   /* A survey map cuts one track into many short lines, each on its own level. chains() puts them back together: lines
    * whose ends meet within `gap` metres (and only two of them) become one long line, with a height knot in the middle of
@@ -4499,15 +4506,18 @@ const PARKTRACK = (function () {
   /* The stretches of a layout that show: everything but `inside`. Each is a list of points from one mouth to the next (the
    * layout's own points, plus one exactly at each mouth). A circuit's stretch may run over the start: then its d goes past L. */
   function showing(lay, inside) {
-    const L = lay.L, cut = (inside || []).filter(r => r[0] !== r[1]);
-    if (!cut.length) return null;
-    const ends = [...new Set(cut.flat().map(d => lay.open ? Math.max(0, Math.min(L, d)) : ((d % L) + L) % L).concat(lay.open ? [0, L] : []))].sort((a, b) => a - b), out = [];
+    const L = lay.L, cut = (inside || []).filter(r => r[0] !== r[1]), sw = lay.sw >= 0 ? lay.pts[lay.sw].d : -1;
+    if (!cut.length && sw < 0) return null;
+    const ends = [...new Set(cut.flat().map(d => lay.open ? Math.max(0, Math.min(L, d)) : ((d % L) + L) % L).concat(lay.open ? [0, L] : [], sw < 0 ? [] : [sw]))].sort((a, b) => a - b), out = [];
+    const face = (q, r) => Object.assign(q, { side: r.side, up: r.up, dir: r.dir });   // at a switch each track keeps its own direction
     const spans = ends.map((a, i) => i + 1 < ends.length ? [a, ends[i + 1]] : lay.open ? null : [a, ends[0] + L]).filter(Boolean);
     for (const [a, b] of spans) {
       if (b - a < 1 || isInside(cut, ((a + b) / 2) % L)) continue;
       const P = [pointAt(lay, a)], s = L / lay.n;
       for (let k = Math.ceil((a + 0.8) / s); k * s < b - 0.8; k++) P.push(Object.assign({}, lay.pts[k % lay.pts.length], { d: k * s }));
-      P.push(lay.open ? pointAt(lay, b) : Object.assign(pointAt(lay, b), { d: b })); out.push(P);
+      P.push(lay.open ? pointAt(lay, b) : Object.assign(pointAt(lay, b), { d: b }));
+      if (sw >= 0 && P.length > 2) { if (a === sw) face(P[0], P[1]); if (b % L === sw) face(P[P.length - 1], P[P.length - 2]); }
+      out.push(P);
     }
     return out;
   }
@@ -6152,6 +6162,10 @@ new THREE.GLTFLoader().load('hollywood-studios.json',g=>{const root=g.scene;cons
   // crowns keep clear of walls, canopies and set pieces: the model says how much room (decimetres) the trees beside them have; one with none is left out
   {const R=(trees['']&&trees[''].userData.room)||[],room=new Map();for(let i=0;i<R.length;i+=3)room.set(R[i]+','+R[i+1],R[i+2]/10);
     for(const t of TREES){const r=room.get(t.x+','+t.y);if(r===undefined)continue;const tall=/palm|slim|conifer/.test(t.kind),c=(tall?1.5:2.5)*t.h/5.6*(0.9+t.g*0.25)*(t.wide||1);t.fit=r<0.9?0:Math.min(1,Math.max(0.45,r/c))}}
+  // and clear of the coaster tracks: a crown that reaches into the way of a train gets narrower, a tree right beside or under the rails is left out
+  {const Q=CIRCUITS.flatMap(c=>c.lay.pts.filter(q=>!PARKTRACK.isInside(c.tk.inside,q.d)));
+    if(Q.length)for(const t of TREES){if(t.fit===0)continue;const c=(/palm|slim|conifer/.test(t.kind)?1.5:2.5)*t.h/5.6*(0.9+t.g*0.25)*(t.wide||1);let d=99;for(const q of Q)if(Math.abs(q.x-t.x)<8&&Math.abs(q.y-t.y)<8&&q.z<t.h*1.25)d=Math.min(d,Math.hypot(q.x-t.x,q.y-t.y));
+      if(d<8){const k=(d-1.6)/c;t.fit=k<0.45?0:Math.min(t.fit===undefined?1:t.fit,k)}}}
   for(const far of [0,1])for(const k in trees){const ix=TREES.map((t,i)=>i).filter(i=>TREES[i].fit!==0&&(trees[TREES[i].kind]?TREES[i].kind:'')===k&&(TREES[i].wood===2)===!!far);if(!ix.length)continue;const ims=instance(trees[k],ix.map(i=>TREES[i]),(M,t)=>{const s=t.h/5.6,w=s*(0.9+t.g*0.25)*(t.wide||1)*(t.fit||1),hi=s*(0.55+0.45*(t.fit||1));M.compose(new THREE.Vector3(t.x-CX,0,t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(w,hi,w))});ix.forEach((i,n)=>{TREEIM[i]=[ims,n]});if(far)for(const m of ims){m.castShadow=false;m.receiveShadow=false}/* woods away from the walks: no shadows, to save the phone's battery */}
   if(lampP){lampP.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='bulb')BULB=m})});instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,0,l.y-CY)})}
   trackMouths();makeGlow();parkLoaded=true;LIGHT.key='';applySeason();shKey='';loadMsg.style.display='none';kick();diveGo()},
@@ -6174,17 +6188,20 @@ function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layou
       const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.computeVertexNormals();m.side=THREE.DoubleSide;const w=new THREE.Mesh(o,m);w.castShadow=w.receiveShadow=true;g.add(w)}}}
   else for(const run of runs){const n=Math.max(2,Math.round((run?run[run.length-1].d-run[0].d:lay.L)/2.5));for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const cv=run?new THREE.CatmullRomCurve3(run.map(q=>V(q,s,u)),false,'centripetal'):loop(s,u),o=new THREE.Mesh(new THREE.TubeGeometry(cv,n,r,sd,shut&&!run),m);o.castShadow=true;g.add(o)}}
   if(co.mouth&&runs[0]){   // pack `mouth`: a frame in this colour with a dark opening where the track goes into rock; a building's wall has its own opening (trackMouths)
-    const fr=mt(co.mouth),dk=new THREE.MeshBasicMaterial({color:C(0x15171a),side:THREE.DoubleSide}),w=(tk.deck||1.5)/2+0.85,hi=3.1,lo=1.0;dk.name=fr.name='mouth';
-    for(const run of runs)for(const [q,o] of [[run[0],-1],[run[run.length-1],1]]){if(tk.open&&(q.d<0.5||q.d>lay.L-0.5)||BLD.some(b=>!b.ghost&&(inPoly(q.x,q.y,b.p)||edgeD(q.x,q.y,b.p)<2.5)))continue;
+    const fr=mt(co.mouth),dk=new THREE.MeshBasicMaterial({color:C(0x15171a),side:THREE.DoubleSide}),w=(tk.deck||1.5)/2+0.85,hi=3.1;dk.name=fr.name='mouth';
+    for(const run of runs)for(const [q,o] of [[run[0],-1],[run[run.length-1],1]]){const rock=(tk.frames||[]).some(d=>Math.abs(d-q.d%lay.L)<1.5),back=rock?3.4:0.65,lo=rock?Math.max(1,q.z):1;   // pack `frames`: mouths in the rock of a building; their frame reaches back into the slope
+      if(tk.open&&(q.d<0.5||q.d>lay.L-0.5)||q.d%lay.L===(lay.sw<0?-1:lay.pts[lay.sw].d)||!rock&&BLD.some(b=>!b.ghost&&(inPoly(q.x,q.y,b.p)||edgeD(q.x,q.y,b.p)<2.5)))continue;
       const p=new THREE.Group();p.position.set(q.x-CX,q.z,q.y-CY);p.rotation.y=Math.atan2(q.dir[0]*o,q.dir[1]*o);   // +z points into the rock
       const add=(x,y,z,a,b,c,m)=>{const e=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),m);e.position.set(x,y,z);e.castShadow=true;p.add(e)};
-      for(const k of [-1,1])add(k*(w+0.25),(hi-lo)/2,0,0.5,hi+lo,1.3,fr);add(0,hi+0.25,0,w*2+1.5,0.55,1.5,fr);add(0,(hi-lo)/2,0.5,w*2+0.1,hi+lo,0.1,dk);g.add(p)}}
+      for(const k of [-1,1])add(k*(w+0.25),(hi-lo)/2,(back-0.65)/2,0.5,hi+lo,back+0.65,fr);add(0,hi+0.25,(back-0.65)/2,w*2+1.5,0.55,back+0.85,fr);add(0,(hi-lo)/2,0.5,w*2+0.1,hi+lo,0.1,dk);g.add(p)}}
   scene.add(g);
   CIRCUITS.push({co,tk,lay,line:loop(0,0),up:lay.pts.map(q=>new THREE.Vector3(q.up[0],q.up[2],q.up[1])),times:PARKTRACK.clock(lay,tk.slow)})}
+// the end of an open track that stops in the air: high up, not hidden, not on another track of the ride
+function deadEnd(tk,lay,q){return !!tk.open&&!!tk.first&&!tk.deck&&q.z>3&&!PARKTRACK.isInside(tk.inside,Math.min(lay.L-0.5,Math.max(0.5,q.d)))&&!CIRCUITS.some(c=>c.lay!==lay&&c.lay.pts.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<3))&&!BLD.some(b=>!b.ghost&&(inPoly(q.x,q.y,b.p)||edgeD(q.x,q.y,b.p)<3))}
 // a dark opening where a track runs into or out of a building (its size is estimated): a grid of rays along the track finds the wall or rock
 function trackMouths(){const P=[],by=new Map(),R=new THREE.Raycaster(),X=new THREE.Vector3(),D=new THREE.Vector3();for(const m of BMESH){const k=m.userData.root.userData.bid;(by.get(k)||by.set(k,[]).get(k)).push(m);m.updateWorldMatrix(true,false)}
   for(const c of CIRCUITS){const Q=c.lay.pts,N=Q.length,hw=(c.tk.deck||1.5)/2+0.9;for(let i=0;i<(c.tk.open?N-1:N);i++){const a=Q[i],b=Q[(i+1)%N],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l<0.1)continue;
-    BLD.forEach((B,k)=>{const ms=by.get(k);if(!ms||B.ghost)return;for(let j=0;j<B.p.length;j++){const u=B.p[j],v=B.p[(j+1)%B.p.length],ex=v[0]-u[0],ey=v[1]-u[1],d=dx*ey-dy*ex;if(Math.abs(d)<0.2*l*Math.hypot(ex,ey)||buried(c,a.d))continue;
+    BLD.forEach((B,k)=>{const ms=by.get(k);if(!ms||B.ghost)return;for(let j=0;j<B.p.length;j++){const u=B.p[j],v=B.p[(j+1)%B.p.length],ex=v[0]-u[0],ey=v[1]-u[1],d=dx*ey-dy*ex;if(Math.abs(d)<0.2*l*Math.hypot(ex,ey)||buried(c,a.d)||(c.tk.frames||[]).some(f=>Math.abs(f-a.d)<8))continue;
       const s=((u[0]-a.x)*ey-(u[1]-a.y)*ex)/d,t=((u[0]-a.x)*dy-(u[1]-a.y)*dx)/d;if(s<0||s>=1||t<0||t>1)continue;
       const x=a.x+dx*s,y=a.y+dy*s,z=a.z+(b.z-a.z)*s,o=inPoly(x+dx/l*0.3,y+dy/l*0.3,B.p)?1:-1,ux=dx/l*o,uy=dy/l*o,C=6,W=4,top=ms[0].userData.root.userData.h||B.h,z0=Math.max(0.02,z-1.3),z1=Math.min(z+2.5,top-0.3),H=[];if(z1-z0<1)continue;D.set(ux,0,uy);
       for(let r=0;r<W;r++)for(let q=0;q<C;q++){const w=(q/(C-1)*2-1)*hw;X.set(x-CX-uy*w-ux*4,z0+(z1-z0)*r/(W-1),y-CY+ux*w-uy*4);R.set(X,D);R.far=9;const f=R.intersectObjects(ms,false)[0];H.push(f?[f.point.x-ux*0.09,f.point.y,f.point.z-uy*0.09,f.distance]:null)}
@@ -6194,10 +6211,14 @@ function trackMouths(){const P=[],by=new Map(),R=new THREE.Raycaster(),X=new THR
 const buried=(c,d)=>[-5,0,5].every(k=>PARKTRACK.isInside(c.tk.inside,((d+k)%c.lay.L+c.lay.L)%c.lay.L));
 // supports of the circuits: a post every few metres, an A-frame where the track is high; none where a lower track is in the way
 function circuitPosts(){const by=new Map();for(const c of CIRCUITS){if(!by.has(c.co))by.set(c.co,[]);by.get(c.co).push(c)}
+  // a side track that ends up in the air gets a stop across its rails
+  for(const {co,tk,lay} of CIRCUITS)for(const [q,o] of [[lay.pts[0],-1],[lay.pts[lay.pts.length-1],1]]){if(!deadEnd(tk,lay,q))continue;
+    const p=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:C(new THREE.Color(co.support)).multiplyScalar(0.75),roughness:0.6}),v=(a,k)=>new THREE.Vector3(a[0],a[2],a[1]).multiplyScalar(k);p.position.set(q.x-CX,q.z,q.y-CY);p.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(v(q.side,-o),v(q.up,1),v(q.dir,o)));
+    for(const [x,y,z,a,b,c] of [[0,0.45,0.1,2.5,0.5,0.5],[0,-0.55,0.1,2.5,0.5,0.5],[-1,-0.05,0.1,0.4,1.2,0.5],[1,-0.05,0.1,0.4,1.2,0.5],[-0.45,0.45,-0.35,0.35,0.35,0.6],[0.45,0.45,-0.35,0.35,0.35,0.6]]){const e=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),m);e.position.set(x,y,z);e.castShadow=true;p.add(e)}scene.add(p)}
   for(const [co,cs] of by){const legs=[],all=cs.flatMap(c=>c.lay.pts);
     const free=(x,y,z)=>!all.some(q=>q.z<z-1.5&&Math.hypot(q.x-x,q.y-y)<2.4);
     const gap=Math.max(1,Math.round((co.every||12)/4));
-    for(const c of cs)c.lay.pts.forEach((q,k)=>{if(k%gap||q.z<(co.wood?1.2:2.5)||q.up[2]<0.3||PARKTRACK.isInside(c.tk.inside,q.d))return;const x=q.x-q.up[0]*0.55,y=q.y-q.up[1]*0.55,z=q.z-0.9;
+    for(const c of cs)c.lay.pts.forEach((q,k)=>{const tip=(!k||k===c.lay.pts.length-1)&&deadEnd(c.tk,c.lay,q);if(k%gap&&!tip||!tip&&c.tk.open&&Math.min(k,c.lay.pts.length-1-k)<2&&deadEnd(c.tk,c.lay,c.lay.pts[k<2?0:c.lay.pts.length-1])||q.z<(co.wood?1.2:2.5)||q.up[2]<0.3||PARKTRACK.isInside(c.tk.inside,q.d))return;const x=q.x-q.up[0]*0.55,y=q.y-q.up[1]*0.55,z=q.z-0.9;
       const f=Math.hypot(q.dir[0],q.dir[1])||1,sx=-q.dir[1]/f,sy=q.dir[0]/f,w=z>13?z*0.2:0;
       for(const s of w?[-1,1]:[0]){const fx=x+sx*w*s,fy=y+sy*w*s;if(free(fx,fy,z)&&free((x+fx)/2,(y+fy)/2,z))legs.push([fx,fy,x,y,z])}});
     if(!legs.length)continue;

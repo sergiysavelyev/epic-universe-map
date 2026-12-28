@@ -230,9 +230,9 @@ for c in CFG.get('circuits', []):
     feat('C', c['name'], p, ly=c.get('layer', ''), shut=False)
 # ways through walls and fences: mapped entrances on them (OSM entrance=*), guest walks that cross them, and osm.json openings [[x, y, radius], ...].
 # A wall mapped straight over a lake or a ride's channel stands on nothing the map shows and would block the boats: only bridges keep their railings there.
-GAPS = [Point(p).buffer(CFG.get('openingWidth', 4.6) / 2) for i, (p, t) in NODE.items() if t.get('entrance') and t['entrance'] not in ('no', 'emergency', 'service', 'staircase')]
+GAPS = [Point(p).buffer(CFG.get('openingWidth', 4.6) / 2) for i, (p, t) in NODE.items() if t.get('entrance') and t['entrance'] not in ('no', 'emergency', 'service', 'staircase') and i not in CFG.get('closed', [])]
 GAPS += [Point(x, y).buffer(r) for x, y, r in CFG.get('openings', [])]
-PASS = [p.buffer(1.6, cap_style=2) for i, t, p in PATHS if t.get('tunnel') in (None, 'no') and t.get('bridge') in (None, 'no')] if CFG.get('openings') is not None else []
+PASS = [p.buffer(1.6, cap_style=2) for i, t, p in PATHS if i not in CFG.get('closed', []) and t.get('tunnel') in (None, 'no') and t.get('bridge') in (None, 'no')] if CFG.get('openings') is not None else []
 OVER = unary_union([g for o, t, g in AREA if walk(t)] + [p.buffer(4) for i, t, p in PATHS] + [DECK])
 GAPS = unary_union(GAPS + PASS + ([WATER.buffer(-0.8).difference(OVER)] if CFG.get('openings') is not None else []))
 for i, (nd, t) in WAY.items():
@@ -250,7 +250,7 @@ for i, (nd, t) in WAY.items():
     elif t.get('barrier') in ('fence', 'guard_rail', 'gard_rail'): k = 'FN'
     elif t.get('man_made') == 'pier': k = 'PR'
     if not k: continue
-    for q in lines(L.intersection(FARM if k in ('RL', 'DR') else INSIDE if k == 'FN' else CLIP).difference(Polygon() if k in ('RL', 'DR') else SITE.buffer(-2)).difference(GAPS if k in ('RW', 'WL', 'FN') and CFG.get('openings') is not None else Polygon())):
+    for q in lines(L.intersection(FARM if k in ('RL', 'DR') else L.buffer(1) if i in CFG.get('wholeBarriers', []) else INSIDE if k == 'FN' else CLIP).difference(Polygon() if k in ('RL', 'DR') else SITE.buffer(-2)).difference(GAPS if k in ('RW', 'WL', 'FN') and CFG.get('openings') is not None else Polygon())):
         if q.length > 2: EXTRA.append('%s|%s||%s' % (k, name(t) if k in ('RL', 'DR') else '', ' '.join('%d,%d' % v if j == 0 else '%d,%d' % (v[0] - w[0], v[1] - w[1]) for j, (v, w) in enumerate(zip(ints(q.coords, False), [None] + ints(q.coords, False))))))
 for o, t, g in AREA:
     if t.get('natural') == 'scrub' and g.intersects(INSIDE):

@@ -3,6 +3,8 @@
  *   z:    [[d, metres above ground], ...]  d = distance along the mapped line, from its first point
  *   roll: [[d, degrees], ...]              extra twist along the way (a spin), on top of the banking in turns
  *   inside: [[from, to], ...]          metres of the line that run in a tunnel or a building: nothing is drawn there
+ *   switch: d                          a switch where the train changes direction: the line keeps its sharp corner there and
+ *                                      is drawn as two tracks that meet, so a side track can start at exactly that point
  * Profiles are estimates (published peak height, ride descriptions, photos); the map line itself never moves.
  * Unit tests: tests/test_track.mjs. Inlined into the app by build.py.
  */
@@ -74,13 +76,18 @@ const PARKTRACK = (function () {
       const u = Math.min(1, (d - cum[i]) / Math.max(1e-9, cum[i + 1] - cum[i]));
       P.push({ d, x: ring[i][0] + u * (ring[i + 1][0] - ring[i][0]), y: ring[i][1] + u * (ring[i + 1][1] - ring[i][1]), z: heightAt(z, d, open ? 0 : L) });
     }
+    let sw = -1;   // the sample that stands on the switch
+    if (opt && opt.switch !== undefined && !open) {
+      const c = ring.reduce((b, q, i) => Math.abs(cum[i] - opt.switch) < Math.abs(cum[b] - opt.switch) ? i : b, 0);
+      sw = Math.round(cum[c] / L * n) % n; P[sw].x = ring[c][0]; P[sw].y = ring[c][1];
+    }
     for (let pass = 0; pass < 2; pass++) {
-      const Q = P.map((q, k) => { if (open && (!k || k === N - 1)) return [q.x, q.y]; const a = P[at(k - 1)], b = P[at(k + 1)]; return [(a.x + 2 * q.x + b.x) / 4, (a.y + 2 * q.y + b.y) / 4]; });
+      const Q = P.map((q, k) => { if (k === sw || open && (!k || k === N - 1)) return [q.x, q.y]; const a = P[at(k - 1)], b = P[at(k + 1)]; return [(a.x + 2 * q.x + b.x) / 4, (a.y + 2 * q.y + b.y) / 4]; });
       P.forEach((q, k) => { q.x = Q[k][0]; q.y = Q[k][1]; });
     }
     const top = Math.max(...P.map(q => q.z)) + 3, w = Math.max(1, Math.round(8 / (L / n)));
     const bank = P.map((q, k) => {
-      const a = P[at(k - w)], b = P[at(k + w)]; if (a === q || b === q) return 0;
+      const a = P[at(k - w)], b = P[at(k + w)]; if (a === q || b === q || sw >= 0 && Math.min(Math.abs(k - sw), n - Math.abs(k - sw)) <= w + 2) return 0;
       const h1 = Math.atan2(q.y - a.y, q.x - a.x), h2 = Math.atan2(b.y - q.y, b.x - q.x);
       const turn = Math.atan2(Math.sin(h2 - h1), Math.cos(h2 - h1)) / Math.max(1, Math.hypot(b.x - a.x, b.y - a.y) / 2);
       return Math.max(-most, Math.min(most, Math.atan(2 * (top - q.z) * turn)));
@@ -94,7 +101,7 @@ const PARKTRACK = (function () {
       q.side = s.map((v, i) => v * c - up[i] * e); q.up = up.map((v, i) => v * c + s[i] * e); q.dir = t;
       q.v = Math.max(6, Math.sqrt(2 * 9.8 * Math.max(0, top - q.z)));
     });
-    return { L, n, open, pts: P };
+    return { L, n, open, pts: P, sw };
   }
   /* A survey map cuts one track into many short lines, each on its own level. chains() puts them back together: lines
    * whose ends meet within `gap` metres (and only two of them) become one long line, with a height knot in the middle of
@@ -138,15 +145,18 @@ const PARKTRACK = (function () {
   /* The stretches of a layout that show: everything but `inside`. Each is a list of points from one mouth to the next (the
    * layout's own points, plus one exactly at each mouth). A circuit's stretch may run over the start: then its d goes past L. */
   function showing(lay, inside) {
-    const L = lay.L, cut = (inside || []).filter(r => r[0] !== r[1]);
-    if (!cut.length) return null;
-    const ends = [...new Set(cut.flat().map(d => lay.open ? Math.max(0, Math.min(L, d)) : ((d % L) + L) % L).concat(lay.open ? [0, L] : []))].sort((a, b) => a - b), out = [];
+    const L = lay.L, cut = (inside || []).filter(r => r[0] !== r[1]), sw = lay.sw >= 0 ? lay.pts[lay.sw].d : -1;
+    if (!cut.length && sw < 0) return null;
+    const ends = [...new Set(cut.flat().map(d => lay.open ? Math.max(0, Math.min(L, d)) : ((d % L) + L) % L).concat(lay.open ? [0, L] : [], sw < 0 ? [] : [sw]))].sort((a, b) => a - b), out = [];
+    const face = (q, r) => Object.assign(q, { side: r.side, up: r.up, dir: r.dir });   // at a switch each track keeps its own direction
     const spans = ends.map((a, i) => i + 1 < ends.length ? [a, ends[i + 1]] : lay.open ? null : [a, ends[0] + L]).filter(Boolean);
     for (const [a, b] of spans) {
       if (b - a < 1 || isInside(cut, ((a + b) / 2) % L)) continue;
       const P = [pointAt(lay, a)], s = L / lay.n;
       for (let k = Math.ceil((a + 0.8) / s); k * s < b - 0.8; k++) P.push(Object.assign({}, lay.pts[k % lay.pts.length], { d: k * s }));
-      P.push(lay.open ? pointAt(lay, b) : Object.assign(pointAt(lay, b), { d: b })); out.push(P);
+      P.push(lay.open ? pointAt(lay, b) : Object.assign(pointAt(lay, b), { d: b }));
+      if (sw >= 0 && P.length > 2) { if (a === sw) face(P[0], P[1]); if (b % L === sw) face(P[P.length - 1], P[P.length - 2]); }
+      out.push(P);
     }
     return out;
   }
