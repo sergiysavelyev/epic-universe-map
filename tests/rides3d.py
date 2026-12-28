@@ -5,15 +5,20 @@
 # - a spinning ride stands in the middle of the round outline it is mapped with;
 # - a moving vehicle on a track (train, monorail, truck) has room along its whole line: no wall, roof or canopy cuts into it, so a station has
 #   openings where its trains go through and a closed building a tunnel mouth (model.json mouths) (Magic Kingdom's monorail station was a closed box, December 2026);
-# - a stop (where the walk ends and the pin stands) isn't inside a building.
+# - a stop (where the walk ends and the pin stands) isn't inside a building, on a lawn or a flower bed, or closed off from the walkways by a fence;
+# - a track is only left out (`inside`) where something covers it: a roof, rock, a tube or a bridge, else the rails end in the air
+#   (Islands of Adventure, December 2026).
 # Usage: python3 tests/rides3d.py [parks/<park-id> ...]   (needs node, numpy and shapely; run from the repo root, after ./build.sh model)
 import glob, json, math, os, subprocess, sys
 import numpy as np, shapely
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
 sys.path[:0] = ['src', 'tests']; from load import load, source; from clean3d import mesh
 JS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,4,track);
 return (T.showing(l,track.inside)||[[{d:0},{d:l.L}]]).map(r=>{const a=r[0].d,b=r[r.length-1].d,n=Math.round(b-a);return [...Array(n+1).keys()].map(k=>T.pointAt(l,a+(b-a)*k/n)).map(p=>[p.x,p.y,p.z,...p.side,...p.up])})})))"""
+
+HJS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,4,track);
+return [...Array(Math.floor(l.L)).keys()].filter(d=>(track.inside||[]).some(([a,b])=>a<=b?d>a+1&&d<b-1:d>a+1||d<b-1)).map(d=>{const p=T.pointAt(l,d);return [d,p.x,p.y,p.z]})})))"""
 
 MJS = """const M=require('./src/core/movers.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(m=>{const p=M.path(m.line,m.loop);
 return [...Array(Math.floor(p.L/1.5)).keys()].map(i=>{const v=M.at(p,i*1.5);return [...v,M.height(m,...v)]})})))"""
@@ -54,7 +59,7 @@ def check(park):
     fails += [f'{r}: no mapped track starts at {t["first"]}' for r, t, l in Q if not l]; Q = [q for q in Q if q[2]]; runs = 0
     if Q:
         T, _, O, N, _, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json'); own = {n['name'] for n in nodes if n.get('extras', {}).get('bid') is not None}; wall = np.array([names[o][0] in own for o in O]) & (np.abs(N[:, 1]) < .35)
-        spin = np.array([names[o][0].startswith('R_spin') for o in O]); T, N, O = T[~wall & ~spin], N[~wall & ~spin], O[~wall & ~spin]
+        spin = np.array([names[o][0].startswith('R_spin') for o in O]); AT, AN = T[~spin], N[~spin]; T, N, O = T[~wall & ~spin], N[~wall & ~spin], O[~wall & ~spin]; lo, hi = AT.min(1), AT.max(1); ALL = (AT, AN, STRtree(shapely.box(lo[:, 0], lo[:, 2], hi[:, 0], hi[:, 2])))
         lo, hi = T.min(1), T.max(1); tree = STRtree(shapely.box(lo[:, 0], lo[:, 2], hi[:, 0], hi[:, 2])); over = {k: v['canopy']['over'] for k, v in J('model.json').get('special', {}).items() if (v.get('canopy') or {}).get('over')}; roofs = [(over[k], Polygon(f['p']).buffer(0)) for f in F if f['k'] == 'R' and len(f['p']) > 3 for k in [f['n'] or '@%d,%d' % tuple(f['p'][0])] if k in over]
         for (ride, t, _), R in zip(Q, json.loads(subprocess.run(['node', '-e', JS], input=json.dumps([dict(line=l, track=t) for _, t, l in Q]), capture_output=True, text=True, check=True).stdout)):
             half = max(.9, t.get('deck', 0) / 2); bad = {}
@@ -73,6 +78,15 @@ def check(park):
                         m = M(p, 0, .3); c = cuts(T, N, tree, m, m + np.array([0, 60, 0]))
                         if not len(c): bad.setdefault('over', []).append((round(p[0]), round(p[1]), round(float(p[2]), 1)))
             fails += [f'{ride}: {len(v)} m of track run into {k}, for example at x, y, height {v[len(v) // 2]}' if k != 'over' else f'{ride}: {len(v)} m of track on top of the roof that belongs over it, for example at {v[len(v) // 2]}' for k, v in bad.items() if len(v) > 1]
+    path = shapely.union_all([Polygon(f['p']).buffer(1) for f in F if f['k'] in ('FA', 'BR') and len(f['p']) > 3] + [LineString(f['p']).buffer(4.5) for f in F if f['k'] == 'F' and len(f['p']) > 1])
+    if Q:   # hidden track with open sky above it
+        for (ride, t, _), H in zip(Q, json.loads(subprocess.run(['node', '-e', HJS], input=json.dumps([dict(line=l, track=t) for _, t, l in Q]), capture_output=True, text=True, check=True).stdout)):
+            run = []; framed = {c['ride']: c.get('mouth') for c in J('park.json')['coasters']}   # a flume may run under a mapped path (a bridge); a framed tunnel mouth may stand a little before its rock
+            for d, x, y, z in H + [[-9, 0, 0, 0]]:
+                m = np.array([x - X0, z + .5, y - Y0]); sky = d >= 0 and not (z < 2.2 and path.contains(Point(x, y))) and not len(cuts(*ALL, m, m + np.array([.05, 80, .05])))
+                if sky and run and d - run[-1][0] < 3: run.append((d, x, y)); continue
+                if len(run) > (20 if framed.get(ride) else 5): fails.append(f'{ride}: {len(run)} m of track left out in the open, from {round(run[0][1])}, {round(run[0][2])} to {round(run[-1][1])}, {round(run[-1][2])} (metre {run[0][0]} to {run[-1][0]})')
+                run = [(d, x, y)] if sky else []
     fails += [f'{v}: no room for it in {b} {nm}, for example at x, y, height {q[len(q) // 2]} ({len(q)} spots)' for (v, b, nm), q in room(park, J, X0, Y0).items()]
     outl = [g for _, g in B] + [Polygon(f['p']).buffer(0) for f in F if f['k'] in 'RW' and len(f['p']) > 3]
     for s in J('props.json').get('spinRides', []) if J('props.json') else []:
@@ -85,6 +99,12 @@ def check(park):
     for s in J('stops.json') or []:
         for n, g in B:
             if g.contains(Point(s['xy'])) and g.boundary.distance(Point(s['xy'])) > .3: fails.append(f'stop {s["id"]} at {s["xy"]} is inside the building {n}')
+    green = shapely.union_all([Polygon(f['p']).buffer(0) for f in F if f['k'] == 'G' and len(f['p']) > 3]).difference(shapely.union_all([Polygon(f['p']).buffer(0) for f in F if f['k'] in ('FA', 'P', 'BR') and len(f['p']) > 3]))
+    ways = shapely.union_all([LineString(f['p']) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1]); bars = [LineString(f['p']) for f in F if f['k'] in ('WL', 'FN') and len(f['p']) > 1]
+    for s in J('stops.json') or []:
+        p = Point(s['xy']); near = shapely.shortest_line(p, ways)
+        if green.contains(p) and green.boundary.distance(p) > 2.5 and near.length > 6: fails.append(f'stop {s["id"]} at {s["xy"]} stands on planting')
+        if near.length < 25 and any(b.crosses(near) for b in bars): fails.append(f'stop {s["id"]} at {s["xy"]} is behind a fence or wall, seen from the walkway')
     print(f'{park}: {runs} stretches of track, {"fails: " + str(len(fails)) if fails else "ok"}'); [print('  -', q) for q in fails]; return not fails
 
 if __name__ == '__main__':

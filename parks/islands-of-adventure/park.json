@@ -797,8 +797,8 @@
   {
    "ride": "velocicoaster",
    "near": [
-    374,
-    665
+    366.4,
+    663
    ],
    "support": "#3a424e",
    "cars": [
@@ -1515,8 +1515,8 @@
   {
    "ride": "hagrid",
    "near": [
-    302,
-    487
+    305.6,
+    491.2
    ],
    "support": "#6f665a",
    "cars": [
@@ -1545,28 +1545,12 @@
        56
       ],
       [
-       290,
-       304
-      ],
-      [
        357,
        456
       ],
       [
-       577,
-       590
-      ],
-      [
        714,
        760
-      ],
-      [
-       844,
-       858
-      ],
-      [
-       886,
-       899
       ],
       [
        1285,
@@ -1995,6 +1979,10 @@
      "inside": [
       [
        448,
+       516
+      ],
+      [
+       0,
        88
       ],
       [
@@ -2098,8 +2086,8 @@
   {
    "ride": "pteranodon",
    "near": [
-    296,
-    809
+    331,
+    800.5
    ],
    "support": "#8b7a5c",
    "cars": [
@@ -2118,7 +2106,7 @@
      "bank": 0.25,
      "inside": [
       [
-       250,
+       255.5,
        10
       ]
      ],
@@ -2174,8 +2162,8 @@
   {
    "ride": "ripsaw",
    "near": [
-    446,
-    872
+    438.4,
+    872.4
    ],
    "support": "#7a6248",
    "cars": [
@@ -2201,7 +2189,7 @@
      "road": "#7fb9cf",
      "inside": [
       [
-       6,
+       27,
        379
       ],
       [
@@ -2210,10 +2198,10 @@
       ],
       [
        518,
-       538
+       531
       ],
       [
-       552,
+       564,
        581
       ],
       [
@@ -2340,7 +2328,7 @@
        4
       ],
       [
-       18,
+       27,
        48
       ],
       [
@@ -2826,7 +2814,7 @@
     "walk": 1
    }
   ],
-  "_source": "Garages, security hall and rideshare level: universalorlando.com parking page and orlandoinformer.com; walking times: magicguides.com and touringplans.com blog. Checked 2026-12-28. The bus bays and the dock are OpenStreetMap points. hop = only used on days with two parks, never offered as the way to start a day."
+  "_source": "hop = only used on days with two parks, never offered as the way to start a day. Garages, security hall and rideshare level: universalorlando.com parking page and orlandoinformer.com; walking times: magicguides.com and touringplans.com blog. Checked 2026-12-28. The bus bays and the dock are OpenStreetMap points."
  },
  "stays": {
   "_about": "Where the group is staying. extra = extraHours ids that come with the stay; arrival = the arrival mode usually used from there. Hotel perks: universalorlando.com and undercovertourist.com, December 2026.",
