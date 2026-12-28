@@ -111,6 +111,6 @@ const PARKMOVERS = (() => {
     }
     return out;
   }
-  return { path, at, nearest, between, plan, front, cars };
+  return { path, at, nearest, between, plan, front, height, cars };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PARKMOVERS;

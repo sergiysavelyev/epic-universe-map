@@ -1,4 +1,5 @@
 {
+ "mouths": ["safari"],
  "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights are estimates except the two noted in heightsNote. Colours by eye; windows are the shared generic designs. Illustrative style: no logos, signs, characters, carvings or branded detail.",
  "heightsNote": "Metres. Published: the big mountain is just under 200 ft (60.8 m) and the giant tree 145 ft (44 m). Every other height is an estimate; buildings not listed get one from their footprint area.",
  "heights": {

@@ -34,6 +34,7 @@ def segd(p, a, b):
     t = 0 if L2 == 0 else max(0, min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L2))
     return math.dist(p, (a[0] + t * dx, a[1] + t * dy))
 def ringd(p, r): return min(segd(p, r[i - 1], r[i]) for i in range(len(r)))
+def inp(x, y, r): return sum((r[i - 1][1] > y) != (r[i][1] > y) and x < (r[i - 1][0] - r[i][0]) * (y - r[i][1]) / (r[i - 1][1] - r[i][1]) + r[i][0] for i in range(len(r))) % 2 == 1
 fails = []; tris = 0; WORST = [0.0, 0.0]
 nodes = {n['name']: n for n in g['nodes']}
 blds = [f for f in F if f['k'] == 'B' and len(f['p']) > 2]
@@ -60,14 +61,16 @@ for idx, f in enumerate(blds):
             if len(low) == 2: segs.append(tuple(low))   # bottom edge of a wall
     if not segs: fails.append('B%03d has no ground outline' % idx); continue
     rings = [ring] + HOLES[id(ring)]   # courtyard walls stand on the OSM inner rings
-    out = max(min(ringd(p, r) for r in rings) for p in pts)
+    # a raised station's covered ramps are open at their foot and cut into straight pieces: they stay on their mapped parts, the hall is held to the outline
+    ramps = [r['ring'] for r in MODEL.get('special', {}).get(sk, {}).get('station', {}).get('ramps', [])]; on = lambda p, m: any(inp(*p, r) or ringd(p, r) < m for r in ramps)
+    if ramps: pts = [p for p in pts if not on(p, .6)]; rings = [[q for q in r if not on(q, .6)] for r in rings]
+    out = max(min(ringd(p, r) for r in [ring] + HOLES[id(ring)]) for p in pts)
     # every OSM corner must lie on the model's ground outline (thinning only drops corners within 0.12 m)
     worst_back = max(min(segd(q, a, b) for a, b in segs) for r in rings for q in r)
     WORST[0] = max(WORST[0], out); WORST[1] = max(WORST[1], worst_back)
     if out > 0.15 or worst_back > 0.15:
         fails.append('B%03d %s off its OSM ring: %.2f m out, %.2f m back' % (idx, f['n'] or '(unnamed)', out, worst_back))
 # trenches (tracks below ground): no ground lies over the open part, and the covered part has a deck to walk on
-def inp(x, y, r): return sum((r[i - 1][1] > y) != (r[i][1] > y) and x < (r[i - 1][0] - r[i][0]) * (y - r[i][1]) / (r[i - 1][1] - r[i][1]) + r[i][0] for i in range(len(r))) % 2 == 1
 if MODEL.get('trenches'):
     GT = []
     for n in g['nodes']:

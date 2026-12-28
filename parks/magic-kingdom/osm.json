@@ -202,7 +202,10 @@
   "Disney Polynesian Village Resort": "Polynesian Village Resort",
   "Disney's Wilderness Lodge": "Wilderness Lodge",
   "Disney's Wedding Pavillion": "",
-  "Transportation and Ticket Center": "Monorail and ferry station"
+  "Transportation and Ticket Center": "Monorail and ferry station",
+  "The Villas at Disney's Wilderness Lodge": "",
+  "Geyser Point Bar & Grill": "",
+  "Wilderness Lodge Ferry Terminal": ""
  },
  "circuits": [
   {
@@ -297,7 +300,14 @@
    ]
   }
  ],
- "drop": [],
+ "drop": [
+  "w43306382",
+  "w43393628",
+  "w235498813",
+  "w235498814",
+  "w293250544",
+  "w805830875", "w295778810"
+ ],
  "noLabel": [
   "Cove Bar",
   "The Sand Bar",
@@ -362,16 +372,37 @@
  "sceneryKeep": 900,
  "sceneryGreen": 1800,
  "coarse": [
-  [950, 810, 1480, 1310],
-  [-130, 950, 420, 1160],
-  [540, 1985, 880, 2290]
+  [
+   950,
+   810,
+   1480,
+   1310
+  ],
+  [
+   -130,
+   950,
+   420,
+   1160
+  ],
+  [
+   540,
+   1985,
+   880,
+   2290
+  ]
  ],
  "scenery": [
   [
    -440,
    890,
-   1480,
+   3100,
    2290
+  ],
+  [
+   1000,
+   -150,
+   3100,
+   890
   ]
  ],
  "parking": {
@@ -433,5 +464,6 @@
   "1272672107",
   "1272672108",
   "1272672109"
- ]
+ ],
+ "grounds": {"boxes": [[-440, 890, 3100, 2290], [1000, -150, 3100, 890]], "styles": [{"box": [-700, 1000, 420, 1840], "wall": "#f1ece0", "roof": "#955642", "shade": "#854b3a"}, {"box": [-700, 1840, 900, 2300], "wall": "#8f6a4c", "roof": "#8a5644", "shade": "#7a4b3b"}, {"box": [1180, 1250, 3100, 2300], "wall": "#a97b55", "roof": "#5d7a68", "shade": "#51705e"}]}
 }

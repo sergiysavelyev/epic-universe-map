@@ -1,4 +1,5 @@
 {
+ "mouths": ["monorail"],
  "_about": "How the 3D model is styled for EPCOT. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights are estimates except those in heightsNote. Colours by eye from photos (look only); windows are the shared generic designs. Illustrative style: no logos, signs, characters or branded detail; red stays reserved for the route, so real-life red is drawn wine, orange or brown.",
  "heightsNote": "Metres. Published: Spaceship Earth is 165 ft across and stands about 15 ft off the ground (55 m to the top in OpenStreetMap); the replica towers in France (103 ft), Italy (83 ft) and Japan (83 ft). Every other height is an estimate; buildings not listed get one from their footprint area.",
  "heights": {

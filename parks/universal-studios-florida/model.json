@@ -1,4 +1,5 @@
 {
+ "mouths": ["express"],
  "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights are estimates except those in heightsNote. Colours by eye (look only); windows are the shared generic designs. Illustrative style: no logos, signs, characters or branded detail; red stays reserved for the route (real-life red is drawn wine, orange or brown).",
  "heightsNote": "Metres. Published: the Trolls coaster is 27.9 ft (8.5 m) high (rcdb.com, 2026-12). Every building height is an estimate; buildings not listed get one from their footprint area.",
  "heights": {

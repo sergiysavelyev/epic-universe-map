@@ -66,7 +66,9 @@
   "@95,1988": 6.2,
   "@376,2125": 3.2,
   "@183,2150": 4.2,
-  "@-13,2077": 36.7
+  "@-13,2077": 36.7,
+  "@1440,1744": 16.8,
+  "@1540,1676": 4.4
  },
  "defaultHeights": [
   [
@@ -2074,18 +2076,16 @@
    "roof": "#dfe1df",
    "trim": "#f8f8f4",
    "base": "#b9b7ad",
-   "showWall": "#e9e7df",
-   "showRoof": "#dfe1df",
-   "wallAlt": null,
-   "facade": {
-    "cells": [
-     5
+   "station": {
+    "names": [
+     ""
     ],
-    "w": 3.6,
-    "h": 2.8,
-    "bay": 5.4,
-    "floor": 4.8,
-    "sill": 0.8
+    "deck": 8.25,
+    "under": 6.55,
+    "slot": 4.2,
+    "roof": 11.7,
+    "thick": 0.9,
+    "bay": 11
    }
   },
   "Monorail station": {
@@ -2093,18 +2093,211 @@
    "roof": "#7f9aa3",
    "trim": "#f8f6ee",
    "base": "#b9b4a6",
-   "showWall": "#ece9df",
-   "showRoof": "#7f9aa3",
-   "wallAlt": null,
-   "facade": {
-    "cells": [
-     5
+   "station": {
+    "names": [
+     ""
     ],
-    "w": 3.6,
-    "h": 2.8,
-    "bay": 5.4,
-    "floor": 4.8,
-    "sill": 0.8
+    "deck": 8.25,
+    "under": 6.55,
+    "slot": 4.2,
+    "roof": 11.7,
+    "thick": 0.9,
+    "ramps": [
+     {
+      "ring": [
+       [
+        474.5,
+        932.1
+       ],
+       [
+        465.1,
+        929.6
+       ],
+       [
+        465.8,
+        927.1
+       ],
+       [
+        466.5,
+        927.3
+       ],
+       [
+        467.3,
+        924.3
+       ],
+       [
+        505.2,
+        934.3
+       ],
+       [
+        510.8,
+        936.6
+       ],
+       [
+        516.0,
+        939.9
+       ],
+       [
+        520.5,
+        944.3
+       ],
+       [
+        520.9,
+        944.9
+       ],
+       [
+        524.7,
+        950.3
+       ],
+       [
+        519.6,
+        953.0
+       ],
+       [
+        516.0,
+        947.9
+       ],
+       [
+        512.4,
+        944.3
+       ],
+       [
+        508.4,
+        941.7
+       ],
+       [
+        503.7,
+        939.8
+       ]
+      ],
+      "line": [
+       [
+        521.8,
+        951.8
+       ],
+       [
+        518.2,
+        946.5
+       ],
+       [
+        513.1,
+        941.0
+       ],
+       [
+        505.8,
+        937.5
+       ],
+       [
+        470.1,
+        928.5
+       ]
+      ]
+     },
+     {
+      "ring": [
+       [
+        466.5,
+        962.3
+       ],
+       [
+        461.9,
+        961.2
+       ],
+       [
+        456.9,
+        959.9
+       ],
+       [
+        456.4,
+        962.1
+       ],
+       [
+        457.1,
+        962.3
+       ],
+       [
+        456.2,
+        965.6
+       ],
+       [
+        494.3,
+        975.6
+       ],
+       [
+        506.0,
+        976.2
+       ],
+       [
+        512.6,
+        974.5
+       ],
+       [
+        518.9,
+        971.4
+       ],
+       [
+        518.2,
+        970.0
+       ],
+       [
+        517.1,
+        968.5
+       ],
+       [
+        515.9,
+        966.6
+       ],
+       [
+        510.5,
+        969.3
+       ],
+       [
+        505.7,
+        970.5
+       ],
+       [
+        500.5,
+        970.8
+       ]
+      ],
+      "line": [
+       [
+        517.1,
+        968.5
+       ],
+       [
+        505.9,
+        973.5
+       ],
+       [
+        494.8,
+        973.1
+       ],
+       [
+        461.5,
+        963.6
+       ]
+      ]
+     }
+    ],
+    "lights": [
+     [
+      434,
+      929.5,
+      470,
+      939.2,
+      1.7,
+      1.1
+     ],
+     [
+      432,
+      948,
+      468,
+      957.5,
+      1.7,
+      1.1
+     ]
+    ]
    }
   },
   "Cinderella Castle": {
@@ -3976,6 +4169,56 @@
      ]
     ]
    }
+  },
+  "@1440,1744": {
+   "_about": "Villas beside the timber lodge. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#8a5a43",
+   "roof": "#4d6a5a",
+   "trim": "#ddd8ca",
+   "base": "#94897a",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "timber",
+    "base": 4,
+    "floor": 3.2,
+    "floors": 4,
+    "bay": 4.3,
+    "roof": "hip",
+    "pitch": 0.6,
+    "rise": 5,
+    "tidy": 3,
+    "eaves": 1.9,
+    "gable": "#d6d2c4",
+    "gables": {
+     "every": 19,
+     "w": 12,
+     "rise": 4.2,
+     "up": 0,
+     "kind": 2
+    }
+   }
+  },
+  "@1540,1676": {
+   "_about": "Lakeside restaurant: open timber hall under a hipped roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#8a5a43",
+   "roof": "#4d6a5a",
+   "trim": "#ddd8ca",
+   "base": "#94897a",
+   "roofStyle": "hipped",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3.2,
+    "h": 2.2,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.7
+   },
+   "noDoors": true
   }
  },
  "docks": {
@@ -4809,5 +5052,11 @@
    "stone": "#94897a",
    "under": "#5a4a3e"
   }
- }
+ },
+ "mouths": [
+  "railroad",
+  "peoplemover",
+  "express",
+  "resort"
+ ]
 }

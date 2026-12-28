@@ -1061,6 +1061,102 @@ def shelter(M, ring, q, pal):
         if r.get('side'):   # a raised roof: low glazed sides between it and the flat roof round it
             for g in (-1, 1): M.face([P(0, g * H, h), P(L, g * H, h), P(L, g * H, e0 - .1), P(0, g * H, e0 - .1)], hexc(r['side']), (v[0] * g, v[1] * g, 0))
 
+def smooth(p):
+    for _ in range(2): p = [p[0]] + [w for a, b in zip(p, p[1:]) for w in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))] + [p[-1]]
+    return p
+
+def rail_lines(names):
+    """Mapped railway lines of the pack (extra.txt RL) with these OSM names ("" = lines without one), in the model's frame."""
+    from shapely.geometry import LineString
+    out = []
+    for q in (l.split('|') for l in open(source(PARK, 'extra.txt'), encoding='utf-8').read().split('\n')):
+        if q[0] != 'RL' or q[1] not in names: continue
+        v = [tuple(map(int, c.split(','))) for c in q[-1].split()]; o = [v[0]]
+        for d in v[1:]: o.append((o[-1][0] + d[0], o[-1][1] + d[1]))
+        if len(o) > 1: out.append(LineString([B(*c) for c in smooth(o)]))
+    return out
+
+def station(M, ring, holes, q, pal):
+    """Raised station on the mapped outline (pack special station) that trains run through: a closed ground floor, platforms level with the
+    train floor and an open upper floor with posts under a flat roof. Along every mapped railway line named in `names` the platforms leave a
+    slot `slot` metres wide (the mapped line is rounded to a metre), open from the outline's one end to the other. deck = platform height, under = height of the slot's floor (just
+    below the guideway), roof = underside of the roof, thick, rail = parapet height, bay = metres between posts. ramps = [{ring, line}]: a mapped
+    part of the outline (map points) with a covered ramp along the mapped walk `line` (from its foot up to the platforms), head = height
+    under its roof. Heights, posts, windows and colours are estimates; outline, ramps, platform sides and tracks are the survey's."""
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.ops import linemerge, unary_union
+    wc, bc, tc, rc, fl, gl = hexc(pal['wall']), hexc(pal['base']), hexc(pal['trim']), hexc(pal['roof']), hexc(q.get('floor', '#cfc8ba')), hexc(q.get('glass', '#4d5b66'))
+    zp, zu, zr, th, rl, bay = q['deck'], q['under'], q['roof'], q.get('thick', .9), q.get('rail', 1.05), q.get('bay', 6.5)
+    full = Polygon(ring, holes).buffer(0); R_ = [(Polygon([B(*v) for v in r['ring']]).buffer(0).intersection(full.buffer(.3)), r) for r in q.get('ramps', [])]
+    main = full.difference(unary_union([g.buffer(.02) for g, _ in R_])) if R_ else full
+    big = lambda g, a=4: [v for v in getattr(g, 'geoms', [g]) if v.geom_type == 'Polygon' and v.area > a]
+    main = max(big(main), key=lambda g: g.area).simplify(.08); T = linemerge(rail_lines(q.get('names', ['']))); T = [l for l in getattr(T, 'geoms', [T]) if l.intersection(main).length > 8]
+    if not T: raise SystemExit('model.json station: no mapped railway line runs through the outline')
+    slot = unary_union([l.buffer(q.get('slot', 4.2) / 2, cap_style=2) for l in T]); edge = lambda c: list(zip(c[:-1], c[1:]))
+    def flat(g, z, c, up=1):
+        if not g.interiors: M.face([(x, y, z) for x, y in g.exterior.coords[:-1]], c, (0, 0, up)); return
+        x0, y0, x1, y1 = g.bounds; cut = g.interiors[0].centroid.x   # a floor with an opening: cut through its middle, so each half is one outline
+        for a, b in ((x0 - 1, cut), (cut, x1 + 1)):
+            for h in big(g.intersection(Polygon([(a, y0 - 1), (b, y0 - 1), (b, y1 + 1), (a, y1 + 1)])), .05): flat(h, z, c, up)
+    def outer(g, away):   # the edges of g that stand on the outline (not beside a slot)
+        for c in [g.exterior, *g.interiors]:
+            for a, b in edge(rings_(c, c is g.exterior)): yield a, b, away.distance(Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) > .06
+    def rings_(c, out): v = ccw(list(c.coords)[:-1]); v = v if out else v[::-1]; return v + v[:1]
+    posts = []
+    def post(x, y, z0, z1, w=.2):
+        if all(math.dist((x, y), p) > 2 for p in posts) and slot.distance(Point(x, y)) > .25: posts.append((x, y)); box(M, x, y, w, w, z0, z1, tc)
+    # ground floor and platforms
+    for g in big(main.difference(slot)):
+        flat(g, zp, fl)
+        for a, b, out in outer(g, slot.boundary):
+            L = math.dist(a, b)
+            if L < .05: continue
+            if not out:   # the platform edge over the guideway, with a pale safety strip on top
+                wall(M, a, b, zu, zp, [], [(zu, zp - .35, mul(bc, .8)), (zp - .35, zp, tc)]); u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); n = (-u[1] * .5, u[0] * .5)
+                if L > 1: M.face([(*a, zp + .02), (*b, zp + .02), (b[0] + n[0], b[1] + n[1], zp + .02), (a[0] + n[0], a[1] + n[1], zp + .02)], hexc(q.get('strip', '#e9d9a6')), (0, 0, 1))
+                continue
+            k = int(L // bay); w = L / k if k else 0
+            ops = [(w * i + w * .2, w * i + w * .8, .9, zu - 1.4, .35, gl) for i in range(k)] if k and L > 3 else []
+            wall(M, a, b, 0, zp + rl, ops, [(0, .6, bc), (.6, zp - .5, wc), (zp - .5, zp, tc), (zp, zp + rl - .15, mul(wc, 1.03)), (zp + rl - .15, zp + rl, tc)])
+            o = ((b[1] - a[1]) / L, -(b[0] - a[0]) / L); M.face([(*a, zp + rl), (*b, zp + rl), (b[0] - o[0] * .25, b[1] - o[1] * .25, zp + rl), (a[0] - o[0] * .25, a[1] - o[1] * .25, zp + rl)], tc, (0, 0, 1))
+            M.face([(a[0] - o[0] * .25, a[1] - o[1] * .25, zp), (b[0] - o[0] * .25, b[1] - o[1] * .25, zp), (b[0] - o[0] * .25, b[1] - o[1] * .25, zp + rl), (a[0] - o[0] * .25, a[1] - o[1] * .25, zp + rl)], mul(wc, .92), (-o[0], -o[1], 0))
+            for i in range(max(1, k) + 1): t = min(max(L * i / max(1, k), .3), L - .3); post(a[0] + (b[0] - a[0]) * t / L - o[0] * .3, a[1] + (b[1] - a[1]) * t / L - o[1] * .3, zp, zr)
+    for g in big(main.intersection(slot), .5):   # the slot: floor just under the guideway, closed below it at both ends
+        flat(g, zu, mul(bc, .75))
+        for a, b in edge(rings_(g.exterior, True)):
+            if math.dist(a, b) > .3 and main.boundary.distance(Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) < .06: wall(M, a, b, 0, zu, [], [(0, .6, bc), (.6, zu, wc)])
+    # roof over the whole hall, a little past its walls
+    top = main.buffer(q.get('over', .7), join_style='mitre').simplify(.1)
+    for a in big(top): flat(a, zr + th, rc); flat(a, zr, mul(tc, .8), -1)
+    for g in big(top):
+        for c in [g.exterior, *g.interiors]:
+            for a, b in edge(rings_(c, c is g.exterior)): wall(M, a, b, zr, zr + th, [], [(zr, zr + th * .25, mul(tc, .85)), (zr + th * .25, zr + th, tc)])
+    for v in q.get('lights', []):   # raised roof light over the platforms: [x0, y0, x1, y1, half width, rise]
+        a, b = B(*v[:2]), B(*v[2:4]); L = math.dist(a, b); an = math.atan2(b[1] - a[1], b[0] - a[0]); c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); u = (math.cos(an), math.sin(an)); sq = rect_poly(c, u, L / 2, v[4])
+        for i in range(4): wall(M, sq[i], sq[(i + 1) % 4], zr + th, zr + th + v[5], [], [(zr + th, zr + th + v[5], gl)])
+        hiproof(M, c, u, L / 2 + .4, v[4] + .4, zr + th + v[5], .5, mul(rc, 1.08))
+    # covered ramps from the ground up to the platforms, cut across every few metres
+    for g, r in R_:
+        l = LineString([B(*v) for v in r['line']]); hd = r.get('head', 3.1); n = max(4, round(l.length / r.get('step', 7))); S = []
+        for i in range(n + 1):
+            d = l.length * i / n; p, p2 = l.interpolate(max(0, d - .5)), l.interpolate(min(l.length, d + .5)); m = l.interpolate(d); k = math.dist(p.coords[0], p2.coords[0]); v = (-(p2.y - p.y) / k, (p2.x - p.x) / k)
+            c = LineString([(m.x - v[0] * 7, m.y - v[1] * 7), (m.x + v[0] * 7, m.y + v[1] * 7)]).intersection(g); c = min(getattr(c, 'geoms', [c]), key=lambda h: h.distance(m)) if not c.is_empty else None
+            if c is None or c.length < 2: continue
+            a, b = c.coords[0], c.coords[-1]
+            if (a[0] - m.x) * v[0] + (a[1] - m.y) * v[1] > 0: a, b = b, a
+            S.append((a, b, zp * min(1, d / (l.length - 3))))
+        for j, ((a0, b0, z0), (a1, b1, z1)) in enumerate(zip(S, S[1:])):
+            fwd = (a1[0] + b1[0] - a0[0] - b0[0], a1[1] + b1[1] - a0[1] - b0[1])
+            M.face([(*a0, z0 + .06), (*a1, z1 + .06), (*b1, z1 + .06), (*b0, z0 + .06)], fl, (0, 0, 1))
+            for p0, p1, sg in ((a0, a1, 1), (b0, b1, -1)):
+                o = (fwd[1] * sg, -fwd[0] * sg, 0)
+                M.face([(*p0, 0), (*p1, 0), (*p1, z1 + rl), (*p0, z0 + rl)], wc, o)
+                M.face([(*p0, z0 + .06), (*p1, z1 + .06), (*p1, z1 + rl), (*p0, z0 + rl)], mul(wc, .9), (-o[0], -o[1], 0))
+                M.face([(*p0, z0 + hd), (*p1, z1 + hd), (*p1, z1 + hd + .4), (*p0, z0 + hd + .4)], tc, o)
+                if j % 2 == 0: post(p0[0] + ((b0 if sg > 0 else a0)[0] - p0[0]) * .05, p0[1] + ((b0 if sg > 0 else a0)[1] - p0[1]) * .05, z0 + rl - .1, z0 + hd + .05, .15)
+            M.face([(*a0, z0 + hd + .4), (*a1, z1 + hd + .4), (*b1, z1 + hd + .4), (*b0, z0 + hd + .4)], rc, (0, 0, 1)); M.face([(*a0, z0 + hd), (*a1, z1 + hd), (*b1, z1 + hd), (*b0, z0 + hd)], mul(tc, .8), (0, 0, -1))
+        a, b, z = S[0]; M.face([(*a, z + hd), (*b, z + hd), (*b, z + hd + .4), (*a, z + hd + .4)], tc, (S[0][0][0] - S[1][0][0], S[0][0][1] - S[1][0][1], 0))
+
 def stepped(M, ring, h, st, pal, seed):
     """Building whose roof steps down towards its ends (pack special steps): list of ends, each a list of
     [x0, y0, x1, y1, height] cut lines from the middle outwards; beyond a line the building is only that high.
@@ -2138,10 +2234,10 @@ def walk_near(p, n):
         DOORS['seen'][key] = res
     return DOORS['seen'][key]
 def off_walk(posts, p, keep=1.5):
-    """Posts of a canopy moved off the mapped walkways: `keep` metres from their middle line, still under the canopy p, or left out when there is no such spot (at least two stay)."""
+    """Posts of a canopy moved off the mapped walkways and the lines of the vehicles in model.json `mouths`: `keep` metres from their middle line, still under the canopy p, or left out when there is no such spot (at least two stay)."""
     from shapely.geometry import Polygon, Point, LineString
     from shapely.ops import unary_union
-    if 'lines' not in DOORS: DOORS['lines'] = unary_union([LineString([B(*v) for v in f['p']]) for f in F if f['k'] in ('F', 'ST') and f['ly'] != '1' and len(f['p']) > 1])
+    if 'lines' not in DOORS: DOORS['lines'] = unary_union([LineString([B(*v) for v in f['p']]) for f in F if f['k'] in ('F', 'ST') and f['ly'] != '1' and len(f['p']) > 1] + [LineString([B(*v) for v in m['line']]) for m in (json.load(open(os.path.join(PARK, 'movers.json'), encoding='utf-8'))['movers'] if MODEL.get('mouths') else []) if m['id'] in MODEL['mouths']])
     g = Polygon(p).buffer(0); ln = DOORS['lines'].intersection(g.buffer(keep)); out = []; lost = []
     if ln.is_empty: return posts
     ok = lambda q, k: g.buffer(-.25).contains(Point(q)) and ln.distance(Point(q)) >= k and all(math.dist(q, o) > 1.6 for o in out)
@@ -2254,6 +2350,37 @@ def draw_doors(M, plan, pal):
         M.face([P(-w, .02, .07), P(w, .02, .07), P(w, hh, .07), P(-w, hh, .07)], (1, 1, 1), (*n, 0), cell_uv(q['cell']) if t[0] * math.cos(q['ang']) + t[1] * math.sin(q['ang']) > 0 else [cell_uv(q['cell'])[i] for i in (1, 0, 3, 2)], 1)
         if q['kind'] == 'main': box(M, *P(0, 0, .75)[:2], w + .5, .75, hh + .25, hh + .5, tc, q['ang'])
 
+MOUTHS = []   # tunnel mouths of the building being made: x, y on the map
+def mouths(M, ring, h):
+    """Tunnel mouths where a moving vehicle of the pack (movers.json; its id listed in model.json `mouths`) goes through the wall of a closed
+    building: a dark opening with a frame, as wide and high as the vehicle needs. Spots from the mapped line, sizes from the vehicle's shape."""
+    from shapely.geometry import LineString, Point
+    MOUTHS.clear(); ids = MODEL.get('mouths', [])
+    if not ids: return
+    mv = json.load(open(os.path.join(PARK, 'movers.json'), encoding='utf-8')); dark = hexc('#1d2023'); fr = hexc(MODEL.get('mouthFrame', '#c9ced0')); e_ = ring[1:] + ring[:1]
+    for m in mv['movers']:
+        if m['id'] not in ids: continue
+        bx = [b for n, _ in m['cars'] for b in mv['shapes'][n] if b[0] == 'box']; k = m.get('scale', 1); w = max(abs(b[1]) + b[4] / 2 for b in bx) * k + .45; tp = max(b[3] + b[6] for b in bx) * k + .5
+        l = m['line'] + (m['line'][:1] if m.get('loop') else [])
+        for p, q in zip(l, l[1:]):
+            a, b = B(*p), B(*q); s = LineString([a, b])
+            for u, v in zip(ring, e_):
+                c = s.intersection(LineString([u, v])); L = math.dist(u, v)
+                if c.is_empty or c.geom_type != 'Point' or L < .5: continue
+                t = ((v[0] - u[0]) / L, (v[1] - u[1]) / L); o = (t[1], -t[0]); D = math.dist(a, b); sn = abs(((b[0] - a[0]) * o[0] + (b[1] - a[1]) * o[1]) / D)
+                hz = m.get('heights'); mx, my = c.x + CX, CY - c.y; z = m.get('z', 0)
+                if hz:
+                    d = math.dist((mx, my), hz['at']); z = hz['z'][-1][1]
+                    for (d0, z0), (d1, z1) in zip(hz['z'], hz['z'][1:]):
+                        if d <= d1: z = z0 + (z1 - z0) * max(0, d - d0) / (d1 - d0); break
+                if z + tp > h + 1.5 or sn < .2: continue   # over the roof, or only along the wall
+                MOUTHS.extend([round(mx, 1), round(my, 1)])
+                hw = min(w / sn, w + 1.6); at = (c.x - u[0]) * t[0] + (c.y - u[1]) * t[1]; g0 = max(.1, at - hw) if L > hw * 2 else at - hw; g1 = min(L - .1, at + hw) if L > hw * 2 else at + hw; z0, z1 = max(0, z - .75) if z > 1 else 0, min(z + tp, h - .15)
+                P = lambda s_, z_, d_: (u[0] + t[0] * s_ + o[0] * d_, u[1] + t[1] * s_ + o[1] * d_, z_)
+                M.face([P(g0, z0, .12), P(g1, z0, .12), P(g1, z1, .12), P(g0, z1, .12)], dark, (*o, 0))
+                for x0, x1, y0, y1 in ((g0 - .3, g0, z0, z1 + .3), (g1, g1 + .3, z0, z1 + .3), (g0, g1, z1, z1 + .3)):
+                    M.face([P(x0, y0, .22), P(x1, y0, .22), P(x1, y1, .22), P(x0, y1, .22)], fr, (*o, 0)); M.face([P(x0, y1, .22), P(x1, y1, .22), P(x1, y1, 0), P(x0, y1, 0)], fr, (0, 0, 1))
+
 def building(idx, f, ghost):
     no = idx + sum(idx >= k for k in MODEL.get('seedSkips', []))   # tones follow the building's number; a building that left the list keeps its number (seedSkips)
     p = ring_for(f)
@@ -2267,7 +2394,7 @@ def building(idx, f, ghost):
     plain = pal.get('plain') and not holes and not (set(SP.get(name, {})) - {'wall', 'roof', 'trim', 'base', 'plain'})   # a building far from the guests' walks (`plain`): walls and a flat roof, no doors or roof edge; plain = 2 or more: as many dark window bands
     inn = 0 if e.get('holes') is not None else min(3, int(part_of(ring)))
     if inn: ring = ccw(shrink([B(*v) for v in e.get('ring', p)], -.01 - .035 * inn)[0]); h += .3 * inn   # a part mapped inside a bigger outline stands 4 cm proud and a little higher, so two walls or two flat roofs never share a plane and flicker
-    M = Mesh(); top_at = lambda q: h; DOORS['plan'] = [] if plain or SP.get(name, {}).get('lodge') else plan_doors(f, ring, holes, name, SP.get(name, {}), h, pal, a)
+    M = Mesh(); top_at = lambda q: h; DOORS['plan'] = [] if plain or SP.get(name, {}).get('lodge') or SP.get(name, {}).get('station') else plan_doors(f, ring, holes, name, SP.get(name, {}), h, pal, a)
     conv = a / max(1e-6, area(hull([tuple(v) for v in p])))
     show = a >= ST['show'] and ('facade' not in SP.get(name, {}) or 'front' in SP.get(name, {}))   # a themed front keeps the plain show box
     tiers = SP.get(name, {}).get('tiers')
@@ -2298,7 +2425,7 @@ def building(idx, f, ghost):
             for k in range(seg):
                 a0 = 2 * math.pi * k / seg; a1 = 2 * math.pi * (k + 1) / seg
                 M.face([(ccx + r1 * math.cos(a0), ccy + r1 * math.sin(a0), h), (ccx + r1 * math.cos(a1), ccy + r1 * math.sin(a1), h), (ccx, ccy, h + sp + 4)], mul(hexc(pal['trim']), 1.0 if k % 2 else 0.86), None)
-    elif SP.get(name, {}).get('terraces') or holes:
+    elif SP.get(name, {}).get('terraces') or holes and not SP.get(name, {}).get('station'):
         sp_ = SP.get(name, {}); ko = []
         def sq_(x, y, hw): return [(x - hw, y - hw), (x + hw, y - hw), (x + hw, y + hw), (x - hw, y + hw)]
         for pk in sp_.get('peak', []): ko.append(sq_(*B(pk[0], pk[1]), pk[2] / 2 + 1.5))
@@ -2319,6 +2446,7 @@ def building(idx, f, ghost):
     elif SP.get(name, {}).get('archHall'): arch_hall(M, ring, SP[name]['archHall'], no + 1)
     elif SP.get(name, {}).get('slantHall'): slant_hall(M, ring, holes, h, SP[name]['slantHall'], pal)
     elif SP.get(name, {}).get('shelter'): shelter(M, ring, SP[name]['shelter'], pal)
+    elif SP.get(name, {}).get('station'): station(M, ring, holes, SP[name]['station'], pal)
     elif SP.get(name, {}).get('pavilion'):
         pavilion(M, ring, h, SP[name]['pavilion'], pal)
     else:
@@ -2435,10 +2563,15 @@ def building(idx, f, ghost):
         w = sp['windmill']; x, y = spot(w, 'windmill')
         fire = windmill(M, x, y, h - 0.5, w[2], w[3], w[4], hexc(sp.get('millWood', '#6b5440')), hexc(sp.get('millDark', '#3e342c')))
     M.mat = 0; draw_doors(M, DOORS['plan'], pal)
+    if SP.get(name, {}).get('slantHall'):   # its openings are part of the shape
+        q = SP[name]['slantHall']; (x0, y0, x1, y1), k = q['line'], math.dist(q['line'][:2], q['line'][2:]); ux, uy = (x1 - x0) / k, (y1 - y0) / k
+        MOUTHS[:] = [round(c, 1) for r in q.get('rails', []) for d in (q['recess'], k - q['recess']) for c in (x0 + ux * d - uy * r[0], y0 + uy * d + ux * r[0])]
+    elif not SP.get(name, {}).get('station') and not SP.get(name, {}).get('shelter'): mouths(M, ring, h)
     mats = [MATS['MAT_building'], MATS['MAT_window']] + ([MATS['MAT_wash']] if sp.get('nightWash') else [])
     ex = {'bid': idx, 'nm': f['n'], 'land': L, 'h': h, 'ghost': 1 if ghost else 0}
     if sp.get('nightWash'): ex['wash'] = sp['nightWash']
     if rooms: ex['front'] = rooms
+    if MOUTHS: ex['mouth'] = list(MOUTHS); MOUTHS.clear()
     if DOORS['plan']: ex['doors'] = [v for q in DOORS['plan'] for v in (round(q['at'][0], 1), round(-q['at'][1], 1), round(math.degrees(math.atan2(-q['n'][1], q['n'][0]))), ('door', 'main', 'hatch', 'service').index(q['kind']) + (10 if q['src'] == 'osm' else 0))]   # for the tests: x, y (from the model's middle), facing (degrees on the map), kind (+10: mapped in OpenStreetMap)
     if sp.get('windmill') and sp.get('fire'): ex['fire'] = [v for q in fire for v in q]   # night flames (illustrative)
     return M.finish(f'B{idx:03d}', mats, ex, CB)
@@ -2644,6 +2777,7 @@ def slant_hall(M, ring, holes, h, q, pal):
             M.face([P(s0, g * inn(g0), g0), P(s1, g * inn(g0), g0), P(s1, g * inn(ht), ht), P(s0, g * inn(ht), ht)], mul(co, .8), D(0, -g)); M.face([P(s0, g * off(ht), ht), P(s1, g * off(ht), ht), P(s1, g * inn(ht), ht), P(s0, g * inn(ht), ht)], hexc(pal['roof']), (0, 0, 1))
             for i in range(1, nf + 1):
                 z = zb + i * fh; f = s0 - e * .5; b2 = s0 - e * rc; v0, v1 = inn(z), inn(z) - 2.8
+                if any(min(g * v0, g * v1) < v + hw and max(g * v0, g * v1) > v - hw and z > z_ and z - 1.1 < z2_ for v, hw, z_, z2_ in q.get('rails', [])): continue   # no ledge in the way of the trains
                 M.face([P(f, g * v0, z), P(b2, g * v0, z), P(b2, g * v1, z), P(f, g * v1, z)], co, (0, 0, 1)); M.face([P(f, g * v0, z), P(f, g * v1, z), P(f, g * v1, z - 1.1), P(f, g * v0, z - 1.1)], tr, D(e, 0)); M.face([P(f, g * v1, z), P(b2, g * v1, z), P(b2, g * v1, z - 1.1), P(f, g * v1, z - 1.1)], mul(co, .85), D(0, -g))
         M.face([P(sl, g * i1, h), P(L - sl, g * i1, h), P(L - sl, g * off(h), h), P(sl, g * off(h), h)], hexc(pal['roof']), (0, 0, 1))
     for s0, e in ((0, -1), (L, 1)):
@@ -3158,9 +3292,6 @@ if TK:
             v_ = [tuple(map(int, c.split(','))) for c in q_[-1].split()]; o_ = [v_[0]]
             for d_ in v_[1:]: o_.append((o_[-1][0] + d_[0], o_[-1][1] + d_[1]))
             LN[q_[0]].append(o_)
-def smooth(p):
-    for _ in range(2): p = [p[0]] + [w for a, b in zip(p, p[1:]) for w in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))] + [p[-1]]
-    return p
 if LN['DR']: d_ = TK['road']; path_net([smooth(p) for p in LN['DR']], d_['width'], d_.get('edge', .5), 0.045, 'G_track_road', MATS['path'], d_['core'], d_['border'])
 if LN['RL']:
     d_ = TK['rail']; RLS = [smooth(p) for p in LN['RL']]

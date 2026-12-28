@@ -15,9 +15,11 @@ It also slims the model for phones without changing what is drawn:
 - corners of flat-shaded meshes that agree in place, colour and window coordinates are stored once (no normals, so nothing shows);
 - the triangle list of a welded mesh with fewer than 256 corners is stored as bytes;
 - a ground layer of one colour keeps that colour once (extras.tint) and the app gives it to every corner;
+- a welded mesh with few colours has its corners sorted by colour and lists each colour once with its number of corners (extras.runs
+  of the primitive: count, red, green, blue, ...); the app gives every corner its colour back;
 - the buffer is repacked with only the data that is still used, all data of one kind behind each other in one buffer view.
 Usage: python3 glb2json.py park.glb ../../park.json"""
-import base64, json, math, struct, sys
+import base64, collections, json, math, struct, sys
 FLAT = {'MAT_building', 'MAT_window', 'MAT_wash', 'rock'}   # flat-shaded: no normals
 NOUV = {'MAT_building', 'MAT_wash'}     # vertex colours only: no texture coordinates
 src, dst = sys.argv[1], sys.argv[2]
@@ -111,6 +113,7 @@ share = {}
 for m in gj['meshes']:
     for p in m['primitives']:
         for ai in list(p['attributes'].values()) + [p.get('indices')]: share[ai] = share.get(ai, 0) + 1
+welded = []
 for mi, m in enumerate(gj['meshes']):
     for p in m['primitives']:
         at = list(p['attributes'].values())
@@ -126,11 +129,23 @@ for mi, m in enumerate(gj['meshes']):
         for a, d, w in zip(at, D, W):
             q = b''.join(d[i * w:i * w + w] for i in keep); acc[a]['count'] = len(keep); (quant if a in quant else new)[a] = q
         wide = 'I' if big else 'H' if len(keep) > 255 else 'B'   # a small mesh needs one byte per corner
-        ii.update(count=len(J), componentType={'I': 5125, 'H': 5123, 'B': 5121}[wide]); [ii.pop(k, None) for k in ('min', 'max')]; new[p['indices']] = struct.pack('<%d%s' % (len(J), wide), *J)
+        ii.update(count=len(J), componentType={'I': 5125, 'H': 5123, 'B': 5121}[wide]); [ii.pop(k, None) for k in ('min', 'max')]; new[p['indices']] = struct.pack('<%d%s' % (len(J), wide), *J); welded.append(p)
 for n in gj['nodes']:   # a ground layer of one colour: the colour once
     if n.get('mesh') not in up: continue
     ps = [p['attributes'] for p in gj['meshes'][n['mesh']]['primitives']]; cs = {d[i:i + 4] for q in ps if 'COLOR_0' in q for d in [new.get(q['COLOR_0']) or raw(q['COLOR_0'])] for i in range(0, len(d), 4)}
     if len(cs) == 1 and all('COLOR_0' in q and acc[q['COLOR_0']]['componentType'] == 5121 and share[q['COLOR_0']] == 1 for q in ps): n['extras']['tint'] = list(cs.pop()); [q.pop('COLOR_0') for q in ps]
+for p in welded:   # few colours over many corners: corners sorted by colour, and the list of colours says how many corners have each
+    ci = p['attributes'].get('COLOR_0')
+    if ci is None or acc[ci]['componentType'] != 5121 or acc[ci]['type'] != 'VEC4': continue
+    n, d, at, ii = acc[ci]['count'], new.get(ci) or raw(ci), list(p['attributes'].values()), acc[p['indices']]; cs = [d[i:i + 4] for i in range(0, len(d), 4)]; kinds = sorted(set(cs))
+    if len(kinds) * 15 > n * 3.5 or any(c[3] != 255 for c in kinds): continue
+    order = sorted(range(n), key=lambda i: cs[i]); to = [0] * n; many = collections.Counter(cs)
+    for a, i in enumerate(order): to[i] = a
+    for a in at:
+        if a == ci: continue
+        q = quant.get(a) or new.get(a) or raw(a); w = len(q) // n; (quant if a in quant else new)[a] = b''.join(q[i * w:i * w + w] for i in order)
+    f = '<%d%s' % (ii['count'], {5121: 'B', 5123: 'H', 5125: 'I'}[ii['componentType']]); new[p['indices']] = struct.pack(f, *(to[i] for i in struct.unpack(f, new[p['indices']])))
+    p['attributes'].pop('COLOR_0'); p.setdefault('extras', {})['runs'] = [v for c in kinds for v in (many[c], *c[:3])]
 used = set()
 for m in gj['meshes']:
     for p in m['primitives']:
