@@ -2869,11 +2869,14 @@ const DEST=[];{const seen=new Set();const add=(n,k,xy,step)=>{const key=n+'|'+Ma
   WC.forEach((w,i)=>DEST.push({n:'Restroom',k:'Restroom',xy:[w.x,w.y]}));for(const L of LOTS)DEST.push({n:L.n,k:'Parking',xy:(PACK.lotGo&&PACK.lotGo[L.n])||cen(L.p)})
   // the same place mapped twice (a building and a point) is one result
   for(let i=DEST.length-1;i>0;i--){const d=DEST[i];if(DEST.some((e,j)=>j<i&&e.n===d.n&&e.k===d.k&&Math.hypot(e.xy[0]-d.xy[0],e.xy[1]-d.xy[1])<40))DEST.splice(i,1)}
+  // a café that serves a known brand is listed with it, and found by it and by what it serves (d.base = its name on the map)
+  for(const d of DEST)if(d.k==='Food'){const f=PLANSETUP.foodInfo(PACK,d.n);if(!f)continue;d.brand=f.brand;d.words=f.words;if(f.name!==d.n){d.base=d.n;d.n=f.name}}
   // places that share a name (two Starbucks, the restrooms) are told apart by a landmark next to them, everywhere but the map labels
   const IK=new Set(['Food','Shop','Play area','Lockers','First aid','Restroom']),items=DEST.filter(d=>IK.has(d.k));
-  const anchors=DEST.filter(d=>d.k!=='Restroom'&&d.k!=='Parking').map(d=>({n:d.step?STEPS[d.step].short:d.n,xy:d.xy}));
-  const lab=PARKNAMES.distinct(items,anchors,{overrides:PACK.placeLabels});items.forEach((d,i)=>{if(lab[i]!==d.n){d.base=d.n;d.n=lab[i]}})}
+  const anchors=DEST.filter(d=>d.k!=='Restroom'&&d.k!=='Parking').map(d=>({n:d.step?STEPS[d.step].short:d.base||d.n,xy:d.xy}));
+  const lab=PARKNAMES.distinct(items,anchors,{overrides:PACK.placeLabels});items.forEach((d,i)=>{if(lab[i]!==d.n){d.base=d.base||d.n;d.n=lab[i]}})}
 // the shown name of a place: its told-apart label when it shares its name with another place
+const destText=d=>norm(d.n+' '+d.k+' '+(d.words||''));
 function dispName(n,xy){try{const k=PARKNAMES.norm(n);let best=null,bd=40;for(const d of DEST){if(!d.base||(PARKNAMES.norm(d.base)!==k&&PARKNAMES.norm(d.n)!==k))continue;const m=Math.hypot(d.xy[0]-xy[0],d.xy[1]-xy[1]);if(m<bd){bd=m;best=d}}return best?best.n:n}catch(e){return n}}
 const KC={Car:'#1a73e8',Parking:'#55665e',Ride:'#0a84ff',Show:'#6a3fc2',Food:'#8d5a2b',Shop:'#4b2a8a',Restroom:'#0b4a7a',Lockers:'#55665e',"First aid":'#2f8f83','Play area':'#c2185b',Gateway:'#636366',Landmark:'#9a6b00'};
 // Search place icons: Parkloop's own set (src/core/icons.js); Restroom is the map's figure glyph
@@ -2887,7 +2890,7 @@ const FIND={pick:false};
 const IPLUS='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',ICHECK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function showFind(){const o=origin();document.getElementById('ffrom').innerHTML=IWALK+' From '+esc(o.label);
   const q=norm(fq.value);let list=DEST.filter(d=>!(d.sid&&(shutOn(d.sid)||{}).hide)).map(d=>({d,dist:Math.hypot(d.xy[0]-o.xy[0],d.xy[1]-o.xy[1])}));
-  if(q){list=list.filter(x=>norm(x.d.n+' '+x.d.k).includes(q))}
+  if(q){list=list.filter(x=>destText(x.d).includes(q))}
   const rest=list.filter(x=>x.d.k==='Restroom').sort((a,b)=>a.dist-b.dist);list=list.filter(x=>x.d.k!=='Restroom');
   list.sort((a,b)=>(q?0:(a.d.k==='Ride'||a.d.k==='Show'?-1e6:0)-(b.d.k==='Ride'||b.d.k==='Show'?-1e6:0))+a.dist-b.dist);
   if(S.pre)list.push(...rest);else if(rest.length)list.unshift({d:{...rest[0].d,n:'Nearest restroom'},dist:rest[0].dist});
@@ -3647,10 +3650,12 @@ function stopsHTML(){const D=DRAFT,own=D.adds.filter(x=>!x.again&&!isFoodAdd(x))
   h+=`<button type="button" class="sadd" data-addstop="place">${IPLUS}Add a stop</button>`;D.flash=null;return h}
 // Add a stop: grouped by type with the map's icons, like Rides and shows; from Meal it lists food and drink only
 const ADDORD=['Food','Shop','Play area','Lockers','First aid','Restroom','Gateway','Landmark'];
-function addList(){const D=DRAFT,q=norm(D.q||''),food=D.addFood;let L=DEST.map((d,i)=>({d,i})).filter(x=>addKind(x.d)==='place'&&(food?x.d.k==='Food'&&!mealPick(x.d):x.d.k!=='Food'||!!q)&&(!q||norm(x.d.n+' '+x.d.k).includes(q)));
+function addList(){const D=DRAFT,q=norm(D.q||''),food=D.addFood;let L=DEST.map((d,i)=>({d,i})).filter(x=>addKind(x.d)==='place'&&(food?x.d.k==='Food'&&!mealPick(x.d):x.d.k!=='Food'||!!q||x.d.brand)&&(!q||destText(x.d).includes(q)));
+  // Extra stops without a search: of the food places only the brand cafés, under the brand's name (Sergiy 2026-12-27: Starbucks)
+  const grp=x=>!food&&!q&&x.d.k==='Food'?x.d.brand:ADDGRP[x.d.k]||x.d.k;
   L.sort((a,b)=>(ADDORD.indexOf(a.d.k)+1||99)-(ADDORD.indexOf(b.d.k)+1||99)||a.d.n.localeCompare(b.d.n));D._add=L.slice(0,120);
   let h='',k0=null;D._add.forEach((x,i)=>{const has=inDay(x.d,D.adds,[...D.rides]),ln=landAt(x.d.xy[0],x.d.xy[1]);
-    if(x.d.k!==k0){if(k0!==null)h+='</div>';k0=x.d.k;h+=`<div class="sgh">${esc(ADDGRP[k0]||k0)}</div><div class="olist">`}
+    if(grp(x)!==k0){if(k0!==null)h+='</div>';k0=grp(x);h+=`<div class="sgh">${esc(k0)}</div><div class="olist">`}
     h+=`<button type="button" class="sres" data-padd="${i}">${kindIc(x.d.k)}<span class="snm"><b>${esc(x.d.n)}</b>${ln?`<span>${esc(ln)}</span>`:''}</span>${has?`<span class="sin" aria-label="In your day">${ICHECK}</span>`:''}</button>`});
   return h?h+'</div>':'<p class="snote">Nothing found.</p>'}
 const ADDGRP={Food:'Food and drinks',Shop:'Shops','Play area':'Play areas',Lockers:'Lockers','First aid':'First aid',Restroom:'Restrooms',Gateway:'Gateways',Landmark:'Landmarks'};
@@ -3772,7 +3777,9 @@ setupBody.addEventListener('click',e=>{if(!DRAFT)return;const fo=e.target.closes
   if(b.dataset.padd!==undefined){const it=DRAFT._add&&DRAFT._add[+b.dataset.padd];if(!it)return;const din=mealPick(it.d);
     if(din){DRAFT.food.place=din;const pd=PLANSETUP.place(PACK,din);if(!pd||!pd.reservations)DRAFT.fres=false;DRAFT.rides.add(MEALID);DRAFT.q='';goPage('meal');return}
     const s=PLANSETUP.placeStop(PACK,it.d),had=DRAFT.adds.find(y=>y.id===s.id);if(!DRAFT.addFood&&!had&&(s.dining||/^food$/i.test(s.kind||'')))s.grp='stops';
-    if(!had&&DRAFT.adds.filter(y=>!y.again).length>=20){say('Your day is full of extra stops. Remove one first.');sayClear(5000);return}DRAFT.pend=had?Object.assign({},had):s;goPage('where');return}
+    if(!had&&DRAFT.adds.filter(y=>!y.again).length>=20){say('Your day is full of extra stops. Remove one first.');sayClear(5000);return}DRAFT.pend=had?Object.assign({},had):s;
+    // a place before the gate is on the way in, so First is chosen for it (the visitor can still pick another spot)
+    if(!had&&(PACK.beforeGate||[]).includes(PARKNAMES.keyOf(it.d.base||it.d.n,it.d.xy))&&!lastDoneIdx())s.after=CSTOPS[0].id;goPage('where');return}
   if(b.dataset.after!==undefined){const x=pendPlace(b.dataset.after);if(!x)return;
     if(DRAFT.quick){addNow(x);return}
     goPage(isFoodAdd(x)?'meal':'stops');return}

@@ -523,3 +523,19 @@ test('fireworks and seasonal shows of every park are on the list only on dates t
   assert.deepEqual(on(HS, '2026-12-31'), ['fantasmic', 'newyear', 'wonderful']); assert.deepEqual(on(HS, '2027-01-02'), ['fantasmic', 'wonderful']); assert.deepEqual(on(HS, '2027-01-03'), ['fantasmic'], 'closes at 7 PM');
   for (const d of ['2026-12-28', '2027-01-20']) assert.deepEqual(on('epic-universe', d), ['goodnight']);
 });
+
+test('every park: its Starbucks is marked, listed with the brand and found by it', async () => {
+  const { readdirSync } = await import('node:fs');
+  const parks = readdirSync(new URL('../parks/', import.meta.url), { withFileTypes: true }).filter(d => d.isDirectory()).map(d => d.name);
+  for (const id of parks) {
+    const pack = { dining: JSON.parse(readFileSync(new URL(`../parks/${id}/dining.json`, import.meta.url), 'utf8')) };
+    const p = pack.dining.places.find(x => x.brand === 'Starbucks');
+    assert.ok(p, id);
+    const f = P.foodInfo(pack, p.osm);
+    assert.equal(f.name, p.name, id); assert.match(f.name, /Starbucks/, id); assert.equal(f.brand, 'Starbucks'); assert.match(f.words, /coffee/i, id);
+    // the stop is still the same place: saved days keep their ids
+    const s = P.placeStop(pack, { n: f.name, base: p.osm, k: 'Food', xy: [1, 2] });
+    assert.equal(s.id, P.placeStop(pack, { n: p.osm, k: 'Food', xy: [1, 2] }).id); assert.equal(s.dining, p.id);
+  }
+  assert.equal(P.foodInfo({ dining: { places: [] } }, 'Nowhere'), null);
+});

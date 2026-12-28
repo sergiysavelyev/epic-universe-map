@@ -93,7 +93,10 @@ def map_xy(name):
             return [round(sum(p[0] for p in pts)/len(pts),1),round(sum(p[1] for p in pts)/len(pts),1)]
     raise SystemExit('dining.json: "%s" is not in the map data'%name)
 DIN=json.load(open(PARKDIR+'dining.json',encoding='utf-8'));DIN.pop('_about',None)
-for pl in DIN['places']: pl['xy']=map_xy(pl.pop('osm'))
+# a place the map calls something else keeps that name (osm), so a tap or a search on the map still finds its dining entry
+for pl in DIN['places']:
+    o=pl.pop('osm');pl['xy']=map_xy(o)
+    if o!=pl['name']: pl['osm']=o
 PACK['dining']=DIN
 # Version stamp: the app bundle built on GitHub says which test build it is; the website says "Website".
 BUILD=('Test build %s, commit %s' % (os.environ['GITHUB_RUN_NUMBER'], os.environ.get('GITHUB_SHA','')[:7])) if '--local-libs' in sys.argv and os.environ.get('GITHUB_RUN_NUMBER') else ('App, local build' if '--local-libs' in sys.argv else 'Website')

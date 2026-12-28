@@ -259,6 +259,7 @@
   {
    "id": "trolley",
    "name": "The Trolley Car Café (Starbucks)",
+   "brand": "Starbucks",
    "osm": "The Trolley Car Café",
    "land": "hollywood",
    "food": "Coffee and pastries",

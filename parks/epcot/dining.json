@@ -47,6 +47,7 @@
   {
    "id": "coffee",
    "name": "Connections Café (Starbucks)",
+   "brand": "Starbucks",
    "osm": "Connections Café",
    "land": "celebration",
    "food": "Coffee and pastries",

@@ -302,12 +302,27 @@ const PLANSETUP = (function () {
     return (pastKeeps || []).some(p => { let i = 0; for (const id of normalizeKeep(p)) if (id === k[i]) i++; return i === k.length; });
   }
 
+  /* The dining entry behind a place on the map, by its official name or its map name (osm). Two entries can share one map
+   * name (EPCOT: a café and the eatery beside it): then the one whose own name starts with it. */
+  const plain = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  function diningOf(pack, n) {
+    const k = plain(n), l = places(pack), same = l.filter(p => p.osm && plain(p.osm) === k);
+    return l.find(p => plain(p.name) === k) || same.find(p => plain(p.name).startsWith(k)) || same[0] || null;
+  }
+  /* What Search and Add a stop know about a food place beyond its name on the map. A café that serves a well-known brand
+   * has `brand` in the pack: it is listed by the pack's name, which says so ("Creature Comforts (Starbucks)"), and Extra
+   * stops lists it without a search. words = more words that find it (brand, kind of food). */
+  function foodInfo(pack, n) {
+    const p = diningOf(pack, n);
+    if (!p) return null;
+    return { name: p.brand && !plain(n).includes(plain(p.brand)) ? p.name : n, brand: p.brand || null, words: [p.brand, p.food].filter(Boolean).join(' ') };
+  }
+
   function placeStop(pack, d) {
     // d.base = the place's own name when d.n is a told-apart label ("Starbucks by ..."): ids and dining matches use it
     const base = d.base || d.n;
     const key = String(base).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '@' + Math.round(d.xy[0]) + ',' + Math.round(d.xy[1]);
-    const nm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-    const din = places(pack).find(p => nm(p.osm || p.name) === nm(base) || nm(p.name) === nm(base));
+    const din = diningOf(pack, base);
     const s = { id: 'place:' + key, name: String(d.n), kind: d.k || '', xy: [d.xy[0], d.xy[1]], min: din ? din.mealMin : (STAY[d.k] || 10) };
     if (din) s.dining = din.id;
     return s;
@@ -675,7 +690,7 @@ const PLANSETUP = (function () {
     return { t0, live, late };
   }
 
-  return { shutOn, VERSION, inExtra, runs, openPart, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { shutOn, foodInfo, VERSION, inExtra, runs, openPart, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, groupFor, groupNext, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

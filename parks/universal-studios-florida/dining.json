@@ -202,6 +202,7 @@
   {
    "id": "starbucks",
    "name": "Starbucks",
+   "brand": "Starbucks",
    "osm": "Starbucks",
    "land": "newyork",
    "food": "Coffee and pastries",

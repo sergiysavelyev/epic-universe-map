@@ -184,6 +184,7 @@
   {
    "id": "starbucks",
    "name": "Creature Comforts (Starbucks)",
+   "brand": "Starbucks",
    "osm": "Creature Comforts",
    "land": "island",
    "service": "snack",

@@ -26,6 +26,10 @@
   ],
   "_note": "Map point used for \"you are N km from the park entrance\": the round plaza in front of the entrance arch."
  },
+ "placeLabels": {
+  "starbucks@938,1130": "Starbucks at CityWalk (before the gate)"
+ },
+ "beforeGate": ["starbucks@938,1130"],
  "bounds": {
   "x": [
    340,

@@ -228,6 +228,7 @@
   {
    "id": "bakery",
    "name": "Main Street Bakery (Starbucks)",
+   "brand": "Starbucks",
    "osm": "Main Street Bakery",
    "land": "main",
    "food": "Coffee, pastries and breakfast sandwiches",
