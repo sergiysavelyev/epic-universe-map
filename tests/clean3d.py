@@ -4,6 +4,7 @@
 # - doors off the wall, facing into another building, or not reaching the ground;
 # - large faces in the red of the route line, which is kept for the visitor's own route;
 # - trees without a word on how much room they have (extras `room` of P_tree: x, y, decimetres).
+# - trees standing in open water.
 # Usage: python3 tests/clean3d.py [parks/<park-id> ...]   (needs numpy and shapely; run from the repo root, after ./build.sh model)
 import base64, collections, colorsys, json, math, os, sys
 import numpy as np, shapely
@@ -51,7 +52,7 @@ def flicker(T, C, O, N, A, names, X0, Y0):
     return sorted(((round(v, 1), *k) for k, v in spots.items()), reverse=True)
 
 def check(park):
-    pid = os.path.basename(os.path.normpath(park)); pack = json.load(open(os.path.join(park, 'model.json'), encoding='utf-8')); X0, Y0 = pack.get('origin', [520, 500]); F, _ = load(source(park, 'data.txt')); fails = []
+    pid = os.path.basename(os.path.normpath(park)); pack = json.load(open(os.path.join(park, 'model.json'), encoding='utf-8')); X0, Y0 = pack.get('origin', [520, 500]); F, PTS = load(source(park, 'data.txt')); fails = []
     T, C, O, N, A, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json')
     f = flicker(T, C, O, N, A, names, X0, Y0); total = sum(q[0] for q in f)
     if total > 1.5: fails.append(f'{total:.1f} m2 of faces share a plane and flicker, most of all {f[:4]}')
@@ -79,6 +80,8 @@ def check(park):
     if red > 4: fails.append(f'{red:.0f} m2 are as red as the route line')
     for n in nodes:
         if n['name'] == 'P_tree' and len(n.get('extras', {}).get('room') or [0]) % 3: fails.append('P_tree has no list of the room around the trees')
+    lakes = STRtree([Polygon(f['p']).buffer(0).buffer(-1) for f in F if f['k'] == 'W' and len(f['p']) > 2]); wet = [p[2:] for p in PTS if p[0] in ('t', 'y', 'z') and len(lakes.query(Point(p[2:]), predicate='within'))]
+    if wet: fails.append(f'{len(wet)} trees stand in open water, for example at {wet[0]}')
     print(f'{pid}: {len(T)} faces, {doors} doors, {total:.1f} m2 flicker, {red:.1f} m2 red'); return [f'{pid}: {q}' for q in fails]
 
 def CANOPY(F, kept={}):   # names of the canopies' objects

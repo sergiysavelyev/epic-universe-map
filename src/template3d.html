@@ -1704,6 +1704,35 @@ function gapped(p){const X=p.map(q=>q[0]),Y=p.map(q=>q[1]),x0=Math.min(...X),x1=
     T.sort((q,r)=>q-r);for(let k=1;k<T.length;k++){const m=(T[k-1]+T[k])/2,L=D[i]-D[i-1];if((T[k]-T[k-1])*L>0.05&&inPoly(a[0]+(b[0]-a[0])*m,a[1]+(b[1]-a[1])*m,f.p))cut.push([D[i-1]+T[k-1]*L,D[i-1]+T[k]*L])}}
   if(!cut.length)return [p];cut.sort((a,b)=>a[0]-b[0]);const out=[],end=D[D.length-1],at=d=>{let i=1;while(i<p.length-1&&D[i]<d)i++;const t=(d-D[i-1])/((D[i]-D[i-1])||1);return [X[i-1]+(X[i]-X[i-1])*t,Y[i-1]+(Y[i]-Y[i-1])*t]};
   let from=0;for(const [a,b] of [...cut,[end,end]]){if(a-from>0.4)out.push([at(from),...p.filter((q,i)=>D[i]>from+0.01&&D[i]<Math.min(a,end)-0.01),at(Math.min(a,end))]);from=Math.max(from,b)}return out}
+function railing(lines,col){for(const y of [0.55,1.05]){const m=addWalls(lines,0.07,0.07,col);if(m)m.position.y=y}
+  const at=[];for(const p of lines)for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2.4));for(let k=0;k<n;k++)at.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
+  posts(at,0.06,1.15,col)}
+function posts(at,r,h,col,seg){if(!at.length)return;const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(r,r,h,seg||4,1,!seg).translate(0,h/2,0),new THREE.MeshLambertMaterial({color:C(col)}),at.length),mx=new THREE.Matrix4();at.forEach((q,i)=>im.setMatrixAt(i,mx.makeTranslation(q[0]-CX,q[2]||0,q[1]-CY)));im.instanceMatrix.needsUpdate=true;im.castShadow=!!seg;scene.add(im)}
+const hexn=s=>parseInt(s.slice(1),16);
+function docks(D,piers){
+  // planks run across the pier's long side; one small texture, tinted by the pack's deck colour
+  const cv=document.createElement('canvas');cv.width=8;cv.height=128;const g=cv.getContext('2d');for(let i=0;i<8;i++){const v=226+((i*37)%5)*6;g.fillStyle='rgb('+v+','+v+','+v+')';g.fillRect(0,i*16,8,16);g.fillStyle='rgba(40,28,20,.55)';g.fillRect(0,i*16,8,1.6)}
+  const tex=new THREE.CanvasTexture(cv);tex.wrapS=tex.wrapT=THREE.RepeatWrapping;tex.encoding=THREE.sRGBEncoding;tex.anisotropy=4;tex.repeat.set(1,1/2.4);
+  const mat=new THREE.MeshLambertMaterial({color:C(hexn(D.deck)),map:tex,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),edge=[],piles=[];
+  const deck=(p,y)=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))))),mat);m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m)};
+  for(const p of D.decks||[])deck(p,0.095);
+  const near=(x,y)=>WAYS.some(f=>x>f.b[0]-3&&x<f.b[2]+3&&y>f.b[1]-3&&y<f.b[3]+3&&edgeD(x,y,[...f.p,...f.p.slice(1,-1).reverse()])<2);
+  for(const p of piers){deck(p,0.095);const n=p.length;
+    // the sides that look onto open water: a low timber beam with a dark fender under it, and mooring posts every few metres
+    for(let i=1;i<n;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.8)continue;const u=[(b[0]-a[0])/L,(b[1]-a[1])/L];let o=[u[1],-u[0]];const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;if(inPoly(mx+o[0]*0.4,my+o[1]*0.4,p))o=[-o[0],-o[1]];
+      const wet=(x,y)=>WATERS.some(f=>inPoly(x,y,f.p))&&!(D.decks||[]).some(q=>inPoly(x,y,q))&&!BLD.some(q=>inPoly(x,y,q.p));if(!wet(mx+o[0]*1.2,my+o[1]*1.2))continue;
+      edge.push([a,b]);const k=Math.max(1,Math.round(L/4.2));for(let j=0;j<=k;j++){const x=a[0]+u[0]*L*j/k+o[0]*0.3,y=a[1]+u[1]*L*j/k+o[1]*0.3;if(!near(x,y)&&!piles.some(q=>Math.hypot(q[0]-x,q[1]-y)<1.6))piles.push([x,y])}}}
+  addWalls(edge.flatMap(p=>gapped(p)),0.34,0.3,hexn(D.edge));addWalls(edge,0.12,0.62,hexn(D.fender));
+  posts(piles,0.2,1.25,hexn(D.pile),7);posts(piles.map(q=>[q[0],q[1],1.25]),0.23,0.1,hexn(D.cap||D.rail),7);
+  // groups of piles standing in the water beside the berths
+  posts((D.dolphins||[]).flatMap(([x,y])=>[0,1,2].map(i=>[x+0.42*Math.cos(i*2.09),y+0.42*Math.sin(i*2.09)])),0.34,3.2,hexn(D.pile),8);
+  posts((D.dolphins||[]).map(q=>[q[0],q[1],2.4]),0.95,0.35,hexn(D.fender),12);
+  railing((D.rails||[]).flatMap(p=>gapped(p)),hexn(D.rail));
+  const seat=[],legs=[];for(const [x,y,a] of D.benches||[]){const c=Math.cos(a*Math.PI/180),s=Math.sin(a*Math.PI/180);seat.push([[x-c*0.9,y-s*0.9],[x+c*0.9,y+s*0.9]]);legs.push([x-c*0.7,y-s*0.7],[x+c*0.7,y+s*0.7])}
+  const st=addWalls(seat,0.08,0.5,hexn(D.pile));if(st)st.position.y=0.42;posts(legs,0.09,0.42,hexn(D.rail));
+  // life rings on the railings, and the mapped street lamps of the waterfront
+  const rg=(D.rings||[]).length&&new THREE.InstancedMesh(new THREE.TorusGeometry(0.36,0.1,6,14),new THREE.MeshLambertMaterial({color:C(0xf08a2c)}),D.rings.length);if(rg){const o=new THREE.Object3D();D.rings.forEach(([x,y,a],i)=>{o.position.set(x-CX,0.85,y-CY);o.rotation.y=-a*Math.PI/180;o.updateMatrix();rg.setMatrixAt(i,o.matrix)});rg.instanceMatrix.needsUpdate=true;scene.add(rg)}
+  for(const [x,y] of D.lamps||[])if(!LAMPS.some(l=>Math.hypot(l.x-x,l.y-y)<2))LAMPS.push({k:'l',n:'',x,y})}
 const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
 { const stoneW=[],themed={},LW=(PACK.model&&PACK.model.lowWalls)||{},lwOf=l=>LW[Object.keys(LW).find(k=>l.includes(k))],planterTops=[],garden=[],low=[],railed={},RL=(PACK.model&&PACK.model.rails)||{},scrub=[];
   for(const e of EX){const c=e.p.reduce((a,q)=>[a[0]+q[0]/e.p.length,a[1]+q[1]/e.p.length],[0,0]);const land=landAt(c[0],c[1]);
@@ -1718,9 +1747,7 @@ const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
     else if(e.k==='SC'&&e.p.length>3)scrub.push(e.p)}
   addWalls(low,0.3,0.5,0x9a8f7c);addWalls(stoneW,0.85,0.45,0xd9cbb0);for(const c in themed)addWalls(themed[c],1.1,0.6,parseInt(c.slice(1),16));addWalls(garden,1.8,0.35,0xcfc2a6);
   // mapped fences are thin railings, two rails on posts, in the land's rail colour (model.json lands.<land>.rail) or a plain grey-green
-  for(const c in railed){const col=parseInt(c.slice(1),16);for(const y of [0.55,1.05]){const m=addWalls(railed[c],0.07,0.07,col);if(m)m.position.y=y}
-    const at=[];for(const p of railed[c])for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/2.4));for(let k=0;k<n;k++)at.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
-    const im=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06,0.06,1.15,4,1,true).translate(0,0.575,0),new THREE.MeshLambertMaterial({color:C(col)}),at.length),mx=new THREE.Matrix4();at.forEach((q,i)=>im.setMatrixAt(i,mx.makeTranslation(q[0]-CX,0,q[1]-CY)));im.instanceMatrix.needsUpdate=true;scene.add(im)}
+  for(const c in railed)railing(railed[c],hexn(c));
   const gm=new THREE.MeshLambertMaterial({color:C(0x4f7d3a)});
   for(const p of planterTops){const sh=new THREE.Shape(p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),gm);m.rotation.x=-Math.PI/2;m.position.y=0.86;m.receiveShadow=true;scene.add(m);for(let k=0;k<Math.min(14,polyArea(p)/6);k++){const bb=p.reduce((a,q)=>[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])],[1e9,1e9,-1e9,-1e9]);for(let tries=0;tries<12;tries++){const x=bb[0]+rnd2()*(bb[2]-bb[0]),y=bb[1]+rnd2()*(bb[3]-bb[1]);if(inPoly(x,y,p)){SHRUB.push([x,y,0.86,0.6+rnd2()*0.7]);break}}}}
   for(const p of scrub){const a=polyArea(p),bb=p.reduce((a,q)=>[Math.min(a[0],q[0]),Math.min(a[1],q[1]),Math.max(a[2],q[0]),Math.max(a[3],q[1])],[1e9,1e9,-1e9,-1e9]);const n=Math.min(60,Math.ceil(a*0.45));for(let k=0;k<n*3&&n>0;k++){const x=bb[0]+rnd2()*(bb[2]-bb[0]),y=bb[1]+rnd2()*(bb[3]-bb[1]);if(inPoly(x,y,p))SHRUB.push([x,y,0,0.7+rnd2()*0.9])}}
@@ -1729,8 +1756,10 @@ const rnd2=(s=>()=>{s=(s*16807)%2147483647;return s/2147483647})(20261219);
   const im=new THREE.InstancedMesh(sg,new THREE.MeshLambertMaterial({color:0xffffff}),Math.max(1,SHRUB.length));const M=new THREE.Matrix4(),col=new THREE.Color();
   SHRUB.forEach((s,i)=>{M.compose(new THREE.Vector3(s[0]-CX,s[2],s[1]-CY),new THREE.Quaternion(),new THREE.Vector3(s[3],s[3]*0.8,s[3]));im.setMatrixAt(i,M);const flower=rnd2()<0.18;col.copy(C(flower?[0xd9568a,0xf2c14e,0xe8e2f0,0x9b6fd0][Math.floor(rnd2()*4)]:cols[Math.floor(rnd2()*4)]));im.setColorAt(i,col)});
   if(im.instanceColor)im.instanceColor.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;scene.add(im);
-  // timber pier in the Berk lagoon
-  for(const e of EX){if(e.k!=='PR')continue;if(e.p.length<3){const m=addWalls([e.p],0.35,2,0x7a5534);if(m)m.position.y=0.45;continue}/* a pier mapped as a line: a gangway, width estimated */const sh=new THREE.Shape(e.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:0.35,bevelEnabled:false});const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x7a5534)}));m.rotation.x=-Math.PI/2;m.position.y=0.45;m.castShadow=true;scene.add(m)}
+  // mapped piers. A pack with docks (model.json docks) gets planked decks level with the walks: a timber edge and fender, mooring
+  // posts, railings along the mapped fences (open where a mapped walk goes through), benches and piles out in the water
+  const DK_=PACK.model&&PACK.model.docks;if(DK_)docks(DK_,EX.filter(e=>e.k==='PR'&&e.p.length>3).map(e=>e.p));
+  for(const e of EX){if(e.k!=='PR'||(DK_&&e.p.length>3))continue;if(e.p.length<3){const m=addWalls([e.p],0.35,2,0x7a5534);if(m)m.position.y=0.45;continue}/* a pier mapped as a line: a gangway, width estimated */const sh=new THREE.Shape(e.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:0.35,bevelEnabled:false});const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x7a5534)}));m.rotation.x=-Math.PI/2;m.position.y=0.45;m.castShadow=true;scene.add(m)}
   // cave mouths in the Berk rockwork
   for(const e of EX){if(e.k!=='CV'||BLD.some(b=>b.ghost&&(inPoly(...e.p[0],b.p)||edgeD(...e.p[0],b.p)<6)))continue;/* a gate models its own openings; one with no rock or wall beside it would be a black lump on the ground */if(![...BLD,...ROCK].some(b=>edgeD(...e.p[0],b.p)<1.5))continue;const g=new THREE.SphereGeometry(1.8,12,8,0,Math.PI*2,0,Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(0x1e1c1a)}));m.scale.set(1,1.4,0.5);m.position.set(e.p[0][0]-CX,0,e.p[0][1]-CY);scene.add(m)}
   // Astronomica: compass rose painted on the pavement (official description), with ground jets

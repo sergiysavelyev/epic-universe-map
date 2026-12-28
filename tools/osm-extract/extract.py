@@ -266,6 +266,8 @@ for i, (p, t) in NODE.items():
 for k, l in PTS.items():
     for n, p in l:
         if n: OUT.append('.%s|%s|||%d,%d' % (k, n, round(p[0]), round(p[1])))
+# a tree mapped out in open water (an old point, a floating planter) has no ground to stand on: left out
+if not WATER.is_empty: trees = [p for p in trees if not WATER.buffer(-1).contains(Point(p))]
 many = {'t': trees, 'l': [p for p in lamps if INSIDE.buffer(25).contains(Point(p))], 'w': [p for n, p in PTS.get('w', [])], 'f': [p for n, p in PTS.get('f', [])]}
 # woodland fill: illustrative trees inside the mapped woods (OSM landuse=forest / natural=wood), on a staggered grid, kept clear of walks,
 # water, roofs, tracks and surveyed trees. Dense beside the guests' walks, thinner and larger away from them (osm.json woods).

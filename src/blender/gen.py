@@ -858,6 +858,57 @@ def pavilion(M, ring, h, pv, pal):
     inner = [(v_.co.x, v_.co.y) for v_ in top.verts]; tmp.free()
     prism(M, inner, h, h + pv.get('attic', 1.0), [(h, h + 0.15, gd), (h + 0.15, h + pv.get('attic', 1.0), stn)], hexc(pv.get('roof', '#b9c3c9')))
 
+def shelter(M, ring, q, pal):
+    """Open shelter (pack special shelter) on the mapped outline, such as a boat landing: a floor, slim posts along the edge that leave the
+    mapped walks open, a beam on top and gabled metal roofs. post = colour of the frame, floor, bay = metres between posts, h = underside
+    of the roof, flat = thickness of a flat roof over the whole outline (0 = none), roofs = [{line: [x0, y0, x1, y1], half, h, rise, over,
+    ends}]: ridge line and half width in map metres, height at the eaves, how far the ridge rises, how far the roof reaches past the line
+    (over) and which ends show a truss. Heights, posts and colours are estimates; the outline is the survey's."""
+    from shapely.geometry import LineString, Point
+    pc = hexc(q.get('post', '#2f5a48')); fl = hexc(q.get('floor', '#c9a595')); rc = hexc(pal['roof']); tr = hexc(pal['trim']); h = q.get('h', 2.8); w = q.get('w', .13); z0 = .09; n = len(ring)
+    walks = [LineString([B(*v) for v in f['p']]) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1 and f['ly'] != '1']
+    walks = [l for l in walks if l.distance(Point(ring[0])) < 80]
+    for a, b in zip(ring, ring[1:] + ring[:1]): wall(M, a, b, 0, z0, [], [(0, z0, mul(fl, .8))])
+    M.face([(x, y, z0) for x, y in ring], fl, (0, 0, 1))
+    sg = 1 if area(ring) > 0 else -1; done = []
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        L = math.dist(a, b)
+        if L < 1.2: continue
+        u = ((b[0] - a[0]) / L, (b[1] - a[1]) / L); i = (-u[1] * sg * .3, u[0] * sg * .3); k = max(1, round((L - .6) / q.get('bay', 3.6))); an = math.atan2(u[1], u[0])
+        box(M, (a[0] + b[0]) / 2 + i[0], (a[1] + b[1]) / 2 + i[1], L / 2 - .2, .1, h - .32, h, pc, an)
+        for j in range(k + 1):
+            t = .3 + (L - .6) * j / k; x, y = a[0] + u[0] * t + i[0], a[1] + u[1] * t + i[1]
+            if any(math.dist((x, y), d) < 1.4 for d in done) or any(l.distance(Point(x, y)) < 1.5 for l in walks): continue
+            done.append((x, y)); box(M, x, y, w, w, z0, h - .32, pc, an)
+            for s in (-1, 1):   # a brace to each side, under the beam
+                e = t + s * .9
+                if .2 < e < L - .2: M.face([(x + u[0] * s * .1, y + u[1] * s * .1, h - 1.2), (x + u[0] * s * .1, y + u[1] * s * .1, h - 1.05), (x + u[0] * s * .85, y + u[1] * s * .85, h - .3), (x + u[0] * s * .7, y + u[1] * s * .7, h - .3)], pc, None)
+    if q.get('flat'):
+        z1 = h + q['flat']
+        for a, b in zip(ring, ring[1:] + ring[:1]): wall(M, a, b, h, z1, [], [(h, z1, tr)])
+        M.face([(x, y, z1) for x, y in ring], mul(rc, .92), (0, 0, 1)); M.face([(x, y, h) for x, y in ring], mul(tr, .8), (0, 0, -1))
+    for r in q.get('roofs', []):
+        (ax, ay), (bx, by) = B(*r['line'][:2]), B(*r['line'][2:]); L = math.dist((ax, ay), (bx, by)); u = ((bx - ax) / L, (by - ay) / L); v = (-u[1], u[0]); ov = r.get('over', .7); H = r['half']; e0 = r['h']; e1 = e0 + r['rise']; sl = r['rise'] / H
+        ends = r.get('ends', [1, 1]); s0, s1 = -ov if ends[0] else 0, L + (ov if ends[1] else 0)
+        P = lambda s, o, z: (ax + u[0] * s + v[0] * o, ay + u[1] * s + v[1] * o, z); zz = lambda o: e1 - abs(o) * sl
+        for g in (-1, 1):
+            W = H + ov; nr = (v[0] * g * sl, v[1] * g * sl, 1); t_ = .16; c_ = mul(rc, 1.0 if g * v[1] < 0 or g * v[0] > 0 else .93)
+            M.face([P(s0, 0, zz(0)), P(s1, 0, zz(0)), P(s1, g * W, zz(W)), P(s0, g * W, zz(W))], c_, nr)
+            M.face([P(s0, 0, zz(0) - t_), P(s1, 0, zz(0) - t_), P(s1, g * W, zz(W) - t_), P(s0, g * W, zz(W) - t_)], mul(tr, .8), (-nr[0], -nr[1], -1))
+            M.face([P(s0, g * W, zz(W) - t_), P(s1, g * W, zz(W) - t_), P(s1, g * W, zz(W)), P(s0, g * W, zz(W))], tr, (v[0] * g, v[1] * g, 0))
+            for s, d, on in ((s0, -1, ends[0]), (s1, 1, ends[1])):
+                if on: M.face([P(s, 0, zz(0) - t_ - .1), P(s, g * W, zz(W) - t_ - .1), P(s, g * W, zz(W)), P(s, 0, zz(0))], tr, (u[0] * d, u[1] * d, 0))
+            k = max(2, round((s1 - s0) / r.get('seam', 1.3)))
+            for j in range(1, k):   # standing seams of the metal sheets
+                s = s0 + (s1 - s0) * j / k; M.face([P(s - .05, 0, zz(0) + .05), P(s + .05, 0, zz(0) + .05), P(s + .05, g * W, zz(W) + .05), P(s - .05, g * W, zz(W) + .05)], mul(c_, .8), nr)
+        x, y, _ = P((s0 + s1) / 2, 0, 0); box(M, x, y, (s1 - s0) / 2, .14, e1 - .02, e1 + .1, mul(rc, .8), math.atan2(u[1], u[0]))
+        for s, d, on in ((0, -1, ends[0]), (L, 1, ends[1])):   # an open truss at each end
+            if not on: continue
+            f = (u[0] * d, u[1] * d, 0); M.face([P(s, -H, e0 - .32), P(s, H, e0 - .32), P(s, H, e0 - .16), P(s, -H, e0 - .16)], pc, f)
+            for o in (-H * .5, 0, H * .5): M.face([P(s, o - .07, e0 - .16), P(s, o + .07, e0 - .16), P(s, o + .07, zz(o) - .24), P(s, o - .07, zz(o) - .24)], pc, f)
+        if r.get('side'):   # a raised roof: low glazed sides between it and the flat roof round it
+            for g in (-1, 1): M.face([P(0, g * H, h), P(L, g * H, h), P(L, g * H, e0 - .1), P(0, g * H, e0 - .1)], hexc(r['side']), (v[0] * g, v[1] * g, 0))
+
 def stepped(M, ring, h, st, pal, seed):
     """Building whose roof steps down towards its ends (pack special steps): list of ends, each a list of
     [x0, y0, x1, y1, height] cut lines from the middle outwards; beyond a line the building is only that high.
@@ -1976,7 +2027,7 @@ def plan_doors(f, ring, holes, name, sp, h, pal, a):
     """The doors of one building: [{at, n, w, h, cell, kind, src}] in Blender's frame. First the doors mapped in OpenStreetMap, snapped to the
     wall; then one for each place inside it (shop, restaurant, restrooms) and one where the building meets the walkway, on walls that
     guests walk past (spots estimated); a plain service door goes on a wall at the back."""
-    if any(k in sp for k in ('sphere', 'mountain', 'greatTree', 'pavilion', 'archHall', 'slantHall', 'passage', 'portal', 'arch')) or h < 2.6 or sp.get('noDoors') or not DOORS['on']: return []
+    if any(k in sp for k in ('sphere', 'mountain', 'greatTree', 'pavilion', 'archHall', 'slantHall', 'shelter', 'passage', 'portal', 'arch')) or h < 2.6 or sp.get('noDoors') or not DOORS['on']: return []
     if DOORS['walk'] is None: walk_setup()
     if 'osm' not in DOORS:
         q = os.path.join(PARK, 'doors.json'); DOORS['osm'] = [d for d in json.load(open(q, encoding='utf-8'))['doors'] if d['kind'] in ('door', 'main')] if os.path.exists(q) else []
@@ -2113,6 +2164,7 @@ def building(idx, f, ghost):
         top_at = stepped(M, ring, h, SP[name]['steps'], pal, no + 1)
     elif SP.get(name, {}).get('archHall'): arch_hall(M, ring, SP[name]['archHall'], no + 1)
     elif SP.get(name, {}).get('slantHall'): slant_hall(M, ring, holes, h, SP[name]['slantHall'], pal)
+    elif SP.get(name, {}).get('shelter'): shelter(M, ring, SP[name]['shelter'], pal)
     elif SP.get(name, {}).get('pavilion'):
         pavilion(M, ring, h, SP[name]['pavilion'], pal)
     else:
@@ -2596,14 +2648,15 @@ def trench_cut():
         out.append(g_)
     return unary_union(out)
 CUT = trench_cut()
-def opened(polys):
-    """Ground outlines (map frame) without the trenches."""
-    if CUT is None: return polys
+def opened(polys, cut=None):
+    """Ground outlines (map frame) without the trenches, or without another area."""
+    cut = CUT if cut is None else cut
+    if cut is None: return polys
     from shapely.geometry import Polygon
     out = []
     for p in polys:
         g_ = Polygon(p).buffer(0) if len(p) > 2 else None
-        out += pieces(g_.difference(CUT), 0.3, .05, .02) if g_ is not None and g_.intersects(CUT) else [p]
+        out += pieces(g_.difference(cut), 0.3, .05, .02) if g_ is not None and g_.intersects(cut) else [p]
     return out
 def trenches():
     """Walls, floor, coping, a fence and tunnel mouths of the open trenches. line: [x, y, floor height] along the mapped track; half: half the
@@ -2784,7 +2837,20 @@ def shrubs():
 shrubs()
 flat_polys('G_water', [f['p'] for f in F if f['k'] == 'W'], 0.015, MATS['water'], 20)
 # pack plazas: paved ground between mapped footways that OSM has no area for; corners are OSM footway nodes and building corners
-flat_polys('G_plaza', [f['p'] for f in F if f['k'] == 'FA'] + [[tuple(q) for q in pz['pts']] for pz in MODEL.get('plazas', [])], 0.05, MATS['pave'], 6)
+DOCKCUT = None   # pack docks: walks and squares stop where a pier's own deck (drawn by the app) or a shelter's floor begins, and no walk runs past the pier over the water
+if MODEL.get('docks'):
+    from shapely.geometry import Polygon as P_, Point as Q_
+    from shapely.ops import unary_union as uu_
+    pr_ = []
+    for ln_ in open(source(PARK, 'extra.txt'), encoding='utf-8').read().split('\n'):
+        if not ln_.startswith('PR|'): continue
+        q_ = []; x_ = y_ = 0
+        for i_, c_ in enumerate(ln_.split('|')[-1].split()): a_, b_ = map(int, c_.split(',')); x_, y_ = (a_, b_) if not i_ else (x_ + a_, y_ + b_); q_.append((x_, y_))
+        if len(q_) > 3: pr_.append(P_(q_).buffer(0))
+    pr_ = uu_(pr_ + [P_(d).buffer(0) for d in MODEL['docks'].get('decks', [])]); wt_ = uu_([P_(f['p']).buffer(0) for f in F if f['k'] == 'W' and len(f['p']) > 2])
+    fl_ = [P_(b['ring']).buffer(0) for b in json.load(open(fp, encoding='utf-8'))['buildings'] if 'shelter' in SP.get('@%d,%d' % tuple(b['first']), {})]
+    DOCKCUT = uu_([pr_, pr_.buffer(4.5).intersection(wt_)] + fl_)
+flat_polys('G_plaza', opened([f['p'] for f in F if f['k'] == 'FA'], DOCKCUT) + [[tuple(q) for q in pz['pts']] for pz in MODEL.get('plazas', [])], 0.05, MATS['pave'], 6)
 flat_polys('G_play', [f['p'] for f in F if f['k'] == 'P'], 0.05, MATS['play'], 6)
 # rocks: extruded with jittered tops
 bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); col = bm.loops.layers.color.new('Col')
@@ -2912,6 +2978,7 @@ def path_net(lines, w, edge, z, name, m, core=None, border=None):
         net = unary_union([q.buffer(hw, 3) for q in qs])
         if PW.get('tol'): net = net.simplify(PW['tol'])   # metres the drawn edge may cut a bend, for a big park
         if CUT is not None: net = net.difference(affinity_b(CUT))
+        if DOCKCUT is not None: net = net.difference(affinity_b(DOCKCUT))
         if name == 'G_paths' and OWNWALK is not None: net = net.difference(affinity_b(OWNWALK))
         for ring in pieces(net, 0.5):
             try: FC[bm.faces.new([bm.verts.new((x, y, zz)) for x, y in ccw(ring)])] = k

@@ -75,6 +75,7 @@ if os.path.exists(PARKDIR+'model.json'):
     PACK['model']['lowFronts']={k:[*v['front']['near'],v['front']['r'],v['front']['top']] for k,v in (MD.get('special') or {}).items() if (v.get('front') or {}).get('top')}
     if os.path.exists(PARKDIR+'movers.json'): MV=json.load(open(PARKDIR+'movers.json',encoding='utf-8'));PACK['movers']=[{k:v for k,v in m.items() if k not in ('osm','name')} for m in MV['movers']];PACK['moverShapes']=MV['shapes']
     if PR.get('spinRides'): PACK['spins']=[r['ride'] for r in PR['spinRides']]   # the ride each turning part (R_spin0, 1, ...) belongs to
+    if MD.get('docks'): PACK['model']['docks']={k:v for k,v in MD['docks'].items() if k[0]!='_'}   # planked piers with railings and mooring posts
     if MD.get('woods'): PACK['model']['woods']=MD['woods'].get('mix',{});PACK['model'].update({'woodSize':MD['woods']['size']} if MD['woods'].get('size') else {})
 # Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's
 # centre or a point), never by hand. The build stops if a name is missing from the map data.
