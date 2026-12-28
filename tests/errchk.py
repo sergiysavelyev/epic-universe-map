@@ -22,7 +22,7 @@ async def main():
             await pg.add_init_script(SEED);await pg.route('**/*',r);await pg.goto('http://localhost:8765/'+page+'#map');loaded=False
             for i in range(60):
                 await pg.wait_for_timeout(500);loaded=not await pg.is_visible('#loadmsg')
-                if loaded: break
+                if loaded or errs: break
             await pg.wait_for_timeout(1500);await pg.close()
             ok=loaded and not errs and not OTHER;good=good and ok
             print('PASS' if ok else 'FAIL',page,'map loaded' if loaded else 'map did not load','errors',errs[:5],'services not mocked',sorted(OTHER))
