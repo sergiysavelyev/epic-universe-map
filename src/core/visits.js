@@ -117,6 +117,9 @@ const PARKVISITS = (function () {
     });
   }
 
-  return { saveLine, readLine, VERSION, isDate, normalize, add, update, remove, find, on, upcoming, byMonth, past, current, monthGrid, addMonths, daysBetween, seed };
+  // Everything the app keeps for one visit besides the visit itself: picks, progress, stops left out, car spot, last drawn day line.
+  const savedKeys = v => ['parkSetup:', 'parkDone:', 'parkFit:', 'parkCar:', 'parkDayView:'].map(k => k + v.park + ':' + v.date);
+
+  return { savedKeys, saveLine, readLine, VERSION, isDate, normalize, add, update, remove, find, on, upcoming, byMonth, past, current, monthGrid, addMonths, daysBetween, seed };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKVISITS;

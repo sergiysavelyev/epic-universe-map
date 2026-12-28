@@ -82,3 +82,9 @@ test('byMonth: the days with visits from a date on, grouped by month', () => {
   assert.deepEqual(V.byMonth(s, '2026-12-28')[0].days, ['2026-12-28', '2026-12-29'], 'today counts');
   assert.deepEqual(V.byMonth(null, '2026-12-26'), []);
 });
+
+test('savedKeys: everything kept for one visit, and nothing of another park or day', () => {
+  const k = V.savedKeys({ date: '2026-12-05', park: 'a' });
+  assert.deepEqual(k, ['parkSetup:a:2026-12-05', 'parkDone:a:2026-12-05', 'parkFit:a:2026-12-05', 'parkCar:a:2026-12-05', 'parkDayView:a:2026-12-05']);
+  assert.ok(!k.some(x => V.savedKeys({ date: '2026-12-05', park: 'b' }).includes(x) || V.savedKeys({ date: '2026-12-06', park: 'a' }).includes(x)));
+});
