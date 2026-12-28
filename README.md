@@ -79,19 +79,26 @@ To change the day: edit the `S` list in `src/build.py` (times, titles, direction
 ## Testing
 
 ```bash
-pip install playwright && playwright install chromium
-python3 -m http.server 8765 &        # from the repo root
-cd tests && python3 reg3d.py         # full regression: done/undo, popups, live waits, compass, Find
-python3 standby.py                   # smart standby: switch, re-plan on ✓, undo, persistence
-python3 shotphone.py                 # phone-size screenshots in light and dark mode
-python3 arnight.py                   # AR view (fake camera, GPS and compass) and night mode
-python3 sheet.py                     # stop details sheet: swipe up to open and expand, down to close
-python3 arcases.py                   # AR with weak GPS and outside the park
-python3 follow.py                    # Follow me / Unfollow puts the map back where it was
-node --test test_arview.mjs          # unit tests for src/core/arview.js (AR geometry)
+pip install playwright==1.63.0 shapely numpy && playwright install chromium
+npm i three@0.128.0 --prefix /tmp                  # the tests load three.js from here, so they work offline
+python3 tests/run.py --since <commit>              # the tests that what changed since <commit> can affect
+python3 tests/run.py --since <commit> --list       # only say which, and why
+python3 tests/run.py                               # every test
+python3 tests/run.py home.py food.py               # just these
 ```
 
-The tests expect three.js under `/tmp/node_modules/three` (`npm i three@0.128.0 --prefix /tmp`) so they can run offline.
+`<commit>` is the build your work started from (the last one that passed), not your own last commit. The script builds the pages, compares them park by park with that commit's and picks the tests:
+
+| What changed | Browser tests that run |
+|---|---|
+| Only 3D: a model file, `model.json`, drawing code listed in `tests/areas.json` | those marked `3d` that open the park |
+| One park's data, routes, stops or texts | those that open that park's page |
+| Shared code or styles, or a file the script doesn't know | all |
+| Documentation, tools | none |
+
+The quick checks (unit tests of `src/core`, checks of the 3D models) take seconds and always run. Drawing code that starts to use or change something of the plan counts as shared code. The script serves the site itself, runs several tests at a time where it can (Linux, as root) and counts a `FAIL` line as a failure even when the test script ends normally.
+
+A new test runs every time until it is in `tests/areas.json`; the run prints the line to add. `python3 tests/run.py --check-3d` proves the `3d` marks: it runs the other tests on parks without buildings and rides, and on parks three times as high.
 
 ## Accuracy and limits
 
