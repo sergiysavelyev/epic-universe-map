@@ -13,8 +13,9 @@ It also slims the model for phones without changing what is drawn:
   finer than 3 mm for a 150 m building); the node's scale and position put them back. Ground layers lie millimetres apart, so their
   height has a scale of its own and all of them share one grid over the map (a few centimetres), so that edges that meet still meet;
 - corners of flat-shaded meshes that agree in place, colour and window coordinates are stored once (no normals, so nothing shows);
+- the triangle list of a welded mesh with fewer than 256 corners is stored as bytes;
 - a ground layer of one colour keeps that colour once (extras.tint) and the app gives it to every corner;
-- the buffer is repacked with only the data that is still used.
+- the buffer is repacked with only the data that is still used, all data of one kind behind each other in one buffer view.
 Usage: python3 glb2json.py park.glb ../../park.json"""
 import base64, json, math, struct, sys
 FLAT = {'MAT_building', 'MAT_window', 'MAT_wash', 'rock'}   # flat-shaded: no normals
@@ -124,7 +125,8 @@ for mi, m in enumerate(gj['meshes']):
         T = [t for t in ([mp[v] for v in I[j:j + 3]] for j in range(0, len(I), 3)) if len(set(t)) == 3]; J = [v for t in T for v in t]; big = len(keep) > 65535
         for a, d, w in zip(at, D, W):
             q = b''.join(d[i * w:i * w + w] for i in keep); acc[a]['count'] = len(keep); (quant if a in quant else new)[a] = q
-        ii.update(count=len(J), componentType=5125 if big else 5123); [ii.pop(k, None) for k in ('min', 'max')]; new[p['indices']] = struct.pack('<%d%s' % (len(J), 'I' if big else 'H'), *J)
+        wide = 'I' if big else 'H' if len(keep) > 255 else 'B'   # a small mesh needs one byte per corner
+        ii.update(count=len(J), componentType={'I': 5125, 'H': 5123, 'B': 5121}[wide]); [ii.pop(k, None) for k in ('min', 'max')]; new[p['indices']] = struct.pack('<%d%s' % (len(J), wide), *J)
 for n in gj['nodes']:   # a ground layer of one colour: the colour once
     if n.get('mesh') not in up: continue
     ps = [p['attributes'] for p in gj['meshes'][n['mesh']]['primitives']]; cs = {d[i:i + 4] for q in ps if 'COLOR_0' in q for d in [new.get(q['COLOR_0']) or raw(q['COLOR_0'])] for i in range(0, len(d), 4)}
@@ -136,14 +138,18 @@ for m in gj['meshes']:
         if 'indices' in p: used.add(p['indices'])
 # keep accessor order stable; drop unused accessors and remap references
 order = sorted(used); remap = {o: i for i, o in enumerate(order)}
-out = bytearray(); views = []; accs = []
-for o in order:
-    a = dict(acc[o]); data = quant.get(o) or new.get(o) or raw(o)
+out = bytearray(); views = []; accs = []; runs = {}
+for o in order:   # data of one kind and stride lies in one run, so a few buffer views serve every mesh
+    a = dict(acc[o]); data = quant.get(o) or new.get(o) or raw(o); runs.setdefault((a['componentType'], a['type'], 8 if o in quant else 4 if o in small else 0), []).append((a, data)); accs.append(a)
+for (ct, ty, stride), q in runs.items():
     while len(out) % 4: out.append(0)
-    v = {'buffer': 0, 'byteOffset': len(out), 'byteLength': len(data)}
-    if o in quant: v['byteStride'] = 8
-    elif o in small: v['byteStride'] = 4
-    out += data; a['bufferView'] = len(views); a.pop('byteOffset', None); views.append(v); accs.append(a)
+    start = len(out)
+    for a, data in q:
+        while (len(out) - start) % (stride or CT[ct]): out.append(0)
+        a.pop('byteOffset', None); a['bufferView'] = len(views)
+        if len(out) > start: a['byteOffset'] = len(out) - start
+        out += data
+    views.append({'buffer': 0, 'byteOffset': start, 'byteLength': len(out) - start, **({'byteStride': stride} if stride else {})})
 # images live in buffer views too
 for im in gj.get('images', []):
     if 'bufferView' in im:
@@ -159,7 +165,12 @@ for a in accs:   # bounds of ground layers need no more than a tenth of a millim
     for k, f in (('min', math.floor), ('max', math.ceil)):
         if a['componentType'] == 5126 and k in a: a[k] = [f(v * 1e4) / 1e4 for v in a[k]]
 for n in gj['nodes']:
-    if (n.get('name', '')[:1] in 'BR' or n.get('name', '').startswith('G_')) and 'translation' in n: n['translation'] = [round(v, 5) for v in n['translation']]; n['scale'] = [float('%.9g' % v) for v in n['scale']]
+    if (n.get('name', '')[:1] in 'BR' or n.get('name', '').startswith('G_')) and 'translation' in n: n['translation'] = [round(v, 5) for v in n['translation']]; n['scale'] = [float('%.7g' % v) for v in n['scale']]
+def whole(v):   # 12.0 is written as 12
+    if isinstance(v, dict): return {k: whole(q) for k, q in v.items()}
+    if isinstance(v, list): return [whole(q) for q in v]
+    return int(v) if isinstance(v, float) and v.is_integer() else v
+gj['nodes'], accs[:] = whole(gj['nodes']), whole(accs)
 for m in gj['meshes']: m.pop('name', None)
 gj['buffers'] = [{'byteLength': len(out), 'uri': 'data:application/octet-stream;base64,' + base64.b64encode(bytes(out)).decode()}]
 json.dump(gj, open(dst, 'w'), separators=(',', ':'))

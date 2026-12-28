@@ -146,6 +146,7 @@ class Mesh:
     darkened a little toward the ground (contact shading)."""
     def __init__(self):
         self.bm = bmesh.new(); self.id = self.bm.faces.layers.int.new('id'); self.col = []; self.uv = {}; self.mat = 0   # material slot for faces added without one
+        self.loose = 0   # height above which corners closer than 25 cm become one, for big roofs seen from afar
     def face(self, vs, c, want=None, uv=None, mat=None):
         bm = self.bm
         if len(vs) < 3: return None   # a roof level that has shrunk to a line
@@ -161,14 +162,17 @@ class Mesh:
         return f
     def join(self):
         """Neighbouring faces in one plane and one colour become one face: the same picture from fewer triangles."""
-        bm = self.bm; bm.normal_update(); I = self.id
-        same = lambda a, b: a.material_index == b.material_index and a[I] not in self.uv and b[I] not in self.uv and a.normal.dot(b.normal) > .99999 and max(abs(p - q) for p, q in zip(self.col[a[I]], self.col[b[I]])) < .004
-        ed = [e for e in bm.edges if len(e.link_faces) == 2 and same(*e.link_faces)]; es = set(ed)
-        for e in bm.edges: e.smooth = e in es
-        if ed: bmesh.ops.dissolve_limit(bm, angle_limit=.002, use_dissolve_boundaries=False, verts=list({v for e in ed for v in e.verts}), edges=ed, delimit={'SHARP', 'MATERIAL'})
+        bm = self.bm; I = self.id
+        for near, turn in ((.99999, .002),) + (((.9985, .055),) if self.loose else ()):   # loose: roofs of big buildings, where planes 3 degrees apart count as one
+            bm.normal_update()
+            same = lambda a, b: a.material_index == b.material_index and a[I] not in self.uv and b[I] not in self.uv and a.normal.dot(b.normal) > near and max(abs(p - q) for p, q in zip(self.col[a[I]], self.col[b[I]])) < .004
+            ed = [e for e in bm.edges if len(e.link_faces) == 2 and same(*e.link_faces) and (turn < .01 or min(v.co.z for v in e.verts) > self.loose and abs(e.link_faces[0].normal.z) > .1)]; es = set(ed)
+            for e in bm.edges: e.smooth = e in es
+            if ed: bmesh.ops.dissolve_limit(bm, angle_limit=turn, use_dissolve_boundaries=False, verts=list({v for e in ed for v in e.verts}), edges=ed, delimit={'SHARP', 'MATERIAL'})
     def finish(self, name, mats, props=None, col=None, ao=True, uvs=0):
         bm = self.bm
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=0.002)
+        if self.loose: bmesh.ops.remove_doubles(bm, verts=[v for v in bm.verts if v.co.z > self.loose], dist=.25)
         if not uvs: self.join()
         cl = bm.loops.layers.color.new('Col'); ul = bm.loops.layers.uv.new('UVMap') if (uvs or self.uv) else None
         for f in bm.faces:
@@ -858,6 +862,154 @@ def pavilion(M, ring, h, pv, pal):
     inner = [(v_.co.x, v_.co.y) for v_ in top.verts]; tmp.free()
     prism(M, inner, h, h + pv.get('attic', 1.0), [(h, h + 0.15, gd), (h + 0.15, h + pv.get('attic', 1.0), stn)], hexc(pv.get('roof', '#b9c3c9')))
 
+def lodge(M, ring, holes, q, pal, name):
+    """A big building with many equal rooms, such as a hotel (pack special `lodge`), on the mapped outline: wings of different height, walls,
+    roofs, turrets and chimneys. The room fronts (balconies, windows, dormers, gables) are only listed here and drawn by the app
+    (src/core/fronts.js), so they cost next to no model size. Returns that list for the building's extras.
+    front = look (model.json `fronts`), base = height of the ground storey, floor = height of a storey, floors, bay = width of a room;
+    roof = flat, hip or gable, pitch, rise, tidy (steps of the wall up to twice this wide don't show in the roof), eaves, dormers = metres
+    between dormers, gables = {every, w, rise, kind} along every long wall; wings = [{box: [x, y, length, width, angle] or ring, ...any of the
+    above}], cut out of the outline in that order; blank = [x, y, r] walls without rooms, flat = [x, y, r] walls with windows only,
+    shafts = [x, y, w] glazed strips, fronts = [x, y, w, rise, kind] single gables, turrets = [x, y, r, top, cone, z0], chimneys =
+    [x, y, w, d, top, angle], crown = [x, y, w, d, h, angle] an open frame on the roof."""
+    from shapely.geometry import Point, Polygon
+    from shapely.ops import unary_union
+    polys = lambda g: [p for p in getattr(g, 'geoms', [g]) if p.geom_type == 'Polygon' and p.area > .05]
+    M.loose = 2.0; foot = Polygon(ring, holes).buffer(0); left = foot; parts = []; wc, bc, tc, rc = (hexc(pal[k]) for k in ('wall', 'base', 'trim', 'roof')); fr, gb = [], []
+    for w in q.get('wings', []):
+        if 'box' in w: x, y, l, d, an = w['box']; an = -math.radians(an); poly = Polygon(rect_poly(B(x, y), (math.cos(an), math.sin(an)), l / 2, d / 2))
+        else: poly = Polygon([B(*v) for v in w['ring']]).buffer(0)
+        cut = polys(poly.intersection(left))
+        if not cut: raise SystemExit(f'model.json special {name!r}: a wing at {w.get("box") or w["ring"][0]} misses its OSM footprint')
+        left = left.difference(poly); parts += [[p, dict(q, **w)] for p in cut]
+    parts += [[p, dict(q)] for p in polys(left)]
+    parts.sort(key=lambda p: -p[0].area)
+    for p in parts[:]:   # slivers join the part they touch most
+        if p[0].area < q.get('least', 25) and len(parts) > 1:
+            m = max((o for o in parts if o is not p), key=lambda o: o[0].buffer(.02).intersection(p[0].boundary).length); g_ = m[0].union(p[0])
+            if g_.geom_type == 'Polygon' or len(polys(g_.buffer(.01))) == 1: m[0] = g_ if g_.geom_type == 'Polygon' else polys(g_.buffer(.01))[0]; parts.remove(p)
+    top = lambda s: s.get('base', 4) + s['floors'] * s['floor'] + s.get('attic', 0)
+    corners = [c for p, _ in parts for r in [p.exterior, *p.interiors] for c in r.coords[:-1]]
+    fronts_ = [(B(*v[:2]), v) for v in q.get('fronts', [])]; best = {}; edges = []
+    for i, (p, s) in enumerate(parts):
+        for no, r in enumerate([p.exterior, *p.interiors]):
+            c = [tuple(v) for v in r.coords[:-1]]; c = c if r.is_ccw == (no == 0) else c[::-1]
+            for A, Bp in zip(c, c[1:] + c[:1]):
+                L = math.dist(A, Bp)
+                if L < .02: continue
+                u = ((Bp[0] - A[0]) / L, (Bp[1] - A[1]) / L); o = (u[1], -u[0])
+                cut = sorted({0.0, L} | {round(t, 4) for v in corners for t in [(v[0] - A[0]) * u[0] + (v[1] - A[1]) * u[1]] if .03 < t < L - .03 and abs((v[0] - A[0]) * o[0] + (v[1] - A[1]) * o[1]) < .03})
+                for t0, t1 in zip(cut, cut[1:]):
+                    m = Point(A[0] + u[0] * (t0 + t1) / 2 + o[0] * .06, A[1] + u[1] * (t0 + t1) / 2 + o[1] * .06); nb = next((j for j, (g_, _) in enumerate(parts) if j != i and g_.contains(m)), None)
+                    if nb is None and foot.buffer(-.02).contains(m): continue
+                    edges.append((i, (A[0] + u[0] * t0, A[1] + u[1] * t0), (A[0] + u[0] * t1, A[1] + u[1] * t1), u, o, t1 - t0, nb))
+    ox, oy = (round(v) for v in foot.centroid.coords[0]); cm = lambda v: round(v * 100)
+    for i, A, Bp, u, o, L, nb in edges:
+        s = parts[i][1]; H = top(s); z0 = top(parts[nb][1]) if nb is not None else 0.0
+        if z0 > H - .05: continue
+        near = lambda k: any(math.dist(B(*v[:2]), ((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2)) < v[2] for v in q.get(k, []))
+        fl, base = s['floor'], s.get('base', 4); full = lambda a, b, lo, hi: wall(M, a, b, lo, hi, [], [(0, .6, bc), (.6, 999, wc)])
+        k0 = max(0, math.ceil((z0 - base) / fl - .02)); zf = base + k0 * fl; n = s['floors'] - k0; kind = 0 if L < 1.5 or near('blank') or n < 1 else 2 if near('flat') or L < s.get('least_balcony', 3) or s.get('rooms') == 2 else 1
+        if not kind: full(A, Bp, z0, H); continue
+        full(A, Bp, z0, .6 if nb is None else zf)
+        if s.get('attic'): full(A, Bp, base + s['floors'] * fl, H)
+        cuts = [(0, L, kind)]
+        for v in q.get('shafts', []):
+            c = B(*v[:2]); t = (c[0] - A[0]) * u[0] + (c[1] - A[1]) * u[1]; d = abs((c[0] - A[0]) * o[0] + (c[1] - A[1]) * o[1])
+            if d < 1.5 and 0 < t < L: a, b = max(0, t - v[2] / 2), min(L, t + v[2] / 2); cuts = [x for x in ((0, a, kind), (a, b, 3), (b, L, kind)) if x[1] - x[0] > .3]
+        for a, b, k in cuts:
+            P = lambda t: (A[0] + u[0] * t, A[1] + u[1] * t); p0, p1 = P(a), P(b)
+            fr += [cm(p0[0] - ox), cm(p0[1] - oy), cm(p1[0] - ox), cm(p1[1] - oy), cm(.6 if nb is None else zf), n, max(1, round((b - a) / s.get('bay', 4))), k + (10 if nb is None else 0)]
+        # gables and dormers over this wall
+        for c, v in fronts_:
+            t = max(v[2] / 2, min(L - v[2] / 2, (c[0] - A[0]) * u[0] + (c[1] - A[1]) * u[1])) if L > v[2] else L / 2; d = math.dist(P(t), c) + max(0, v[2] - L) * .5
+            if tuple(v) not in best or d < best[tuple(v)][0]: best[tuple(v)] = (d, P(t), o, H, s)
+    def gab(p, o, w, z0, ze, rise, depth, kind): gb.extend([cm(p[0] - ox), cm(p[1] - oy), round(math.degrees(math.atan2(o[1], o[0]))), round(w * 10), round(z0 * 10), round(ze * 10), round(rise * 10), round(depth * 10), kind])
+    for v, (d, p, o, H, s) in best.items():
+        up = v[5] if len(v) > 5 else 0; e = s.get('eaves', .7); flat = s.get('roof', 'flat') == 'flat'; k = .2 if flat else e - .3; z = H if flat else H - .3
+        gab((p[0] + o[0] * k, p[1] + o[1] * k), o, v[2], z, z + up + .3, v[3], v[2] / 2 if flat else (v[3] + up) / s.get('pitch', .6) + 1, v[4])
+    for i, (p, s) in enumerate(parts):
+        H = top(s); kind = s.get('roof', 'flat'); e = s.get('eaves', .7); pt = s.get('pitch', .6); ext = [tuple(v) for v in p.exterior.coords[:-1]]; ext = ccw(ext)
+        if kind == 'flat' or p.interiors:
+            pr = s.get('parapet', .9); inn = shrink(ext, .4)   # a pale edge round the roof, level with it
+            for a, b in zip(ext, ext[1:] + ext[:1]): wall(M, a, b, H, H + pr, [], [(0, 999, tc)])
+            if len(inn) != 1: M.face([(x, y, H + pr) for x, y in ext], rc, (0, 0, 1)); continue
+            from mathutils.geometry import delaunay_2d_cdt
+            M.face([(x, y, H + pr) for x, y in inn[0]], rc, (0, 0, 1)); pts = [Vector(v) for v in ext + inn[0]]; n = len(ext); m = len(inn[0])
+            vs, _, fs, *_ = delaunay_2d_cdt(pts, [(k, (k + 1) % n) for k in range(n)] + [(n + k, n + (k + 1) % m) for k in range(m)], [], 1, 1e-5)
+            for f_ in fs:
+                c = [sum(vs[k][j] for k in f_) / len(f_) for j in (0, 1)]
+                if inside(*c, ext) and not inside(*c, inn[0]): M.face([(vs[k][0], vs[k][1], H + pr) for k in f_], tc, (0, 0, 1))
+            continue
+        higher = unary_union([g_ for j, (g_, s_) in enumerate(parts) if j != i and top(s_) > H + .5] or [Point(1e6, 1e6).buffer(.1)])
+        t_ = s.get('tidy', 0); gs = [p]
+        if t_: gs = [v.simplify(.6) for v in polys(p.buffer(-t_, join_style='mitre', mitre_limit=3).buffer(t_, join_style='mitre', mitre_limit=3).intersection(p)) if v.area > 40] or [p]
+        if kind == 'gable': gs = [max(gs, key=lambda v: v.area)]
+        if sum(v.area for v in gs) < p.area - .5:   # bays that the sloped roof leaves out get a small flat roof with the same overhang
+            M.face([(x, y, H) for x, y in ext], rc, (0, 0, 1))
+            for v in polys(p.difference(unary_union(gs)).buffer(-.35, join_style='mitre').buffer(.35 + e * .95, join_style='mitre', mitre_limit=2).difference(unary_union([o.buffer(.05) for j, (o, s_) in enumerate(parts) if j != i and top(s_) > H - .1] or [Point(1e6, 1e6).buffer(.1)]))):
+                if v.interiors or v.area < 8: continue
+                c = ccw([tuple(w) for w in v.simplify(.3).exterior.coords[:-1]]); M.face([(x, y, H + .06) for x, y in c], rc, (0, 0, 1)); M.face([(x, y, H - .26) for x, y in c], mul(tc, .72), (0, 0, -1))
+                for a, b in zip(c, c[1:] + c[:1]): wall(M, a, b, H - .26, H + .06, [], [(0, 999, tc)])
+        ze = H - .3 if kind == 'hip' else H - e * pt * s.get('swoop', 1); eav = []
+        if kind == 'gable':
+            r = [tuple(v) for v in gs[0].minimum_rotated_rectangle.exterior.coords[:-1]]; l0, l1 = math.dist(r[0], r[1]), math.dist(r[1], r[2])
+            if (l0 < l1) != bool(s.get('across')): r = r[1:] + r[:1]; l0, l1 = l1, l0
+            u = ((r[1][0] - r[0][0]) / l0, (r[1][1] - r[0][1]) / l0); v = ((r[2][0] - r[1][0]) / l1, (r[2][1] - r[1][1]) / l1); c = (sum(a[0] for a in r) / 4, sum(a[1] for a in r) / 4); W = l1 / 2; ov = s.get('ends', 1.2); tk = .3
+            P = lambda a, b, z: (c[0] + u[0] * a + v[0] * b, c[1] + u[1] * a + v[1] * b, z); zr = H + W * pt; M.face([P(a * (l0 / 2 + ov - .1), b * (W + .25), H - .3) for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], mul(tc, .72), (0, 0, -1)); low = s.get('swoop', 1)
+            prof = [(0, zr), (W + e, H - e * pt)] if low >= 1 else [(0, zr), (W * .55, zr - W * .55 * pt * 1.25), (W + e, zr - W * .55 * pt * 1.25 - (W * .45 + e) * pt * low)]   # a lower slope at the foot of the roof
+            for g in (-1, 1):
+                for (b0, z0), (b1, z1) in zip(prof, prof[1:]):
+                    a0 = l0 / 2 + ov * (1.6 if b0 == 0 else 1); a1 = l0 / 2 + ov; nr = (v[0] * g * pt, v[1] * g * pt, 1)
+                    M.face([P(-a0, g * b0, z0 + tk), P(a0, g * b0, z0 + tk), P(a1, g * b1, z1 + tk), P(-a1, g * b1, z1 + tk)], mul(rc, 1.0 if g > 0 else .92), nr)
+                    M.face([P(-a0, g * b0, z0), P(a0, g * b0, z0), P(a1, g * b1, z1), P(-a1, g * b1, z1)], mul(tc, .7), (-nr[0], -nr[1], -1))
+                    for d in (-1, 1): M.face([P(d * a0, g * b0, z0 - .15), P(d * a1, g * b1, z1 - .15), P(d * a1, g * b1, z1 + tk), P(d * a0, g * b0, z0 + tk)], tc, (u[0] * d, u[1] * d, 0))
+                b, z = prof[-1]; M.face([P(-l0 / 2 - ov, g * b, z), P(l0 / 2 + ov, g * b, z), P(l0 / 2 + ov, g * b, z + tk), P(-l0 / 2 - ov, g * b, z + tk)], tc, (v[0] * g, v[1] * g, 0))
+            gc = hexc(s.get('gable', pal['wall'])); pf = [(b, z) for b, z in prof if b < W] + [(W, H)]
+            for d in (-1, 1): M.face([P(d * l0 / 2, b, z) for b, z in [(-b, z) for b, z in pf[:0:-1]] + pf], gc, (u[0] * d, u[1] * d, 0))
+            if s.get('beam'): box(M, c[0], c[1], l0 / 2 + ov * 2.1, .22, zr + tk - .1, zr + tk + .35, hexc(s['beam']), math.atan2(u[1], u[0]))
+            for g in (-1, 1):
+                a_, b_ = P(-l0 / 2, g * W, 0)[:2], P(l0 / 2, g * W, 0)[:2]; eav.append((a_, b_) if ((b_[1] - a_[1]) * v[0] - (b_[0] - a_[0]) * v[1]) * g > 0 else (b_, a_))
+        else:
+            for g_ in gs:
+                M.face([(x, y, H - .3) for x, y in ccw([tuple(v) for v in g_.buffer(e, join_style='mitre', mitre_limit=2).exterior.coords[:-1]])], mul(tc, .72), (0, 0, -1))   # underside of the eaves
+                big = g_.buffer(e, join_style='mitre', mitre_limit=2); big = max(polys(big.union(g_.buffer(9, join_style='mitre').intersection(higher)).buffer(.01).buffer(-.01)), key=lambda v: v.area).simplify(.15)
+                r = ccw([tuple(v) for v in big.exterior.coords[:-1]]); z = H - .3
+                for a, b in zip(r, r[1:] + r[:1]): wall(M, a, b, z - .02, z + .3, [], [(0, 999, tc)])
+                full_roof(M, r, z + .3, area(r), dict(pal, roofPitch=pt, roofRise=s.get('rise', 6), roofTidy=0, roofDeck=None, roofEven=True)); STATS['hipped'] = STATS.get('hipped', 0) + 1
+                c = ccw([tuple(v) for v in g_.exterior.coords[:-1]]); eav += list(zip(c, c[1:] + c[:1]))
+        for a, b in eav:
+            L = math.dist(a, b); u = ((b[0] - a[0]) / max(L, .01), (b[1] - a[1]) / max(L, .01)); o = (u[1], -u[0])
+            if higher.distance(Point((a[0] + b[0]) / 2 + o[0], (a[1] + b[1]) / 2 + o[1])) < .5: continue
+            dm, gg = s.get('dormers'), s.get('gables')
+            if gg and L > gg['w'] + 1:
+                n = max(1, int(L // gg['every']))
+                for k in range(n): t = L * (k + .5) / n; gab((a[0] + u[0] * t + o[0] * (e - .3), a[1] + u[1] * t + o[1] * (e - .3)), o, gg['w'], ze, ze + gg.get('up', 0) + .3, gg['rise'], (gg['rise'] + gg.get('up', 0)) / pt + 1, gg.get('kind', 2))
+            if dm and L > dm + 2:
+                n = max(1, int((L - 3) // dm))
+                for k in range(n):
+                    t = L / 2 + (k - (n - 1) / 2) * dm; p_ = (a[0] + u[0] * t, a[1] + u[1] * t)
+                    if any(math.dist(p_, B(*v[:2])) < v[2] / 2 + 2.5 for v in q.get('fronts', [])) or any(math.dist(p_, B(*v[:2])) < v[2] + 3 for v in q.get('turrets', [])) or higher.distance(Point(p_)) < 1.5: continue
+                    z = ze + .3 + (e + .9) * pt; gab((p_[0] - o[0] * .9, p_[1] - o[1] * .9), o, 2.3, z - .2, z + 1.5, 1.0, 2.6 / pt, 0)
+    for v in q.get('turrets', []):
+        x, y = B(*v[:2]); r = v[2]; zb = v[5] if len(v) > 5 else 0; P = lambda k, rr, z: (x + rr * math.cos(math.pi * (k / 4 + .125)), y + rr * math.sin(math.pi * (k / 4 + .125)), z)
+        for k in range(8):   # drum, trim ring and cone
+            o = P(k + .5, 1, 0); o = (o[0] - x, o[1] - y, 0); M.face([P(k, r, zb), P(k + 1, r, zb), P(k + 1, r, v[3]), P(k, r, v[3])], wc, o); M.face([P(k, r * 1.14, v[3]), P(k + 1, r * 1.14, v[3]), P(k + 1, r * 1.14, v[3] + .35), P(k, r * 1.14, v[3] + .35)], tc, o)
+            M.face([P(k, r * 1.14, v[3] + .35), P(k + 1, r * 1.14, v[3] + .35), (x, y, v[3] + .35 + v[4])], rc, (*o[:2], .6))
+            if len(v) > 5 and r < 4.5: M.face([P(k + .22, r * .985, v[3] - 2.6), P(k + .78, r * .985, v[3] - 2.6), P(k + .78, r * .985, v[3] - .7), P(k + .22, r * .985, v[3] - .7)], hexc('#4a565c'), o)
+        M.face([P(k, r * 1.14, v[3]) for k in range(8)], mul(tc, .75), (0, 0, -1))
+    for v in q.get('chimneys', []): box(M, *B(*v[:2]), v[2] / 2, v[3] / 2, v[6] if len(v) > 6 else 0, v[4], hexc(q.get('brick', '#a5694c')), -math.radians(v[5])); box(M, *B(*v[:2]), v[2] / 2 + .2, v[3] / 2 + .2, v[4], v[4] + .35, tc, -math.radians(v[5]))
+    for v in q.get('blocks', []): box(M, *B(*v[:2]), v[2] / 2, v[3] / 2, v[4], v[5], hexc(v[7]) if len(v) > 7 else wc, -math.radians(v[6]))   # plant rooms and lift heads on the roof: x, y, w, d, z0, z1, angle, colour
+    if q.get('crown'):   # an open concrete frame, wider at the foot
+        x, y, w, d, z, hh, an = q['crown']; x, y = B(x, y); an = -math.radians(an); u = (math.cos(an), math.sin(an)); n = (-u[1], u[0]); P = lambda a, b, z_: (x + u[0] * a + n[0] * b, y + u[1] * a + n[1] * b, z_)
+        w0, w1 = w / 2, w * .36; ot = [(-w0, z), (w0, z), (w1, z + hh), (-w1, z + hh)]; tk = w * .13; inn = [(-w0 + tk, z), (w0 - tk, z), (w1 - tk, z + hh * .74), (-w1 + tk, z + hh * .74)]
+        for g in (-1, 1):
+            for j in (1, 2, 3): k = (j + 1) % 4; M.face([P(ot[j][0], g * d / 2, ot[j][1]), P(ot[k][0], g * d / 2, ot[k][1]), P(inn[k][0], g * d / 2, inn[k][1]), P(inn[j][0], g * d / 2, inn[j][1])], tc, (n[0] * g, n[1] * g, 0))
+        for j in (1, 2, 3):
+            k = (j + 1) % 4; nx, nz = (1, .2) if j == 1 else (0, 1) if j == 2 else (-1, .2)
+            for t, s_, sh in ((ot, 1, .96), (inn, -1, .7)): M.face([P(t[j][0], -d / 2, t[j][1]), P(t[k][0], -d / 2, t[k][1]), P(t[k][0], d / 2, t[k][1]), P(t[j][0], d / 2, t[j][1])], mul(tc, sh), (u[0] * nx * s_, u[1] * nx * s_, nz * s_))
+    return {'k': q['front'], 'at': [ox, oy], 'fl': q['floor'], 'base': round(q.get('base', 4) - .6, 2), 'fr': fr, 'gb': gb}
+
 def shelter(M, ring, q, pal):
     """Open shelter (pack special shelter) on the mapped outline, such as a boat landing: a floor, slim posts along the edge that leave the
     mapped walks open, a beam on top and gabled metal roofs. post = colour of the frame, floor, bay = metres between posts, h = underside
@@ -1455,7 +1607,7 @@ def full_roof(M, ring, h, a, pal):
     Z = lambda d: h + 0.02 + d * pitch
     def slope(poly, d0, d1):   # one roof plane: tone by the way it faces
         (x0, y0, _), (x1, y1, _) = poly[0], poly[1]; L = math.dist((x0, y0), (x1, y1)) or 1
-        M.face(poly, mul(rc, 1.0 + 0.09 * ((y1 - y0) / L * -0.6 + (x1 - x0) / L * 0.8)), (0, 0, 1))
+        M.face(poly, rc if pal.get('roofEven') else mul(rc, 1.0 + 0.09 * ((y1 - y0) / L * -0.6 + (x1 - x0) / L * 0.8)), (0, 0, 1))
     def moved(r, dd):   # where each corner of r goes when all sides move in by dd
         out = []; n = len(r)
         for i in range(n):
@@ -1472,7 +1624,7 @@ def full_roof(M, ring, h, a, pal):
     todo = [(r0, 0.0, 0)]
     while todo:
         r, d, deep = todo.pop(); left = most - d
-        if left <= 0.05 or deep > 60: M.face([(x, y, Z(d)) for x, y in r], mul(rc, 1.05), (0, 0, 1)); continue
+        if left <= 0.05 or deep > 60: M.face([(x, y, Z(d)) for x, y in r], rc if pal.get('roofEven') else mul(rc, 1.05), (0, 0, 1)); continue
         lo, hi = 0.0, left
         if same(r, left): lo = left
         else:
@@ -2115,11 +2267,13 @@ def building(idx, f, ghost):
     plain = pal.get('plain') and not holes and not (set(SP.get(name, {})) - {'wall', 'roof', 'trim', 'base', 'plain'})   # a building far from the guests' walks (`plain`): walls and a flat roof, no doors or roof edge; plain = 2 or more: as many dark window bands
     inn = 0 if e.get('holes') is not None else min(3, int(part_of(ring)))
     if inn: ring = ccw(shrink([B(*v) for v in e.get('ring', p)], -.01 - .035 * inn)[0]); h += .3 * inn   # a part mapped inside a bigger outline stands 4 cm proud and a little higher, so two walls or two flat roofs never share a plane and flicker
-    M = Mesh(); top_at = lambda q: h; DOORS['plan'] = [] if plain else plan_doors(f, ring, holes, name, SP.get(name, {}), h, pal, a)
+    M = Mesh(); top_at = lambda q: h; DOORS['plan'] = [] if plain or SP.get(name, {}).get('lodge') else plan_doors(f, ring, holes, name, SP.get(name, {}), h, pal, a)
     conv = a / max(1e-6, area(hull([tuple(v) for v in p])))
     show = a >= ST['show'] and ('facade' not in SP.get(name, {}) or 'front' in SP.get(name, {}))   # a themed front keeps the plain show box
     tiers = SP.get(name, {}).get('tiers')
-    if plain:
+    rooms = None
+    if SP.get(name, {}).get('lodge'): rooms = lodge(M, ring, holes, SP[name]['lodge'], pal, name)
+    elif plain:
         nb = int(pal['plain']); fh = (h - 1) / nb; wc_ = hexc(pal['wall']); gl_ = hexc(pal.get('glass', '#3a4752')); rw = [(0, h, wc_)] if nb < 2 else [(0, 1.4, wc_)] + [r for i in range(nb) for r in ((1.4 + i * fh, 1.4 + (i + .5) * fh, gl_), (1.4 + (i + .5) * fh, min(h, 1.4 + (i + 1) * fh), wc_))]
         for A, Bp in zip(ring, ring[1:] + ring[:1]): wall(M, A, Bp, 0, h, [], rw)
         M.face([(x, y, h) for x, y in ring], hexc(pal['roof']), (0, 0, 1))
@@ -2284,6 +2438,7 @@ def building(idx, f, ghost):
     mats = [MATS['MAT_building'], MATS['MAT_window']] + ([MATS['MAT_wash']] if sp.get('nightWash') else [])
     ex = {'bid': idx, 'nm': f['n'], 'land': L, 'h': h, 'ghost': 1 if ghost else 0}
     if sp.get('nightWash'): ex['wash'] = sp['nightWash']
+    if rooms: ex['front'] = rooms
     if DOORS['plan']: ex['doors'] = [v for q in DOORS['plan'] for v in (round(q['at'][0], 1), round(-q['at'][1], 1), round(math.degrees(math.atan2(-q['n'][1], q['n'][0]))), ('door', 'main', 'hatch', 'service').index(q['kind']) + (10 if q['src'] == 'osm' else 0))]   # for the tests: x, y (from the model's middle), facing (degrees on the map), kind (+10: mapped in OpenStreetMap)
     if sp.get('windmill') and sp.get('fire'): ex['fire'] = [v for q in fire for v in q]   # night flames (illustrative)
     return M.finish(f'B{idx:03d}', mats, ex, CB)

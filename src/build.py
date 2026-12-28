@@ -30,6 +30,7 @@ t=t.replace('/*__SKY_CORE__*/',open('core/sky.js',encoding='utf-8').read())
 t=t.replace('/*__DIVE_CORE__*/',open('core/dive.js',encoding='utf-8').read())
 t=t.replace('/*__TRACK_CORE__*/',open('core/track.js',encoding='utf-8').read())
 t=t.replace('/*__MOVERS_CORE__*/',open('core/movers.js',encoding='utf-8').read())
+t=t.replace('/*__FRONTS_CORE__*/',open('core/fronts.js',encoding='utf-8').read())
 t=t.replace('/*__FOLLOW_CORE__*/',open('core/follow.js',encoding='utf-8').read())
 # Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
 PARKDIR='../parks/%s/'%PARKID
@@ -75,6 +76,7 @@ if os.path.exists(PARKDIR+'model.json'):
     PACK['model']['lowFronts']={k:[*v['front']['near'],v['front']['r'],v['front']['top']] for k,v in (MD.get('special') or {}).items() if (v.get('front') or {}).get('top')}
     if os.path.exists(PARKDIR+'movers.json'): MV=json.load(open(PARKDIR+'movers.json',encoding='utf-8'));PACK['movers']=[{k:v for k,v in m.items() if k not in ('osm','name')} for m in MV['movers']];PACK['moverShapes']=MV['shapes']
     if PR.get('spinRides'): PACK['spins']=[r['ride'] for r in PR['spinRides']]   # the ride each turning part (R_spin0, 1, ...) belongs to
+    if MD.get('fronts'): PACK['model']['fronts']={k:v for k,v in MD['fronts'].items() if k[0]!='_'}   # looks of the room fronts the app draws on hotels (special lodge)
     if MD.get('docks'): PACK['model']['docks']={k:v for k,v in MD['docks'].items() if k[0]!='_'}   # planked piers with railings and mooring posts
     if MD.get('woods'): PACK['model']['woods']=MD['woods'].get('mix',{});PACK['model'].update({'woodSize':MD['woods']['size']} if MD['woods'].get('size') else {})
 # Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's

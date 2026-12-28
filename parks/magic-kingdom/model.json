@@ -3,10 +3,10 @@
  "heightsNote": "Metres. Published: the castle is 189 ft, Space Mountain 183 ft, the bayou hill 87 ft with a 52 ft drop. Every other height is an estimate; buildings not listed get one from their footprint area.",
  "heights": {
   "Contemporary Resort": 46,
-  "Bay Lake Tower": 50,
-  "Grand Floridian Resort": 17,
-  "Polynesian Village Resort": 9,
-  "Wilderness Lodge": 22,
+  "Bay Lake Tower": 51,
+  "Grand Floridian Resort": 20.6,
+  "Polynesian Village Resort": 8.2,
+  "Wilderness Lodge": 17.2,
   "Monorail and ferry station": 12.6,
   "Monorail station": 12.6,
   "Cinderella Castle": 11,
@@ -42,7 +42,31 @@
   "@801,434": 0.35,
   "@346,666": 0.8,
   "@558,1006": 2.8,
-  "@641,1001": 3
+  "@641,1001": 3,
+  "@1292,1281": 9.8,
+  "@1208,1191": 10,
+  "@61,1282": 13.100000000000001,
+  "@21,1353": 13.100000000000001,
+  "@136,1502": 13.100000000000001,
+  "@-51,1281": 13.100000000000001,
+  "@77,1368": 13.100000000000001,
+  "@-14,1733": 13.100000000000001,
+  "@-202,1406": 6.9,
+  "@-138,1733": 6.9,
+  "@111,1298": 6.9,
+  "@-105,1507": 3.8,
+  "@358,1991": 9.2,
+  "@237,2004": 6.2,
+  "@407,2013": 9.2,
+  "@468,2089": 9.2,
+  "@296,2145": 9.2,
+  "@259,1999": 6.2,
+  "@13,2045": 6.2,
+  "@85,1951": 6.2,
+  "@95,1988": 6.2,
+  "@376,2125": 3.2,
+  "@183,2150": 4.2,
+  "@-13,2077": 36.7
  },
  "defaultHeights": [
   [
@@ -1500,32 +1524,550 @@
    }
   },
   "Bay Lake Tower": {
-   "wall": "#e3dfd3",
-   "roof": "#cfccc2",
-   "trim": "#f4f1e8",
-   "base": "#e3dfd3",
-   "plain": 3
+   "_about": "Curved room tower with balcony bands, plain end walls, lit stair strips and an open frame on the roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#d8d0bf",
+   "roof": "#c3bfb4",
+   "trim": "#e6dfd0",
+   "base": "#b9ad98",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "tower",
+    "base": 4.6,
+    "floor": 3.05,
+    "floors": 15,
+    "bay": 4.1,
+    "roof": "flat",
+    "parapet": 1.1,
+    "wings": [
+     {
+      "ring": [
+       [
+        1341,
+        848
+       ],
+       [
+        1364,
+        848
+       ],
+       [
+        1364,
+        864
+       ],
+       [
+        1341,
+        864
+       ]
+      ],
+      "floors": 15,
+      "rooms": 2
+     },
+     {
+      "ring": [
+       [
+        1341,
+        924
+       ],
+       [
+        1364,
+        924
+       ],
+       [
+        1364,
+        940
+       ],
+       [
+        1341,
+        940
+       ]
+      ],
+      "floors": 15,
+      "rooms": 2
+     }
+    ],
+    "blank": [
+     [
+      1372,
+      850,
+      9
+     ],
+     [
+      1372,
+      937,
+      9
+     ],
+     [
+      1308,
+      836,
+      9
+     ],
+     [
+      1313,
+      940,
+      6
+     ]
+    ],
+    "shafts": [
+     [
+      1362,
+      856,
+      3
+     ],
+     [
+      1362,
+      932,
+      3
+     ]
+    ],
+    "blocks": [
+     [
+      1313,
+      850,
+      9,
+      7,
+      51,
+      56,
+      30
+     ],
+     [
+      1314,
+      930,
+      9,
+      7,
+      51,
+      56,
+      -30
+     ],
+     [
+      1351,
+      855,
+      8,
+      9,
+      51,
+      54.5,
+      0
+     ],
+     [
+      1351,
+      933,
+      8,
+      9,
+      51,
+      54.5,
+      0
+     ],
+     [
+      1307,
+      893,
+      9,
+      20,
+      51,
+      54.6,
+      0,
+      "#5d6a70"
+     ]
+    ],
+    "crown": [
+     1307,
+     893,
+     20,
+     8,
+     54.6,
+     8.5,
+     90
+    ]
+   }
   },
   "Grand Floridian Resort": {
-   "wall": "#f3f0e8",
-   "roof": "#a8745c",
+   "_about": "Main house: verandas, steep hipped roofs with dormers, corner turrets and a tall cupola. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
    "trim": "#ffffff",
-   "base": "#f3f0e8",
-   "plain": 3
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "veranda",
+    "base": 4.6,
+    "floor": 3.2,
+    "floors": 4,
+    "bay": 4.2,
+    "roof": "hip",
+    "pitch": 0.8,
+    "rise": 8,
+    "tidy": 7,
+    "eaves": 1.7,
+    "dormers": 8.5,
+    "wings": [
+     {
+      "ring": [
+       [
+        -122,
+        1395
+       ],
+       [
+        -88.5,
+        1395
+       ],
+       [
+        -88.5,
+        1424
+       ],
+       [
+        -122,
+        1424
+       ]
+      ],
+      "floors": 1,
+      "rise": 3,
+      "tidy": 0,
+      "dormers": 0,
+      "eaves": 0.8
+     },
+     {
+      "ring": [
+       [
+        -122,
+        1424
+       ],
+       [
+        -88.5,
+        1424
+       ],
+       [
+        -88.5,
+        1474
+       ],
+       [
+        -122,
+        1474
+       ]
+      ],
+      "floors": 1,
+      "rise": 3,
+      "tidy": 0,
+      "dormers": 0,
+      "eaves": 0.8
+     },
+     {
+      "ring": [
+       [
+        -108,
+        1489
+       ],
+       [
+        -91,
+        1489
+       ],
+       [
+        -91,
+        1511
+       ],
+       [
+        -108,
+        1511
+       ]
+      ],
+      "floors": 1,
+      "rise": 3,
+      "tidy": 0,
+      "dormers": 0,
+      "eaves": 0.8
+     },
+     {
+      "box": [
+       -60,
+       1456,
+       47,
+       42,
+       82.5
+      ],
+      "floors": 5,
+      "rise": 9,
+      "tidy": 0
+     }
+    ],
+    "turrets": [
+     [
+      -60,
+      1456,
+      4.2,
+      37,
+      9,
+      28
+     ],
+     [
+      -32,
+      1420,
+      6.4,
+      17.6,
+      7.5,
+      17.2
+     ],
+     [
+      -32,
+      1462,
+      6.4,
+      17.6,
+      7.5,
+      17.2
+     ],
+     [
+      -31,
+      1508,
+      6.8,
+      17.6,
+      7.5,
+      17.2
+     ],
+     [
+      -85,
+      1523,
+      6.6,
+      17.6,
+      7.5,
+      17.2
+     ],
+     [
+      -56,
+      1528,
+      6.6,
+      17.6,
+      7.5,
+      17.2
+     ]
+    ],
+    "chimneys": [
+     [
+      -66,
+      1441,
+      2,
+      2,
+      33.5,
+      0,
+      24
+     ],
+     [
+      -66,
+      1471,
+      2,
+      2,
+      33.5,
+      0,
+      24
+     ]
+    ],
+    "fronts": [
+     [
+      -36,
+      1488,
+      13,
+      7,
+      1
+     ],
+     [
+      -38,
+      1441,
+      13,
+      7,
+      1
+     ]
+    ]
+   }
   },
   "Polynesian Village Resort": {
-   "wall": "#b9966a",
-   "roof": "#7f6a50",
-   "trim": "#d9bd8c",
-   "base": "#b9966a",
-   "plain": 2
+   "_about": "Main house: two halls under wide gabled roofs with long ridge beams. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 4.4,
+    "floor": 3.8,
+    "floors": 1,
+    "bay": 4.8,
+    "roof": "flat",
+    "parapet": 0.5,
+    "beam": "#5a3f2c",
+    "gable": "#c9b08a",
+    "wings": [
+     {
+      "ring": [
+       [
+        140,
+        2047
+       ],
+       [
+        197,
+        2062
+       ],
+       [
+        190,
+        2089
+       ],
+       [
+        133,
+        2074
+       ]
+      ],
+      "roof": "gable",
+      "pitch": 0.5,
+      "swoop": 0.6,
+      "eaves": 3,
+      "ends": 3.4
+     },
+     {
+      "box": [
+       161,
+       2107,
+       125,
+       41,
+       14.5
+      ],
+      "roof": "gable",
+      "pitch": 0.52,
+      "swoop": 0.6,
+      "eaves": 3,
+      "ends": 3.4
+     },
+     {
+      "ring": [
+       [
+        100,
+        2112
+       ],
+       [
+        150,
+        2124
+       ],
+       [
+        147,
+        2140
+       ],
+       [
+        100,
+        2128
+       ]
+      ],
+      "floors": 0
+     },
+     {
+      "ring": [
+       [
+        180,
+        2130
+       ],
+       [
+        190,
+        2133
+       ],
+       [
+        186,
+        2150
+       ],
+       [
+        174,
+        2148
+       ]
+      ],
+      "floors": 0
+     }
+    ]
+   }
   },
   "Wilderness Lodge": {
-   "wall": "#9a7350",
-   "roof": "#6f8060",
-   "trim": "#c7a273",
-   "base": "#9a7350",
-   "plain": 3
+   "_about": "Timber lodge: log frames and balconies, green metal roofs, pale gables with open trusses. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#8a5a43",
+   "roof": "#4d6a5a",
+   "trim": "#ddd8ca",
+   "base": "#94897a",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "timber",
+    "base": 4.4,
+    "floor": 3.2,
+    "floors": 4,
+    "bay": 4.3,
+    "roof": "hip",
+    "pitch": 0.6,
+    "rise": 6,
+    "tidy": 3,
+    "eaves": 1.9,
+    "gable": "#d6d2c4",
+    "gables": {
+     "every": 17,
+     "w": 12,
+     "rise": 4.2,
+     "up": 0,
+     "kind": 2
+    },
+    "wings": [
+     {
+      "box": [
+       1426,
+       1586,
+       84,
+       34,
+       -31.5
+      ],
+      "roof": "gable",
+      "ends": 1.5
+     },
+     {
+      "box": [
+       1484,
+       1683,
+       86,
+       34,
+       -31.5
+      ],
+      "roof": "gable",
+      "ends": 1.5
+     },
+     {
+      "box": [
+       1366,
+       1694,
+       60,
+       48,
+       -31.5
+      ],
+      "floors": 5,
+      "rise": 9,
+      "gables": {
+       "every": 26,
+       "w": 18,
+       "rise": 6.5,
+       "kind": 2
+      }
+     }
+    ],
+    "turrets": [],
+    "chimneys": [
+     [
+      1378,
+      1700,
+      3,
+      3,
+      34,
+      -31.5,
+      20
+     ]
+    ],
+    "brick": "#94897a"
+   }
   },
   "Monorail and ferry station": {
    "wall": "#e9e7df",
@@ -2633,6 +3175,807 @@
     "post": "#2f5a48",
     "postW": 0.26
    }
+  },
+  "@1292,1281": {
+   "_about": "Three-storey garden wing with balconies (three levels in the survey). Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#d9d2c3",
+   "roof": "#bfbab0",
+   "trim": "#e6dfd0",
+   "base": "#b9ad98",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "garden",
+    "base": 3.6,
+    "floor": 3.1,
+    "floors": 2,
+    "bay": 4.2,
+    "roof": "flat",
+    "parapet": 0.9
+   }
+  },
+  "@1208,1191": {
+   "_about": "Convention hall (two levels in the survey). Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#dcd6c8",
+   "roof": "#c6c1b6",
+   "trim": "#ebe5d8",
+   "base": "#b9ad98",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "hall",
+    "base": 5,
+    "floor": 5,
+    "floors": 1,
+    "bay": 6,
+    "roof": "flat",
+    "parapet": 1.1,
+    "rooms": 2
+   }
+  },
+  "@61,1282": {
+   "_about": "Lodge building with verandas, hipped roof and dormers. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "veranda",
+    "base": 3.8,
+    "floor": 3.1,
+    "floors": 3,
+    "bay": 4.1,
+    "roof": "hip",
+    "pitch": 0.75,
+    "rise": 6,
+    "tidy": 3.4,
+    "eaves": 1.7,
+    "dormers": 8.5,
+    "wings": [
+     {
+      "box": [
+       54.546214187920214,
+       1319.3409518422332,
+       17.887413061311346,
+       52.53225878088621,
+       126.6
+      ],
+      "floors": 4,
+      "rise": 6.5
+     }
+    ]
+   }
+  },
+  "@21,1353": {
+   "_about": "Lodge building with verandas, hipped roof and dormers. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "veranda",
+    "base": 3.8,
+    "floor": 3.1,
+    "floors": 3,
+    "bay": 4.1,
+    "roof": "hip",
+    "pitch": 0.75,
+    "rise": 6,
+    "tidy": 3.4,
+    "eaves": 1.7,
+    "dormers": 8.5,
+    "wings": [
+     {
+      "box": [
+       11.529056066999052,
+       1385.1062838752473,
+       22.95002755939502,
+       44.056232102383646,
+       126.7
+      ],
+      "floors": 4,
+      "rise": 6.5
+     }
+    ]
+   }
+  },
+  "@136,1502": {
+   "_about": "Lodge building with verandas, hipped roof and dormers. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "veranda",
+    "base": 3.8,
+    "floor": 3.1,
+    "floors": 3,
+    "bay": 4.1,
+    "roof": "hip",
+    "pitch": 0.75,
+    "rise": 6,
+    "tidy": 3.4,
+    "eaves": 1.7,
+    "dormers": 8.5,
+    "wings": [
+     {
+      "box": [
+       81.465107436915,
+       1492.53821156017,
+       28.149357874998397,
+       51.19379855986636,
+       171.1
+      ],
+      "floors": 4,
+      "rise": 6.5
+     }
+    ]
+   }
+  },
+  "@-51,1281": {
+   "_about": "Lodge building with verandas, hipped roof and dormers. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "veranda",
+    "base": 3.8,
+    "floor": 3.1,
+    "floors": 3,
+    "bay": 4.1,
+    "roof": "hip",
+    "pitch": 0.75,
+    "rise": 6,
+    "tidy": 3.4,
+    "eaves": 1.7,
+    "dormers": 8.5,
+    "wings": [
+     {
+      "box": [
+       -68.77027938729168,
+       1330.9556046460027,
+       31.324967658297425,
+       52.22195838442698,
+       126.7
+      ],
+      "floors": 4,
+      "rise": 6.5
+     }
+    ]
+   }
+  },
+  "@77,1368": {
+   "_about": "Lodge building with verandas, hipped roof and dormers. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "veranda",
+    "base": 3.8,
+    "floor": 3.1,
+    "floors": 3,
+    "bay": 4.1,
+    "roof": "hip",
+    "pitch": 0.75,
+    "rise": 6,
+    "tidy": 3.4,
+    "eaves": 1.7,
+    "dormers": 8.5,
+    "wings": [
+     {
+      "box": [
+       103.68911672808854,
+       1406.0545782700538,
+       30.161867973816015,
+       51.9131028224989,
+       -97.0
+      ],
+      "floors": 4,
+      "rise": 6.5
+     }
+    ]
+   }
+  },
+  "@-14,1733": {
+   "_about": "Villas: cross-shaped, taller middle with a gable, a cupola and two chimneys, low entrance hall. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "veranda",
+    "base": 3.8,
+    "floor": 3.1,
+    "floors": 3,
+    "bay": 4.1,
+    "roof": "hip",
+    "pitch": 0.75,
+    "rise": 6,
+    "tidy": 3.4,
+    "eaves": 1.7,
+    "dormers": 8.5,
+    "wings": [
+     {
+      "ring": [
+       [
+        -85,
+        1711
+       ],
+       [
+        -57,
+        1711.5
+       ],
+       [
+        -44,
+        1721
+       ],
+       [
+        -44,
+        1745
+       ],
+       [
+        -85,
+        1745
+       ]
+      ],
+      "floors": 0,
+      "base": 4.4,
+      "rise": 4,
+      "dormers": 0,
+      "tidy": 0
+     },
+     {
+      "box": [
+       -34,
+       1696,
+       34,
+       46,
+       33
+      ],
+      "floors": 5,
+      "rise": 7.5
+     }
+    ],
+    "turrets": [
+     [
+      -34,
+      1696,
+      2.9,
+      29.5,
+      6.5,
+      24
+     ]
+    ],
+    "chimneys": [
+     [
+      -43,
+      1690,
+      1.8,
+      1.8,
+      30.5,
+      33,
+      20
+     ],
+     [
+      -25,
+      1702,
+      1.8,
+      1.8,
+      30.5,
+      33,
+      20
+     ]
+    ],
+    "fronts": [
+     [
+      -46,
+      1713,
+      12,
+      6.5,
+      1
+     ],
+     [
+      -22,
+      1679,
+      12,
+      6.5,
+      1
+     ]
+    ]
+   }
+  },
+  "@-202,1406": {
+   "_about": "Convention hall under a hipped roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "parlor",
+    "base": 4.6,
+    "floor": 3.6,
+    "floors": 1,
+    "bay": 5,
+    "roof": "hip",
+    "pitch": 0.75,
+    "rise": 4.5,
+    "tidy": 3,
+    "eaves": 0.9,
+    "dormers": 12,
+    "wings": [],
+    "rooms": 2
+   }
+  },
+  "@-138,1733": {
+   "_about": "Spa house under a hipped roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "parlor",
+    "base": 4,
+    "floor": 3.2,
+    "floors": 1,
+    "bay": 4.1,
+    "roof": "hip",
+    "pitch": 0.75,
+    "rise": 5,
+    "tidy": 3.4,
+    "eaves": 0.9,
+    "dormers": 9,
+    "wings": [],
+    "rooms": 2
+   }
+  },
+  "@111,1298": {
+   "_about": "Waterside restaurant with a veranda and a cupola. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "veranda",
+    "base": 3.8,
+    "floor": 3.1,
+    "floors": 1,
+    "bay": 4.1,
+    "roof": "hip",
+    "pitch": 0.75,
+    "rise": 6,
+    "tidy": 3.4,
+    "eaves": 1.7,
+    "dormers": 0,
+    "wings": []
+   }
+  },
+  "@-105,1507": {
+   "_about": "Express monorail stop and entrance porch; the guideway passes over its roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#f1ede2",
+   "roof": "#84513e",
+   "trim": "#ffffff",
+   "base": "#d9cfbd",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "parlor",
+    "base": 4.1,
+    "floor": 3.1,
+    "floors": 0,
+    "bay": 4.1,
+    "roof": "hip",
+    "pitch": 0.5,
+    "rise": 1.9,
+    "tidy": 0,
+    "eaves": 1,
+    "dormers": 0,
+    "wings": [],
+    "rooms": 2
+   }
+  },
+  "@358,1991": {
+   "_about": "Longhouse with timber balconies under a wide gabled roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 3.2,
+    "floor": 3,
+    "floors": 2,
+    "bay": 4.2,
+    "roof": "gable",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 2.4,
+    "ends": 2.6,
+    "tidy": 8,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c"
+   }
+  },
+  "@237,2004": {
+   "_about": "Longhouse with timber balconies under a wide gabled roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 3.2,
+    "floor": 3,
+    "floors": 1,
+    "bay": 4.2,
+    "roof": "gable",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 2.4,
+    "ends": 2.6,
+    "tidy": 6,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c"
+   }
+  },
+  "@407,2013": {
+   "_about": "Longhouse with timber balconies under a wide gabled roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 3.2,
+    "floor": 3,
+    "floors": 2,
+    "bay": 4.2,
+    "roof": "gable",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 2.4,
+    "ends": 2.6,
+    "tidy": 8,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c"
+   }
+  },
+  "@468,2089": {
+   "_about": "Longhouse with timber balconies under a wide gabled roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 3.2,
+    "floor": 3,
+    "floors": 2,
+    "bay": 4.2,
+    "roof": "gable",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 2.4,
+    "ends": 2.6,
+    "tidy": 6,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c"
+   }
+  },
+  "@296,2145": {
+   "_about": "Longhouse with timber balconies under a wide gabled roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 3.2,
+    "floor": 3,
+    "floors": 2,
+    "bay": 4.2,
+    "roof": "gable",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 2.4,
+    "ends": 2.6,
+    "tidy": 6,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c"
+   }
+  },
+  "@259,1999": {
+   "_about": "Longhouse with timber balconies under a wide gabled roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 3.2,
+    "floor": 3,
+    "floors": 1,
+    "bay": 4.2,
+    "roof": "gable",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 2.4,
+    "ends": 2.6,
+    "tidy": 6,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c"
+   }
+  },
+  "@13,2045": {
+   "_about": "Longhouse with timber balconies under a wide gabled roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 3.2,
+    "floor": 3,
+    "floors": 1,
+    "bay": 4.2,
+    "roof": "gable",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 2.4,
+    "ends": 2.6,
+    "tidy": 6,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c"
+   }
+  },
+  "@85,1951": {
+   "_about": "Longhouse with timber balconies under a wide gabled roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 3.2,
+    "floor": 3,
+    "floors": 1,
+    "bay": 4.2,
+    "roof": "gable",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 2.4,
+    "ends": 2.6,
+    "tidy": 6,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c"
+   }
+  },
+  "@95,1988": {
+   "_about": "Longhouse with timber balconies under a wide gabled roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 3.2,
+    "floor": 3,
+    "floors": 1,
+    "bay": 4.2,
+    "roof": "gable",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 2.4,
+    "ends": 2.6,
+    "tidy": 6,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c"
+   }
+  },
+  "@376,2125": {
+   "_about": "Terrace restaurant. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 4.6,
+    "floor": 3,
+    "floors": 0,
+    "bay": 4.2,
+    "roof": "hip",
+    "pitch": 0.5,
+    "swoop": 0.62,
+    "eaves": 1.6,
+    "ends": 2.6,
+    "tidy": 2,
+    "gable": "#c2a074",
+    "beam": "#5a3f2c",
+    "rise": 5
+   }
+  },
+  "@183,2150": {
+   "_about": "Resort monorail stop; the guideway passes over its roof. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#a98660",
+   "roof": "#875c46",
+   "trim": "#6a4a33",
+   "base": "#8d8172",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "longhouse",
+    "base": 4.2,
+    "floor": 3,
+    "floors": 0,
+    "bay": 4.8,
+    "roof": "hip",
+    "pitch": 0.4,
+    "rise": 1.8,
+    "eaves": 1.2
+   }
+  },
+  "@-13,2077": {
+   "_about": "Island tower: ten storeys in the middle (published), lower wings, dark frames round groups of balconies, wide roof edges. Outline from OpenStreetMap; storeys, heights, colours and roof shapes are estimates by eye from photos (look only).",
+   "wall": "#cfae82",
+   "roof": "#7d5747",
+   "trim": "#dcc39c",
+   "base": "#a8957c",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "roofStyle": "flat",
+   "lodge": {
+    "front": "frames",
+    "base": 5.2,
+    "floor": 3.15,
+    "floors": 5,
+    "bay": 4.3,
+    "roof": "hip",
+    "pitch": 0.2,
+    "rise": 2,
+    "eaves": 2.4,
+    "tidy": 2.5,
+    "wings": [
+     {
+      "ring": [
+       [
+        -40,
+        1933
+       ],
+       [
+        -2,
+        1932
+       ],
+       [
+        24,
+        1980
+       ],
+       [
+        24,
+        1992
+       ],
+       [
+        5,
+        1999
+       ],
+       [
+        -22,
+        1999
+       ]
+      ],
+      "floors": 9,
+      "tidy": 1
+     }
+    ],
+    "blocks": [
+     [
+      -12,
+      1944,
+      8,
+      7,
+      0.6,
+      37.5,
+      27,
+      "#e6dcc4"
+     ],
+     [
+      5,
+      1990,
+      8,
+      7,
+      0.6,
+      37.5,
+      27,
+      "#e6dcc4"
+     ]
+    ]
+   }
   }
  },
  "docks": {
@@ -3254,5 +4597,217 @@
     1064.9
    ]
   ]
+ },
+ "fronts": {
+  "_about": "Looks of the room fronts on the hotels, drawn by the app (src/core/fronts.js). Colours, balcony depth and window sizes by eye from photos (look only); no logos, signs, murals or patterns.",
+  "tower": {
+   "wall": "#d8d0bf",
+   "trim": "#e9e3d5",
+   "glass": "#2c3a47",
+   "glass2": "#51606b",
+   "frame": "#8e8a80",
+   "rail": "#ded7c8",
+   "bars": "#c2beb2",
+   "barStep": 128,
+   "barW": 10,
+   "depth": 1.5,
+   "slab": 0.45,
+   "railH": 1.0,
+   "lid": true,
+   "win": 0.78,
+   "slabC": "#e6dfd0",
+   "posts": [
+    {
+     "every": 2,
+     "w": 0.4,
+     "d0": 0,
+     "d1": 1.62
+    }
+   ],
+   "post": "#e2dbcb",
+   "cap": "#efe9dc",
+   "stone": "#b9ad98"
+  },
+  "garden": {
+   "wall": "#d9d2c3",
+   "trim": "#e6dfd0",
+   "glass": "#2f3e4b",
+   "glass2": "#56646e",
+   "frame": "#8e8a80",
+   "rail": "#e2dccd",
+   "bars": "#b9b6ab",
+   "barStep": 64,
+   "barW": 6,
+   "depth": 1.4,
+   "slab": 0.35,
+   "railH": 1.0,
+   "win": 0.7,
+   "posts": [
+    {
+     "every": 1,
+     "w": 0.3,
+     "d0": 0,
+     "d1": 1.5
+    }
+   ],
+   "post": "#e2dbcb",
+   "stone": "#b9ad98"
+  },
+  "hall": {
+   "wall": "#dcd6c8",
+   "trim": "#e9e3d5",
+   "glass": "#33444f",
+   "glass2": "#5d707a",
+   "frame": "#8e8a80",
+   "rail": "#e2dccd",
+   "depth": 0,
+   "win": 0.8
+  },
+  "veranda": {
+   "wall": "#f1ede2",
+   "trim": "#ffffff",
+   "boards": 9,
+   "glass": "#39464e",
+   "glass2": "#6d7a80",
+   "frame": "#ffffff",
+   "rail": "#ffffff",
+   "bars": "#b7b6b0",
+   "barStep": 8,
+   "barW": 3.4,
+   "depth": 1.5,
+   "slab": 0.3,
+   "railH": 1.05,
+   "win": 0.66,
+   "posts": [
+    {
+     "every": 1,
+     "w": 0.26,
+     "d0": 1.24,
+     "d1": 1.5
+    }
+   ],
+   "post": "#ffffff",
+   "roof": "#84513e",
+   "gable": "#f6f2e8",
+   "truss": "#ffffff",
+   "cap": "#ffffff",
+   "stone": "#d9cfbd",
+   "under": "#c9c4b8"
+  },
+  "parlor": {
+   "wall": "#f1ede2",
+   "trim": "#ffffff",
+   "boards": 9,
+   "glass": "#39464e",
+   "glass2": "#6d7a80",
+   "frame": "#ffffff",
+   "rail": "#ffffff",
+   "depth": 0,
+   "win": 0.6,
+   "roof": "#84513e",
+   "gable": "#f6f2e8",
+   "truss": "#ffffff",
+   "cap": "#ffffff",
+   "stone": "#d9cfbd",
+   "under": "#c9c4b8"
+  },
+  "longhouse": {
+   "wall": "#a98660",
+   "trim": "#6a4a33",
+   "glass": "#33383a",
+   "glass2": "#59625f",
+   "frame": "#5a4030",
+   "rail": "#6a4a33",
+   "bars": "#8a6a4c",
+   "barStep": 14,
+   "barW": 5,
+   "depth": 1.6,
+   "slab": 0.3,
+   "railH": 1.05,
+   "win": 0.6,
+   "posts": [
+    {
+     "every": 1,
+     "w": 0.34,
+     "d0": 1.25,
+     "d1": 1.6,
+     "foot": 1
+    }
+   ],
+   "post": "#5a3f2c",
+   "roof": "#875c46",
+   "gable": "#c2a074",
+   "truss": "#5a3f2c",
+   "cap": "#6a4a33",
+   "stone": "#8d8172",
+   "under": "#6e5a48"
+  },
+  "frames": {
+   "wall": "#cfae82",
+   "trim": "#dcc39c",
+   "glass": "#34454f",
+   "glass2": "#62757c",
+   "frame": "#4a3a30",
+   "rail": "#b8694a",
+   "bars": "#d09a78",
+   "barStep": 12,
+   "barW": 6,
+   "depth": 1.4,
+   "slab": 0.3,
+   "railH": 1.05,
+   "win": 0.72,
+   "posts": [
+    {
+     "every": 3,
+     "w": 0.95,
+     "d0": 0,
+     "d1": 1.75,
+     "foot": 1
+    },
+    {
+     "every": 1,
+     "w": 0.2,
+     "d0": 0,
+     "d1": 1.3,
+     "c": "slab"
+    }
+   ],
+   "post": "#5b3f32",
+   "slabC": "#d6b98e",
+   "roof": "#7d5747",
+   "stone": "#a8957c",
+   "under": "#7a6353"
+  },
+  "timber": {
+   "wall": "#8a5a43",
+   "trim": "#5f3a2b",
+   "glass": "#33393a",
+   "glass2": "#5d6765",
+   "frame": "#4e3024",
+   "rail": "#64402f",
+   "bars": "#8f644c",
+   "barStep": 16,
+   "barW": 5,
+   "depth": 1.7,
+   "slab": 0.34,
+   "railH": 1.05,
+   "win": 0.6,
+   "posts": [
+    {
+     "every": 1,
+     "w": 0.42,
+     "d0": 1.3,
+     "d1": 1.72,
+     "foot": 1
+    }
+   ],
+   "post": "#5f3a2b",
+   "roof": "#4d6a5a",
+   "gable": "#d6d2c4",
+   "truss": "#5f3a2b",
+   "cap": "#ddd8ca",
+   "stone": "#94897a",
+   "under": "#5a4a3e"
+  }
  }
 }
