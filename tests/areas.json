@@ -55,7 +55,7 @@
   "nowline.py": { "pages": ["index.html"] },
   "offpath.py": { "pages": ["index.html"] },
   "orderahead.py": { "pages": ["index.html"] },
-  "parkhop.py": { "pages": ["epcot.html", "hollywood-studios.html"] },
+  "parkhop.py": { "pages": ["animal-kingdom.html", "epcot.html", "hollywood-studios.html", "index.html", "magic-kingdom.html", "universal-studios-florida.html"] },
   "pastdelete.py": { "pages": ["index.html", "magic-kingdom.html"] },
   "pastplan.py": { "pages": ["index.html"] },
   "pendingvisit.py": { "pages": ["index.html"] },
