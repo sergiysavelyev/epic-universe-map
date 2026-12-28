@@ -17,7 +17,7 @@ async def main():
         for calm in (False,True):
             ctx=await b.new_context(viewport={'width':412,'height':915},reduced_motion='reduce' if calm else 'no-preference',timezone_id='America/New_York')
             pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-            await pg.clock.set_fixed_time(datetime.datetime.fromisoformat('2026-12-26T13:00:00-05:00'));await pg.add_init_script(SEED);await pg.route('**/*',route);await pg.goto('http://localhost:8765/index.html#map')
+            await pg.clock.set_fixed_time(datetime.datetime.fromisoformat('2026-12-26T13:00:00-05:00'));await pg.add_init_script(SEED);await pg.route('**/*',route);await pg.route('**/api.themeparks.wiki/**',lambda r:r.abort());await pg.goto('http://localhost:8765/index.html#map')
             for i in range(60):
                 await pg.wait_for_timeout(400)
                 if not await pg.is_visible('#loadmsg'): break
