@@ -576,6 +576,18 @@ body{background:var(--bg)}
 .hpage .row:disabled{opacity:.45}
 .hpage .row[aria-pressed=true] .chev{color:var(--actink);opacity:1}
 .hpage .row.del,.hpage .row.del>svg:first-child{color:light-dark(#c93400,#ff9f0a)}
+.hpage .pkick+.vhead.vrow{margin-top:8px}
+/* over a page nothing sits below the note, so it goes to the bottom edge */
+.hpage.in~#hToast{bottom:max(16px,env(safe-area-inset-bottom))}
+/* a past visit: the row starts a new visit from its picks, the bin at its end deletes it */
+.hpage .prow{position:relative;display:flex;align-items:center}
+.hpage .prow+.prow::before,.hpage .prow+.row::before{content:'';position:absolute;top:0;right:0;left:16px;border-top:1px solid var(--line)}
+.hpage .prow .row{flex:1;min-width:0;padding-right:4px}
+.hpage .prow .rt>span{font-size:15px;font-weight:500}
+.hpage .prow .row:disabled{opacity:1}.hpage .prow .row:disabled .pi,.hpage .prow .row:disabled .rt{opacity:.5}
+.hpage .pdel{flex:none;width:48px;height:48px;min-width:48px;min-height:48px;margin-right:6px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--soft);display:grid;place-items:center}
+.hpage .pdel svg{width:21px;height:21px}
+.hpage .row.more{min-height:52px;color:var(--actink)}
 .hpage .vhead{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 20px}
 .hpage .vhead .pi{width:88px;height:88px;margin-bottom:12px}
 .hpage .vhead h2{margin:0}
@@ -4073,7 +4085,7 @@ const viewKey=(park,d)=>'parkDayView:'+park+':'+d;
 function keepView(v,D){try{const o=JSON.stringify(PARKVISITS.saveLine(D.L,{hrs:D.hrs,close:D.close,sum:M.daySum(),hs:M.hopSig(v.date)}));if(localStorage.getItem(viewKey(v.park,v.date))!==o)localStorage.setItem(viewKey(v.park,v.date),o)}catch(e){}}
 function oldView(v){try{const o=JSON.parse(localStorage.getItem(viewKey(v.park,v.date))||'null');return o&&Array.isArray(o.l)?o:null}catch(e){return null}}
 try{const t0=PLANSETUP.todayIn(mapPark.timeZone);for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('parkDayView:')&&k.slice(-10)<t0){
-  // a past day keeps only what "Same picks as a past visit" shows
+  // a past day keeps only what the Past visits list shows
   const o=JSON.parse(localStorage.getItem(k)||'null');if(!o||!o.sum)localStorage.removeItem(k);else if(o.l)localStorage.setItem(k,JSON.stringify({sum:o.sum}))}}}catch(e){}
 const doneOf=(park,d)=>{try{const o=JSON.parse(localStorage.getItem('parkDone:'+park+':'+d)||'null');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
 /* the rows of a visit's day line: this page's park from its live plan, any other park as it was last drawn (with the stops
@@ -4139,7 +4151,9 @@ const IC={
 const WK0=0,AHEAD=23;
 const LONG=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',timeZone:'UTC'}),MNAME=new Intl.DateTimeFormat('en-US',{month:'long',timeZone:'UTC'});
 const WEEKDAY=new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'}),MDAY=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',timeZone:'UTC'});
-const U=d=>new Date(d+'T12:00:00Z'),dLabel=d=>PLANSETUP.dayLabel(d,today()),dLong=d=>LONG.format(U(d));
+const U=d=>new Date(d+'T12:00:00Z'),dLabel=d=>PLANSETUP.dayLabel(d,today()),dLong=d=>LONG.format(U(d)),
+  // a past date: with its year once that is not this year
+  mdy=d=>MDAY.format(U(d))+(d.slice(0,4)!==today().slice(0,4)?', '+d.slice(0,4):''),wmdy=d=>WEEKDAY.format(U(d))+', '+mdy(d);
 const ymOf=d=>({y:+d.slice(0,4),m:+d.slice(5,7)}),ymN=o=>o.y*12+o.m-1,ymAdd=(o,n)=>{const r=PARKVISITS.addMonths(o.y,o.m,n);return {y:r.year,m:r.month}};
 const WKH=Array.from({length:7},(_,i)=>`<span>${'SMTWTFS'[(i+WK0)%7]}</span>`).join('');
 let popId=null;
@@ -4335,11 +4349,21 @@ function hidePage(){if(page.hidden)return;page.classList.remove('in');PG=null;se
 function closePage(){if(location.hash==='#visit'&&history.state&&history.state.v==='page')history.back();else hidePage()}
 // back from the park step goes to the day step; otherwise back to home
 function pageBack(){if(PG&&PG.hopTo){PG={kind:'edit',id:PG.hopTo};drawPage();page.classList.add('in');page.scrollTop=0}else if(PG&&PG.kind==='add'&&PG.like){PG.like=null;drawPage();page.classList.add('in');page.scrollTop=0}else if(PG&&PG.kind==='add'&&PG.date){PG.date=null;drawPage();page.classList.add('in');page.scrollTop=0}else closePage()}
-// past visits whose picks can start a new one, of every park: this page's from its pack, the others from what was kept
-function allPast(){const t=today(),own=M&&M.pastPlans?M.pastPlans():[],o=PARKVISITS.past(V,t).filter(v=>away(v.park)).map(v=>{let st=null,vw=null;
-    try{st=JSON.parse(localStorage.getItem('parkSetup:'+v.park+':'+v.date)||'null');vw=JSON.parse(localStorage.getItem(viewKey(v.park,v.date))||'null')}catch(e){}
-    if(!st)return null;const n=Array.isArray(st.rides)?st.rides.length:0;return {date:v.date,park:v.park,sum:vw&&vw.sum||(n?`${n} stops`:'')}}).filter(Boolean);
-  return own.concat(o).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)}
+// every past visit, newest first: its picks can start a new visit (o.plan), and it can be deleted (Sergiy 2026-12-28).
+// This page's park reads its picks from its pack, the others from what was kept
+function allPast(){const own=M&&M.pastPlans?M.pastPlans():[];return PARKVISITS.past(V,today()).map(v=>{
+    if(here(v.park)){const o=own.find(x=>x.date===v.date);return {id:v.id,date:v.date,park:v.park,plan:!!o,sum:o?o.sum:''}}
+    let st=null,vw=null;try{st=JSON.parse(localStorage.getItem('parkSetup:'+v.park+':'+v.date)||'null');vw=JSON.parse(localStorage.getItem(viewKey(v.park,v.date))||'null')}catch(e){}
+    const n=st&&Array.isArray(st.rides)?st.rides.length:0;return {id:v.id,date:v.date,park:v.park,plan:!!st,sum:st?vw&&vw.sum||(n?`${n} stops`:''):''}})}
+/* a visit is deleted with everything saved for it, whichever park's page is open; what comes back puts it all back */
+function dropVisit(v){const own=here(v.park)&&M&&M.forgetDay,kept={};for(const k of PARKVISITS.savedKeys(v)){try{kept[k]=localStorage.getItem(k)}catch(e){}}
+  V=PARKVISITS.remove(V,v.id);saveV();const snap=own?M.forgetDay(v.date):null;for(const k in kept){try{localStorage.removeItem(k)}catch(e){}}
+  return ()=>{V=PARKVISITS.add(V,v.date,v.park);for(const k in kept)if(kept[k]!==null){try{localStorage.setItem(k,kept[k])}catch(e){}}saveV();if(snap)M.restoreDay(v.date,snap)}}
+// past visits deleted while the note is still up come back together: a double tap can't lose one for good
+let PDEL=[];const PASTN=5;
+function dropPast(id){const v=PARKVISITS.find(V,id);if(!v||v.date>=today())return;if(!hToast.classList.contains('show')||toastFn!==undoPast)PDEL=[];
+  PDEL.push(dropVisit(v));buzz();draw();drawPage();say(PDEL.length>1?`Deleted ${PDEL.length} past visits.`:`Deleted ${parkOf(v.park).short}, ${mdy(v.date)}.`,'Undo',undoPast)}
+function undoPast(){for(const f of PDEL.splice(0).reverse())f();draw();if(PG)drawPage()}
 function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
   if(s.kind==='add'&&!s.date){if(!s.mon)s.mon=ymOf(t);
     h=`<h2 id="hPageH" tabindex="-1">Pick a day</h2>`+calHTML(s.mon,{min:t,all:true},'Pick the day of your visit')+
@@ -4349,13 +4373,16 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     // a park of the same resort as one planned already: a park hop
     const via=p=>on.find(q=>M&&M.hopLink&&M.hopLink(q,p.id));
     h+=parkGroups(p=>{const dup=on.includes(p.id),vp=dup?null:via(p);if(s.hopTo&&!vp)return '';return `<button type="button" class="row" data-pick="${esc(p.id)}"${p.map&&!dup?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${vp&&p.map?`Park hop with ${esc(parkOf(vp).short)}`:esc(p.place)}${dup?' · already planned':p.map?'':' · coming later'}</small></span>${dup||!p.map||!p.crowdModel?'':(c=>`<span class="pcr" role="img" aria-label="Expected crowd ${c.level} of 10, ${esc(c.word.toLowerCase())} (estimate)">${crDots(crN(c))}</span>`)(PARKCROWD.overall([p.crowdModel],s.date))}${IC.chev}</button>`});
-    // or the same picks as a past visit: the plan is made fresh for this day
-    const past=s.hopTo?[]:allPast().filter(x=>!on.includes(x.park)&&PARKVISITS.on(V,x.date).some(v=>v.park===x.park)).slice(0,5);
-    if(s.like){const x=past.find(q=>q.date===s.like&&q.park===s.likePark)||{date:s.like,park:s.likePark||mapPark.id,sum:''},n=Object.entries(doneOf(x.park,x.date)).filter(([id,q])=>id!=='start'&&typeof q==='number').length;
-      h=`<p class="pkick">${esc(dLong(s.date))}</p><h2 id="hPageH" tabindex="-1">Like ${esc(MDAY.format(U(x.date)))}</h2><div class="group">`+
+    // past visits: tap one to start from its picks (the plan is made fresh for this day), or delete it
+    const past=s.hopTo?[]:allPast();
+    if(s.like){const x=past.find(q=>q.date===s.like&&q.park===s.likePark)||{date:s.like,park:s.likePark||mapPark.id,sum:''},xp=parkOf(x.park),n=Object.entries(doneOf(x.park,x.date)).filter(([id,q])=>id!=='start'&&typeof q==='number').length;
+      h=`<p class="pkick">${esc(dLong(s.date))}</p><div class="vhead vrow">${icon(xp)}<div><h2 id="hPageH" tabindex="-1">Like ${esc(mdy(x.date))}</h2><p>${esc(xp.short)}${x.sum?' · '+esc(x.sum):''}</p></div></div><div class="group">`+
         `<button type="button" class="row" data-likego="plan" data-like2="${esc(x.date)}" data-park="${esc(x.park)}">${IC.day}<span class="rt"><b>Best order for this day</b><small>Same picks, planned for this day's waits and hours</small></span>${IC.chev}</button>`+
         (n?`<button type="button" class="row" data-likego="same" data-like2="${esc(x.date)}" data-park="${esc(x.park)}">${ILK.replace('width="18" height="18"','width="22" height="22"')}<span class="rt"><b>Same order as then</b><small>${n} stops locked in the order you did them. Unlock any in My day</small></span>${IC.chev}</button>`:'')+'</div>'}
-    else if(past.length)h+=`<p class="pkick plike">Same picks as a past visit</p><div class="group">`+past.map(x=>`<button type="button" class="row" data-like="${esc(x.date)}" data-park="${esc(x.park)}">${icon(parkOf(x.park))}<span class="rt"><b>${esc(dLong(x.date))}</b><small>${esc(x.sum)}</small></span>${IC.chev}</button>`).join('')+'</div>'}
+    else if(past.length){const few=!s.pastAll&&past.length>PASTN+1,l=few?past.slice(0,PASTN):past;
+      h+=`<p class="pkick plike">Past visits</p><div class="group">`+l.map(x=>{const p=parkOf(x.park),dup=on.includes(x.park),why=dup?'already planned':x.plan?x.sum:'no saved picks';
+        return `<div class="prow"><button type="button" class="row" data-like="${esc(x.date)}" data-park="${esc(x.park)}"${dup||!x.plan||!p.map?' disabled':''}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><span>${esc(wmdy(x.date))}</span>${why?`<small>${esc(why)}</small>`:''}</span></button><button type="button" class="pdel" data-pastdel="${esc(x.id)}" aria-label="Delete the past visit to ${esc(p.short)} on ${esc(dLong(x.date))}, ${x.date.slice(0,4)}">${IC.bin}</button></div>`}).join('')+
+        (few?`<button type="button" class="row more" data-pastall="1"><span class="rt">Show all ${past.length}</span>${IC.down}</button>`:'')+'</div>'}}
   else if(s.kind==='share'){const p=s.plan,pk=parkOf(p.park),pv=M.sharedPreview(p),had=PARKVISITS.on(V,p.date).some(v=>v.park===p.park);
     h=`<div class="vhead">${icon(pk)}<p class="pkick">${IC.share} Shared day</p><h2 id="hPageH" tabindex="-1">${esc(pk.short)}</h2><p>${esc(dLong(p.date))}${p.date<t?' · already passed':''}</p></div>`;
     h+=`<div class="group">${[['rides',pv.summary],['arrive',pv.arrive],['lines',pv.lines]].map(([k,v])=>`<div class="row info">${SHI[k]}<span class="rt">${esc(v)}</span></div>`).join('')}</div>`;
@@ -4388,16 +4415,18 @@ new MutationObserver(()=>{if(setupEl.hidden){setupEl.classList.remove('over');if
 page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG||b.id==='hBack')return;
   if(b.dataset.peek){openPreview(b.dataset.peek);return}
   if(b.dataset.hopadd){const v=PARKVISITS.find(V,PG.id);if(v){PG={kind:'add',date:v.date,hopTo:v.id};drawPage();page.scrollTop=0}return}
+  if(b.dataset.pastdel){dropPast(b.dataset.pastdel);return}
+  if(b.dataset.pastall){PG.pastAll=true;drawPage();return}
   if(b.dataset.like&&PG.kind==='add'&&PG.date){PG.like=b.dataset.like;PG.likePark=b.dataset.park;drawPage();page.scrollTop=0;return}
   if(b.dataset.likego&&PG.kind==='add'&&PG.date){const d=PG.date,park=b.dataset.park,from=b.dataset.like2,same=b.dataset.likego==='same';if(away(park)){hop(park,{do:'like',date:d,from,same});return}addV(d,park);if(M&&M.copyPlan)M.copyPlan(from,d,{order:same});focusDay(d);popId=d+'/'+park;buzz();tlBuild();draw();closePage();
-    say(same?`${parkOf(park).short} on ${dLabel(d)}, in the same order as ${MDAY.format(U(from))}. Those stops are locked; unlock any in My day.`:`${parkOf(park).short} on ${dLabel(d)}, with the picks from ${MDAY.format(U(from))}. The order is planned for this day's waits.`);return}
+    say(same?`${parkOf(park).short} on ${dLabel(d)}, in the same order as ${mdy(from)}. Those stops are locked; unlock any in My day.`:`${parkOf(park).short} on ${dLabel(d)}, with the picks from ${mdy(from)}. The order is planned for this day's waits.`);return}
   if(b.dataset.pick&&away(b.dataset.pick)){hop(b.dataset.pick,{do:'new',date:PG.date});return}
   if(b.dataset.pick){const d=PG.date,park=b.dataset.pick;addV(d,park);focusDay(d);popId=d+'/'+park;buzz();
     const msg=`${parkOf(park).short} on ${dLabel(d)}. Tap it to open your plan.`,v=PARKVISITS.on(V,d).find(x=>x.park===park);
     // the plan steps slide up over this page; the page goes away under them, so Home doesn't flash in between (Sergiy 2026-12-17)
     if(v&&parkOf(park).map&&M){afterPlan=msg;PENDV={id:v.id,date:d,park};try{localStorage.setItem(PENDK,JSON.stringify(PENDV))}catch(x){}openMyDay(v,true);setTimeout(()=>{tlBuild();draw();page.classList.add('quiet');closePage();setTimeout(()=>page.classList.remove('quiet'),400)},300)}else{draw();closePage();say(msg)}}
-  else if(b.dataset.del){const v=PARKVISITS.find(V,b.dataset.del);if(!v)return;const before=V;V=PARKVISITS.remove(V,v.id);saveV();const snap=M&&v.park===PK.id&&M.forgetDay?M.forgetDay(v.date):null;draw();closePage();
-    say(`Removed ${parkOf(v.park).short} on ${dLabel(v.date)}.`,'Undo',()=>{V=before;saveV();if(snap)M.restoreDay(v.date,snap);focusDay(v.date);draw()})}
+  else if(b.dataset.del){const v=PARKVISITS.find(V,b.dataset.del);if(!v)return;const undo=dropVisit(v);draw();closePage();
+    say(`Removed ${parkOf(v.park).short} on ${dLabel(v.date)}.`,'Undo',()=>{undo();focusDay(v.date);draw()})}
   else if(b.dataset.take&&PG.kind==='share'){const p=PG.plan;addV(p.date,p.park);focusDay(p.date);popId=p.date+'/'+p.park;draw();hidePage();buzz();
     history.replaceState({v:'map'},'','#map');showMap();M.importShared(p)}
   else if(b.dataset.myday)openMyDay(PARKVISITS.find(V,PG.id));
