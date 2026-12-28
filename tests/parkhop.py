@@ -23,6 +23,10 @@ async def page(b,vp,scheme,now,*scripts):
     await pg.route('**/*',r);return pg
 async def ready(pg,park,ms=1300):
     await pg.wait_for_function(f"window.__map&&__map.PACK.id==='{park}'");await pg.wait_for_timeout(ms)
+async def watched(pg,park):   # what the phone was last told to watch, once that is this park (the app tells it a few seconds after opening, later on a busy machine)
+    try: await pg.wait_for_function("p=>__pa.calls.filter(x=>x.park).pop()?.park===p",arg=park,timeout=20000)
+    except Exception: pass
+    return await pg.evaluate("__pa.calls.filter(x=>x.park).pop()")
 async def shot(pg,name):
     await pg.evaluate("window.__noDraw=false;window.__map&&__map.req&&__map.req()");await pg.wait_for_timeout(500);await pg.screenshot(path=f'hop_{name}.png');await pg.evaluate("window.__noDraw=true")
 ROWS="()=>[...document.querySelectorAll('#hVis .tlv')].map(v=>[v.querySelector('.vgo b').textContent,[...v.querySelectorAll('.tl>li')].filter(l=>!l.matches('.gap,.nowl')).map(l=>l.className+'|'+l.innerText.replace(/\\s+/g,' ').trim())])"
@@ -68,7 +72,9 @@ window.Capacitor={isNativePlatform:()=>true,Plugins:{ParkAlerts:{addListener:(n,
 async def day(b,vp,scheme):   # the visit day: time to go, on the way, the next park
     w=vp[0];D='2026-12-28';pg=await page(b,vp,scheme,'2026-12-28T14:20:00-05:00',seed([(D,EP),(D,HS)],{D:{'order':[EP,HS],'go':{EP+'>'+HS:{'by':'skyliner','leave':900}}}},"localStorage.setItem('parkAlerts',JSON.stringify({v:1,done:true,tips:true,go:true,live:true}));localStorage.setItem('parkDone:epcot:2026-12-28',JSON.stringify({start:520,spaceship:560,remy:850}));"),FAKE);ev=pg.evaluate
     await pg.goto(BASE+HS+'.html');await ready(pg,EP,4500);check(True,f'{w} the app opens on the park you are in, though the other page was loaded')
-    c=await ev("__pa.calls.filter(x=>x.park).pop()");rm=[x for x in c['reminders'] if x['id']=='hop'];check(c['park']==EP and len(rm)==1 and rm[0]['title']=='Time to go: Hollywood Studios' and rm[0]['body'].startswith('Skyliner at 3:00 PM'),f'{w} the phone is told when to go {rm}')
+    c=await watched(pg,EP);check(c,f'{w} the phone is told about the day')
+    if not c: return
+    rm=[x for x in c['reminders'] if x['id']=='hop'];check(c['park']==EP and len(rm)==1 and rm[0]['title']=='Time to go: Hollywood Studios' and rm[0]['body'].startswith('Skyliner at 3:00 PM'),f'{w} the phone is told when to go {rm}')
     check([x['name'] for x in c['stops']][-1]=='Skyliner to Hollywood Studios' or any(x['name']=='Skyliner to Hollywood Studios' for x in c['stops']),'the way there is on the lock-screen card')
     await pg.click('#hVis .vgo');await pg.wait_for_timeout(900);await pg.clock.set_system_time(datetime.datetime.fromisoformat('2026-12-28T14:52:00-05:00'));await ev("__map.checkNudges()");await pg.wait_for_timeout(300)
     t=await pg.inner_text('#toast');check('Time to go to Hollywood Studios' in t and '3:00 PM' in t,f'{w} time to go shows on the map ({t!r})');await shot(pg,f'go_{w}')
@@ -78,7 +84,7 @@ async def day(b,vp,scheme):   # the visit day: time to go, on the way, the next 
     check(await ev("document.getElementById('recap').hidden"),'no end-of-day recap yet');await shot(pg,f'way_{w}')
     await pg.click('#toastU');await ready(pg,HS,2500);check(await ev("location.hash")=='#map','Open map shows the next park')
     a=await ev("[__map.hopIn().arrive,__map.STEPS[0].time,__map.STEPS[0].title,__map.PLANINFO.start]");check(a[1]=='3:35 PM' and 'Skyliner' in a[2],f'{w} the next park starts when you get there {a}');await shot(pg,f'next_{w}')
-    await pg.wait_for_timeout(2500);c=await ev("__pa.calls.filter(x=>x.park).pop()");check(c and c['park']==HS,'the phone now watches the next park')
+    c=await watched(pg,HS);check(c and c['park']==HS,'the phone now watches the next park')
     await pg.clock.set_system_time(datetime.datetime.fromisoformat('2026-12-28T16:30:00-05:00'));await pg.goto('about:blank');await pg.goto(BASE+EP+'.html');await ready(pg,HS,1200);check(True,'opening the app later goes to the next park')
     check(not pg.errs,f'{w} no script errors {pg.errs[:3]}');await pg.context.close()
 async def universal(b,vp,scheme):

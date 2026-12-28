@@ -64,6 +64,20 @@ async def main():
             check(not await pg.evaluate("__map.fitPrompt()"),f'[{mode}] and it doesn\'t ask again')
             check(not errs,f'[{mode}] no page errors {errs[:2]}')
             await ctx.close()
+        # the question comes by itself when the map opens, but never over a card you opened meanwhile (it closed the card, 2026-12-28)
+        ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=1,timezone_id='America/New_York')
+        pg=await ctx.new_page();await pg.clock.install(time=datetime.datetime.fromisoformat('2026-12-17T15:16:00-05:00'))
+        await pg.add_init_script(INIT+"localStorage.setItem('epicMode','express')");await pg.route('**/*',r)
+        for name,opened,opn,cls in (('stop card',"document.getElementById('info').classList.contains('open')","document.getElementById('now').click()","document.getElementById('now').click()"),
+                                    ('Find',"document.getElementById('find').style.display==='flex'","document.getElementById('lyFind').click()","document.getElementById('findX').click()")):
+            await pg.goto('about:blank');await pg.goto(URL);await pg.wait_for_timeout(6000)
+            await pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('parkFit:')).forEach(k=>localStorage.removeItem(k))")
+            await pg.evaluate("()=>{HOME.toMap();"+opn+"}")   # open it before the question has had time to come
+            await pg.wait_for_timeout(6000)
+            check(await pg.evaluate(opened) and not await pg.evaluate("__map.fitOpen"),f'{name}: stays open, the question waits')
+            await pg.evaluate("()=>{"+cls+"}");await pg.wait_for_timeout(2500)
+            check(await pg.evaluate("__map.fitOpen"),f'{name}: the question comes once it is closed')
+        await ctx.close()
         # a future day still starts at the planned arrival, before opening
         ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=1,timezone_id='America/New_York')
         pg=await ctx.new_page();await pg.clock.install(time=datetime.datetime.fromisoformat('2026-12-16T15:16:00-05:00'))
