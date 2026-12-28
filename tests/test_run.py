@@ -40,6 +40,10 @@ class Compare(unittest.TestCase):
         self.only3d(comp(page(edit=lambda s:s.replace('function roofs(m){','function gable(z){return z}\nfunction roofs(m){\n  gable(1);'))))
     def test_new_helper_used_by_the_plan_is_app(self):
         self.app(comp(page(edit=lambda s:s.replace('function roofs(m){','function gable(z){return z}\nfunction roofs(m){\n  gable(1);').replace('  DONE[1]=2;','  DONE[1]=gable(2);'))))
+    def test_later_change_to_that_helper_is_3d(self):
+        e=lambda body:lambda s:s.replace('function roofs(m){','function gable(z){return '+body+'}\nfunction roofs(m){\n  gable(1);')
+        self.only3d(comp(page(edit=e('z*2')),old=page(edit=e('z'))));self.app(comp(page(edit=e('DONE[z]')),old=page(edit=e('z'))))
+    def test_code_that_nothing_uses_is_app(self): self.app(comp(page(edit=lambda s:s.replace('const LEVEL=2;','const LEVEL=2;\nconst idle=3;'))))
     def test_new_code_without_a_name_is_app(self): self.app(comp(page(edit=lambda s:s.replace('const LEVEL=2;','const LEVEL=2;\nplan();'))))
     def test_other_function_is_app(self): self.app(comp(page(edit=lambda s:s.replace('a+LEVEL','a-LEVEL'))))
     def test_constant_is_app(self): self.app(comp(page(edit=lambda s:s.replace('LEVEL=2','LEVEL=3'))))
@@ -53,6 +57,21 @@ class Compare(unittest.TestCase):
     def test_module_the_plan_uses_too_is_app(self):
         use=lambda s:s.replace('a+LEVEL','a+PARKTRACK.layout');t=TRACK.replace('layout:1','layout:2')
         self.app(comp(page(track=t,edit=use),old=page(edit=use),nt={'track.js':t}))
+    def test_new_module_for_the_drawing_is_3d(self):
+        m='const PARKGROUNDS=(()=>{\n  return {lawn};\n})();\nif(typeof module)module.exports=PARKGROUNDS;\n'
+        self.only3d(comp(page(track=TRACK+'\n'+m,edit=lambda s:s.replace('S.step;return m}','PARKGROUNDS.lawn;return m}')),nt={'track.js':TRACK,'grounds.js':m}))
+    def shared(self,part,new):
+        M='const PARKMOVERS = (() => {\n  function between(a) {\n    return at(a)+1;\n  }\n  const at = a => a*2;\n  function cars(p) {\n    return p;\n  }\n  return { between, cars };\n})();\n'
+        W=M.replace(part,new);self.assertNotEqual(M,W);use=lambda s:s.replace('a+LEVEL','PARKMOVERS.between(a)').replace('S.step;','PARKMOVERS.cars(1);')
+        return comp(page(track=W,edit=use),old=page(track=M,edit=use),ot={'movers.js':M},nt={'movers.js':W})
+    def test_part_of_a_shared_module_the_routes_use(self): self.app(self.shared('at(a)+1','at(a)+2'))
+    def test_part_that_part_uses(self): self.app(self.shared('a*2','a*3'))
+    def test_part_only_the_drawing_uses(self): self.only3d(self.shared('return p;','return p+1;'))
+    def test_name_handed_out_by_a_shared_module(self): self.only3d(self.shared('between, cars }','between, at, cars }'))
+    def test_new_pack_part_only_the_drawing_reads_is_3d(self):
+        self.only3d(comp(page({**PACK,'grounds':{'lawn':1}},edit=lambda s:s.replace('S.step;return m}','PACK.grounds;return m}'))))
+    def test_new_pack_part_the_app_reads_is_app(self):
+        self.app(comp(page({**PACK,'grounds':{'lawn':1}},edit=lambda s:s.replace('a+LEVEL','a+LEVEL+PACK.grounds'))))
     def test_page_without_a_pack_is_app(self): self.app(comp(page(edit=lambda s:s.replace('const PACK=','const PCK='))))
     def test_pack_that_shares_its_line_is_app(self): self.app(comp(page(edit=lambda s:s.replace('};\nlet DONE','};const X={};\nlet DONE'))))
 

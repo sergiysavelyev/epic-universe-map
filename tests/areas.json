@@ -1,5 +1,5 @@
 {
- "_about": "What each test looks at; read by tests/run.py (see its first lines). browser: the pages a test opens, and \"3d\": true when what it checks can change with the 3D model or the drawing code; python3 tests/run.py --check-3d proves the rest. drawing: how the pieces of src/template3d.html start that only draw the 3D map (each begins at the left edge). drawingModules: files in src/core that only the drawing uses. notTests: scripts without checks of their own, and one that is a quick check.",
+ "_about": "What each test looks at; read by tests/run.py (see its first lines). browser: the pages a test opens, and \"3d\": true when what it checks can change with the 3D model or the drawing code; python3 tests/run.py --check-3d proves the rest. drawing: how the pieces of src/template3d.html start that only draw the 3D map (each begins at the left edge). notTests: scripts without checks of their own, and one that is a quick check.",
  "browser": {
   "abouthome.py": { "pages": ["index.html"] },
   "addstop.py": { "pages": ["index.html"] },
@@ -92,10 +92,6 @@
   "visitsonly.py": { "pages": ["animal-kingdom.html", "hollywood-studios.html", "index.html"] },
   "weather.py": { "pages": ["index.html"] }
  },
- "drawingModules": [
-  "fronts.js",
-  "track.js"
- ],
  "notTests": [
   "reg3d.py",
   "shotphone.py",

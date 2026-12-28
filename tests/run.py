@@ -82,44 +82,74 @@ def pack_of(page):
     m=re.search(r'^const PACK=(\{.*\});?$',page,re.M)
     try: return json.loads(m.group(1)),page.replace(m.group(0),'',1)
     except (AttributeError,ValueError): return None,page   # not where it is expected
+def app_uses(module,members,old,new):
+    """What changed in a module of src/core that reaches one of the members the app uses (None: it uses the module as a whole)."""
+    if members is None: return ['']
+    O,N=[pieces(re.sub(r'^  ','',t,flags=re.M),()) for t in (old,new)];changed=[k for k in {**O,**N} if O.get(k)!=N.get(k)]
+    lists=[k for k in {**O,**N} if k.startswith('return {')];simple=lambda k:re.fullmatch(r'return \{[\w$,\s]*\};?\s*',(N if k in N else O)[k])
+    if not lists or not all(simple(k) for k in lists): return ['']   # its members have other names inside, or it isn't built like the rest
+    hit=[]
+    for P in (O,N):
+        names={k:declared(v) for k,v in P.items()};todo=set(members);seen=set()
+        while todo:
+            w=todo.pop();seen.add(w)
+            for k in P:
+                if w in names[k] and k!='const '+module: todo|=set(WORD.findall(P[k]))-seen
+        hit+=[k for k in changed if k in P and k not in lists and (not names[k] or names[k]&seen)]
+    return hit
 def compare(old,new,drawing,old_mods,new_mods):
     """{'app': reasons, '3d': reasons} for one built page. drawing: how the drawing pieces start (areas.json);
-    old_mods, new_mods: {file name: text} of the modules in src/core that only draw."""
+    old_mods, new_mods: {file name: text} of the modules in src/core."""
     res={'app':[],'3d':[]}
     if old==new: return res
     (op,o),(np,n)=pack_of(old),pack_of(new)
     if op is None or np is None: return {'app':['no park pack found in the page'],'3d':[]}
-    (oa,od),(na,nd)=split_pack(op),split_pack(np)
-    res['app']+=['pack: '+k for k in sorted({*oa,*na}) if oa.get(k)!=na.get(k)]
-    res['3d']+=['pack: '+k for k in sorted({*od,*nd}) if od.get(k)!=nd.get(k)]
-    mods=[]
-    for f in sorted({*old_mods,*new_mods}):
-        a,b=old_mods.get(f,''),new_mods.get(f,'');o=o.replace(a,'',1) if a else o;n=n.replace(b,'',1) if b else n
-        if a!=b: mods.append((f,(re.search(r'^const (\w+)',b or a,re.M) or [None,None])[1]))
+    mods={}   # {global name: [file, old text, new text]}; one that isn't in the page as it is in src stays part of the page
+    for i,(M,page) in enumerate(((old_mods,o),(new_mods,n))):
+        for f,t in M.items():
+            g=re.search(r'^const (\w+)\s*=',t,re.M)
+            if t and g and t in page: page=page.replace(t,'',1);mods.setdefault(g.group(1),[f,'',''])[i+1]=t
+        if i: n=page
+        else: o=page
     O,N=pieces(o,drawing),pieces(n,drawing);isd=lambda k:k.rstrip("'") in drawing
-    appO=set().union(*[declared(v) for k,v in O.items() if not isd(k)]);words=lambda P:set().union(*[set(WORD.findall(v)) for k,v in P.items() if not isd(k)])
+    words=lambda T:set().union(*[set(WORD.findall(v)) for v in T])
     changed=[k for k in {**O,**N} if O.get(k)!=N.get(k)]
-    # new code used by nothing but the drawing is drawing too
-    fresh=[k for k in changed if k not in O and not isd(k) and declared(N[k])];draws={k for k in N if isd(k)}|set(fresh)
+    # code that nothing but the drawing uses is drawing too, listed or not
+    listed={k for k in {**O,**N} if isd(k)};own={k:declared(O.get(k,''))|declared(N.get(k,'')) for k in changed if k not in listed};draws=listed|{k for k in own if own[k]}
     while True:
-        rest=set().union(*[set(WORD.findall(v)) for k,v in N.items() if k not in draws]);out=[k for k in fresh if k in draws and declared(N[k])&rest]
+        rest=words(v for P in (O,N) for k,v in P.items() if k not in draws)|words(m[1]+m[2] for m in mods.values())
+        out={k for k in draws-listed if own[k]&rest or not own[k]&words(P.get(j,'') for P in (O,N) for j in draws if j!=k)}
         if not out: break
-        draws-=set(out)
-    names=appO|set().union(*[declared(v) for k,v in N.items() if k not in draws])
+        draws-=out
+    app='\n'.join(v for P in (O,N) for k,v in P.items() if k not in draws)
+    # modules nothing but the drawing uses are drawing; one the app uses in part counts for the members it uses
+    used={g for g in mods if re.search(r'\b'+g+r'\b',app)};more=True
+    while more:
+        more={g for g in mods if g not in used and any(re.search(r'\b'+g+r'\b',m[1]+m[2]) for u,m in mods.items() if u in used)};used|=more
+    for g,(f,a,b) in mods.items():
+        if a==b: continue
+        if g not in used: res['3d'].append('src/core/'+f);continue
+        t=app+'\n'.join(m[1]+m[2] for u,m in mods.items() if u in used and u!=g)
+        members=None if re.search(r'\b'+g+r'\b(?!\.\w)',t) else set(re.findall(r'\b'+g+r'\.(\w+)',t))
+        hit=app_uses(g,members,a,b);res['app' if hit else '3d'].append('src/core/'+f+(': '+hit[0].strip()[:50] if hit and hit[0] else ''))
+    appwords=words([app])|words(m[1]+m[2] for g,m in mods.items() if g in used)
+    drawn=words(v for P in (O,N) for k,v in P.items() if k in draws);(oa,od),(na,nd)=split_pack(op),split_pack(np)
+    for k in sorted({*oa,*na}):
+        # movers here: the lines the router uses. A part nothing but the drawing reads is drawing (a new one, say)
+        if oa.get(k)!=na.get(k): res['3d' if k!='movers' and k in drawn and k not in appwords else 'app'].append('pack: '+k)
+    res['3d']+=['pack: '+k for k in sorted({*od,*nd}) if od.get(k)!=nd.get(k)]
+    names=set().union(*[declared(v) for P in (O,N) for k,v in P.items() if k not in draws])|used
     before=set().union(*[reach(v,names) for k,v in O.items() if isd(k)])
-    for f,g in mods:
-        used=not g or g in set().union(*[set(WORD.findall(v)) for k,v in N.items() if k not in draws])
-        res['app' if used else '3d'].append('src/core/'+f+(' (used outside the drawing too)' if used else ''))
     for k in changed:
         t=k.strip()[:60]
         if k==HOOK:
             a,b=[[x.strip() for x in P.get(k,'').split(',')] for P in (O,N)];d=[x for x in a+b if a.count(x)!=b.count(x)]
             res['3d' if d and all(re.fullmatch(r'(?:window\.__map=\{)?[\w$]+',x) for x in d) else 'app'].append('names shown to tests');continue
-        if isd(k) and k in N or k in draws:
+        if k in draws and k in N:
             more=reach(N[k],names)-before
             if more: res['app'].append(t+' now reaches '+', '.join(sorted(more)[:4]))
             else: res['3d'].append(t)
-        elif isd(k): res['3d'].append(t+' (gone)')
+        elif k in draws: res['3d'].append(t+' (gone)')
         else: res['app'].append(t or 'start of the page')
     return res
 
@@ -161,7 +191,8 @@ def now(path):
 def model_of(page): m=re.search(r"GLTFLoader\(\)\.load\('([^']+)'",page);return m and m.group(1)
 def changes(since,areas):
     files=sorted({*git('diff','--name-only','--no-renames',since).split('\n'),*git('ls-files','-o','--exclude-standard').split('\n')}-{''})
-    old,new=[{f:g('src/core/'+f) for f in areas['drawingModules']} for g in (lambda p:at(since,p),now)];pages={};models=[]
+    old={os.path.basename(f):at(since,f) for f in git('ls-tree','--name-only',since,'src/core/').split()};pages={};models=[]
+    new={os.path.basename(f):open(f,encoding='utf-8').read() for f in glob.glob(os.path.join(ROOT,'src/core/*.js'))}
     for f in files:
         if '/' not in f and f.endswith('.html') and f!='lite.html': pages[f]=compare(at(since,f),now(f),areas['drawing'],old,new) if at(since,f) and now(f) else {'app':['new or removed page'],'3d':[]}
     for f in sorted(glob.glob(os.path.join(ROOT,'*.html'))):
@@ -263,7 +294,7 @@ def main():
         return
     apart=side_by_side();jobs=a.jobs if apart else 1;bad={};b=time.time()
     def check(c):
-        r=subprocess.run(c,cwd=HERE if c[-1]=='markersize.py' else ROOT,capture_output=True,text=True);return ' '.join(os.path.relpath(x,ROOT) if x.startswith(ROOT) else x for x in c[1:3]),verdict(r.returncode,r.stdout+r.stderr)
+        r=subprocess.run(c,cwd=HERE if c[-1]=='markersize.py' else ROOT,capture_output=True,text=True);return 'unit tests of src/core' if c[0]=='node' else ' '.join(c[1:]),verdict(r.returncode,r.stdout+r.stderr)
     def report(t,v,sec=''):
         print(('ok    ' if not v else 'FAIL  ')+t+(f'  {sec} s' if sec!='' else ''),flush=True)
         for l in v[:12]: print('        '+l,flush=True)
