@@ -3,6 +3,8 @@
 #   (0.9 m to either side, 1.6 m up); going into a building is fine, brushing its roof isn't;
 # - a roof that the pack puts over a ride (`canopy.over`) is above its track everywhere;
 # - a spinning ride stands in the middle of the round outline it is mapped with;
+# - a moving vehicle on a track (train, monorail, truck) has room along its whole line: no wall, roof or canopy cuts into it, so a station has
+#   openings where its trains go through and a closed building a tunnel mouth (model.json mouths) (Magic Kingdom's monorail station was a closed box, December 2026);
 # - a stop (where the walk ends and the pin stands) isn't inside a building.
 # Usage: python3 tests/rides3d.py [parks/<park-id> ...]   (needs node, numpy and shapely; run from the repo root, after ./build.sh model)
 import glob, json, math, os, subprocess, sys
@@ -12,6 +14,33 @@ from shapely.strtree import STRtree
 sys.path[:0] = ['src', 'tests']; from load import load, source; from clean3d import mesh
 JS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,4,track);
 return (T.showing(l,track.inside)||[[{d:0},{d:l.L}]]).map(r=>{const a=r[0].d,b=r[r.length-1].d,n=Math.round(b-a);return [...Array(n+1).keys()].map(k=>T.pointAt(l,a+(b-a)*k/n)).map(p=>[p.x,p.y,p.z,...p.side,...p.up])})})))"""
+
+MJS = """const M=require('./src/core/movers.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(m=>{const p=M.path(m.line,m.loop);
+return [...Array(Math.floor(p.L/1.5)).keys()].map(i=>{const v=M.at(p,i*1.5);return [...v,M.height(m,...v)]})})))"""
+
+def room(park, J, X0, Y0):
+    """Vehicles that touch a building or canopy somewhere on their way: {(vehicle, node name): [points]}"""
+    q = J('movers.json') if os.path.exists(os.path.join(park, 'movers.json')) else {}; mv = [m for m in q.get('movers', []) if not m.get('bob') and m.get('pair', 0) <= 1]; out = {}   # boats (bob) keep to a wide channel, cabins (pair) hang on a rope with towers
+    if not mv: return out
+    pid = os.path.basename(os.path.normpath(park)); T, _, O, N, _, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json'); own = {n['name']: n['extras'].get('nm') for n in nodes if n.get('extras', {}).get('bid') is not None}; mouth = {n['name']: np.array(n['extras']['mouth']).reshape(-1, 2) for n in nodes if n.get('extras', {}).get('mouth')}
+    keep = np.array([names[o][0] in own or names[o][0].startswith('R_canopy') for o in O]); T, N, O = T[keep], N[keep], O[keep]; lo, hi = T.min(1), T.max(1); tree = STRtree(shapely.box(lo[:, 0], lo[:, 2], hi[:, 0], hi[:, 2]))
+    outl = [Polygon(b['ring'], b.get('holes', [])).buffer(0) for b in J('footprints.json')['buildings']]
+    lines = json.loads(subprocess.run(['node', '-e', MJS], input=json.dumps(mv), capture_output=True, text=True, check=True).stdout); seen = set()
+    for m, L in zip(mv, lines):
+        if (key := str(m['line'])) in seen: continue
+        seen.add(key); bx = [b for n, _ in m['cars'] for b in q['shapes'][n] if b[0] == 'box']; k = m.get('scale', 1); half = max([abs(b[1]) + b[4] / 2 for b in bx] or [.8]) * k * .75; top = max([b[3] + b[6] for b in bx] or [1.8]) * k; fd = m.get('fade')
+        P = np.array(L); G = [g for g in outl if g.distance(shapely.linestrings(P[:, :2])) < 2.5]; deep = [np.array([g.boundary.distance(q) if g.contains(q) else 0 for q in map(Point, P[:, :2])]) for g in G]; at = lambda p, s, u, n: np.array([p[0] - X0 + n[0] * s, p[2] + u, p[1] - Y0 + n[1] * s])
+        for i, (p, r) in enumerate(zip(P, np.roll(P, -1, 0))):
+            d = r[:2] - p[:2]; w = np.hypot(*d)
+            if not .1 < w < 3 or fd and np.hypot(p[0] - fd[0], p[1] - fd[1]) < (fd[2] if len(fd) > 2 else 5) + 12: continue
+            n = np.array([-d[1], d[0]]) / w; low = max(.4, top * .25)
+            for a, b in ((at(p, -half, low, n), at(p, half, low, n)), (at(p, -half, top * .8, n), at(p, half, top * .8, n)), (at(p, 0, low, n), at(p, 0, top * .85, n)), (at(p, 0, top * .5, n), at(r, 0, top * .5, n)), (at(p, -half, top * .5, n), at(r, -half, top * .5, n)), (at(p, half, top * .5, n), at(r, half, top * .5, n))):
+                if G and all(e[max(0, i - 8):i + 9].max() < 1 for g, e in zip(G, deep) if g.distance(Point(p[:2])) < 2.5): continue   # only brushes past a corner: both are mapped to about a metre
+                for b_ in {names[O[c]][0] for c in cuts(T, N, tree, a, b)}:
+                    if b_ in mouth and np.hypot(*(mouth[b_] - p[:2]).T).min() < 9: continue   # a tunnel mouth
+                    if b_ in mouth and b_ in {names[O[c]][0] for c in cuts(T, N, tree, at(p, 0, low, n), at(p, .05, top + 90, n))}: continue   # inside, under its roof
+                    out.setdefault((m['id'], b_, own.get(b_) or ''), []).append(tuple(round(float(v), 1) for v in p))
+    return out
 
 def cuts(T, N, tree, a, b):   # triangles that the short line a-b (model frame) goes through
     c = tree.query(shapely.linestrings([[a[0], a[2]], [b[0], b[2]]])); d = b - a; V = T[c, 0]; e1, e2 = T[c, 1] - V, T[c, 2] - V; P = np.cross(d, e2); det = (e1 * P).sum(1); ok = np.abs(det) > 1e-9
@@ -44,6 +73,7 @@ def check(park):
                         m = M(p, 0, .3); c = cuts(T, N, tree, m, m + np.array([0, 60, 0]))
                         if not len(c): bad.setdefault('over', []).append((round(p[0]), round(p[1]), round(float(p[2]), 1)))
             fails += [f'{ride}: {len(v)} m of track run into {k}, for example at x, y, height {v[len(v) // 2]}' if k != 'over' else f'{ride}: {len(v)} m of track on top of the roof that belongs over it, for example at {v[len(v) // 2]}' for k, v in bad.items() if len(v) > 1]
+    fails += [f'{v}: no room for it in {b} {nm}, for example at x, y, height {q[len(q) // 2]} ({len(q)} spots)' for (v, b, nm), q in room(park, J, X0, Y0).items()]
     outl = [g for _, g in B] + [Polygon(f['p']).buffer(0) for f in F if f['k'] in 'RW' and len(f['p']) > 3]
     for s in J('props.json').get('spinRides', []) if J('props.json') else []:
         for x, y, *_ in s['spots']:

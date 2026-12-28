@@ -12,6 +12,7 @@ about any one park. It writes, all in map metres (x east, y south, the pack's ge
   parking.json     parking detail (lanes, kerbs, lamps, bus bays, walks to the gate)
   footprints.json  exact building outlines for the 3D model
   doors.json       mapped entrances
+  grounds.json     (osm.json grounds) lawns, woods, parking, roads and walks round the hotels, drawn by the app and never routed
   osm-out.json     the park boundary and every named place found, for checks and for writing the pack
 Everything is a surveyed OpenStreetMap feature. Two widths are assumed because OSM has only a centre line: footbridges
 (osm.json bridgeWidth) and raft channels (channelWidth). © OpenStreetMap contributors, ODbL.
@@ -92,6 +93,9 @@ FARM = NEARBY = CLIP.buffer(CFG.get('nature', 0))
 SCENE = unary_union([box(*b) for b in CFG.get('scenery', [])] or [Polygon()]); FARM = unary_union([FARM, SCENE])
 # osm.json coarse: areas beside the park (a hotel's grounds) whose planting under 250 square metres is left out and the rest drawn with fewer corners
 COARSE = unary_union([box(*b) for b in CFG.get('coarse', [])] or [Polygon()])
+# osm.json grounds: {"boxes": [...]}, the surroundings the app draws from grounds.json as plain ground: planting, pools, squares, parking lots,
+# roads and walks as mapped, so that a hotel outside the park stands on its own streets. Nothing there is routed or named.
+GROUNDS = unary_union([box(*b) for b in CFG.get('grounds', {}).get('boxes', [])] or [Polygon()]); GREEN = []
 RN = CFG.get('rename', {})
 def name(t, o=''):
     if o in RN: return RN[o]
@@ -125,6 +129,7 @@ def fill(k, n, g, small=6, simp=0.35, ly=''):
     for p in polys(g):
         if p.area < small: continue
         far = not SCENE.is_empty and not NEARBY.intersects(p)
+        if far and k == 'G' and GROUNDS.intersects(p): GREEN.append((n, p)); continue
         half = not far and k == 'G' and not COARSE.is_empty and COARSE.contains(p.representative_point())
         if (far and p.area < CFG.get('sceneryGreen', 500)) or (half and p.area < 250): continue
         s = p.simplify(1.6 if far else 1.2 if half else simp); s = s if s.geom_type == 'Polygon' and not s.is_empty else p
@@ -364,6 +369,39 @@ if PK.get('walk'):   # walkCut: [from, to], the part of that line between the sp
     wk = [q for w in PK['walk'] for q in (line(w.strip('-'))[::-1] if w.startswith('-') else line(w))]
     if PK.get('walkCut'): L_ = LineString(wk); wk = list(substring(L_, *(L_.project(Point(q)) for q in PK['walkCut'])).coords)
     PTXT.append('WK|' + ' '.join('%d,%d' % v for v in ints(wk, False)))
+
+# ---------- the ground round the hotels (osm.json grounds), as short strings of decimetre steps
+if not GROUNDS.is_empty:
+    def steps(p):
+        q = [(round(a * 10), round(b * 10)) for a, b in p]; return ' '.join('%d,%d' % (v if i == 0 else (v[0] - q[i - 1][0], v[1] - q[i - 1][1])) for i, v in enumerate(q) if i == 0 or v != q[i - 1])
+    def areas(g, small, simp):   # one outline each, holes joined on by a slit
+        return [steps(keyhole(s)) for p in polys(g) if p.area >= small for s in polys(p.simplify(simp)) if s.area >= small]
+    tone = lambda t: 'sand' if t == 'sand' else 'wood' if t in ('wood', 'marsh') else 'lawn'
+    lot, square, pool, huts, sheds = [], [], [], [], []
+    for o, t, g in AREA:
+        if not g.intersects(GROUNDS): continue
+        if t.get('building') not in (None, 'no'):   # cabins and small hotel buildings that are too small for the model
+            if 25 < g.area < CFG.get('sceneryKeep', 60) and not CLIP.contains(g.representative_point()) and 'w' + o.split('/')[-1] not in SKIP: (sheds if t['building'] == 'roof' else huts).append(max(polys(g), key=lambda p: p.area).simplify(.3))
+            continue
+        if t.get('amenity') == 'parking' and t.get('parking') in (None, 'surface') and name(t, o) not in LOTN: lot.append(g)
+        elif t.get('leisure') in ('pitch',): lot.append(g)
+        elif (walk(t) or t.get('highway') == 'service') and (t.get('area') == 'yes' or o.startswith('relation/')): square.append(g)
+        elif t.get('leisure') == 'swimming_pool': pool.append(g)
+    cut = lambda l: unary_union(l).intersection(GROUNDS) if l else Polygon()
+    pool = cut(pool).difference(CLIP); square = cut(square).difference(unary_union([CLIP, pool])); lot = cut(lot).difference(unary_union([CLIP, square])); hard = unary_union([WATER, pool, square, lot]); seen = Polygon(); green = {}
+    for k in ('sand', 'lawn', 'wood'):
+        g = cut([p for n, p in GREEN if tone(n) == k]).difference(unary_union([hard, seen])); seen = unary_union([seen, g]); green[k] = areas(g, 60, 1.0)
+    drawn = {r['osm'] for r in pj['roads']} | {w['osm'] for w in pj['walks']}; WIDE = {'motorway': 8, 'trunk': 8, 'primary': 8, 'secondary': 8, 'tertiary': 7.5, 'unclassified': 7, 'residential': 7, 'busway': 7, 'service': 6}
+    wide = lambda t: 5.6 if t.get('service') == 'parking_aisle' else 4.5 if t.get('service') == 'driveway' else float(t['lanes']) * 3.6 if t.get('lanes', '').isdigit() else WIDE.get(t['highway'].replace('_link', ''), 0)
+    roads, paths = [], []
+    for i, (nd, t) in WAY.items():
+        if 'highway' not in t or 'way/' + i in drawn or 'w' + i in SKIP or len(line(i)) < 2 or t.get('tunnel') not in (None, 'no') or t.get('indoor') == 'yes' or t.get('area') == 'yes': continue
+        L = LineString(line(i)).intersection(GROUNDS)
+        if t['highway'] in WIDE or t['highway'].endswith('_link'): L = L.difference(INSIDE.buffer(2)); roads += [[wide(t), steps(q.simplify(.3).coords)] for q in lines(L) if q.length > 3]; continue
+        if t['highway'] not in ('footway', 'pedestrian', 'path', 'steps', 'living_street', 'cycleway') or i in KEEP or not walk(t) or any(PATHS[j][0] == i for g in groups if g is groups[0] or ISL & {PATHS[k][0] for k in g} for j in g): continue
+        paths += [[4 if t['highway'] in ('pedestrian', 'living_street') else 2.4, steps(q.simplify(.25).coords)] for q in lines(L.difference(INSIDE.buffer(2) if t.get('footway') in ('sidewalk', 'crossing') else CLIP)) if q.length > 2]
+    gj = {'_about': 'The ground round the hotels, from OpenStreetMap (© OpenStreetMap contributors, ODbL), made by tools/osm-extract/extract.py. Drawn by the app, never routed. Each line is a first point and steps, in decimetres; roads and walks start with their width in metres (an estimate where no lane count is mapped).', **green, 'pool': areas(pool, 8, .3), 'lot': areas(lot, 40, .5), 'square': areas(square, 8, .4), 'roads': roads, 'walks': paths, 'huts': [steps(p.exterior.coords[:-1]) for p in huts], 'sheds': [steps(p.exterior.coords[:-1]) for p in sheds], 'styles': CFG['grounds'].get('styles', [])}
+    json.dump(gj, open(os.path.join(PARK, 'grounds.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('grounds', {k: len(v) for k, v in gj.items() if k[0] != '_'}, os.path.getsize(os.path.join(PARK, 'grounds.json')))
 
 def dump(fn, o, **k): json.dump(o, open(os.path.join(PARK, fn), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'), **k)
 def text(fn, l): open(os.path.join(PARK, fn), 'w', encoding='utf-8').write('\n'.join(l))

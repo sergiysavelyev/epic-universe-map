@@ -4647,9 +4647,89 @@ const PARKMOVERS = (() => {
     }
     return out;
   }
-  return { path, at, nearest, between, plan, front, cars };
+  return { path, at, nearest, between, plan, front, height, cars };
 })();
 if (typeof module !== 'undefined' && module.exports) module.exports = PARKMOVERS;
+
+/* The ground round a park's hotels (pack grounds.json, made by tools/osm-extract/extract.py): planting, parking lots, squares, pools, roads, walks and
+ * small buildings that the 3D model leaves out. Pure geometry in map metres, no UI and no three.js: the page turns it into meshes.
+ * A line is a string "x,y dx,dy dx,dy ..." in decimetres. */
+const PARKGROUNDS = (() => {
+  function line(s) {
+    const p = s.split(' ').map(v => v.split(',').map(Number));
+    for (let i = 1; i < p.length; i++) { p[i][0] += p[i - 1][0]; p[i][1] += p[i - 1][1]; }
+    return p.map(v => [v[0] / 10, v[1] / 10]);
+  }
+  // One flat strip per line, all in one list of triangles: rows = [[width, line], ...]. Corners are mitred, a sharp bend is cut at twice the width.
+  function strips(rows, more) {
+    const pos = [], idx = [];
+    for (const [w, s] of rows) {
+      const p = typeof s === 'string' ? line(s) : s, h = (w + (more || 0)) / 2, n = p.length, o = pos.length / 2;
+      if (n < 2) continue;
+      const dir = i => { const a = p[i], b = p[i + 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+      for (let i = 0; i < n; i++) {
+        const a = dir(Math.max(0, i - 1)), b = dir(Math.min(n - 2, i)); let x = -(a[1] + b[1]), y = a[0] + b[0]; const l = Math.hypot(x, y);
+        if (l < 0.05) { x = -b[1]; y = b[0]; } else { x /= l; y /= l; }
+        const k = h / Math.max(0.5, x * -b[1] + y * b[0]);
+        pos.push(p[i][0] + x * k, p[i][1] + y * k, p[i][0] - x * k, p[i][1] - y * k);
+        if (i) { const q = o + i * 2; idx.push(q - 2, q - 1, q, q - 1, q + 1, q); }
+      }
+    }
+    return { pos, idx };
+  }
+  function rim(p) {   // convex outline, same direction as a ring of positive area
+    const q = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = l => {
+      const h = [];
+      for (const v of l) {
+        while (h.length > 1 && (h[h.length - 1][0] - h[h.length - 2][0]) * (v[1] - h[h.length - 2][1]) - (h[h.length - 1][1] - h[h.length - 2][1]) * (v[0] - h[h.length - 2][0]) <= 0) h.pop();
+        h.push(v);
+      }
+      return h.slice(0, -1);
+    };
+    return [...half(q), ...half(q.reverse())];
+  }
+  /* Small buildings: a plain wall round the outline and a roof that rises to its middle. Returns triangles as x, height, y with a colour number
+   * per corner (0 wall, 1 roof, 2 shaded roof). open = a roof on posts (its walls are left out and posts stand on the corners).
+   * fill(points) cuts an outline into triangles: long or bent outlines, such as a covered walk, get a flat roof with it. */
+  function huts(list, wall, rise, open, fill) {
+    const pos = [], col = [];
+    const tri = (a, b, c, k) => { pos.push(...a, ...b, ...c); col.push(k, k, k); };
+    for (const s of list) {
+      let p = line(s), A = 0, cx = 0, cy = 0; const n = p.length;
+      if (n < 3) continue;
+      for (let i = 0; i < n; i++) { const a = p[i], b = p[(i + 1) % n], c = a[0] * b[1] - b[0] * a[1]; A += c / 2; cx += (a[0] + b[0]) * c; cy += (a[1] + b[1]) * c; }
+      if (Math.abs(A) < 1) continue;
+      cx /= 6 * A; cy /= 6 * A; if (A < 0) p = p.reverse();
+      let near = Infinity, far = 0, bent = false, roof = p;
+      const hull = rim(p); let H = 0;
+      hull.forEach((a, i) => { const b = hull[(i + 1) % hull.length]; H += (a[0] * b[1] - b[0] * a[1]) / 2; });
+      if (H < Math.abs(A) * 1.35) roof = hull;   // small notches in the walls stay under one simple roof
+      for (let i = 0; i < roof.length; i++) {
+        const a = roof[i], b = roof[(i + 1) % roof.length], c = (a[0] - cx) * (b[1] - cy) - (b[0] - cx) * (a[1] - cy), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        if (c < 0) bent = true;
+        near = Math.min(near, Math.abs(c) / l); far = Math.max(far, Math.hypot(a[0] - cx, a[1] - cy));
+      }
+      const level = !!fill && (bent || far > 5 * near);
+      const top = wall + Math.min(rise, Math.sqrt(Math.abs(A)) * 0.28), e = 1 + 1.2 / Math.sqrt(Math.abs(A)), out = q => [cx + (q[0] - cx) * e, wall, cy + (q[1] - cy) * e];
+      for (let i = 0; i < n; i++) {
+        const a = p[i], b = p[(i + 1) % n];
+        if (!open) { tri([a[0], 0, a[1]], [a[0], wall, a[1]], [b[0], wall, b[1]], 0); tri([a[0], 0, a[1]], [b[0], wall, b[1]], [b[0], 0, b[1]], 0); }
+        else if (Math.hypot(a[0] - b[0], a[1] - b[1]) > 1.5) for (const [x, y] of [[0.12, 0], [0, 0.12]]) { const u = [a[0] - x, 0, a[1] - y], v = [a[0] + x, 0, a[1] + y], u1 = [u[0], wall, u[2]], v1 = [v[0], wall, v[2]]; tri(u, u1, v1, 0); tri(u, v1, v, 0); }
+        if (level) { const h = wall + 0.5; tri([a[0], wall, a[1]], [a[0], h, a[1]], [b[0], h, b[1]], 2); tri([a[0], wall, a[1]], [b[0], h, b[1]], [b[0], wall, b[1]], 2); }
+      }
+      if (!level) roof.forEach((a, i) => { const b = roof[(i + 1) % roof.length]; tri(out(a), [cx, top, cy], out(b), b[0] - a[0] > 0 ? 2 : 1); });
+      if (level) for (const f of fill(p)) {
+        const [a, b, c] = f.map(i => p[i]), up = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0, at = q => [q[0], wall + 0.5, q[1]];
+        tri(at(a), at(up ? b : c), at(up ? c : b), 1);
+      }
+    }
+    return { pos, col };
+  }
+  // The look of a small building: the first of styles = [{ box: [x0, y0, x1, y1], wall, roof, shade }] whose box holds its first corner
+  const styleAt = (styles, s) => { const [x, y] = line(s)[0]; return Math.max(-1, (styles || []).findIndex(q => !q.box || (x >= q.box[0] && x <= q.box[2] && y >= q.box[1] && y <= q.box[3]))); };
+  return { line, strips, huts, styleAt };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = PARKGROUNDS;
 
 // The fronts of big buildings with many equal rooms (hotels): balconies, railings, posts, windows, dormers and gables.
 // The 3D model only says where a front runs and how many storeys and bays it has (extras `front` of a building, written by
@@ -5964,12 +6044,31 @@ function frontMat(k){if(FRONTMATS[k])return FRONTMATS[k];const st=PACK.model.fro
 function roomFronts(o,d){const st=PACK.model.fronts&&PACK.model.fronts[d.k];if(!st)return;const q=PARKFRONTS.build(d,st);if(!q.idx.length)return;const g=new THREE.BufferGeometry();
   g.setAttribute('position',new THREE.Float32BufferAttribute(q.pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(q.nor,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(q.uv,2));g.setIndex(q.idx);
   const m=new THREE.Mesh(g,frontMat(d.k));o.updateMatrix();m.matrix.copy(o.matrix).invert();m.matrix.decompose(m.position,m.quaternion,m.scale);o.add(m)}
+/* the ground round the hotels (pack grounds): lawns in the model's own grass, so seasons and night follow it; one mesh per kind keeps it light.
+   Roads and walks look like those round the parking lots. Colours and heights of the small buildings are illustrative (pack grounds style). */
+function hotelGrounds(root){const G=PACK.grounds;if(!G)return;let grass=null;root.traverse(o=>{if(!grass&&o.isMesh&&(o.name==='G_grass'||o.parent&&o.parent.name==='G_grass'))grass=o});
+  const add=(pos,idx,y,mat,tone)=>{if(!idx.length)return;const n=pos.length/2,p=new Float32Array(n*3),u=new Float32Array(n*2),q=new Float32Array(n*3);for(let i=0;i<n;i++){const x=pos[i*2]-CX,z=pos[i*2+1]-CY;p[i*3]=x;p[i*3+1]=y;p[i*3+2]=z;q[i*3+1]=1;u[i*2]=x/10;u[i*2+1]=1+z/10}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(q,3));g.setAttribute('uv',new THREE.BufferAttribute(u,2));
+    for(let i=0;i<idx.length;i+=3){const [a,b,c]=[idx[i],idx[i+1],idx[i+2]].map(k=>k*2);if((pos[b+1]-pos[a+1])*(pos[c]-pos[a])<(pos[b]-pos[a])*(pos[c+1]-pos[a+1])){const t=idx[i+1];idx[i+1]=idx[i+2];idx[i+2]=t}}g.setIndex(idx);   // every triangle faces up
+    if(mat.vertexColors){const s=grass&&grass.geometry.attributes.color,d=s&&s.normalized?(s.array instanceof Uint8Array?255:65535):1,c=new Float32Array(n*4);for(let i=0;i<n;i++){for(let k=0;k<3;k++)c[i*4+k]=(s?[s.getX(0),s.getY(0),s.getZ(0)][k]/d:1)*(tone?tone[k]:1);c[i*4+3]=1}g.setAttribute('color',new THREE.BufferAttribute(c,4))}
+    const m=new THREE.Mesh(g,mat);m.receiveShadow=true;m.name='grounds';scene.add(m)};
+  const fill=(list,y,mat,tone)=>{const pos=[],idx=[];for(const s of list||[]){const r=PARKGROUNDS.line(s).map(v=>new THREE.Vector2(v[0],-v[1])),o=pos.length/2;for(const v of r)pos.push(v.x,-v.y);for(const f of THREE.ShapeUtils.triangulateShape(r,[])){const [a,b,c]=f,up=(r[b].x-r[a].x)*(r[c].y-r[a].y)-(r[b].y-r[a].y)*(r[c].x-r[a].x)>0;idx.push(o+a,o+(up?b:c),o+(up?c:b))}}add(pos,idx,y,mat,tone)};
+  const flat=(hex,k)=>new THREE.MeshLambertMaterial({color:C(hex),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-k,polygonOffsetUnits:-k}),strip=(rows,more,y,mat)=>{const q=PARKGROUNDS.strips(rows||[],more);add(q.pos,q.idx,y,mat)};
+  const gm=grass?grass.material:new THREE.MeshLambertMaterial({color:C(0x8fae78)});fill(G.lawn,0.03,gm);fill(G.wood,0.03,gm,[0.8,0.88,0.78]);fill(G.sand,0.04,flat(0xe2d3ae,1));fill(G.pool,0.05,WATER);
+  fill(G.lot,0.045,flat(0x7a7e80,1.6));fill(G.square,0.06,flat(0xded5c5,2.2));strip(G.roads,0,0.07,flat(0x8c9092,2.5));strip(G.walks,0.8,0.1,flat(0xb9b2a4,3));strip(G.walks,0,0.12,flat(0xe4ddcf,4));
+  const cut=p=>THREE.ShapeUtils.triangulateShape(p.map(v=>new THREE.Vector2(v[0],v[1])),[]),P=[],K=[];   // small buildings, in the colours the pack gives their part of the map
+  for(const [list,open] of [[G.huts,false],[G.sheds,true]]){const by={};for(const s of list||[]){const i=PARKGROUNDS.styleAt(G.styles,s);(by[i]=by[i]||[]).push(s)}
+    for(const i in by){const st=(G.styles||[])[i]||{},cs=[st.wall||'#d9d2c4',st.roof||'#8f938c',st.shade||st.roof||'#7f837c'].map(h=>C(new THREE.Color(h))),q=PARKGROUNDS.huts(by[i],3.4,3.2,open,cut);q.col.forEach((k,j)=>{P.push(q.pos[j*3]-CX,q.pos[j*3+1],q.pos[j*3+2]-CY);K.push(cs[k].r,cs[k].g,cs[k].b)})}}
+  if(P.length){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(K),3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;m.name='grounds';scene.add(m)}}
 function instance(proto,list,mk){proto.updateMatrixWorld(true);const meshes=[],out=[];proto.traverse(o=>{if(o.isMesh)meshes.push(o)});
   for(const m of meshes){const im=new THREE.InstancedMesh(m.geometry,m.material,list.length);im.castShadow=true;im.receiveShadow=true;const M=new THREE.Matrix4();
     list.forEach((it,i)=>{mk(M,it,i);im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;scene.add(im);out.push(im)}return out}
 new THREE.GLTFLoader().load('universal-studios-florida.json',g=>{const root=g.scene;const aniso=renderer.capabilities.getMaxAnisotropy();const trees={};let lampP=null;
   root.traverse(o=>{if(o.userData.proto&&o.name.startsWith('P_tree'))trees[o.name.slice(7)||'']=o;if(o.name==='P_lamp')lampP=o});
   for(const k in trees)trees[k].parent.remove(trees[k]);if(lampP)lampP.parent.remove(lampP);
+  // meshes of few colours come with their corners sorted by colour and a list of count, red, green, blue (glb2json.py)
+  {const vc={};root.traverse(o=>{const r=o.isMesh&&o.geometry.userData.runs;if(!r)return;if(!o.geometry.attributes.color){const c=new Uint8Array(o.geometry.attributes.position.count*4);let k=0;for(let i=0;i<r.length;i+=4)for(let n=r[i];n>0;n--){c[k++]=r[i+1];c[k++]=r[i+2];c[k++]=r[i+3];c[k++]=255}o.geometry.setAttribute('color',new THREE.BufferAttribute(c,4,true))}
+    if(!o.material.vertexColors){const m=o.material;o.material=vc[m.uuid]||(vc[m.uuid]=m.clone());o.material.vertexColors=true}})}
   // flat ground layers come without texture coordinates and upward normals: one tile covers uvs metres of the map (glb2json.py)
   root.traverse(o=>{const m=o.isMesh&&(o.userData.uvs||(o.parent&&o.parent.userData.uvs));if(!m||o.geometry.attributes.uv)return;const q=o.userData.uvs?o:o.parent,sc=q.scale,at=q.position,p=o.geometry.attributes.position,t=new Float32Array(p.count*2);for(let i=0;i<p.count;i++){t[i*2]=(p.getX(i)*sc.x+at.x)/m;t[i*2+1]=1+(p.getZ(i)*sc.z+at.z)/m}o.geometry.setAttribute('uv',new THREE.BufferAttribute(t,2));if(q.userData.tint){const c=new Uint8Array(p.count*4);for(let i=0;i<c.length;i++)c[i]=q.userData.tint[i%4];o.geometry.setAttribute('color',new THREE.BufferAttribute(c,4,true));o.material=o.material.clone();o.material.vertexColors=true}if(!o.geometry.attributes.normal){const n=new Float32Array(p.count*3);for(let i=1;i<n.length;i+=3)n[i]=1;o.geometry.setAttribute('normal',new THREE.BufferAttribute(n,3))}});
   root.traverse(o=>{const ud=o.userData||{};
@@ -5986,7 +6085,7 @@ new THREE.GLTFLoader().load('universal-studios-florida.json',g=>{const root=g.sc
           const fm=o.material.clone();fm.vertexColors=false;fm.userData={c0:fm.color.clone(),e0:fm.emissive?fm.emissive.clone():null,sw:1};wetable(fm,0.4);SEASONMATS.base.push(fm);far.material=fm;far.receiveShadow=true}
         if(top==='G_water'){o.material=WATER;o.receiveShadow=false}}
       else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}}});
-  scene.add(root);MODELR=root;
+  scene.add(root);MODELR=root;hotelGrounds(root);
   // the turning part of a spinning ride: extras spin = axis x, y, z and seconds per turn; hubs = x, height, z, start phase of each copy (modelled at the first one)
   root.children.slice().forEach(o=>{const q=o.userData.spin,h=o.userData.hubs;if(!q||!h)return;o.traverse(c=>{if(c.isMesh)c.castShadow=false});
     for(let i=h.length-4;i>=0;i-=4){const m=i?o.clone():o;if(i){m.position.x+=h[i]-h[0];m.position.y+=h[i+1]-h[1];m.position.z+=h[i+2]-h[2];root.add(m)}

@@ -24,7 +24,8 @@ def mesh(file):   # every triangle that is not ground or a tree: corners (m), co
         if 'mesh' not in n or n['name'].startswith(('G_', 'P_')): continue
         for p in g['meshes'][n['mesh']]['primitives']:
             P = read(p['attributes']['POSITION']) * n.get('scale', [1, 1, 1]) + n.get('translation', [0, 0, 0]); I = (read(p['indices']).astype(int).ravel() if 'indices' in p else np.arange(len(P))).reshape(-1, 3)
-            c = read(p['attributes']['COLOR_0'])[:, :3] if 'COLOR_0' in p['attributes'] else np.ones((len(P), 3))
+            runs = np.array(p.get('extras', {}).get('runs', [])).reshape(-1, 4)   # few colours: how many corners have each (glb2json.py)
+            c = read(p['attributes']['COLOR_0'])[:, :3] if 'COLOR_0' in p['attributes'] else np.repeat(runs[:, 1:] / 255, runs[:, 0].astype(int), 0) if len(runs) else np.ones((len(P), 3))
             O += [len(names)] * len(I); names.append((n['name'], g['materials'][p.get('material', 0)]['name'])); T.append(P[I]); C.append(c[I].mean(1))
     T, C, O = np.concatenate(T), np.concatenate(C), np.array(O); N = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); A = np.linalg.norm(N, axis=1) / 2; k = A > 1e-6
     return T[k], C[k], O[k], N[k] / (2 * A[k][:, None]), A[k], names, g['nodes']
