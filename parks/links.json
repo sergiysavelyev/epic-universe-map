@@ -21,7 +21,7 @@
   ],
   "groups": {
     "Disney": { "ticket": "Your ticket needs the Park Hopper option. You can hop at any time of day.", "car": "One parking fee covers every Disney park that day." },
-    "Universal": { "ticket": "Hopping with Epic Universe takes a park-to-park ticket of 3 days or more.", "car": "Keep your parking receipt and ID: the same day's parking counts at both places." }
+    "Universal": { "ticket": "Hopping, and the train between the parks, takes a park-to-park ticket. With Epic Universe it has to be one of 3 days or more.", "car": "Keep your parking receipt and ID: the same day's parking counts at both places." }
   },
   "links": [
     {
@@ -126,6 +126,34 @@
           "hint": "Your own car, park again at the next park",
           "steps": ["Walk back to your car", "Follow the signs to the Universal garages", "Go through security, then past the CityWalk shops"],
           "stepsBack": ["Walk past the CityWalk shops to the garage", "Follow the signs to Epic Universe parking", "Go through security at {b}"] }
+      ]
+    },
+    {
+      "parks": ["epic-universe", "islands-of-adventure"],
+      "options": [
+        { "id": "bus", "label": "Universal bus", "icon": "bus", "modes": ["shuttle", "shuttle"], "min": [30, 45],
+          "hint": "Free, on its own bus lanes for most of the way",
+          "steps": ["Go to the bus stops in front of {a}", "Ride about 15 min to the parking hub", "Go through security, then past the CityWalk shops"],
+          "stepsBack": ["Walk past the CityWalk shops to the parking hub", "Take the {b} bus below the security hall", "Go through security at {b}"] },
+        { "id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [35, 50], "car": true,
+          "hint": "Your own car, park again at the next park",
+          "steps": ["Walk back to your car", "Follow the signs to the Universal garages", "Go through security, then past the CityWalk shops"],
+          "stepsBack": ["Walk past the CityWalk shops to the garage", "Follow the signs to Epic Universe parking", "Go through security at {b}"] }
+      ]
+    },
+    {
+      "parks": ["islands-of-adventure", "universal-studios-florida"],
+      "options": [
+        { "id": "train", "label": "Hogwarts Express", "icon": "train", "modes": ["train", "train"], "min": [15, 30],
+          "hint": "Needs a park-to-park ticket. About 5 min on board",
+          "steps": ["Go to Hogsmeade Station at the top of the village", "Show your ticket and ride about 5 min", "Get off at King's Cross, inside {b}"],
+          "stepsBack": ["Go to King's Cross Station in the London area", "Show your ticket and ride about 5 min", "Get off at Hogsmeade Station, inside {b}"],
+          "osm": { "ways": [556995586, 292384608, 556995587], "stops": [["Hogsmeade Station", 28.47376, -81.47254], ["King's Cross Station", 28.47915, -81.46944]] } },
+        { "id": "walk", "label": "Walk", "icon": "walk", "modes": ["next", "next"], "min": [10, 15],
+          "hint": "Out through the gates and past the CityWalk shops",
+          "steps": ["Leave through the gates by the lighthouse", "Cross the bridge and turn at the round plaza", "Cross the next bridge to the entrance arch of {b}"],
+          "stepsBack": ["Leave through the gates by the entrance arch", "Cross the bridge and turn at the round plaza", "Cross the next bridge towards the lighthouse of {b}"],
+          "osm": { "walk": [[28.4722, -81.46812], [28.47515, -81.46697]] } }
       ]
     }
   ]

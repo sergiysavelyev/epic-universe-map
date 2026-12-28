@@ -1,18 +1,20 @@
 """Routes between parks for park hopping, drawn from OpenStreetMap.
 
-  python3 tools/osm-extract/links.py area1.osm [area2.osm ...]
+  python3 tools/osm-extract/links.py [--only='park-a|park-b'] area1.osm [area2.osm ...]
 
 Reads parks/links.json and, for every option with an "osm" entry, writes its line to parks/links-lines.json:
   ways      = OSM ways joined end to end (a cable car, a boat); waysBack = those of the way back, when it runs on another track
   relations = [there, back] bus route relations; the file also has to hold those relations with their ways
   walk      = [from, to] points; the shortest way between them on mapped footways and paths
+--only = just this pair of parks; the lines and water of the others stay as they are in the file.
 Water of the area is added for the little route picture. Nothing is drawn that OpenStreetMap doesn't have.
 """
 import heapq, json, math, os, sys, xml.etree.ElementTree as ET
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 nodes, ways, rels = {}, {}, {}
-for f in sys.argv[1:]:
+ONLY = next((a.split('=', 1)[1] for a in sys.argv[1:] if a.startswith('--only=')), None)
+for f in [a for a in sys.argv[1:] if not a.startswith('--')]:
     r = ET.parse(f).getroot()
     tags = lambda x: {t.get('k'): t.get('v') for t in x.findall('tag')}
     for n in r.iter('node'): nodes[n.get('id')] = (float(n.get('lat')), float(n.get('lon')))
@@ -71,6 +73,7 @@ pack = lambda l: [[round(p[0], 5), round(p[1], 5)] for p in l]
 data = json.load(open(os.path.join(ROOT, 'parks', 'links.json'), encoding='utf-8')); out = {}
 for ln in data['links']:
     a, b = ln['parks']
+    if ONLY and ONLY != a + '|' + b: continue
     for o in ln['options']:
         w = o.get('osm')
         if not w: continue
@@ -107,5 +110,8 @@ def beside(l):
     near = min(dist(p, q) for p in l for o in out.values() for r in o['line'] for q in r)
     return near < 400 or size > 60000 and near < 900
 water = [w for w in water if len(w) > 3 and beside(w)]
+if ONLY:
+    old = json.load(open(os.path.join(ROOT, 'parks', 'links-lines.json'), encoding='utf-8'))
+    out = {**old['lines'], **out}; water = old['water'] + [w for w in water if w not in old['water']]
 json.dump({'_about': 'Made by tools/osm-extract/links.py from OpenStreetMap (© OpenStreetMap contributors, ODbL). Don\'t edit by hand. Points are [latitude, longitude]; m = metres; two lines = there and back.', 'lines': out, 'water': water}, open(os.path.join(ROOT, 'parks', 'links-lines.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
 print('water', len(water))

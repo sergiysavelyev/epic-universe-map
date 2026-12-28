@@ -1,0 +1,71 @@
+{
+ "_about": "Places the park lists that OpenStreetMap has no point for. approx entries are labelled approximate in the app.",
+ "names": {},
+ "approx": [
+  {
+   "n": "Captain America Diner",
+   "k": "e",
+   "xy": [
+    560,
+    747
+   ],
+   "where": "by the lagoon, at the bend of the street",
+   "sources": [
+    "ThemeParks.wiki live feed (location of the place)"
+   ],
+   "checked": "2026-12-28"
+  },
+  {
+   "n": "Wimpy's",
+   "k": "e",
+   "xy": [
+    463,
+    782
+   ],
+   "where": "on the way to the raft ride",
+   "sources": [
+    "ThemeParks.wiki live feed (location of the place)"
+   ],
+   "checked": "2026-12-28"
+  },
+  {
+   "n": "Cathy's Ice Cream",
+   "k": "e",
+   "xy": [
+    466,
+    856
+   ],
+   "where": "beside the comic strip food court",
+   "sources": [
+    "ThemeParks.wiki live feed (location of the place)"
+   ],
+   "checked": "2026-12-28"
+  },
+  {
+   "n": "Ale to the Chief",
+   "k": "e",
+   "xy": [
+    412,
+    830
+   ],
+   "where": "by the bridge to Skull Island",
+   "sources": [
+    "ThemeParks.wiki live feed (location of the place)"
+   ],
+   "checked": "2026-12-28"
+  },
+  {
+   "n": "Cinnabon",
+   "k": "e",
+   "xy": [
+    648,
+    640
+   ],
+   "where": "at the lagoon end of the main street",
+   "sources": [
+    "ThemeParks.wiki live feed (location of the place)"
+   ],
+   "checked": "2026-12-28"
+  }
+ ]
+}

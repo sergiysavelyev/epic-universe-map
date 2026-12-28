@@ -1335,9 +1335,34 @@
     "desc": "Follow the signs to the moving walkways and the round security hall. After security, follow the covered walkway to the shops, turn right at the round plaza and cross the bridge to the big globe. At the big globe, keep right over the plaza, go under the entrance arch and on to the turnstiles. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} from security · doors open {open}",
     "walk": 10
+   },
+   {
+    "id": "train",
+    "label": "Hogwarts Express",
+    "hint": "From Islands of Adventure next door, with a park-to-park ticket.",
+    "title": "Train from the park next door",
+    "short": "Station",
+    "cue": "The station front beside the London row houses.",
+    "desc": "The train from Hogsmeade ends at King's Cross Station, already inside this park. The park opens at {open}.",
+    "meta": "You start at the station, inside the park",
+    "walk": 0,
+    "hop": true,
+    "xy": [495, 481]
+   },
+   {
+    "id": "next",
+    "label": "Walk from the park next door",
+    "hint": "From Islands of Adventure, past the CityWalk shops.",
+    "title": "Walk over from the park next door",
+    "short": "Gate",
+    "cue": "The tall entrance arch behind the round plaza, then the ticket scanners under the palms.",
+    "desc": "Leave through the gates by the lighthouse, cross the bridge to the shops, turn at the round plaza and cross the next bridge to the big globe. Keep right over the plaza, go under the entrance arch and on to the turnstiles. The park opens at {open}.",
+    "meta": "The walk between the parks isn't drawn here",
+    "walk": 1,
+    "hop": true
    }
   ],
-  "_source": "Garages, security hall and rideshare level: universalorlando.com parking page and orlandoinformer.com; walking times: magicguides.com and touringplans.com blog. Checked 2026-12-27. The bus bays and the dock are OpenStreetMap points."
+  "_source": "hop = only used on days with two parks, never offered as the way to start a day. Garages, security hall and rideshare level: universalorlando.com parking page and orlandoinformer.com; walking times: magicguides.com and touringplans.com blog. Checked 2026-12-27. The bus bays and the dock are OpenStreetMap points."
  },
  "stays": {
   "_about": "Where the group is staying. extra = extraHours ids that come with the stay; arrival = the arrival mode usually used from there. Hotel perks: universalorlando.com and undercovertourist.com, December 2026.",

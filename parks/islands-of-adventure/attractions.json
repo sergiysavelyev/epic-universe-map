@@ -1,0 +1,745 @@
+{
+ "_about": "Attractions the day planner can include. minHeightIn and companionUnderIn from Universal's ride height page and the ride pages (under 48 in needs a companion of 14 or older). typicalWait: average posted waits of 2026 from parkqueuetimes.com and park.fan, rounded; greetings and shows are our estimate; used when there is no live data. rideMin and expressMin (minutes in the Express line plus the ride) are our estimates. times = the show times in the live feed on December 28, 2026 (afternoon) with the usual morning times before them, used until the feed has the day's times. The castle show runs about every 20 minutes from dusk. singleRider: live feed queues and themeparkhipster.com (December 2026); VelociCoaster's line is reported closed, so it is not listed. flags are from Universal Orlando's Riders Guide for Safety and Accessibility (effective November 2026): transfer = leave the wheelchair; chairUnclear = the guide does not say it clearly; drop, spin, backward, inversion, wet, loud = what the guide lists. Express does not cover Hagrid's (since July 1, 2026), Pteranodon Flyers, Ollivanders, play areas, greetings and shows. pick false = not ticked to begin with. Closures: undercovertourist.com refurbishment list and the live feed. Left out (checked 2026-12-28): Poseidon's Fury and the Sinbad stage, demolished; the shows Hogwarts Always and Dark Arts, not running.",
+ "checked": "2026-12-28",
+ "attractions": [
+  {
+   "id": "hagrid",
+   "name": "Hagrid's Magical Creatures Motorbike Adventure",
+   "land": "hogsmeade",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "bike",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 4,
+   "typicalWait": 80,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "drop",
+    "backward"
+   ],
+   "liveName": "Hagrid's Magical Creatures Motorbike Adventure™",
+   "note": "No Express here"
+  },
+  {
+   "id": "velocicoaster",
+   "name": "Jurassic World VelociCoaster",
+   "land": "jurassic",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "loopcoaster",
+   "minHeightIn": 51,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 55,
+   "expressMin": 18,
+   "flags": [
+    "transfer",
+    "drop",
+    "inversion"
+   ]
+  },
+  {
+   "id": "forbidden",
+   "name": "Harry Potter and the Forbidden Journey",
+   "land": "hogsmeade",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "robotarm",
+   "minHeightIn": 48,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 30,
+   "expressMin": 16,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "singleRider": true,
+   "liveName": "Harry Potter and the Forbidden Journey™"
+  },
+  {
+   "id": "hulk",
+   "name": "The Incredible Hulk Coaster",
+   "land": "marvel",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "loopcoaster",
+   "minHeightIn": 54,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 25,
+   "expressMin": 13,
+   "flags": [
+    "transfer",
+    "drop",
+    "inversion"
+   ],
+   "singleRider": true,
+   "liveName": "The Incredible Hulk Coaster®"
+  },
+  {
+   "id": "spiderman",
+   "name": "The Amazing Adventures of Spider-Man",
+   "land": "marvel",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "rover",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 30,
+   "expressMin": 16,
+   "flags": [
+    "drop",
+    "spin",
+    "loud",
+    "chairUnclear"
+   ],
+   "singleRider": true,
+   "liveName": "The Amazing Adventures of Spider-Man®",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "hippogriff",
+   "name": "Flight of the Hippogriff",
+   "land": "hogsmeade",
+   "kind": "ride",
+   "intensity": "moderate",
+   "minHeightIn": 36,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 35,
+   "expressMin": 14,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "liveName": "Flight of the Hippogriff™",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "kong",
+   "name": "Skull Island: Reign of Kong",
+   "land": "skull",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "safari",
+   "minHeightIn": 36,
+   "outdoor": false,
+   "rideMin": 6,
+   "typicalWait": 25,
+   "expressMin": 16,
+   "flags": [
+    "loud"
+   ],
+   "companionUnderIn": 48
+  },
+  {
+   "id": "riveradv",
+   "name": "Jurassic Park River Adventure",
+   "land": "jurassic",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "boat",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 6,
+   "typicalWait": 30,
+   "expressMin": 16,
+   "flags": [
+    "transfer",
+    "drop",
+    "wet"
+   ],
+   "closedDates": [
+    {
+     "to": "2027-01-26",
+     "note": "Closed for refurbishment, due back January 27, 2027"
+    }
+   ],
+   "building": "@153,902",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "bilge",
+   "name": "Popeye & Bluto's Bilge-Rat Barges",
+   "land": "toon",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "waterboat",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 6,
+   "typicalWait": 10,
+   "expressMin": 12,
+   "flags": [
+    "transfer",
+    "drop",
+    "wet"
+   ],
+   "closedDates": [
+    {
+     "from": "2027-01-15",
+     "to": "2027-02-15",
+     "note": "Closed for yearly maintenance"
+    }
+   ],
+   "liveName": "Popeye & Bluto's Bilge-Rat Barges®",
+   "note": "You get soaked",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "ripsaw",
+   "name": "Dudley Do-Right's Ripsaw Falls",
+   "land": "toon",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "boat",
+   "minHeightIn": 44,
+   "outdoor": true,
+   "rideMin": 6,
+   "typicalWait": 20,
+   "expressMin": 14,
+   "flags": [
+    "transfer",
+    "drop",
+    "wet"
+   ],
+   "closedDates": [
+    {
+     "from": "2027-02-17",
+     "to": "2027-02-21",
+     "note": "Closed for maintenance"
+    }
+   ],
+   "liveName": "Dudley Do-Right's Ripsaw Falls®",
+   "note": "You get wet",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "doom",
+   "name": "Doctor Doom's Fearfall",
+   "land": "marvel",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "droptower",
+   "minHeightIn": 52,
+   "outdoor": true,
+   "rideMin": 1,
+   "typicalWait": 20,
+   "expressMin": 12,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "singleRider": true,
+   "liveName": "Doctor Doom's Fearfall®"
+  },
+  {
+   "id": "stormforce",
+   "name": "Storm Force Accelatron",
+   "land": "marvel",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "teacup",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 2,
+   "typicalWait": 10,
+   "expressMin": 9,
+   "flags": [
+    "transfer",
+    "spin",
+    "loud"
+   ],
+   "liveName": "Storm Force Accelatron®",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "pteranodon",
+   "name": "Pteranodon Flyers",
+   "land": "jurassic",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "glider",
+   "minHeightIn": 36,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 35,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "pick": false,
+   "note": "For riders 36 to 56 in tall; taller guests only with a child in that range",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "trolley",
+   "name": "The High in the Sky Seuss Trolley Train Ride!",
+   "land": "seuss",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "train",
+   "minHeightIn": 36,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 25,
+   "expressMin": 12,
+   "flags": [
+    "transfer"
+   ],
+   "liveName": "The High in the Sky Seuss Trolley Train Ride!™",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "cat",
+   "name": "The Cat in the Hat",
+   "land": "seuss",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tour",
+   "minHeightIn": 36,
+   "outdoor": false,
+   "rideMin": 4,
+   "typicalWait": 15,
+   "expressMin": 11,
+   "flags": [
+    "spin"
+   ],
+   "liveName": "The Cat in The Hat™",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "carousel",
+   "name": "Caro-Seuss-el",
+   "land": "seuss",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "carousel",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 2,
+   "typicalWait": 10,
+   "expressMin": 8,
+   "flags": [
+    "spin"
+   ],
+   "liveName": "Caro-Seuss-el™",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "onefish",
+   "name": "One Fish, Two Fish, Red Fish, Blue Fish",
+   "land": "seuss",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "skyarm",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 20,
+   "expressMin": 10,
+   "flags": [
+    "spin",
+    "wet"
+   ],
+   "liveName": "One Fish, Two Fish, Red Fish, Blue Fish™",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "hogwarts",
+   "name": "Hogwarts Express: Hogsmeade Station",
+   "land": "hogsmeade",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "train",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 30,
+   "expressMin": 16,
+   "flags": [
+    "loud"
+   ],
+   "pick": false,
+   "liveName": "Hogwarts Express™ - Hogsmeade™ Station",
+   "note": "Needs a park-to-park ticket: it takes you to Universal Studios Florida",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "ollivanders",
+   "name": "Ollivanders Experience",
+   "land": "hogsmeade",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 8,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "show",
+   "liveName": "Ollivanders™ Experience in Hogsmeade™"
+  },
+  {
+   "id": "raptor",
+   "name": "Raptor Encounter",
+   "land": "jurassic",
+   "kind": "ride",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [
+    "loud"
+   ],
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "marvelmeet",
+   "name": "Meet Spider-Man and the Marvel Super Heroes",
+   "land": "marvel",
+   "kind": "ride",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false,
+   "liveName": "Meet Spider-Man and the Marvel® Super Heroes"
+  },
+  {
+   "id": "grinch",
+   "name": "The Grinch Meet & Greet",
+   "land": "seuss",
+   "kind": "ride",
+   "intensity": "gentle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 60,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false,
+   "liveName": "The Grinch™ Meet & Greet",
+   "note": "Through January 3, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "discovery",
+   "name": "Jurassic Park Discovery Center",
+   "land": "jurassic",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "exhibit",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 15,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "exhibit",
+   "pick": false,
+   "note": "Dinosaur displays and a small lab, on the lower floor"
+  },
+  {
+   "id": "camp",
+   "name": "Camp Jurassic",
+   "land": "jurassic",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 20,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "pick": false,
+   "note": "Nets, caves and bridges to climb"
+  },
+  {
+   "id": "olive",
+   "name": "Me Ship, The Olive",
+   "land": "toon",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 15,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "pick": false,
+   "liveName": "Me Ship, The Olive®",
+   "note": "A play ship for little ones, by the raft ride"
+  },
+  {
+   "id": "zoo",
+   "name": "If I Ran the Zoo",
+   "land": "seuss",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 15,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "wet"
+   ],
+   "pick": false,
+   "liveName": "If I Ran The Zoo™",
+   "note": "Play area with small water jets"
+  },
+  {
+   "id": "grinchmas",
+   "name": "Grinchmas Who-liday Spectacular",
+   "land": "seuss",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": false,
+   "showMin": 28,
+   "times": [
+    "10:15 AM",
+    "11:15 AM",
+    "12:15 PM",
+    "1:15 PM",
+    "3:30 PM",
+    "4:30 PM",
+    "5:30 PM",
+    "6:30 PM"
+   ],
+   "line": false,
+   "flags": [
+    "loud"
+   ],
+   "liveName": "The Grinchmas™ Who-liday Spectacular",
+   "note": "Through January 3, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "stories",
+   "name": "Oh! The Stories You'll Hear!",
+   "land": "seuss",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 15,
+   "times": [
+    "10:45 AM",
+    "11:45 AM",
+    "1:45 PM",
+    "2:45 PM",
+    "3:45 PM",
+    "4:45 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "liveName": "Oh! The Stories You'll Hear!™",
+   "flags": []
+  },
+  {
+   "id": "seusszone",
+   "name": "Seuss Character Zone",
+   "land": "seuss",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 15,
+   "times": [
+    "10:15 AM",
+    "11:15 AM",
+    "2:15 PM",
+    "3:15 PM",
+    "4:15 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "flags": []
+  },
+  {
+   "id": "treelot",
+   "name": "Who-ville Tree Lot",
+   "land": "seuss",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 15,
+   "times": [
+    "2:00 PM",
+    "3:00 PM",
+    "4:00 PM",
+    "5:00 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "note": "Through January 3, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "comics",
+   "name": "Classic Comic Book Characters",
+   "land": "toon",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 15,
+   "times": [
+    "10:45 AM",
+    "11:30 AM",
+    "1:30 PM",
+    "2:15 PM",
+    "3:15 PM",
+    "3:45 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "flags": []
+  },
+  {
+   "id": "frogchoir",
+   "name": "Frog Choir",
+   "land": "hogsmeade",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 10,
+   "times": [
+    "10:30 AM",
+    "11:30 AM",
+    "12:30 PM",
+    "2:30 PM",
+    "3:30 PM",
+    "4:30 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "flags": []
+  },
+  {
+   "id": "triwizard",
+   "name": "Triwizard Spirit Rally",
+   "land": "hogsmeade",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 10,
+   "times": [
+    "11:00 AM",
+    "12:00 PM",
+    "2:00 PM",
+    "3:00 PM",
+    "4:00 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "flags": []
+  },
+  {
+   "id": "castleshow",
+   "name": "The Magic of Christmas at Hogwarts Castle",
+   "land": "hogsmeade",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 8,
+   "times": [
+    "6:30 PM",
+    "7:00 PM",
+    "7:30 PM",
+    "8:00 PM",
+    "8:30 PM",
+    "9:00 PM"
+   ],
+   "line": false,
+   "icon": "firework",
+   "main": true,
+   "flags": [
+    "loud"
+   ],
+   "dark": {
+    "after": 30,
+    "every": 20
+   },
+   "liveName": "The Magic of Christmas at Hogwarts™ Castle",
+   "note": "Lights on the castle about every 20 minutes after dark, through January 3, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true,
+     "_why": "No castle show announced for after the holidays (checked 2026-12-28). The live feed still brings it back on a night it lists it."
+    }
+   ]
+  },
+  {
+   "id": "newyear",
+   "name": "New Year's Eve countdown",
+   "land": "port",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 10,
+   "times": [
+    "11:55 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "flags": [
+    "loud"
+   ],
+   "liveName": "New Year’s Eve at Universal Islands of Adventure",
+   "note": "Only on December 31. DJs at the front of the park, no fireworks announced in this park",
+   "closedDates": [
+    {
+     "to": "2026-12-30",
+     "hide": true
+    },
+    {
+     "from": "2027-01-01",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch break",
+   "land": null,
+   "kind": "meal",
+   "mealMin": 40
+  }
+ ]
+}

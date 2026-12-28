@@ -11,6 +11,7 @@ def check(c,msg):
 # park: [(date, [on the list], [not on it])]
 P={'epic-universe':[('2026-12-28',['goodnight'],[]),('2027-01-20',['goodnight'],[])],
  'universal-studios-florida':[('2026-12-28',['cinesational'],[]),('2027-01-20',[],['cinesational','parade'])],
+ 'islands-of-adventure':[('2026-12-28',['grinch','castleshow'],['newyear']),('2026-12-31',['newyear'],[]),('2027-01-20',[],['grinch','castleshow','newyear'])],
  'epcot':[('2026-12-31',['luminous','newyear'],[]),('2027-01-20',['luminous'],['newyear'])],
  'hollywood-studios':[('2026-12-31',['fantasmic','wonderful','newyear'],[]),('2027-01-20',['fantasmic','wonderful'],['newyear']),('2027-01-03',['fantasmic'],['wonderful','newyear'])],
  'magic-kingdom':[('2026-12-28',['xmasfire'],['skyfire','fireworks']),('2026-12-31',['skyfire'],['xmasfire','fireworks']),('2027-01-20',['fireworks'],['xmasfire','skyfire']),('2027-01-26',[],['fireworks','xmasfire','skyfire'])]}

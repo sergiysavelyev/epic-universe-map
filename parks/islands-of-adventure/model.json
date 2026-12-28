@@ -1,0 +1,6770 @@
+{
+ "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights are estimates except those in heightsNote. Colours by eye (look only); windows are the shared generic designs. Illustrative style: no logos, signs, characters or branded detail; red stays reserved for the route (real-life red is drawn wine, orange or brown).",
+ "heightsNote": "Metres. Published: the drop tower is 199 ft (61 m) high (Wikipedia, 2026-12). Coaster heights are in park.json. Every building height is an estimate; buildings not listed get one from their footprint area.",
+ "heights": {
+  "@669,624": 9,
+  "@738,596": 9,
+  "Islands of Adventure Trading Company": 6.6,
+  "@642,592": 6.4,
+  "@651,640": 6,
+  "@698,584": 6.2,
+  "@743,563": 5.8,
+  "@759,641": 4.6,
+  "@790,648": 4,
+  "Pharos Lighthouse": 6.5,
+  "@816,608": 3.2,
+  "@819,608": 3.2,
+  "@818,608": 3.2,
+  "@820,610": 3.2,
+  "@805,529": 4,
+  "@691,662": 8,
+  "@743,665": 7,
+  "@679,676": 4.2,
+  "@678,668": 4.2,
+  "Storm Force Accelatron": 5,
+  "Doctor Doom's Fearfall": 9,
+  "@654,763": 10,
+  "@642,776": 6,
+  "@667,781": 7,
+  "@649,775": 3,
+  "@660,764": 3,
+  "Cafe 4": 8.4,
+  "@647,734": 7,
+  "@572,828": 13.5,
+  "@695,777": 6,
+  "@690,811": 5,
+  "@590,770": 7.4,
+  "@600,777": 5,
+  "@585,714": 6.4,
+  "@535,752": 6,
+  "Comic Strip Café": 7,
+  "Toon Lagoon Amphitheater": 12,
+  "Blondie's": 6.2,
+  "Gasoline Alley": 6,
+  "@465,813": 7,
+  "@469,765": 5.2,
+  "Popeye & Bluto's Bilge-Rat Barges": 7.2,
+  "@363,744": 5.4,
+  "@356,778": 5.4,
+  "@471,791": 5.4,
+  "Me Ship, The Olive": 4.2,
+  "@461,716": 4.2,
+  "Dudley Do-Right's Ripsaw Falls": 11,
+  "@419,894": 4.4,
+  "@384,882": 3.6,
+  "@245,969": 13,
+  "@294,927": 6.5,
+  "@241,896": 4.6,
+  "@153,902": 9,
+  "@197,862": 4.5,
+  "@241,795": 5,
+  "@151,838": 5,
+  "@199,742": 4.2,
+  "@186,715": 3.4,
+  "@169,747": 4.6,
+  "@160,778": 5.6,
+  "@206,746": 3.4,
+  "@192,793": 4,
+  "@194,802": 3,
+  "@307,644": 7.6,
+  "Jurassic World VelociCoaster": 7,
+  "@293,731": 4,
+  "@292,709": 5,
+  "@332,707": 4,
+  "@358,711": 4,
+  "@309,793": 4.5,
+  "@329,797": 5,
+  "@306,821": 3.6,
+  "Hogwarts Castle": 13,
+  "@235,605": 3,
+  "@306,534": 6.6,
+  "Hogsmeade Station": 6.4,
+  "@338,456": 7.4,
+  "@328,474": 7.2,
+  "@363,457": 5.4,
+  "@345,492": 5,
+  "@291,424": 4,
+  "Hagrid's Hut": 3.6,
+  "@168,467": 6.2,
+  "@148,476": 7,
+  "@158,474": 5,
+  "@148,415": 4,
+  "@244,366": 9,
+  "@276,427": 3.4,
+  "@319,431": 5,
+  "@220,444": 0.3,
+  "@261,464": 2.2,
+  "@189,562": 3.6,
+  "@196,571": 3,
+  "@190,506": 2.8,
+  "@183,513": 2.4,
+  "@172,572": 3,
+  "Mythos Restaurant": 6,
+  "@395,496": 7,
+  "@405,481": 5.4,
+  "@401,565": 5,
+  "@455,582": 3.4,
+  "@443,594": 3.6,
+  "Fire Eater's Grill": 4.6,
+  "The Cat in the Hat": 10.5,
+  "Circus McGurkus Cafe Stoo-pendous": 5.6,
+  "@598,448": 8,
+  "@520,495": 4.8,
+  "@519,489": 7,
+  "@550,530": 6,
+  "@535,533": 3.2,
+  "Caro-Seuss-el": 4.8,
+  "Hop on Pop Ice Cream Shop": 4.4,
+  "Green Eggs and Ham Cafe": 3.8,
+  "@1107,451": 11,
+  "@1269,386": 14,
+  "Universal Cinemark": 13,
+  "Harry Potter and the Forbidden Journey": 12.5
+ },
+ "defaultHeights": [
+  [
+   30,
+   3
+  ],
+  [
+   100,
+   3.6
+  ],
+  [
+   300,
+   4.6
+  ],
+  [
+   900,
+   6.4
+  ],
+  [
+   2500,
+   9
+  ],
+  [
+   99999,
+   12
+  ]
+ ],
+ "ghost": {
+  "gate": "Portal",
+  "solidGates": [],
+  "firstPoints": [],
+  "unnamedLayer": "2",
+  "solidRefs": []
+ },
+ "style": {
+  "floor": 4.2,
+  "show": 1400,
+  "plinth": 0.6,
+  "coping": 0.35,
+  "parapet": 0.9
+ },
+ "paths": {
+  "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
+  "width": 4.2,
+  "edge": 0.4,
+  "core": "#e3d6c4",
+  "border": "#bfae9c"
+ },
+ "lawnTint": [
+  0.86,
+  0.98,
+  0.78
+ ],
+ "woods": {
+  "mix": {
+   "wood": 0.5,
+   "palm": 0.42,
+   "pine": 0.08
+  }
+ },
+ "beams": {
+  "_about": "Viaduct of the train between the two parks, on its OpenStreetMap line; height, width and pylon spots are estimates.",
+  "h": 5.6,
+  "depth": 1.1,
+  "width": 3.4,
+  "gap": 24,
+  "clear": 3.4,
+  "color": "#a79d90",
+  "side": "#b5aa9a",
+  "pylon": "#a79d90"
+ },
+ "playColor": "#d9b98a",
+ "mouths": [
+  "express",
+  "riverboats",
+  "barges"
+ ],
+ "lands": {
+  "": {
+   "name": "Outside the lands",
+   "wall": "#d3cdc0",
+   "roof": "#b3b5b0",
+   "trim": "#dedad0",
+   "glass": "#3e4a55",
+   "base": "#b7b1a4",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "canopy": {
+    "roof": "#e6dcc6",
+    "trim": "#f6f0e2",
+    "post": "#a5a8a6",
+    "postW": 0.3,
+    "h": 4.4
+   }
+  },
+  "Port of Entry": {
+   "name": "Port of Entry",
+   "wall": "#d9b98d",
+   "roof": "#b98f68",
+   "trim": "#efe2c4",
+   "glass": "#3e4a55",
+   "base": "#a5835c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#c9a47a",
+   "wallAltShare": 0.45,
+   "roofAlt": "#a9825e",
+   "roofAltShare": 0.4,
+   "facade": {
+    "cells": [
+     4,
+     6
+    ],
+    "w": 1.6,
+    "h": 2.1,
+    "bay": 4.2,
+    "floor": 4.4,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#cdb28a",
+   "showRoof": "#b9a184",
+   "trees": {
+    "tallpalm": 0.3,
+    "palm": 0.4,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#c9a06a",
+    "trim": "#efe2c4",
+    "post": "#7a5a3c",
+    "postW": 0.3,
+    "h": 4.2
+   }
+  },
+  "Marvel Super Hero Island": {
+   "name": "Marvel Super Hero Island",
+   "wall": "#8f98b8",
+   "roof": "#a7a9ad",
+   "trim": "#dfe2e6",
+   "glass": "#3e4a55",
+   "base": "#5b6078",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#d9c48a",
+   "wallAltShare": 0.45,
+   "roofAlt": "#9a9ca4",
+   "roofAltShare": 0.4,
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 2.6,
+    "h": 2.1,
+    "bay": 4.4,
+    "floor": 4.4,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#a9adb9",
+   "showRoof": "#b4b5b8",
+   "trees": {
+    "tallpalm": 0.5,
+    "palm": 0.2
+   },
+   "canopy": {
+    "roof": "#5d8fb0",
+    "trim": "#dfe2e6",
+    "post": "#6c7078",
+    "postW": 0.3,
+    "h": 4.6
+   }
+  },
+  "Toon Lagoon": {
+   "name": "Toon Lagoon",
+   "wall": "#f2d48a",
+   "roof": "#c9b28f",
+   "trim": "#fff4dc",
+   "glass": "#3e4a55",
+   "base": "#b9905c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#a9d2cf",
+   "wallAltShare": 0.45,
+   "roofAlt": "#d3a27a",
+   "roofAltShare": 0.4,
+   "facade": {
+    "cells": [
+     10,
+     5
+    ],
+    "w": 1.9,
+    "h": 2.0,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#d6cfae",
+   "showRoof": "#bdb39c",
+   "trees": {
+    "palm": 0.5,
+    "tallpalm": 0.2,
+    "round": 0.1
+   },
+   "canopy": {
+    "roof": "#e8b25c",
+    "trim": "#fff4dc",
+    "post": "#8a6a48",
+    "postW": 0.3,
+    "h": 4
+   }
+  },
+  "Skull Island": {
+   "name": "Skull Island",
+   "wall": "#7f7a68",
+   "roof": "#8b8878",
+   "trim": "#9a9179",
+   "glass": "#3e4a55",
+   "base": "#5f5a4c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.9,
+    0.86,
+    0.76
+   ],
+   "lowWall": "#8f8873",
+   "facade": {
+    "cells": [
+     13
+    ],
+    "w": 1.6,
+    "h": 1.8,
+    "bay": 5,
+    "floor": 4.6,
+    "sill": 0.9,
+    "shop": false
+   },
+   "showWall": "#7d7c6a",
+   "showRoof": "#96947f",
+   "trees": {
+    "palm": 0.5,
+    "wood": 0.35
+   },
+   "canopy": {
+    "roof": "#8f7c55",
+    "trim": "#6b5a40",
+    "post": "#5b4934",
+    "postW": 0.35,
+    "h": 4
+   }
+  },
+  "Jurassic Park": {
+   "name": "Jurassic Park",
+   "wall": "#bfb095",
+   "roof": "#8f8c72",
+   "trim": "#d9cdb2",
+   "glass": "#3e4a55",
+   "base": "#8f826a",
+   "roofStyle": "hipped",
+   "roofMax": 420,
+   "groundTint": [
+    0.93,
+    0.88,
+    0.79
+   ],
+   "lowWall": "#a39880",
+   "wallAlt": "#aa9c82",
+   "wallAltShare": 0.4,
+   "roofAlt": "#a08a62",
+   "roofAltShare": 0.4,
+   "roofPitch": 0.6,
+   "roofRise": 3.4,
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.8,
+    "h": 1.9,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "showWall": "#a7a28a",
+   "showRoof": "#a09f8c",
+   "trees": {
+    "palm": 0.55,
+    "wood": 0.3,
+    "round": 0.05
+   },
+   "canopy": {
+    "roof": "#a58d5c",
+    "trim": "#6b5a40",
+    "post": "#6d5a44",
+    "postW": 0.35,
+    "h": 3.9
+   }
+  },
+  "Wizarding World - Hogsmeade": {
+   "name": "Wizarding World - Hogsmeade",
+   "wall": "#8f857a",
+   "roof": "#6b6e76",
+   "trim": "#b7a994",
+   "glass": "#3e4a55",
+   "base": "#5f574f",
+   "roofStyle": "steep",
+   "roofMax": 700,
+   "groundTint": [
+    0.86,
+    0.84,
+    0.82
+   ],
+   "lowWall": "#857c70",
+   "facade": {
+    "cells": [
+     8,
+     12,
+     13
+    ],
+    "w": 1.7,
+    "h": 2.0,
+    "bay": 3.2,
+    "floor": 3.4,
+    "sill": 0.8,
+    "shop": true,
+    "courses": true,
+    "houses": {
+     "w": 7.5,
+     "walls": [
+      "#8f857a",
+      "#7f766f",
+      "#a2957f",
+      "#857c78",
+      "#998b7a",
+      "#77706c"
+     ]
+    }
+   },
+   "showWall": "#968e84",
+   "showRoof": "#8f8e8b",
+   "trees": {
+    "pine": 0.5,
+    "wood": 0.25
+   },
+   "canopy": {
+    "roof": "#77787c",
+    "trim": "#5b524b",
+    "post": "#4a413a",
+    "postW": 0.28,
+    "h": 3.6
+   }
+  },
+  "The Lost Continent": {
+   "name": "The Lost Continent",
+   "wall": "#c9ae86",
+   "roof": "#a8906c",
+   "trim": "#dcc9a2",
+   "glass": "#3e4a55",
+   "base": "#957d5e",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "facade": {
+    "cells": [
+     6,
+     14
+    ],
+    "w": 1.6,
+    "h": 2.1,
+    "bay": 4.2,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "showWall": "#bfa782",
+   "showRoof": "#ab9779",
+   "trees": {
+    "palm": 0.4,
+    "tallpalm": 0.2,
+    "wood": 0.2
+   },
+   "canopy": {
+    "roof": "#6f8f95",
+    "trim": "#d9c49a",
+    "post": "#8a6a48",
+    "postW": 0.3,
+    "h": 4.2
+   }
+  },
+  "Under construction": {
+   "name": "Under construction",
+   "wall": "#c4bca9",
+   "roof": "#b0ab9f",
+   "trim": "#d6d0c0",
+   "glass": "#3e4a55",
+   "base": "#a49c8b",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "canopy": {
+    "roof": "#b9b4a6",
+    "trim": "#d6d0c0",
+    "post": "#8d877a",
+    "postW": 0.3,
+    "h": 4
+   }
+  },
+  "Seuss Landing": {
+   "name": "Seuss Landing",
+   "wall": "#f4dc9c",
+   "roof": "#e6b48c",
+   "trim": "#fffaf0",
+   "glass": "#3e4a55",
+   "base": "#c9a07a",
+   "roofStyle": "hipped",
+   "roofMax": 340,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#f0bccb",
+   "wallAltShare": 0.45,
+   "roofAlt": "#a6cfd4",
+   "roofAltShare": 0.4,
+   "roofPitch": 0.8,
+   "roofRise": 3,
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.7,
+    "h": 1.9,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#e9dcc2",
+   "showRoof": "#cfc6b6",
+   "trees": {
+    "round": 0.4,
+    "palm": 0.3
+   },
+   "canopy": {
+    "roof": "#f0a75c",
+    "trim": "#fffaf0",
+    "post": "#b9a6d6",
+    "postW": 0.3,
+    "h": 4.2
+   }
+  }
+ },
+ "special": {
+  "@669,624": {
+   "arch": {
+    "walk": [
+     [
+      671.6,
+      612.5
+     ],
+     [
+      663.6,
+      613.4
+     ]
+    ],
+    "open": 5,
+    "spring": 3.6,
+    "attic": 1.8,
+    "stone": "#cfa877",
+    "trim": "#efe2c4",
+    "pilasters": true
+   }
+  },
+  "@738,596": {
+   "arch": {
+    "walk": [
+     [
+      742.2,
+      589
+     ],
+     [
+      734.6,
+      589
+     ]
+    ],
+    "open": 5.4,
+    "spring": 3.6,
+    "attic": 1.8,
+    "stone": "#d9b98d",
+    "trim": "#efe2c4",
+    "pilasters": true
+   }
+  },
+  "Islands of Adventure Trading Company": {
+   "showWall": "#d6b98c",
+   "showRoof": "#b08a66",
+   "keeps": [
+    [
+     764,
+     626,
+     5,
+     11.5,
+     3.4,
+     40
+    ]
+   ],
+   "towers": [
+    [
+     704,
+     634,
+     2,
+     10.5,
+     3.6
+    ]
+   ],
+   "towerRoof": "#7f9a94",
+   "masses": [
+    {
+     "ring": [
+      [
+       709.6,
+       635.26
+      ],
+      [
+       708.46,
+       622.9
+      ],
+      [
+       697.89,
+       623.87
+      ],
+      [
+       696.7,
+       626.12
+      ],
+      [
+       697.16,
+       630.66
+      ],
+      [
+       698.05,
+       636.69
+      ]
+     ],
+     "top": 8.37,
+     "wall": "#d6b07f",
+     "roof": "#b5845a",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       708.52,
+       622.9
+      ],
+      [
+       709.66,
+       635.26
+      ],
+      [
+       721.58,
+       633.75
+      ],
+      [
+       720.48,
+       621.8
+      ]
+     ],
+     "top": 9.41,
+     "wall": "#c9a47a",
+     "roof": "#b5845a",
+     "style": "hipped",
+     "trim": "#efe2c4",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       719.3,
+       609.01
+      ],
+      [
+       707.35,
+       610.11
+      ],
+      [
+       708.52,
+       622.84
+      ],
+      [
+       720.47,
+       621.74
+      ]
+     ],
+     "top": 10.23,
+     "wall": "#c9a47a",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       707.34,
+       610.05
+      ],
+      [
+       719.3,
+       608.95
+      ],
+      [
+       718.18,
+       596.81
+      ],
+      [
+       716.68,
+       597.24
+      ],
+      [
+       714.67,
+       601.27
+      ],
+      [
+       715.46,
+       603.92
+      ],
+      [
+       709.35,
+       605.33
+      ],
+      [
+       709.42,
+       606.33
+      ],
+      [
+       709.29,
+       606.47
+      ],
+      [
+       706.96,
+       605.91
+      ]
+     ],
+     "top": 10.26,
+     "wall": "#d9b98d",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       720.54,
+       621.79
+      ],
+      [
+       721.64,
+       633.74
+      ],
+      [
+       733.56,
+       632.23
+      ],
+      [
+       732.5,
+       620.69
+      ]
+     ],
+     "top": 9.47,
+     "wall": "#e3c79c",
+     "roof": "#b5845a",
+     "style": "hipped",
+     "trim": "#efe2c4",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       731.32,
+       607.9
+      ],
+      [
+       719.36,
+       609.0
+      ],
+      [
+       720.53,
+       621.73
+      ],
+      [
+       732.49,
+       620.63
+      ]
+     ],
+     "top": 10.25,
+     "wall": "#cda06f",
+     "roof": "#b5845a",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       719.36,
+       608.94
+      ],
+      [
+       731.32,
+       607.84
+      ],
+      [
+       730.6,
+       600.08
+      ],
+      [
+       728.34,
+       601.73
+      ],
+      [
+       726.43,
+       602.3
+      ],
+      [
+       725.19,
+       598.15
+      ],
+      [
+       721.44,
+       595.92
+      ],
+      [
+       718.24,
+       596.79
+      ]
+     ],
+     "top": 8.49,
+     "wall": "#d9b98d",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       732.56,
+       620.68
+      ],
+      [
+       733.62,
+       632.23
+      ],
+      [
+       745.54,
+       630.72
+      ],
+      [
+       744.51,
+       619.58
+      ]
+     ],
+     "top": 10.27,
+     "wall": "#e3c79c",
+     "roof": "#b5845a",
+     "style": "hipped",
+     "trim": "#efe2c4",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       743.34,
+       606.8
+      ],
+      [
+       731.38,
+       607.9
+      ],
+      [
+       732.55,
+       620.62
+      ],
+      [
+       744.51,
+       619.52
+      ]
+     ],
+     "top": 9.41,
+     "wall": "#cda06f",
+     "roof": "#c49a70",
+     "style": "hipped",
+     "trim": "#efe2c4",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       742.61,
+       598.85
+      ],
+      [
+       742.0,
+       596.43
+      ],
+      [
+       733.71,
+       596.2
+      ],
+      [
+       732.6,
+       597.95
+      ],
+      [
+       730.66,
+       600.03
+      ],
+      [
+       731.37,
+       607.84
+      ],
+      [
+       743.33,
+       606.74
+      ]
+     ],
+     "top": 7.69,
+     "wall": "#d6b07f",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       744.57,
+       619.58
+      ],
+      [
+       745.6,
+       630.71
+      ],
+      [
+       757.52,
+       629.21
+      ],
+      [
+       756.53,
+       618.48
+      ]
+     ],
+     "top": 7.65,
+     "wall": "#c9a47a",
+     "roof": "#c49a70",
+     "style": "hipped",
+     "trim": "#efe2c4",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       755.91,
+       611.77
+      ],
+      [
+       755.75,
+       610.03
+      ],
+      [
+       753.7,
+       605.84
+      ],
+      [
+       743.4,
+       606.79
+      ],
+      [
+       744.57,
+       619.52
+      ],
+      [
+       756.53,
+       618.42
+      ],
+      [
+       756.3,
+       615.99
+      ],
+      [
+       755.13,
+       616.08
+      ],
+      [
+       753.14,
+       613.38
+      ]
+     ],
+     "top": 10.28,
+     "wall": "#cda06f",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       757.55,
+       628.92
+      ],
+      [
+       760.07,
+       629.88
+      ],
+      [
+       761.67,
+       628.53
+      ],
+      [
+       763.9,
+       630.64
+      ],
+      [
+       766.36,
+       627.97
+      ],
+      [
+       765.31,
+       626.63
+      ],
+      [
+       766.67,
+       625.24
+      ],
+      [
+       767.4,
+       625.51
+      ],
+      [
+       769.13,
+       623.67
+      ],
+      [
+       764.77,
+       619.4
+      ],
+      [
+       763.24,
+       621.02
+      ],
+      [
+       760.37,
+       618.13
+      ],
+      [
+       756.59,
+       618.47
+      ]
+     ],
+     "top": 7.55,
+     "wall": "#cda06f",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    }
+   ]
+  },
+  "@642,592": {
+   "showWall": "#d9bd92",
+   "showRoof": "#ae8a68",
+   "towers": [
+    [
+     664.5,
+     602,
+     1.8,
+     10.5,
+     3.4
+    ],
+    [
+     642.31,
+     587.93,
+     2.2,
+     9.6,
+     2.8
+    ]
+   ],
+   "towerRoof": "#7f9a94",
+   "masses": [
+    {
+     "ring": [
+      [
+       669.47,
+       578.68
+      ],
+      [
+       680.02,
+       577.35
+      ],
+      [
+       678.74,
+       569.43
+      ],
+      [
+       668.48,
+       570.78
+      ]
+     ],
+     "top": 9.17,
+     "wall": "#d6b07f",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       681.74,
+       588.05
+      ],
+      [
+       680.03,
+       577.41
+      ],
+      [
+       669.48,
+       578.74
+      ],
+      [
+       671.25,
+       592.82
+      ],
+      [
+       680.4,
+       591.68
+      ],
+      [
+       678.96,
+       588.55
+      ],
+      [
+       679.07,
+       588.38
+      ]
+     ],
+     "top": 7.44,
+     "wall": "#c9a47a",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       677.79,
+       594.97
+      ],
+      [
+       677.25,
+       593.69
+      ],
+      [
+       677.5,
+       592.1
+      ],
+      [
+       671.25,
+       592.88
+      ],
+      [
+       671.89,
+       597.98
+      ]
+     ],
+     "top": 8.21,
+     "wall": "#d6b07f",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       656.02,
+       566.06
+      ],
+      [
+       657.79,
+       580.14
+      ],
+      [
+       669.41,
+       578.68
+      ],
+      [
+       668.42,
+       570.79
+      ],
+      [
+       664.97,
+       571.18
+      ],
+      [
+       664.07,
+       565.05
+      ]
+     ],
+     "top": 8.12,
+     "wall": "#cda06f",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       663.89,
+       599.07
+      ],
+      [
+       665.09,
+       599.06
+      ],
+      [
+       666.17,
+       599.51
+      ],
+      [
+       666.99,
+       600.33
+      ],
+      [
+       667.68,
+       602.0
+      ],
+      [
+       666.19,
+       605.61
+      ],
+      [
+       669.83,
+       604.84
+      ],
+      [
+       669.35,
+       600.44
+      ],
+      [
+       671.97,
+       599.07
+      ],
+      [
+       671.19,
+       592.89
+      ],
+      [
+       659.57,
+       594.35
+      ],
+      [
+       660.51,
+       601.83
+      ],
+      [
+       662.83,
+       599.51
+      ]
+     ],
+     "top": 8.11,
+     "wall": "#d9b98d",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       657.73,
+       580.15
+      ],
+      [
+       655.96,
+       566.06
+      ],
+      [
+       645.11,
+       567.43
+      ],
+      [
+       644.64,
+       569.91
+      ],
+      [
+       646.11,
+       581.61
+      ]
+     ],
+     "top": 7.49,
+     "wall": "#e3c79c",
+     "roof": "#8f9a88",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       657.74,
+       580.21
+      ],
+      [
+       646.11,
+       581.67
+      ],
+      [
+       647.88,
+       595.76
+      ],
+      [
+       659.51,
+       594.3
+      ]
+     ],
+     "top": 9.23,
+     "wall": "#c9a47a",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       650.97,
+       605.97
+      ],
+      [
+       652.66,
+       604.08
+      ],
+      [
+       654.66,
+       604.44
+      ],
+      [
+       654.57,
+       605.53
+      ],
+      [
+       660.16,
+       608.59
+      ],
+      [
+       661.09,
+       606.91
+      ],
+      [
+       659.51,
+       594.36
+      ],
+      [
+       647.89,
+       595.82
+      ],
+      [
+       649.27,
+       606.78
+      ]
+     ],
+     "top": 8.09,
+     "wall": "#cda06f",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       643.32,
+       575.68
+      ],
+      [
+       639.26,
+       573.73
+      ],
+      [
+       634.74,
+       582.96
+      ],
+      [
+       646.05,
+       581.62
+      ],
+      [
+       645.15,
+       574.46
+      ]
+     ],
+     "top": 8.15,
+     "wall": "#d6b07f",
+     "roof": "#c49a70",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       641.06,
+       585.06
+      ],
+      [
+       642.17,
+       585.51
+      ],
+      [
+       642.82,
+       586.1
+      ],
+      [
+       643.44,
+       587.41
+      ],
+      [
+       643.44,
+       588.59
+      ],
+      [
+       642.82,
+       589.9
+      ],
+      [
+       641.66,
+       590.76
+      ],
+      [
+       641.71,
+       591.92
+      ],
+      [
+       642.83,
+       594.51
+      ],
+      [
+       636.76,
+       594.57
+      ],
+      [
+       636.79,
+       597.15
+      ],
+      [
+       647.82,
+       595.77
+      ],
+      [
+       646.05,
+       581.68
+      ],
+      [
+       634.97,
+       583.07
+      ],
+      [
+       639.35,
+       585.23
+      ],
+      [
+       640.21,
+       585.01
+      ]
+     ],
+     "top": 8.1,
+     "wall": "#e3c79c",
+     "roof": "#8f9a88",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       636.88,
+       602.62
+      ],
+      [
+       641.06,
+       602.88
+      ],
+      [
+       642.31,
+       604.91
+      ],
+      [
+       642.21,
+       605.56
+      ],
+      [
+       642.73,
+       605.99
+      ],
+      [
+       644.17,
+       608.06
+      ],
+      [
+       646.63,
+       607.7
+      ],
+      [
+       648.5,
+       608.25
+      ],
+      [
+       649.19,
+       606.63
+      ],
+      [
+       647.83,
+       595.83
+      ],
+      [
+       636.79,
+       597.21
+      ]
+     ],
+     "top": 8.19,
+     "wall": "#c9a47a",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    }
+   ]
+  },
+  "@698,584": {
+   "towers": [
+    [
+     704,
+     574,
+     1.9,
+     10,
+     3.6
+    ]
+   ],
+   "towerRoof": "#a8764f",
+   "masses": [
+    {
+     "ring": [
+      [
+       740.59,
+       562.91
+      ],
+      [
+       741.79,
+       571.74
+      ],
+      [
+       750.97,
+       570.46
+      ],
+      [
+       750.66,
+       569.84
+      ],
+      [
+       743.65,
+       568.05
+      ],
+      [
+       741.3,
+       562.71
+      ]
+     ],
+     "top": 7.94,
+     "wall": "#c9a47a",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       743.72,
+       580.78
+      ],
+      [
+       744.12,
+       582.3
+      ],
+      [
+       748.55,
+       579.93
+      ],
+      [
+       747.59,
+       575.81
+      ],
+      [
+       746.38,
+       576.14
+      ],
+      [
+       745.51,
+       575.04
+      ],
+      [
+       746.46,
+       574.07
+      ],
+      [
+       749.6,
+       574.65
+      ],
+      [
+       750.06,
+       574.32
+      ],
+      [
+       750.95,
+       570.56
+      ],
+      [
+       741.8,
+       571.8
+      ],
+      [
+       742.99,
+       580.6
+      ]
+     ],
+     "top": 8.9,
+     "wall": "#d6b07f",
+     "roof": "#c49a70",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       741.73,
+       571.75
+      ],
+      [
+       740.26,
+       560.91
+      ],
+      [
+       731.07,
+       562.15
+      ],
+      [
+       732.54,
+       573.0
+      ]
+     ],
+     "top": 7.25,
+     "wall": "#cda06f",
+     "roof": "#b5845a",
+     "style": "hipped",
+     "trim": "#efe2c4",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       734.78,
+       576.3
+      ],
+      [
+       735.02,
+       579.89
+      ],
+      [
+       742.89,
+       580.32
+      ],
+      [
+       741.74,
+       571.81
+      ],
+      [
+       732.55,
+       573.06
+      ],
+      [
+       733.01,
+       576.43
+      ]
+     ],
+     "top": 7.11,
+     "wall": "#d6b07f",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       732.48,
+       573.0
+      ],
+      [
+       731.01,
+       562.16
+      ],
+      [
+       721.82,
+       563.41
+      ],
+      [
+       723.29,
+       574.25
+      ]
+     ],
+     "top": 9.09,
+     "wall": "#e3c79c",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       728.29,
+       579.86
+      ],
+      [
+       731.31,
+       576.64
+      ],
+      [
+       732.95,
+       576.43
+      ],
+      [
+       732.49,
+       573.06
+      ],
+      [
+       723.3,
+       574.31
+      ],
+      [
+       724.04,
+       579.74
+      ]
+     ],
+     "top": 8.09,
+     "wall": "#e3c79c",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       719.57,
+       574.76
+      ],
+      [
+       719.87,
+       573.84
+      ],
+      [
+       721.5,
+       574.49
+      ],
+      [
+       723.23,
+       574.26
+      ],
+      [
+       721.76,
+       563.42
+      ],
+      [
+       712.58,
+       564.67
+      ],
+      [
+       714.05,
+       575.51
+      ]
+     ],
+     "top": 7.13,
+     "wall": "#d9b98d",
+     "roof": "#b5845a",
+     "style": "hipped",
+     "trim": "#efe2c4",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       705.11,
+       571.22
+      ],
+      [
+       705.9,
+       571.68
+      ],
+      [
+       706.49,
+       572.33
+      ],
+      [
+       706.94,
+       573.41
+      ],
+      [
+       706.94,
+       574.59
+      ],
+      [
+       706.23,
+       576.57
+      ],
+      [
+       713.99,
+       575.51
+      ],
+      [
+       712.52,
+       564.67
+      ],
+      [
+       703.33,
+       565.92
+      ],
+      [
+       704.02,
+       571.0
+      ]
+     ],
+     "top": 7.91,
+     "wall": "#c9a47a",
+     "roof": "#b5845a",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       695.65,
+       578.0
+      ],
+      [
+       702.39,
+       577.09
+      ],
+      [
+       701.23,
+       575.15
+      ],
+      [
+       701.0,
+       574.0
+      ],
+      [
+       701.23,
+       572.85
+      ],
+      [
+       701.88,
+       571.88
+      ],
+      [
+       702.85,
+       571.23
+      ],
+      [
+       703.96,
+       571.0
+      ],
+      [
+       703.27,
+       565.93
+      ],
+      [
+       694.08,
+       567.18
+      ]
+     ],
+     "top": 8.88,
+     "wall": "#d6b07f",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       700.67,
+       584.84
+      ],
+      [
+       705.6,
+       583.08
+      ],
+      [
+       704.76,
+       576.9
+      ],
+      [
+       695.67,
+       578.06
+      ],
+      [
+       697.72,
+       583.48
+      ],
+      [
+       697.19,
+       584.05
+      ],
+      [
+       698.23,
+       586.53
+      ],
+      [
+       700.61,
+       585.55
+      ]
+     ],
+     "top": 7.29,
+     "wall": "#c9a47a",
+     "roof": "#c49a70",
+     "style": "flat",
+     "trim": "#efe2c4"
+    }
+   ]
+  },
+  "Pharos Lighthouse": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8bd90",
+   "roof": "#cbb08a",
+   "trim": "#efe2c4",
+   "base": "#a5835c",
+   "showWall": "#d8bd90",
+   "showRoof": "#cbb08a",
+   "noDoors": false
+  },
+  "@816,608": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8bd90",
+   "roof": "#d8bd90",
+   "trim": "#d8bd90",
+   "base": "#d8bd90",
+   "showWall": "#d8bd90",
+   "showRoof": "#d8bd90",
+   "noTrim": true,
+   "noDoors": true
+  },
+  "@819,608": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8bd90",
+   "roof": "#d8bd90",
+   "trim": "#d8bd90",
+   "base": "#d8bd90",
+   "showWall": "#d8bd90",
+   "showRoof": "#d8bd90",
+   "noTrim": true,
+   "noDoors": true
+  },
+  "@818,608": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8bd90",
+   "roof": "#d8bd90",
+   "trim": "#d8bd90",
+   "base": "#d8bd90",
+   "showWall": "#d8bd90",
+   "showRoof": "#d8bd90",
+   "noTrim": true,
+   "noDoors": true
+  },
+  "@820,610": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8bd90",
+   "roof": "#d8bd90",
+   "trim": "#d8bd90",
+   "base": "#d8bd90",
+   "showWall": "#d8bd90",
+   "showRoof": "#d8bd90",
+   "noTrim": true,
+   "noDoors": true
+  },
+  "@691,662": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8ea596",
+   "roof": "#aab4ab",
+   "trim": "#c9d6c4",
+   "base": "#5d7264",
+   "showWall": "#8ea596",
+   "showRoof": "#aab4ab",
+   "front": {
+    "near": [
+     694,
+     694
+    ],
+    "r": 26
+   }
+  },
+  "@743,665": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a4ad9f",
+   "roof": "#b3b8ae",
+   "trim": "#c9d1c4",
+   "base": "#76807a",
+   "showWall": "#a4ad9f",
+   "showRoof": "#b3b8ae"
+  },
+  "Storm Force Accelatron": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d9d6e3",
+   "roof": "#c9c6da",
+   "trim": "#8b62a6",
+   "base": "#8b7fa6",
+   "showWall": "#d9d6e3",
+   "showRoof": "#c9c6da",
+   "domes": [
+    [
+     706.5,
+     722,
+     12.2,
+     1.2,
+     0.34
+    ]
+   ],
+   "domeColor": "#b9aed0"
+  },
+  "Doctor Doom's Fearfall": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#7a7f88",
+   "roof": "#9a9ca0",
+   "trim": "#a9b0a0",
+   "base": "#54595f",
+   "showWall": "#7a7f88",
+   "showRoof": "#9a9ca0"
+  },
+  "@654,763": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#7a7f88",
+   "roof": "#8d9094",
+   "trim": "#8fa08c",
+   "base": "#54595f",
+   "showWall": "#7a7f88",
+   "showRoof": "#8d9094"
+  },
+  "@642,776": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#7a7f88",
+   "roof": "#8d9094",
+   "trim": "#7a7f88",
+   "base": "#7a7f88",
+   "showWall": "#7a7f88",
+   "showRoof": "#8d9094"
+  },
+  "@667,781": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8a8f96",
+   "roof": "#a0a2a5",
+   "trim": "#8a8f96",
+   "base": "#8a8f96",
+   "showWall": "#8a8f96",
+   "showRoof": "#a0a2a5"
+  },
+  "@649,775": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f9a92",
+   "roof": "#8f9a92",
+   "trim": "#8f9a92",
+   "base": "#8f9a92",
+   "showWall": "#8f9a92",
+   "showRoof": "#8f9a92",
+   "noDoors": true,
+   "noTrim": true
+  },
+  "@660,764": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f9a92",
+   "roof": "#8f9a92",
+   "trim": "#8f9a92",
+   "base": "#8f9a92",
+   "showWall": "#8f9a92",
+   "showRoof": "#8f9a92",
+   "noDoors": true,
+   "noTrim": true
+  },
+  "Cafe 4": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d7cfbc",
+   "roof": "#b9b7b0",
+   "trim": "#e8c84f",
+   "base": "#8f8a94",
+   "showWall": "#d7cfbc",
+   "showRoof": "#b9b7b0",
+   "masses": [
+    {
+     "ring": [
+      [
+       616.76,
+       736.93
+      ],
+      [
+       632.81,
+       743.95
+      ],
+      [
+       640.6,
+       732.18
+      ],
+      [
+       628.33,
+       724.07
+      ],
+      [
+       616.72,
+       736.72
+      ]
+     ],
+     "top": 10.11,
+     "wall": "#d9c48a",
+     "roof": "#b9b7b0",
+     "style": "flat",
+     "trim": "#e8c84f"
+    },
+    {
+     "ring": [
+      [
+       628.59,
+       724.16
+      ],
+      [
+       640.63,
+       732.13
+      ],
+      [
+       650.07,
+       717.85
+      ],
+      [
+       635.56,
+       708.26
+      ],
+      [
+       634.49,
+       709.85
+      ],
+      [
+       634.04,
+       711.81
+      ],
+      [
+       634.34,
+       713.79
+      ],
+      [
+       635.31,
+       715.5
+      ],
+      [
+       636.59,
+       716.68
+      ],
+      [
+       636.24,
+       718.27
+      ],
+      [
+       636.67,
+       721.19
+      ],
+      [
+       635.59,
+       721.58
+      ],
+      [
+       635.63,
+       719.91
+      ],
+      [
+       635.1,
+       718.7
+      ],
+      [
+       634.18,
+       717.73
+      ],
+      [
+       632.92,
+       717.13
+      ],
+      [
+       631.49,
+       717.02
+      ],
+      [
+       630.08,
+       717.49
+      ],
+      [
+       629.3,
+       718.06
+      ],
+      [
+       628.46,
+       719.27
+      ],
+      [
+       628.15,
+       720.64
+      ],
+      [
+       628.35,
+       722.0
+      ],
+      [
+       629.04,
+       723.25
+      ]
+     ],
+     "top": 10.93,
+     "wall": "#d9c48a",
+     "roof": "#b9b7b0",
+     "style": "flat",
+     "trim": "#e8c84f"
+    },
+    {
+     "ring": [
+      [
+       658.83,
+       704.61
+      ],
+      [
+       658.14,
+       703.9
+      ],
+      [
+       655.95,
+       702.36
+      ],
+      [
+       653.48,
+       701.7
+      ],
+      [
+       650.71,
+       701.44
+      ],
+      [
+       647.85,
+       702.18
+      ],
+      [
+       645.01,
+       703.78
+      ],
+      [
+       642.25,
+       707.14
+      ],
+      [
+       641.07,
+       706.64
+      ],
+      [
+       638.97,
+       706.49
+      ],
+      [
+       636.94,
+       707.13
+      ],
+      [
+       635.6,
+       708.21
+      ],
+      [
+       650.1,
+       717.8
+      ]
+     ],
+     "top": 10.22,
+     "wall": "#c9c4b6",
+     "roof": "#b9b7b0",
+     "style": "flat",
+     "trim": "#e8c84f"
+    },
+    {
+     "ring": [
+      [
+       649.06,
+       751.06
+      ],
+      [
+       655.17,
+       741.81
+      ],
+      [
+       640.65,
+       732.21
+      ],
+      [
+       632.87,
+       743.98
+      ]
+     ],
+     "top": 10.94,
+     "wall": "#c9c4b6",
+     "roof": "#aeaca6",
+     "style": "flat",
+     "trim": "#e8c84f"
+    },
+    {
+     "ring": [
+      [
+       664.64,
+       727.49
+      ],
+      [
+       650.12,
+       717.89
+      ],
+      [
+       640.68,
+       732.16
+      ],
+      [
+       655.2,
+       741.76
+      ]
+     ],
+     "top": 9.44,
+     "wall": "#d7cfbc",
+     "roof": "#b9b7b0",
+     "style": "flat",
+     "trim": "#e8c84f"
+    },
+    {
+     "ring": [
+      [
+       664.36,
+       710.33
+      ],
+      [
+       658.87,
+       704.66
+      ],
+      [
+       650.16,
+       717.84
+      ],
+      [
+       664.68,
+       727.44
+      ],
+      [
+       673.13,
+       714.66
+      ],
+      [
+       667.72,
+       708.93
+      ],
+      [
+       666.65,
+       708.58
+      ],
+      [
+       665.64,
+       709.02
+      ]
+     ],
+     "top": 9.44,
+     "wall": "#c9c4b6",
+     "roof": "#b9b7b0",
+     "style": "flat",
+     "trim": "#e8c84f"
+    },
+    {
+     "ring": [
+      [
+       676.86,
+       735.57
+      ],
+      [
+       664.69,
+       727.52
+      ],
+      [
+       655.25,
+       741.8
+      ],
+      [
+       663.69,
+       747.38
+      ]
+     ],
+     "top": 11.0,
+     "wall": "#d7cfbc",
+     "roof": "#b9b7b0",
+     "style": "flat",
+     "trim": "#e8c84f"
+    },
+    {
+     "ring": [
+      [
+       664.73,
+       727.47
+      ],
+      [
+       676.91,
+       735.53
+      ],
+      [
+       685.47,
+       727.66
+      ],
+      [
+       673.17,
+       714.7
+      ]
+     ],
+     "top": 9.4,
+     "wall": "#d7cfbc",
+     "roof": "#b9b7b0",
+     "style": "flat",
+     "trim": "#e8c84f"
+    }
+   ]
+  },
+  "@572,828": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c3c0b8",
+   "roof": "#b6b5b0",
+   "trim": "#8f98b8",
+   "base": "#7d7f8a",
+   "showWall": "#c3c0b8",
+   "showRoof": "#b6b5b0",
+   "front": {
+    "near": [
+     600,
+     756
+    ],
+    "r": 34,
+    "top": 9.5,
+    "depth": 9
+   }
+  },
+  "@695,777": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b9b8b2",
+   "roof": "#b4b1a8",
+   "trim": "#b9b8b2",
+   "base": "#b9b8b2",
+   "showWall": "#b9b8b2",
+   "showRoof": "#b4b1a8"
+  },
+  "@690,811": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b9b8b2",
+   "roof": "#b4b1a8",
+   "trim": "#b9b8b2",
+   "base": "#b9b8b2",
+   "showWall": "#b9b8b2",
+   "showRoof": "#b4b1a8"
+  },
+  "@535,752": {
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3.0,
+    "h": 2.3,
+    "bay": 3.8,
+    "floor": 4.6,
+    "sill": 0.6,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#ece5d2",
+   "roof": "#c3beb2",
+   "trim": "#5b86ad",
+   "base": "#a9a396",
+   "showWall": "#ece5d2",
+   "showRoof": "#c3beb2"
+  },
+  "Comic Strip Café": {
+   "showWall": "#a8d0d6",
+   "showRoof": "#c2b49a",
+   "masses": [
+    {
+     "ring": [
+      [
+       513.92,
+       892.74
+      ],
+      [
+       509.78,
+       882.51
+      ],
+      [
+       507.52,
+       882.1
+      ],
+      [
+       497.74,
+       886.03
+      ],
+      [
+       502.58,
+       898.06
+      ]
+     ],
+     "top": 9.01,
+     "wall": "#f0b8a8",
+     "roof": "#c2b49a",
+     "style": "hipped",
+     "trim": "#fff4dc",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       486.08,
+       890.72
+      ],
+      [
+       490.39,
+       901.45
+      ],
+      [
+       495.89,
+       901.16
+      ],
+      [
+       502.52,
+       898.09
+      ],
+      [
+       497.69,
+       886.06
+      ]
+     ],
+     "top": 8.15,
+     "wall": "#bcd89c",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       474.42,
+       895.41
+      ],
+      [
+       477.13,
+       902.15
+      ],
+      [
+       490.33,
+       901.45
+      ],
+      [
+       486.03,
+       890.74
+      ]
+     ],
+     "top": 7.51,
+     "wall": "#f0b8a8",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       474.37,
+       895.43
+      ],
+      [
+       471.51,
+       896.58
+      ],
+      [
+       471.97,
+       902.42
+      ],
+      [
+       477.07,
+       902.15
+      ]
+     ],
+     "top": 9.08,
+     "wall": "#f2d48a",
+     "roof": "#8fbcc0",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       500.82,
+       870.35
+      ],
+      [
+       492.74,
+       873.6
+      ],
+      [
+       497.72,
+       885.98
+      ],
+      [
+       507.41,
+       882.08
+      ],
+      [
+       503.35,
+       881.24
+      ],
+      [
+       505.59,
+       872.03
+      ],
+      [
+       505.41,
+       871.57
+      ]
+     ],
+     "top": 7.28,
+     "wall": "#f2d48a",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       481.08,
+       878.29
+      ],
+      [
+       486.06,
+       890.67
+      ],
+      [
+       497.67,
+       886.0
+      ],
+      [
+       492.69,
+       873.62
+      ]
+     ],
+     "top": 8.11,
+     "wall": "#bcd89c",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       469.42,
+       882.98
+      ],
+      [
+       474.4,
+       895.36
+      ],
+      [
+       486.0,
+       890.69
+      ],
+      [
+       481.03,
+       878.31
+      ]
+     ],
+     "top": 8.92,
+     "wall": "#f2d48a",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       487.75,
+       861.17
+      ],
+      [
+       492.72,
+       873.54
+      ],
+      [
+       500.72,
+       870.33
+      ],
+      [
+       493.78,
+       868.98
+      ],
+      [
+       493.26,
+       867.42
+      ],
+      [
+       491.04,
+       865.15
+      ],
+      [
+       492.68,
+       863.44
+      ],
+      [
+       492.39,
+       861.9
+      ],
+      [
+       490.24,
+       860.17
+      ]
+     ],
+     "top": 9.02,
+     "wall": "#bcd89c",
+     "roof": "#d9b36c",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       476.08,
+       865.86
+      ],
+      [
+       481.06,
+       878.23
+      ],
+      [
+       492.67,
+       873.57
+      ],
+      [
+       487.69,
+       861.19
+      ]
+     ],
+     "top": 7.51,
+     "wall": "#f0b8a8",
+     "roof": "#8fbcc0",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       476.03,
+       865.88
+      ],
+      [
+       464.42,
+       870.54
+      ],
+      [
+       469.4,
+       882.92
+      ],
+      [
+       481.01,
+       878.26
+      ]
+     ],
+     "top": 8.24,
+     "wall": "#f2d48a",
+     "roof": "#8fbcc0",
+     "style": "hipped",
+     "trim": "#fff4dc",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       469.34,
+       882.94
+      ],
+      [
+       464.37,
+       870.57
+      ],
+      [
+       458.46,
+       872.94
+      ],
+      [
+       455.28,
+       876.75
+      ],
+      [
+       457.31,
+       886.54
+      ],
+      [
+       457.93,
+       887.53
+      ]
+     ],
+     "top": 9.02,
+     "wall": "#d8c6e6",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       486.69,
+       858.7
+      ],
+      [
+       485.29,
+       857.44
+      ],
+      [
+       479.31,
+       862.33
+      ],
+      [
+       475.01,
+       863.19
+      ],
+      [
+       476.06,
+       865.8
+      ],
+      [
+       487.67,
+       861.13
+      ]
+     ],
+     "top": 8.09,
+     "wall": "#f2d48a",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       460.52,
+       872.05
+      ],
+      [
+       464.35,
+       870.51
+      ],
+      [
+       461.5,
+       863.43
+      ],
+      [
+       455.99,
+       866.34
+      ],
+      [
+       457.7,
+       868.8
+      ],
+      [
+       460.06,
+       870.92
+      ]
+     ],
+     "top": 8.9,
+     "wall": "#d8c6e6",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    }
+   ]
+  },
+  "Toon Lagoon Amphitheater": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#cfd8d2",
+   "roof": "#bdbdb2",
+   "trim": "#e8b25c",
+   "base": "#8fa3a0",
+   "showWall": "#cfd8d2",
+   "showRoof": "#bdbdb2",
+   "front": {
+    "near": [
+     535,
+     846
+    ],
+    "r": 30,
+    "top": 8.5,
+    "depth": 7
+   }
+  },
+  "@465,813": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#e6c58e",
+   "roof": "#c2b096",
+   "trim": "#fff4dc",
+   "base": "#b08a5c",
+   "showWall": "#e6c58e",
+   "showRoof": "#c2b096"
+  },
+  "Popeye & Bluto's Bilge-Rat Barges": {
+   "facade": {
+    "cells": [
+     13
+    ],
+    "w": 1.5,
+    "h": 1.7,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8c39a",
+   "roof": "#b7a27c",
+   "trim": "#8a6a48",
+   "base": "#9c7f58",
+   "showWall": "#d8c39a",
+   "showRoof": "#b7a27c"
+  },
+  "@363,744": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c9b48c",
+   "roof": "#b39f7c",
+   "trim": "#8a6a48",
+   "base": "#9c7f58",
+   "showWall": "#c9b48c",
+   "showRoof": "#b39f7c"
+  },
+  "@356,778": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c9b48c",
+   "roof": "#b39f7c",
+   "trim": "#8a6a48",
+   "base": "#9c7f58",
+   "showWall": "#c9b48c",
+   "showRoof": "#b39f7c"
+  },
+  "@471,791": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8c39a",
+   "roof": "#b7a27c",
+   "trim": "#d8c39a",
+   "base": "#d8c39a",
+   "showWall": "#d8c39a",
+   "showRoof": "#b7a27c"
+  },
+  "Me Ship, The Olive": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#5f8f9c",
+   "roof": "#c9a673",
+   "trim": "#f3e4c2",
+   "base": "#476c78",
+   "showWall": "#5f8f9c",
+   "showRoof": "#c9a673",
+   "noDoors": true,
+   "noTrim": true
+  },
+  "Dudley Do-Right's Ripsaw Falls": {
+   "facade": {},
+   "noTrim": true,
+   "mountain": {
+    "track": "ripsaw",
+    "half": 2.4,
+    "edge": 6.5,
+    "rough": 1.6,
+    "step": 3.6,
+    "peaks": [
+     [
+      434,
+      919,
+      29,
+      21,
+      1.0
+     ],
+     [
+      424,
+      911,
+      25,
+      14,
+      1.1
+     ],
+     [
+      444,
+      930,
+      22,
+      15,
+      1.1
+     ],
+     [
+      408,
+      920,
+      17,
+      16,
+      1.1
+     ],
+     [
+      438,
+      900,
+      17,
+      12,
+      1.1
+     ],
+     [
+      386,
+      908,
+      13,
+      14,
+      1.1
+     ]
+    ],
+    "rock": [
+     "#7d7366",
+     "#96897a",
+     "#b1a596"
+    ],
+    "moss": "#74884f",
+    "mossTop": 9
+   }
+  },
+  "@419,894": {
+   "facade": {
+    "cells": [
+     13
+    ],
+    "w": 1.4,
+    "h": 1.7,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#9b7148",
+   "roof": "#8a6a48",
+   "trim": "#d9b77c",
+   "base": "#7a5a3c",
+   "showWall": "#9b7148",
+   "showRoof": "#8a6a48"
+  },
+  "@245,969": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#7b7a66",
+   "roof": "#97957f",
+   "trim": "#8c876f",
+   "base": "#5f5a4c",
+   "showWall": "#7b7a66",
+   "showRoof": "#97957f",
+   "noTrim": true,
+   "crags": [
+    [
+     301.51,
+     891.99,
+     6.2,
+     16.5
+    ],
+    [
+     289,
+     888,
+     5.6,
+     15.5
+    ],
+    [
+     281,
+     896,
+     6.4,
+     17.5
+    ],
+    [
+     293,
+     898,
+     6,
+     20
+    ],
+    [
+     271,
+     904,
+     6,
+     16
+    ]
+   ],
+   "rock": "#857d68",
+   "moss": "#8a8765"
+  },
+  "@294,927": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#77705c",
+   "roof": "#8a8570",
+   "trim": "#77705c",
+   "base": "#77705c",
+   "showWall": "#77705c",
+   "showRoof": "#8a8570"
+  },
+  "@241,896": {
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 2.4,
+    "h": 1.9,
+    "bay": 3.6,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b9a98b",
+   "roof": "#a39c84",
+   "trim": "#8a6d48",
+   "base": "#8f826a",
+   "showWall": "#b9a98b",
+   "showRoof": "#a39c84",
+   "towers": [
+    [
+     244,
+     866.5,
+     9,
+     5.4,
+     7
+    ],
+    [
+     265,
+     867.6,
+     8.6,
+     5.4,
+     6.6
+    ],
+    [
+     257,
+     858,
+     3.2,
+     5.2,
+     3
+    ]
+   ],
+   "towerRoof": "#a58d5c"
+  },
+  "@153,902": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8f78",
+   "roof": "#9c9a86",
+   "trim": "#a7a28a",
+   "base": "#6f6a58",
+   "showWall": "#8f8f78",
+   "showRoof": "#9c9a86",
+   "noTrim": true,
+   "masses": [
+    {
+     "ring": [
+      [
+       206.6,
+       882.0
+      ],
+      [
+       206.2,
+       874.7
+      ],
+      [
+       211.0,
+       867.6
+      ],
+      [
+       203.9,
+       862.6
+      ],
+      [
+       199.0,
+       869.7
+      ],
+      [
+       193.9,
+       866.4
+      ],
+      [
+       174.0,
+       896.4
+      ],
+      [
+       189.0,
+       907.6
+      ]
+     ],
+     "top": 24,
+     "wall": "#8a8a74",
+     "style": "flat"
+    },
+    {
+     "ring": [
+      [
+       181.7,
+       883.6
+      ],
+      [
+       165.8,
+       876.2
+      ],
+      [
+       154.0,
+       901.6
+      ],
+      [
+       156.6,
+       909.0
+      ],
+      [
+       162.4,
+       915.4
+      ],
+      [
+       172.0,
+       918.7
+      ],
+      [
+       181.0,
+       917.4
+      ],
+      [
+       188.0,
+       907.6
+      ],
+      [
+       172.6,
+       896.8
+      ]
+     ],
+     "top": 19,
+     "wall": "#93927c",
+     "style": "flat"
+    }
+   ]
+  },
+  "@197,862": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8a8874",
+   "roof": "#94937c",
+   "trim": "#8a8874",
+   "base": "#8a8874",
+   "showWall": "#8a8874",
+   "showRoof": "#94937c",
+   "noDoors": true
+  },
+  "@241,795": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#b0a084",
+   "roof": "#a08a62",
+   "trim": "#7d6a4e",
+   "base": "#8f826a",
+   "showWall": "#b0a084",
+   "showRoof": "#a08a62",
+   "roofStyle": "flat",
+   "towers": [
+    [
+     238.7,
+     766.6,
+     5.4,
+     5.8,
+     4.4
+    ],
+    [
+     258.6,
+     778,
+     5.2,
+     5.8,
+     4.4
+    ]
+   ],
+   "towerRoof": "#a58d5c"
+  },
+  "@151,838": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8d7c",
+   "roof": "#9b9985",
+   "trim": "#8f8d7c",
+   "base": "#8f8d7c",
+   "showWall": "#8f8d7c",
+   "showRoof": "#9b9985",
+   "noDoors": true
+  },
+  "@199,742": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8d7c",
+   "roof": "#9b9985",
+   "trim": "#8f8d7c",
+   "base": "#8f8d7c",
+   "showWall": "#8f8d7c",
+   "showRoof": "#9b9985",
+   "noDoors": true
+  },
+  "@186,715": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8d7c",
+   "roof": "#9b9985",
+   "trim": "#8f8d7c",
+   "base": "#8f8d7c",
+   "showWall": "#8f8d7c",
+   "showRoof": "#9b9985",
+   "noDoors": true
+  },
+  "@169,747": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8d7c",
+   "roof": "#9b9985",
+   "trim": "#8f8d7c",
+   "base": "#8f8d7c",
+   "showWall": "#8f8d7c",
+   "showRoof": "#9b9985",
+   "noDoors": true
+  },
+  "@160,778": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8d7c",
+   "roof": "#9b9985",
+   "trim": "#8f8d7c",
+   "base": "#8f8d7c",
+   "showWall": "#8f8d7c",
+   "showRoof": "#9b9985",
+   "noDoors": true
+  },
+  "@206,746": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8d7c",
+   "roof": "#9b9985",
+   "trim": "#8f8d7c",
+   "base": "#8f8d7c",
+   "showWall": "#8f8d7c",
+   "showRoof": "#9b9985",
+   "noDoors": true
+  },
+  "@192,793": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8d7c",
+   "roof": "#9b9985",
+   "trim": "#8f8d7c",
+   "base": "#8f8d7c",
+   "showWall": "#8f8d7c",
+   "showRoof": "#9b9985",
+   "noDoors": true
+  },
+  "@194,802": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8d7c",
+   "roof": "#9b9985",
+   "trim": "#8f8d7c",
+   "base": "#8f8d7c",
+   "showWall": "#8f8d7c",
+   "showRoof": "#9b9985",
+   "noDoors": true
+  },
+  "@307,644": {
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 2.0,
+    "h": 3.0,
+    "bay": 4.8,
+    "floor": 6.6,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d5d1c6",
+   "roof": "#c9c5ba",
+   "trim": "#e6e2d8",
+   "base": "#b3aea2",
+   "showWall": "#d5d1c6",
+   "showRoof": "#c9c5ba"
+  },
+  "Jurassic World VelociCoaster": {
+   "facade": {
+    "cells": [
+     11
+    ],
+    "w": 3,
+    "h": 2,
+    "bay": 4.6,
+    "floor": 4.4,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a9aba6",
+   "roof": "#a3a59f",
+   "trim": "#5c6b74",
+   "base": "#6d7275",
+   "showWall": "#a9aba6",
+   "showRoof": "#a3a59f",
+   "front": {
+    "near": [
+     366,
+     674
+    ],
+    "r": 24
+   }
+  },
+  "@293,731": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a9aba6",
+   "roof": "#b4b1a8",
+   "trim": "#a9aba6",
+   "base": "#a9aba6",
+   "showWall": "#a9aba6",
+   "showRoof": "#b4b1a8"
+  },
+  "@292,709": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a0a295",
+   "roof": "#9b9a88",
+   "trim": "#a0a295",
+   "base": "#a0a295",
+   "showWall": "#a0a295",
+   "showRoof": "#9b9a88"
+  },
+  "@309,793": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a08a6c",
+   "roof": "#b4b1a8",
+   "trim": "#a08a6c",
+   "base": "#a08a6c",
+   "showWall": "#a08a6c",
+   "showRoof": "#b4b1a8",
+   "mountain": {
+    "peaks": [
+     [
+      318,
+      793,
+      9.5,
+      12,
+      1.1
+     ],
+     [
+      311,
+      799,
+      7.5,
+      8,
+      1.1
+     ],
+     [
+      326,
+      789,
+      7,
+      8,
+      1.1
+     ]
+    ],
+    "edge": 2.6,
+    "rough": 1.2,
+    "step": 2.6,
+    "rock": [
+     "#8b775c",
+     "#a18b6d",
+     "#b39d7e"
+    ],
+    "moss": "#7f9450",
+    "mossTop": 5
+   },
+   "noDoors": true
+  },
+  "@329,797": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a18b6d",
+   "roof": "#a08a5c",
+   "trim": "#6b5a40",
+   "base": "#a18b6d",
+   "showWall": "#a18b6d",
+   "showRoof": "#a08a5c"
+  },
+  "@306,821": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a18b6d",
+   "roof": "#a08a5c",
+   "trim": "#a18b6d",
+   "base": "#a18b6d",
+   "showWall": "#a18b6d",
+   "showRoof": "#a08a5c"
+  },
+  "Hogwarts Castle": {
+   "wall": "#857d73",
+   "roof": "#8a8378",
+   "trim": "#9a9286",
+   "base": "#6c655c",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "nightWash": true,
+   "mountain": {
+    "peaks": [
+     [
+      239,
+      604.6,
+      14.6,
+      9,
+      0.8
+     ],
+     [
+      222,
+      600,
+      14,
+      7,
+      0.8
+     ],
+     [
+      246,
+      592,
+      14,
+      6,
+      0.8
+     ],
+     [
+      214,
+      598,
+      14,
+      6,
+      0.8
+     ]
+    ],
+    "edge": 10.5,
+    "rough": 2.0,
+    "step": 2.3,
+    "rock": [
+     "#6f675d",
+     "#857c70",
+     "#968c7e"
+    ],
+    "moss": "#74825a",
+    "mossTop": 9
+   },
+   "castle": {
+    "wall": "#a69b86",
+    "trim": "#bdb29c",
+    "roof": "#666b70",
+    "rise": 5.2,
+    "facade": {
+     "cells": [
+      8
+     ],
+     "w": 1.0,
+     "h": 2.8,
+     "bay": 2.3,
+     "floor": 5,
+     "sill": 1.2,
+     "shop": false
+    },
+    "bodies": [
+     [
+      242.6,
+      593.2,
+      7.4,
+      10.6,
+      23,
+      64.5
+     ],
+     [
+      248.0,
+      605.0,
+      14.2,
+      5,
+      25,
+      64.5
+     ],
+     [
+      216.4,
+      598.1,
+      11.6,
+      11.4,
+      25,
+      0
+     ],
+     [
+      215.6,
+      598.8,
+      6.6,
+      6.6,
+      31,
+      0
+     ],
+     [
+      224.6,
+      598,
+      3,
+      11,
+      21,
+      0
+     ]
+    ],
+    "towers": [
+     [
+      239,
+      604.6,
+      3.7,
+      32,
+      12.5
+     ],
+     [
+      211.18,
+      592.69,
+      1.0,
+      27,
+      5
+     ],
+     [
+      223,
+      592.7,
+      0.9,
+      27,
+      4.6
+     ],
+     [
+      225.86,
+      592.59,
+      1.4,
+      30,
+      7.5
+     ],
+     [
+      221.6,
+      596,
+      1.7,
+      36,
+      9.5
+     ],
+     [
+      222.92,
+      603.43,
+      0.9,
+      26,
+      4.5
+     ],
+     [
+      226.6,
+      603.4,
+      1.6,
+      33,
+      8.5
+     ],
+     [
+      231.1,
+      604.8,
+      1.3,
+      25,
+      6
+     ],
+     [
+      249.2,
+      597.4,
+      1.5,
+      27,
+      7
+     ]
+    ]
+   }
+  },
+  "@306,534": {
+   "wall": "#8f857a",
+   "masses": [
+    {
+     "ring": [
+      [
+       322.0,
+       536.5
+      ],
+      [
+       336.0,
+       531.5
+      ],
+      [
+       347.3,
+       524.0
+      ],
+      [
+       346.6,
+       508.8
+      ],
+      [
+       337.4,
+       509.0
+      ],
+      [
+       331.0,
+       517.8
+      ],
+      [
+       317.5,
+       527.2
+      ]
+     ],
+     "top": 8.4,
+     "style": "hipped",
+     "pitch": 1.25,
+     "rise": 5.5,
+     "eaves": 0.5,
+     "roof": "#6b6e76",
+     "wall": "#998b7a"
+    },
+    {
+     "ring": [
+      [
+       349.4,
+       530.0
+      ],
+      [
+       357.0,
+       529.6
+      ],
+      [
+       356.2,
+       511.6
+      ],
+      [
+       348.6,
+       512.0
+      ]
+     ],
+     "top": 7.6,
+     "style": "hipped",
+     "pitch": 1.25,
+     "rise": 4.4,
+     "eaves": 0.4,
+     "roof": "#6b6e76",
+     "wall": "#8f857a"
+    },
+    {
+     "ring": [
+      [
+       308.4,
+       533.2
+      ],
+      [
+       309.57,
+       534.42
+      ],
+      [
+       309.87,
+       534.39
+      ],
+      [
+       310.07,
+       534.95
+      ],
+      [
+       312.6,
+       537.6
+      ],
+      [
+       316.6,
+       537.6
+      ],
+      [
+       316.0,
+       528.2
+      ],
+      [
+       312.4,
+       522.6
+      ],
+      [
+       307.4,
+       529.4
+      ]
+     ],
+     "top": 7.8,
+     "style": "hipped",
+     "pitch": 1.25,
+     "rise": 4.6,
+     "eaves": 0.3,
+     "roof": "#6b6e76",
+     "wall": "#a2957f"
+    }
+   ],
+   "showWall": "#8f857a",
+   "showRoof": "#6b6e76"
+  },
+  "Hogsmeade Station": {
+   "facade": {
+    "cells": [
+     8
+    ],
+    "w": 1.4,
+    "h": 2.0,
+    "bay": 3.6,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#9b7f66",
+   "roof": "#6b6e76",
+   "trim": "#c4b698",
+   "base": "#6c5a4c",
+   "showWall": "#9b7f66",
+   "showRoof": "#6b6e76",
+   "masses": [
+    {
+     "ring": [
+      [
+       321.0,
+       396.6
+      ],
+      [
+       324.18,
+       400.29
+      ],
+      [
+       331.16,
+       394.4
+      ],
+      [
+       334.61,
+       398.35
+      ],
+      [
+       335.5,
+       398.6
+      ],
+      [
+       343.6,
+       391.6
+      ],
+      [
+       339.6,
+       387.0
+      ],
+      [
+       354.6,
+       374.0
+      ],
+      [
+       350.6,
+       369.4
+      ],
+      [
+       309.6,
+       404.4
+      ],
+      [
+       312.0,
+       404.0
+      ]
+     ],
+     "top": 7,
+     "style": "hipped",
+     "pitch": 1.0,
+     "rise": 3.6,
+     "eaves": 0.5,
+     "roof": "#6b6e76",
+     "wall": "#9b7f66"
+    }
+   ]
+  },
+  "@338,456": {
+   "arch": {
+    "walk": [
+     [
+      350,
+      458.4
+     ],
+     [
+      350.6,
+      450.4
+     ]
+    ],
+    "open": 4.4,
+    "spring": 3,
+    "attic": 1.2,
+    "stone": "#8b8278",
+    "trim": "#a89c8a",
+    "pilasters": false
+   }
+  },
+  "@328,474": {
+   "arch": {
+    "walk": [
+     [
+      335.4,
+      477.0
+     ],
+     [
+      331.0,
+      480.6
+     ]
+    ],
+    "open": 4.4,
+    "spring": 2.9,
+    "attic": 1.2,
+    "stone": "#8b8278",
+    "trim": "#a89c8a",
+    "pilasters": false
+   }
+  },
+  "@363,457": {
+   "towers": [
+    [
+     369.5,
+     467,
+     2.6,
+     8.4,
+     4.2
+    ]
+   ],
+   "towerRoof": "#6b6e76"
+  },
+  "@345,492": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8a8279",
+   "roof": "#8f8e8b",
+   "trim": "#8a8279",
+   "base": "#8a8279",
+   "showWall": "#8a8279",
+   "showRoof": "#8f8e8b"
+  },
+  "@291,424": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8a8279",
+   "roof": "#8f8e8b",
+   "trim": "#8a8279",
+   "base": "#8a8279",
+   "showWall": "#8a8279",
+   "showRoof": "#8f8e8b"
+  },
+  "Hagrid's Hut": {
+   "wall": "#8d8172",
+   "roof": "#7a7266",
+   "trim": "#5b4a3a",
+   "roofStyle": "steep",
+   "roofMax": 200
+  },
+  "@168,467": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8c8377",
+   "roof": "#8f8e85",
+   "trim": "#a39c8c",
+   "base": "#6c655c",
+   "showWall": "#8c8377",
+   "showRoof": "#8f8e85"
+  },
+  "@148,476": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8a7e",
+   "roof": "#979488",
+   "trim": "#8f8a7e",
+   "base": "#8f8a7e",
+   "showWall": "#8f8a7e",
+   "showRoof": "#979488"
+  },
+  "@158,474": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8c8377",
+   "roof": "#8f8e85",
+   "trim": "#8c8377",
+   "base": "#8c8377",
+   "showWall": "#8c8377",
+   "showRoof": "#8f8e85"
+  },
+  "@148,415": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8a7e",
+   "roof": "#b4b1a8",
+   "trim": "#8f8a7e",
+   "base": "#8f8a7e",
+   "showWall": "#8f8a7e",
+   "showRoof": "#b4b1a8"
+  },
+  "@244,366": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8a7e",
+   "roof": "#98958a",
+   "trim": "#8f8a7e",
+   "base": "#8f8a7e",
+   "showWall": "#8f8a7e",
+   "showRoof": "#98958a"
+  },
+  "@276,427": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8c8377",
+   "roof": "#b4b1a8",
+   "trim": "#8c8377",
+   "base": "#8c8377",
+   "showWall": "#8c8377",
+   "showRoof": "#b4b1a8"
+  },
+  "@319,431": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8b847b",
+   "roof": "#b4b1a8",
+   "trim": "#8b847b",
+   "base": "#8b847b",
+   "showWall": "#8b847b",
+   "showRoof": "#b4b1a8",
+   "mountain": {
+    "peaks": [
+     [
+      324,
+      421,
+      8.5,
+      11,
+      1.1
+     ],
+     [
+      330,
+      415,
+      7,
+      8,
+      1.1
+     ]
+    ],
+    "edge": 2.6,
+    "rough": 1.2,
+    "step": 2.8,
+    "rock": [
+     "#77716a",
+     "#8b847b",
+     "#9c958a"
+    ],
+    "moss": "#6f8450",
+    "mossTop": 8
+   },
+   "noDoors": true
+  },
+  "@220,444": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8b8278",
+   "roof": "#a29a8c",
+   "trim": "#a29a8c",
+   "base": "#7a7268",
+   "showWall": "#8b8278",
+   "showRoof": "#a29a8c",
+   "noDoors": true,
+   "noTrim": true,
+   "masses": [
+    {
+     "ring": [
+      [
+       240.36,
+       471.9
+      ],
+      [
+       244.87,
+       469.88
+      ],
+      [
+       242.69,
+       465.94
+      ],
+      [
+       237.26,
+       467.8
+      ],
+      [
+       236.93,
+       468.22
+      ],
+      [
+       238.42,
+       473.19
+      ],
+      [
+       241.51,
+       481.53
+      ],
+      [
+       241.5,
+       485.48
+      ],
+      [
+       240.2,
+       488.4
+      ],
+      [
+       240.73,
+       488.96
+      ],
+      [
+       245.4,
+       487.85
+      ],
+      [
+       245.81,
+       487.2
+      ]
+     ],
+     "top": 7.5,
+     "base": 0.2,
+     "wall": "#8b8278",
+     "style": "flat",
+     "crenels": true
+    },
+    {
+     "ring": [
+      [
+       236.54,
+       459.25
+      ],
+      [
+       229.97,
+       441.1
+      ],
+      [
+       229.45,
+       440.82
+      ],
+      [
+       227.86,
+       441.37
+      ],
+      [
+       227.6,
+       442.0
+      ],
+      [
+       235.22,
+       462.71
+      ],
+      [
+       235.8,
+       462.9
+      ],
+      [
+       240.87,
+       460.86
+      ],
+      [
+       239.88,
+       458.39
+      ]
+     ],
+     "top": 5.2,
+     "base": 0.2,
+     "wall": "#968c80",
+     "style": "flat",
+     "crenels": true
+    },
+    {
+     "ring": [
+      [
+       227.0,
+       465.54
+      ],
+      [
+       227.65,
+       465.83
+      ],
+      [
+       230.13,
+       464.93
+      ],
+      [
+       230.37,
+       464.39
+      ],
+      [
+       222.77,
+       443.66
+      ],
+      [
+       222.19,
+       443.35
+      ],
+      [
+       220.89,
+       443.82
+      ],
+      [
+       220.7,
+       444.35
+      ],
+      [
+       227.24,
+       462.53
+      ],
+      [
+       226.25,
+       463.42
+      ]
+     ],
+     "top": 6.4,
+     "base": 0.2,
+     "wall": "#8b8278",
+     "style": "flat",
+     "crenels": true
+    },
+    {
+     "ring": [
+      [
+       230.49,
+       474.87
+      ],
+      [
+       231.51,
+       475.24
+      ],
+      [
+       234.96,
+       484.87
+      ],
+      [
+       232.98,
+       488.5
+      ],
+      [
+       233.18,
+       489.02
+      ],
+      [
+       234.06,
+       489.24
+      ],
+      [
+       236.42,
+       484.46
+      ],
+      [
+       236.45,
+       482.51
+      ],
+      [
+       232.14,
+       470.13
+      ],
+      [
+       231.81,
+       469.84
+      ],
+      [
+       230.8,
+       470.15
+      ],
+      [
+       229.56,
+       472.16
+      ]
+     ],
+     "top": 4.2,
+     "base": 0.2,
+     "wall": "#968c80",
+     "style": "flat",
+     "crenels": true
+    },
+    {
+     "ring": [
+      [
+       233.74,
+       501.86
+      ],
+      [
+       233.81,
+       502.63
+      ],
+      [
+       236.67,
+       503.98
+      ],
+      [
+       239.33,
+       499.29
+      ],
+      [
+       239.33,
+       498.82
+      ],
+      [
+       238.94,
+       498.55
+      ],
+      [
+       235.64,
+       498.61
+      ]
+     ],
+     "top": 3.4,
+     "base": 0.2,
+     "wall": "#8b8278",
+     "style": "flat",
+     "crenels": true
+    }
+   ]
+  },
+  "@261,464": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8b8278",
+   "roof": "#948c80",
+   "trim": "#8b8278",
+   "base": "#8b8278",
+   "showWall": "#8b8278",
+   "showRoof": "#948c80",
+   "noDoors": true
+  },
+  "@189,562": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8d7b62",
+   "roof": "#7a6a52",
+   "trim": "#8d7b62",
+   "base": "#8d7b62",
+   "showWall": "#8d7b62",
+   "showRoof": "#7a6a52"
+  },
+  "@196,571": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8d7b62",
+   "roof": "#7a6a52",
+   "trim": "#8d7b62",
+   "base": "#8d7b62",
+   "showWall": "#8d7b62",
+   "showRoof": "#7a6a52"
+  },
+  "@190,506": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8b8278",
+   "roof": "#948c80",
+   "trim": "#8b8278",
+   "base": "#8b8278",
+   "showWall": "#8b8278",
+   "showRoof": "#948c80",
+   "noDoors": true
+  },
+  "@183,513": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8b8278",
+   "roof": "#948c80",
+   "trim": "#8b8278",
+   "base": "#8b8278",
+   "showWall": "#8b8278",
+   "showRoof": "#948c80",
+   "noDoors": true
+  },
+  "Mythos Restaurant": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a89a84",
+   "roof": "#b4b1a8",
+   "trim": "#a89a84",
+   "base": "#a89a84",
+   "showWall": "#a89a84",
+   "showRoof": "#b4b1a8",
+   "mountain": {
+    "peaks": [
+     [
+      440,
+      560,
+      15,
+      17,
+      1.0
+     ],
+     [
+      455,
+      553,
+      12,
+      14,
+      1.1
+     ],
+     [
+      426,
+      566,
+      11,
+      12,
+      1.1
+     ],
+     [
+      466,
+      560,
+      9,
+      11,
+      1.1
+     ],
+     [
+      447,
+      570,
+      10,
+      10,
+      1.2
+     ]
+    ],
+    "edge": 3.6,
+    "rough": 1.7,
+    "step": 3.4,
+    "rock": [
+     "#94644c",
+     "#ad785c",
+     "#c4947a"
+    ]
+   },
+   "noTrim": true
+  },
+  "@395,496": {
+   "arch": {
+    "walk": [
+     [
+      402.4,
+      491.4
+     ],
+     [
+      398.2,
+      486.2
+     ]
+    ],
+    "open": 4.6,
+    "spring": 2.9,
+    "attic": 1.1,
+    "stone": "#b59a72",
+    "trim": "#dcc9a2",
+    "pilasters": false
+   }
+  },
+  "@401,565": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c0ac8a",
+   "roof": "#b4b1a8",
+   "trim": "#c0ac8a",
+   "base": "#c0ac8a",
+   "showWall": "#c0ac8a",
+   "showRoof": "#b4b1a8"
+  },
+  "The Cat in the Hat": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f4dc9c",
+   "roof": "#cbc4b6",
+   "trim": "#f3b9c6",
+   "base": "#c9b7a0",
+   "showWall": "#e6dcc6",
+   "showRoof": "#cbc4b6",
+   "front": {
+    "near": [
+     668,
+     508
+    ],
+    "r": 36,
+    "top": 7,
+    "depth": 9
+   }
+  },
+  "Circus McGurkus Cafe Stoo-pendous": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f2d06c",
+   "roof": "#d9c7a0",
+   "trim": "#e08a3c",
+   "base": "#c98f4a",
+   "showWall": "#f2d06c",
+   "showRoof": "#d9c7a0",
+   "tents": [
+    [
+     608,
+     461,
+     15,
+     5.8,
+     14.5,
+     16
+    ],
+    [
+     631,
+     466,
+     4.6,
+     5.8,
+     9.5,
+     10
+    ],
+    [
+     596,
+     456,
+     5,
+     5.8,
+     9.8,
+     10
+    ]
+   ],
+   "tentColors": [
+    "#e08a3c",
+    "#f7e6b0"
+   ],
+   "tentTrim": "#5aa3a8"
+  },
+  "@598,448": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#cfc8b8",
+   "roof": "#bdb8ad",
+   "trim": "#cfc8b8",
+   "base": "#cfc8b8",
+   "showWall": "#cfc8b8",
+   "showRoof": "#bdb8ad"
+  },
+  "@520,495": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#f3b9c6",
+   "roof": "#cfe0d8",
+   "trim": "#fffaf0",
+   "base": "#c98fa6",
+   "showWall": "#f3b9c6",
+   "showRoof": "#cfe0d8"
+  },
+  "@519,489": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d9cdb4",
+   "roof": "#c3bcae",
+   "trim": "#d9cdb4",
+   "base": "#d9cdb4",
+   "showWall": "#d9cdb4",
+   "showRoof": "#c3bcae"
+  },
+  "@535,533": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a6cfd4",
+   "roof": "#cfe0d8",
+   "trim": "#fffaf0",
+   "base": "#7fa9b2",
+   "showWall": "#a6cfd4",
+   "showRoof": "#cfe0d8"
+  },
+  "Caro-Seuss-el": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c9b7e2",
+   "roof": "#d6c9ea",
+   "trim": "#fffaf0",
+   "base": "#a58fc4",
+   "showWall": "#c9b7e2",
+   "showRoof": "#d6c9ea",
+   "tents": [
+    [
+     630.2,
+     510.6,
+     11,
+     4.9,
+     10.4,
+     16
+    ],
+    [
+     611.6,
+     512,
+     7,
+     4.9,
+     8.6,
+     12
+    ]
+   ],
+   "tentColors": [
+    "#c9b7e2",
+    "#f6e6b4",
+    "#9fd6d2",
+    "#f6e6b4"
+   ],
+   "tentTrim": "#e0b04a"
+  },
+  "Hop on Pop Ice Cream Shop": {
+   "wall": "#f5c493",
+   "roof": "#e58f86",
+   "wallAlt": null
+  },
+  "Green Eggs and Ham Cafe": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#a9d08a",
+   "roof": "#8fbf77",
+   "trim": "#fffaf0",
+   "base": "#7ea866",
+   "showWall": "#a9d08a",
+   "showRoof": "#8fbf77",
+   "domes": [
+    [
+     590,
+     545,
+     5.2,
+     0.3,
+     0.45
+    ]
+   ],
+   "domeColor": "#9ccc7c"
+  },
+  "@1107,451": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#cfc5b2",
+   "roof": "#b4b1a8",
+   "trim": "#cfc5b2",
+   "base": "#cfc5b2",
+   "showWall": "#cfc5b2",
+   "showRoof": "#b4b1a8",
+   "plain": true
+  },
+  "@1269,386": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d9d6cc",
+   "roof": "#c4c4bd",
+   "trim": "#e8e6de",
+   "base": "#d9d6cc",
+   "showWall": "#d9d6cc",
+   "showRoof": "#c4c4bd"
+  },
+  "Universal Cinemark": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#c9b6a4",
+   "roof": "#aaa59c",
+   "trim": "#e3d8c8",
+   "base": "#9b8a7a",
+   "showWall": "#c9b6a4",
+   "showRoof": "#aaa59c"
+  },
+  "@651,640": {
+   "masses": [
+    {
+     "ring": [
+      [
+       690.08,
+       616.67
+      ],
+      [
+       687.0,
+       616.42
+      ],
+      [
+       689.74,
+       627.4
+      ],
+      [
+       696.61,
+       625.68
+      ],
+      [
+       698.74,
+       621.63
+      ],
+      [
+       690.01,
+       622.98
+      ]
+     ],
+     "top": 6.97,
+     "wall": "#d9b98d",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       683.78,
+       622.56
+      ],
+      [
+       678.7,
+       625.21
+      ],
+      [
+       679.86,
+       629.87
+      ],
+      [
+       689.68,
+       627.41
+      ],
+      [
+       686.93,
+       616.42
+      ],
+      [
+       683.99,
+       616.21
+      ]
+     ],
+     "top": 8.73,
+     "wall": "#d9b98d",
+     "roof": "#b5845a",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       680.78,
+       633.55
+      ],
+      [
+       681.62,
+       633.71
+      ],
+      [
+       682.57,
+       631.92
+      ],
+      [
+       688.09,
+       634.52
+      ],
+      [
+       691.12,
+       633.16
+      ],
+      [
+       689.7,
+       627.47
+      ],
+      [
+       679.88,
+       629.93
+      ]
+     ],
+     "top": 8.78,
+     "wall": "#d6b07f",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       672.67,
+       622.53
+      ],
+      [
+       671.37,
+       623.83
+      ],
+      [
+       667.87,
+       623.92
+      ],
+      [
+       669.98,
+       632.34
+      ],
+      [
+       679.8,
+       629.89
+      ],
+      [
+       678.64,
+       625.24
+      ],
+      [
+       674.64,
+       627.23
+      ]
+     ],
+     "top": 8.91,
+     "wall": "#d6b07f",
+     "roof": "#c49a70",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       657.58,
+       624.75
+      ],
+      [
+       660.1,
+       634.82
+      ],
+      [
+       669.92,
+       632.36
+      ],
+      [
+       667.81,
+       623.92
+      ],
+      [
+       662.08,
+       624.02
+      ],
+      [
+       658.43,
+       622.61
+      ]
+     ],
+     "top": 7.01,
+     "wall": "#c9a47a",
+     "roof": "#8f9a88",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       661.93,
+       642.13
+      ],
+      [
+       662.37,
+       642.85
+      ],
+      [
+       668.2,
+       642.02
+      ],
+      [
+       668.78,
+       644.68
+      ],
+      [
+       672.9,
+       644.25
+      ],
+      [
+       669.94,
+       632.42
+      ],
+      [
+       660.11,
+       634.87
+      ]
+     ],
+     "top": 8.75,
+     "wall": "#c9a47a",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       660.04,
+       634.83
+      ],
+      [
+       657.54,
+       624.85
+      ],
+      [
+       655.61,
+       629.74
+      ],
+      [
+       652.82,
+       629.34
+      ],
+      [
+       650.43,
+       631.68
+      ],
+      [
+       651.74,
+       634.35
+      ],
+      [
+       653.19,
+       634.74
+      ],
+      [
+       652.82,
+       636.64
+      ]
+     ],
+     "top": 7.7,
+     "wall": "#d9b98d",
+     "roof": "#c49a70",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       654.16,
+       642.84
+      ],
+      [
+       661.76,
+       641.72
+      ],
+      [
+       660.06,
+       634.89
+      ],
+      [
+       652.21,
+       636.85
+      ],
+      [
+       650.84,
+       639.78
+      ]
+     ],
+     "top": 8.81,
+     "wall": "#e3c79c",
+     "roof": "#b5845a",
+     "style": "flat",
+     "trim": "#efe2c4"
+    }
+   ]
+  },
+  "@743,563": {
+   "masses": [
+    {
+     "ring": [
+      [
+       786.08,
+       550.31
+      ],
+      [
+       797.93,
+       548.68
+      ],
+      [
+       796.98,
+       542.35
+      ],
+      [
+       794.25,
+       542.65
+      ],
+      [
+       793.2,
+       536.25
+      ],
+      [
+       784.32,
+       537.46
+      ]
+     ],
+     "top": 6.85,
+     "wall": "#cda06f",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       762.25,
+       553.57
+      ],
+      [
+       774.11,
+       551.95
+      ],
+      [
+       772.35,
+       539.1
+      ],
+      [
+       760.49,
+       540.73
+      ]
+     ],
+     "top": 7.67,
+     "wall": "#d9b98d",
+     "roof": "#a9774f",
+     "style": "hipped",
+     "trim": "#efe2c4",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       764.01,
+       566.43
+      ],
+      [
+       768.2,
+       565.9
+      ],
+      [
+       768.99,
+       565.05
+      ],
+      [
+       771.14,
+       561.9
+      ],
+      [
+       770.55,
+       556.99
+      ],
+      [
+       774.51,
+       554.87
+      ],
+      [
+       774.11,
+       552.01
+      ],
+      [
+       762.26,
+       553.63
+      ]
+     ],
+     "top": 6.88,
+     "wall": "#e3c79c",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       750.93,
+       559.5
+      ],
+      [
+       754.96,
+       562.41
+      ],
+      [
+       759.25,
+       561.77
+      ],
+      [
+       759.68,
+       563.33
+      ],
+      [
+       763.36,
+       566.5
+      ],
+      [
+       763.95,
+       566.43
+      ],
+      [
+       762.2,
+       553.64
+      ],
+      [
+       750.35,
+       555.26
+      ]
+     ],
+     "top": 7.67,
+     "wall": "#c9a47a",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       738.83,
+       556.78
+      ],
+      [
+       750.28,
+       555.21
+      ],
+      [
+       748.52,
+       542.37
+      ],
+      [
+       736.67,
+       543.99
+      ]
+     ],
+     "top": 8.71,
+     "wall": "#e3c79c",
+     "roof": "#b98f68",
+     "style": "flat",
+     "trim": "#efe2c4"
+    },
+    {
+     "ring": [
+      [
+       744.34,
+       558.3
+      ],
+      [
+       744.81,
+       561.52
+      ],
+      [
+       749.11,
+       558.27
+      ],
+      [
+       750.74,
+       558.54
+      ],
+      [
+       750.29,
+       555.27
+      ],
+      [
+       740.56,
+       556.61
+      ]
+     ],
+     "top": 7.6,
+     "wall": "#c9a47a",
+     "roof": "#a9774f",
+     "style": "flat",
+     "trim": "#efe2c4"
+    }
+   ]
+  },
+  "Gasoline Alley": {
+   "masses": [
+    {
+     "ring": [
+      [
+       425.33,
+       806.89
+      ],
+      [
+       429.42,
+       806.26
+      ],
+      [
+       430.58,
+       802.0
+      ],
+      [
+       433.27,
+       802.26
+      ],
+      [
+       434.04,
+       799.01
+      ],
+      [
+       428.71,
+       796.7
+      ],
+      [
+       424.28,
+       800.05
+      ]
+     ],
+     "top": 8.2,
+     "wall": "#f2d48a",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       432.95,
+       811.78
+      ],
+      [
+       429.71,
+       806.28
+      ],
+      [
+       425.34,
+       806.95
+      ],
+      [
+       426.78,
+       816.4
+      ]
+     ],
+     "top": 8.24,
+     "wall": "#a9d2cf",
+     "roof": "#d3a27a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       425.27,
+       806.9
+      ],
+      [
+       424.16,
+       799.66
+      ],
+      [
+       423.34,
+       798.9
+      ],
+      [
+       418.69,
+       802.13
+      ],
+      [
+       416.43,
+       799.47
+      ],
+      [
+       414.43,
+       800.92
+      ],
+      [
+       415.57,
+       808.38
+      ]
+     ],
+     "top": 7.51,
+     "wall": "#f0b8a8",
+     "roof": "#d3a27a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       415.58,
+       808.44
+      ],
+      [
+       416.21,
+       812.54
+      ],
+      [
+       421.43,
+       808.78
+      ],
+      [
+       426.71,
+       816.34
+      ],
+      [
+       425.28,
+       806.96
+      ]
+     ],
+     "top": 8.17,
+     "wall": "#f0b8a8",
+     "roof": "#8fbcc0",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       404.89,
+       803.79
+      ],
+      [
+       408.81,
+       809.41
+      ],
+      [
+       415.51,
+       808.39
+      ],
+      [
+       414.44,
+       801.33
+      ],
+      [
+       413.11,
+       801.79
+      ],
+      [
+       411.21,
+       799.37
+      ]
+     ],
+     "top": 8.97,
+     "wall": "#bcd89c",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       412.81,
+       815.08
+      ],
+      [
+       416.16,
+       812.59
+      ],
+      [
+       415.52,
+       808.45
+      ],
+      [
+       408.85,
+       809.47
+      ]
+     ],
+     "top": 7.42,
+     "wall": "#a9d2cf",
+     "roof": "#c2b49a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    }
+   ]
+  },
+  "Blondie's": {
+   "masses": [
+    {
+     "ring": [
+      [
+       428.55,
+       834.43
+      ],
+      [
+       428.46,
+       836.27
+      ],
+      [
+       431.17,
+       837.58
+      ],
+      [
+       437.58,
+       830.99
+      ],
+      [
+       431.23,
+       824.81
+      ],
+      [
+       428.35,
+       827.26
+      ],
+      [
+       427.74,
+       827.99
+      ],
+      [
+       427.68,
+       829.1
+      ],
+      [
+       426.68,
+       829.71
+      ],
+      [
+       425.96,
+       829.11
+      ],
+      [
+       425.25,
+       829.0
+      ],
+      [
+       423.85,
+       829.76
+      ],
+      [
+       423.54,
+       830.77
+      ],
+      [
+       423.61,
+       833.52
+      ],
+      [
+       424.06,
+       834.01
+      ],
+      [
+       424.82,
+       834.19
+      ],
+      [
+       425.48,
+       833.88
+      ],
+      [
+       426.55,
+       832.78
+      ]
+     ],
+     "top": 7.0,
+     "wall": "#f0b8a8",
+     "roof": "#d3a27a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       431.1,
+       824.6
+      ],
+      [
+       437.62,
+       830.95
+      ],
+      [
+       443.65,
+       824.75
+      ],
+      [
+       443.52,
+       824.57
+      ],
+      [
+       437.62,
+       827.3
+      ],
+      [
+       435.13,
+       826.62
+      ],
+      [
+       435.63,
+       824.89
+      ],
+      [
+       430.64,
+       822.29
+      ]
+     ],
+     "top": 7.91,
+     "wall": "#f0b8a8",
+     "roof": "#8fbcc0",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       437.62,
+       831.03
+      ],
+      [
+       431.22,
+       837.61
+      ],
+      [
+       433.63,
+       838.79
+      ],
+      [
+       433.0,
+       842.92
+      ],
+      [
+       437.33,
+       847.14
+      ],
+      [
+       445.53,
+       838.72
+      ]
+     ],
+     "top": 7.06,
+     "wall": "#bcd89c",
+     "roof": "#d3a27a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       450.04,
+       834.08
+      ],
+      [
+       450.03,
+       833.57
+      ],
+      [
+       451.88,
+       828.43
+      ],
+      [
+       444.01,
+       824.46
+      ],
+      [
+       437.66,
+       830.99
+      ],
+      [
+       445.57,
+       838.68
+      ]
+     ],
+     "top": 8.54,
+     "wall": "#d8c6e6",
+     "roof": "#d3a27a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       453.48,
+       846.46
+      ],
+      [
+       445.57,
+       838.76
+      ],
+      [
+       437.38,
+       847.19
+      ],
+      [
+       445.28,
+       854.88
+      ]
+     ],
+     "top": 6.97,
+     "wall": "#bcd89c",
+     "roof": "#8fbcc0",
+     "style": "hipped",
+     "trim": "#fff4dc",
+     "pitch": 0.55,
+     "rise": 2.0,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       455.9,
+       857.64
+      ],
+      [
+       459.14,
+       853.62
+      ],
+      [
+       458.33,
+       852.75
+      ],
+      [
+       457.9,
+       851.37
+      ],
+      [
+       457.9,
+       850.76
+      ],
+      [
+       456.54,
+       849.44
+      ],
+      [
+       455.64,
+       849.75
+      ],
+      [
+       454.28,
+       847.24
+      ],
+      [
+       453.52,
+       846.5
+      ],
+      [
+       445.33,
+       854.92
+      ],
+      [
+       448.17,
+       857.69
+      ],
+      [
+       450.16,
+       855.97
+      ]
+     ],
+     "top": 8.67,
+     "wall": "#f2d48a",
+     "roof": "#d3a27a",
+     "style": "flat",
+     "trim": "#fff4dc"
+    }
+   ]
+  },
+  "@590,770": {
+   "masses": [
+    {
+     "ring": [
+      [
+       565.74,
+       771.95
+      ],
+      [
+       555.72,
+       778.46
+      ],
+      [
+       555.73,
+       778.98
+      ],
+      [
+       558.25,
+       779.84
+      ],
+      [
+       563.44,
+       786.84
+      ],
+      [
+       571.85,
+       781.37
+      ]
+     ],
+     "top": 7.9,
+     "wall": "#7fa8b0",
+     "roof": "#a7a9ad",
+     "style": "flat",
+     "trim": "#dfe2e6"
+    },
+    {
+     "ring": [
+      [
+       559.71,
+       762.68
+      ],
+      [
+       559.32,
+       763.17
+      ],
+      [
+       558.69,
+       764.67
+      ],
+      [
+       557.33,
+       770.74
+      ],
+      [
+       558.17,
+       771.17
+      ],
+      [
+       558.16,
+       774.33
+      ],
+      [
+       556.74,
+       774.59
+      ],
+      [
+       556.25,
+       774.98
+      ],
+      [
+       555.86,
+       776.12
+      ],
+      [
+       555.72,
+       778.39
+      ],
+      [
+       565.7,
+       771.9
+      ]
+     ],
+     "top": 8.94,
+     "wall": "#d9c48a",
+     "roof": "#b4b0a4",
+     "style": "flat",
+     "trim": "#dfe2e6"
+    },
+    {
+     "ring": [
+      [
+       576.03,
+       765.27
+      ],
+      [
+       565.79,
+       771.92
+      ],
+      [
+       571.9,
+       781.34
+      ],
+      [
+       582.15,
+       774.68
+      ]
+     ],
+     "top": 9.03,
+     "wall": "#c9c4b6",
+     "roof": "#9fa3ab",
+     "style": "flat",
+     "trim": "#dfe2e6"
+    },
+    {
+     "ring": [
+      [
+       576.0,
+       765.22
+      ],
+      [
+       572.8,
+       760.29
+      ],
+      [
+       572.22,
+       760.25
+      ],
+      [
+       571.05,
+       760.64
+      ],
+      [
+       570.45,
+       761.05
+      ],
+      [
+       569.95,
+       761.88
+      ],
+      [
+       561.68,
+       761.31
+      ],
+      [
+       560.16,
+       762.12
+      ],
+      [
+       559.75,
+       762.63
+      ],
+      [
+       565.75,
+       771.87
+      ]
+     ],
+     "top": 9.1,
+     "wall": "#8f98b8",
+     "roof": "#9fa3ab",
+     "style": "flat",
+     "trim": "#dfe2e6"
+    },
+    {
+     "ring": [
+      [
+       581.64,
+       764.22
+      ],
+      [
+       578.57,
+       763.62
+      ],
+      [
+       576.08,
+       765.23
+      ],
+      [
+       582.2,
+       774.65
+      ],
+      [
+       589.38,
+       769.98
+      ],
+      [
+       588.86,
+       762.49
+      ],
+      [
+       581.9,
+       762.32
+      ]
+     ],
+     "top": 8.98,
+     "wall": "#c9c4b6",
+     "roof": "#a7a9ad",
+     "style": "flat",
+     "trim": "#dfe2e6"
+    }
+   ]
+  },
+  "@585,714": {
+   "masses": [
+    {
+     "ring": [
+      [
+       603.19,
+       724.95
+      ],
+      [
+       594.27,
+       719.49
+      ],
+      [
+       588.44,
+       729.04
+      ],
+      [
+       597.12,
+       735.1
+      ]
+     ],
+     "top": 8.91,
+     "wall": "#c9c4b6",
+     "roof": "#9fa3ab",
+     "style": "flat",
+     "trim": "#dfe2e6"
+    },
+    {
+     "ring": [
+      [
+       600.42,
+       709.33
+      ],
+      [
+       598.56,
+       708.19
+      ],
+      [
+       585.59,
+       714.11
+      ],
+      [
+       594.25,
+       719.41
+      ]
+     ],
+     "top": 8.01,
+     "wall": "#d9c48a",
+     "roof": "#b4b0a4",
+     "style": "flat",
+     "trim": "#dfe2e6"
+    },
+    {
+     "ring": [
+      [
+       613.43,
+       708.13
+      ],
+      [
+       613.64,
+       706.35
+      ],
+      [
+       613.47,
+       705.24
+      ],
+      [
+       612.72,
+       703.5
+      ],
+      [
+       611.41,
+       702.13
+      ],
+      [
+       609.44,
+       701.15
+      ],
+      [
+       607.31,
+       700.99
+      ],
+      [
+       605.17,
+       701.7
+      ],
+      [
+       600.51,
+       709.31
+      ],
+      [
+       609.29,
+       714.69
+      ],
+      [
+       611.44,
+       711.09
+      ],
+      [
+       612.79,
+       709.52
+      ]
+     ],
+     "top": 7.98,
+     "wall": "#d9c48a",
+     "roof": "#a7a9ad",
+     "style": "flat",
+     "trim": "#dfe2e6"
+    }
+   ]
+  },
+  "@550,530": {
+   "masses": [
+    {
+     "ring": [
+      [
+       561.66,
+       537.36
+      ],
+      [
+       554.82,
+       531.41
+      ],
+      [
+       552.11,
+       534.51
+      ],
+      [
+       556.03,
+       544.83
+      ],
+      [
+       561.57,
+       539.16
+      ]
+     ],
+     "top": 8.51,
+     "wall": "#f5c99c",
+     "roof": "#bfe0a3",
+     "style": "flat",
+     "trim": "#fffaf0"
+    },
+    {
+     "ring": [
+      [
+       574.58,
+       523.7
+      ],
+      [
+       567.15,
+       517.23
+      ],
+      [
+       561.02,
+       524.27
+      ],
+      [
+       567.97,
+       530.32
+      ]
+     ],
+     "top": 7.61,
+     "wall": "#f0bccb",
+     "roof": "#bfe0a3",
+     "style": "hipped",
+     "trim": "#fffaf0",
+     "pitch": 0.55,
+     "rise": 2.6,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       553.94,
+       518.11
+      ],
+      [
+       560.98,
+       524.23
+      ],
+      [
+       567.11,
+       517.19
+      ],
+      [
+       564.72,
+       515.11
+      ],
+      [
+       561.69,
+       518.33
+      ],
+      [
+       559.73,
+       519.31
+      ],
+      [
+       557.78,
+       517.69
+      ],
+      [
+       555.19,
+       517.54
+      ]
+     ],
+     "top": 7.63,
+     "wall": "#f0bccb",
+     "roof": "#a6cfd4",
+     "style": "flat",
+     "trim": "#fffaf0"
+    },
+    {
+     "ring": [
+      [
+       567.19,
+       517.18
+      ],
+      [
+       574.63,
+       523.66
+      ],
+      [
+       578.97,
+       519.17
+      ],
+      [
+       571.41,
+       512.34
+      ]
+     ],
+     "top": 8.57,
+     "wall": "#f4dc9c",
+     "roof": "#e6b48c",
+     "style": "hipped",
+     "trim": "#fffaf0",
+     "pitch": 0.55,
+     "rise": 2.6,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       571.54,
+       512.09
+      ],
+      [
+       571.89,
+       508.9
+      ],
+      [
+       566.5,
+       507.82
+      ],
+      [
+       565.66,
+       509.29
+      ],
+      [
+       564.76,
+       515.07
+      ],
+      [
+       567.15,
+       517.15
+      ]
+     ],
+     "top": 6.75,
+     "wall": "#f4dc9c",
+     "roof": "#e79fb2",
+     "style": "flat",
+     "trim": "#fffaf0"
+    }
+   ]
+  },
+  "406,738": {
+   "facade": {
+    "cells": [
+     13
+    ],
+    "w": 1.5,
+    "h": 1.7,
+    "bay": 4.4,
+    "floor": 4.2,
+    "sill": 0.9,
+    "shop": false
+   },
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#d8c39a",
+   "roof": "#b7a27c",
+   "trim": "#8a6a48",
+   "base": "#9c7f58",
+   "showWall": "#d8c39a",
+   "showRoof": "#b7a27c",
+   "masses": [
+    {
+     "ring": [
+      [
+       405.85,
+       737.88
+      ],
+      [
+       410.7,
+       734.38
+      ],
+      [
+       407.66,
+       733.97
+      ],
+      [
+       410.24,
+       728.89
+      ],
+      [
+       399.7,
+       729.52
+      ],
+      [
+       399.84,
+       734.93
+      ],
+      [
+       400.2,
+       738.12
+      ]
+     ],
+     "top": 9.91,
+     "wall": "#d8c39a",
+     "roof": "#b7a27c",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       406.61,
+       737.41
+      ],
+      [
+       406.36,
+       739.29
+      ],
+      [
+       407.98,
+       739.92
+      ],
+      [
+       407.53,
+       744.59
+      ],
+      [
+       411.49,
+       744.84
+      ],
+      [
+       411.73,
+       742.76
+      ],
+      [
+       415.46,
+       743.32
+      ],
+      [
+       415.71,
+       741.92
+      ],
+      [
+       417.48,
+       742.36
+      ],
+      [
+       419.3,
+       741.05
+      ],
+      [
+       413.92,
+       733.6
+      ],
+      [
+       412.9,
+       734.57
+      ],
+      [
+       410.79,
+       734.39
+      ]
+     ],
+     "top": 9.14,
+     "wall": "#e0c08a",
+     "roof": "#8a6a48",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       419.07,
+       732.13
+      ],
+      [
+       415.23,
+       731.19
+      ],
+      [
+       413.28,
+       732.6
+      ],
+      [
+       419.34,
+       741.02
+      ],
+      [
+       420.5,
+       740.18
+      ],
+      [
+       421.08,
+       735.33
+      ],
+      [
+       418.51,
+       735.07
+      ]
+     ],
+     "top": 9.99,
+     "wall": "#e0c08a",
+     "roof": "#8a6a48",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       414.53,
+       757.34
+      ],
+      [
+       425.4,
+       749.52
+      ],
+      [
+       422.35,
+       745.29
+      ],
+      [
+       419.87,
+       746.39
+      ],
+      [
+       420.86,
+       750.84
+      ],
+      [
+       417.98,
+       751.84
+      ],
+      [
+       416.88,
+       751.37
+      ],
+      [
+       413.72,
+       752.22
+      ],
+      [
+       413.16,
+       756.1
+      ]
+     ],
+     "top": 9.97,
+     "wall": "#a9c9c4",
+     "roof": "#b7a27c",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       423.08,
+       743.93
+      ],
+      [
+       422.11,
+       744.86
+      ],
+      [
+       425.44,
+       749.48
+      ],
+      [
+       429.18,
+       746.79
+      ],
+      [
+       427.48,
+       744.31
+      ],
+      [
+       427.51,
+       744.12
+      ],
+      [
+       431.5,
+       744.88
+      ],
+      [
+       433.24,
+       736.73
+      ],
+      [
+       428.87,
+       735.4
+      ],
+      [
+       428.14,
+       734.75
+      ],
+      [
+       423.2,
+       738.31
+      ],
+      [
+       422.71,
+       739.91
+      ],
+      [
+       421.36,
+       739.64
+      ],
+      [
+       419.38,
+       741.06
+      ],
+      [
+       421.01,
+       743.33
+      ]
+     ],
+     "top": 9.89,
+     "wall": "#a9c9c4",
+     "roof": "#7f9a94",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       418.54,
+       757.2
+      ],
+      [
+       419.13,
+       758.51
+      ],
+      [
+       423.0,
+       757.11
+      ],
+      [
+       425.67,
+       758.6
+      ],
+      [
+       423.25,
+       751.14
+      ],
+      [
+       415.0,
+       757.08
+      ]
+     ],
+     "top": 9.25,
+     "wall": "#d8c39a",
+     "roof": "#7f9a94",
+     "style": "flat",
+     "trim": "#fff4dc"
+    },
+    {
+     "ring": [
+      [
+       431.2,
+       771.05
+      ],
+      [
+       437.6,
+       766.45
+      ],
+      [
+       431.53,
+       758.03
+      ],
+      [
+       425.32,
+       762.51
+      ]
+     ],
+     "top": 8.49,
+     "wall": "#a9c9c4",
+     "roof": "#8a6a48",
+     "style": "hipped",
+     "trim": "#fff4dc",
+     "pitch": 0.55,
+     "rise": 2.4,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       435.28,
+       755.33
+      ],
+      [
+       431.58,
+       758.0
+      ],
+      [
+       437.64,
+       766.41
+      ],
+      [
+       441.22,
+       763.84
+      ]
+     ],
+     "top": 9.98,
+     "wall": "#c98f6a",
+     "roof": "#7f9a94",
+     "style": "hipped",
+     "trim": "#fff4dc",
+     "pitch": 0.55,
+     "rise": 2.4,
+     "eaves": 0.35
+    },
+    {
+     "ring": [
+      [
+       432.8,
+       773.41
+      ],
+      [
+       432.79,
+       779.13
+      ],
+      [
+       437.89,
+       779.1
+      ],
+      [
+       438.05,
+       773.24
+      ],
+      [
+       436.95,
+       773.09
+      ],
+      [
+       436.84,
+       772.91
+      ],
+      [
+       440.39,
+       770.33
+      ],
+      [
+       437.63,
+       766.5
+      ],
+      [
+       431.24,
+       771.1
+      ]
+     ],
+     "top": 9.21,
+     "wall": "#d8c39a",
+     "roof": "#b7a27c",
+     "style": "flat",
+     "trim": "#fff4dc"
+    }
+   ]
+  },
+  "@246,654": {
+   "canopy": {
+    "roof": "#8f8a7e",
+    "trim": "#a39c92",
+    "post": "#6c665f",
+    "postW": 0.3,
+    "h": 4.4
+   }
+  },
+  "@151,678": {
+   "canopy": {
+    "roof": "#8f8a7e",
+    "trim": "#a39c92",
+    "post": "#6c665f",
+    "postW": 0.3,
+    "h": 4.4
+   }
+  },
+  "@382,682": {
+   "canopy": {
+    "roof": "#a3a6a2",
+    "trim": "#5c6b74",
+    "post": "#6d7275",
+    "postW": 0.35,
+    "h": 3.9
+   }
+  },
+  "@323,755": {
+   "canopy": {
+    "roof": "#a3a6a2",
+    "trim": "#5c6b74",
+    "post": "#6d7275",
+    "postW": 0.35,
+    "h": 3.9
+   }
+  },
+  "@288,719": {
+   "canopy": {
+    "roof": "#a3a6a2",
+    "trim": "#5c6b74",
+    "post": "#6d7275",
+    "postW": 0.35,
+    "h": 3.9
+   }
+  },
+  "@295,690": {
+   "canopy": {
+    "roof": "#a3a6a2",
+    "trim": "#5c6b74",
+    "post": "#6d7275",
+    "postW": 0.35,
+    "h": 3.9
+   }
+  },
+  "Harry Potter and the Forbidden Journey": {
+   "facade": {},
+   "wallAlt": null,
+   "roofAlt": null,
+   "wall": "#8f8a82",
+   "roof": "#9b9890",
+   "trim": "#a39c92",
+   "base": "#6c665f",
+   "showWall": "#8f8a82",
+   "showRoof": "#9b9890",
+   "noTrim": true,
+   "crags": [
+    [
+     248,
+     619,
+     5,
+     16.5
+    ],
+    [
+     247.6,
+     626.5,
+     5,
+     15
+    ],
+    [
+     241.5,
+     622.5,
+     5.2,
+     18
+    ],
+    [
+     241,
+     632,
+     5,
+     15.6
+    ],
+    [
+     232,
+     624,
+     5.4,
+     16.5
+    ],
+    [
+     240,
+     642,
+     4.6,
+     14.8
+    ],
+    [
+     219,
+     610,
+     3,
+     15
+    ]
+   ],
+   "rock": "#857c70",
+   "moss": "#8a8175"
+  }
+ }
+}

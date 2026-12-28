@@ -47,8 +47,19 @@ for i,a in enumerate(coords):
     for j in sorted(j for dx in(-1,0,1) for dy in(-1,0,1) for j in grid.get((gx+dx,gy+dy),()) if j>i):
         d=math.dist(a,coords[j])
         if 0<d<9 and not walled(a,coords[j]): edge(a,coords[j],1.3)
+# the walkways that join up; a square that only its own edge maps (no walkway into it) is a loose piece
+seen=set();MAIN=[]
+for s0 in adj:
+    if s0 in seen: continue
+    st=[s0];seen.add(s0);g=[s0]
+    while st:
+        for v,w in adj[st.pop()]:
+            if v not in seen: seen.add(v);st.append(v);g.append(v)
+    if len(g)>len(MAIN): MAIN=g
+MAIN=[coords[i] for i in MAIN]
 def near(pt):
-    return min(nodes,key=lambda q:math.dist(q,pt))
+    a=min(nodes,key=lambda q:math.dist(q,pt)); b=min(MAIN,key=lambda q:math.dist(q,pt))
+    return b if math.dist(b,pt)<60 else a
 def dij(s,t):
     s,t=nodes[s],nodes[t]; D={s:0};prev={};pq=[(0,s)]
     while pq:

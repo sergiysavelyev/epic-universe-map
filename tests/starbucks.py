@@ -7,7 +7,7 @@ from twoparks import NODRAW
 from playwright.async_api import async_playwright
 BASE=os.environ.get('BASE','http://localhost:8765/')
 # checked 2026-12-27: wdwnt.com breakfast list (December 2026), orlandoinformer.com, themagicforless.com Universal guide
-WANT={'epic-universe':['Starbucks by','Starbucks by'],'universal-studios-florida':['Starbucks','Starbucks at CityWalk'],
+WANT={'epic-universe':['Starbucks by','Starbucks by'],'universal-studios-florida':['Starbucks','Starbucks at CityWalk'],'islands-of-adventure':['Starbucks','Starbucks at CityWalk'],
  'animal-kingdom':['Creature Comforts (Starbucks)'],'epcot':['Connections Café (Starbucks)'],
  'hollywood-studios':['The Trolley Car Café (Starbucks)'],'magic-kingdom':['Main Street Bakery (Starbucks)']}
 ok=True
@@ -50,7 +50,7 @@ async def main():
                 await pg.locator('#sres [data-padd]').nth(i).click();await pg.clock.run_for(300);await pg.evaluate(GO);await pg.clock.run_for(1500)
             own=await pg.evaluate("__map.STOPS.filter(s=>s.place).map(s=>[s.place.name,s.place.dining,s.xy])")
             check(n==len(want) and match([o[0] for o in own],want) and all(o[1] for o in own),f'{park}: added to the day: {own}')
-            if park=='universal-studios-florida': check(await pg.evaluate("__map.STOPS[1].place&&__map.STOPS[1].place.name")==want[1]+' (before the gate)','the one before the gate comes first')
+            if park in ('universal-studios-florida','islands-of-adventure'): check(await pg.evaluate("__map.STOPS[1].place&&__map.STOPS[1].place.name")==want[1]+' (before the gate)','the one before the gate comes first')
             legs=await pg.evaluate("__map.STOPS.map((s,k)=>[k,s]).filter(x=>x[1].place).map(x=>[x[0],__map.STOPS.length,__map.LEGS.length,(__map.LEGS[x[0]-1]||{}).m])")
             check(all(x[3] is not None and 0<=x[3]<1500 for x in legs),f'{park}: walks to them {legs} m')
             check(not errs,f'{park}: no page errors {errs[:2]}');await ctx.close()

@@ -19,7 +19,7 @@ STATION="""()=>__map.TRAINS.map(({c,cars})=>{const [a,b]=c.tk.slow,q=c.lay.pts.f
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        for park,page,off in (('epic-universe','index','stardust'),('epic-universe','index','drr'),('animal-kingdom','animal-kingdom','safari'),('hollywood-studios','hollywood-studios','slinky'),('epcot','epcot','testtrack'),('universal-studios-florida','universal-studios-florida','trolls')):
+        for park,page,off in (('epic-universe','index','stardust'),('epic-universe','index','drr'),('animal-kingdom','animal-kingdom','safari'),('hollywood-studios','hollywood-studios','slinky'),('epcot','epcot','testtrack'),('universal-studios-florida','universal-studios-florida','trolls'),('islands-of-adventure','islands-of-adventure','hulk')):
             A={a['id']:a for a in pack(park,'attractions.json')['attractions']};names={}
             for hm,down,what in (('13:00',None,'open'),('23:30',None,'park closed'),('13:00','DOWN',off+' down'),('13:00','CLOSED',off+' closed')):
                 if off=='drr' and not down or os.environ.get('ONLY','') not in off+' '+what: continue

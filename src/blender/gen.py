@@ -1780,29 +1780,31 @@ def rough(x, y, k, seed=0):
     """Repeatable smooth noise in -1..1 (sums of sines), k = size of its features in metres."""
     a = x / k * 6.283 + seed * 1.7; b = y / k * 6.283 + seed * 2.9
     return (math.sin(a + 1.3 * math.sin(b * .7)) + math.sin(b * 1.1 + 1.7 * math.sin(a * .6)) + math.sin((a + b) * .8 + 1.1)) / 3
-def surface(ring, height_at, step, keep=()):
+def surface(ring, height_at, step, keep=(), holes=(), loops=None):
     """Triangles over a ring (CCW, map frame) with a height for every corner. Edge corners stay on the ring; inner corners sit on a
-    staggered grid. Returns ([(x, y, z)], [triangles], [indices of the edge corners in order])."""
+    staggered grid. holes stay open; loops (a list) gets the corner indices of each hole's edge. Returns ([(x, y, z)], [triangles], [indices of the edge corners in order])."""
     from mathutils.geometry import delaunay_2d_cdt
     from mathutils import Vector as V
-    edge = []
-    for A, Bp in zip(ring, ring[1:] + ring[:1]):
-        n = max(1, round(math.dist(A, Bp) / step)); edge += [(A[0] + (Bp[0] - A[0]) * k / n, A[1] + (Bp[1] - A[1]) * k / n) for k in range(n)]
+    def cut(ring_): return [(A[0] + (Bp[0] - A[0]) * k / n, A[1] + (Bp[1] - A[1]) * k / n) for A, Bp in zip(ring_, ring_[1:] + ring_[:1]) for n in [max(1, round(math.dist(A, Bp) / step))] for k in range(n)]
+    edge = cut(ring); nr = len(edge); lines = [(i, (i + 1) % nr) for i in range(nr)]
+    for h_ in holes:
+        q_ = cut(h_); k0 = len(edge); ids = list(range(k0, k0 + len(q_))); edge += q_; lines += list(zip(ids, ids[1:] + ids[:1]))
+        if loops is not None: loops.append(ids)
     xs_ = [q[0] for q in ring]; ys_ = [q[1] for q in ring]; pts = list(edge); rr = random.Random(5); j = 0; y = min(ys_)
     while y < max(ys_):
         x = min(xs_) + (step / 2 if j % 2 else 0)
         while x < max(xs_):
             q = (x + rr.uniform(-.22, .22) * step, y + rr.uniform(-.22, .22) * step)
-            if inside(*q, ring) and min(math.dist(q, e) for e in edge) > step * .55: pts.append(q)
+            if inside(*q, ring) and not any(inside(*q, h_) for h_ in holes) and min(math.dist(q, e) for e in edge) > step * .55: pts.append(q)
             x += step
         y += step * .87; j += 1
     pts += [q for q in keep if inside(*q, ring)]
-    n = len(edge); vs, es, fs, *_ = delaunay_2d_cdt([V(q) for q in pts], [(i, (i + 1) % n) for i in range(n)], [], 1, 1e-4)
+    vs, es, fs, *_ = delaunay_2d_cdt([V(q) for q in pts], lines, [], 1, 1e-4)
     out = [(v.x, v.y, height_at(v.x, v.y)) for v in vs]; tr = []
     for f in fs:
         c = [sum(out[i][k] for i in f) / 3 for k in (0, 1)]
-        if inside(*c, ring): tr.append(tuple(f))
-    return out, tr, list(range(n))
+        if inside(*c, ring) and not any(inside(*c, h_) for h_ in holes): tr.append(tuple(f))
+    return out, tr, list(range(nr))
 def track_points(ride, step=1.0):
     """[(x, y, z, shown)] every step metres along the tracks of a ride (park.json coasters: height profile and `inside` stretches),
     on their OSM lines, in the model's frame. The heights are the ones the app draws (src/core/track.js heightAt)."""
@@ -1862,12 +1864,12 @@ def butte(M, x, y, w, top, cols, cap, seed=1, n=9):
             k = (j + 1) % n; o = (lo_[j][0] + lo_[k][0] - 2 * x, lo_[j][1] + lo_[k][1] - 2 * y, .3)
             for t in ((lo_[j], lo_[k], up[j]), (lo_[k], up[k], up[j])) if i % 2 == 0 else ((lo_[j], lo_[k], up[k]), (lo_[j], up[k], up[j])): M.face(t, mul(c, rr.uniform(.9, 1.06)), o)
     M.face(rg[-1], mul(cap or cols[-1], 1.05), (0, 0, 1))
-def mountain(M, ring, mt, seed=1):
+def mountain(M, ring, mt, seed=1, holes=()):
     """Rock massif on a building outline (pack special mountain). peaks: [x, y, top, spread, sharpness]; edge: height at the outline;
     snow: height where the snow line starts, or [from, to] for streaks that grow denser with height; rock colours from low to high; step: size of the facets in metres."""
     pk = [(*B(q[0], q[1]), q[2], q[3], q[4] if len(q) > 4 else 1.35) for q in mt['peaks']]; low = mt.get('edge', 6); ru = mt.get('rough', 2.2); cl = mt.get('columns')
     def hz(x, y):
-        d_ = min(seg_dist((x, y), ring[i - 1], ring[i]) for i in range(len(ring))); t = 0.0
+        d_ = min(seg_dist((x, y), r_[i - 1], r_[i]) for r_ in (ring, *holes) for i in range(len(r_))); t = 0.0
         for px, py, top, sp_, pw in pk: t = max(t, top * max(0.0, 1 - math.dist((x, y), (px, py)) / sp_) ** pw)
         k = min(1.0, d_ / 5); base_ = low * (1 + .55 * rough(x, y, 19, seed))
         if cl:   # columns: the height jumps from one rock column to the next, so the sides stand upright
@@ -1880,7 +1882,7 @@ def mountain(M, ring, mt, seed=1):
         return max(1.5, base_ * (1 - k * .15) + max(0, t - base_) * (.35 + .65 * k) + ru * k * (rough(x, y, 9, seed) + .6 * rough(x, y, 4.3, seed + 3)) * (0.4 if any(math.dist((x, y), q[:2]) < 2 for q in pk) else 1))
     more = []
     if mt.get('track'): hz, more = round_track(hz, mt)
-    vs, tr, ed = surface(ring, hz, mt.get('step', 3.2), [q[:2] for q in pk] + more); cols = [hexc(c) for c in mt['rock']]; sn = mt.get('snow'); hi = max(q[2] for q in pk); rr = random.Random(seed)
+    vs, tr, ed = surface(ring, hz, mt.get('step', 3.2), [q[:2] for q in pk] + more, holes, inner := []); cols = [hexc(c) for c in mt['rock']]; sn = mt.get('snow'); hi = max(q[2] for q in pk); rr = random.Random(seed)
     def tone(tri):
         z = sum(v[2] for v in tri) / 3; u = [tri[1][i] - tri[0][i] for i in range(3)]; w = [tri[2][i] - tri[0][i] for i in range(3)]
         n = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]); L_ = math.sqrt(sum(q * q for q in n)) or 1; up = abs(n[2]) / L_
@@ -1891,8 +1893,8 @@ def mountain(M, ring, mt, seed=1):
         elif mt.get('moss') and up > .62 and z < mt.get('mossTop', 14) + 5 * rough(x, y, 13, seed): c = mix(c, hexc(mt['moss']), .75)
         return mul(c, rr.uniform(.9, 1.07) * (.86 + .2 * up))
     for f in tr: t = [vs[i] for i in f]; M.face(t, tone(t), (0, 0, 1))
-    for i, a in enumerate(ed):
-        b = ed[(i + 1) % len(ed)]; A, Bp = vs[a], vs[b]; o = (Bp[1] - A[1], A[0] - Bp[0], 0)
+    for a, b in [e for r_ in (ed, *inner) for e in zip(r_, r_[1:] + r_[:1])]:
+        A, Bp = vs[a], vs[b]; o = (Bp[1] - A[1], A[0] - Bp[0], 0)
         M.face([(A[0], A[1], 0), (Bp[0], Bp[1], 0), Bp, A], mul(cols[0], .82 + .16 * rr.random()), o)
 def great_tree(M, ring, gt, seed=1):
     """A giant broad tree on a building outline (pack special greatTree): root buttresses out to the outline, a flared trunk, branches
@@ -2375,7 +2377,7 @@ def mouths(M, ring, h):
                         if d <= d1: z = z0 + (z1 - z0) * max(0, d - d0) / (d1 - d0); break
                 if z + tp > h + 1.5 or sn < .2: continue   # over the roof, or only along the wall
                 MOUTHS.extend([round(mx, 1), round(my, 1)])
-                hw = min(w / sn, w + 1.6); at = (c.x - u[0]) * t[0] + (c.y - u[1]) * t[1]; g0 = max(.1, at - hw) if L > hw * 2 else at - hw; g1 = min(L - .1, at + hw) if L > hw * 2 else at + hw; z0, z1 = max(0, z - .75) if z > 1 else 0, min(z + tp, h - .15)
+                hw = min(w / sn, w + 1.6); at = (c.x - u[0]) * t[0] + (c.y - u[1]) * t[1]; g0 = max(.1, at - hw) if L > hw * 2 else at - hw; g1 = min(L - .1, at + hw) if L > hw * 2 else at + hw; z0, z1 = max(0, z - .75) if z > 1 else .02, min(z + tp, h - .15)
                 P = lambda s_, z_, d_: (u[0] + t[0] * s_ + o[0] * d_, u[1] + t[1] * s_ + o[1] * d_, z_)
                 M.face([P(g0, z0, .12), P(g1, z0, .12), P(g1, z1, .12), P(g0, z1, .12)], dark, (*o, 0))
                 for x0, x1, y0, y1 in ((g0 - .3, g0, z0, z1 + .3), (g1, g1 + .3, z0, z1 + .3), (g0, g1, z1, z1 + .3)):
@@ -2425,7 +2427,7 @@ def building(idx, f, ghost):
             for k in range(seg):
                 a0 = 2 * math.pi * k / seg; a1 = 2 * math.pi * (k + 1) / seg
                 M.face([(ccx + r1 * math.cos(a0), ccy + r1 * math.sin(a0), h), (ccx + r1 * math.cos(a1), ccy + r1 * math.sin(a1), h), (ccx, ccy, h + sp + 4)], mul(hexc(pal['trim']), 1.0 if k % 2 else 0.86), None)
-    elif SP.get(name, {}).get('terraces') or holes and not SP.get(name, {}).get('station'):
+    elif SP.get(name, {}).get('terraces') or holes and not SP.get(name, {}).get('station') and not SP.get(name, {}).get('mountain'):
         sp_ = SP.get(name, {}); ko = []
         def sq_(x, y, hw): return [(x - hw, y - hw), (x + hw, y - hw), (x + hw, y + hw), (x - hw, y + hw)]
         for pk in sp_.get('peak', []): ko.append(sq_(*B(pk[0], pk[1]), pk[2] / 2 + 1.5))
@@ -2439,7 +2441,7 @@ def building(idx, f, ghost):
         for bd in (sp_.get('castle') or {}).get('bodies', []): ko.append(sq_(*B(bd[0], bd[1]), max(bd[2], bd[3]) / 2 + 2.0))
         terraced(M, ring, holes, h, pal, sp_ if sp_.get('terraces') else {'terraces': {'strata': {'colors': [pal['wall']], 'grass': pal['roof']}, 'most': 0}}, no + 1, ko)
     elif SP.get(name, {}).get('sphere'): geosphere(M, *B(*SP[name]['sphere']['at']), SP[name]['sphere'])
-    elif SP.get(name, {}).get('mountain'): mountain(M, ring, SP[name]['mountain'], no + 1)
+    elif SP.get(name, {}).get('mountain'): mountain(M, ring, SP[name]['mountain'], no + 1, holes)
     elif SP.get(name, {}).get('greatTree'): great_tree(M, ring, SP[name]['greatTree'], no + 1)
     elif SP.get(name, {}).get('steps'):
         top_at = stepped(M, ring, h, SP[name]['steps'], pal, no + 1)
@@ -3140,6 +3142,7 @@ if MODEL.get('docks'):
     fl_ = [P_(b['ring']).buffer(0) for b in json.load(open(fp, encoding='utf-8'))['buildings'] if 'shelter' in SP.get('@%d,%d' % tuple(b['first']), {})]
     DOCKCUT = uu_([pr_, pr_.buffer(4.5).intersection(wt_)] + fl_)
 flat_polys('G_plaza', opened([f['p'] for f in F if f['k'] == 'FA'], DOCKCUT) + [[tuple(q) for q in pz['pts']] for pz in MODEL.get('plazas', [])], 0.05, MATS['pave'], 6)
+if MODEL.get('playColor'): MATS['play'] = mat('playpack', None, (*[v for v in hexc(MODEL['playColor'])[:3]], 1))   # the pack's own colour for mapped play areas
 flat_polys('G_play', [f['p'] for f in F if f['k'] == 'P'], 0.05, MATS['play'], 6)
 # rocks: extruded with jittered tops
 bm = bmesh.new(); uv = bm.loops.layers.uv.new('UVMap'); col = bm.loops.layers.color.new('Col')

@@ -519,6 +519,9 @@ test('fireworks and seasonal shows of every park are on the list only on dates t
   for (const d of ['2027-01-01', '2027-01-20', '2027-02-20', '2027-06-01']) assert.deepEqual(on(MK, d), ['fireworks', 'parade', 'starlight'], d);
   assert.deepEqual(on(MK, '2027-01-26'), ['parade'], 'the park closes at 4:30 PM');
   assert.deepEqual(on(US, '2027-01-03'), ['cinesational', 'parade']); assert.deepEqual(on(US, '2027-01-04'), []); assert.deepEqual(on(US, '2027-03-15'), []);
+  const IOA = read('islands-of-adventure'), some = d => IOA.attractions.filter(a => !P.shutOn(a, d, P.hoursFor(IOA, d, null))).map(a => a.id), season = ['grinch', 'grinchmas', 'castleshow', 'newyear'];
+  assert.deepEqual(season.filter(x => some('2026-12-28').includes(x)), ['grinch', 'grinchmas', 'castleshow']); assert.ok(some('2026-12-31').includes('newyear'));
+  for (const d of ['2027-01-04', '2027-01-20', '2027-03-15']) assert.deepEqual(season.filter(x => some(d).includes(x)), [], d);
   assert.deepEqual(on(EP, '2026-12-31'), ['luminous', 'newyear']); assert.deepEqual(on(EP, '2026-12-30'), ['luminous']); assert.deepEqual(on(EP, '2027-01-01'), ['luminous']);
   assert.deepEqual(on(HS, '2026-12-31'), ['fantasmic', 'newyear', 'wonderful']); assert.deepEqual(on(HS, '2027-01-02'), ['fantasmic', 'wonderful']); assert.deepEqual(on(HS, '2027-01-03'), ['fantasmic'], 'closes at 7 PM');
   for (const d of ['2026-12-28', '2027-01-20']) assert.deepEqual(on('epic-universe', d), ['goodnight']);

@@ -97,6 +97,9 @@ def map_xy(name):
                 else: x+=a;y+=b
                 pts.append((x,y))
             return [round(sum(p[0] for p in pts)/len(pts),1),round(sum(p[1] for p in pts)/len(pts),1)]
+    if os.path.exists(PARKDIR+'places.json'):   # not mapped yet: an estimated spot from places.json (the app labels it approximate)
+        for a in json.load(open(PARKDIR+'places.json',encoding='utf-8')).get('approx',[]):
+            if a['n']==name: return a['xy']
     raise SystemExit('dining.json: "%s" is not in the map data'%name)
 DIN=json.load(open(PARKDIR+'dining.json',encoding='utf-8'));DIN.pop('_about',None)
 # a place the map calls something else keeps that name (osm), so a tap or a search on the map still finds its dining entry

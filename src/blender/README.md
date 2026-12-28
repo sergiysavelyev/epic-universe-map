@@ -60,6 +60,8 @@ More parts for `props.json` pieces: `pagoda` (`[x, y, width, z, tiers, tier heig
 
 `seedSkips` in `model.json` lists building numbers (their place in the pack's map) that left the list, for example because a building became a roof on posts (`shelters` in `osm.json`). The buildings after them then keep their wall and roof tones.
 
+`playColor` in `model.json` (a hex colour): the ground of mapped play areas, for a park whose play areas shouldn't have the usual one. Colours are by eye.
+
 Open-air seating (`stands` in `model.json`, first used by Animal Kingdom; the outline comes from an OSM `theatre:type=amphi` way, rows and heights are estimates): `outline`, `front` (the line nearest the water or stage; the rows step up away from it), `rows`, `depth`, `rise`, `lower` (how many rows are stone, the rest are timber), `aisles` (middle lines of the stairs), `keep` (mapped walks left free) and `colors`. A level deck fills what is left of the outline at the back. `clear` in `model.json` (`[x, y, r]`) keeps the app's illustrative trees off it. A mountain's `snow` can also be `[from, to]`: streaks of white paint that grow denser with height.
 
 `glb2json.py` stores normals as signed bytes and drops mesh names; the app reads both the old and the new form.
@@ -102,7 +104,7 @@ Windows and doors that something covers: at the end `drop_cut()` leaves out ever
 
 Trails with rocks and planting of their own (a water garden, an exploration trail): in `osm.json` `ground` names the mapped areas that get their own surface, `streams` = mapped streams with a width in metres, `woods.areas` / `woods.clear` = where trees may stand. In `model.json` `rocks.crags` = [{ `at`: a point in a mapped rock outline, `peaks`, `columns`, `gap` (kept open along mapped walks), `rock`, `moss`, `arches`, `falls`: [x, y, width, way it faces] }] (outlines are survey data, heights are estimates), `greens.<ground>` can have `walk` (the walk's own colours there), `bridge`, `shrubs` (step in metres) and `cut`; `woods.size` scales the trees. Prop part `clump` = a leafy mound.
 
-Rock round a coaster or flume: `rocks.crags` and a building's `mountain` take `track` (the ride's id): the rock stays below the open track with a bank up either side and closes over the stretches that `park.json` marks `inside`. `half` = metres kept free either side of the line (2.3), `bank` = steepness of the bank (2.4). `buttes: [[x, y, half width, top], …]` are tall weathered rocks standing on it, `sides` their number of sides (9), `cap` the colour of their tops. A trench is always left open in the rock.
+A roof outline with a courtyard (an OSM hole) keeps it open under `mountain` rock too. Rock round a coaster or flume: `rocks.crags` and a building's `mountain` take `track` (the ride's id): the rock stays below the open track with a bank up either side and closes over the stretches that `park.json` marks `inside`. `half` = metres kept free either side of the line (2.3), `bank` = steepness of the bank (2.4). `buttes: [[x, y, half width, top], …]` are tall weathered rocks standing on it, `sides` their number of sides (9), `cap` the colour of their tops. A trench is always left open in the rock.
 
 A roof over a ride: `canopy.over` (the ride's id) makes the roof follow the track underneath, at least `clear` metres above it; `droop` = how far its edges hang lower, `step` = size of its pieces, `gap` = metres between posts. `tests/rides3d.py` checks that it is above the track everywhere.
 

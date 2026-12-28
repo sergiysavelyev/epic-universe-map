@@ -1,0 +1,508 @@
+{
+ "_about": "What belongs to this park in OpenStreetMap, for tools/osm-extract/extract.py. OSM downloads of 2026-12-28 (api.openstreetmap.org), © OpenStreetMap contributors, ODbL. The boxes add the public way in from the security hall and the bus stops, past CityWalk. The Lost Continent is closing in phases: the part behind walls is one closed area (its edge follows the mapped promenade, an estimate), and the buildings there that news reports say are demolished are left out (drop).",
+ "dropSources": [
+  "https://attractionsmagazine.com/lost-continent-construction-universal-islands-adventure-orlando/ (2026-12-16)",
+  "https://wdwnt.com/2026/12/demolition-expands-around-lost-continent-as-transformation-continues-at-universal-islands-of-adventure/ (2026-12-06)",
+  "https://orlandoparkstop.com/news/theme-park-news/universal-orlando-update-mythos-demolition-hollywood-drift-testing-dark-universe-ride-construction/"
+ ],
+ "geo": {
+  "lat": 28.4775,
+  "lon": -81.476,
+  "x0": 0,
+  "y0": 0
+ },
+ "boundary": "relation/1124085",
+ "clipToBoundary": false,
+ "reach": 30,
+ "nature": 60,
+ "siteKeep": 100,
+ "lands": [
+  {
+   "osm": "relation/17294668",
+   "name": "Port of Entry"
+  },
+  {
+   "osm": "relation/17294721",
+   "name": "Marvel Super Hero Island"
+  },
+  {
+   "osm": "relation/17295447",
+   "name": "Toon Lagoon"
+  },
+  {
+   "osm": "relation/17295420",
+   "name": "Skull Island"
+  },
+  {
+   "osm": "relation/17295866",
+   "name": "Jurassic Park"
+  },
+  {
+   "osm": "relation/17299030",
+   "name": "Wizarding World - Hogsmeade"
+  },
+  {
+   "osm": "relation/17303012",
+   "name": "The Lost Continent",
+   "within": [
+    [
+     330,
+     360
+    ],
+    [
+     366,
+     360
+    ],
+    [
+     366,
+     474
+    ],
+    [
+     379,
+     470
+    ],
+    [
+     392,
+     471
+    ],
+    [
+     402,
+     478
+    ],
+    [
+     408,
+     486
+    ],
+    [
+     415,
+     497
+    ],
+    [
+     421,
+     507
+    ],
+    [
+     430,
+     516
+    ],
+    [
+     438,
+     524
+    ],
+    [
+     446,
+     531
+    ],
+    [
+     462,
+     531
+    ],
+    [
+     478,
+     529
+    ],
+    [
+     492,
+     521
+    ],
+    [
+     500,
+     516
+    ],
+    [
+     545,
+     516
+    ],
+    [
+     545,
+     620
+    ],
+    [
+     330,
+     620
+    ]
+   ]
+  },
+  {
+   "osm": "relation/17303012",
+   "name": "Under construction",
+   "closed": true
+  },
+  {
+   "osm": "relation/17303148",
+   "name": "Seuss Landing"
+  }
+ ],
+ "rename": {
+  "Doctor Doom's Fearfall": "Doctor Doom's Fearfall",
+  "Popeye & Bluto's Bilge-Rat Barges": "Popeye & Bluto's Bilge-Rat Barges",
+  "Dudley Doo-Right's Ripsaw Falls": "Dudley Do-Right's Ripsaw Falls",
+  "Dagwood's": "Blondie's",
+  "Mythos": "Mythos Restaurant",
+  "Crossaint Moon Bakery": "Croissant Moon Bakery",
+  "Pizza Predattoria": "Pizza Predattoria",
+  "Circus McGurkus Cafe Stoo-Pendous": "Circus McGurkus Cafe Stoo-pendous",
+  "Green Eggs and Ham": "Green Eggs and Ham Cafe",
+  "Thunder Falls Terrace": "",
+  "Velocicoaster Gift Shop": "",
+  "Historic Families - Heraldry": "",
+  "Doc Sugrue's Desert Kebab House": "",
+  "Treasures of Poseidon": "",
+  "Forever Pearls": "",
+  "The Mystic Fountain": "",
+  "Star Souls - Psychic Readings": "",
+  "Raptor Encounter": "",
+  "The Adventure Begins": "",
+  "The Adventure Lives On": "",
+  "JPAC Training Zone": "",
+  "Hammond's Hotshots": "",
+  "Vacation Information": "",
+  "Hagrid's Drop Building": "",
+  "Jurassic Park Gate": "",
+  "Hogsmeade Station": "Hogsmeade Station",
+  "relation/17298460": "",
+  "FrostBite Freezes": "",
+  "Popeye's Sweethaven": "",
+  "Café 4": "Cafe 4",
+  "B-114 Office Building": "",
+  "The Hemisphere Dancer": "",
+  "Lone Palm Airport": "",
+  "relation/6706649": "North Garage",
+  "relation/6706650": "South Garage",
+  "Jurassic Park Popcorn": "",
+  "Brown & Blacks ICEE Snacks": "",
+  "Starbucks": "Starbucks"
+ },
+ "parking": {
+  "lots": {
+   "North Garage": {},
+   "South Garage": {}
+  },
+  "walk": [],
+  "roadReach": 75,
+  "walkReach": 60,
+  "roofs": [
+   "way/72209960",
+   "way/46274744"
+  ]
+ },
+ "boxes": [
+  [
+   780,
+   470,
+   1160,
+   640
+  ],
+  [
+   1000,
+   315,
+   1323,
+   480
+  ]
+ ],
+ "drop": [
+  "w184244816",
+  "w184244833",
+  "r17294723",
+  "r17295466",
+  "r17301476",
+  "r17299012",
+  "r17299013",
+  "r17299014",
+  "r17299021",
+  "r17299023",
+  "r17299024",
+  "r17299025",
+  "r17299026",
+  "r17301460",
+  "r17301459",
+  "r17298103",
+  "r17298100",
+  "r17298099",
+  "r17298102",
+  "w985524390",
+  "w985524397",
+  "w985524398",
+  "w985524406",
+  "r17301465",
+  "r17301466",
+  "w1202440986",
+  "w266257266",
+  "r17301442",
+  "w265426418",
+  "n9111061415",
+  "r17302987",
+  "w1187421446",
+  "w1187421453",
+  "w1187421454",
+  "w1187421455",
+  "w1187421456",
+  "w262792613",
+  "w262792620",
+  "w266064969",
+  "w266064974",
+  "w266064983",
+  "w266064984",
+  "w266064988",
+  "w266065002",
+  "w266065003",
+  "w266065004",
+  "w266065005",
+  "w266486793",
+  "w266486790"
+ ],
+ "noLabel": [
+  "Burger King",
+  "Panda Express",
+  "Moe's Southwest Grill",
+  "Fusion Bistro Sushi & Sake Bar",
+  "Bubba Gump Shrimp Co.",
+  "Breadbox Hand Crafted Sandwiches",
+  "Voodoo Doughnut",
+  "Mechie's Frozen Yogurt",
+  "Cinnabon",
+  "Hart & Huntington Tattoo Company",
+  "Quiet Flight Surf Shop",
+  "Bigfire",
+  "Vivo Italian Kitchen",
+  "The Cowfish",
+  "Red Oven Pizza Bakery",
+  "Cold Stone Creamery",
+  "Bula Ice Bar",
+  "Antojito's Authentic Mexican Food",
+  "Bob Marley - A Tribute to Freedom",
+  "Pat O'Brien's Orlando",
+  "Fat Tuesday",
+  "CityWalk's Rising Star",
+  "Red Coconut Club",
+  "Fat One's Hot Dogs & Italian Ice",
+  "Hop on Pop"
+ ],
+ "shelters": {},
+ "islands": [],
+ "circuits": [
+  {
+   "name": "Jurassic World VelociCoaster",
+   "layer": "1",
+   "ways": [
+    "986665331",
+    "986665332",
+    "986665323",
+    "986665340",
+    "986665339",
+    "986665324",
+    "986665325",
+    "986665326",
+    "986665335",
+    "986665336",
+    "985264626",
+    "986665338",
+    "986665337",
+    "986665341",
+    "986665321",
+    "986665328",
+    "986665329",
+    "986665330",
+    "986665327",
+    "986665322",
+    "986665333",
+    "986665334",
+    "1112148385",
+    "1112148383",
+    "985264627",
+    "1112148382",
+    "1112148384",
+    "986665342",
+    "986665320",
+    "986665344",
+    "986665343",
+    "1548925424",
+    "1548925420",
+    "1548925421",
+    "1548925422",
+    "1548925423",
+    "985264628",
+    "1548925419",
+    "986665319",
+    "1551644986",
+    "985264625"
+   ]
+  },
+  {
+   "name": "The Incredible Hulk Coaster",
+   "layer": "1",
+   "ways": [
+    "1550593944",
+    "1550593938",
+    "1550593937",
+    "1550593947",
+    "1550593943",
+    "1550593942",
+    "183950701",
+    "1550593936",
+    "1550593941",
+    "262899697",
+    "1550593940",
+    "183950691",
+    "183950714",
+    "1550593946",
+    "1550593945",
+    "1550593939",
+    "1550593935",
+    "183951135",
+    "1550593934",
+    "183950709",
+    "183950722",
+    "1256780489",
+    "1256780488",
+    "183950721",
+    "183950687"
+   ]
+  },
+  {
+   "name": "Hagrid's Motorbike Adventure",
+   "layer": "1",
+   "ways": [
+    "-1187421445",
+    "957967466",
+    "837999531",
+    "845578292",
+    "837999535",
+    "837999536",
+    "837999529",
+    "1187421452",
+    "837999545",
+    "837999540",
+    "837999539",
+    "837999542",
+    "837999541",
+    "985612230",
+    "985612229",
+    "837999538",
+    "837999537",
+    "850317954",
+    "850317953",
+    "845578291",
+    "985612243",
+    "837999534",
+    "837999533",
+    "837999532",
+    "845578293"
+   ]
+  },
+  {
+   "name": "Hagrid's Motorbike Adventure",
+   "layer": "1",
+   "ways": [
+    "845578294",
+    "985612242",
+    "985612241"
+   ]
+  },
+  {
+   "name": "Flight of the Hippogriff",
+   "layer": "1",
+   "ways": [
+    "986673770",
+    "986673769",
+    "986673773",
+    "986673774",
+    "986673775",
+    "986673776",
+    "957966558",
+    "986673779",
+    "1307341273",
+    "986673762",
+    "266064791",
+    "266064747",
+    "986673768",
+    "986673777",
+    "986673778",
+    "266064748"
+   ]
+  },
+  {
+   "name": "Seuss Trolley",
+   "layer": "1",
+   "ways": [
+    "266489441",
+    "266489438",
+    "475976493",
+    "-1034965880",
+    "-1034965879",
+    "266506951",
+    "-1034965878",
+    "266486795",
+    "266486794",
+    "266486797",
+    "266486791",
+    "266486792",
+    "266489442",
+    "586456771",
+    "266489440",
+    "266489439"
+   ]
+  },
+  {
+   "name": "Pteranodon Flyers",
+   "layer": "1",
+   "ways": [
+    "263559439",
+    "263559434",
+    "263559436",
+    "46044637"
+   ]
+  },
+  {
+   "name": "Dudley Do-Right's Ripsaw Falls",
+   "layer": "1",
+   "ways": [
+    "1572272149",
+    "1572272141",
+    "1572272148",
+    "1572272142",
+    "262797709",
+    "262797711",
+    "1572272155",
+    "1572272154",
+    "1572272153",
+    "1572272147",
+    "262797703",
+    "1572272152",
+    "1572272145",
+    "1572272146",
+    "306797172",
+    "306797173",
+    "262797704",
+    "262797708",
+    "262797710",
+    "262797705",
+    "262797707",
+    "262797706",
+    "184309532",
+    "184310736",
+    "184310731",
+    "1572272150",
+    "1572272143",
+    "184310795",
+    "184310794",
+    "262798318"
+   ]
+  },
+  {
+   "name": "Dudley Do-Right's Ripsaw Falls",
+   "layer": "1",
+   "ways": [
+    "262798352",
+    "184309537",
+    "184310734",
+    "184310113",
+    "1572272151",
+    "1572272144",
+    "184310793",
+    "184310791",
+    "184310796"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,371 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "8:15 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "hulk",
+   "time": "9:00 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "The Incredible Hulk Coaster",
+   "short": "Hulk",
+   "desc": "A launched coaster with seven loops and rolls over the lagoon. 54 in minimum. Loose items go in the free lockers.",
+   "cue": "The entrance under the big green track, on the left just after the bridge."
+  },
+  {
+   "id": "stormforce",
+   "time": "9:15 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Storm Force Accelatron",
+   "short": "Storm Force",
+   "desc": "Spinning cups under a dome, with lights and sound. Any height.",
+   "cue": "The round building at the back of the square, behind the green coaster's entrance."
+  },
+  {
+   "id": "doom",
+   "time": "9:30 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Doctor Doom's Fearfall",
+   "short": "Doom",
+   "desc": "A shot up a tall tower and a drop back down. 52 in minimum. Short, with a wide view.",
+   "cue": "The two tall towers; the entrance is off the main street."
+  },
+  {
+   "id": "spiderman",
+   "time": "9:45 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "The Amazing Adventures of Spider-Man",
+   "short": "Spider-Man",
+   "desc": "A 3D dark ride in moving cars, with a big simulated fall. 40 in minimum.",
+   "cue": "The newspaper office front at the bend of the street."
+  },
+  {
+   "id": "marvelmeet",
+   "time": "10:10 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Spider-Man and the Marvel Super Heroes",
+   "short": "Heroes",
+   "desc": "Heroes come out on the street through the day.",
+   "cue": "The open street in front of the diner."
+  },
+  {
+   "id": "comics",
+   "time": "10:20 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Classic Comic Book Characters",
+   "short": "Comics",
+   "desc": "Newspaper comic characters meet guests on the street.",
+   "cue": "The street in front of the comic strip food court."
+  },
+  {
+   "id": "ripsaw",
+   "time": "10:30 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Dudley Do-Right's Ripsaw Falls",
+   "short": "Ripsaw Falls",
+   "desc": "A log flume with a steep drop through a shack. 44 in minimum. You get wet.",
+   "cue": "The path to the left of the mountain, by the sawmill."
+  },
+  {
+   "id": "bilge",
+   "time": "10:50 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Popeye & Bluto's Bilge-Rat Barges",
+   "short": "Bilge-Rat",
+   "desc": "Round rafts on a rapids river. 42 in minimum. You get soaked.",
+   "cue": "Past the round plaza towards the lagoon, on the left."
+  },
+  {
+   "id": "olive",
+   "time": "11:15 AM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Me Ship, The Olive",
+   "short": "The Olive",
+   "desc": "A play ship with slides and water cannons over the rafts.",
+   "cue": "The ship at the end of the path."
+  },
+  {
+   "id": "kong",
+   "time": "11:35 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Skull Island: Reign of Kong",
+   "short": "Kong",
+   "desc": "A large truck drives through a temple and 3D scenes. 36 in minimum. Dark and loud.",
+   "cue": "The giant stone gate with torches."
+  },
+  {
+   "id": "camp",
+   "time": "11:55 AM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Camp Jurassic",
+   "short": "Camp Jurassic",
+   "desc": "Rope nets, caves and high bridges for kids.",
+   "cue": "The rocks and nets on the right of the path."
+  },
+  {
+   "id": "pteranodon",
+   "time": "12:05 PM",
+   "type": "no",
+   "badge": "No Express",
+   "title": "Pteranodon Flyers",
+   "short": "Pteranodon",
+   "desc": "A small hanging ride over Camp Jurassic, for riders 36 to 56 in tall.",
+   "cue": "Inside Camp Jurassic, over the small bridge."
+  },
+  {
+   "id": "riveradv",
+   "time": "12:20 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Jurassic Park River Adventure",
+   "short": "River Adventure",
+   "desc": "A boat ride past dinosaurs that ends in an 85 ft drop. 42 in minimum. You get wet.",
+   "cue": "The timber huts with pointed roofs on the west side of the path."
+  },
+  {
+   "id": "raptor",
+   "time": "12:35 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Raptor Encounter",
+   "short": "Raptor",
+   "desc": "Stand next to a life-size raptor for a photo.",
+   "cue": "The paddock on the west side of the path, next to the pizza place."
+  },
+  {
+   "id": "velocicoaster",
+   "time": "12:50 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Jurassic World VelociCoaster",
+   "short": "VelociCoaster",
+   "desc": "A launched coaster with a 155 ft top and four rolls. 51 in minimum. All loose items go in lockers.",
+   "cue": "Behind the Discovery Center, by the lagoon."
+  },
+  {
+   "id": "discovery",
+   "time": "1:10 PM",
+   "type": "no",
+   "badge": "Exhibit",
+   "title": "Jurassic Park Discovery Center",
+   "short": "Discovery Center",
+   "desc": "Dinosaur skeletons and hands-on displays indoors.",
+   "cue": "The large building with stone columns facing the lagoon."
+  },
+  {
+   "id": "forbidden",
+   "time": "1:30 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Harry Potter and the Forbidden Journey",
+   "short": "Forbidden Journey",
+   "desc": "A robot-arm dark ride inside the castle. 48 in minimum. The line walks through the castle halls.",
+   "cue": "The gates at the foot of the castle."
+  },
+  {
+   "id": "hippogriff",
+   "time": "1:50 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Flight of the Hippogriff",
+   "short": "Hippogriff",
+   "desc": "A short family coaster beside the castle. 36 in minimum.",
+   "cue": "The path to the right of the castle gates."
+  },
+  {
+   "id": "triwizard",
+   "time": "2:05 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Triwizard Spirit Rally",
+   "short": "Triwizard",
+   "desc": "Students from two visiting schools dance and fence on the small stage.",
+   "cue": "The small stage by the castle end of the village."
+  },
+  {
+   "id": "frogchoir",
+   "time": "2:20 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Frog Choir",
+   "short": "Frog Choir",
+   "desc": "A short a cappella concert with singing frogs.",
+   "cue": "The small stage by the castle end of the village."
+  },
+  {
+   "id": "hagrid",
+   "time": "2:35 PM",
+   "type": "no",
+   "badge": "No Express",
+   "title": "Hagrid's Magical Creatures Motorbike Adventure",
+   "short": "Hagrid's",
+   "desc": "A story coaster on a motorbike and sidecar, with launches, a stretch backward and a drop. 48 in minimum. The park's longest line.",
+   "cue": "The stone archway across from the sweet shop."
+  },
+  {
+   "id": "ollivanders",
+   "time": "3:00 PM",
+   "type": "no",
+   "badge": "Show",
+   "title": "Ollivanders Experience",
+   "short": "Ollivanders",
+   "desc": "A short show where a wand chooses one guest. Small groups go in together.",
+   "cue": "The crooked shop front in the middle of the village."
+  },
+  {
+   "id": "hogwarts",
+   "time": "3:20 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Hogwarts Express: Hogsmeade Station",
+   "short": "Hogwarts Express",
+   "desc": "A steam train ride to King's Cross in Universal Studios Florida. It needs a park-to-park ticket.",
+   "cue": "Through the village arch, then up the path to the station."
+  },
+  {
+   "id": "lunch",
+   "time": "12:30 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch break",
+   "short": "Lunch",
+   "desc": "Any food spot works. Three Broomsticks and Circus McGurkus are the largest indoor ones.",
+   "cue": "The tavern in the middle of the village."
+  },
+  {
+   "id": "trolley",
+   "time": "4:00 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "The High in the Sky Seuss Trolley Train Ride!",
+   "short": "Seuss Trolley",
+   "desc": "A slow trolley on a track above the land. 36 in minimum.",
+   "cue": "The round building at the lagoon side of the street."
+  },
+  {
+   "id": "seusszone",
+   "time": "4:20 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Seuss Character Zone",
+   "short": "Seuss characters",
+   "desc": "Storybook characters come out to say hello.",
+   "cue": "The street in front of the trolley building."
+  },
+  {
+   "id": "stories",
+   "time": "4:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Oh! The Stories You'll Hear!",
+   "short": "Stories",
+   "desc": "A short singing show with storybook characters.",
+   "cue": "The street by the bridge to the lagoon."
+  },
+  {
+   "id": "grinch",
+   "time": "4:40 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "The Grinch Meet & Greet",
+   "short": "Grinch",
+   "desc": "A holiday greeting indoors, through January 3, 2027.",
+   "cue": "The shop next to the trolley building."
+  },
+  {
+   "id": "zoo",
+   "time": "5:00 PM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "If I Ran the Zoo",
+   "short": "The Zoo",
+   "desc": "A small play area with odd animals and water jets.",
+   "cue": "The hedge gates on the curve of the street."
+  },
+  {
+   "id": "carousel",
+   "time": "5:10 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Caro-Seuss-el",
+   "short": "Caro-Seuss-el",
+   "desc": "A carousel of storybook animals under a big roof. Any height.",
+   "cue": "The open round pavilion in the middle of the land."
+  },
+  {
+   "id": "onefish",
+   "time": "5:20 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "One Fish, Two Fish, Red Fish, Blue Fish",
+   "short": "One Fish",
+   "desc": "Fish you steer up and down to dodge the water jets. Any height.",
+   "cue": "The round ride behind the carousel."
+  },
+  {
+   "id": "grinchmas",
+   "time": "5:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Grinchmas Who-liday Spectacular",
+   "short": "Grinchmas",
+   "desc": "A 28 minute indoor musical, through January 3, 2027. Come 30 minutes early.",
+   "cue": "The line starts between the big tent and the fish ride."
+  },
+  {
+   "id": "treelot",
+   "time": "5:50 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Who-ville Tree Lot",
+   "short": "Tree lot",
+   "desc": "Holiday scene with Who characters, through January 3, 2027.",
+   "cue": "The open area behind the fish ride."
+  },
+  {
+   "id": "cat",
+   "time": "6:10 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "The Cat in the Hat",
+   "short": "Cat in the Hat",
+   "desc": "A couch that spins through the story. 36 in minimum.",
+   "cue": "The giant striped hat over the door."
+  },
+  {
+   "id": "castleshow",
+   "time": "7:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Magic of Christmas at Hogwarts Castle",
+   "short": "Castle lights",
+   "desc": "Lights and music on the castle, about every 20 minutes after dark, through January 3, 2027.",
+   "cue": "The open space in front of the castle gates."
+  },
+  {
+   "id": "newyear",
+   "time": "11:55 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "New Year's Eve countdown",
+   "short": "Countdown",
+   "desc": "DJs and stilt walkers, then the countdown to midnight. Only on December 31.",
+   "cue": "The main street between the gate and the lagoon."
+  }
+ ]
+}
