@@ -78,7 +78,11 @@ async def season(b):
 async def night(b):   # after dark the walks are lit (hardly any street lamp is mapped); garlands at the shop fronts of the west side only in the season
     for now,lit,on in (('2026-12-28T19:15:00-05:00',True,True),('2027-01-12T19:15:00-05:00',True,False),('2027-01-12T13:00:00-05:00',False,False)):
         pg=await page(b,{'width':412,'height':915},'dark',now,BASEP,live=False)
-        n,v=await pg.evaluate("(()=>{let r=[0,false];__map.scene.traverse(o=>{if(o.name==='pathGlow')r=[o.count,o.visible]});return r})()")
+        for i in range(20):   # the light follows the first frames after the model has loaded
+            n,v=await pg.evaluate("(()=>{let r=[0,false];__map.scene.traverse(o=>{if(o.name==='pathGlow')r=[o.count,o.visible]});return r})()")
+            if n and v==lit: break
+            await pg.evaluate("window.__noDraw=false;__map.req()");await pg.clock.run_for(100);await pg.wait_for_timeout(200)
+        await pg.evaluate("window.__noDraw=true")
         check(n>200 and v==lit,f'{now[:16]}: light on the walks {v} ({n} spots)')
         g=await pg.evaluate("(()=>{const s=__map.scene.getObjectByName('season');if(!s)return 0;let n=0;s.traverse(o=>{if(o.isPoints)n=o.geometry.attributes.position.count});return n})()")
         q=await pg.evaluate("(__map.SEASON&&__map.SEASON.spots||[]).length");check((g>0 and q>=5) if on else g==0,f'{now[:10]}: {g} holiday bulbs, {q} shop fronts');done(pg)
