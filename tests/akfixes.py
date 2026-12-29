@@ -18,7 +18,7 @@ async def passes(b,vp,scheme):
     await put('navi','11:00');await put('fop','10:00');check(not await dis('kali'),f'{w}: two Multi Pass times and the Single Pass: a third Multi Pass time can be entered')
     await put('everest','02:30');check(await val('everest')=='14:30',f'{w}: 2:30 AM becomes 2:30 PM')
     check(await dis('kali') and await dis('zootopia') and not await dis('navi'),f'{w}: no fourth time while three are booked');t=await ev("document.getElementById('setupBody').innerText");check('After you use one' in t,f'{w}: says when the next opens')
-    fit=await ev("[...document.querySelectorAll('.prow input')].every(e=>e.scrollWidth<=e.clientWidth+1)");check(fit,f'{w}: the times fit their fields');await pg.screenshot(path=f'akf_pass_{w}.png')
+    fit=await ev("[...document.querySelectorAll('.prow .tbtn')].every(e=>e.scrollWidth<=e.clientWidth+1)");check(fit,f'{w}: the times fit their fields');await pg.screenshot(path=f'akf_pass_{w}.png')
     await pg.click('[data-ptx="everest"]');await pg.clock.run_for(100);check(not await dis('kali'),f'{w}: clearing one frees a place')
     await put('kali','23:00');t=await ev("document.getElementById('setupBody').innerText");check(await val('kali')=='' and 'Park open 8:00 AM to 8:00 PM' in t,f'{w}: a time after closing is refused, with the hours')
     check(not pg.errs,pg.errs[:2] or 'no script errors')

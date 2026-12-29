@@ -14,6 +14,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(ParkAlertsPlugin.class);
         // Shared day plan files: share one, or open one sent by a friend, see ParkFilesPlugin
         registerPlugin(ParkFilesPlugin.class);
+        // The phone's 12 or 24-hour clock setting for the time wheels, see ParkPhonePlugin
+        registerPlugin(ParkPhonePlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         showMap(getIntent());

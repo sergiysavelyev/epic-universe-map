@@ -47,7 +47,7 @@ async def run(b,vp,scheme):
     await tap('#setupBody [data-pass="premier"]');await tap('#setupBody [data-pass="multi"]')
     check(await ev("[...document.querySelectorAll('[data-pass]:checked')].map(x=>x.dataset.pass).join()")=='multi','Premier Pass and Multi Pass rule each other out')
     await tap('#setupBody [data-pass="single"]')
-    await pg.fill('#setupBody [data-pt="navi"]','11:00');await tick()
+    await ev("(()=>{const e=document.querySelector('#setupBody [data-pt=\"navi\"]');e.value='11:00';e.dispatchEvent(new Event('change',{bubbles:true}))})()");await tick()
     await shot('two_passes')
     check('7 days before you check in' in await ev("document.getElementById('setupBody').textContent"),'says when booking opens for hotel guests')
     for i in range(4):

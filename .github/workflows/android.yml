@@ -57,7 +57,7 @@ jobs:
           git diff --exit-code -- '*.html' || { echo "::error::A built page is out of date. Run ./build.sh and commit."; exit 1; }
 
       - name: Unit tests for the shared core
-        run: node --test tests/test_arview.mjs tests/test_planner.mjs tests/test_setup.mjs tests/test_visits.mjs tests/test_crowd.mjs tests/test_live.mjs tests/test_share.mjs tests/test_alerts.mjs tests/test_names.mjs tests/test_sun.mjs tests/test_sky.mjs tests/test_follow.mjs tests/test_units.mjs tests/test_track.mjs tests/test_passes.mjs tests/test_dive.mjs tests/test_hops.mjs
+        run: node --test tests/test_arview.mjs tests/test_planner.mjs tests/test_setup.mjs tests/test_visits.mjs tests/test_crowd.mjs tests/test_live.mjs tests/test_share.mjs tests/test_alerts.mjs tests/test_names.mjs tests/test_sun.mjs tests/test_sky.mjs tests/test_follow.mjs tests/test_units.mjs tests/test_wheel.mjs tests/test_track.mjs tests/test_passes.mjs tests/test_dive.mjs tests/test_hops.mjs
 
       - name: Live card bar rules (plain Java)
         run: |

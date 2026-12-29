@@ -82,6 +82,7 @@
   "strollers.py": { "pages": ["index.html"] },
   "swapmap.py": { "pages": ["index.html"] },
   "tapplace.py": { "pages": ["index.html"] },
+  "timepick.py": { "pages": ["animal-kingdom.html"] },
   "ticket.py": { "pages": ["index.html"] },
   "todaywaits.py": { "pages": ["index.html"] },
   "twinplaces.py": { "pages": ["index.html"] },
