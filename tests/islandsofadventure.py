@@ -75,6 +75,13 @@ async def season(b):
         pg=await page(b,{'width':412,'height':915},'dark',now,BASEP,live=False);ev=pg.evaluate
         await ev("__map.openSetup()");await pg.clock.run_for(500);await pg.click('[data-go="rides"]');await pg.clock.run_for(400);t=await pg.inner_text('#setupBody')
         q=[x in t for x in ('Grinchmas','Christmas at Hogwarts','Who-ville Tree Lot')];check(all(q) if on else not any(q),f'holiday shows on {now[:10]}: {q}');check("New Year's Eve" not in t,'the New Year countdown is not listed');done(pg)
+async def night(b):   # after dark the walks are lit (hardly any street lamp is mapped); garlands at the shop fronts of the west side only in the season
+    for now,lit,on in (('2026-12-28T19:15:00-05:00',True,True),('2027-01-12T19:15:00-05:00',True,False),('2027-01-12T13:00:00-05:00',False,False)):
+        pg=await page(b,{'width':412,'height':915},'dark',now,BASEP,live=False)
+        n,v=await pg.evaluate("(()=>{let r=[0,false];__map.scene.traverse(o=>{if(o.name==='pathGlow')r=[o.count,o.visible]});return r})()")
+        check(n>200 and v==lit,f'{now[:16]}: light on the walks {v} ({n} spots)')
+        g=await pg.evaluate("(()=>{const s=__map.scene.getObjectByName('season');if(!s)return 0;let n=0;s.traverse(o=>{if(o.isPoints)n=o.geometry.attributes.position.count});return n})()")
+        q=await pg.evaluate("(__map.SEASON&&__map.SEASON.spots||[]).length");check((g>0 and q>=5) if on else g==0,f'{now[:10]}: {g} holiday bulbs, {q} shop fronts');done(pg)
 async def wide(b):
     pg=await page(b,{'width':844,'height':390},'dark','2026-12-30T08:20:00-05:00',BASEP);ev=pg.evaluate;await pg.shot('map_landscape')
     await pg.click('#lyHome');await pg.clock.run_for(900);await pg.shot('home_landscape');ov=await ev("document.documentElement.scrollWidth-innerWidth");check(ov<=0,'no sideways scroll');done(pg)
@@ -85,7 +92,7 @@ async def look(b):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        F=[f for f in (plan,live,express,early,train,season,wide,look) if not os.environ.get('ONLY') or f.__name__ in os.environ['ONLY'].split(',')]
+        F=[f for f in (plan,live,express,early,train,season,night,wide,look) if not os.environ.get('ONLY') or f.__name__ in os.environ['ONLY'].split(',')]
         for i in range(0,len(F),3):   # three pages at a time, so that a busy machine still opens them in time
             for x in await asyncio.gather(*[f(b) for f in F[i:i+3]],return_exceptions=True):
                 if isinstance(x,Exception): check(False,repr(x)[:600])

@@ -31,6 +31,7 @@ t=t.replace('/*__DIVE_CORE__*/',open('core/dive.js',encoding='utf-8').read())
 t=t.replace('/*__TRACK_CORE__*/',open('core/track.js',encoding='utf-8').read())
 t=t.replace('/*__MOVERS_CORE__*/',open('core/movers.js',encoding='utf-8').read())
 t=t.replace('/*__FRONTS_CORE__*/',open('core/fronts.js',encoding='utf-8').read())
+t=t.replace('/*__PATHLIGHT_CORE__*/',open('core/pathlight.js',encoding='utf-8').read())
 t=t.replace('/*__GROUNDS_CORE__*/',open('core/grounds.js',encoding='utf-8').read())
 t=t.replace('/*__FOLLOW_CORE__*/',open('core/follow.js',encoding='utf-8').read())
 # Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
