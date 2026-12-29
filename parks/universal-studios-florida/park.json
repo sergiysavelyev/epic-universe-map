@@ -1550,6 +1550,10 @@
    "checked": "2026-12-27"
   }
  ],
+ "pathLight": {
+  "step": 7,
+  "_about": "OpenStreetMap has six street lamps here, so the mapped walks get soft light after dark, without posts (illustrative)."
+ },
  "lotGo": {
   "North Garage": [
    1229.1,
