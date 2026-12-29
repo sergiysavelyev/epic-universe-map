@@ -94,21 +94,36 @@ button:focus-visible{outline:3px solid var(--gps);outline-offset:2px}
 /* month drum (Sergiy 2026-12-20): the month name is a button; it opens a rolling list of months instead of ‹ › arrows */
 .hpage .mcal .hmon .mpk,.hweek .wh .mpk,.hmon .mpk,.mpk{width:auto;height:auto;min-width:0;min-height:0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;line-height:inherit;padding:2px 6px;margin:-2px -6px;border-radius:10px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;max-width:calc(100% + 12px);text-align:left}
 .mpk .dn{flex:none;opacity:.55;transition:transform .2s}.mpk[aria-expanded=true] .dn{transform:rotate(180deg)}
-#mDrum{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .22s}
-#mDrum[hidden]{display:none}#mDrum.in{background:rgba(0,0,0,.3)}
-#mDrum .dp{width:min(100%,440px);box-sizing:border-box;background:var(--mat,var(--bg));-webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4);color:var(--ink);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3);transform:translateY(100%);transition:transform .26s var(--ease,ease-out)}
-#mDrum.in .dp{transform:none}
-#mDrum .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
-#mDrum .dw{position:relative}
-#mDrum .band{position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;border-radius:14px;background:var(--fill);pointer-events:none}
-#mDrum .dr{position:relative;height:230px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
-#mDrum .dr::-webkit-scrollbar{display:none}
-#mDrum .dr .pad{display:block;height:92px}
-#mDrum .dr button{display:block;width:100%;height:46px;scroll-snap-align:center;border:0;background:transparent;color:var(--soft);font:inherit;font-size:20px;font-variant-numeric:tabular-nums;transition:color .12s}
-#mDrum .dr button.on{color:var(--ink);font-weight:600}
-#mDrum .dr button span{opacity:.6;font-weight:400;margin-left:6px}
-@media (orientation:landscape) and (max-height:560px){#mDrum{align-items:center}#mDrum .dp{width:300px;border-radius:24px;padding-bottom:14px}#mDrum .dr{height:184px}#mDrum .dr .pad{height:69px}}
-@media (prefers-reduced-motion:reduce){#mDrum,#mDrum .dp,.mpk .dn{transition:none}}
+:is(#mDrum,#tPick){position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,0);transition:background .22s}
+:is(#mDrum,#tPick)[hidden]{display:none}:is(#mDrum,#tPick).in{background:rgba(0,0,0,.3)}
+:is(#mDrum,#tPick) .dp{width:min(100%,440px);box-sizing:border-box;background:var(--mat,var(--bg));-webkit-backdrop-filter:blur(28px) saturate(1.4);backdrop-filter:blur(28px) saturate(1.4);color:var(--ink);border-radius:26px 26px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.3);transform:translateY(100%);transition:transform .26s var(--ease,ease-out)}
+:is(#mDrum,#tPick).in .dp{transform:none}
+:is(#mDrum,#tPick) .grab{width:38px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+:is(#mDrum,#tPick) .dw{position:relative}
+:is(#mDrum,#tPick) .band{position:absolute;left:0;right:0;top:50%;height:46px;margin-top:-23px;border-radius:14px;background:var(--fill);pointer-events:none}
+:is(#mDrum,#tPick) .dr{position:relative;height:230px;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent);mask-image:linear-gradient(transparent,#000 32%,#000 68%,transparent)}
+:is(#mDrum,#tPick) .dr::-webkit-scrollbar{display:none}
+:is(#mDrum,#tPick) .dr .pad{display:block;height:92px}
+:is(#mDrum,#tPick) .dr button{display:block;width:100%;height:46px;scroll-snap-align:center;border:0;background:transparent;color:var(--soft);font:inherit;font-size:20px;font-variant-numeric:tabular-nums;transition:color .12s}
+:is(#mDrum,#tPick) .dr button.on{color:var(--ink);font-weight:600}
+:is(#mDrum,#tPick) .dr button span{opacity:.6;font-weight:400;margin-left:6px}
+@media (orientation:landscape) and (max-height:560px){:is(#mDrum,#tPick){align-items:center}:is(#mDrum,#tPick) .dp{width:300px;border-radius:24px;padding-bottom:14px}:is(#mDrum,#tPick) .dr{height:184px}:is(#mDrum,#tPick) .dr .pad{height:69px}}
+@media (prefers-reduced-motion:reduce){:is(#mDrum,#tPick),:is(#mDrum,#tPick) .dp,.mpk .dn{transition:none}}
+/* time wheels: hour, minutes and AM/PM side by side in the same sheet (Sergiy 2026-12-29, instead of the phone's round clock) */
+#tPick{z-index:70}
+#tPick .tt{margin:0 0 6px;text-align:center;font-size:16px;font-weight:600}#tPick .tt:empty{display:none}
+#tPick .dw{display:flex;justify-content:center;align-items:center;gap:4px}
+#tPick .dr{flex:0 1 92px;touch-action:pan-y;outline:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#tPick .dr span{display:flex;align-items:center;justify-content:center;height:46px;scroll-snap-align:center;color:var(--soft);font-size:22px;font-variant-numeric:tabular-nums;transition:color .12s}
+#tPick .dr span.on{color:var(--ink);font-weight:600}
+#tPick .dr:focus-visible{box-shadow:inset 0 0 0 2px var(--act);border-radius:14px}
+#tPick .co{flex:none;width:8px;text-align:center;font-size:22px;font-weight:600;position:relative;top:-1px}
+#tPick .tgo{display:block;width:100%;min-height:50px;margin-top:12px;border:0;border-radius:14px;background:var(--act);color:var(--onact);font:inherit;font-size:16px;font-weight:600}
+@media (orientation:landscape) and (max-height:560px){#tPick .tgo{min-height:44px;margin-top:8px}}
+#setupBody button.tbtn.tbtn{flex:none;width:auto;min-width:104px;height:44px;min-height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--fill);color:var(--ink);font:inherit;font-size:16px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+#setupBody button.tbtn.tbtn:not([value*=":"]){color:var(--actink)}
+#setupBody button.tbtn.tbtn:disabled{opacity:.35}
+#setupBody .chips + .sday{margin-top:12px}
 .tl .tm{width:60px!important;white-space:nowrap}
 .tlopen{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;border:0;border-radius:var(--rc,16px);background:var(--fill);color:var(--ink);font:inherit;font-weight:600}
 </style>
@@ -306,7 +321,7 @@ button:active{transform:scale(.95)}
 #setupBody .fbox .sopt{margin-bottom:8px}
 #setupBody .flist{background:var(--card2,var(--card));border-radius:var(--rc,16px);overflow:hidden}
 #setupBody .flist .swrow{border-radius:0!important;border-bottom:1px solid var(--line)!important;background:transparent;padding:8px 16px}#setupBody .flist .swrow:last-child{border-bottom:0!important}
-#setupBody .prow{cursor:default}#setupBody .prow .snm{flex:1;min-width:0}#setupBody .prow input[type=time]{flex:none;width:122px;height:44px;font:16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:0 10px;color-scheme:inherit}#setupBody .prow input[type=time]:disabled{opacity:.35}#setupBody .prow .bad{color:light-dark(#b3261e,#ff8a80)}@media (pointer:coarse){#setupBody .prow input[type=time]{width:auto;min-width:112px;text-align:center}#setupBody .prow input[type=time]::-webkit-calendar-picker-indicator{display:none}}#setupBody .prow .srep{padding:0;min-width:36px;justify-content:center}
+#setupBody .prow{cursor:default}#setupBody .prow .snm{flex:1;min-width:0}#setupBody .prow .bad{color:light-dark(#b3261e,#ff8a80)}#setupBody .prow .srep{padding:0;min-width:36px;justify-content:center}
 #setupBody .flist .fopt{align-items:center;padding:12px 16px;min-height:56px;margin:0}
 #setupBody .flist .fopt:last-child{border-bottom:0}
 #setupBody .flist .fopt>span:first-of-type{flex:1;min-width:0}
@@ -315,7 +330,6 @@ button:active{transform:scale(.95)}
 #setupBody .fopts .sit{background:transparent!important;padding:8px 0;border-radius:0!important}
 #setupBody .fopts .frow{margin:8px 0}
 #setupBody .frow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:8px}
-#setupBody input[type=time]{width:auto;height:40px;min-height:40px;font:inherit;font-size:16px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);accent-color:auto}
 
 #setupBody .flink{font-size:14px;color:var(--actink);text-decoration:underline}
 #infoBody .flinks{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;margin:8px 0}#infoBody .flinks a{color:var(--actink)}
@@ -335,7 +349,6 @@ button:active{transform:scale(.95)}
 #setupBody .hopt{display:flex;align-items:center;gap:8px;margin:12px 0 16px;font-size:14px;color:var(--soft)}
 #setupBody .hopt label{font-weight:600;color:var(--ink);font-size:16px;margin-right:auto}#setupBody .hopt small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
 #setupBody .hopt button{width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;font-size:22px;line-height:1;border:0;background:var(--card2,var(--card));color:var(--ink)}#setupBody .hopt button:disabled{opacity:.35}
-#setupBody .hopt input{height:44px;font:600 16px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif;color:var(--ink);background:transparent;border:0;padding:0;text-align:center;color-scheme:inherit;accent-color:auto}
 #setupBody .hopo{border:2px solid transparent;border-radius:var(--rc,16px);background:var(--card2,var(--card));margin-bottom:8px;overflow:hidden}#setupBody .hopo.on{border-color:var(--act)}#setupBody .hopo.off{opacity:.55}
 #setupBody .hopo .sopt{border:0!important;background:transparent!important;margin:0;align-items:center;padding:12px}
 #setupBody .hopo .sopt input{position:absolute;opacity:0;pointer-events:none}#setupBody .hopo .sopt:has(input:focus-visible){outline:2px solid var(--act);outline-offset:-4px;border-radius:14px}
@@ -410,7 +423,6 @@ button:active{transform:scale(.96)}
 #setupBody .fbox{background:var(--card);border:0;border-radius:14px}
 #setupBody .ftag.mo,#setupBody .ftag.lv{background:color-mix(in srgb,var(--act) 14%,transparent);color:var(--actink)}
 #setupBody .ftag.rs{background:color-mix(in srgb,#af52de 16%,transparent);color:light-dark(#8e3bb5,#d597f0)}
-#setupBody input[type=time]{background:var(--card);border:0;border-radius:10px}
 #setup .sfoot{border-top:0;background:var(--bg)}
 #setupGo{background:var(--act);color:var(--onact);border:0;border-radius:14px;min-height:50px;font-size:16px}
 /* stop type badges: neutral tints */
@@ -746,12 +758,16 @@ b,strong,h1,h2,h3,th{font-weight:600}
 /* fit the day: the stops that don't fit before close, with a switch per stop to keep or skip it */
 #fit{position:absolute;inset:0;z-index:21;display:flex;align-items:flex-end;justify-content:center;background:rgba(5,8,20,.35)}
 #fit[hidden]{display:none}
-#fit .rbox{width:100%;max-width:560px;max-height:calc(100% - max(16px,env(safe-area-inset-top)));overflow:auto;overscroll-behavior:contain;background:var(--sheet,var(--card));color:var(--ink);border-radius:var(--rp,24px) var(--rp,24px) 0 0;padding:8px 20px calc(max(8px,env(safe-area-inset-bottom)) + 16px);box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+#fit .rbox{width:100%;max-width:560px;max-height:calc(100% - max(16px,env(safe-area-inset-top)));overflow:auto;overscroll-behavior:contain;background:var(--solid);color:var(--ink);border-radius:var(--rp,24px) var(--rp,24px) 0 0;padding:8px 20px calc(max(8px,env(safe-area-inset-bottom)) + 16px);box-shadow:0 -8px 30px rgba(0,0,0,.25)}
 #fit .grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:4px auto 16px}
 #fit h2{font-size:28px;margin:0;outline:none;letter-spacing:-.02em}
 #fit .rsub{margin:4px 0 12px;color:var(--soft);font-size:14px}
-#fit .fend{display:flex;align-items:center;gap:8px;margin:0 0 12px;padding:12px 16px;border-radius:var(--rc,16px);background:var(--fill);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
-#fit .fend i{flex:none;width:10px;height:10px;border-radius:50%;background:var(--act)}#fit .fend.over i{background:#f2a33a}
+/* the line that says if the picked stops fit stays in view while the list scrolls under it, with a small green check or red cross (Sergiy 2026-12-28) */
+#fit{--fit:light-dark(#1f9d4c,#34c759);--nofit:light-dark(#d32f2f,#ff5a4f);--solid:light-dark(#f6f8ff,#0c0f1c)}
+#fit .fend{position:sticky;top:8px;z-index:2;display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:12px 16px;border-radius:var(--rc,16px);font-size:16px;font-weight:600;font-variant-numeric:tabular-nums}
+#fit .fend::before{content:'';position:absolute;inset:-8px -20px 50%;z-index:-1;background:var(--solid)}
+#fit .fend::after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(var(--fill),var(--fill)),var(--solid)}
+#fit .fend svg{flex:none;color:var(--fit)}#fit .fend.over svg{color:var(--nofit)}#fit .fnm span.late{color:var(--nofit)}
 #fit ul{list-style:none;margin:0 0 16px;padding:0}
 #fit li label{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 0;border-bottom:1px solid var(--line);cursor:pointer}
 #fit li:last-child label{border-bottom:0}
@@ -1280,6 +1296,7 @@ const DIVE=(function(){const E=document.getElementById('dive'),RD=matchMedia('(p
     <div class="sfoot"><span id="setupSum" role="status"></span><button id="setupSkip" type="button" hidden>Skip</button><button id="setupGo" type="button">Plan my day</button></div>
   </div>
 </div>
+<div id="tPick" role="dialog" aria-modal="true" aria-label="Pick a time" hidden><div class="dp"><div class="grab" aria-hidden="true"></div><p class="tt"></p><div class="dw"></div><button type="button" class="tgo">Done</button></div></div>
 <div id="ar" role="dialog" aria-label="AR walking view" hidden>
   <video id="arV" playsinline muted autoplay disablepictureinpicture poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"></video>
   <div id="arLoad" aria-hidden="true"><i></i><span>Starting the camera…</span></div>
@@ -3515,6 +3532,53 @@ if (typeof module !== 'undefined') module.exports = PARKUNITS;
 
 // distances in the phone's region units (miles/feet in the US, km/m in most places)
 const UNITS=PARKUNITS.system(navigator.languages&&navigator.languages.length?Array.from(navigator.languages):navigator.language),udist=m=>PARKUNITS.fmt(m,UNITS);
+/* Picking a time on rolling wheels (Sergiy 2026-12-29): hours, minutes and AM/PM, or hours 00 to 23 when the phone runs on a
+ * 24-hour clock. Times are minutes after midnight. Pure functions, no DOM; the sheet itself is TIMEPICK in template3d.html.
+ * Unit tests: tests/test_wheel.mjs. Inlined into the app by build.py (/*__WHEEL_CORE__*\/).
+ */
+const PARKWHEEL = (function () {
+  const two = n => String(n).padStart(2, '0');
+  /* Does this phone show 24-hour times? phone = the phone's own clock setting when the app can read it (true / false), which
+   * wins over the language: a phone in US English can still run on a 24-hour clock. Else the locale's usual clock. */
+  function h24(tags, phone) {
+    if (typeof phone === 'boolean') return phone;
+    const tag = (Array.isArray(tags) ? tags : [tags]).filter(Boolean)[0];
+    try { return /^h2/.test(new Intl.DateTimeFormat(tag || 'en-US', { hour: 'numeric' }).resolvedOptions().hourCycle || ''); } catch (e) { return false; }
+  }
+  // 570 -> "9:30 AM" or "09:30"
+  function label(min, is24) {
+    const m = ((Math.round(min) % 1440) + 1440) % 1440, h = Math.floor(m / 60);
+    return is24 ? two(h) + ':' + two(m % 60) : (h % 12 || 12) + ':' + two(m % 60) + (h < 12 ? ' AM' : ' PM');
+  }
+  // the stored form of a time field: 570 <-> "09:30"; parse gives null for anything else
+  const value = min => label(min, true);
+  function parse(s) { const m = String(s || '').match(/^(\d{1,2}):(\d{2})$/); return m && +m[1] < 24 && +m[2] < 60 ? +m[1] * 60 + +m[2] : null; }
+  /* The wheels for a time: [{ id: 'h' | 'm' | 'p', name, items: [{ v, t }], at, loop }]. Minutes go in steps; a time between two
+   * steps keeps its own minute on the wheel, so opening the wheels never changes it. */
+  function wheels(min, is24, step) {
+    const h = Math.floor(min / 60) % 24, m = Math.round(min) % 60, s = step || 5, hs = [], ms = new Set([m]);
+    for (let i = 0; i < (is24 ? 24 : 12); i++) hs.push({ v: i, t: is24 ? two(i) : String(i || 12) });
+    for (let i = 0; i < 60; i += s) ms.add(i);
+    const mi = [...ms].sort((a, b) => a - b).map(v => ({ v, t: two(v) }));
+    const out = [{ id: 'h', name: 'Hour', items: hs, at: is24 ? h : h % 12, loop: true }, { id: 'm', name: 'Minutes', items: mi, at: mi.findIndex(x => x.v === m), loop: true }];
+    if (!is24) out.push({ id: 'p', name: 'AM or PM', items: [{ v: 0, t: 'AM' }, { v: 1, t: 'PM' }], at: h < 12 ? 0 : 1, loop: false });
+    return out;
+  }
+  // the time the wheels show: { h, m, p } (p left out on a 24-hour clock)
+  const read = o => (o.p === undefined ? o.h : o.h % 12 + 12 * o.p) * 60 + o.m;
+  /* The nearest time that can be picked, between lo and hi (either may be null). On a 12-hour clock a time outside is first
+   * tried in the other half of the day, so rolling 9 AM to 3 in a park that opens at 9 gives 3 PM. */
+  function fit(min, lo, hi, is24, step) {
+    const s = step || 5, a = lo === null || lo === undefined ? 0 : lo, b = Math.min(1439, hi === null || hi === undefined ? 1439 : hi);
+    const ok = m => m >= a && m <= b; if (ok(min) || b < a) return min;
+    if (!is24) { const o = min < 720 ? min + 720 : min - 720; if (ok(o)) return o; }
+    const up = Math.ceil(a / s) * s, dn = Math.floor(b / s) * s;
+    return min < a ? (ok(up) ? up : a) : ok(dn) ? dn : b;
+  }
+  return { h24, label, value, parse, wheels, read, fit };
+})();
+if (typeof module !== 'undefined') module.exports = PARKWHEEL;
+
 /* Where the sun is over a park at a given moment, and how much daylight that gives the map.
  * Pure functions, no DOM, no network. The park's latitude, longitude and time zone come from its pack.
  * Sun position: the NOAA / Astronomical Almanac low-precision formulas (about 0.1 degree, plenty for lighting).
@@ -4883,6 +4947,58 @@ const PARKFOLLOW = (function () {
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKFOLLOW;
 
+</script>
+<script>
+/* the time wheels: one sheet for every time in the app. A time field is a button (TIMEPICK.field) that holds its time as
+   "HH:MM" in value; Done sets the value and sends the button's change event, like a time input would. Swiping the sheet down,
+   a tap outside or Back leaves the time as it was. The clock (AM/PM or 24 hours) is the phone's own setting: the Android app
+   asks the phone (ParkPhone plugin), because a phone in US English can run on a 24-hour clock; elsewhere the language decides. */
+const TIMEPICK=(()=>{const el=document.getElementById('tPick'),dw=el.querySelector('.dw'),tt=el.querySelector('.tt'),KEY='phoneClock24',STEP=5,W=PARKWHEEL;
+  const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches,tags=()=>navigator.languages&&navigator.languages.length?Array.from(navigator.languages):navigator.language;
+  let phone;try{const s=localStorage.getItem(KEY);if(s)phone=s==='1'}catch(e){}
+  let C24=W.h24(tags(),phone),S=null,tm=0;
+  const label=v=>W.label(v,C24),esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+  /* o: id, v (minutes or null), name (read out, "Arrival time"), title (shown over the wheels, where the page has several),
+     lo and hi (first and last time that can be picked), at (where the wheels start while no time is set), attr */
+  function field(o){const has=o.v!==null&&o.v!==undefined,n=(k,v)=>Number.isFinite(v)?` data-${k}="${Math.round(v)}"`:'';
+    return `<button type="button" class="tbtn" id="${esc(o.id)}" data-time="${esc(o.name)}" value="${has?W.value(o.v):''}" aria-haspopup="dialog" aria-label="${esc(o.name)}, ${has?label(o.v):'not set'}"${o.title?` data-title="${esc(o.title)}"`:''}${n('tlo',o.lo)}${n('thi',o.hi)}${n('tat',o.at)}${o.attr||''}>${has?label(o.v):'Set'}</button>`}
+  const num=v=>v===undefined?null:+v,row=w=>w.el.firstElementChild.nextElementSibling.offsetHeight||46,pos=w=>Math.max(0,Math.min(w.reps*w.items.length-1,Math.round(w.el.scrollTop/row(w)))),at=w=>pos(w)%w.items.length;
+  const now=()=>W.read(Object.fromEntries(S.w.map(w=>[w.id,w.items[at(w)].v])));
+  function mark(w){const i=pos(w);if(i===w.on)return;const c=w.el.children;if(w.on!==undefined&&c[w.on+1])c[w.on+1].classList.remove('on');c[i+1].classList.add('on');w.on=i;const x=w.items[i%w.items.length];w.el.setAttribute('aria-valuenow',x.v);w.el.setAttribute('aria-valuetext',x.t)}
+  // roll a wheel to one of its items, the short way round
+  function roll(w,i,jump){const n=w.items.length,p=pos(w);let q=i;if(w.loop){q=p-p%n+i;if(q-p>n/2&&q>=n)q-=n;else if(p-q>n/2&&q+n<w.reps*n)q+=n}
+    w.el.scrollTo({top:q*row(w),behavior:jump||calm()?'instant':'smooth'});if(jump)mark(w)}
+  function show(v){const L=W.wheels(v,C24,STEP);for(const w of S.w){const x=L.find(y=>y.id===w.id),i=w.items.findIndex(y=>y.v===x.items[x.at].v);if(i>=0&&i!==at(w))roll(w,i)}}
+  // the wheels came to rest: back to the middle of a wheel that goes round, and on to a time that can be picked
+  function rest(){if(!S||S.down)return;for(const w of S.w)if(w.loop){const n=w.items.length,p=pos(w),q=Math.floor(w.reps/2)*n+p%n;if(Math.abs(q-p)>=n*2){w.el.scrollTop=q*row(w);mark(w)}}
+    const v=now(),f=W.fit(v,S.lo,S.hi,C24,STEP);if(f!==v)show(f)}
+  const later=()=>{clearTimeout(tm);tm=setTimeout(rest,160)};
+  function build(v){dw.innerHTML='<div class="band" aria-hidden="true"></div>';S.w=W.wheels(v,C24,STEP).map((w,k)=>{const n=w.items.length;w.reps=w.loop?Math.ceil(120/n)*2+1:1;
+      const d=document.createElement('div');d.className='dr';d.tabIndex=0;for(const [a,b] of [['role','spinbutton'],['aria-label',w.name],['aria-valuemin',w.items[0].v],['aria-valuemax',w.items[n-1].v]])d.setAttribute(a,b);d.dataset.w=w.id;
+      d.innerHTML='<i class="pad" aria-hidden="true"></i>'+w.items.map(x=>`<span aria-hidden="true">${x.t}</span>`).join('').repeat(w.reps)+'<i class="pad" aria-hidden="true"></i>';
+      if(k===1){const c=document.createElement('i');c.className='co';c.setAttribute('aria-hidden','true');c.style.fontStyle='normal';c.textContent=':';dw.append(c)}
+      dw.append(d);w.el=d;let q=0;
+      d.addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(()=>{q=0;if(S&&S.w.includes(w))mark(w)});later()},{passive:true});
+      d.addEventListener('click',e=>{const s=e.target.closest('span');if(s)w.el.scrollTo({top:([...d.children].indexOf(s)-1)*row(w),behavior:calm()?'instant':'smooth'})});
+      d.addEventListener('keydown',e=>{const g={ArrowDown:-1,ArrowUp:1}[e.key];if(!g)return;e.preventDefault();const i=at(w)+g;if(w.loop)roll(w,(i+n)%n,true);else if(i>=0&&i<n)roll(w,i,true);later()});
+      return w});
+    for(const w of S.w)w.el.scrollTop=(Math.floor(w.reps/2)*w.items.length+w.at)*row(w);for(const w of S.w)mark(w)}
+  function open(b){const v=W.parse(b.value),lo=num(b.dataset.tlo),hi=num(b.dataset.thi);S={id:b.id,lo,hi,down:false,w:[]};tt.textContent=b.dataset.title||'';el.setAttribute('aria-label',b.dataset.time||'Pick a time');
+    el.hidden=false;build(v!==null?v:W.fit(num(b.dataset.tat)??720,lo,hi,C24,STEP));requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('in')));S.w[0].el.focus({preventScroll:true})}
+  function close(set){if(!S)return false;const s=S,v=set?W.fit(now(),s.lo,s.hi,C24,STEP):null,b=document.getElementById(s.id);clearTimeout(tm);S=null;el.classList.remove('in');setTimeout(()=>{if(!S)el.hidden=true},calm()?0:260);
+    if(b){b.focus({preventScroll:true});if(set&&W.value(v)!==b.value){b.value=W.value(v);b.dispatchEvent(new Event('change',{bubbles:true}))}}return true}
+  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-time]');if(b&&!b.disabled)open(b)});
+  el.addEventListener('click',e=>{if(e.target===el)close();else if(e.target.closest('.tgo'))close(true)});
+  el.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}else if(e.key==='Enter'&&e.target.matches('.dr')){e.preventDefault();close(true)}
+    else if(e.key==='Tab'){const f=[...el.querySelectorAll('.dr,.tgo')],i=f.indexOf(document.activeElement)+(e.shiftKey?-1:1);e.preventDefault();f[(i+f.length)%f.length].focus({preventScroll:true})}});
+  // a finger resting on a wheel holds it: nothing rolls on by itself until it lifts
+  dw.addEventListener('touchstart',()=>{if(S)S.down=true},{passive:true});for(const k of ['touchend','touchcancel'])dw.addEventListener(k,e=>{if(S&&!e.touches.length){S.down=false;later()}},{passive:true});
+  swipeAway(el.querySelector('.dp'),{dir:'down',skip:'.dr',onClose:()=>close()});
+  function setClock(v){if(typeof v!=='boolean')return;phone=v;try{localStorage.setItem(KEY,v?'1':'0')}catch(e){}const c=W.h24(tags(),v);if(c===C24)return;close();C24=c;
+    for(const b of document.querySelectorAll('button[data-time]')){const m=W.parse(b.value);if(m!==null){b.textContent=label(m);b.setAttribute('aria-label',`${b.dataset.time}, ${label(m)}`)}}}
+  function ask(){try{const P=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.ParkPhone;if(P&&P.clock)P.clock().then(r=>setClock(r&&r.h24)).catch(()=>{})}catch(e){}}
+  ask();document.addEventListener('visibilitychange',()=>{if(!document.hidden)ask()});
+  return {field,label,close,get open(){return !!S},get h24(){return C24}}})();
 </script>
 <script>
 {
@@ -7834,9 +7950,9 @@ function drawFit(){const D=FITD;if(!D)return;const po=PLANINFO.po,todo=D.rows.ma
   const r=todo.length?PLANNER.plan(Object.assign({},po,{todo,keepNext:undefined})):{seq:[],det:[]},at={};r.seq.forEach((ci,i)=>at[ci]=r.det[i]);
   const ls=r.det.filter((_,i)=>!CSTOPS[r.seq[i]].hop).pop(),end=ls?ls.end:po.T0,over=Math.round(PLANNER.overrun(r,po.st,EN,po.T0)),off=D.rows.filter(x=>!D.on.has(x.ci)).length;D.over=todo.length?over:0;
   let h=`<h2 id="fitH" tabindex="-1">${D.was.size?'Not everything fits':'Your stops'}</h2><p class="rsub">${HO?`You leave for ${esc(HOPNAMES[HO.to])} at ${fmt(EN)}`:`Park closes ${fmt(CLOSE)}`}${PLANINFO.late?` · your day starts ${fmt(po.T0)}`:''}</p>`;
-  h+=`<p class="fend${over>0?' over':''}" aria-live="polite"><i aria-hidden="true"></i>${todo.length?`Ends ~${fmt(end)}${over>0?`, ${fitHm(over)} ${HO?'too late':'after close'}`:HO?', in time to leave':end>CLOSE+5?', with the closing show':', before close'}`:'Nothing left to plan'}</p><ul>`;
-  for(const x of D.rows){const on=D.on.has(x.ci),d=at[x.ci],s=STEPS[x.k];
-    h+=`<li class="${on?'':'off'}"><label><span class="fic" style="background:${capCol(x.k)}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${CAPI[capKind(x.k)]||''}</g></svg></span><span class="fnm"><b>${s.short}</b><span>${on&&d?fmt(d.arr)+(d.end>EN+5&&!(po.st[x.ci]||{}).closing?HO?' · too late':' · after close':''):'Skip'}</span></span><input type="checkbox" class="sw" role="switch" data-fk="${x.ci}"${on?' checked':''} aria-label="Keep ${String(s.short).replace(/<[^>]*>/g,'')}"></label></li>`}
+  h+=`<p class="fend${over>0?' over':''}" aria-live="polite"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="${over>0?'M6.8 6.8l6.4 6.4M13.2 6.8l-6.4 6.4':'M5.8 10.4l2.9 2.9 5.6-6'}" fill="none" stroke="var(--solid)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>${todo.length?`Ends ~${fmt(end)}${over>0?`, ${fitHm(over)} ${HO?'too late':'after close'}`:HO?', in time to leave':end>CLOSE+5?', with the closing show':', before close'}`:'Nothing left to plan'}</p><ul>`;
+  for(const x of D.rows){const on=D.on.has(x.ci),d=at[x.ci],s=STEPS[x.k],late=on&&d&&d.end>EN+5&&!(po.st[x.ci]||{}).closing;
+    h+=`<li class="${on?'':'off'}"><label><span class="fic" style="background:${capCol(x.k)}" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${CAPI[capKind(x.k)]||''}</g></svg></span><span class="fnm"><b>${s.short}</b><span${late?' class="late"':''}>${on&&d?fmt(d.arr)+(late?HO?' · too late':' · after close':''):'Skip'}</span></span><input type="checkbox" class="sw" role="switch" data-fk="${x.ci}"${on?' checked':''} aria-label="Keep ${String(s.short).replace(/<[^>]*>/g,'')}"></label></li>`}
   h+=`</ul><button type="button" id="fitGo" class="rnext">${off?`Skip ${off} stop${off>1?'s':''}`:'Keep all'}</button>`;
   document.getElementById('fitB').innerHTML=h}
 fitEl.addEventListener('change',e=>{const t=e.target;if(!FITD||!t.dataset||t.dataset.fk===undefined)return;const ci=+t.dataset.fk;if(t.checked)FITD.on.add(ci);else FITD.on.delete(ci);drawFit()});
@@ -8291,7 +8407,6 @@ window.__ar={AR,ARVIEW,arMark,sightPolys,arTarget,PARKARLOOK,setArLook,get LOOK(
 const setupEl=document.getElementById('setup'),setupBody=document.getElementById('setupBody'),setupGo=document.getElementById('setupGo'),setupChip=document.getElementById('lySetup');
 const INTENS={gentle:'Gentle',moderate:'Some thrills',thrill:'Big thrill'};
 const IREP='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11V9a3 3 0 0 1 3-3h11M15 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H6M9 21l-3-3 3-3" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';let DRAFT=null;
-const hhmm=v=>String(Math.floor(v/60)).padStart(2,'0')+':'+String(Math.round(v)%60).padStart(2,'0');
 // every stop of the park that the shortest rider can do, and in off the ones too tall for them
 const allPicks=h=>PLANSETUP.heightPicks(PACK,PLANSETUP.defaults(PACK).rides,[],null,h);
 function openSetup(first,newDay){DRAFT={sr:new Set(SETUP.sr||[]),rides:new Set(SETUP.rides),hOff:SETUP_FRESH?allPicks(SETUP.riderIn).off:[],arrival:SETUP.arrival,riderIn:SETUP.riderIn,needs:(SETUP.needs||[]).slice(),mode:MODE,pass:PASSED?PARKPASS.normalize(PACK,SETUP.pass):undefined,first:!!first,date:VDAY.date,newDay:false,food:Object.assign({},SETUP.food),fsvc:'all',fres:SETUP.food.at!==null,fat:SETUP.food.at,arriveAt:Number.isFinite(SETUP.arriveAt)?SETUP.arriveAt:null,extra:Object.assign({},SETUP.extra),stay:SETUP.stay,adds:(SETUP.adds||[]).slice(),flash:null,page:'hub',q:'',pend:null};if(newDay)draftNewDay();if(first&&!newDay){hopMeal();DRAFT.wiz=wizSteps();DRAFT.page=DRAFT.wiz[0]}setupEl.classList.toggle('wiz',!!DRAFT.wiz);dayBan.hidden=true;
@@ -8344,7 +8459,7 @@ function placeOpts(m){const D=DRAFT,f=D.food,p=m.place,Dn=PACK.dining;let h='';i
   if(p.mobileOrder===true&&!D.fres)h+=`<label class="sit swrow"><span class="snm"><b>Order ahead</b></span><input type="checkbox" class="sw" role="switch" data-fahead="1"${f.ahead!==false?' checked':''}></label>`;
   if(p.reservations){const v=D.fat!==null?D.fat:Math.round((m.win[0]+m.win[1])/2/15)*15;
     h+=`<label class="sit swrow"><span class="snm"><b>I have a reservation</b></span><input type="checkbox" class="sw" role="switch" data-fresv="1"${D.fres?' checked':''}></label>`;
-    if(D.fres)h+=`<div class="frow"><label for="fat">Table at</label><input type="time" id="fat" step="300" min="${hhmm(OPEN)}" max="${hhmm(CLOSE-30)}" value="${hhmm(v)}"></div>`;
+    if(D.fres)h+=`<div class="frow"><label for="fat">Table at</label>${TIMEPICK.field({id:'fat',v,name:'Table at',lo:OPEN,hi:CLOSE-30})}</div>`;
     else if(Dn.reservations)h+=`<div class="frow"><a class="flink" href="${Dn.reservations.url}" target="_blank" rel="noopener">Book a table</a></div>`}
   return h?`<div class="fopts">${h}</div>`:''}
 function draftNewDay(){DRAFT.newDay=true;DRAFT.date=VDAY.date;{const p=allPicks(DRAFT.riderIn);DRAFT.rides=new Set(p.rides);DRAFT.hOff=p.off}DRAFT.food=PLANSETUP.defaultFood(PACK);DRAFT.fres=false;DRAFT.fat=null;DRAFT.arriveAt=null;DRAFT.adds=[];if(PASSED)DRAFT.pass=PARKPASS.normalize(PACK,{on:DRAFT.pass&&DRAFT.pass.on})}
@@ -8386,7 +8501,7 @@ function passHTML(){const D=DRAFT,L=PACK.lineSkip,H=draftHrs(),P=D.pass=PARKPASS
   if(bk.length){const sug={};if(D.date===VDAY.date&&!D.wiz)for(const x of bookList())sug[x.id]=x.t;const rows=[],left={};if(D.date===TODAY())for(const p of bk)for(const id of p.rides)left[id]=passLeft(id);
     for(const p of bk)for(const id of p.rides)if(ids.includes(id)&&!dn.has(id))rows.push(id);
     h+=`<div class="sgh">Return times you booked</div><div class="flist">`;
-    for(const id of rows){const v=P.at[id],sl=PARKPASS.slots(PARKPASS.onDate(PACK,D.date),P,id,used,wasUsed),over=v!==undefined&&(sl.held>=sl.ahead||sl.group),lim=sl.group&&sl.held<sl.ahead?`${sl.group.max} ${esc(sl.group.name)} until you use one`:'',full=sl.full&&v===undefined,show=(ATTR[id]||{}).kind==='show';h+=`<div class="sit swrow prow${full?' off':''}"><label class="snm" for="pt-${esc(id)}"><b>${esc(nm(id))}</b><span${D.ptErr===id||over?' class="bad"':''}>${D.ptErr===id?`Park open ${hrange([H.open,H.close])}`:over?lim||`${esc(sl.product.name)} holds ${sl.ahead} at a time`:full?lim||'After you use one':v!==undefined?(show?`Show at ${fmt(v)}`:hrange([v,v+(L.windowMin||60)])):left[id]&&!left[id].on?'None left today':left[id]?`Next return ${fmt(left[id].at)}`:sug[id]!==undefined?`Look for ~${fmt(sug[id])}`:show?'Show time':'Not booked'}</span></label><input type="time" id="pt-${esc(id)}" data-pt="${esc(id)}"${full?' disabled':''} step="300" value="${v!==undefined?hhmm(v):''}">${v!==undefined?`<button type="button" class="srep" data-ptx="${esc(id)}" aria-label="Clear the return time for ${esc(nm(id))}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`:''}</div>`}
+    for(const id of rows){const v=P.at[id],sl=PARKPASS.slots(PARKPASS.onDate(PACK,D.date),P,id,used,wasUsed),over=v!==undefined&&(sl.held>=sl.ahead||sl.group),lim=sl.group&&sl.held<sl.ahead?`${sl.group.max} ${esc(sl.group.name)} until you use one`:'',full=sl.full&&v===undefined,show=(ATTR[id]||{}).kind==='show';h+=`<div class="sit swrow prow${full?' off':''}"><label class="snm" for="pt-${esc(id)}"><b>${esc(nm(id))}</b><span${D.ptErr===id||over?' class="bad"':''}>${D.ptErr===id?`Park open ${hrange([H.open,H.close])}`:over?lim||`${esc(sl.product.name)} holds ${sl.ahead} at a time`:full?lim||'After you use one':v!==undefined?(show?`Show at ${fmt(v)}`:hrange([v,v+(L.windowMin||60)])):left[id]&&!left[id].on?'None left today':left[id]?`Next return ${fmt(left[id].at)}`:sug[id]!==undefined?`Look for ~${fmt(sug[id])}`:show?'Show time':'Not booked'}</span></label>${TIMEPICK.field({id:'pt-'+id,v,name:`${show?'Show time':'Return time'} for ${nm(id)}`,title:nm(id),lo:H.open,hi:H.close-5,at:sug[id]!==undefined?Math.round(sug[id]/5)*5:Math.max(H.open,D.date===TODAY()?Math.ceil(nowMin()/5)*5:H.open),attr:` data-pt="${esc(id)}"${full?' disabled':''}`})}${v!==undefined?`<button type="button" class="srep" data-ptx="${esc(id)}" aria-label="Clear the return time for ${esc(nm(id))}"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>`:''}</div>`}
     h+='</div>';if(!rows.length)h+='<p class="snote">None of your picks use this pass.</p>'}
   if(P.on.length){const b=PARKPASS.bookFrom(PACK,D.stay,D.date);h+=`<p class="snote">Book in the ${esc(L.app||'park app')} from ${esc(b.at)}, ${b.stay?`${b.days} days before you check in`:b.date?esc(PLANSETUP.dayLabel(b.date,TODAY())):''}. ${esc(L.rules||'')}</p>`}
   return h}
@@ -8549,7 +8664,7 @@ function arriveHTML(){const D=DRAFT,hd=hoursFor(D.date,D.extra),dflt=PLANSETUP.a
   const hi=hopFor(D.date);let h=hi?`<div class="hub" style="margin-bottom:16px"><button type="button" class="hrow" data-go="hop"><span class="hic">${hopIc(hi.opt.icon)}</span><span class="snm"><b>${esc(hi.opt.label)} from ${esc(HOPNAMES[hi.from])}</b><span>Leave ${fmt(hi.leave)}, there ~${fmt(hi.arrive)}</span></span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>`:'';
   h+=PLANSETUP.stays(PACK).length?`<div class="sgh" style="margin-top:0">Where you're staying</div><div role="radiogroup" aria-label="Where you're staying">${PLANSETUP.stays(PACK).map(o=>`<label class="sopt"><input type="radio" name="stay" value="${esc(o.id)}"${o.id===D.stay?' checked':''}><span><b>${esc(o.label)}</b><span>${esc(o.hint||'')}</span></span></label>`).join('')}</div>`:'';
   if(!hi)h+=`<span class="slab" id="aLab">When you get there</span><div class="chips" role="group" aria-labelledby="aLab"><button type="button" data-arr-at="open" aria-pressed="${!later}">${D.date===TODAY()&&nowMin()>=hd.open?'Now · '+fmt(Math.ceil(nowMin()/5)*5):'Before opening · '+fmt(dflt)}</button><button type="button" data-arr-at="later" aria-pressed="${later}">Pick a time</button></div>`;
-  if(later&&!hi)h+=`<div class="sday"><input type="time" id="sArr" step="300" value="${hhmm(D.arriveAt)}" aria-label="Arrival time"><span class="slab" style="margin:0">The plan starts when you arrive${D.arriveAt<hd.open?', or at opening':''}.</span></div>`;
+  if(later&&!hi)h+=`<div class="sday">${TIMEPICK.field({id:'sArr',v:D.arriveAt,name:'Arrival time',lo:hd.open-120,hi:hd.close-30})}<span class="slab" style="margin:0">The plan starts when you arrive${D.arriveAt<hd.open?', or at opening':''}.</span></div>`;
   const SB=PLANSETUP.stays(PACK),st=PLANSETUP.stayOf(PACK,D.stay),bound=new Set(SB.flatMap(o=>o.extra||[])),xl=x=>x.when==='morning'?'Early entry':esc(x.label);
   const mine=hd.extras.filter(x=>!bound.has(x.id)||(st&&(st.extra||[]).includes(x.id))),notMine=hd.extras.filter(x=>!mine.includes(x));
   if(mine.length){h+=`<span class="slab" id="xLab">Extra hours</span><div class="chips" role="group" aria-labelledby="xLab">${mine.map(x=>`<button type="button" data-extra="${esc(x.id)}" aria-pressed="${!!D.extra[x.id]}">${xl(x)} · ${fmt(x.when==='morning'?x.start:x.end)}</button>`).join('')}</div>`;
@@ -8574,7 +8689,7 @@ function hopHTML(){const D=DRAFT,d=hopDay(D.date),C=hopChain(D.date),ic=id=>wind
   H.forEach((x,i)=>{if(H.length>1)h+=`<div class="sgh">${esc(HOPNAMES[x.from])} to ${esc(HOPNAMES[x.to])}</div>`;
     if(x.left!==null){h+=`<p class="snote">You left at ${fmt(x.left)}, there ~${fmt(x.arrive)}.</p>`;return}
     const sb=(v,t,l)=>`<button type="button" data-hopt="${v}" data-hi="${i}"${(v<0?x.leave<=x.min:x.leave>=x.max)?' disabled':''} aria-label="${l}">${t}</button>`;
-    h+=`<div class="hopt"><label for="hopT${i}">Leave<small aria-live="polite">there ~${fmt(x.arrive)}</small></label>${sb(-PARKHOP.STEP,'&minus;','15 minutes earlier')}<input type="time" id="hopT${i}" data-hi="${i}" step="300" min="${hhmm(x.min)}" max="${hhmm(Math.min(x.max,1439))}" value="${hhmm(x.leave)}">${sb(PARKHOP.STEP,'+','15 minutes later')}</div>`;
+    h+=`<div class="hopt"><label for="hopT${i}">Leave<small aria-live="polite">there ~${fmt(x.arrive)}</small></label>${sb(-PARKHOP.STEP,'&minus;','15 minutes earlier')}${TIMEPICK.field({id:'hopT'+i,v:x.leave,name:`Leave ${HOPNAMES[x.from]}`,lo:x.min,hi:Math.min(x.max,1439),attr:` data-hi="${i}"`})}${sb(PARKHOP.STEP,'+','15 minutes later')}</div>`;
     h+=`<div role="radiogroup" aria-label="How you get there">${x.options.map(o=>{const on=o.id===x.by,soon=o.opens!==null&&x.leave<o.opens;
       return `<div class="hopo${on?' on':''}${o.shut?' off':''}"><label class="sopt"><input type="radio" name="hop${i}" value="${o.id}"${on?' checked':''}${o.shut?' disabled':''}><span class="hic">${hopIc(o.icon)}</span><span><b>${esc(o.label)}</b><span>${o.shut?`${esc(o.shut.why)}, back ${esc(PLANSETUP.dayLabel(addDays(o.shut.to,1),TODAY()))}`:esc(hopHint(o))+(soon?`. Starts ~${fmt(o.opens)}`:'')}</span></span><em>~${o.min.join(' to ')} min</em></label>${on?`<div class="hopd">${hopMap(x)}<ol>${o.steps.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`:''}</div>`}).join('')}</div>`;
     if(hopStorm(x)&&D.date===TODAY())h+=`<p class="snew">${esc(stormText(x))}</p>`});
@@ -8812,7 +8927,7 @@ swipeAway(toast,{dir:'down',onClose:()=>toast.classList.remove('show')});
 swipeAway(document.getElementById('cust'),{dir:'down',onClose:()=>document.getElementById('custX').click()});
 swipeAway(msg,{dir:'down',onClose:()=>say('')});
 /* Back (phone button or gesture): close the top-most thing open on the map, one per press; false when nothing is open */
-function closeTop(){const shown=elShown;
+function closeTop(){if(TIMEPICK.close())return true;const shown=elShown;
   if(window.ABOUT&&ABOUT.close())return true;
   if(AR.on){if(!arMore.hidden)arInfo(false);else arClose();return true}
   if(!recapEl.hidden){recapEl.hidden=true;return true}
@@ -9405,7 +9520,7 @@ window.HOME={toMap(){if(!home.hidden||location.hash!=='#map'){if(location.hash==
   toToday,icon:id=>icon(parkOf(id)),openPark(id,d){openVisit(PARKVISITS.on(V,d).find(v=>v.park===id))},openToday(id){const act=M&&M.hopActive?M.hopActive():null,v=PARKVISITS.on(V,today()).sort((a,b)=>act?(b.park===act)-(a.park===act):here(b.park)-here(a.park))[0];if(!v)return false;if(away(v.park))return hop(v.park,{do:'map',date:v.date,stopId:id});M.openDay(v.date);return false},redraw(){if(!home.hidden&&!EDITK&&!DRAG&&!LP)drawVisits()},openShared(t){return openShared(t)}};
 // Android app: Back closes what is open first (map pop-ups and sheets one at a time), then goes back to the calendar, then leaves the app
 try{const App=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
-  if(App&&App.addListener)App.addListener('backButton',()=>{if(!drum.hidden){closeDrum();return}if(ABOUT.close())return;if(M&&(home.hidden||M.arOn||M.recapOpen||M.fitOpen||M.setupOpen)&&M.closeTop())return;if(!page.hidden){closePage();return}
+  if(App&&App.addListener)App.addListener('backButton',()=>{if(TIMEPICK.close())return;if(!drum.hidden){closeDrum();return}if(ABOUT.close())return;if(M&&(home.hidden||M.arOn||M.recapOpen||M.fitOpen||M.setupOpen)&&M.closeTop())return;if(!page.hidden){closePage();return}
     if(!home.hidden&&editOff())return;if(home.hidden){goHome();return}if(App.exitApp)App.exitApp()})}catch(e){}
 /* a shared day file (made by Share this day): show what it holds, then add it as a visit. Opened with Parkloop from a chat app
    or Files (ParkFiles plugin), or picked with "Open a shared day" on the add-a-visit page. The file is read on this phone only. */

@@ -1,7 +1,7 @@
 # Food stop picker: place, time slot, ordering ahead and reservations feeding both plans.
 # Run from tests/ with the site served at :8765 (python3 -m http.server 8765 from the repo root).
 import asyncio,json,datetime
-from helpers import mday,route,LIVEJ,SEED,GO
+from helpers import mday,pickt,route,LIVEJ,SEED,GO
 from playwright.async_api import async_playwright
 URL='http://localhost:8765/index.html#map'
 ok=True
@@ -49,7 +49,7 @@ async def main():
             # reservation at 6 PM
             await setup(pg);await pg.click('label.fopt:has(input[value="atlantic"])');await pg.wait_for_timeout(200)
             await pg.click('label.swrow:has([data-fresv])');await pg.wait_for_timeout(200)
-            await pg.fill('#fat','18:00');await pg.dispatch_event('#fat','change');await pg.wait_for_timeout(200)
+            await pickt(pg,'#fat','18:00');await pg.wait_for_timeout(200)
             check('dinner at Atlantic 6:00 PM' in await pg.inner_text('#setupSum'),'summary shows the reservation')
             check(await pg.is_disabled('[data-fslot="lunch"]'),'time slots step aside for a reservation')
             await pg.locator('#fat').scroll_into_view_if_needed();await pg.screenshot(path=f'food_{name}_reservation.png')

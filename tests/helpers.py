@@ -60,3 +60,13 @@ def parkgroups():
     out={}
     for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../parks/*/park.json'))): d=json.load(open(f,encoding='utf-8'));out.setdefault(d['group'],[]).append(d['id'])
     return [[g,out[g]] for g in sorted(out)]
+
+# pick a time on the wheels: tap the field, roll each wheel there, Done. t = "HH:MM"
+async def pickt(pg,sel,t):
+    await pg.locator(sel).scroll_into_view_if_needed();await pg.click(sel);await pg.wait_for_selector('#tPick.in');await pg.wait_for_timeout(350)
+    await rollt(pg,t);await pg.wait_for_timeout(400);await pg.click('#tPick .tgo');await pg.wait_for_selector('#tPick',state='hidden')
+async def rollt(pg,t):
+    h,m=map(int,t.split(':'))
+    await pg.evaluate("""([h,m])=>{const W=k=>document.querySelector(`#tPick [data-w="${k}"]`),p=!!W('p'),go=(k,x)=>{const e=W(k),s=[...e.querySelectorAll('span')],n=s.findIndex((q,i)=>q.textContent===x&&i>=s.length/3);
+        if(n<0)throw Error('no '+x);e.scrollTop=n*s[0].offsetHeight};
+        go('h',p?String(h%12||12):String(h).padStart(2,'0'));go('m',String(m).padStart(2,'0'));if(p){const e=W('p');e.scrollTop=h<12?0:999}}""",[h,m])
