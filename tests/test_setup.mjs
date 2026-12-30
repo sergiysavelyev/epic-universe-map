@@ -533,7 +533,7 @@ test('every park: its Starbucks is marked, listed with the brand and found by it
   for (const id of parks) {
     const pack = { dining: JSON.parse(readFileSync(new URL(`../parks/${id}/dining.json`, import.meta.url), 'utf8')) };
     const p = pack.dining.places.find(x => x.brand === 'Starbucks');
-    if (id === 'volcano-bay') { assert.equal(p, undefined); continue; }   // the water park has none
+    if (id === 'volcano-bay' || id === 'blizzard-beach') { assert.equal(p, undefined); continue; }   // the water parks have none
     assert.ok(p, id);
     const f = P.foodInfo(pack, p.osm);
     assert.equal(f.name, p.name, id); assert.match(f.name, /Starbucks/, id); assert.equal(f.brand, 'Starbucks'); assert.match(f.words, /coffee/i, id);
@@ -551,4 +551,14 @@ test('a park that is shut for a while: said for those dates only, and a publishe
   const early = [{ date: '2027-03-20', type: 'OPERATING', openingTime: '2027-03-20T10:00:00-04:00', closingTime: '2027-03-20T17:00:00-04:00' }];
   assert.equal(P.hoursFor(VB, '2027-03-20', early).closed, null); assert.equal(P.parkClosed(VB, '2027-03-21', early), c); assert.equal(P.parkClosed({ hours: {} }, '2027-03-21'), null);
   assert.equal(P.running({ ride: 'maku', days: [{ h: on(c.to), t: 720 }] }), false); assert.equal(P.running({ ride: 'maku', days: [{ h: on('2027-04-01'), t: 720 }] }), true);
+});
+
+test('a closure at short notice (firm) beats a schedule that still lists opening hours', () => {
+  const pack = { hours: { open: '10:00 AM', close: '5:00 PM', closed: [{ from: '2027-01-01', to: '2027-01-31', label: 'Season' }, { from: '2027-01-05', to: '2027-01-06', label: 'Cold', firm: true }] } };
+  const list = ['2027-01-04', '2027-01-05'].map(date => ({ date, type: 'OPERATING', openingTime: date + 'T10:00:00-05:00', closingTime: date + 'T17:00:00-05:00' }));
+  assert.equal(P.parkClosed(pack, '2027-01-04', list), null); assert.equal(P.parkClosed(pack, '2027-01-05', list).label, 'Cold');
+  assert.equal(P.parkClosed(pack, '2027-01-06').label, 'Cold'); assert.equal(P.parkClosed(pack, '2027-01-07').label, 'Season');
+  const BB = JSON.parse(readFileSync(new URL('../parks/blizzard-beach/park.json', import.meta.url), 'utf8'));
+  for (const c of BB.hours.closed) { assert.ok(c.label && c.note); assert.equal(P.hoursFor(BB, c.from, null).closed.label, c.label); assert.equal(P.hoursFor(BB, c.to, null).closed.label, c.label); }
+  assert.equal(P.hoursFor(BB, '2027-01-12', null).closed, null);
 });

@@ -34,6 +34,7 @@ t=t.replace('/*__MOVERS_CORE__*/',open('core/movers.js',encoding='utf-8').read()
 t=t.replace('/*__FRONTS_CORE__*/',open('core/fronts.js',encoding='utf-8').read())
 t=t.replace('/*__PATHLIGHT_CORE__*/',open('core/pathlight.js',encoding='utf-8').read())
 t=t.replace('/*__GROUNDS_CORE__*/',open('core/grounds.js',encoding='utf-8').read())
+t=t.replace('/*__TERRAIN_CORE__*/',open('core/terrain.js',encoding='utf-8').read())
 t=t.replace('/*__FOLLOW_CORE__*/',open('core/follow.js',encoding='utf-8').read())
 # Park data pack: metadata + attractions, merged into one object for the app (minus the _about notes).
 PARKDIR='../parks/%s/'%PARKID
@@ -52,6 +53,8 @@ if os.path.exists(PARKDIR+'looks.json'):PACK['looks']=json.load(open(PARKDIR+'lo
 if os.path.exists(PARKDIR+'parking.json'):PACK['parking']={k:v for k,v in json.load(open(PARKDIR+'parking.json',encoding='utf-8')).items() if k!='_about'}
 # the ground round the park's hotels, drawn by the app (tools/osm-extract/extract.py, osm.json grounds)
 if os.path.exists(PARKDIR+'grounds.json'):PACK['grounds']={k:v for k,v in json.load(open(PARKDIR+'grounds.json',encoding='utf-8')).items() if k!='_about'}
+# the park's hill (tools/usgs-lidar/terrain.py), when it has one
+if os.path.exists(PARKDIR+'terrain.json'):PACK['terrain']={k:v for k,v in json.load(open(PARKDIR+'terrain.json',encoding='utf-8')).items() if k!='_about'}
 # Park catalog for the home calendar: every park pack in parks/, with just what the calendar shows.
 # map = its map is in the app; page = where it is, when that isn't this page. A pack without map data is listed as coming later.
 def has_map(d): return os.path.basename(d)=='epic-universe' or os.path.exists(os.path.join(d,'legs.json'))
@@ -66,7 +69,7 @@ PARKS.sort(key=lambda p:(not p['group'],p['group']))   # one company's parks tog
 # park hopping: which parks are linked and how to get from one to the next (parks/links.json), with the ways drawn from
 # OpenStreetMap (links-lines.json, made by tools/osm-extract/links.py)
 LINKS=json.load(open('../parks/links.json',encoding='utf-8'));LL=json.load(open('../parks/links-lines.json',encoding='utf-8'))
-LINKS=dict(groups=LINKS['groups'],links=[dict(parks=l['parks'],options=[dict({k:v for k,v in o.items() if k!='osm'},**({'osm':{'stops':o['osm']['stops']}} if (o.get('osm') or {}).get('stops') else {})) for o in l['options']]) for l in LINKS['links']],lines=LL['lines'],water=LL['water'])
+LINKS=dict(groups=LINKS['groups'],links=[dict(parks=l['parks'],**({'ticket':l['ticket']} if l.get('ticket') else {}),options=[dict({k:v for k,v in o.items() if k!='osm'},**({'osm':{'stops':o['osm']['stops']}} if (o.get('osm') or {}).get('stops') else {})) for o in l['options']]) for l in LINKS['links']],lines=LL['lines'],water=LL['water'])
 def trench_ring(t):
     """Outline of a track trench (model.json trenches): the app's endless ground has a hole there too."""
     L=t['line'];l=[];r=[]
@@ -83,6 +86,7 @@ if os.path.exists(PARKDIR+'model.json'):
     if os.path.exists(PARKDIR+'movers.json'): MV=json.load(open(PARKDIR+'movers.json',encoding='utf-8'));PACK['movers']=[{k:v for k,v in m.items() if k not in ('osm','name')} for m in MV['movers']];PACK['moverShapes']=MV['shapes']
     if PR.get('spinRides'): PACK['spins']=[r['ride'] for r in PR['spinRides']]   # the ride each turning part (R_spin0, 1, ...) belongs to
     if MD.get('fronts'): PACK['model']['fronts']={k:v for k,v in MD['fronts'].items() if k[0]!='_'}   # looks of the room fronts the app draws on hotels (special lodge)
+    if MD.get('hill'): PACK['model']['hill']={k:v for k,v in MD['hill'].items() if k[0]!='_'}   # how the bare slopes of the park's hill are painted
     if MD.get('docks'): PACK['model']['docks']={k:v for k,v in MD['docks'].items() if k[0]!='_'}   # planked piers with railings and mooring posts
     if MD.get('woods'): PACK['model']['woods']=MD['woods'].get('mix',{});PACK['model'].update({'woodSize':MD['woods']['size']} if MD['woods'].get('size') else {})
 # Dining: each place is located by its name in the OpenStreetMap-derived map data (a building's

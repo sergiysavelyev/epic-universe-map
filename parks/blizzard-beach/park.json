@@ -1,0 +1,770 @@
+{
+ "_about": "Park pack for Disney's Blizzard Beach, a water park. Facts checked 2026-12-29 against the sources named in each block; re-check before relying on them. Names are used only to say which place is meant: no logos, artwork, photos or characters.",
+ "id": "blizzard-beach",
+ "name": "Disney's Blizzard Beach",
+ "shortName": "Blizzard Beach",
+ "place": "Lake Buena Vista, Florida",
+ "group": "Disney",
+ "icon": {
+  "glyph": "slope",
+  "bg": "#2f7fb5",
+  "fg": "#f4fbff",
+  "_note": "Generic snowy peak with a slide, drawn by the app (no park logos or artwork). Colours are our own."
+ },
+ "timeZone": "America/New_York",
+ "geo": {
+  "lat": 28.354,
+  "lon": -81.579,
+  "x0": 0,
+  "y0": 0,
+  "_note": "Origin of the map grid (local metres, x east, y south): x = (lon - lon0) * kx - x0."
+ },
+ "gate": {
+  "xy": [
+   569,
+   164
+  ],
+  "_note": "Map point used for \"you are N km from the park entrance\": the mapped ticket gate."
+ },
+ "bounds": {
+  "x": [
+   180,
+   690
+  ],
+  "y": [
+   -150,
+   440
+  ],
+  "_note": "The mapped area (guest side) in map metres, the bus stops and the guest parking included: inside it the location dot is followed."
+ },
+ "boundary": {
+  "osm": "way/236930417",
+  "_note": "The park grounds (tourism=theme_park) from OpenStreetMap, in map metres.",
+  "p": [
+   [
+    187.3,
+    310.4
+   ],
+   [
+    187.4,
+    245.4
+   ],
+   [
+    203.7,
+    190.6
+   ],
+   [
+    224.2,
+    152.0
+   ],
+   [
+    248.9,
+    120.6
+   ],
+   [
+    247.8,
+    103.4
+   ],
+   [
+    259.4,
+    86.7
+   ],
+   [
+    317.7,
+    64.3
+   ],
+   [
+    339.3,
+    75.2
+   ],
+   [
+    350.8,
+    67.9
+   ],
+   [
+    353.4,
+    69.5
+   ],
+   [
+    358.3,
+    69.6
+   ],
+   [
+    363.0,
+    66.1
+   ],
+   [
+    372.1,
+    71.8
+   ],
+   [
+    390.6,
+    81.3
+   ],
+   [
+    422.8,
+    79.1
+   ],
+   [
+    436.4,
+    77.3
+   ],
+   [
+    447.1,
+    77.4
+   ],
+   [
+    453.7,
+    82.5
+   ],
+   [
+    459.2,
+    85.2
+   ],
+   [
+    466.4,
+    88.6
+   ],
+   [
+    475.0,
+    90.9
+   ],
+   [
+    483.9,
+    108.0
+   ],
+   [
+    494.4,
+    117.4
+   ],
+   [
+    508.1,
+    118.5
+   ],
+   [
+    522.0,
+    113.9
+   ],
+   [
+    525.6,
+    113.9
+   ],
+   [
+    525.8,
+    116.8
+   ],
+   [
+    524.6,
+    118.2
+   ],
+   [
+    526.0,
+    131.4
+   ],
+   [
+    539.0,
+    142.2
+   ],
+   [
+    545.9,
+    142.4
+   ],
+   [
+    550.3,
+    145.8
+   ],
+   [
+    546.1,
+    152.9
+   ],
+   [
+    551.2,
+    157.1
+   ],
+   [
+    556.8,
+    157.8
+   ],
+   [
+    561.4,
+    157.2
+   ],
+   [
+    563.6,
+    167.1
+   ],
+   [
+    577.3,
+    163.5
+   ],
+   [
+    589.9,
+    166.1
+   ],
+   [
+    589.3,
+    194.3
+   ],
+   [
+    591.8,
+    210.0
+   ],
+   [
+    600.1,
+    234.9
+   ],
+   [
+    612.9,
+    231.4
+   ],
+   [
+    625.7,
+    260.5
+   ],
+   [
+    647.2,
+    289.8
+   ],
+   [
+    673.0,
+    306.5
+   ],
+   [
+    733.9,
+    325.8
+   ],
+   [
+    735.0,
+    342.5
+   ],
+   [
+    724.5,
+    349.8
+   ],
+   [
+    721.9,
+    369.6
+   ],
+   [
+    745.0,
+    435.9
+   ],
+   [
+    760.2,
+    460.5
+   ],
+   [
+    752.9,
+    486.1
+   ],
+   [
+    743.4,
+    489.7
+   ],
+   [
+    673.5,
+    470.4
+   ],
+   [
+    658.8,
+    455.8
+   ],
+   [
+    505.9,
+    425.5
+   ],
+   [
+    288.8,
+    402.2
+   ],
+   [
+    227.9,
+    397.8
+   ],
+   [
+    203.7,
+    383.2
+   ],
+   [
+    193.2,
+    348.3
+   ],
+   [
+    189.7,
+    325.5
+   ],
+   [
+    173.6,
+    326.5
+   ],
+   [
+    172.5,
+    318.6
+   ],
+   [
+    187.3,
+    310.4
+   ]
+  ]
+ },
+ "live": {
+  "provider": "themeparks.wiki",
+  "name": "ThemeParks.wiki",
+  "entityId": "ead53ea5-22e5-4095-9a83-8c29300d7c63"
+ },
+ "hours": {
+  "open": "10:00 AM",
+  "close": "5:00 PM",
+  "note": "Usual hours in the cooler months, used while no hours are posted. Summer days are longer. Check the park's app that morning.",
+  "closed": [
+   {
+    "from": "2026-12-25",
+    "to": "2026-12-31",
+    "firm": true,
+    "label": "Closed for cold weather",
+    "note": "Closed for cold weather through December 31, 2026. Disney decides on cold days; check the park's app that morning."
+   },
+   {
+    "from": "2027-01-27",
+    "to": "2027-05-21",
+    "label": "Closed for refurbishment",
+    "note": "Closed for refurbishment from January 27, 2027. Disney has not announced the reopening; late May is our estimate. Typhoon Lagoon is open in the meantime."
+   }
+  ],
+  "_source": "Cold weather: wdwnt.com and wdwmagic.com, closure extended through the end of 2026 (read 2026-12-29); firm = beats the live schedule, which still lists opening hours for these days. Refurbishment from January 27, 2027: wdwmagic.com, disneytouristblog.com (expects a return before Memorial Day) and mousehacking.com (expects mid-May). Usual hours: ThemeParks.wiki schedule of January 2027 (10 AM to 5 PM).",
+  "checked": "2026-12-29"
+ },
+ "closedWalks": [],
+ "parkingWalks": true,
+ "strollerParking": {
+  "_about": "Stroller parking is outside the attractions; the park moves the areas around. The app draws it beside each ride's entrance; the exact spot is estimated.",
+  "kinds": [
+   "ride"
+  ]
+ },
+ "rideWalk": {
+  "_about": "Walking inside a ride for the day's walked total: the line, the walk to the ride vehicle and the exit, never the ride itself. Queue paths are not surveyed, so it is an estimate: k x the square root of the ride building's floor area (OSM outline), between min and max metres; outdoor = a ride with no building of its own.",
+  "k": 2.5,
+  "min": 60,
+  "max": 500,
+  "outdoor": 140
+ },
+ "mobileOrder": {
+  "app": "My Disney Experience app",
+  "prepare": "I'm Here, Prepare My Order",
+  "leadMin": 30,
+  "_note": "Order in the app, pick an arrival window, then tap I'm Here, Prepare My Order at the restaurant (disneyworld.disney.go.com mobile order pages). leadMin is our estimate."
+ },
+ "lunchWindow": [
+  "11:00 AM",
+  "2:00 PM"
+ ],
+ "mealSlots": [
+  {
+   "id": "lunch",
+   "label": "Lunch",
+   "window": [
+    "11:00 AM",
+    "2:00 PM"
+   ],
+   "hint": "11 AM to 2 PM, placed where it fits best"
+  },
+  {
+   "id": "early",
+   "label": "Early lunch",
+   "window": [
+    "10:30 AM",
+    "11:30 AM"
+   ],
+   "hint": "10:30 to 11:30 AM, ahead of the lunch rush"
+  },
+  {
+   "id": "late",
+   "label": "Late lunch",
+   "window": [
+    "1:30 PM",
+    "3:00 PM"
+   ],
+   "hint": "1:30 to 3 PM, after the lunch rush"
+  }
+ ],
+ "typicalDownMin": 45,
+ "weather": {
+  "provider": "nws",
+  "name": "US National Weather Service",
+  "short": "NWS forecast",
+  "note": "Hourly forecast for the park area. The slides and pools close while lightning is near, so thunderstorm chances shape the plan; this is an estimate, not the park's own call.",
+  "stormSeason": {
+   "from": "06-01",
+   "to": "09-30",
+   "hours": [
+    "2:00 PM",
+    "6:00 PM"
+   ],
+   "risk": 0.35,
+   "note": "Summer afternoons often bring storms, and every slide and pool stops while lightning is near. The plan keeps slides out of 2 to 6 PM where it can (estimate). Lines are often shorter right after a storm.",
+   "source": "orlandoinformer.com and undercovertourist.com guides, read 2026-12-29; hours and risk are our estimate"
+  },
+  "coldClose": {
+   "likely": 65,
+   "maybe": 70,
+   "months": [
+    "11",
+    "12",
+    "01",
+    "02",
+    "03"
+   ],
+   "likelyNote": "Likely closed: Disney usually shuts its water parks on days this cool (high near {hi}). Check the park's app before you go (estimate).",
+   "maybeNote": "May stay closed: Disney sometimes shuts its water parks on cool days (high near {hi}). Check the park's app before you go (estimate).",
+   "note": "On cool days the park may stay closed. Check its app that morning.",
+   "source": "deeparrival.com's count of Disney water park days over three winters, read 2026-12-29: closed on all 17 days with highs under 60°F, on 16 of 27 days with highs of 65 to 69 and on 7 of 43 with highs of 70 to 74. Not a rule published by Disney."
+  }
+ },
+ "holidays": "us",
+ "crowdCurve": [
+  [
+   570,
+   0.25
+  ],
+  [
+   600,
+   0.4
+  ],
+  [
+   630,
+   0.65
+  ],
+  [
+   660,
+   0.85
+  ],
+  [
+   720,
+   1.05
+  ],
+  [
+   780,
+   1.12
+  ],
+  [
+   870,
+   1.1
+  ],
+  [
+   930,
+   1.0
+  ],
+  [
+   990,
+   0.85
+  ],
+  [
+   1050,
+   0.7
+  ],
+  [
+   1110,
+   0.6
+  ],
+  [
+   1170,
+   0.5
+  ]
+ ],
+ "lands": [
+  {
+   "id": "village",
+   "name": "Alpine Village",
+   "hub": true
+  },
+  {
+   "id": "mountain",
+   "name": "Mount Gushmore"
+  },
+  {
+   "id": "ski",
+   "name": "Ski Patrol Camp"
+  },
+  {
+   "id": "bay",
+   "name": "Melt-Away Bay"
+  }
+ ],
+ "riderHeights": [
+  {
+   "in": null,
+   "label": "Everyone 48 in+"
+  },
+  {
+   "in": 32,
+   "label": "32 to 47 in"
+  },
+  {
+   "in": 0,
+   "label": "Under 32 in"
+  }
+ ],
+ "needs": [
+  {
+   "id": "chair",
+   "label": "Stay in wheelchair",
+   "avoid": [
+    "transfer"
+   ]
+  },
+  {
+   "id": "swim",
+   "label": "Not a strong swimmer",
+   "avoid": [
+    "swim"
+   ]
+  },
+  {
+   "id": "calm",
+   "label": "No drops or spins",
+   "avoid": [
+    "drop",
+    "spin"
+   ]
+  }
+ ],
+ "needsSource": {
+  "name": "Walt Disney World's attraction pages and guide for guests with disabilities",
+  "url": "https://disneyworld.disney.go.com/guest-services/guests-with-disabilities/",
+  "checked": "2026-12-29"
+ },
+ "presets": [
+  {
+   "id": "all",
+   "label": "Everything",
+   "rule": {}
+  },
+  {
+   "id": "top",
+   "label": "Top picks",
+   "rule": {
+    "picks": true
+   }
+  },
+  {
+   "id": "thrills",
+   "label": "Big thrills",
+   "rule": {
+    "intensity": [
+     "thrill",
+     "moderate"
+    ]
+   }
+  },
+  {
+   "id": "little",
+   "label": "Little ones",
+   "rule": {
+    "ids": [
+     "tikes",
+     "skipatrol",
+     "bay",
+     "creek",
+     "teamboat",
+     "lunch"
+    ]
+   }
+  },
+  {
+   "id": "none",
+   "label": "Clear",
+   "rule": {
+    "none": true
+   }
+  }
+ ],
+ "arrival": {
+  "default": "drive",
+  "beforeOpenMin": 30,
+  "carAt": "the park's own lot",
+  "modes": [
+   {
+    "id": "drive",
+    "label": "Drive and park",
+    "hint": "Parking is free here. Save your car spot.",
+    "car": true,
+    "from": [
+     555.4,
+     105.1
+    ],
+    "title": "Parking to the entrance",
+    "short": "Entrance",
+    "cue": "The wooden ticket building across the path, under tall trees.",
+    "desc": "The lot is right in front of the park. Go through security and the ticket gate, then right for lockers and towels. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the front of the lot · opens {open}",
+    "walk": 4
+   },
+   {
+    "id": "bus",
+    "label": "Disney bus",
+    "hint": "Direct from the All-Star and Coronado Springs hotels. From other Disney hotels, take a bus to Animal Kingdom and change there.",
+    "from": [
+     588.6,
+     81.8
+    ],
+    "title": "Bus stops to the entrance",
+    "short": "Entrance",
+    "cue": "The wooden ticket building across the path, under tall trees.",
+    "desc": "The bus stops are beside the lot. Go through security and the ticket gate, then right for lockers and towels. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus stops · opens {open}",
+    "walk": 3
+   },
+   {
+    "id": "rideshare",
+    "label": "Rideshare or drop-off",
+    "hint": "Dropped off in front of the park. No parking.",
+    "title": "Drop-off to the entrance",
+    "short": "Entrance",
+    "cue": "The wooden ticket building across the path, under tall trees.",
+    "desc": "Cars stop near the bus stops. Go through security and the ticket gate, then right for lockers and towels. The park opens at {open}.",
+    "meta": "Drop-off to the entrance: a short walk, not drawn · opens {open}",
+    "walk": 3
+   },
+   {
+    "id": "hop",
+    "label": "Bus from another park",
+    "hint": "Buses run between Animal Kingdom and this park. From the other parks, change at Animal Kingdom.",
+    "hop": true,
+    "from": [
+     588.6,
+     81.8
+    ],
+    "title": "Bus stops to the entrance",
+    "short": "Entrance",
+    "cue": "The wooden ticket building across the path, under tall trees.",
+    "desc": "The bus stops are beside the lot. Go through security and the ticket gate, then right for lockers and towels. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus stops · opens {open}",
+    "walk": 3
+   }
+  ],
+  "_source": "disneyworld.disney.go.com transportation pages, read 2026-12-29: direct buses from the All-Star and Coronado Springs hotels, others by way of Animal Kingdom; free parking."
+ },
+ "stays": {
+  "_about": "Where the group is staying. arrival = the arrival mode usually used from there. No early entry or evening hours at this park were found on 2026-12-29; Disney's free water park day on check-in ended for 2026 and is due back in summer 2027.",
+  "default": "elsewhere",
+  "checked": "2026-12-29",
+  "options": [
+   {
+    "id": "near",
+    "label": "All-Star or Coronado Springs",
+    "hint": "Direct bus, ~10 to 20 min",
+    "extra": [],
+    "arrival": "bus"
+   },
+   {
+    "id": "disney",
+    "label": "Another Disney hotel",
+    "hint": "Bus to Animal Kingdom and change there, ~40 to 60 min",
+    "extra": [],
+    "arrival": "bus"
+   },
+   {
+    "id": "elsewhere",
+    "label": "Somewhere else",
+    "hint": "Home, a day trip or another hotel",
+    "extra": []
+   }
+  ]
+ },
+ "crowdModel": {
+  "_about": "Crowd estimate weights for any date (1-10, 5 = this pack's typical waits). Our reading: a water park fills on warm days, weekends and school holidays and is quiet in winter. All values are estimates; re-check yearly.",
+  "base": 4.6,
+  "dow": [
+   0.5,
+   0,
+   -0.1,
+   -0.2,
+   -0.1,
+   0.2,
+   0.9
+  ],
+  "month": [
+   -2,
+   -1.5,
+   0.6,
+   0.5,
+   0.6,
+   1.5,
+   1.8,
+   0.7,
+   -0.8,
+   -1.2,
+   -1.8,
+   -1.8
+  ],
+  "holidays": {
+   "easterWeek": 1.2,
+   "longWeekend": 1.2,
+   "holiday": 0.5
+  },
+  "periods": [
+   {
+    "name": "spring break season",
+    "from": "03-07",
+    "to": "04-12",
+    "add": 0.8
+   }
+  ],
+  "schoolBreaks": [
+   {
+    "name": "Orlando school break",
+    "add": 0.5,
+    "ranges": [
+     [
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     [
+      "2026-12-21",
+      "2027-01-04"
+     ],
+     [
+      "2027-01-18",
+      "2027-01-18"
+     ],
+     [
+      "2027-02-15",
+      "2027-02-15"
+     ],
+     [
+      "2027-03-12",
+      "2027-03-19"
+     ],
+     [
+      "2027-04-23",
+      "2027-04-23"
+     ]
+    ]
+   }
+  ],
+  "hours": {
+   "typicalMin": 420,
+   "perHour": 0.5,
+   "max": 1.2
+  },
+  "weather": {
+   "rainPop": 60,
+   "rainAdd": -1.2,
+   "thunderAdd": -0.9
+  }
+ },
+ "seasons": [],
+ "pathLight": {
+  "step": 7,
+  "_about": "OpenStreetMap has no street lamps here, so the mapped walks get soft light after dark, without posts (illustrative)."
+ },
+ "mapLook": {
+  "_about": "Pools in light blue, by eye from photos.",
+  "water": [
+   "#2c84b4",
+   "#5fbfe0"
+  ],
+  "falls": "#8fb8e8"
+ }
+}

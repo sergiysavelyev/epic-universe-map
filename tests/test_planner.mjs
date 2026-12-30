@@ -344,3 +344,12 @@ test('seasonRisk: storm hours of the season, only for dates in it', () => {
   const q = { from: '06-01', to: '09-30', hours: [840, 1080], risk: 0.35 }, r = P.seasonRisk(q, '2027-07-14');
   assert.equal(r(800), 0); assert.equal(r(900), 0.35); assert.equal(r(1080), 0); assert.equal(P.seasonRisk(q, '2027-04-14'), null); assert.equal(P.seasonRisk(null, '2027-07-14'), null);
 });
+
+test('coldDay: a water park that stays shut on cold days, by the forecast high', () => {
+  const q = { likely: 65, maybe: 70, months: ['11', '12', '01', '02', '03'], likelyNote: 'Likely closed, {hi}.', maybeNote: 'May be closed, {hi}.', note: 'Can close.' };
+  assert.deepEqual(P.coldDay(q, '2027-01-12', 58), { k: 'likely', note: 'Likely closed, 58°F.' });
+  assert.deepEqual(P.coldDay(q, '2027-01-12', 68, f => Math.round((f - 32) / 1.8) + '°C'), { k: 'maybe', note: 'May be closed, 20°C.' });
+  assert.equal(P.coldDay(q, '2027-01-12', 75), null);                                   // warm enough: nothing to say
+  assert.deepEqual(P.coldDay(q, '2027-01-12', null), { k: 'season', note: 'Can close.' });   // no forecast yet
+  assert.equal(P.coldDay(q, '2027-07-12', null), null); assert.equal(P.coldDay(null, '2027-01-12', 50), null);
+});

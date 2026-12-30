@@ -12,7 +12,7 @@ def rides(park):
     J = lambda f: json.load(open(os.path.join(park, f), encoding='utf-8')) if os.path.exists(os.path.join(park, f)) else {}
     out = list(J('park.json').get('coasters', []))
     for s in J('slides.json').get('slides', []):
-        out.append(dict(s, tracks=[dict({'first': t['line'][0], 'step': 1.5}, **{k: v for k, v in t.items() if k not in ('osm', 'tunnels', 'top', 'end')}) for t in s['tracks']]))
+        out.append(dict(s, tracks=[dict({'first': t['line'][0], 'step': 1.5}, **{k: v for k, v in t.items() if k not in ('osm', 'tunnels', 'top', 'end', 'fixed', 'copy', 'lift')}) for t in s['tracks']]))
     return out
 def load(path='data.txt'):
     feats=[];pts=[]

@@ -2,7 +2,7 @@
  * Pure functions, no DOM, no park specifics. Unit-tested in tests/test_hops.mjs.
  *
  * data = parks/links.json (which parks are linked, and the ways between them) with the map lines from links-lines.json:
- *   { groups: { name: { ticket, car } }, links: [{ parks: [a, b], options: [...] }], lines: { 'a|b|id': { m, line } }, water: [...] }
+ *   { groups: { name: { ticket, car } }, links: [{ parks: [a, b], ticket?, options: [...] }], lines: { 'a|b|id': { m, line } }, water: [...] }
  * Saved state is { v: 1, days: { 'YYYY-MM-DD': { order: [parkId], go: { 'a>b': { by, leave } } } } }, kept on this device only.
  *   order = the parks in the order they are visited, go = the way there (option id) and the minute to be at its stop.
  * Whatever is not saved gets a sensible default, so every page of the app works out the same day.
@@ -15,6 +15,13 @@ const PARKHOP = (function () {
   const up = (v, n) => Math.ceil(v / n) * n, near = (v, n) => Math.round(v / n) * n;
 
   function linkOf(data, a, b) { return ((data && data.links) || []).find(l => l.parks.includes(a) && l.parks.includes(b) && a !== b) || null; }
+
+  // What the ticket has to include for the parks of a day, in order: a link with its own words (a water park) says it, the others the group's
+  function tickets(data, group, order) {
+    const G = ((data && data.groups) || {})[group] || {}, out = [];
+    for (let i = 1; i < (order || []).length; i++) { const l = linkOf(data, order[i - 1], order[i]), t = (l && l.ticket) || G.ticket; if (t && !out.includes(t)) out.push(t); }
+    return out;
+  }
 
   /* The ways from park a to park b on a date, best first. names = { parkId: short name } fills {a} and {b}.
    * from/to = the arrival mode that stands for the stop in each park, mins = minutes to plan with,
@@ -113,6 +120,6 @@ const PARKHOP = (function () {
     return { line: path(opt.line), water: (data.water || []).filter(inBox).map(l => path(l) + 'Z'), from: XY(opt.line[0]), to: XY(opt.line[opt.line.length - 1]), stops: opt.stops.map(q => { const c = XY(q.at); return { name: q.name, x: c[0], y: c[1] }; }) };
   }
 
-  return { VERSION, STEP, linkOf, options, normalize, orderOf, day, outOf, into, active, sig, setGo, setOrder, moveDay, sketch };
+  return { tickets, VERSION, STEP, linkOf, options, normalize, orderOf, day, outOf, into, active, sig, setGo, setOrder, moveDay, sketch };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKHOP;

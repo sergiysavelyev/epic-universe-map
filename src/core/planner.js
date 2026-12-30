@@ -324,6 +324,15 @@ const PLANNER = (function () {
     return T => T >= q.hours[0] && T < q.hours[1] ? q.risk || 0.3 : 0;
   }
 
+  /* A park that stays shut on cold days (pack weather.coldClose: { likely, maybe, months, likelyNote, maybeNote, note }, limits in °F):
+   * what to say about a date, by the day's forecast high (°F, null when there is none yet). show(f) writes a temperature. An estimate. */
+  function coldDay(q, date, hi, show) {
+    if (!q || !(q.months || []).includes(String(date || '').slice(5, 7))) return null;
+    if (!Number.isFinite(hi)) return q.note ? { k: 'season', note: q.note } : null;
+    const k = hi < q.likely ? 'likely' : hi < q.maybe ? 'maybe' : null; if (!k) return null;
+    return { k, note: String(q[k + 'Note'] || '').split('{hi}').join(show ? show(hi) : Math.round(hi) + '°F') };
+  }
+
   // When a ride that is down now is likely back: at its posted opening time when the park gives one, else after the
   // storm if weather is the likely cause, otherwise after a typical breakdown. Returns a minute, or null when not before close.
   function expectBack(o) {
@@ -337,6 +346,6 @@ const PLANNER = (function () {
     return t < o.close ? Math.round(t) : null;
   }
 
-  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, overrun, lockSlots, lockGain, stormRisk, seasonRisk, expectBack };
+  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, overrun, lockSlots, lockGain, stormRisk, seasonRisk, coldDay, expectBack };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANNER;

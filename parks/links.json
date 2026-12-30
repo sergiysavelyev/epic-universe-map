@@ -1,5 +1,5 @@
 {
-  "_about": "How guests get from one park to another on the same day (park hopping), over the resorts' own transport. One entry per pair of parks. Each option names the arrival mode (park.json arrival.modes) that stands for its stop in each park, so the walk to the stop and from the stop to the gate come from that park's own map. min = usual minutes from the stop in the first park to the entrance of the next one, with the usual wait: estimates from guide sites, always shown with ~. minBack = the same for the way back, when it differs. from = when it starts running. closed = dates it doesn't run. storm: true = stops for lightning. steps = what to do, {a} and {b} are the parks, {m} the distance (from links-lines.json). osm = what tools/osm-extract/links.py draws the route from (links-lines.json); an option without it has no route picture. Nothing here is a timetable: neither resort publishes one.",
+  "_about": "How guests get from one park to another on the same day (park hopping), over the resorts' own transport. One entry per pair of parks. Each option names the arrival mode (park.json arrival.modes) that stands for its stop in each park, so the walk to the stop and from the stop to the gate come from that park's own map. min = usual minutes from the stop in the first park to the entrance of the next one, with the usual wait: estimates from guide sites, always shown with ~. minBack = the same for the way back, when it differs. from = when it starts running. closed = dates it doesn't run. storm: true = stops for lightning. ticket = what the ticket has to include, for a pair with a rule of its own (else the group's). steps = what to do, {a} and {b} are the parks, {m} the distance (from links-lines.json). osm = what tools/osm-extract/links.py draws the route from (links-lines.json); an option without it has no route picture. Nothing here is a timetable: neither resort publishes one.",
   "checked": "2026-12-27",
   "sources": [
     "https://www.themeparkcompass.com/routes/hollywood-studios-to-epcot/",
@@ -20,7 +20,9 @@
     "https://dismornings.com/epic-universe-park-hopping-coming-in-2026/",
     "https://www.undercovertourist.com/blog/universal-volcano-bay/",
     "https://touringplans.com/volcano-bay/basics",
-    "https://www.universalorlando.com/web/en/us/tickets-packages/park-tickets"
+    "https://www.universalorlando.com/web/en/us/tickets-packages/park-tickets",
+    "https://disneyworld.disney.go.com/guest-services/bus-transportation/",
+    "https://disneyworld.disney.go.com/admission/tickets/"
   ],
   "groups": {
     "Disney": { "ticket": "Your ticket needs the Park Hopper option. You can hop at any time of day.", "car": "One parking fee covers every Disney park that day." },
@@ -182,6 +184,46 @@
         "hint": "Your own car to the CityWalk garages, then the free shuttle",
         "steps": ["Walk back to your car", "Follow the signs to the Universal garages, Volcano Bay section", "Go through security and take the shuttle, about 5 min"],
         "stepsBack": ["Take the shuttle in front of {a} back to the garage", "Follow the signs to Epic Universe parking", "Go through security at {b}"]}
+    ]},
+    {"parks": ["animal-kingdom", "blizzard-beach"], "ticket": "Water parks take a ticket of their own. The Water Park and Sports option or Park Hopper Plus covers both on one day; the plain Park Hopper doesn't.", "options": [
+      {"id": "bus", "label": "Disney bus", "icon": "bus", "modes": ["bus", "hop"], "min": [15, 30], "from": "9:30 AM",
+        "hint": "Free. Runs until about an hour after the water park closes",
+        "steps": ["Find the {b} sign at the bus stops", "Ride about 5 min to the {b} bus stops"],
+        "stepsBack": ["Find the {b} sign at the bus stops", "Ride about 5 min to the {b} bus stops", "Go through security"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [25, 40], "car": true,
+        "hint": "Your own car. Parking at the water park is free",
+        "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
+        "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security again"]}
+    ]},
+    {"parks": ["epcot", "blizzard-beach"], "ticket": "Water parks take a ticket of their own. The Water Park and Sports option or Park Hopper Plus covers both on one day; the plain Park Hopper doesn't.", "options": [
+      {"id": "bus", "label": "Disney buses", "icon": "bus", "modes": ["bus", "hop"], "min": [50, 75], "from": "10:00 AM",
+        "hint": "Free, with a change at Animal Kingdom",
+        "steps": ["Take the bus to Animal Kingdom", "Change to the {b} bus at the same stops", "Ride about 5 min to the {b} bus stops"],
+        "stepsBack": ["Take the bus to Animal Kingdom", "Change to the {b} bus at the same stops", "Ride to {b} and go through security"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [25, 40], "car": true,
+        "hint": "Your own car. Parking at the water park is free",
+        "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
+        "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security again"]}
+    ]},
+    {"parks": ["hollywood-studios", "blizzard-beach"], "ticket": "Water parks take a ticket of their own. The Water Park and Sports option or Park Hopper Plus covers both on one day; the plain Park Hopper doesn't.", "options": [
+      {"id": "bus", "label": "Disney buses", "icon": "bus", "modes": ["bus", "hop"], "min": [50, 75], "from": "10:00 AM",
+        "hint": "Free, with a change at Animal Kingdom",
+        "steps": ["Take the bus to Animal Kingdom", "Change to the {b} bus at the same stops", "Ride about 5 min to the {b} bus stops"],
+        "stepsBack": ["Take the bus to Animal Kingdom", "Change to the {b} bus at the same stops", "Ride to {b} and go through security"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [25, 40], "car": true,
+        "hint": "Your own car. Parking at the water park is free",
+        "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
+        "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security again"]}
+    ]},
+    {"parks": ["magic-kingdom", "blizzard-beach"], "ticket": "Water parks take a ticket of their own. The Water Park and Sports option or Park Hopper Plus covers both on one day; the plain Park Hopper doesn't.", "options": [
+      {"id": "bus", "label": "Disney buses", "icon": "bus", "modes": ["bus", "hop"], "min": [50, 75], "from": "10:00 AM",
+        "hint": "Free, with a change at Animal Kingdom",
+        "steps": ["Take the bus to Animal Kingdom", "Change to the {b} bus at the same stops", "Ride about 5 min to the {b} bus stops"],
+        "stepsBack": ["Take the bus to Animal Kingdom", "Change to the {b} bus at the same stops", "Ride to {b} and go through security"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [40, 55], "car": true,
+        "hint": "Your own car. Magic Kingdom parking is across the lagoon, with a ferry or monorail to the gate",
+        "steps": ["Ferry or monorail to the Ticket Center, then your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
+        "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security at the Ticket Center", "Ferry or monorail to the gate"]}
     ]}
   ]
 }

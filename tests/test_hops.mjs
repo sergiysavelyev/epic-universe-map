@@ -88,3 +88,8 @@ test('the route picture stays inside its box', () => {
   for (const o of H.options(data, EP, HS, D)) { const s = H.sketch(data, o, 320, 180); if (!o.line) { assert.equal(s, null); continue; }
     const n = s.line.slice(1).split('L').map(p => p.split(' ').map(Number)); assert.ok(n.every(([x, y]) => x >= 13.9 && x <= 306.1 && y >= 13.9 && y <= 166.1), o.id); assert.ok(s.water.length); }
 });
+test('what the ticket needs: a water park says it in its own words, once, beside the hopper rule of the others', () => {
+  const G = data.groups.Disney.ticket, W = H.linkOf(data, AK, 'blizzard-beach').ticket;
+  assert.match(W, /Water Park and Sports/); assert.deepEqual(H.tickets(data, 'Disney', [EP, HS]), [G]); assert.deepEqual(H.tickets(data, 'Disney', [AK, 'blizzard-beach']), [W]);
+  assert.deepEqual(H.tickets(data, 'Disney', [EP, AK, 'blizzard-beach']), [G, W]); assert.deepEqual(H.tickets(data, 'Disney', [AK, 'blizzard-beach', HS]), [W]); assert.deepEqual(H.tickets(data, 'Disney', [AK]), []);
+});

@@ -479,11 +479,14 @@ const PLANSETUP = (function () {
    *   'posted'   - the pack's posted hours, which were checked for exactly that date
    *   'typical'  - the pack's hours used as a stand-in (label as an estimate in the app)
    * and early = start of extra (early entry) hours for that date, or null. */
-  /* The whole park shut on a date (maintenance, a season): pack.hours.closed = [{ from?, to?, label, note }], both days included.
-   * A published schedule with opening hours for that date wins, so a park that reopens earlier is open here too. */
+  /* The whole park shut on a date (maintenance, a season): pack.hours.closed = [{ from?, to?, label, note, firm? }], both days included.
+   * A published schedule with opening hours for that date wins, so a park that reopens earlier is open here too; not over an entry with
+   * `firm`, a closure announced at short notice that the schedule still leaves out (cold weather). */
   function parkClosed(pack, date, schedule) {
+    const on = (((pack && pack.hours) || {}).closed || []).filter(c => (!c.from || c.from <= date) && (!c.to || date <= c.to)), firm = on.find(c => c.firm);
+    if (firm) return firm;
     if ((Array.isArray(schedule) ? schedule : []).some(e => e && e.date === date && e.type === 'OPERATING')) return null;
-    return (((pack && pack.hours) || {}).closed || []).find(c => (!c.from || c.from <= date) && (!c.to || date <= c.to)) || null;
+    return on[0] || null;
   }
   // `closed` in the answer: the park is shut that day; the hours are then the usual ones, only good for a trial plan
   function hoursFor(pack, date, schedule, extra) {

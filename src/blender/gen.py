@@ -1849,9 +1849,26 @@ def surface(ring, height_at, step, keep=(), holes=(), loops=None):
         c = [sum(out[i][k] for i in f) / 3 for k in (0, 1)]
         if inside(*c, ring) and not any(inside(*c, h_) for h_ in holes): tr.append(tuple(f))
     return out, tr, list(range(nr))
+HILLT = None
+def hill_at(x, y):
+    """Height of the park's hill (pack terrain.json) above the flat ground at a map point; 0 in a flat park. The app lays the ground over
+    the hill and lifts the buildings; set pieces and cable towers get their height here."""
+    global HILLT
+    if HILLT is None:
+        fn = source(PARK, 'terrain.json'); T = json.load(open(fn, encoding='utf-8')) if os.path.exists(fn) else {'v': [], 't': []}; v = T['v']; P_ = [(v[i], v[i + 1], v[i + 2] / 10) for i in range(0, len(v), 3)]
+        HILLT = [q for i in range(0, len(T['t']), 3) for q in [[P_[k] for k in T['t'][i:i + 3]]] if any(c[2] for c in q)]
+    for a, b, c in HILLT:
+        if not (min(a[0], b[0], c[0]) <= x <= max(a[0], b[0], c[0]) and min(a[1], b[1], c[1]) <= y <= max(a[1], b[1], c[1])): continue
+        d = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+        if abs(d) < 1e-9: continue
+        u = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / d; w = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / d
+        if u >= -1e-6 and w >= -1e-6 and u + w <= 1 + 1e-6: return max(0.0, a[2] + u * (b[2] - a[2]) + w * (c[2] - a[2]))
+    return 0.0
+
 def track_points(ride, step=1.0):
     """[(x, y, z, shown)] every step metres along the tracks of a ride (park.json coasters: height profile and `inside` stretches),
-    on their OSM lines, in the model's frame. The heights are the ones the app draws (src/core/track.js heightAt)."""
+    on their OSM lines, in the model's frame. The heights are the ones the app draws (src/core/track.js heightAt), counted from the
+    park's hill where it has one: the model is made on flat ground."""
     out = []
     for c in rides(PARK):
         if c['ride'] != ride: continue
@@ -1871,7 +1888,7 @@ def track_points(ride, step=1.0):
             d = 0.0
             for a, b in zip(ln, ln[1:]):
                 l = math.dist(a, b); m = max(1, round(l / step))
-                for k in range(m): q = d + l * k / m; out.append((*B(a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m), hz(q), not hid(q)))
+                for k in range(m): q = d + l * k / m; e = (a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m); out.append((*B(*e), hz(q) - hill_at(*e), not hid(q)))
                 d += l
     return out
 def round_track(hz, mt):
@@ -2222,17 +2239,17 @@ def cables(cs):
             for u, v in zip(q, q[1:]): limb(M, (*B(*u), high(u) + g_), (*B(*v), high(v) + g_), .075, .075, col, 3)
         for i, t in enumerate(c['towers']):
             o = c['towers'][i - 1] if i else at; x, y = B(*t); x0, y0 = B(*o); an = math.atan2(y - y0, x - x0); z = high(t) + g_ - .3; w = m['pair']; nx, ny = -math.sin(an), math.cos(an)
-            box(M, x, y, .9, .9, 0, .35, mul(tc, .8), an); limb(M, (x, y, .3), (x, y, z - .1), .62, .42, tc, 10)
+            zg = hill_at(*t); box(M, x, y, .9, .9, zg - .2 if zg else 0, zg + .35, mul(tc, .8), an); limb(M, (x, y, zg + .3), (x, y, z - .1), .62, .42, tc, 10)
             box(M, x, y, .3, w + .25, z - .55, z - .1, tc, an)   # cross arm
             for sg in (-1, 1): box(M, x + nx * w * sg, y + ny * w * sg, min(1.9, z / 5), .16, z - .12, z + .2, mul(tc, .72), an)   # rollers under the rope
             box(M, x, y, .24, .9, z - .1, z + 1.1, mul(tc, .92), an)
     M.finish('R_cable', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
 
 def props():
-    """Pack props: set pieces at an entrance or beside a walk. at = map x, y; face = the way the front looks (map directions)."""
+    """Pack props: set pieces at an entrance or beside a walk. at = map x, y; face = the way the front looks (map directions). Heights count from the ground there."""
     M = Mesh()
     for p in MODEL.get('props', []):
-        x, y = B(*p['at']); fc = p.get('face', [0, 1]); L = facing(M, x, y, (fc[0], -fc[1]))
+        x, y = B(*p['at']); fc = p.get('face', [0, 1]); L = facing(M, x, y, (fc[0], -fc[1]), hill_at(*p['at']))
         for q in p['parts']: part(L, q)
     for st in MODEL.get('stands', []): stands(M, st)
     vn = MODEL.get('vines')

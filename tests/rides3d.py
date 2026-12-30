@@ -14,7 +14,7 @@ import glob, json, math, os, subprocess, sys
 import numpy as np, shapely
 from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
-sys.path[:0] = ['src', 'tests']; from load import load, source, rides; from clean3d import mesh
+sys.path[:0] = ['src', 'tests']; from load import load, source, rides; from clean3d import mesh, lifted
 JS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,track.step||4,track);
 return (T.showing(l,track.inside)||[[{d:0},{d:l.L}]]).map(r=>{const a=r[0].d,b=r[r.length-1].d,n=Math.round(b-a);return [...Array(n+1).keys()].map(k=>T.pointAt(l,a+(b-a)*k/n)).map(p=>[p.x,p.y,p.z,...p.side,...p.up])})})))"""
 
@@ -31,7 +31,7 @@ def room(park, J, X0, Y0):
     """Vehicles that touch a building or canopy somewhere on their way: {(vehicle, node name): [points]}"""
     q = J('movers.json') if os.path.exists(os.path.join(park, 'movers.json')) else {}; mv = [m for m in q.get('movers', []) if not m.get('bob') and m.get('pair', 0) <= 1]; out = {}   # boats (bob) keep to a wide channel, cabins (pair) hang on a rope with towers
     if not mv: return out
-    pid = os.path.basename(os.path.normpath(park)); T, _, O, N, _, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json'); own = {n['name']: n['extras'].get('nm') for n in nodes if n.get('extras', {}).get('bid') is not None}; mouth = {n['name']: np.array(n['extras']['mouth']).reshape(-1, 2) for n in nodes if n.get('extras', {}).get('mouth')}
+    pid = os.path.basename(os.path.normpath(park)); T, _, O, N, _, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json'); T = lifted(park, T, O, names, X0, Y0); own = {n['name']: n['extras'].get('nm') for n in nodes if n.get('extras', {}).get('bid') is not None}; mouth = {n['name']: np.array(n['extras']['mouth']).reshape(-1, 2) for n in nodes if n.get('extras', {}).get('mouth')}
     keep = np.array([names[o][0] in own or names[o][0].startswith('R_canopy') for o in O]); T, N, O = T[keep], N[keep], O[keep]; lo, hi = T.min(1), T.max(1); tree = STRtree(shapely.box(lo[:, 0], lo[:, 2], hi[:, 0], hi[:, 2]))
     outl = [Polygon(b['ring'], b.get('holes', [])).buffer(0) for b in J('footprints.json')['buildings']]
     lines = json.loads(subprocess.run(['node', '-e', MJS], input=json.dumps(mv), capture_output=True, text=True, check=True).stdout); seen = set()
@@ -62,7 +62,7 @@ def check(park):
     lines = {tuple(f['p'][0]): f['p'] for f in F if f['k'] == 'C'}; Q = [(c['ride'], t, t.get('line') or lines.get(tuple(t['first']))) for c in rides(park) for t in c['tracks']]
     fails += [f'{r}: no mapped track starts at {t["first"]}' for r, t, l in Q if not l]; Q = [q for q in Q if q[2]]; runs = 0
     if Q:
-        T, _, O, N, _, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json'); own = {n['name'] for n in nodes if n.get('extras', {}).get('bid') is not None}; wall = np.array([names[o][0] in own for o in O]) & (np.abs(N[:, 1]) < .35)
+        T, _, O, N, _, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json'); T = lifted(park, T, O, names, X0, Y0); own = {n['name'] for n in nodes if n.get('extras', {}).get('bid') is not None}; wall = np.array([names[o][0] in own for o in O]) & (np.abs(N[:, 1]) < .35)
         spin = np.array([names[o][0].startswith('R_spin') for o in O]); AT, AN = T[~spin], N[~spin]; T, N, O = T[~wall & ~spin], N[~wall & ~spin], O[~wall & ~spin]; lo, hi = AT.min(1), AT.max(1); ALL = (AT, AN, STRtree(shapely.box(lo[:, 0], lo[:, 2], hi[:, 0], hi[:, 2])))
         lo, hi = T.min(1), T.max(1); tree = STRtree(shapely.box(lo[:, 0], lo[:, 2], hi[:, 0], hi[:, 2])); over = {k: v['canopy']['over'] for k, v in J('model.json').get('special', {}).items() if (v.get('canopy') or {}).get('over')}; roofs = [(over[k], Polygon(f['p']).buffer(0)) for f in F if f['k'] == 'R' and len(f['p']) > 3 for k in [f['n'] or '@%d,%d' % tuple(f['p'][0])] if k in over]
         RUNS = json.loads(subprocess.run(['node', '-e', JS], input=json.dumps([dict(line=l, track=t) for _, t, l in Q]), capture_output=True, text=True, check=True).stdout)

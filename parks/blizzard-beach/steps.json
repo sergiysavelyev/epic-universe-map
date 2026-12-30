@@ -1,0 +1,141 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "9:30 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "summit",
+   "time": "10:00 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Summit Plummet",
+   "short": "Summit Plummet",
+   "desc": "A steep body slide from a tower above the mountain, about 120 ft high. 48 in minimum.",
+   "cue": "The tall orange timber tower at the top of the mountain."
+  },
+  {
+   "id": "slush",
+   "time": "10:30 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Slush Gusher",
+   "short": "Slush Gusher",
+   "desc": "A 90 ft body slide with two drops, over a snowy gully. 48 in minimum.",
+   "cue": "The stairs beside the big tower."
+  },
+  {
+   "id": "teamboat",
+   "time": "10:55 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Teamboat Springs",
+   "short": "Teamboat Springs",
+   "desc": "A long family raft ride through big curves. For 4 to 6 people together.",
+   "cue": "The platform with the round rafts, north of the tower."
+  },
+  {
+   "id": "toboggan",
+   "time": "11:20 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Toboggan Racers",
+   "short": "Toboggan Racers",
+   "desc": "Eight lanes, one start signal: head first on a mat, straight down the hill.",
+   "cue": "The wide wooden start deck with eight lanes."
+  },
+  {
+   "id": "stormers",
+   "time": "11:40 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Snow Stormers",
+   "short": "Snow Stormers",
+   "desc": "Three mat slides that wind down the hill like a slalom run.",
+   "cue": "The start deck just below Toboggan Racers."
+  },
+  {
+   "id": "lunch",
+   "time": "12:10 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch break",
+   "short": "Lunch",
+   "desc": "Any food spot works. Lottawatta Lodge is the largest one.",
+   "cue": "The big wooden lodge in the village."
+  },
+  {
+   "id": "dipper",
+   "time": "1:00 PM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Downhill Double Dipper",
+   "short": "Double Dipper",
+   "desc": "Two tube slides side by side. You race each other against the clock. 48 in minimum.",
+   "cue": "The start house on the south side of the mountain."
+  },
+  {
+   "id": "runoff",
+   "time": "1:25 PM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Runoff Rapids",
+   "short": "Runoff Rapids",
+   "desc": "Three tube slides behind the mountain, two open and one dark.",
+   "cue": "The deck on the back of the mountain, by the path with stairs."
+  },
+  {
+   "id": "creek",
+   "time": "1:55 PM",
+   "type": "no",
+   "badge": "River",
+   "title": "Cross Country Creek",
+   "short": "Cross Country Creek",
+   "desc": "A slow river with tubes all round the park, and through a cave in the mountain.",
+   "cue": "The river entry by the bridge."
+  },
+  {
+   "id": "bay",
+   "time": "2:30 PM",
+   "type": "no",
+   "badge": "Pool",
+   "title": "Melt-Away Bay",
+   "short": "Melt-Away Bay",
+   "desc": "A big wave pool at the foot of the mountain, with a sandy beach.",
+   "cue": "The beach in front of the big pool."
+  },
+  {
+   "id": "skipatrol",
+   "time": "3:15 PM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Ski Patrol Training Camp",
+   "short": "Ski Patrol",
+   "desc": "Short slides, a rope swing and floating ice blocks for older kids.",
+   "cue": "The pools with the log bridge at the foot of the mountain."
+  },
+  {
+   "id": "tikes",
+   "time": "3:45 PM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Tike's Peak",
+   "short": "Tike's Peak",
+   "desc": "A shallow play area with tiny slides, for kids up to 48 in.",
+   "cue": "The small snow castle in the shallow water."
+  },
+  {
+   "id": "chairlift",
+   "time": "4:15 PM",
+   "type": "no",
+   "badge": "Lift",
+   "title": "Chairlift",
+   "short": "Chairlift",
+   "desc": "A bench under an umbrella that takes you to the top of the mountain in about 4 minutes. 32 in minimum.",
+   "cue": "The wooden lift station with the big wheel."
+  }
+ ]
+}

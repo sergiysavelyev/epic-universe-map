@@ -30,6 +30,25 @@ def mesh(file):   # every triangle that is not ground or a tree: corners (m), co
     T, C, O = np.concatenate(T), np.concatenate(C), np.array(O); N = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); A = np.linalg.norm(N, axis=1) / 2; k = A > 1e-6
     return T[k], C[k], O[k], N[k] / (2 * A[k][:, None]), A[k], names, g['nodes']
 
+def lifted(park, T, O, names, X0, Y0):
+    """The same triangles as they stand on the park's hill (pack terrain.json), like onHill() in src/template3d.html: buildings and roofs on
+    posts go up as a whole, rock follows the ground, set pieces and cable towers come with their height. A flat park stays as it is."""
+    fn = os.path.join(park, 'terrain.json')
+    if not os.path.exists(fn): return T
+    H = json.load(open(fn)); V = np.array(H['v'], float).reshape(-1, 3); V[:, 2] /= 10; I = np.array(H['t']).reshape(-1, 3); I = I[V[I, 2].any(1)]; P = V[I]
+    tr = STRtree(shapely.polygons(P[:, :, :2])); up = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
+    def at(x, y):
+        z = np.zeros(len(x)); q, t = tr.query(shapely.points(x, y), predicate='intersects'); n = up[t]; z[q] = np.maximum(0, P[t, 0, 2] - (n[:, 0] * (x[q] - P[t, 0, 0]) + n[:, 1] * (y[q] - P[t, 0, 1])) / n[:, 2]); return z
+    T = T.copy()
+    for o, (nm, _) in enumerate(names):
+        if nm in ('R_props', 'R_cable'): continue
+        k = O == o; q = T[k]
+        if not len(q): continue
+        if nm.startswith(('R_crags', 'R_falls')): q[:, :, 1] += at(q[:, :, 0].ravel() + X0, q[:, :, 2].ravel() + Y0).reshape(-1, 3)
+        else: q[:, :, 1] += at(np.array([(q[:, :, 0].min() + q[:, :, 0].max()) / 2 + X0]), np.array([(q[:, :, 2].min() + q[:, :, 2].max()) / 2 + Y0]))[0]
+        T[k] = q
+    return T
+
 def flicker(T, C, O, N, A, names, X0, Y0):
     big = A > .02; T, C, O, N = T[big], C[big], O[big], N[big]; D = (N * T[:, 0]).sum(1); V, E1, E2 = T[:, 0], T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]; pairs = []; groups = collections.defaultdict(list)
     for i, key in enumerate(zip(*np.round(N / .02).astype(int).T, np.round(D / .02).astype(int))): groups[key].append(i)

@@ -91,6 +91,8 @@ const P = {
   wave: '<path d="M4 36c8 0 11-6 13-13 2-8 8-13 16-13 6 0 10 4 10 9 0 4-3 7-6.500 7-3 0-5-2-5-4.500"/><path d="M31.500 21.500c-5 1-7 5-6 9 1 3.500 4 5.500 8 5.500h10"/><path d="M11 24c1-2 2-4 3.500-6"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
   // a long raft going over a hump of its channel
   canoe: '<path d="M3 38c10 0 12-16 21-16s11 16 21 16"/><path d="M10 17c8-6 20-6 28 0l-3.500 5c-6-4-15-4-21 0z"/><circle cx="18" cy="8.500" r="2.600"/><circle cx="29" cy="8.500" r="2.600"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
+  // a bench hanging from a cable, with two riders (ski lift)
+  chairlift: '<path d="M4 13 44 5M24 9v9M10 41V24a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v17M10 36h28M10 41h28"/><circle cx="18.500" cy="25.500" r="2.800"/><circle cx="29.500" cy="25.500" r="2.800"/><path d="M14.500 36v-1.500a4 4 0 0 1 8 0V36M25.500 36v-1.500a4 4 0 0 1 8 0V36"/>',
   // a fountain with three jets over a basin (water walk)
   fountain: '<path d="M24 32V9M24 13c-5-6-12-3.500-12.500 5M24 13c5-6 12-3.500 12.500 5M24 20c-3-3.500-7-2-7.200 3M24 20c3-3.500 7-2 7.200 3"/><path d="M6 32h36l-4 7.500a3 3 0 0 1-2.600 1.500H12.600A3 3 0 0 1 10 39.500z"/><path d="M17 41l-1 4h16l-1-4"/><path d="M11.500 22v3M36.500 22v3"/>',
   // a winged coaster car on its track

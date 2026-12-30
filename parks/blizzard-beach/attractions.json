@@ -1,0 +1,227 @@
+{
+ "_about": "Attractions the day planner can include. Heights and riding rules from Disney's attraction pages and guide sites (allears.net, disneytouristblog.com): transfer = leave the wheelchair; drop, spin = our reading of the ride; swim = strong swimming needed. typicalWait: a visitor guide's estimates (orlando-themeparks.com), used when there is no live data. rideMin (time in a pool or river: our suggestion) are our estimates. pick false = not ticked to begin with.",
+ "checked": "2026-12-29",
+ "attractions": [
+  {
+   "id": "summit",
+   "name": "Summit Plummet",
+   "land": "mountain",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "bodydrop",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 25,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "120 ft high, one of the tallest body slides. A long climb or the chairlift up"
+  },
+  {
+   "id": "slush",
+   "name": "Slush Gusher",
+   "land": "mountain",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "waterslide",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 20,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "90 ft high body slide with two drops",
+   "closedDates": [
+    {
+     "from": "2026-12-13",
+     "note": "Closed for refurbishment, no reopening date announced"
+    }
+   ]
+  },
+  {
+   "id": "dipper",
+   "name": "Downhill Double Dipper",
+   "land": "mountain",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "raftslide",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 25,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Two tube slides side by side, a race against the clock"
+  },
+  {
+   "id": "teamboat",
+   "name": "Teamboat Springs",
+   "land": "mountain",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "raftslide",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 4,
+   "typicalWait": 22,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin"
+   ],
+   "note": "Family raft for 4 to 6. Everyone has to sit alone and hold on; no babies"
+  },
+  {
+   "id": "toboggan",
+   "name": "Toboggan Racers",
+   "land": "mountain",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "waterslide",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 10,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Eight lanes side by side, head first on a mat"
+  },
+  {
+   "id": "stormers",
+   "name": "Snow Stormers",
+   "land": "mountain",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "waterslide",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 10,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Three winding slides, head first on a mat"
+  },
+  {
+   "id": "runoff",
+   "name": "Runoff Rapids",
+   "land": "mountain",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "tubering",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 15,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin"
+   ],
+   "note": "Three tube slides, one of them dark. Tubes for one or two"
+  },
+  {
+   "id": "chairlift",
+   "name": "Chairlift",
+   "land": "ski",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "chairlift",
+   "minHeightIn": 32,
+   "outdoor": true,
+   "rideMin": 4,
+   "typicalWait": 10,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Up to the top of the mountain. Under 48 in: with an adult",
+   "companionUnderIn": 48,
+   "pick": false
+  },
+  {
+   "id": "skipatrol",
+   "name": "Ski Patrol Training Camp",
+   "land": "ski",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 30,
+   "typicalWait": 0,
+   "flags": [
+    "transfer",
+    "swim"
+   ],
+   "noun": "play",
+   "note": "Small slides, a rope swing and floating ice to cross. Meant for older kids; the rope is for guests up to 60 in",
+   "pick": false
+  },
+  {
+   "id": "tikes",
+   "name": "Tike's Peak",
+   "land": "ski",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 25,
+   "typicalWait": 0,
+   "flags": [
+    "transfer"
+   ],
+   "noun": "play",
+   "note": "Shallow play area with tiny slides, for kids up to 48 in",
+   "pick": false
+  },
+  {
+   "id": "creek",
+   "name": "Cross Country Creek",
+   "land": "bay",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tubering",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 25,
+   "typicalWait": 0,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Slow river all round the park, about 3,000 ft. Seven places to get in"
+  },
+  {
+   "id": "bay",
+   "name": "Melt-Away Bay",
+   "land": "bay",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "wave",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 40,
+   "typicalWait": 0,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Wave pool with a beach"
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch break",
+   "land": null,
+   "kind": "meal",
+   "mealMin": 40
+  }
+ ]
+}

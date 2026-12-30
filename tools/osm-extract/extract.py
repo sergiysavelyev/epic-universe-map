@@ -156,6 +156,7 @@ for o, t, g in sorted(AREA, key=lambda a: -a[2].area):
     if o in GN: fill('G', GN[o], g.difference(WATER)); continue
     if k in PLANT and 'building' not in t: fill('G', PLANT[k], g.difference(WATER))
     elif k in ('sand', 'beach'): fill('G', 'sand', g.difference(WATER))
+    elif k == 'glacier': fill('G', 'snow', g.difference(WATER))   # built snow scenery of a snow themed park
     elif k == 'bare_rock': fill('K', name(t, o), g)
     elif t.get('leisure') == 'playground' and not g.intersects(SITE): fill('P', name(t, o), g)
 
