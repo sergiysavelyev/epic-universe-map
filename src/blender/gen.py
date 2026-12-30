@@ -1855,7 +1855,7 @@ def hill_at(x, y):
     the hill and lifts the buildings; set pieces and cable towers get their height here."""
     global HILLT
     if HILLT is None:
-        fn = source(PARK, 'terrain.json'); T = json.load(open(fn, encoding='utf-8')) if os.path.exists(fn) else {'v': [], 't': []}; v = T['v']; P_ = [(v[i], v[i + 1], v[i + 2] / 10) for i in range(0, len(v), 3)]
+        fn = os.path.join(PARK, 'terrain.json'); T = json.load(open(fn, encoding='utf-8')) if os.path.exists(fn) else {'v': [], 't': []}; v = T['v']; P_ = [(v[i], v[i + 1], v[i + 2] / 10) for i in range(0, len(v), 3)]
         HILLT = [q for i in range(0, len(T['t']), 3) for q in [[P_[k] for k in T['t'][i:i + 3]]] if any(c[2] for c in q)]
     for a, b, c in HILLT:
         if not (min(a[0], b[0], c[0]) <= x <= max(a[0], b[0], c[0]) and min(a[1], b[1], c[1]) <= y <= max(a[1], b[1], c[1])): continue
