@@ -124,12 +124,12 @@ const PARKPASS = (function () {
   }
 
   /* When booking opens: { days, stay, at, date }. stay = the days count from check-in (then date is null), else date is
-   * the day itself. */
+   * the day itself. note = the pack's own words instead (lineSkip.bookNote), for a park where times are picked on the day. */
   function bookFrom(pack, stayId, visit) {
     const L = pack.lineSkip || {}, opts = (pack.stays && pack.stays.options) || [], o = opts.find(x => x.id === stayId);
     const days = o && Number.isFinite(o.bookDays) ? o.bookDays : L.bookDays || 0, stay = days > (L.bookDays || 0);
     const d = new Date(visit + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - days);
-    return { days, stay, at: L.bookAt || '', date: stay || isNaN(d) ? null : d.toISOString().slice(0, 10) };
+    return { days, stay, at: L.bookAt || '', date: stay || isNaN(d) ? null : d.toISOString().slice(0, 10), ...(L.bookNote ? { note: L.bookNote } : {}) };
   }
 
   return { has, products, onDate, covers, normalize, toggle, setAt, slots, clock, book, tidy, state, suggest, windowFor, soldOut, bookFrom };

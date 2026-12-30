@@ -344,9 +344,12 @@ def prism_walls(M, ring, z0, z1, pal, show, bands=True, seed=0, front=None):
         sw = hexc(pal.get('showWall', pal['wall'])); rows_box = wall_rows(z0, z1, sw, mul(sw, 0.9), mul(sw, 1.04), {}, [], bands)
     n = len(ring)
     if front and len(front) < 3: front = (front[0], front[1], False)
+    all_rows = rows
     for i in range(n):
         A, Bp = ring[i], ring[(i + 1) % n]
-        L = math.dist(A, Bp)
+        L = math.dist(A, Bp); rows = all_rows
+        if ST.get('plainBack') and L > .05 and not front and len(rows) > 1 and not pal.get('strata') and walk_near(((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2), ((Bp[1] - A[1]) / L, (A[0] - Bp[0]) / L)) is None:
+            wall(M, A, Bp, z0, z1, [], rows[-1:]); continue   # nobody walks past this wall: one plain face
         if front:
             mid = ((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2); themed = math.dist(mid, front[0]) <= front[1]
             if themed:
@@ -435,6 +438,8 @@ def roof(M, ring, h, style, a, pal, conv):
         except Exception as e: ERR.append(repr(e))
         tmp.free()
     rc = soft(rc)
+    if ST.get('plainBack') and not any(math.dist(A, Bp) > .05 and walk_near(((A[0] + Bp[0]) / 2, (A[1] + Bp[1]) / 2), ((Bp[1] - A[1]) / math.dist(A, Bp), (A[0] - Bp[0]) / math.dist(A, Bp))) is not None for A, Bp in zip(ring, ring[1:] + ring[:1])):
+        M.face([(x, y, h) for x, y in ring], rc, (0, 0, 1)); return h   # no walk passes this building: a plain roof without an edge
     # flat roof: parapet ring (coping colour), inner parapet walls, roof deck lowered behind it
     tmp = bmesh.new(); vs = [tmp.verts.new((x, y, h)) for x, y in ring]
     try:
@@ -1579,6 +1584,13 @@ class Local:
         q = [self.turn(v) for v in vs]
         return self.M.face([tuple(a + b for a, b in zip(v, self.t)) for v in q], c, self.turn(want) if want is not None else None, uv, mat)
 
+class Backed(Local):
+    """The frame of a piece that stands against a wall h metres high: faces that look into that wall are left out, nobody can see them."""
+    def __init__(self, L, h): super().__init__(L.M, L.R, L.t); self.h = h
+    def face(self, vs, c, want=None, uv=None, mat=None):
+        if want is not None and want[1] > .9 * math.hypot(*want) and max(v[2] for v in vs) <= self.h and min(v[1] for v in vs) > -.45: return None
+        return super().face(vs, c, want, uv, mat)
+
 def facing(M, x, y, face, z=0.0):
     """Frame of a piece at (x, y) whose front looks along face (scene directions)."""
     k = math.hypot(*face); fx, fy = face[0] / k, face[1] / k
@@ -2251,6 +2263,7 @@ def props():
     M = Mesh()
     for p in MODEL.get('props', []):
         x, y = B(*p['at']); fc = p.get('face', [0, 1]); L = facing(M, x, y, (fc[0], -fc[1]), hill_at(*p['at']))
+        if p.get('wall'): L = Backed(L, p['wall'])
         for q in p['parts']: part(L, q)
     for st in MODEL.get('stands', []): stands(M, st)
     vn = MODEL.get('vines')
@@ -2545,14 +2558,14 @@ def building(idx, f, ghost):
         if not inside(x, y, ring) or any(inside(x, y, hl) for hl in holes): raise SystemExit(f'model.json special {name!r} {what} at {q[:2]} is outside its OSM footprint')
         return x, y
     for d in sp.get('domes', []):
-        dome(M, spot(d, 'dome'), top_at(B(d[0], d[1])) - 0.6, d[2], d[3], hexc(sp.get('domeColor', '#c98b46')), hexc(pal['trim']), d[4] if len(d) > 4 else 1.0)
+        dome(M, spot(d, 'dome'), top_at(B(d[0], d[1])) - 0.6, d[2], d[3], hexc(sp.get('domeColor', '#c98b46')), hexc(pal['trim']), d[4] if len(d) > 4 else 1.0, **dict(zip(('seg', 'rings'), sp.get('domeDetail', []))))
     for ph in sp.get('penthouse', []):
         # glazed block on the roof with a low hipped metal roof (x, y, length, width, height above the roof, angle)
         x, y = spot(ph, 'penthouse'); an = math.radians(ph[5]); z0 = top_at((x, y)) - 0.6; u = (math.cos(an), math.sin(an)); sq = rect_poly((x, y), u, ph[2] / 2, ph[3] / 2)
         prism_walls(M, sq, z0, z0 + ph[4], dict(pal, wall=sp.get('penthouseWall', '#4d6a6c'), base=pal['trim'], facade=None), False, bands=False, seed=no)
         hiproof(M, (x, y), u, ph[2] / 2 + 0.8, ph[3] / 2 + 0.8, z0 + ph[4], 1.6, hexc(sp.get('domeColor', '#c98b46')))
     for i, cg in enumerate(sp.get('crags', [])):   # x, y, base radius, top height, lean x, lean y
-        x, y = spot(cg, 'crag'); crag(M, x, y, cg[2], h - 1.0, cg[3], hexc(sp.get('rock', '#8f8a7e')), hexc(sp.get('moss', '#7f9450')), seed=no * 10 + i, lean=(cg[4], -cg[5]) if len(cg) > 5 else (0, 0))
+        x, y = spot(cg, 'crag'); crag(M, x, y, cg[2], h - 1.0, cg[3], hexc(sp.get('rock', '#8f8a7e')), hexc(sp.get('moss', '#7f9450')), seed=no * 10 + i, lean=(cg[4], -cg[5]) if len(cg) > 5 else (0, 0), **dict(zip(('seg', 'rings'), sp.get('cragDetail', []))))
     for gb in sp.get('gables', []):   # x, y (near the front), width, height, depth, [roof, barge]; snapped to the nearest wall
         q = B(gb[0], gb[1]); best = None
         for i in range(len(ring)):

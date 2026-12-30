@@ -259,7 +259,7 @@ for i, (nd, t) in WAY.items():
     elif t.get('man_made') == 'pier': k = 'PR'
     if not k: continue
     for q in lines(L.intersection(FARM if k in ('RL', 'DR') else L.buffer(1) if i in CFG.get('wholeBarriers', []) else INSIDE if k == 'FN' else CLIP).difference(Polygon() if k in ('RL', 'DR') else SITE.buffer(-2)).difference(GAPS if k in ('RW', 'WL', 'FN') and CFG.get('openings') is not None else Polygon())):
-        if q.length > 2: EXTRA.append('%s|%s||%s' % (k, name(t) if k in ('RL', 'DR') else '', ' '.join('%d,%d' % v if j == 0 else '%d,%d' % (v[0] - w[0], v[1] - w[1]) for j, (v, w) in enumerate(zip(ints(q.coords, False), [None] + ints(q.coords, False))))))
+        if q.length > 2: EXTRA.append('%s|%s||%s' % (k, CFG.get('railNames', {}).get(i) or name(t) if k in ('RL', 'DR') else '', ' '.join('%d,%d' % v if j == 0 else '%d,%d' % (v[0] - w[0], v[1] - w[1]) for j, (v, w) in enumerate(zip(ints(q.coords, False), [None] + ints(q.coords, False))))))
 for o, t, g in AREA:
     if t.get('natural') == 'scrub' and g.intersects(INSIDE):
         for p in polys(g.intersection(CLIP)):
@@ -458,6 +458,7 @@ if not GROUNDS.is_empty:
     if TRIM:
         near = unary_union([g for o, t, g in AREA if t.get('building') not in (None, 'no') and g.area >= 60 and GROUNDS.contains(g.representative_point())] + [lot]).buffer(25)
         roads = [[w, steps(LineString(q).simplify(.3).coords)] + ([f] if f else []) for w, q, f in tidy(cars, near)]; paths = [[w, steps(LineString(q).simplify(.25).coords)] for w, q, f in tidy(feet, near)]
+    roads = [r for r in roads if ' ' in r[1]]; paths = [r for r in paths if ' ' in r[1]]   # a piece that only touches the edge of the box is one point
     gj = {'_about': 'The ground round the hotels, from OpenStreetMap (© OpenStreetMap contributors, ODbL), made by tools/osm-extract/extract.py. Drawn by the app, never routed. Each line is a first point and steps, in decimetres; roads and walks start with their width in metres (an estimate where no lane count is mapped).', **green, 'pool': areas(pool, 8, .3), 'lot': areas(lot, 40, .5), 'square': areas(square, 8, .4), 'roads': roads, 'walks': paths, 'huts': [steps(p.exterior.coords[:-1]) for p in huts], 'sheds': [steps(p.exterior.coords[:-1]) for p in sheds], 'styles': CFG['grounds'].get('styles', [])}
     json.dump(gj, open(os.path.join(PARK, 'grounds.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('grounds', {k: len(v) for k, v in gj.items() if k[0] != '_'}, os.path.getsize(os.path.join(PARK, 'grounds.json')))
 

@@ -28,7 +28,7 @@ for (const park of fs.readdirSync(new URL('../parks/', import.meta.url))) {
   const f = new URL(`../parks/${park}/movers.json`, import.meta.url); if (!fs.existsSync(f)) continue; const d = JSON.parse(fs.readFileSync(f));
   test(`${park}: every mover has a mapped line, known shapes and stops on its line`, () => {
     for (const m of d.movers) {
-      assert.ok(m.osm.length && m.line.length > 10, m.id); for (const [s] of m.cars) assert.ok(d.shapes[s], s);
+      assert.ok(m.osm.length && m.line.length > (m.shuttle ? 2 : 10), m.id); for (const [s] of m.cars) assert.ok(d.shapes[s], s);
       const p = M.plan(m); for (const s of m.stops || []) { const q = M.at(p.path, M.nearest(p.path, s.at)); assert.ok(Math.hypot(q[0] - s.at[0], q[1] - s.at[1]) < 4, `${m.id} stop ${s.at}`); }
       const L = m.cars.reduce((a, c) => a + c[1], 0); assert.ok(L * (m.units || 1) < p.path.L / 2, m.id);
       for (let i = 1; i < m.line.length; i++) assert.ok(Math.hypot(m.line[i][0] - m.line[i - 1][0], m.line[i][1] - m.line[i - 1][1]) < 760, m.id);

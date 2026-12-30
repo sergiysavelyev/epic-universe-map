@@ -1,0 +1,2439 @@
+{
+ "_about": "Park pack for Disneyland Park in Anaheim. Facts checked 2026-12-30 against the sources named in each block; re-check before relying on them. Names are used only to say which place is meant: no logos, artwork, photos or characters.",
+ "id": "disneyland",
+ "name": "Disneyland Park",
+ "shortName": "Disneyland",
+ "place": "Anaheim, California",
+ "group": "Disney",
+ "area": "California",
+ "icon": {
+  "glyph": "palace",
+  "bg": "#a8466f",
+  "fg": "#ffe3ef",
+  "_note": "Generic little castle on a hill, drawn by the app (no park logos or artwork). Colours are our own."
+ },
+ "timeZone": "America/Los_Angeles",
+ "geo": {
+  "lat": 33.8125,
+  "lon": -117.919,
+  "x0": 0,
+  "y0": 0,
+  "_note": "Origin of the map grid (local metres, x east, y south): x = (lon - lon0) * kx - x0."
+ },
+ "gate": {
+  "xy": [
+   4,
+   335
+  ],
+  "_note": "Map point used for \"you are N km from the park entrance\": in front of the turnstiles."
+ },
+ "bounds": {
+  "x": [
+   -800,
+   330
+  ],
+  "y": [
+   -420,
+   440
+  ],
+  "_note": "The mapped area (guest side) in map metres, garages included: inside it the location dot is followed."
+ },
+ "boundary": {
+  "osm": "relation/5586855",
+  "_note": "The park grounds (tourism=theme_park) from OpenStreetMap, in map metres.",
+  "p": [
+   [
+    -274.6,
+    -369.1
+   ],
+   [
+    -282.6,
+    -356.5
+   ],
+   [
+    -283.0,
+    -345.2
+   ],
+   [
+    -292.2,
+    -345.0
+   ],
+   [
+    -292.2,
+    -341.0
+   ],
+   [
+    -300.1,
+    -337.1
+   ],
+   [
+    -307.4,
+    -326.7
+   ],
+   [
+    -316.1,
+    -316.4
+   ],
+   [
+    -335.7,
+    -297.2
+   ],
+   [
+    -341.2,
+    -293.4
+   ],
+   [
+    -351.9,
+    -289.7
+   ],
+   [
+    -419.8,
+    -244.5
+   ],
+   [
+    -436.5,
+    -227.9
+   ],
+   [
+    -437.7,
+    -225.5
+   ],
+   [
+    -433.0,
+    -223.4
+   ],
+   [
+    -436.5,
+    -216.7
+   ],
+   [
+    -443.7,
+    -217.8
+   ],
+   [
+    -443.6,
+    -211.1
+   ],
+   [
+    -451.8,
+    -210.2
+   ],
+   [
+    -453.7,
+    -202.9
+   ],
+   [
+    -454.6,
+    -181.4
+   ],
+   [
+    -454.7,
+    -125.4
+   ],
+   [
+    -455.6,
+    -125.4
+   ],
+   [
+    -455.6,
+    -122.2
+   ],
+   [
+    -454.7,
+    -122.1
+   ],
+   [
+    -454.4,
+    37.4
+   ],
+   [
+    -443.7,
+    120.9
+   ],
+   [
+    -441.5,
+    123.1
+   ],
+   [
+    -436.1,
+    125.1
+   ],
+   [
+    -432.7,
+    143.4
+   ],
+   [
+    -425.6,
+    173.1
+   ],
+   [
+    -421.7,
+    182.0
+   ],
+   [
+    -416.7,
+    189.9
+   ],
+   [
+    -400.6,
+    207.1
+   ],
+   [
+    -349.9,
+    254.5
+   ],
+   [
+    -337.0,
+    268.3
+   ],
+   [
+    -330.4,
+    277.6
+   ],
+   [
+    -323.8,
+    292.2
+   ],
+   [
+    -320.9,
+    310.4
+   ],
+   [
+    -315.7,
+    315.5
+   ],
+   [
+    -300.1,
+    325.4
+   ],
+   [
+    -289.3,
+    330.8
+   ],
+   [
+    -269.4,
+    338.5
+   ],
+   [
+    -241.9,
+    344.7
+   ],
+   [
+    -230.6,
+    346.2
+   ],
+   [
+    -217.2,
+    346.5
+   ],
+   [
+    -200.4,
+    345.9
+   ],
+   [
+    -179.0,
+    342.9
+   ],
+   [
+    -168.7,
+    340.4
+   ],
+   [
+    -148.1,
+    333.5
+   ],
+   [
+    -141.4,
+    333.4
+   ],
+   [
+    -130.8,
+    330.7
+   ],
+   [
+    -132.1,
+    323.4
+   ],
+   [
+    -131.7,
+    318.4
+   ],
+   [
+    -126.5,
+    306.9
+   ],
+   [
+    -118.1,
+    298.8
+   ],
+   [
+    -110.4,
+    296.6
+   ],
+   [
+    -83.3,
+    296.6
+   ],
+   [
+    -82.3,
+    298.4
+   ],
+   [
+    -82.6,
+    305.0
+   ],
+   [
+    -78.3,
+    305.0
+   ],
+   [
+    -78.2,
+    307.8
+   ],
+   [
+    -74.6,
+    307.7
+   ],
+   [
+    -74.6,
+    306.4
+   ],
+   [
+    -71.2,
+    306.4
+   ],
+   [
+    -71.2,
+    309.4
+   ],
+   [
+    -67.6,
+    309.4
+   ],
+   [
+    -67.6,
+    310.2
+   ],
+   [
+    -62.7,
+    310.2
+   ],
+   [
+    -62.7,
+    309.3
+   ],
+   [
+    -59.4,
+    309.3
+   ],
+   [
+    -59.4,
+    307.0
+   ],
+   [
+    -53.7,
+    306.9
+   ],
+   [
+    -53.8,
+    300.6
+   ],
+   [
+    -42.2,
+    301.1
+   ],
+   [
+    -37.4,
+    300.1
+   ],
+   [
+    -33.5,
+    305.7
+   ],
+   [
+    -35.7,
+    308.1
+   ],
+   [
+    -25.6,
+    317.3
+   ],
+   [
+    -23.9,
+    315.6
+   ],
+   [
+    -21.8,
+    317.2
+   ],
+   [
+    -22.6,
+    321.4
+   ],
+   [
+    -19.4,
+    322.5
+   ],
+   [
+    -18.1,
+    322.2
+   ],
+   [
+    -17.8,
+    321.1
+   ],
+   [
+    -0.2,
+    325.2
+   ],
+   [
+    0.6,
+    322.1
+   ],
+   [
+    5.5,
+    322.2
+   ],
+   [
+    5.9,
+    324.9
+   ],
+   [
+    25.3,
+    321.1
+   ],
+   [
+    25.6,
+    321.7
+   ],
+   [
+    29.1,
+    321.0
+   ],
+   [
+    28.4,
+    317.1
+   ],
+   [
+    29.4,
+    317.0
+   ],
+   [
+    30.4,
+    315.4
+   ],
+   [
+    31.9,
+    317.3
+   ],
+   [
+    40.5,
+    308.0
+   ],
+   [
+    38.7,
+    306.1
+   ],
+   [
+    41.9,
+    304.0
+   ],
+   [
+    43.9,
+    304.0
+   ],
+   [
+    43.5,
+    307.3
+   ],
+   [
+    51.9,
+    307.4
+   ],
+   [
+    51.9,
+    308.4
+   ],
+   [
+    57.9,
+    308.5
+   ],
+   [
+    57.8,
+    309.5
+   ],
+   [
+    61.7,
+    309.3
+   ],
+   [
+    61.7,
+    308.4
+   ],
+   [
+    67.6,
+    308.4
+   ],
+   [
+    67.4,
+    300.8
+   ],
+   [
+    70.6,
+    300.3
+   ],
+   [
+    71.2,
+    303.3
+   ],
+   [
+    88.2,
+    298.8
+   ],
+   [
+    92.6,
+    298.7
+   ],
+   [
+    92.6,
+    302.2
+   ],
+   [
+    91.0,
+    302.2
+   ],
+   [
+    91.2,
+    322.0
+   ],
+   [
+    89.1,
+    322.2
+   ],
+   [
+    89.2,
+    330.4
+   ],
+   [
+    103.9,
+    326.2
+   ],
+   [
+    139.4,
+    311.5
+   ],
+   [
+    158.0,
+    301.1
+   ],
+   [
+    179.2,
+    286.7
+   ],
+   [
+    212.6,
+    260.8
+   ],
+   [
+    220.8,
+    258.7
+   ],
+   [
+    227.6,
+    259.4
+   ],
+   [
+    242.4,
+    268.0
+   ],
+   [
+    246.8,
+    268.8
+   ],
+   [
+    270.4,
+    269.4
+   ],
+   [
+    271.4,
+    302.5
+   ],
+   [
+    270.4,
+    303.7
+   ],
+   [
+    280.9,
+    303.7
+   ],
+   [
+    280.5,
+    229.0
+   ],
+   [
+    284.1,
+    215.3
+   ],
+   [
+    287.6,
+    210.2
+   ],
+   [
+    287.5,
+    192.8
+   ],
+   [
+    303.3,
+    192.5
+   ],
+   [
+    308.5,
+    191.7
+   ],
+   [
+    311.7,
+    189.5
+   ],
+   [
+    313.1,
+    187.5
+   ],
+   [
+    315.6,
+    180.8
+   ],
+   [
+    315.9,
+    132.5
+   ],
+   [
+    320.0,
+    131.9
+   ],
+   [
+    320.0,
+    96.7
+   ],
+   [
+    321.4,
+    76.9
+   ],
+   [
+    319.1,
+    -124.9
+   ],
+   [
+    313.8,
+    -160.0
+   ],
+   [
+    313.3,
+    -180.9
+   ],
+   [
+    256.0,
+    -216.7
+   ],
+   [
+    242.2,
+    -226.9
+   ],
+   [
+    229.5,
+    -242.7
+   ],
+   [
+    225.4,
+    -250.7
+   ],
+   [
+    223.2,
+    -256.4
+   ],
+   [
+    219.5,
+    -271.2
+   ],
+   [
+    218.1,
+    -281.5
+   ],
+   [
+    217.5,
+    -338.1
+   ],
+   [
+    219.5,
+    -374.6
+   ],
+   [
+    218.8,
+    -381.8
+   ],
+   [
+    217.2,
+    -389.9
+   ],
+   [
+    206.8,
+    -408.6
+   ],
+   [
+    200.6,
+    -415.8
+   ],
+   [
+    196.2,
+    -415.1
+   ],
+   [
+    -277.2,
+    -408.7
+   ],
+   [
+    -274.6,
+    -369.1
+   ]
+  ]
+ },
+ "parkingWalks": true,
+ "transit": [
+  {
+   "id": "tram",
+   "name": "Parking tram",
+   "mover": "tram",
+   "a": [
+    -524,
+    -135
+   ],
+   "b": [
+    -180,
+    352
+   ],
+   "min": 9
+  }
+ ],
+ "_transit": "The tram from the garages to the esplanade is part of the way in. Line: OpenStreetMap. min = ride and usual wait, our estimate.",
+ "live": {
+  "provider": "themeparks.wiki",
+  "name": "ThemeParks.wiki",
+  "entityId": "7340550b-c14d-4def-80bb-acdb51d49a66"
+ },
+ "hours": {
+  "open": "8:00 AM",
+  "close": "11:00 PM",
+  "note": "Usual hours, used when the live schedule is not available. Check the park's app that morning. On some winter evenings the park closes at 8 PM for an event with its own ticket.",
+  "dates": [
+   {
+    "from": "2026-12-30",
+    "to": "2026-12-30",
+    "open": "8:00 AM",
+    "close": "12:00 AM"
+   },
+   {
+    "from": "2026-12-31",
+    "to": "2026-12-31",
+    "open": "8:00 AM",
+    "close": "2:00 AM"
+   },
+   {
+    "from": "2027-01-01",
+    "to": "2027-01-01",
+    "open": "8:00 AM",
+    "close": "12:00 AM"
+   },
+   {
+    "from": "2027-01-02",
+    "to": "2027-01-07",
+    "open": "8:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2027-01-08",
+    "to": "2027-01-09",
+    "open": "8:00 AM",
+    "close": "12:00 AM"
+   },
+   {
+    "from": "2027-01-10",
+    "to": "2027-01-10",
+    "open": "8:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-01-11",
+    "to": "2027-01-11",
+    "open": "8:00 AM",
+    "close": "9:00 PM"
+   },
+   {
+    "from": "2027-01-12",
+    "to": "2027-01-14",
+    "open": "8:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-01-15",
+    "to": "2027-01-15",
+    "open": "8:00 AM",
+    "close": "12:00 AM"
+   },
+   {
+    "from": "2027-01-16",
+    "to": "2027-01-17",
+    "open": "8:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2027-01-18",
+    "to": "2027-01-21",
+    "open": "8:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-01-22",
+    "to": "2027-01-23",
+    "open": "8:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2027-01-24",
+    "to": "2027-01-24",
+    "open": "8:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-01-25",
+    "to": "2027-01-25",
+    "open": "8:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2027-01-26",
+    "to": "2027-01-26",
+    "open": "8:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-01-27",
+    "to": "2027-01-27",
+    "open": "8:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2027-01-28",
+    "to": "2027-01-28",
+    "open": "8:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-01-29",
+    "to": "2027-01-30",
+    "open": "8:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2027-01-31",
+    "to": "2027-01-31",
+    "open": "8:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-02-01",
+    "to": "2027-02-01",
+    "open": "8:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-02-02",
+    "to": "2027-02-02",
+    "open": "8:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-02-03",
+    "to": "2027-02-03",
+    "open": "8:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-02-04",
+    "to": "2027-02-04",
+    "open": "8:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-02-05",
+    "to": "2027-02-06",
+    "open": "8:00 AM",
+    "close": "11:00 PM"
+   },
+   {
+    "from": "2027-02-07",
+    "to": "2027-02-07",
+    "open": "8:00 AM",
+    "close": "8:00 PM"
+   },
+   {
+    "from": "2027-02-08",
+    "to": "2027-02-08",
+    "open": "8:00 AM",
+    "close": "10:00 PM"
+   },
+   {
+    "from": "2027-02-09",
+    "to": "2027-02-09",
+    "open": "8:00 AM",
+    "close": "8:00 PM"
+   }
+  ],
+  "_source": "ThemeParks.wiki schedule, read 2026-12-30"
+ },
+ "closedWalks": [],
+ "solidGaps": true,
+ "coasters": [
+  {
+   "ride": "bigthunder",
+   "near": [
+    -118,
+    -19
+   ],
+   "wood": true,
+   "support": "#7d5f45",
+   "mouth": "#7a5c3c",
+   "cars": [
+    "#3f3a36",
+    "#a9793f",
+    "#b98a45",
+    "#a9793f",
+    "#b98a45",
+    "#a9793f"
+   ],
+   "trains": 2,
+   "_note": "Track line and the covered stretches (inside) from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates checked against the U.S. Geological Survey's 2011 laser scan, set so crossing tracks stay clear of each other.",
+   "tracks": [
+    {
+     "first": [
+      -100,
+      -60
+     ],
+     "color": "#6f5138",
+     "inside": [
+      [
+       111,
+       158
+      ],
+      [
+       242,
+       258
+      ],
+      [
+       289.5,
+       298.5
+      ],
+      [
+       413,
+       490
+      ],
+      [
+       561.8,
+       567
+      ],
+      [
+       651,
+       708
+      ],
+      [
+       826,
+       833.5
+      ],
+      [
+       849,
+       0.6
+      ]
+     ],
+     "slow": [
+      372,
+      402
+     ],
+     "z": [
+      [
+       0,
+       2.2
+      ],
+      [
+       8,
+       1.4
+      ],
+      [
+       16,
+       1
+      ],
+      [
+       24,
+       2.6
+      ],
+      [
+       30,
+       3
+      ],
+      [
+       38,
+       2
+      ],
+      [
+       46,
+       1
+      ],
+      [
+       56,
+       0.8
+      ],
+      [
+       64,
+       0.6
+      ],
+      [
+       74,
+       1.6
+      ],
+      [
+       84,
+       0.6
+      ],
+      [
+       96,
+       0.5
+      ],
+      [
+       108,
+       0.8
+      ],
+      [
+       118,
+       1.6
+      ],
+      [
+       148,
+       7.6
+      ],
+      [
+       156,
+       7
+      ],
+      [
+       166,
+       4.6
+      ],
+      [
+       176,
+       5
+      ],
+      [
+       186,
+       4.8
+      ],
+      [
+       194,
+       3.8
+      ],
+      [
+       204,
+       1.8
+      ],
+      [
+       211,
+       0.6
+      ],
+      [
+       222,
+       0.5
+      ],
+      [
+       236,
+       0.6
+      ],
+      [
+       248,
+       0.9
+      ],
+      [
+       258,
+       1.6
+      ],
+      [
+       274,
+       3.2
+      ],
+      [
+       288,
+       2.8
+      ],
+      [
+       296,
+       1.9
+      ],
+      [
+       308,
+       0.6
+      ],
+      [
+       320,
+       0.6
+      ],
+      [
+       332,
+       0.9
+      ],
+      [
+       345,
+       1.2
+      ],
+      [
+       405,
+       1.2
+      ],
+      [
+       414,
+       1.3
+      ],
+      [
+       424,
+       1.1
+      ],
+      [
+       440,
+       1
+      ],
+      [
+       456,
+       3
+      ],
+      [
+       486,
+       13.6
+      ],
+      [
+       492,
+       13.8
+      ],
+      [
+       500,
+       10
+      ],
+      [
+       508,
+       7.5
+      ],
+      [
+       516,
+       7.3
+      ],
+      [
+       526,
+       7.8
+      ],
+      [
+       534,
+       7.6
+      ],
+      [
+       545,
+       5
+      ],
+      [
+       556,
+       2.4
+      ],
+      [
+       566,
+       1.8
+      ],
+      [
+       584,
+       1.4
+      ],
+      [
+       598,
+       3.6
+      ],
+      [
+       607,
+       4
+      ],
+      [
+       620,
+       2
+      ],
+      [
+       634,
+       1
+      ],
+      [
+       650,
+       1.4
+      ],
+      [
+       700,
+       1.6
+      ],
+      [
+       712,
+       2.6
+      ],
+      [
+       736,
+       10.6
+      ],
+      [
+       744,
+       10.8
+      ],
+      [
+       752,
+       9.4
+      ],
+      [
+       762,
+       7.2
+      ],
+      [
+       772,
+       5.4
+      ],
+      [
+       784,
+       2.6
+      ],
+      [
+       794,
+       1.7
+      ],
+      [
+       803,
+       3
+      ],
+      [
+       812,
+       4.8
+      ],
+      [
+       818,
+       4.6
+      ],
+      [
+       826,
+       3.7
+      ],
+      [
+       832,
+       3.7
+      ],
+      [
+       837,
+       3
+      ],
+      [
+       848,
+       1.8
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "ride": "matterhorn",
+   "near": [
+    111,
+    -101
+   ],
+   "support": "#8a96a0",
+   "mouth": "#8a929a",
+   "cars": [
+    "#4f7f9c",
+    "#4f7f9c"
+   ],
+   "trains": 3,
+   "_note": "Track line and the covered stretches (inside) from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates checked against the U.S. Geological Survey's 2011 laser scan, set so crossing tracks stay clear of each other. Two separate tracks. The lift hills are inside the mountain.",
+   "tracks": [
+    {
+     "first": [
+      99,
+      -83
+     ],
+     "color": "#6f7d88",
+     "slow": [
+      84,
+      101
+     ],
+     "inside": [
+      [
+       105.4,
+       383
+      ],
+      [
+       400,
+       502
+      ],
+      [
+       512,
+       521
+      ],
+      [
+       554,
+       634
+      ]
+     ],
+     "z": [
+      [
+       0,
+       5
+      ],
+      [
+       8,
+       4.6
+      ],
+      [
+       16,
+       4.4
+      ],
+      [
+       26,
+       3.9
+      ],
+      [
+       36,
+       2.8
+      ],
+      [
+       46,
+       1.4
+      ],
+      [
+       60,
+       1
+      ],
+      [
+       104,
+       1
+      ],
+      [
+       112,
+       1.2
+      ],
+      [
+       200,
+       16.4
+      ],
+      [
+       208,
+       16.8
+      ],
+      [
+       216,
+       16.6
+      ],
+      [
+       300,
+       14
+      ],
+      [
+       384,
+       12.2
+      ],
+      [
+       399,
+       11.6
+      ],
+      [
+       470,
+       8.8
+      ],
+      [
+       503,
+       7.4
+      ],
+      [
+       514,
+       7
+      ],
+      [
+       526,
+       7.3
+      ],
+      [
+       536,
+       6
+      ],
+      [
+       548,
+       4.6
+      ],
+      [
+       558,
+       3
+      ],
+      [
+       566,
+       1.1
+      ],
+      [
+       592,
+       1.1
+      ],
+      [
+       606,
+       3.6
+      ],
+      [
+       628,
+       4.8
+      ]
+     ]
+    },
+    {
+     "first": [
+      130,
+      -66
+     ],
+     "color": "#6f7d88",
+     "slow": [
+      104,
+      122
+     ],
+     "inside": [
+      [
+       62,
+       75.5
+      ],
+      [
+       127.2,
+       376
+      ],
+      [
+       388,
+       503
+      ],
+      [
+       536,
+       577.5
+      ],
+      [
+       598,
+       656
+      ],
+      [
+       667,
+       675.8
+      ]
+     ],
+     "z": [
+      [
+       0,
+       4
+      ],
+      [
+       10,
+       3.4
+      ],
+      [
+       20,
+       2.8
+      ],
+      [
+       28,
+       2.6
+      ],
+      [
+       40,
+       2
+      ],
+      [
+       56,
+       1.7
+      ],
+      [
+       76,
+       1.3
+      ],
+      [
+       126,
+       0.9
+      ],
+      [
+       134,
+       1.2
+      ],
+      [
+       220,
+       14.6
+      ],
+      [
+       270,
+       16.6
+      ],
+      [
+       290,
+       16.4
+      ],
+      [
+       330,
+       13.6
+      ],
+      [
+       376,
+       11.4
+      ],
+      [
+       388,
+       10.8
+      ],
+      [
+       431,
+       10.6
+      ],
+      [
+       444,
+       10.2
+      ],
+      [
+       466,
+       9
+      ],
+      [
+       483,
+       8.4
+      ],
+      [
+       504,
+       7.4
+      ],
+      [
+       520,
+       5.6
+      ],
+      [
+       534,
+       6
+      ],
+      [
+       560,
+       6
+      ],
+      [
+       578,
+       5.4
+      ],
+      [
+       590,
+       4.4
+      ],
+      [
+       600,
+       4.1
+      ],
+      [
+       630,
+       4.4
+      ],
+      [
+       656,
+       4.4
+      ],
+      [
+       668,
+       4.1
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "ride": "gadget",
+   "near": [
+    -46,
+    -300
+   ],
+   "support": "#8f8a80",
+   "mouth": "#8a6a4a",
+   "cars": [
+    "#b98a3f",
+    "#5f8a6a",
+    "#b98a3f",
+    "#5f8a6a",
+    "#b98a3f"
+   ],
+   "trains": 1,
+   "_note": "Track line and the covered stretches (inside) from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates checked against the U.S. Geological Survey's 2011 laser scan, set so crossing tracks stay clear of each other. The highest point is 28 ft in published figures.",
+   "tracks": [
+    {
+     "first": [
+      -48,
+      -296
+     ],
+     "color": "#6a8a9a",
+     "slow": [
+      184,
+      194
+     ],
+     "inside": [
+      [
+       38.9,
+       41.8
+      ],
+      [
+       111,
+       121.6
+      ]
+     ],
+     "z": [
+      [
+       0,
+       0.9
+      ],
+      [
+       5,
+       1
+      ],
+      [
+       10,
+       1.6
+      ],
+      [
+       24,
+       8.2
+      ],
+      [
+       30,
+       8.5
+      ],
+      [
+       42,
+       8.2
+      ],
+      [
+       52,
+       6
+      ],
+      [
+       64,
+       3.4
+      ],
+      [
+       74,
+       2.5
+      ],
+      [
+       82,
+       2.9
+      ],
+      [
+       92,
+       4.4
+      ],
+      [
+       101,
+       5.4
+      ],
+      [
+       112,
+       5.8
+      ],
+      [
+       125,
+       5.6
+      ],
+      [
+       130,
+       5.2
+      ],
+      [
+       136,
+       3.8
+      ],
+      [
+       146,
+       2.8
+      ],
+      [
+       158,
+       1.4
+      ],
+      [
+       167,
+       1
+      ],
+      [
+       184,
+       0.9
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "ride": "tiana",
+   "near": [
+    -311,
+    30
+   ],
+   "support": "#7d7360",
+   "mouth": "#6d5a40",
+   "cars": [
+    "#7a5638"
+   ],
+   "carSize": [
+    1.5,
+    1.0,
+    4.2
+   ],
+   "trains": 5,
+   "_note": "Track line and the covered stretches (inside) from OpenStreetMap; z = [metres along the line, metres above ground]. Heights are estimates checked against the U.S. Geological Survey's 2011 laser scan, set so crossing tracks stay clear of each other. A log flume: drawn as a water channel. The mapped channel has two gaps inside the show building; the straight pieces that join them are never shown. The big drop is about 50 ft in published descriptions.",
+   "tracks": [
+    {
+     "first": [
+      -319,
+      30
+     ],
+     "color": "#8f8468",
+     "deck": 2.6,
+     "bank": 0.03,
+     "road": "#7fb9cf",
+     "slow": [
+      2,
+      20
+     ],
+     "inside": [
+      [
+       37,
+       62
+      ],
+      [
+       151,
+       163
+      ],
+      [
+       207.5,
+       265.5
+      ],
+      [
+       293.5,
+       326.5
+      ],
+      [
+       370.5,
+       386.5
+      ],
+      [
+       405,
+       0.6
+      ]
+     ],
+     "z": [
+      [
+       0,
+       3.6
+      ],
+      [
+       10,
+       3.8
+      ],
+      [
+       30,
+       4.2
+      ],
+      [
+       36,
+       4.8
+      ],
+      [
+       56,
+       10.6
+      ],
+      [
+       62,
+       11.6
+      ],
+      [
+       70,
+       11.8
+      ],
+      [
+       84,
+       11.6
+      ],
+      [
+       100,
+       11.2
+      ],
+      [
+       120,
+       10.9
+      ],
+      [
+       150,
+       10.3
+      ],
+      [
+       164,
+       9
+      ],
+      [
+       176,
+       8.2
+      ],
+      [
+       206,
+       7.2
+      ],
+      [
+       212,
+       5
+      ],
+      [
+       222,
+       2.4
+      ],
+      [
+       236,
+       2.6
+      ],
+      [
+       262,
+       17.6
+      ],
+      [
+       268,
+       18
+      ],
+      [
+       271,
+       17.4
+      ],
+      [
+       292,
+       0.9
+      ],
+      [
+       298,
+       0.5
+      ],
+      [
+       330,
+       0.45
+      ],
+      [
+       372,
+       0.45
+      ],
+      [
+       404,
+       0.5
+      ]
+     ]
+    }
+   ]
+  }
+ ],
+ "strollerParking": {
+  "_about": "Stroller parking is outside the attractions; the park moves the areas around. The app draws it beside each ride's entrance; the exact spot is estimated.",
+  "kinds": [
+   "ride"
+  ]
+ },
+ "rideWalk": {
+  "_about": "Walking inside a ride for the day's walked total: the line, the walk to the ride vehicle and the exit, never the ride itself. Queue paths are not surveyed, so it is an estimate: k x the square root of the ride building's floor area (OSM outline), between min and max metres; outdoor = a ride with no building of its own.",
+  "k": 2.5,
+  "min": 60,
+  "max": 500,
+  "outdoor": 150
+ },
+ "mobileOrder": {
+  "app": "Disneyland app",
+  "prepare": "I'm Here, Prepare My Order",
+  "leadMin": 30,
+  "_note": "Order in the Disneyland app, pick an arrival window, then tap I'm Here, Prepare My Order at the restaurant (disneyland.disney.go.com mobile order pages, checked 2026-12-30). leadMin is our estimate."
+ },
+ "lunchWindow": [
+  "11:00 AM",
+  "2:00 PM"
+ ],
+ "mealSlots": [
+  {
+   "id": "lunch",
+   "label": "Lunch",
+   "window": [
+    "11:00 AM",
+    "2:00 PM"
+   ],
+   "hint": "11 AM to 2 PM, placed where it fits best"
+  },
+  {
+   "id": "early",
+   "label": "Early lunch",
+   "window": [
+    "10:30 AM",
+    "11:30 AM"
+   ],
+   "hint": "10:30 to 11:30 AM, ahead of the lunch rush"
+  },
+  {
+   "id": "late",
+   "label": "Late lunch",
+   "window": [
+    "1:30 PM",
+    "3:00 PM"
+   ],
+   "hint": "1:30 to 3 PM, after the lunch rush"
+  },
+  {
+   "id": "dinner",
+   "label": "Dinner",
+   "window": [
+    "4:30 PM",
+    "7:00 PM"
+   ],
+   "hint": "4:30 to 7 PM"
+  }
+ ],
+ "typicalDownMin": 30,
+ "weather": {
+  "provider": "nws",
+  "name": "US National Weather Service",
+  "short": "NWS forecast",
+  "note": "Hourly forecast for the park area. Thunderstorm and rain chances feed the planner's storm risk; this is an estimate, not the park's own call."
+ },
+ "holidays": "us",
+ "crowdCurve": [
+  [
+   510,
+   0.45
+  ],
+  [
+   540,
+   0.6
+  ],
+  [
+   570,
+   0.8
+  ],
+  [
+   630,
+   0.98
+  ],
+  [
+   720,
+   1.08
+  ],
+  [
+   780,
+   1.1
+  ],
+  [
+   840,
+   1.1
+  ],
+  [
+   900,
+   1.06
+  ],
+  [
+   960,
+   1.02
+  ],
+  [
+   1020,
+   0.98
+  ],
+  [
+   1080,
+   0.92
+  ],
+  [
+   1140,
+   0.85
+  ],
+  [
+   1200,
+   0.72
+  ],
+  [
+   1260,
+   0.55
+  ],
+  [
+   1320,
+   0.42
+  ]
+ ],
+ "lands": [
+  {
+   "id": "main",
+   "name": "Main Street, U.S.A.",
+   "hub": true
+  },
+  {
+   "id": "adventure",
+   "name": "Adventureland"
+  },
+  {
+   "id": "neworleans",
+   "name": "New Orleans Square"
+  },
+  {
+   "id": "bayou",
+   "name": "Bayou Country"
+  },
+  {
+   "id": "frontier",
+   "name": "Frontierland"
+  },
+  {
+   "id": "galaxy",
+   "name": "Star Wars: Galaxy's Edge"
+  },
+  {
+   "id": "fantasy",
+   "name": "Fantasyland"
+  },
+  {
+   "id": "toontown",
+   "name": "Mickey's Toontown"
+  },
+  {
+   "id": "tomorrow",
+   "name": "Tomorrowland"
+  }
+ ],
+ "lineSkip": {
+  "id": "lightning",
+  "name": "Lightning Lane",
+  "plan": "Lightning Lane plan",
+  "uses": "oncePerRide",
+  "badge": "Lightning Lane",
+  "noneBadge": "Standby",
+  "_about": "Paid line-skip passes. kind booked = you pick arrival windows; anytime = one entry to each covered attraction at any time. ahead = how many windows can be held at once. bookNote = said instead of a booking date, because return times here can only be picked inside the park.",
+  "windowMin": 60,
+  "lineMin": 10,
+  "bookAt": "7:00 AM",
+  "bookDays": 7,
+  "app": "Disneyland app",
+  "bookNote": "You pick return times in the Disneyland app once you are inside the park. Only the Premier Pass is sold ahead, up to 7 days before, from 7:00 AM.",
+  "rules": "One entry per attraction. You can book the next ride after you use one, or two hours after you booked it. Guests of the three Disney hotels get one free entry per stay on a Multi Pass ride.",
+  "products": [
+   {
+    "id": "multi",
+    "name": "Multi Pass",
+    "kind": "booked",
+    "ahead": 1,
+    "scheduleName": "Lightning Lane Multi Pass",
+    "rides": [
+     "autopia",
+     "bigthunder",
+     "buzz",
+     "mansion",
+     "indy",
+     "smallworld",
+     "matterhorn",
+     "runaway",
+     "smugglers",
+     "rogerrabbit",
+     "space",
+     "startours",
+     "tiana"
+    ],
+    "hint": "One return time at a time for 13 rides, picked inside the park"
+   },
+   {
+    "id": "single",
+    "name": "Single Pass",
+    "kind": "booked",
+    "ahead": 1,
+    "scheduleName": "Lightning Lane for Star Wars: Rise of the Resistance",
+    "rides": [
+     "rise"
+    ],
+    "hint": "One return time for Rise of the Resistance"
+   },
+   {
+    "id": "premier",
+    "name": "Premier Pass",
+    "kind": "anytime",
+    "alone": true,
+    "scheduleName": "Lightning Lane Premier Pass",
+    "rides": [
+     "autopia",
+     "bigthunder",
+     "buzz",
+     "mansion",
+     "indy",
+     "smallworld",
+     "matterhorn",
+     "runaway",
+     "smugglers",
+     "rogerrabbit",
+     "space",
+     "startours",
+     "tiana",
+     "rise"
+    ],
+    "hint": "Walk up once to each, no return times. Sells out"
+   }
+  ],
+  "source": [
+   "https://disneyland.disney.go.com/lightning-lane-passes/",
+   "https://www.disneytouristblog.com (Disneyland Lightning Lane guide, December 2026)",
+   "Rides and pass names per date: ThemeParks.wiki live feed and schedule, 2026-12-30"
+  ],
+  "checked": "2026-12-30"
+ },
+ "singleRider": {
+  "name": "Single rider",
+  "factor": 0.33,
+  "factorNote": "When the park posts no single rider wait, the plan assumes about a third of the standby wait (a rough rule from Disney Tourist Blog; it varies widely and sometimes saves little).",
+  "split": "Your group rides separately: single riders fill empty seats and are not seated together.",
+  "closes": "The park closes single rider lines when they get too long or when standby is short.",
+  "sources": [
+   "ThemeParks.wiki live feed, single rider queues at Smugglers Run and Tiana's Bayou Adventure (2026-12-30)",
+   "Disneyland guides at disneytouristblog.com and mousehacking.com (2026): Indiana Jones Adventure, Matterhorn, Smugglers Run; often closed"
+  ],
+  "checked": "2026-12-30"
+ },
+ "riderHeights": [
+  {
+   "in": null,
+   "label": "Everyone 46 in+"
+  },
+  {
+   "in": 42,
+   "label": "42 to 45 in"
+  },
+  {
+   "in": 40,
+   "label": "40 or 41 in"
+  },
+  {
+   "in": 38,
+   "label": "38 or 39 in"
+  },
+  {
+   "in": 35,
+   "label": "35 to 37 in"
+  },
+  {
+   "in": 32,
+   "label": "32 to 34 in"
+  },
+  {
+   "in": 0,
+   "label": "Under 32 in"
+  }
+ ],
+ "needs": [
+  {
+   "id": "chair",
+   "label": "Stay in wheelchair",
+   "avoid": [
+    "transfer"
+   ]
+  },
+  {
+   "id": "calm",
+   "label": "No drops or spins",
+   "avoid": [
+    "drop",
+    "spin",
+    "inversion",
+    "backward"
+   ]
+  },
+  {
+   "id": "dry",
+   "label": "Stay dry",
+   "avoid": [
+    "wet"
+   ]
+  },
+  {
+   "id": "quiet",
+   "label": "No loud effects",
+   "avoid": [
+    "loud"
+   ]
+  }
+ ],
+ "needsSource": {
+  "name": "Disneyland Resort's guide for guests with mobility disabilities (January 2026)",
+  "url": "https://disneyland.disney.go.com/guest-services/mobility-disabilities/",
+  "checked": "2026-12-30"
+ },
+ "presets": [
+  {
+   "id": "all",
+   "label": "Everything",
+   "rule": {}
+  },
+  {
+   "id": "top",
+   "label": "Top picks",
+   "rule": {
+    "picks": true
+   }
+  },
+  {
+   "id": "thrills",
+   "label": "Big thrills",
+   "rule": {
+    "intensity": [
+     "thrill",
+     "moderate"
+    ],
+    "shows": false
+   }
+  },
+  {
+   "id": "little",
+   "label": "Little ones",
+   "rule": {
+    "ids": [
+     "peterpan",
+     "smallworld",
+     "carrousel",
+     "pooh",
+     "dumbo",
+     "alice",
+     "caseyjr",
+     "storybook",
+     "buzz",
+     "nemo",
+     "jungle",
+     "mickey",
+     "railroad",
+     "lunch"
+    ]
+   }
+  },
+  {
+   "id": "none",
+   "label": "Clear",
+   "rule": {
+    "none": true
+   }
+  }
+ ],
+ "arrival": {
+  "default": "drive",
+  "beforeOpenMin": 60,
+  "modes": [
+   {
+    "id": "drive",
+    "label": "Drive and park",
+    "hint": "Mickey & Friends or Pixar Pals garage. Both share one security check, then the tram. The garages open about an hour before the park. Save your car spot.",
+    "car": true,
+    "from": [
+     -545,
+     -150
+    ],
+    "title": "Parking to the gate",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
+    "desc": "Take the escalators down from your level, go through security, then ride the tram to the esplanade or walk through Downtown Disney. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
+    "meta": "About {min} min from security with the tram, plus 5 to 10 min from your level · doors open {open}",
+    "walk": 15
+   },
+   {
+    "id": "monorail",
+    "label": "Monorail",
+    "hint": "From the station in Downtown Disney straight into Tomorrowland. You need a park ticket to board, and it doesn't run in every early hour.",
+    "xy": [
+     202,
+     -14.5
+    ],
+    "cue": "The raised station above the submarine lagoon.",
+    "title": "Monorail into the park",
+    "short": "Turnstiles",
+    "desc": "The monorail ends inside the park. Your ticket is checked at the Downtown Disney station. The park opens at {open}.",
+    "meta": "You start at the station in Tomorrowland, inside the park",
+    "walk": 0
+   },
+   {
+    "id": "hotel",
+    "label": "Disney hotels",
+    "hint": "Disneyland Hotel, Pixar Place and the Grand Californian: ~5 to 15 min on foot through Downtown Disney.",
+    "from": [
+     -566,
+     352
+    ],
+    "title": "Hotel walk to the gate",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
+    "desc": "Go through the security check at Downtown Disney, then walk along the shops to the esplanade. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
+    "meta": "Walk ~{min} min, about {m} from the west end of Downtown Disney · doors open {open}",
+    "walk": 10
+   },
+   {
+    "id": "harbor",
+    "label": "Walk from Harbor Boulevard",
+    "hint": "Most nearby hotels are along Harbor Boulevard: ~5 to 15 min on foot.",
+    "from": [
+     106,
+     352
+    ],
+    "title": "Harbor Boulevard to the gate",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
+    "desc": "Go through the security check on the east side, then straight on to the esplanade. Work on a new entrance has moved this check a little. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
+    "meta": "Walk ~{min} min, about {m} from the east end of the esplanade · doors open {open}",
+    "walk": 3
+   },
+   {
+    "id": "shuttle",
+    "label": "Shuttle or Toy Story lot",
+    "hint": "The free Toy Story lot shuttle and the hotel buses stop on the east side, by Harbor Boulevard.",
+    "from": [
+     106,
+     352
+    ],
+    "title": "Shuttle stop to the gate",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
+    "desc": "From the shuttle stop go through security, then on to the esplanade. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
+    "meta": "Walk ~{min} min, about {m} from the east end of the esplanade · doors open {open}",
+    "walk": 3
+   },
+   {
+    "id": "rideshare",
+    "label": "Rideshare or drop-off",
+    "hint": "Cars stop on Harbor Boulevard on the east side. Another drop-off is at Downtown Disney.",
+    "from": [
+     106,
+     352
+    ],
+    "title": "Drop-off to the gate",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
+    "desc": "From Harbor Boulevard go through security, then on to the esplanade. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
+    "meta": "Walk ~{min} min, about {m} from the east end of the esplanade · doors open {open}",
+    "walk": 3
+   }
+  ],
+  "_source": "disneyland.disney.go.com parking and transportation pages, disneytouristblog.com and micechat.com (east entrance work, 2026), checked 2026-12-30. Walks, stops and the tram line are OpenStreetMap, which still shows the east side as it was before that work."
+ },
+ "crowdModel": {
+  "_about": "Crowd estimate weights for any date (1-10, 5 = this pack's typical waits). Day-of-week and month weights follow queue-times.com's averages for this park (read 2026-12-30), softened. School breaks: Los Angeles Unified 2026-27 calendar. All values are estimates; re-check yearly.",
+  "base": 5,
+  "dow": [
+   -0.8,
+   0.6,
+   0.3,
+   -0.1,
+   0.1,
+   -0.5,
+   0.5
+  ],
+  "month": [
+   -0.3,
+   0.1,
+   0.6,
+   0.7,
+   0.6,
+   -0.1,
+   -0.2,
+   -1.0,
+   -1.2,
+   0.4,
+   -0.2,
+   0.1
+  ],
+  "holidays": {
+   "thanksgivingWeek": 1.5,
+   "easterWeek": 1.5,
+   "longWeekend": 1.0,
+   "holiday": 0.3
+  },
+  "periods": [
+   {
+    "name": "Christmas and New Year holidays",
+    "from": "12-19",
+    "to": "01-03",
+    "add": 2.5
+   },
+   {
+    "name": "spring break season",
+    "from": "03-06",
+    "to": "04-11",
+    "add": 1.0
+   }
+  ],
+  "schoolBreaks": [
+   {
+    "name": "Southern California school break",
+    "add": 0.5,
+    "ranges": [
+     [
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     [
+      "2026-12-21",
+      "2027-01-08"
+     ],
+     [
+      "2027-01-18",
+      "2027-01-18"
+     ],
+     [
+      "2027-02-15",
+      "2027-02-15"
+     ],
+     [
+      "2027-03-22",
+      "2027-03-26"
+     ],
+     [
+      "2027-03-31",
+      "2027-03-31"
+     ]
+    ]
+   }
+  ],
+  "hours": {
+   "typicalMin": 600,
+   "perHour": 0.4,
+   "max": 1.2
+  },
+  "weather": {
+   "rainPop": 60,
+   "rainAdd": -0.7,
+   "thunderAdd": -0.5
+  }
+ },
+ "seasons": [
+  {
+   "id": "holidays-2026",
+   "name": "Holidays at Disneyland",
+   "from": "2026-11-13",
+   "to": "2027-01-06",
+   "style": "winter",
+   "lands": [
+    "main",
+    "neworleans",
+    "fantasy",
+    "toontown"
+   ],
+   "note": "Garlands and a tall tree on Main Street, lights on the castle, New Orleans Square and the small world front.",
+   "source": "Holidays at the Disneyland Resort, November 13, 2026 to January 6, 2027 (disneyparksblog.com and mickeyvisit.com, checked 2026-12-30)",
+   "checked": "2026-12-30"
+  }
+ ],
+ "lotGo": {
+  "Mickey & Friends": [
+   -575,
+   -206
+  ],
+  "Pixar Pals": [
+   -566,
+   -150
+  ]
+ }
+}

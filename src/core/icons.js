@@ -35,6 +35,10 @@ const P = {
   carpet: '<path d="M6 25q9-8 18 0t18 0l-4 9q-7 6-15 0t-15 0z"/><path d="M6 25l-3 3M42 25l3-3M10 34l-3 3M38 34l3 3"/><circle cx="24" cy="12" r="4"/><path d="M18 24a6 6 0 0 1 12 1"/><path d="M6 43h9M31 43h9"/>',
   // a tree house: crown, trunk, a hut on a platform and a ladder
   treehouse: '<path d="M14 20a8 8 0 0 1 3-13a9 9 0 0 1 15 1a7 7 0 0 1 3 12"/><path d="M16 28v-8l8-6 8 6v8M12 28h24"/><path d="M21 28l-2 15M27 28l2 15M14 43h20"/><path d="M36 28v15M41 28v15M36 33h5M36 38h5M24 28v-5"/>',
+  // a storybook castle: two towers, a taller one between them, a gate
+  castle: '<path d="M6 42V22h9v20M33 42V22h9v20M15 28h18"/><path d="M6 22l4.500-9 4.500 9M33 22l4.500-9 4.500 9"/><path d="M19 28V15h10v13M19 15l5-11 5 11"/><path d="M20 42v-5a4 4 0 0 1 8 0v5M4 42h40"/>',
+  // two joined notes
+  music: '<circle cx="13.500" cy="36" r="5.500"/><circle cx="34.500" cy="31" r="5.500"/><path d="M19 36V11l21-5v26M19 18l21-5"/>',
   // a sailing ship over the clouds
   sail: '<path d="M9 27h30l-5 8H15z"/><path d="M24 27V6M24 8l11 13H24M22 12l-9 10h9"/><path d="M5 41a4 4 0 0 1 7-2a5 5 0 0 1 9 0M27 41a5 5 0 0 1 9 0a4 4 0 0 1 7 1"/>',
   // two bursts of fireworks

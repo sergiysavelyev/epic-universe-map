@@ -1,0 +1,1345 @@
+{
+ "_about": "Attractions the day planner can include. Names, hours and show times: ThemeParks.wiki live feed of 2026-12-30. minHeightIn: disneyland.disney.go.com height requirements. rideMin: published ride lengths, rounded; typicalWait: all-time average posted waits from queue-times.com (read 2026-12-30), else our estimate; both are used when there is no live data. times = show times of that day's feed, used until the live feed has the day's times. closedDates = announced closures and seasons (disneylandnews, micechat.com, allears.net, mickeyvisit.com, December 2026); dates can move. pick false = not ticked to begin with. Which passes cover an attraction is in park.json lineSkip. flags: transfer = leave the wheelchair (Disneyland Resort mobility guide, January 2026), drop, spin, backward, wet, loud. Checked 2026-12-30.",
+ "checked": "2026-12-30",
+ "attractions": [
+  {
+   "id": "peterpan",
+   "name": "Peter Pan's Flight",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "sail",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 2,
+   "typicalWait": 33,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ]
+  },
+  {
+   "id": "matterhorn",
+   "name": "Matterhorn Bobsleds",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "mountain",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 40,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "singleRider": true,
+   "building": "Matterhorn Bobsleds",
+   "closedDates": [
+    {
+     "from": "2027-02-08",
+     "note": "Closed for work from February 8, no end date yet"
+    }
+   ]
+  },
+  {
+   "id": "alice",
+   "name": "Alice in Wonderland",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tour",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 4,
+   "typicalWait": 25,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ]
+  },
+  {
+   "id": "smallworld",
+   "name": "it's a small world",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "boat",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 14,
+   "typicalWait": 24,
+   "flags": [],
+   "liveName": [
+    "\"it's a small world\"",
+    "\"it's a small world\" Holiday"
+   ],
+   "closedDates": [
+    {
+     "from": "2027-01-25",
+     "to": "2027-02-04",
+     "note": "Closed while the holiday decorations come down"
+    }
+   ]
+  },
+  {
+   "id": "toad",
+   "name": "Mr. Toad's Wild Ride",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "kart",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 2,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "pick": false
+  },
+  {
+   "id": "snowwhite",
+   "name": "Snow White's Enchanted Wish",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "minecart",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 2,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "to": "2027-01-07",
+     "note": "Closed for a few days of work"
+    }
+   ],
+   "pick": false
+  },
+  {
+   "id": "pinocchio",
+   "name": "Pinocchio's Daring Journey",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tour",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 3,
+   "typicalWait": 12,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "to": "2027-01-07",
+     "note": "Closed for a few days of work"
+    }
+   ],
+   "pick": false
+  },
+  {
+   "id": "dumbo",
+   "name": "Dumbo the Flying Elephant",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "skyarm",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "pick": false
+  },
+  {
+   "id": "carrousel",
+   "name": "King Arthur Carrousel",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "carousel",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 8,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "building": "King Arthur Carrousel",
+   "pick": false
+  },
+  {
+   "id": "teacups",
+   "name": "Mad Tea Party",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "teacup",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "pick": false
+  },
+  {
+   "id": "storybook",
+   "name": "Storybook Land Canal Boats",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "boat",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 7,
+   "typicalWait": 17,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "pick": false
+  },
+  {
+   "id": "caseyjr",
+   "name": "Casey Jr. Circus Train",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "engine",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 4,
+   "typicalWait": 13,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "pick": false
+  },
+  {
+   "id": "castlewalk",
+   "name": "Sleeping Beauty Castle Walkthrough",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "castle",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 8,
+   "typicalWait": 5,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "noun": "trail",
+   "building": "Sleeping Beauty Castle",
+   "pick": false
+  },
+  {
+   "id": "royalhall",
+   "name": "Meet Disney Princesses at Royal Hall",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 32,
+   "lineSkip": false,
+   "flags": [],
+   "hours": {
+    "from": "10:00 AM"
+   },
+   "building": "Royal Hall",
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "pixiehollow",
+   "name": "Meet Tinker Bell at Pixie Hollow",
+   "land": "fantasy",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "liveName": [
+    "Pixie Hollow",
+    "Meet Tinker Bell and Her Friends at Pixie Hollow"
+   ],
+   "note": "Closed on Tuesdays and Thursdays this winter",
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "runaway",
+   "name": "Mickey & Minnie's Runaway Railway",
+   "land": "toontown",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "train",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 34,
+   "flags": [
+    "transfer",
+    "loud"
+   ],
+   "building": "Mickey & Minnie's Runaway Railway",
+   "hours": {
+    "until": "8:00 PM"
+   }
+  },
+  {
+   "id": "rogerrabbit",
+   "name": "Roger Rabbit's Car Toon Spin",
+   "land": "toontown",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "kart",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 4,
+   "typicalWait": 33,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "building": "Roger Rabbit's Car Toon Spin",
+   "hours": {
+    "until": "8:00 PM"
+   },
+   "pick": false
+  },
+  {
+   "id": "gadget",
+   "name": "Chip 'n' Dale's GADGETcoaster",
+   "land": "toontown",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "ride",
+   "minHeightIn": 35,
+   "outdoor": true,
+   "rideMin": 1,
+   "typicalWait": 21,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "hours": {
+    "until": "8:00 PM"
+   },
+   "pick": false
+  },
+  {
+   "id": "mickey",
+   "name": "Mickey's House and Meet Mickey",
+   "land": "toontown",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 8,
+   "typicalWait": 27,
+   "lineSkip": false,
+   "flags": [],
+   "hours": {
+    "until": "8:00 PM"
+   },
+   "liveName": "Mickey's House and Meet Mickey Mouse",
+   "building": "Mickey's House",
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "minnie",
+   "name": "Minnie's House",
+   "land": "toontown",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 8,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [],
+   "hours": {
+    "from": "9:00 AM",
+    "until": "7:00 PM"
+   },
+   "building": "Minnie's House",
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "goofyyard",
+   "name": "Goofy's How-to-Play Yard",
+   "land": "toontown",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 15,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [],
+   "hours": {
+    "until": "8:00 PM"
+   },
+   "noun": "play",
+   "pick": false
+  },
+  {
+   "id": "duckpond",
+   "name": "Donald's Duck Pond",
+   "land": "toontown",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "fountain",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 15,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "wet"
+   ],
+   "hours": {
+    "until": "8:00 PM"
+   },
+   "noun": "play",
+   "pick": false
+  },
+  {
+   "id": "space",
+   "name": "Space Mountain",
+   "land": "tomorrow",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "rocket",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 3,
+   "typicalWait": 46,
+   "flags": [
+    "transfer",
+    "loud",
+    "drop"
+   ],
+   "building": "Space Mountain"
+  },
+  {
+   "id": "startours",
+   "name": "Star Tours - The Adventures Continue",
+   "land": "tomorrow",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "cockpit",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 7,
+   "typicalWait": 24,
+   "flags": [
+    "transfer",
+    "loud",
+    "drop"
+   ],
+   "building": "Star Tours - The Adventures Continue"
+  },
+  {
+   "id": "buzz",
+   "name": "Buzz Lightyear Astro Blasters",
+   "land": "tomorrow",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "shooter",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 4,
+   "typicalWait": 18,
+   "flags": [
+    "spin"
+   ],
+   "building": "Buzz Lightyear Astro Blasters"
+  },
+  {
+   "id": "nemo",
+   "name": "Finding Nemo Submarine Voyage",
+   "land": "tomorrow",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "boat",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 14,
+   "typicalWait": 21,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Steep steps down into the boat. A viewing room shows the same trip without them"
+  },
+  {
+   "id": "autopia",
+   "name": "Autopia",
+   "land": "tomorrow",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "kart",
+   "minHeightIn": 32,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 19,
+   "flags": [
+    "transfer",
+    "loud"
+   ],
+   "note": "32 in to ride, 54 in to drive alone",
+   "pick": false
+  },
+  {
+   "id": "astro",
+   "name": "Astro Orbitor",
+   "land": "tomorrow",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "skyarm",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 18,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "pick": false
+  },
+  {
+   "id": "monorail",
+   "name": "Disneyland Monorail",
+   "land": "tomorrow",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "monorail",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 12,
+   "typicalWait": 7,
+   "lineSkip": false,
+   "flags": [],
+   "note": "To Downtown Disney and back. Bring your ticket",
+   "pick": false
+  },
+  {
+   "id": "railroad",
+   "name": "Disneyland Railroad",
+   "land": "main",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "engine",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 20,
+   "typicalWait": 13,
+   "lineSkip": false,
+   "flags": [],
+   "liveName": [
+    "Disneyland Railroad",
+    "Disneyland Railroad Main Street, U.S.A. Station"
+   ],
+   "building": "Main Street Train Station",
+   "note": "Four stations, about 20 minutes all the way round",
+   "closedDates": [
+    {
+     "from": "2027-01-18",
+     "note": "Closed for work from January 18, no end date yet"
+    }
+   ],
+   "pick": false
+  },
+  {
+   "id": "vehicles",
+   "name": "Main Street Vehicles",
+   "land": "main",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tour",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 4,
+   "typicalWait": 5,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "hours": {
+    "until": "3:00 PM"
+   },
+   "pick": false
+  },
+  {
+   "id": "lincoln",
+   "name": "Walt Disney - A Magical Life",
+   "land": "main",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "show",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 17,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "show",
+   "liveName": [
+    "Walt Disney - A Magical Life",
+    "Opera House - Walt Disney - A Magical Life",
+    "Great Moments with Mr. Lincoln"
+   ],
+   "note": "Takes turns with Great Moments with Mr. Lincoln in the same theater",
+   "hours": {
+    "until": "8:00 PM"
+   },
+   "building": "Main Street Opera House",
+   "pick": false
+  },
+  {
+   "id": "cinema",
+   "name": "Main Street Cinema",
+   "land": "main",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "film",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 10,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "film",
+   "pick": false
+  },
+  {
+   "id": "indy",
+   "name": "Indiana Jones Adventure",
+   "land": "adventure",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "rover",
+   "minHeightIn": 46,
+   "outdoor": false,
+   "rideMin": 4,
+   "typicalWait": 43,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ],
+   "singleRider": true,
+   "liveName": "Indiana Jones™ Adventure",
+   "building": "Indiana Jones Adventure"
+  },
+  {
+   "id": "jungle",
+   "name": "Jungle Cruise",
+   "land": "adventure",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "boat",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 8,
+   "typicalWait": 19,
+   "lineSkip": false,
+   "flags": [],
+   "building": "Jungle Cruise"
+  },
+  {
+   "id": "treehouse",
+   "name": "Adventureland Treehouse",
+   "land": "adventure",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "treehouse",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 10,
+   "typicalWait": 5,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "noun": "trail",
+   "liveName": "Adventureland Treehouse inspired by Walt Disney’s Swiss Family Robinson",
+   "building": "Adventureland Treehouse",
+   "pick": false
+  },
+  {
+   "id": "tiki",
+   "name": "Walt Disney's Enchanted Tiki Room",
+   "land": "adventure",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "show",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 15,
+   "typicalWait": 8,
+   "lineSkip": false,
+   "flags": [
+    "loud"
+   ],
+   "noun": "show",
+   "building": "Walt Disney's Enchanted Tiki Room",
+   "pick": false
+  },
+  {
+   "id": "pirates",
+   "name": "Pirates of the Caribbean",
+   "land": "neworleans",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "boat",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 14,
+   "typicalWait": 21,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ],
+   "building": "Pirates of the Caribbean"
+  },
+  {
+   "id": "mansion",
+   "name": "Haunted Mansion",
+   "land": "neworleans",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "manor",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 8,
+   "typicalWait": 33,
+   "flags": [
+    "transfer",
+    "backward"
+   ],
+   "liveName": [
+    "Haunted Mansion",
+    "Haunted Mansion Holiday"
+   ],
+   "building": "The Haunted Mansion",
+   "closedDates": [
+    {
+     "from": "2027-01-11",
+     "to": "2027-01-21",
+     "note": "Closed while the holiday version comes down"
+    }
+   ]
+  },
+  {
+   "id": "tiana",
+   "name": "Tiana's Bayou Adventure",
+   "land": "bayou",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "waterboat",
+   "minHeightIn": 40,
+   "outdoor": true,
+   "rideMin": 10,
+   "typicalWait": 35,
+   "flags": [
+    "transfer",
+    "drop",
+    "wet"
+   ],
+   "singleRider": true,
+   "note": "You get wet",
+   "building": "Tiana's Bayou Adventure"
+  },
+  {
+   "id": "pooh",
+   "name": "The Many Adventures of Winnie the Pooh",
+   "land": "bayou",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tour",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 4,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [],
+   "building": "The Many Adventures of Winnie the Pooh",
+   "pick": false
+  },
+  {
+   "id": "canoes",
+   "name": "Davy Crockett's Explorer Canoes",
+   "land": "bayou",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "canoe",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 10,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "note": "You paddle. Runs only on some days, until dusk",
+   "hours": {
+    "until": "sunset"
+   },
+   "pick": false
+  },
+  {
+   "id": "bigthunder",
+   "name": "Big Thunder Mountain Railroad",
+   "land": "frontier",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "minecart",
+   "minHeightIn": 40,
+   "outdoor": true,
+   "rideMin": 4,
+   "typicalWait": 32,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ],
+   "building": "Big Thunder Mountain Railroad"
+  },
+  {
+   "id": "marktwain",
+   "name": "Mark Twain Riverboat",
+   "land": "frontier",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "boat",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 14,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [],
+   "hours": {
+    "from": "9:00 AM",
+    "until": "5:40 PM"
+   },
+   "closedDates": [
+    {
+     "from": "2027-01-11",
+     "to": "2027-01-14",
+     "note": "Closed for a few days of work"
+    }
+   ],
+   "pick": false
+  },
+  {
+   "id": "columbia",
+   "name": "Sailing Ship Columbia",
+   "land": "frontier",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "sail",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 14,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Sails only on busy days",
+   "hours": {
+    "from": "11:00 AM",
+    "until": "5:00 PM"
+   },
+   "closedDates": [
+    {
+     "from": "2027-01-18",
+     "to": "2027-01-21",
+     "note": "Closed for a few days of work"
+    }
+   ],
+   "pick": false
+  },
+  {
+   "id": "tomsawyer",
+   "name": "Pirate's Lair on Tom Sawyer Island",
+   "land": "frontier",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "boat",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 30,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "noun": "trail",
+   "note": "By raft, until dusk",
+   "hours": {
+    "from": "10:00 AM",
+    "until": "sunset"
+   },
+   "pick": false
+  },
+  {
+   "id": "shootin",
+   "name": "Frontierland Shootin' Exposition",
+   "land": "frontier",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "shooter",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 3,
+   "lineSkip": false,
+   "flags": [
+    "loud"
+   ],
+   "noun": "play",
+   "pick": false
+  },
+  {
+   "id": "rise",
+   "name": "Star Wars: Rise of the Resistance",
+   "land": "galaxy",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "droptower",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 18,
+   "typicalWait": 64,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud",
+    "backward"
+   ],
+   "building": "Star Wars: Rise of the Resistance"
+  },
+  {
+   "id": "smugglers",
+   "name": "Millennium Falcon: Smugglers Run",
+   "land": "galaxy",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "cockpit",
+   "minHeightIn": 38,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 33,
+   "flags": [
+    "transfer",
+    "loud"
+   ],
+   "singleRider": true,
+   "building": "Millennium Falcon: Smugglers Run"
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch or dinner break",
+   "land": "frontier",
+   "kind": "meal",
+   "icon": "food",
+   "mealMin": 40
+  },
+  {
+   "id": "xmasparade",
+   "name": "A Christmas Fantasy Parade",
+   "land": "main",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "parade",
+   "outdoor": true,
+   "showMin": 25,
+   "line": false,
+   "times": [
+    "3:15 PM",
+    "5:30 PM"
+   ],
+   "note": "Through January 6, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-07",
+     "hide": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "magicparade",
+   "name": "Magic Happens Parade",
+   "land": "main",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "parade",
+   "outdoor": true,
+   "showMin": 25,
+   "line": false,
+   "times": [
+    "3:30 PM"
+   ],
+   "liveName": "\"Magic Happens\" Parade",
+   "note": "Expected from late May 2027",
+   "closedDates": [
+    {
+     "to": "2027-05-24",
+     "note": "Expected back in late May 2027",
+     "hide": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "believe",
+   "name": "Believe... In Holiday Magic Fireworks",
+   "land": "main",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "firework",
+   "outdoor": true,
+   "showMin": 15,
+   "line": false,
+   "times": [
+    "9:30 PM"
+   ],
+   "main": true,
+   "flags": [
+    "loud"
+   ],
+   "liveName": "\"Believe...In Holiday Magic\" Fireworks Spectacular",
+   "note": "From the hub or Main Street, facing the castle. Good spots fill about an hour ahead on busy nights",
+   "closedDates": [
+    {
+     "from": "2027-01-07",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "remember",
+   "name": "Remember... Dreams Come True Fireworks",
+   "land": "main",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "firework",
+   "outdoor": true,
+   "showMin": 15,
+   "line": false,
+   "times": [
+    "9:30 PM"
+   ],
+   "main": true,
+   "flags": [
+    "loud"
+   ],
+   "liveName": [
+    "Remember... Dreams Come True",
+    "\"Remember... Dreams Come True\" Fireworks Spectacular"
+   ],
+   "note": "On select evenings from February 19, 2027. Good spots fill about an hour ahead on busy nights",
+   "closedDates": [
+    {
+     "to": "2027-02-18",
+     "note": "Starts February 19, 2027",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "winterlight",
+   "name": "Wintertime Enchantment at the Castle",
+   "land": "main",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "castle",
+   "outdoor": true,
+   "showMin": 8,
+   "line": false,
+   "times": [
+    "7:30 PM",
+    "8:30 PM"
+   ],
+   "pick": false,
+   "liveName": "Wintertime Enchantment at Sleeping Beauty's Winter Castle",
+   "note": "Lights on the castle, through January 6, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-07",
+     "hide": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "fantasmic",
+   "name": "Fantasmic!",
+   "land": "neworleans",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "fountain",
+   "outdoor": true,
+   "showMin": 27,
+   "line": false,
+   "times": [
+    "9:00 PM"
+   ],
+   "main": true,
+   "flags": [
+    "loud"
+   ],
+   "timesOn": [
+    {
+     "to": "2027-01-06",
+     "times": [
+      "9:00 PM",
+      "10:30 PM"
+     ]
+    }
+   ],
+   "note": "On the river, select nights. Good spots fill about an hour ahead on busy nights"
+  },
+  {
+   "id": "tapestry",
+   "name": "Tapestry of Happiness",
+   "land": "fantasy",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "film",
+   "outdoor": true,
+   "showMin": 10,
+   "line": false,
+   "times": [
+    "9:00 PM",
+    "10:30 PM"
+   ],
+   "pick": false,
+   "timesOn": [
+    {
+     "to": "2027-01-06",
+     "times": [
+      "6:45 PM",
+      "9:00 PM",
+      "10:30 PM",
+      "11:30 PM"
+     ]
+    }
+   ],
+   "note": "Pictures on the small world front, select nights",
+   "flags": []
+  },
+  {
+   "id": "bluey",
+   "name": "Bluey's Best Day Ever!",
+   "land": "fantasy",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "show",
+   "outdoor": true,
+   "showMin": 25,
+   "line": false,
+   "times": [
+    "11:00 AM",
+    "12:20 PM",
+    "1:40 PM",
+    "3:40 PM",
+    "4:35 PM"
+   ],
+   "pick": false,
+   "liveName": "Bluey's Best Day Ever!",
+   "note": "Games and songs in the big tent",
+   "flags": []
+  },
+  {
+   "id": "shadows",
+   "name": "Shadows of Memory: A Skywalker Saga",
+   "land": "galaxy",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "film",
+   "outdoor": true,
+   "showMin": 8,
+   "line": false,
+   "times": [
+    "8:25 PM",
+    "10:15 PM"
+   ],
+   "pick": false,
+   "flags": [
+    "loud"
+   ],
+   "note": "Pictures on the rock spires, select nights"
+  },
+  {
+   "id": "risingmoons",
+   "name": "Fire of the Rising Moons",
+   "land": "galaxy",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "firework",
+   "outdoor": true,
+   "showMin": 12,
+   "line": false,
+   "times": [
+    "9:30 PM"
+   ],
+   "pick": false,
+   "flags": [
+    "loud"
+   ],
+   "note": "The fireworks seen from this land, on fireworks nights",
+   "closedDates": [
+    {
+     "from": "2027-01-07",
+     "to": "2027-02-18",
+     "note": "No fireworks nights announced",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "band",
+   "name": "Disneyland Band",
+   "land": "main",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "music",
+   "outdoor": true,
+   "showMin": 20,
+   "line": false,
+   "times": [
+    "10:30 AM",
+    "11:20 AM",
+    "12:20 PM",
+    "3:10 PM",
+    "4:15 PM"
+   ],
+   "pick": false,
+   "liveName": "Disneyland Band at Main Street, U.S.A.",
+   "flags": []
+  },
+  {
+   "id": "dapper",
+   "name": "The Dapper Dans",
+   "land": "main",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "music",
+   "outdoor": true,
+   "showMin": 20,
+   "line": false,
+   "times": [
+    "11:00 AM",
+    "12:30 PM",
+    "2:00 PM",
+    "3:30 PM"
+   ],
+   "pick": false,
+   "note": "A singing quartet on the street. Times are estimates",
+   "flags": []
+  },
+  {
+   "id": "flag",
+   "name": "Flag Retreat Ceremony",
+   "land": "main",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "music",
+   "outdoor": true,
+   "showMin": 20,
+   "line": false,
+   "times": [
+    "4:15 PM"
+   ],
+   "pick": false,
+   "flags": []
+  },
+  {
+   "id": "bootstrappers",
+   "name": "The Bootstrappers",
+   "land": "neworleans",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "music",
+   "outdoor": true,
+   "showMin": 20,
+   "line": false,
+   "times": [
+    "10:30 AM",
+    "12:35 PM",
+    "1:30 PM",
+    "2:30 PM"
+   ],
+   "pick": false,
+   "note": "A pirate band on the riverfront",
+   "flags": []
+  },
+  {
+   "id": "treelight",
+   "name": "Main Street Holiday Tree Lighting",
+   "land": "main",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "show",
+   "outdoor": true,
+   "showMin": 10,
+   "line": false,
+   "times": [
+    "5:00 PM"
+   ],
+   "pick": false,
+   "liveName": "Main Street, U.S.A. Holiday Tree Lighting",
+   "note": "Through January 6, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-07",
+     "hide": true
+    }
+   ],
+   "flags": []
+  }
+ ]
+}

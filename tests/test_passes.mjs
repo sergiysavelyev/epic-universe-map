@@ -56,6 +56,7 @@ test('a suggested return time starts on a quarter hour, not before the park open
 test('booking day: hotel guests count from check-in, others from the visit', () => {
   assert.deepEqual(L.bookFrom(pack, 'hotel', '2027-01-20'), { days: 7, stay: true, at: '7:00 AM', date: null });
   assert.deepEqual(L.bookFrom(pack, 'else', '2027-01-02'), { days: 3, stay: false, at: '7:00 AM', date: '2026-12-30' });
+  const note = 'Inside the park only.'; assert.equal(L.bookFrom({ ...pack, lineSkip: { ...pack.lineSkip, bookNote: note } }, 'else', '2027-01-02').note, note);
 });
 
 test('every park pack: products name real attractions', () => {

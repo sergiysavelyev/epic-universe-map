@@ -85,15 +85,15 @@ async def apart(b):   # Florida and California: apart in the lists, never on one
     A={'date':'2027-01-20','park':ID};B={'date':'2027-01-21','park':OR}
     pg=await page(b,{'width':412,'height':915},'dark',NOW,BASEP,home=True,visits=[A,B],live=False);ev=pg.evaluate
     await pg.click('#hPeek');await pg.clock.run_for(600);t=await ev("[...document.querySelectorAll('#hPage .pfold')].map(f=>f.querySelector('.parea').textContent+' '+f.querySelector('.pgrp').textContent+': '+[...f.querySelectorAll('.pwet,b')].map(x=>x.textContent).join(', '))")
-    check(t==['Florida Disney: Animal Kingdom, EPCOT, Hollywood Studios, Magic Kingdom, Water, Blizzard Beach, Typhoon Lagoon','Florida Universal: Epic Universe, Islands of Adventure, Universal Studios, Water, Volcano Bay','California Universal: Universal Hollywood'],f'a folder per state and company, water parks last {t}');await pg.shot('lists_412');await pg.click('#hBack');await pg.clock.run_for(500)
+    check(t==['Florida Disney: Animal Kingdom, EPCOT, Hollywood Studios, Magic Kingdom, Water, Blizzard Beach, Typhoon Lagoon','Florida Universal: Epic Universe, Islands of Adventure, Universal Studios, Water, Volcano Bay','California Disney: Disneyland','California Universal: Universal Hollywood'],f'a folder per state and company, water parks last {t}');await pg.shot('lists_412');await pg.click('#hBack');await pg.clock.run_for(500)
     async def pick(day):
         await pg.click('#hAddV');await pg.clock.run_for(600)
         if not await pg.query_selector(f'#hPage [data-d="{day}"]'): await pg.click('#hBack');await pg.clock.run_for(500)
         await pg.click(f'#hPage [data-d="{day}"]');await pg.clock.run_for(500);return await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick)"),await pg.inner_text('#hPage')
-    r,t=await pick('2027-01-20');check(r==[ID] and 'so parks in Florida need another day' in t,f'a Hollywood day offers no Florida park {r}');await pg.shot('apart_412')
+    r,t=await pick('2027-01-20');check(r==['disneyland',ID] and 'so parks in Florida need another day' in t,f'a Hollywood day offers no Florida park {r}');await pg.shot('apart_412')
     await pg.click('#hBack');await pg.clock.run_for(400);await pg.click('#hPage [data-d="2027-01-21"]');await pg.clock.run_for(500)
     r=await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick)");t=await pg.inner_text('#hPage');check(len(r)==10 and ID not in r and 'so parks in California need another day' in t,f'a Florida day offers no Hollywood ({len(r)})')
-    await pg.click('#hBack');await pg.clock.run_for(400);await pg.click('#hPage [data-d="2027-01-22"]');await pg.clock.run_for(500);r=await ev("document.querySelectorAll('#hPage [data-pick]').length");check(r==11,f'a free day offers every park ({r})')
+    await pg.click('#hBack');await pg.clock.run_for(400);await pg.click('#hPage [data-d="2027-01-22"]');await pg.clock.run_for(500);r=await ev("document.querySelectorAll('#hPage [data-pick]').length");check(r==12,f'a free day offers every park ({r})')
     # moving a visit onto the other's day is refused
     await pg.goto('about:blank');await pg.goto(BASE+ID+'.html');await pg.wait_for_function('window.__map');await pg.clock.run_for(1200)
     await pg.click('[data-edit]') if await pg.query_selector('[data-edit]') else await pg.click('#hVis .ved');await pg.clock.run_for(600);check(not await pg.query_selector('#hPage [data-hopadd]'),'no park hop is offered')

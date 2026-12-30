@@ -1,0 +1,661 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "7:00 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "rise",
+   "time": "8:05 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Star Wars: Rise of the Resistance",
+   "short": "Rise of the Resistance",
+   "desc": "About 18 minutes with several rooms and a trackless ride. 40 in minimum. Go first, or buy the Single Pass.",
+   "cue": "The low ruins at the far end of the land, past the parked fighter."
+  },
+  {
+   "id": "smugglers",
+   "time": "8:19 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Millennium Falcon: Smugglers Run",
+   "short": "Smugglers Run",
+   "desc": "Six people fly the ship together as pilots, gunners and engineers. 38 in minimum.",
+   "cue": "The round tower beside the big gray ship."
+  },
+  {
+   "id": "runaway",
+   "time": "8:33 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Mickey & Minnie's Runaway Railway",
+   "short": "Runaway Railway",
+   "desc": "A trackless dark ride through a cartoon. Any height. Toontown closes early.",
+   "cue": "The movie theater front at the back of the land."
+  },
+  {
+   "id": "rogerrabbit",
+   "time": "8:47 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Roger Rabbit's Car Toon Spin",
+   "short": "Roger Rabbit",
+   "desc": "A dark ride in cabs you can spin yourself. Any height.",
+   "cue": "The cab company on the right side of the land."
+  },
+  {
+   "id": "gadget",
+   "time": "9:01 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Chip 'n' Dale's GADGETcoaster",
+   "short": "GADGETcoaster",
+   "desc": "A one minute family coaster over a pond. 35 in minimum.",
+   "cue": "The path on the left, past the round lawn."
+  },
+  {
+   "id": "mickey",
+   "time": "9:15 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Mickey's House and Meet Mickey",
+   "short": "Mickey's House",
+   "desc": "Walk through the house and movie barn to meet Mickey.",
+   "cue": "The yellow house on the left side of the round lawn."
+  },
+  {
+   "id": "minnie",
+   "time": "9:29 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Minnie's House",
+   "short": "Minnie's House",
+   "desc": "A small house to walk through, with a wishing well outside.",
+   "cue": "The lilac cottage behind the round lawn."
+  },
+  {
+   "id": "goofyyard",
+   "time": "9:43 AM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Goofy's How-to-Play Yard",
+   "short": "Goofy's yard",
+   "desc": "A play area with a house to walk through.",
+   "cue": "The garden path on the right of the round lawn."
+  },
+  {
+   "id": "duckpond",
+   "time": "9:57 AM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Donald's Duck Pond",
+   "short": "Duck Pond",
+   "desc": "A water play spot for little ones around a boat.",
+   "cue": "The blue boat beside the coaster."
+  },
+  {
+   "id": "smallworld",
+   "time": "10:11 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "it's a small world",
+   "short": "Small World",
+   "desc": "A slow boat ride past singing dolls, 14 minutes. Any height.",
+   "cue": "The white and gold front with the big clock."
+  },
+  {
+   "id": "tapestry",
+   "time": "9:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Tapestry of Happiness",
+   "short": "Tapestry",
+   "desc": "Light and music on the small world front, on select nights.",
+   "cue": "The wide walk in front of the white and gold front."
+  },
+  {
+   "id": "matterhorn",
+   "time": "10:25 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Matterhorn Bobsleds",
+   "short": "Matterhorn",
+   "desc": "Bobsleds race through the mountain. 42 in minimum. Two tracks, one line.",
+   "cue": "The little station at the foot of the mountain, across from the snack chalet."
+  },
+  {
+   "id": "alice",
+   "time": "10:39 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Alice in Wonderland",
+   "short": "Alice",
+   "desc": "A slow ride in caterpillar cars, inside and out over the garden. Any height.",
+   "cue": "The giant leaves next to the ticket booth shaped like a mushroom."
+  },
+  {
+   "id": "teacups",
+   "time": "10:53 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Mad Tea Party",
+   "short": "Teacups",
+   "desc": "Spinning teacups. You choose how fast they turn. Any height.",
+   "cue": "The round floor with paper lanterns."
+  },
+  {
+   "id": "storybook",
+   "time": "11:07 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Storybook Land Canal Boats",
+   "short": "Storybook boats",
+   "desc": "A boat trip past tiny villages. Any height.",
+   "cue": "The little lighthouse at the canal."
+  },
+  {
+   "id": "caseyjr",
+   "time": "11:21 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Casey Jr. Circus Train",
+   "short": "Casey Jr.",
+   "desc": "A small train up and down the hills round the canal. Any height.",
+   "cue": "The little station left of the flying elephants."
+  },
+  {
+   "id": "dumbo",
+   "time": "11:35 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Dumbo the Flying Elephant",
+   "short": "Dumbo",
+   "desc": "Flying elephants; a lever makes yours go up and down. Any height.",
+   "cue": "The round pool behind the carousel."
+  },
+  {
+   "id": "carrousel",
+   "time": "11:49 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "King Arthur Carrousel",
+   "short": "Carrousel",
+   "desc": "A classic carousel with white horses. Any height.",
+   "cue": "The big round tent roof right behind the castle."
+  },
+  {
+   "id": "pinocchio",
+   "time": "12:03 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Pinocchio's Daring Journey",
+   "short": "Pinocchio",
+   "desc": "A short dark ride. Any height.",
+   "cue": "The village front left of the carousel."
+  },
+  {
+   "id": "snowwhite",
+   "time": "12:17 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Snow White's Enchanted Wish",
+   "short": "Snow White",
+   "desc": "A short dark ride. Any height.",
+   "cue": "The stone front on the left, just past the castle."
+  },
+  {
+   "id": "toad",
+   "time": "12:31 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Mr. Toad's Wild Ride",
+   "short": "Mr. Toad",
+   "desc": "A wild drive in an old car. Any height.",
+   "cue": "The brick manor right of the carousel."
+  },
+  {
+   "id": "peterpan",
+   "time": "12:45 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Peter Pan's Flight",
+   "short": "Peter Pan",
+   "desc": "Flying ships glide over a moonlit city. Any height. The line stays long all day.",
+   "cue": "The front with the clock on the right, just past the castle."
+  },
+  {
+   "id": "castlewalk",
+   "time": "12:59 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Sleeping Beauty Castle Walkthrough",
+   "short": "Castle walk",
+   "desc": "Narrow stairs past little story windows, inside the castle.",
+   "cue": "The door in the castle's courtyard side, on the left."
+  },
+  {
+   "id": "pixiehollow",
+   "time": "1:13 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Tinker Bell at Pixie Hollow",
+   "short": "Pixie Hollow",
+   "desc": "Meet Tinker Bell or a friend in a garden. Closed on Tuesdays and Thursdays this winter.",
+   "cue": "The garden path between the castle and Tomorrowland."
+  },
+  {
+   "id": "astro",
+   "time": "1:27 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Astro Orbitor",
+   "short": "Astro Orbitor",
+   "desc": "Little rockets; a lever makes yours go up and down. Any height.",
+   "cue": "The golden planets at the entrance to Tomorrowland."
+  },
+  {
+   "id": "buzz",
+   "time": "1:41 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Buzz Lightyear Astro Blasters",
+   "short": "Astro Blasters",
+   "desc": "Score points with a laser while your car spins. Any height.",
+   "cue": "The curved front on the left of the land's main walk."
+  },
+  {
+   "id": "startours",
+   "time": "1:55 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Star Tours - The Adventures Continue",
+   "short": "Star Tours",
+   "desc": "A 3D flight simulator. 40 in minimum. It moves a lot.",
+   "cue": "The big hangar front on the right, across from Buzz."
+  },
+  {
+   "id": "space",
+   "time": "2:09 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Space Mountain",
+   "short": "Space Mountain",
+   "desc": "A fast coaster in the dark. 40 in minimum. Loose items stay with you.",
+   "cue": "The walkway beside the pizza place, under the white dome."
+  },
+  {
+   "id": "autopia",
+   "time": "2:23 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Autopia",
+   "short": "Autopia",
+   "desc": "Drive a small car along a winding road. 32 in to ride, 54 in to drive alone.",
+   "cue": "The covered stand at the end of the walk, by the train station."
+  },
+  {
+   "id": "nemo",
+   "time": "2:37 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Finding Nemo Submarine Voyage",
+   "short": "Nemo submarines",
+   "desc": "A real submarine through a lagoon and an undersea cave. Any height. Steep steps down.",
+   "cue": "The blue lagoon with the coral, in front of the monorail station."
+  },
+  {
+   "id": "monorail",
+   "time": "2:51 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Disneyland Monorail",
+   "short": "Monorail",
+   "desc": "A ride over the park to Downtown Disney and back. Bring your ticket.",
+   "cue": "The ramp up beside the submarine lagoon."
+  },
+  {
+   "id": "lunch",
+   "time": "3:05 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch or dinner break",
+   "short": "Lunch",
+   "desc": "Any food spot works. The saloon and the Mexican patio in Frontierland have many tables.",
+   "cue": "The saloon near the river."
+  },
+  {
+   "id": "bigthunder",
+   "time": "3:19 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Big Thunder Mountain Railroad",
+   "short": "Big Thunder",
+   "desc": "A runaway mine train through red rock. 40 in minimum.",
+   "cue": "The timber gate below the red rock."
+  },
+  {
+   "id": "shootin",
+   "time": "3:33 PM",
+   "type": "no",
+   "badge": "Game",
+   "title": "Frontierland Shootin' Exposition",
+   "short": "Shooting gallery",
+   "desc": "A small shooting gallery with light beams.",
+   "cue": "On the left just inside the Frontierland gate."
+  },
+  {
+   "id": "marktwain",
+   "time": "3:47 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Mark Twain Riverboat",
+   "short": "Mark Twain",
+   "desc": "A steam riverboat around the island, 14 minutes. Any height.",
+   "cue": "The big landing on the river."
+  },
+  {
+   "id": "columbia",
+   "time": "4:01 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Sailing Ship Columbia",
+   "short": "Columbia",
+   "desc": "A tall sailing ship around the island, on busy days.",
+   "cue": "The same landing as the riverboat."
+  },
+  {
+   "id": "tomsawyer",
+   "time": "4:15 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Pirate's Lair on Tom Sawyer Island",
+   "short": "Tom Sawyer Island",
+   "desc": "Caves, bridges and paths on an island, by raft.",
+   "cue": "The raft landing across from the train station."
+  },
+  {
+   "id": "jungle",
+   "time": "4:29 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Jungle Cruise",
+   "short": "Jungle Cruise",
+   "desc": "A boat trip with a joking skipper. Any height.",
+   "cue": "The two-story boathouse on the left side of the street."
+  },
+  {
+   "id": "tiki",
+   "time": "4:43 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Walt Disney's Enchanted Tiki Room",
+   "short": "Tiki Room",
+   "desc": "Singing birds and flowers in a cool room, 15 minutes.",
+   "cue": "The big thatched roof at the start of the land."
+  },
+  {
+   "id": "indy",
+   "time": "4:57 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Indiana Jones Adventure",
+   "short": "Indiana Jones",
+   "desc": "A jeep ride through a temple. 46 in minimum. The line inside is long and has steps.",
+   "cue": "The jeep and the bamboo gate next to the boathouse."
+  },
+  {
+   "id": "treehouse",
+   "time": "5:11 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Adventureland Treehouse",
+   "short": "Treehouse",
+   "desc": "Stairs and rooms up in a giant tree.",
+   "cue": "The giant tree with the water wheel."
+  },
+  {
+   "id": "pirates",
+   "time": "5:25 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Pirates of the Caribbean",
+   "short": "Pirates",
+   "desc": "A boat ride past pirates with two small drops. Any height. 14 minutes and cool inside.",
+   "cue": "The white mansion front on the river."
+  },
+  {
+   "id": "mansion",
+   "time": "5:39 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Haunted Mansion",
+   "short": "Haunted Mansion",
+   "desc": "A slow ride past 999 happy ghosts. Any height. Dressed for the holidays until January 10.",
+   "cue": "The white house with the green iron balconies."
+  },
+  {
+   "id": "tiana",
+   "time": "5:53 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Tiana's Bayou Adventure",
+   "short": "Tiana's Bayou",
+   "desc": "A log ride with a 50 ft drop at the end. 40 in minimum. You get wet.",
+   "cue": "The water tower and the salt dome past the mansion."
+  },
+  {
+   "id": "canoes",
+   "time": "6:07 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Davy Crockett's Explorer Canoes",
+   "short": "Canoes",
+   "desc": "You paddle a long canoe around the island. Some days only.",
+   "cue": "The dock across from the snack stand."
+  },
+  {
+   "id": "pooh",
+   "time": "6:21 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "The Many Adventures of Winnie the Pooh",
+   "short": "Winnie the Pooh",
+   "desc": "A bouncy ride in beehive cars. Any height. The line is short most of the day.",
+   "cue": "The honey pots at the far end of the land."
+  },
+  {
+   "id": "railroad",
+   "time": "6:35 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Disneyland Railroad",
+   "short": "Railroad",
+   "desc": "A steam train around the park, 20 minutes, with four stations. Good for tired feet.",
+   "cue": "The brick station over the entrance."
+  },
+  {
+   "id": "vehicles",
+   "time": "6:49 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Main Street Vehicles",
+   "short": "Main Street Vehicles",
+   "desc": "An old car, a small bus or a horse streetcar, one way up the street.",
+   "cue": "The stop on the square in front of City Hall."
+  },
+  {
+   "id": "lincoln",
+   "time": "7:03 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Walt Disney - A Magical Life",
+   "short": "Opera House",
+   "desc": "A 17 minute show about Walt Disney or Abraham Lincoln in a cool theater.",
+   "cue": "The white opera house on the right side of the square."
+  },
+  {
+   "id": "cinema",
+   "time": "7:17 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Main Street Cinema",
+   "short": "Cinema",
+   "desc": "Old silent cartoons, come and go.",
+   "cue": "The small lit front in the middle of Main Street, right side."
+  },
+  {
+   "id": "royalhall",
+   "time": "7:31 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Disney Princesses at Royal Hall",
+   "short": "Royal Hall",
+   "desc": "Meet three princesses, one after another.",
+   "cue": "The gabled hall left of the castle."
+  },
+  {
+   "id": "bluey",
+   "time": "11:00 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Bluey's Best Day Ever!",
+   "short": "Bluey",
+   "desc": "A lively show with games, about 25 minutes.",
+   "cue": "The big tent on the way to small world."
+  },
+  {
+   "id": "band",
+   "time": "10:30 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Disneyland Band",
+   "short": "Disneyland Band",
+   "desc": "A marching band on the square and up the street.",
+   "cue": "The square in front of the train station."
+  },
+  {
+   "id": "dapper",
+   "time": "11:00 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Dapper Dans",
+   "short": "Dapper Dans",
+   "desc": "A singing quartet strolls along the street.",
+   "cue": "The middle of Main Street."
+  },
+  {
+   "id": "flag",
+   "time": "4:15 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Flag Retreat Ceremony",
+   "short": "Flag Retreat",
+   "desc": "The flag comes down with music and songs.",
+   "cue": "The flagpole on the square."
+  },
+  {
+   "id": "treelight",
+   "time": "5:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Main Street Holiday Tree Lighting",
+   "short": "Tree lighting",
+   "desc": "A short tree lighting with music, through January 6, 2027.",
+   "cue": "The tall tree on the square."
+  },
+  {
+   "id": "bootstrappers",
+   "time": "10:30 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Bootstrappers",
+   "short": "Bootstrappers",
+   "desc": "A pirate band by the river.",
+   "cue": "The street in front of the balconies."
+  },
+  {
+   "id": "xmasparade",
+   "time": "3:15 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "A Christmas Fantasy Parade",
+   "short": "Parade",
+   "desc": "The holiday parade with floats and dancers, through January 6, 2027.",
+   "cue": "Along Main Street, or by small world for an easier spot."
+  },
+  {
+   "id": "magicparade",
+   "time": "3:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Magic Happens Parade",
+   "short": "Parade",
+   "desc": "A parade with floats and music, expected from late May 2027.",
+   "cue": "Along Main Street, or by small world for an easier spot."
+  },
+  {
+   "id": "winterlight",
+   "time": "7:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Wintertime Enchantment at the Castle",
+   "short": "Castle lights",
+   "desc": "Lights and make-believe snow at the castle, through January 6, 2027.",
+   "cue": "The bridge in front of the castle."
+  },
+  {
+   "id": "shadows",
+   "time": "8:25 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Shadows of Memory: A Skywalker Saga",
+   "short": "Shadows of Memory",
+   "desc": "Pictures and music on the rock spires, on select nights.",
+   "cue": "The open square in front of the big gray ship."
+  },
+  {
+   "id": "risingmoons",
+   "time": "9:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Fire of the Rising Moons",
+   "short": "Rising Moons",
+   "desc": "The fireworks over the rock spires, with their own music.",
+   "cue": "The open square in front of the big gray ship."
+  },
+  {
+   "id": "fantasmic",
+   "time": "9:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Fantasmic!",
+   "short": "Fantasmic!",
+   "desc": "A night show on the river with water screens, boats and fire, 27 minutes.",
+   "cue": "The steps along the river in New Orleans Square."
+  },
+  {
+   "id": "believe",
+   "time": "9:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Believe... In Holiday Magic Fireworks",
+   "short": "Fireworks",
+   "desc": "Holiday fireworks over the castle, about 15 minutes, through January 6, 2027.",
+   "cue": "The round plaza in front of the castle."
+  },
+  {
+   "id": "remember",
+   "time": "9:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Remember... Dreams Come True Fireworks",
+   "short": "Fireworks",
+   "desc": "Fireworks over the castle, on select evenings from February 19, 2027.",
+   "cue": "The round plaza in front of the castle."
+  }
+ ]
+}

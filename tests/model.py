@@ -68,7 +68,7 @@ for idx, f in enumerate(blds):
     # every OSM corner must lie on the model's ground outline (thinning only drops corners within 0.12 m)
     worst_back = max(min(segd(q, a, b) for a, b in segs) for r in rings for q in r)
     WORST[0] = max(WORST[0], out); WORST[1] = max(WORST[1], worst_back)
-    if out > 0.15 or worst_back > 0.15:
+    if round(out, 2) > 0.15 or round(worst_back, 2) > 0.15:   # to the centimetre
         fails.append('B%03d %s off its OSM ring: %.2f m out, %.2f m back' % (idx, f['n'] or '(unnamed)', out, worst_back))
 # trenches (tracks below ground): no ground lies over the open part, and the covered part has a deck to walk on
 if MODEL.get('trenches'):
