@@ -533,6 +533,7 @@ test('every park: its Starbucks is marked, listed with the brand and found by it
   for (const id of parks) {
     const pack = { dining: JSON.parse(readFileSync(new URL(`../parks/${id}/dining.json`, import.meta.url), 'utf8')) };
     const p = pack.dining.places.find(x => x.brand === 'Starbucks');
+    if (id === 'volcano-bay') { assert.equal(p, undefined); continue; }   // the water park has none
     assert.ok(p, id);
     const f = P.foodInfo(pack, p.osm);
     assert.equal(f.name, p.name, id); assert.match(f.name, /Starbucks/, id); assert.equal(f.brand, 'Starbucks'); assert.match(f.words, /coffee/i, id);
@@ -541,4 +542,13 @@ test('every park: its Starbucks is marked, listed with the brand and found by it
     assert.equal(s.id, P.placeStop(pack, { n: p.osm, k: 'Food', xy: [1, 2] }).id); assert.equal(s.dining, p.id);
   }
   assert.equal(P.foodInfo({ dining: { places: [] } }, 'Nowhere'), null);
+});
+
+test('a park that is shut for a while: said for those dates only, and a published schedule wins', () => {
+  const VB = JSON.parse(readFileSync(new URL('../parks/volcano-bay/park.json', import.meta.url), 'utf8')), c = VB.hours.closed[0], on = d => P.hoursFor(VB, d, null);
+  assert.equal(on(c.from).closed.label, c.label); assert.ok(on(c.to).closed); assert.equal(on('2027-04-01').closed, null); assert.equal(on('2026-10-25').closed, null);
+  assert.match(c.note, /April 1, 2027/); assert.deepEqual(on(c.to).extras, []); assert.equal(on(c.to).open, 600);   // usual hours, for a trial plan
+  const early = [{ date: '2027-03-20', type: 'OPERATING', openingTime: '2027-03-20T10:00:00-04:00', closingTime: '2027-03-20T17:00:00-04:00' }];
+  assert.equal(P.hoursFor(VB, '2027-03-20', early).closed, null); assert.equal(P.parkClosed(VB, '2027-03-21', early), c); assert.equal(P.parkClosed({ hours: {} }, '2027-03-21'), null);
+  assert.equal(P.running({ ride: 'maku', days: [{ h: on(c.to), t: 720 }] }), false); assert.equal(P.running({ ride: 'maku', days: [{ h: on('2027-04-01'), t: 720 }] }), true);
 });

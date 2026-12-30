@@ -37,6 +37,12 @@ for f in F:
             pts=[(round(a[0]+(b[0]-a[0])*t/n,1),round(a[1]+(b[1]-a[1])*t/n,1)) for t in range(n+1)]
             for u,v in zip(pts,pts[1:]):
                 if f['k']!='FA' or not walled(u,v): edge(u,v)
+# pack passages: the way through a building between two mapped walks that end at its walls (a gate hall, an open shop)
+PASS=json.load(open(PARKDIR+'park.json',encoding='utf-8')).get('passages',[])
+for p in PASS:
+    for a,b in zip(p,p[1:]):
+        n=max(1,math.ceil(math.dist(a,b)/6));q=[(round(a[0]+(b[0]-a[0])*t/n,1),round(a[1]+(b[1]-a[1])*t/n,1)) for t in range(n+1)]
+        for u,v in zip(q,q[1:]): edge(u,v)
 coords=list(nodes.keys())
 # bridge small gaps between separate ways
 import itertools
@@ -100,7 +106,13 @@ def _in(x,y,p):
         a,b=p[i],p[i-1]
         if (a[1]>y)!=(b[1]>y) and x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0]: c=not c
     return c
-def inany(x,y): return any(_in(x,y,f['p']) for f in BLDS)
+def onpass(x,y):
+    for p in PASS:
+        for a,b in zip(p,p[1:]):
+            L2=(b[0]-a[0])**2+(b[1]-a[1])**2 or 1;t=max(0,min(1,((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/L2))
+            if math.dist((x,y),(a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])))<2.5: return True
+    return False
+def inany(x,y): return any(_in(x,y,f['p']) for f in BLDS) and not onpass(x,y)
 # 1) storefront stretches (the pack's route.json): nudge points out of a shop block
 for r in RULES.get('nudge',[]):
     l=legs[r['leg']]['path'];x0,y0,x1,y1=r['box'];dx,dy=r['step']

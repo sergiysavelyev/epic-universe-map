@@ -135,7 +135,7 @@ def fill(k, n, g, small=6, simp=0.35, ly=''):
         s = p.simplify(1.6 if far else 1.2 if half else simp); s = s if s.geom_type == 'Polygon' and not s.is_empty else p
         s = Polygon(s.exterior, [h for h in s.interiors if Polygon(h).area > 8]); feat(k, n, keyhole(s), ly=ly)
 PTS = {}
-def spot(k, n, p): PTS.setdefault(k, []).append((n, p))
+def spot(k, n, p): PTS.setdefault(CFG.get('kinds', {}).get(n, k), []).append((n, p))   # osm.json kinds: another kind of point for a name (lockers mapped as a shop)
 
 # ---------- lands
 for l, g in LAND: feat('LAND', l['name'], max(polys(g), key=lambda p: p.area).simplify(0.5).exterior.coords)

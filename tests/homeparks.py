@@ -66,7 +66,7 @@ async def fresh(b,w,scheme):
     await ev("(()=>{const S=__map.SETUP;S.riderIn=40;S.needs=['dry'];__map.dropStopAt(2)})()")   # any change saves the day's picks
     await pg.click('#hAddV');await pg.wait_for_timeout(500);h=await dots();check('Expected crowd' in h,f'{w} the add calendar shows expected crowds')
     await pg.click('#hPage [data-d="2026-12-30"]');await pg.wait_for_timeout(300)
-    check(await ev("(()=>{const n=document.querySelectorAll('#hPage [data-pick]').length;return n>=4&&document.querySelectorAll('#hPage [data-pick] .pcr .cr').length===n})()"),f'{w} each park shows its own expected crowd for the day')
+    check(await ev("(()=>{const a=[...document.querySelectorAll('#hPage [data-pick]')],shut=a.filter(x=>__map.parkShut(x.dataset.pick,'2026-12-30'));return a.length>=4&&shut.every(x=>/Closed/.test(x.textContent)&&!x.querySelector('.cr'))&&a.filter(x=>!shut.includes(x)).every(x=>x.querySelector('.pcr .cr'))&&shut.length<a.length/2})()"),f'{w} each park shows its own expected crowd for the day, a closed one says so')
     check(await ev(PARKLISTS)==parkgroups(),f'{w} parks are listed by the company that runs them')
     await pg.screenshot(path=f'homeparks_pick_{w}.png')
     await pg.click(f'#hPage [data-pick="{AK}"]');await ready(pg,AK)

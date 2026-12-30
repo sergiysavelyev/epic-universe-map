@@ -1,0 +1,211 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "9:15 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "krakatau",
+   "time": "10:00 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Krakatau Aqua Coaster",
+   "short": "Aqua Coaster",
+   "desc": "A long canoe that is pushed uphill and drops through the volcano. 42 in minimum. Usually the longest line of the park.",
+   "cue": "The straw-roofed hut at the west foot of the volcano."
+  },
+  {
+   "id": "kookiri",
+   "time": "10:50 AM",
+   "type": "no",
+   "badge": "No Express",
+   "title": "Ko'okiri Body Plunge",
+   "short": "Ko'okiri",
+   "desc": "A trap door opens and you fall 125 ft through the volcano. 48 in minimum. About 200 steps up.",
+   "cue": "The stairs at the front of the volcano, by the calm pool."
+  },
+  {
+   "id": "kala",
+   "time": "11:35 AM",
+   "type": "no",
+   "badge": "No Express",
+   "title": "Kala & Tai Nui Serpentine Body Slides",
+   "short": "Kala & Tai Nui",
+   "desc": "Two trap doors side by side, then two slides that cross on the way down. 48 in minimum.",
+   "cue": "The small round hut at the east side of the volcano."
+  },
+  {
+   "id": "punga",
+   "time": "12:20 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Punga Racers",
+   "short": "Punga Racers",
+   "desc": "Four lanes on mats through dark tunnels. 42 in minimum.",
+   "cue": "The tower on the south side of the volcano."
+  },
+  {
+   "id": "caverns",
+   "time": "12:40 PM",
+   "type": "no",
+   "badge": "Exhibit",
+   "title": "Vol's Caverns",
+   "short": "Caverns",
+   "desc": "Caves with lights and sounds inside the volcano.",
+   "cue": "The cave opening on the west side of the volcano."
+  },
+  {
+   "id": "lunch",
+   "time": "12:45 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch break",
+   "short": "Lunch",
+   "desc": "Any food spot works. Bambu and Kohola Reef are the largest ones.",
+   "cue": "The big straw-roofed restaurant."
+  },
+  {
+   "id": "honu",
+   "time": "1:30 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Honu",
+   "short": "Honu",
+   "desc": "A raft that swings up two high walls. 48 in minimum.",
+   "cue": "The tall tower in the northwest corner, blue slide."
+  },
+  {
+   "id": "ikamoana",
+   "time": "1:55 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "ika Moana",
+   "short": "ika Moana",
+   "desc": "A calmer raft ride past water jets. 42 in minimum.",
+   "cue": "The tall tower in the northwest corner, green slide."
+  },
+  {
+   "id": "maku",
+   "time": "2:15 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Maku",
+   "short": "Maku",
+   "desc": "A six-person raft through wide bowls. 42 in minimum.",
+   "cue": "The tower in the south corner. The line for both slides starts here."
+  },
+  {
+   "id": "puihi",
+   "time": "2:45 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Puihi",
+   "short": "Puihi",
+   "desc": "A six-person raft through a dark tunnel and up a steep wall. 42 in minimum.",
+   "cue": "The same tower as Maku, the other line."
+  },
+  {
+   "id": "taniwha",
+   "time": "3:15 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Taniwha Tubes",
+   "short": "Taniwha Tubes",
+   "desc": "Four twisting slides from one tower. 42 in minimum.",
+   "cue": "The tower by the fast river."
+  },
+  {
+   "id": "teawa",
+   "time": "3:40 PM",
+   "type": "no",
+   "badge": "River",
+   "title": "TeAwa The Fearless River",
+   "short": "TeAwa River",
+   "desc": "A fast river with waves. 42 in minimum, and everyone wears a life vest.",
+   "cue": "The sandy entry on the inner side of the river."
+  },
+  {
+   "id": "ohyah",
+   "time": "4:00 PM",
+   "type": "no",
+   "badge": "No Express",
+   "title": "Ohyah Drop Slide",
+   "short": "Ohyah",
+   "desc": "A short twisting slide that ends 4 ft above deep water. 48 in minimum, strong swimmers only.",
+   "cue": "The smaller of the two towers by the swinging bridges."
+  },
+  {
+   "id": "ohno",
+   "time": "4:15 PM",
+   "type": "no",
+   "badge": "No Express",
+   "title": "Ohno Drop Slide",
+   "short": "Ohno",
+   "desc": "The taller twin: it ends 6 ft above deep water. 48 in minimum, strong swimmers only.",
+   "cue": "The taller of the two towers by the swinging bridges."
+  },
+  {
+   "id": "pukauli",
+   "time": "4:25 PM",
+   "type": "no",
+   "badge": "Pool",
+   "title": "Puka Uli Lagoon",
+   "short": "Puka Uli",
+   "desc": "A pool with water toys for small children, up to 4 ft deep.",
+   "cue": "The pool with drums and spinning water toys."
+  },
+  {
+   "id": "kopiko",
+   "time": "4:40 PM",
+   "type": "no",
+   "badge": "River",
+   "title": "Kopiko Wai Winding River",
+   "short": "Kopiko Wai",
+   "desc": "A slow river around the village and through the caves of the volcano.",
+   "cue": "The river entry by the bridge."
+  },
+  {
+   "id": "runamukka",
+   "time": "5:00 PM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Runamukka Reef",
+   "short": "Runamukka",
+   "desc": "A water fort with slides and splash buckets. Slides for kids up to 54 in.",
+   "cue": "The wooden bridges over the shallow pool."
+  },
+  {
+   "id": "tottiki",
+   "time": "5:20 PM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Tot Tiki Reef",
+   "short": "Tot Tiki",
+   "desc": "A shallow play pool with small slides for kids up to 48 in.",
+   "cue": "The shallow pool with the little volcano."
+  },
+  {
+   "id": "reef",
+   "time": "5:30 PM",
+   "type": "no",
+   "badge": "Pool",
+   "title": "The Reef",
+   "short": "The Reef",
+   "desc": "A calm pool with a waterfall, under the big drop slide.",
+   "cue": "The quiet pool at the foot of the volcano."
+  },
+  {
+   "id": "waturi",
+   "time": "5:40 PM",
+   "type": "no",
+   "badge": "Pool",
+   "title": "Waturi Beach",
+   "short": "Waturi Beach",
+   "desc": "The big wave pool in front of the volcano.",
+   "cue": "The sand in front of the volcano."
+  }
+ ]
+}

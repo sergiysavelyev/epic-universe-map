@@ -479,6 +479,13 @@ const PLANSETUP = (function () {
    *   'posted'   - the pack's posted hours, which were checked for exactly that date
    *   'typical'  - the pack's hours used as a stand-in (label as an estimate in the app)
    * and early = start of extra (early entry) hours for that date, or null. */
+  /* The whole park shut on a date (maintenance, a season): pack.hours.closed = [{ from?, to?, label, note }], both days included.
+   * A published schedule with opening hours for that date wins, so a park that reopens earlier is open here too. */
+  function parkClosed(pack, date, schedule) {
+    if ((Array.isArray(schedule) ? schedule : []).some(e => e && e.date === date && e.type === 'OPERATING')) return null;
+    return (((pack && pack.hours) || {}).closed || []).find(c => (!c.from || c.from <= date) && (!c.to || date <= c.to)) || null;
+  }
+  // `closed` in the answer: the park is shut that day; the hours are then the usual ones, only good for a trial plan
   function hoursFor(pack, date, schedule, extra) {
     const ph = pack.hours || {};
     const day = (Array.isArray(schedule) ? schedule : []).filter(e => e && e.date === date);
@@ -493,8 +500,8 @@ const PLANSETUP = (function () {
       const open = Math.min(...op.map(x => x.o)), close = Math.max(...op.map(x => x.c));
       h = { open, close, src: 'schedule', early: ex.length && Math.min(...ex) < open ? Math.min(...ex) : null };
     }
-    h.regOpen = h.open; h.regClose = h.close;
-    h.extras = extrasFor(pack, date, day, h);
+    h.regOpen = h.open; h.regClose = h.close; h.closed = parkClosed(pack, date, schedule);
+    h.extras = h.closed ? [] : extrasFor(pack, date, day, h);
     h.used = [];
     // the guest's own extra hours (early entry, late hours) move the planning window
     for (const x of h.extras) {
@@ -584,6 +591,7 @@ const PLANSETUP = (function () {
   function running(o) {
     if (o.ride && o.status && o.status !== 'OPERATING') return false;
     return o.days.some(({ h, t, own }) => {
+      if (h.closed) return false;
       if ((h.extras || []).some(x => t >= x.start && t < x.end && (!o.ride || inExtra(x, o.ride)))) return true;
       const from = own && Number.isFinite(own.from) ? own.from : -Infinity, until = own && Number.isFinite(own.until) ? own.until : Infinity;
       return t >= Math.max(h.regOpen, from) && t < Math.min(h.regClose, until);
@@ -690,7 +698,7 @@ const PLANSETUP = (function () {
     return { t0, live, late };
   }
 
-  return { shutOn, foodInfo, VERSION, inExtra, runs, openPart, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
+  return { shutOn, parkClosed, foodInfo, VERSION, inExtra, runs, openPart, running, usualTimes, isDate, localMin, hoursFor, extrasFor, normalizeExtra, stays, stayOf, defaultStay, normalizeStay, stayExtra, stayArrival, arrivalStay, arriveTime, planStart, todayIn, dayLabel, dayStatus, normalizeDay, toMin, fmt, heightPicks, fits, unmet, canDo, normalizeNeeds, presetIds, matchPreset, defaults, defaultFood, normalize, mealFromAdds, isMeal, normalizeFood, arrivalMode, keepIds, retimeFixed, diff, summary,
     places, place, placeGroups, meal, moveByTime, normalizeAdds, seasonFor, rideTimes, setRideTimes, rideCap, placeStop, normalizeKeep, copySetup, copiedOrder, normalizeLocks, groupFor, groupNext, lockStop, unlockStop, relock, isLocked, addStop, insertStop, removeStop, insertCheapest, MAX_RIDES, RIDES_AHEAD };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANSETUP;

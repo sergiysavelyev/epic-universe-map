@@ -317,6 +317,13 @@ const PLANNER = (function () {
     };
   }
 
+  /* A park whose rides all stop for lightning can name its storm season (pack weather.stormSeason: { from: 'MM-DD', to, hours: [open, close
+   * minutes], risk, note }): the same kind of risk(T) for a date in it that has no hourly forecast yet, else null. */
+  function seasonRisk(q, date) {
+    const d = String(date || '').slice(5); if (!q || !q.hours || d < q.from || d > q.to) return null;
+    return T => T >= q.hours[0] && T < q.hours[1] ? q.risk || 0.3 : 0;
+  }
+
   // When a ride that is down now is likely back: at its posted opening time when the park gives one, else after the
   // storm if weather is the likely cause, otherwise after a typical breakdown. Returns a minute, or null when not before close.
   function expectBack(o) {
@@ -330,6 +337,6 @@ const PLANNER = (function () {
     return t < o.close ? Math.round(t) : null;
   }
 
-  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, overrun, lockSlots, lockGain, stormRisk, expectBack };
+  return { WALK_M_PER_MIN, RES_GRACE, crowdM, interp, waitAt, plan, fit, overrun, lockSlots, lockGain, stormRisk, seasonRisk, expectBack };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PLANNER;

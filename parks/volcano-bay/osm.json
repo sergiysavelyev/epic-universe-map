@@ -1,0 +1,319 @@
+{
+ "_about": "What belongs to this park in OpenStreetMap, for tools/osm-extract/extract.py. OSM downloads of 2026-12-29 (api.openstreetmap.org), © OpenStreetMap contributors, ODbL. The park is mapped as one outline; the four areas are cut out of it along the mapped walks (within), so their edges are estimates. The stairs and tunnels of the queues inside the volcano and the slide towers are left out (drop): they are not guest walks. Water slides are not in map.txt but in slides.json, with a decimetre grid.",
+ "geo": {
+  "lat": 28.465,
+  "lon": -81.476,
+  "x0": 0,
+  "y0": 0
+ },
+ "boundary": "way/392502551",
+ "clipToBoundary": false,
+ "reach": 30,
+ "nature": 40,
+ "lands": [
+  {
+   "osm": "way/392502551",
+   "name": "The Volcano",
+   "within": [
+    [
+     250,
+     340
+    ],
+    [
+     262,
+     336
+    ],
+    [
+     300,
+     336
+    ],
+    [
+     325,
+     352
+    ],
+    [
+     325,
+     372
+    ],
+    [
+     341,
+     388
+    ],
+    [
+     341,
+     404
+    ],
+    [
+     316,
+     404
+    ],
+    [
+     322,
+     432
+    ],
+    [
+     300,
+     440
+    ],
+    [
+     262,
+     462
+    ],
+    [
+     250,
+     470
+    ],
+    [
+     236,
+     470
+    ],
+    [
+     236,
+     430
+    ],
+    [
+     215,
+     432
+    ],
+    [
+     198,
+     436
+    ],
+    [
+     190,
+     424
+    ],
+    [
+     205,
+     408
+    ],
+    [
+     230,
+     404
+    ],
+    [
+     246,
+     396
+    ],
+    [
+     250,
+     370
+    ]
+   ]
+  },
+  {
+   "osm": "way/392502551",
+   "name": "River Village",
+   "within": [
+    [
+     100,
+     190
+    ],
+    [
+     248,
+     190
+    ],
+    [
+     251,
+     250
+    ],
+    [
+     262,
+     270
+    ],
+    [
+     262,
+     330
+    ],
+    [
+     250,
+     340
+    ],
+    [
+     250,
+     370
+    ],
+    [
+     246,
+     396
+    ],
+    [
+     230,
+     404
+    ],
+    [
+     205,
+     408
+    ],
+    [
+     190,
+     424
+    ],
+    [
+     100,
+     424
+    ]
+   ]
+  },
+  {
+   "osm": "way/392502551",
+   "name": "Wave Village",
+   "within": [
+    [
+     248,
+     190
+    ],
+    [
+     540,
+     190
+    ],
+    [
+     540,
+     330
+    ],
+    [
+     470,
+     360
+    ],
+    [
+     400,
+     415
+    ],
+    [
+     372,
+     404
+    ],
+    [
+     341,
+     404
+    ],
+    [
+     341,
+     388
+    ],
+    [
+     325,
+     372
+    ],
+    [
+     325,
+     352
+    ],
+    [
+     300,
+     336
+    ],
+    [
+     262,
+     336
+    ],
+    [
+     262,
+     270
+    ],
+    [
+     251,
+     250
+    ]
+   ]
+  },
+  {
+   "osm": "way/392502551",
+   "name": "Rainforest Village"
+  }
+ ],
+ "rename": {
+  "Wahakawaiwai Eats": "Whakawaiwai Eats",
+  "Kohola Reef Restaurant and Social Club": "Kohola Reef Restaurant & Social Club",
+  "TeaWa the Fearless River": "TeAwa The Fearless River",
+  "Krakatau": "",
+  "Best Western Orlando Gateway Hotel": ""
+ },
+ "boxes": [
+  [
+   395,
+   70,
+   600,
+   240
+  ]
+ ],
+ "parking": {
+  "lots": {},
+  "walk": []
+ },
+ "drop": [
+  "w585978909",
+  "w585978910",
+  "w585978911",
+  "w585978912",
+  "w585978913",
+  "w585978914",
+  "w585978916",
+  "w585978917",
+  "w585978918",
+  "w585978919",
+  "w585978920",
+  "w585978930",
+  "w585978931",
+  "w585978932",
+  "w585978938",
+  "w585978939",
+  "w585978942",
+  "w585978953",
+  "w585978954",
+  "w586003380",
+  "w586003381",
+  "w658333120",
+  "w586001952"
+ ],
+ "noLabel": [
+  "The Hideaway Bar & Grill",
+  "Bar 17 Bistro",
+  "Universal Studios Store",
+  "New Dutch Trading Co.",
+  "Amatisa Cookhouse",
+  "Strong Water Tavern",
+  "Drhum Club Kantine",
+  "Druhm Club Kantene"
+ ],
+ "islands": [
+  "1023474293",
+  "585978915",
+  "585979016",
+  "585979008",
+  "1023474299",
+  "1023474297",
+  "1023474294"
+ ],
+ "openings": [],
+ "scenery": [
+  [
+   120,
+   -330,
+   760,
+   240
+  ]
+ ],
+ "sceneryKeep": 60,
+ "sceneryGreen": 400,
+ "grounds": {
+  "boxes": [
+   [
+    120,
+    -330,
+    760,
+    240
+   ]
+  ]
+ },
+ "kinds": {
+  "Wave Village Lockers West": "k",
+  "Wave Village Lockers East": "k",
+  "River Village Lockers": "k",
+  "Rainforest Village Lockers": "k"
+ },
+ "woods": {
+  "step": 5,
+  "near": 60
+ }
+}

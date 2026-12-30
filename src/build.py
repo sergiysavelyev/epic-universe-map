@@ -1,6 +1,6 @@
 import json,math,os
 import sys
-from load import source
+from load import source,rides
 ARGS=[a for a in sys.argv[1:] if not a.startswith('--')]
 # --park=<id>: the park this page is for (parks/<id>); every park gets its own page from the same template
 PARKID=next((a.split('=',1)[1] for a in sys.argv[1:] if a.startswith('--park=')),'epic-universe')
@@ -40,6 +40,7 @@ PARKDIR='../parks/%s/'%PARKID
 PACK=json.load(open(PARKDIR+'park.json',encoding='utf-8'))
 PACK['attractions']=json.load(open(PARKDIR+'attractions.json',encoding='utf-8'))['attractions']
 PACK.pop('_about',None)
+if rides(PARKDIR):PACK['coasters']=rides(PARKDIR)   # coasters and water slides (slides.json)
 # Every built park has a page of its own from the same template, next to its 3D model: <id>.html and <id>.json, unless the
 # pack names them (the first park keeps index.html and park.json).
 def page_of(pk): return dict({'html':pk['id']+'.html','model':pk['id']+'.json'},**(pk.get('page') or {}))
@@ -60,7 +61,7 @@ for d in sorted(os.listdir('../parks')):
     if not os.path.isfile(f): continue
     pk=json.load(open(f,encoding='utf-8'))
     ic={k:v for k,v in (pk.get('icon') or {}).items() if not k.startswith('_')}
-    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),group=pk.get('group',''),hours={k:v for k,v in pk['hours'].items() if k!='note'},sched=pk['live']['entityId'],**({'passes':True} if (pk.get('lineSkip') or {}).get('products') else {}),arr=dict(by=pk['arrival']['default'],car=[m['id'] for m in pk['arrival']['modes'] if m.get('car')]),icon=ic,timeZone=pk['timeZone'],geo=[pk['geo']['lat'],pk['geo']['lon']] if pk.get('geo') else None,**({'crowdModel':{k:v for k,v in pk['crowdModel'].items() if k[0]!='_'}} if pk.get('crowdModel') else {}),map=pk['id']==PACK['id'] or has_map(os.path.join('../parks',d)),**({} if pk['id']==PACK['id'] else {'page':page_of(pk)['html']})))
+    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),group=pk.get('group',''),hours={k:v for k,v in pk['hours'].items() if k!='note'},sched=pk['live']['entityId'],**({'passes':True} if (pk.get('lineSkip') or {}).get('products') else {}),arr=dict(by=pk['arrival']['default'],car=[m['id'] for m in pk['arrival']['modes'] if m.get('car')],**({'at':pk['arrival']['carAt']} if pk['arrival'].get('carAt') else {})),icon=ic,timeZone=pk['timeZone'],geo=[pk['geo']['lat'],pk['geo']['lon']] if pk.get('geo') else None,**({'crowdModel':{k:v for k,v in pk['crowdModel'].items() if k[0]!='_'}} if pk.get('crowdModel') else {}),map=pk['id']==PACK['id'] or has_map(os.path.join('../parks',d)),**({} if pk['id']==PACK['id'] else {'page':page_of(pk)['html']})))
 PARKS.sort(key=lambda p:(not p['group'],p['group']))   # one company's parks together, in folder order
 # park hopping: which parks are linked and how to get from one to the next (parks/links.json), with the ways drawn from
 # OpenStreetMap (links-lines.json, made by tools/osm-extract/links.py)

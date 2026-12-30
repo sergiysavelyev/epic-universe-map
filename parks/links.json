@@ -17,7 +17,10 @@
     "https://theunofficialguides.com/2026/01/15/unofficial-guide-to-epic-universe-transportation/",
     "https://www.planuniversal.com/epic-universe/epic-universe-faq/how-to-get-to-epic-universe-from-universal-studios/",
     "https://www.universalorlando.com/web/en/us/plan-your-visit/hours-information/directions-and-parking",
-    "https://dismornings.com/epic-universe-park-hopping-coming-in-2026/"
+    "https://dismornings.com/epic-universe-park-hopping-coming-in-2026/",
+    "https://www.undercovertourist.com/blog/universal-volcano-bay/",
+    "https://touringplans.com/volcano-bay/basics",
+    "https://www.universalorlando.com/web/en/us/tickets-packages/park-tickets"
   ],
   "groups": {
     "Disney": { "ticket": "Your ticket needs the Park Hopper option. You can hop at any time of day.", "car": "One parking fee covers every Disney park that day." },
@@ -155,6 +158,30 @@
           "stepsBack": ["Leave through the gates by the entrance arch", "Cross the bridge and turn at the round plaza", "Cross the next bridge towards the lighthouse of {b}"],
           "osm": { "walk": [[28.4722, -81.46812], [28.47515, -81.46697]] } }
       ]
-    }
+    },
+    {"parks": ["islands-of-adventure", "volcano-bay"], "options": [
+      {"id": "shuttle", "label": "Volcano Bay shuttle", "icon": "bus", "modes": ["shuttle", "hop"], "min": [20, 35],
+        "hint": "Free. Your ticket has to include the water park",
+        "steps": ["Walk past the CityWalk shops to the parking hub", "Go through security on the lowest level of the South garage", "Ride about 5 min to {b}"],
+        "stepsBack": ["Go to the bus stop in front of {a}", "Ride about 5 min to the South garage", "Go through security, then past the CityWalk shops"],
+        "osm": {"ways": [688931016, 577808467, 577808466, 1382231452, 1382231451], "waysBack": [577808464, 577808467, 688931016], "stops": [["South garage", 28.47107, -81.46141], ["Volcano Bay", 28.46392, -81.47046]]}}
+    ]},
+    {"parks": ["universal-studios-florida", "volcano-bay"], "options": [
+      {"id": "shuttle", "label": "Volcano Bay shuttle", "icon": "bus", "modes": ["shuttle", "hop"], "min": [20, 35],
+        "hint": "Free. Your ticket has to include the water park",
+        "steps": ["Walk past the CityWalk shops to the parking hub", "Go through security on the lowest level of the South garage", "Ride about 5 min to {b}"],
+        "stepsBack": ["Go to the bus stop in front of {a}", "Ride about 5 min to the South garage", "Go through security, then past the CityWalk shops"],
+        "osm": {"ways": [688931016, 577808467, 577808466, 1382231452, 1382231451], "waysBack": [577808464, 577808467, 688931016], "stops": [["South garage", 28.47107, -81.46141], ["Volcano Bay", 28.46392, -81.47046]]}}
+    ]},
+    {"parks": ["epic-universe", "volcano-bay"], "options": [
+      {"id": "bus", "label": "Universal buses", "icon": "bus", "modes": ["shuttle", "hop"], "min": [45, 70],
+        "hint": "Free, with a change at the parking hub. Your ticket has to include the water park",
+        "steps": ["Take the bus from the stops in front of {a} to the parking hub", "Go through security on the lowest level of the South garage", "Take the {b} shuttle, about 5 min"],
+        "stepsBack": ["Take the shuttle in front of {a} to the parking hub", "Change to the {b} bus below the security hall", "Go through security at {b}"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "hop"], "min": [45, 65], "car": true,
+        "hint": "Your own car to the CityWalk garages, then the free shuttle",
+        "steps": ["Walk back to your car", "Follow the signs to the Universal garages, Volcano Bay section", "Go through security and take the shuttle, about 5 min"],
+        "stepsBack": ["Take the shuttle in front of {a} back to the garage", "Follow the signs to Epic Universe parking", "Go through security at {b}"]}
+    ]}
   ]
 }

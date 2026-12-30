@@ -14,14 +14,14 @@ import glob, json, math, os, subprocess, sys
 import numpy as np, shapely
 from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
-sys.path[:0] = ['src', 'tests']; from load import load, source; from clean3d import mesh
-JS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,4,track);
+sys.path[:0] = ['src', 'tests']; from load import load, source, rides; from clean3d import mesh
+JS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,track.step||4,track);
 return (T.showing(l,track.inside)||[[{d:0},{d:l.L}]]).map(r=>{const a=r[0].d,b=r[r.length-1].d,n=Math.round(b-a);return [...Array(n+1).keys()].map(k=>T.pointAt(l,a+(b-a)*k/n)).map(p=>[p.x,p.y,p.z,...p.side,...p.up])})})))"""
 
-HJS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,4,track);
+HJS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,track.step||4,track);
 return [...Array(Math.floor(l.L)).keys()].filter(d=>(track.inside||[]).some(([a,b])=>a<=b?d>a+1&&d<b-1:d>a+1||d<b-1)).map(d=>{const p=T.pointAt(l,d);return [d,p.x,p.y,p.z]})})))"""
 
-EJS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,4,track);
+EJS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,track.step||4,track);
 return (T.showing(l,track.inside)||(track.open?[l.pts]:[])).flatMap(r=>[[r[0],-1],[r[r.length-1],1]].map(([p,o])=>[p.d%l.L,p.x,p.y,p.z,p.dir[0]*o,p.dir[1]*o,!!track.open&&(p.d<.5||p.d>l.L-.5)]))})))"""
 
 MJS = """const M=require('./src/core/movers.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(m=>{const p=M.path(m.line,m.loop);
@@ -59,7 +59,7 @@ def cuts(T, N, tree, a, b):   # triangles that the short line a-b (model frame) 
 def check(park):
     pid = os.path.basename(os.path.normpath(park)); J = lambda f: json.load(open(os.path.join(park, f), encoding='utf-8')) if os.path.exists(os.path.join(park, f)) else {}
     F, _ = load(source(park, 'data.txt')); X0, Y0 = J('model.json').get('origin', [520, 500]); fails = []; B = [(b.get('name') or b['first'], Polygon(b['ring'], b.get('holes', [])).buffer(0)) for b in J('footprints.json')['buildings']]
-    lines = {tuple(f['p'][0]): f['p'] for f in F if f['k'] == 'C'}; Q = [(c['ride'], t, lines.get(tuple(t['first']))) for c in J('park.json').get('coasters', []) for t in c['tracks']]
+    lines = {tuple(f['p'][0]): f['p'] for f in F if f['k'] == 'C'}; Q = [(c['ride'], t, t.get('line') or lines.get(tuple(t['first']))) for c in rides(park) for t in c['tracks']]
     fails += [f'{r}: no mapped track starts at {t["first"]}' for r, t, l in Q if not l]; Q = [q for q in Q if q[2]]; runs = 0
     if Q:
         T, _, O, N, _, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json'); own = {n['name'] for n in nodes if n.get('extras', {}).get('bid') is not None}; wall = np.array([names[o][0] in own for o in O]) & (np.abs(N[:, 1]) < .35)
@@ -87,6 +87,7 @@ def check(park):
         for (ride, t, _), E in zip(Q, ends):   # where a shown stretch begins or ends
             for d, x, y, z, hx, hy, tip in E:
                 p = Point(x, y); go = LineString([(x, y), (x + 3.5 * hx, y + 3.5 * hy)])
+                if tip and t.get('flume'): continue   # a water slide begins at its tower and ends in its pool
                 if tip:   # the end of a side track: on the ride's other track, or a real dead end
                     near = min([LineString([q[:2] for q in r]).distance(p) for (r2, t2, _), R in zip(Q, RUNS) if r2 == ride and t2 is not t for r in R if len(r) > 1] or [99])
                     if .5 < near < 6: fails.append(f'{ride}: the side track ends {near:.1f} m short of the other track at {x:.0f}, {y:.0f}')
@@ -94,7 +95,7 @@ def check(park):
     path = shapely.union_all([Polygon(f['p']).buffer(1) for f in F if f['k'] in ('FA', 'BR') and len(f['p']) > 3] + [LineString(f['p']).buffer(4.5) for f in F if f['k'] == 'F' and len(f['p']) > 1])
     if Q:   # hidden track with open sky above it
         for (ride, t, _), H in zip(Q, json.loads(subprocess.run(['node', '-e', HJS], input=json.dumps([dict(line=l, track=t) for _, t, l in Q]), capture_output=True, text=True, check=True).stdout)):
-            run = []; framed = {c['ride']: c.get('mouth') for c in J('park.json')['coasters']}   # a flume may run under a mapped path (a bridge); a framed tunnel mouth may stand a little before its rock
+            run = []; framed = {c['ride']: c.get('mouth') for c in rides(park)}   # a flume may run under a mapped path (a bridge); a framed tunnel mouth may stand a little before its rock
             for d, x, y, z in H + [[-9, 0, 0, 0]]:
                 m = np.array([x - X0, z + .5, y - Y0]); sky = d >= 0 and not (z < 2.2 and path.contains(Point(x, y))) and not len(cuts(*ALL, m, m + np.array([.05, 80, .05])))
                 if sky and run and d - run[-1][0] < 3: run.append((d, x, y)); continue

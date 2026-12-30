@@ -339,3 +339,8 @@ test('two shows at closing time: the first one ending after close leaves no ride
   // no way to be at the second one in time
   const l = P.fit(Object.assign({}, o, { st: Object.assign({}, st, { fire: at(base.close + 2, 30) }) })); assert.ok(l.over > 0);
 });
+
+test('seasonRisk: storm hours of the season, only for dates in it', () => {
+  const q = { from: '06-01', to: '09-30', hours: [840, 1080], risk: 0.35 }, r = P.seasonRisk(q, '2027-07-14');
+  assert.equal(r(800), 0); assert.equal(r(900), 0.35); assert.equal(r(1080), 0); assert.equal(P.seasonRisk(q, '2027-04-14'), null); assert.equal(P.seasonRisk(null, '2027-07-14'), null);
+});

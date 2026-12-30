@@ -22,7 +22,7 @@ import bpy, bmesh, math, sys, os, json, random
 from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 sys.path.insert(0, '..')
-from load import load, source
+from load import load, source, rides
 
 PARK = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 and not sys.argv[1].startswith('-') else '../../parks/epic-universe')
 MODEL = json.load(open(os.path.join(PARK, 'model.json'), encoding='utf-8'))
@@ -1061,6 +1061,50 @@ def shelter(M, ring, q, pal):
         if r.get('side'):   # a raised roof: low glazed sides between it and the flat roof round it
             for g in (-1, 1): M.face([P(0, g * H, h), P(L, g * H, h), P(L, g * H, e0 - .1), P(0, g * H, e0 - .1)], hexc(r['side']), (v[0] * g, v[1] * g, 0))
 
+def tiki(M, ring, q, pal):
+    """Open timber hut or slide tower (pack special tiki) on the mapped outline: posts, decks and a straw roof in tiers that ends in a
+    spike. h = height of the eaves, decks = heights of the floors above the ground (a slide tower), roofs = [[share of the outline's
+    width, metres above the eaves, colour], ...] from the eaves up, spike = its length (0 = none), counter = height of a bar counter or a
+    low wall round the hut, core = colour of a closed middle (stairs, a store room) taking `coreK` of the width, bay = metres between posts,
+    legs = colour of the posts, k = how much of the outline the hut takes (a roof over the mapped edge starts at 1). Outline from the
+    survey; heights, posts, roofs and colours are estimates."""
+    from shapely.geometry import LineString, Point, Polygon
+    g_ = Polygon(ring); c = g_.centroid; cx, cy = c.x, c.y; h = q.get('h', 3.2); lc = hexc(q.get('legs', '#6b4a30')); dc = hexc(q.get('deck', '#a5825a')); n = len(ring)
+    ex = lambda p, k: (cx + (p[0] - cx) * k, cy + (p[1] - cy) * k)
+    M.face([(x, y, .07) for x, y in ring], hexc(q.get('floor', '#c9b394')), (0, 0, 1)); walks = [LineString([B(*v) for v in f['p']]) for f in F if f['k'] in ('F', 'ST') and len(f['p']) > 1]; walks = [l for l in walks if l.distance(c) < 40]
+    w = q.get('w', .16); feet = []
+    for a, b in zip(ring, ring[1:] + ring[:1]):
+        L = math.dist(a, b); m = max(1, round(L / q.get('bay', 3.2)))
+        for j in range(m):
+            p = ex((a[0] + (b[0] - a[0]) * j / m, a[1] + (b[1] - a[1]) * j / m), .93)
+            if any(math.dist(p, v) < 1.5 for v in feet) or any(l.distance(Point(p)) < 1.7 for l in walks): continue
+            feet.append(p); box(M, *p, w, w, .05, h + .2, lc)
+    def band(k, z0, z1, col):   # an upright band round the hut, open where a walk goes through
+        for a, b in zip(ring, ring[1:] + ring[:1]):
+            a, b = ex(a, k), ex(b, k); m = max(1, round(math.dist(a, b) / 2)); o = (b[1] - a[1], a[0] - b[0], 0)
+            for j in range(m):
+                u, v = [(a[0] + (b[0] - a[0]) * t / m, a[1] + (b[1] - a[1]) * t / m) for t in (j, j + 1)]
+                if z0 < 2 and any(l.distance(Point((u[0] + v[0]) / 2, (u[1] + v[1]) / 2)) < 2 for l in walks): continue
+                M.face([(*u, z0), (*v, z0), (*v, z1), (*u, z1)], col, o); M.face([(*u, z0), (*v, z0), (*v, z1), (*u, z1)], mul(col, .8), (-o[0], -o[1], 0))
+    if q.get('counter'):
+        band(.9, .05, q['counter'], hexc(q.get('counterColor', pal['wall']))); band(.96, q['counter'], q['counter'] + .12, lc)
+    if q.get('core'):
+        r_ = ccw([ex(p, q.get('coreK', .45)) for p in ring]); cc = hexc(q['core'])
+        for a, b in zip(r_, r_[1:] + r_[:1]): wall(M, a, b, .05, h + .1, [], [(.05, h + .1, cc)])
+    for z in q.get('decks', []):
+        r_ = [ex(p, 1.02) for p in ring]; M.face([(x, y, z) for x, y in r_], dc, (0, 0, 1)); M.face([(x, y, z - .3) for x, y in r_], mul(dc, .6), (0, 0, -1)); band(1.02, z - .3, z, mul(dc, .75)); band(1.0, z + .95, z + 1.08, lc); band(1.0, z + .5, z + .58, lc)
+    rf = [[1.24, -.35, pal['roof']], [1.22, 0, pal['roof']], [.66, .9, pal['roof']], [.34, 2.0, pal['trim']], [.1, 3.6, pal['trim']]] if not q.get('roofs') else q['roofs']
+    k0, z0, _ = rf[0]; M.face([(*ex(p, k0), h + z0 + .02) for p in ring], mul(hexc(rf[0][2]), .45), (0, 0, -1))
+    for (ka, za, ca), (kb, zb, _) in zip(rf, rf[1:]):
+        col = hexc(ca)
+        for i in range(n):
+            a, b = ring[i], ring[(i + 1) % n]; m = max(1, round(math.dist(a, b) * ka / 2.6)); o = (b[1] - a[1], a[0] - b[0], 1.5)
+            for j in range(m):
+                u, v = [(a[0] + (b[0] - a[0]) * t / m, a[1] + (b[1] - a[1]) * t / m) for t in (j, j + 1)]
+                M.face([(*ex(u, ka), h + za), (*ex(v, ka), h + za), (*ex(v, kb), h + zb), (*ex(u, kb), h + zb)], mul(col, (1.0, .93, .97)[(i * 2 + j) % 3]), o)
+    kz, zz = rf[-1][0], h + rf[-1][1]; M.face([(*ex(p, kz), zz) for p in ring], hexc(rf[-1][2]), (0, 0, 1))
+    if q.get('spike', 0): s_ = q['spike']; lathe(M, cx, cy, [(.24, zz - .1), (.3, zz + s_ * .15), (.13, zz + s_ * .4), (.17, zz + s_ * .5), (0, zz + s_)], [hexc(q.get('spikeColor', '#7a4a34'))], 6)
+
 def smooth(p):
     for _ in range(2): p = [p[0]] + [w for a, b in zip(p, p[1:]) for w in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))] + [p[-1]]
     return p
@@ -1809,10 +1853,10 @@ def track_points(ride, step=1.0):
     """[(x, y, z, shown)] every step metres along the tracks of a ride (park.json coasters: height profile and `inside` stretches),
     on their OSM lines, in the model's frame. The heights are the ones the app draws (src/core/track.js heightAt)."""
     out = []
-    for c in json.load(open(os.path.join(PARK, 'park.json'), encoding='utf-8')).get('coasters', []):
+    for c in rides(PARK):
         if c['ride'] != ride: continue
         for t in c['tracks']:
-            ln = next((f['p'] for f in F if f['k'] == 'C' and tuple(f['p'][0]) == tuple(t['first'])), None)
+            ln = t.get('line') or next((f['p'] for f in F if f['k'] == 'C' and tuple(f['p'][0]) == tuple(t['first'])), None)
             if not ln: raise SystemExit(f'park.json coasters: no track line starts at {t["first"]}')
             if not t.get('open') and tuple(ln[0]) != tuple(ln[-1]): ln = list(ln) + [ln[0]]
             L = sum(math.dist(a, b) for a, b in zip(ln, ln[1:])); z = t['z']; n = len(z)
@@ -1833,14 +1877,15 @@ def track_points(ride, step=1.0):
 def round_track(hz, mt):
     """Rock heights that leave a ride's track free (rocks.crags `track`): below the rails with a bank up either side where the track
     shows, and over it where it runs in a tunnel. Returns the new height function and extra corners along the open track."""
-    T = track_points(mt['track']); cell = {}; w = mt.get('half', 2.3); bank = mt.get('bank', 2.4)
+    cell = {}; w = mt.get('half', 2.3); bank = mt.get('bank', 2.4)   # an entry of a `track` list may be [ride, half, bank] with its own room and steepness
+    T = [(*q, *own) for r_ in ([mt['track']] if isinstance(mt['track'], str) else mt['track']) for own in [(w, bank) if isinstance(r_, str) else r_[1:]] for q in track_points(r_ if isinstance(r_, str) else r_[0])]
     for q in T: cell.setdefault((int(q[0] // 6), int(q[1] // 6)), []).append(q)
     def near(x, y, r=2): i, j = int(x // 6), int(y // 6); return [q for a in range(i - r, i + r + 1) for b in range(j - r, j + r + 1) for q in cell.get((a, b), ())]
     def hz2(x, y):
         h = hz(x, y); lo, hi = 0, 1e9
-        for qx, qy, qz, shown in near(x, y):
+        for qx, qy, qz, shown, qw, qb in near(x, y):
             d = math.hypot(x - qx, y - qy)
-            if shown: hi = min(hi, max(.03, qz - 1.5) + max(0, d - w) * bank)
+            if shown: hi = min(hi, max(.03, qz - 1.5) + max(0, d - qw) * qb)
             elif d < 5: lo = max(lo, qz + 4 - max(0, d - 2.6) * 1.5)
         return min(max(h, lo), hi)
     keep = []
@@ -1849,6 +1894,7 @@ def round_track(hz, mt):
         if not 0 < L_ < 3: continue
         nx, ny = -(b[1] - a[1]) / L_, (b[0] - a[0]) / L_
         if not a[3] and not any(q[3] for q in near(*a[:2], 1) if abs(q[2] - a[2]) < 3): continue   # in a tunnel only the rock round its mouths needs its own corners
+        w = a[4]
         for k in (-w, w, -w - 1.6, w + 1.6) if a[3] else (-2.4, 2.4, -5, 5):
             q = (a[0] + nx * k, a[1] + ny * k)
             if all(math.dist(q, v) > (2.7 if abs(k) == w else 3.3) for v in keep[-160:]) and all(math.dist(q, v) > 1.8 for v in keep): keep.append(q)
@@ -1890,7 +1936,7 @@ def mountain(M, ring, mt, seed=1, holes=()):
         if isinstance(sn, list): snowy = (z - sn[0]) / (sn[1] - sn[0]) + .55 * rough(x, y, 7, seed + 1) + .25 * rough(x, y, 3.1, seed + 5) > .5   # [from, to]: streaks from the first height, all white above the second
         else: snowy = sn and z > sn + 5 * rough(x, y, 11, seed + 1) and up > .22
         if snowy: c = mix(c, hexc(mt.get('snowColor', '#f3f6fa')), .93)
-        elif mt.get('moss') and up > .62 and z < mt.get('mossTop', 14) + 5 * rough(x, y, 13, seed): c = mix(c, hexc(mt['moss']), .75)
+        elif mt.get('moss') and up > mt.get('mossUp', .62) + (.12 * rough(x, y, 6, seed + 11) if 'mossUp' in mt else 0) and z < mt.get('mossTop', 14) + 5 * rough(x, y, 13, seed): c = mix(c, hexc(mt['moss']), .75)
         return mul(c, rr.uniform(.9, 1.07) * (.86 + .2 * up))
     for f in tr: t = [vs[i] for i in f]; M.face(t, tone(t), (0, 0, 1))
     for a, b in [e for r_ in (ed, *inner) for e in zip(r_, r_[1:] + r_[:1])]:
@@ -2277,7 +2323,7 @@ def plan_doors(f, ring, holes, name, sp, h, pal, a):
     """The doors of one building: [{at, n, w, h, cell, kind, src}] in Blender's frame. First the doors mapped in OpenStreetMap, snapped to the
     wall; then one for each place inside it (shop, restaurant, restrooms) and one where the building meets the walkway, on walls that
     guests walk past (spots estimated); a plain service door goes on a wall at the back."""
-    if any(k in sp for k in ('sphere', 'mountain', 'greatTree', 'pavilion', 'archHall', 'slantHall', 'shelter', 'passage', 'portal', 'arch')) or h < 2.6 or sp.get('noDoors') or not DOORS['on']: return []
+    if any(k in sp for k in ('sphere', 'mountain', 'greatTree', 'pavilion', 'archHall', 'slantHall', 'shelter', 'tiki', 'passage', 'portal', 'arch')) or h < 2.6 or sp.get('noDoors') or not DOORS['on']: return []
     if DOORS['walk'] is None: walk_setup()
     if 'osm' not in DOORS:
         q = os.path.join(PARK, 'doors.json'); DOORS['osm'] = [d for d in json.load(open(q, encoding='utf-8'))['doors'] if d['kind'] in ('door', 'main')] if os.path.exists(q) else []
@@ -2448,6 +2494,7 @@ def building(idx, f, ghost):
     elif SP.get(name, {}).get('archHall'): arch_hall(M, ring, SP[name]['archHall'], no + 1)
     elif SP.get(name, {}).get('slantHall'): slant_hall(M, ring, holes, h, SP[name]['slantHall'], pal)
     elif SP.get(name, {}).get('shelter'): shelter(M, ring, SP[name]['shelter'], pal)
+    elif SP.get(name, {}).get('tiki'): tiki(M, ring, SP[name]['tiki'], pal)
     elif SP.get(name, {}).get('station'): station(M, ring, holes, SP[name]['station'], pal)
     elif SP.get(name, {}).get('pavilion'):
         pavilion(M, ring, h, SP[name]['pavilion'], pal)
@@ -2568,7 +2615,7 @@ def building(idx, f, ghost):
     if SP.get(name, {}).get('slantHall'):   # its openings are part of the shape
         q = SP[name]['slantHall']; (x0, y0, x1, y1), k = q['line'], math.dist(q['line'][:2], q['line'][2:]); ux, uy = (x1 - x0) / k, (y1 - y0) / k
         MOUTHS[:] = [round(c, 1) for r in q.get('rails', []) for d in (q['recess'], k - q['recess']) for c in (x0 + ux * d - uy * r[0], y0 + uy * d + ux * r[0])]
-    elif not SP.get(name, {}).get('station') and not SP.get(name, {}).get('shelter'): mouths(M, ring, h)
+    elif not SP.get(name, {}).get('station') and not SP.get(name, {}).get('shelter') and not SP.get(name, {}).get('tiki'): mouths(M, ring, h)
     mats = [MATS['MAT_building'], MATS['MAT_window']] + ([MATS['MAT_wash']] if sp.get('nightWash') else [])
     ex = {'bid': idx, 'nm': f['n'], 'land': L, 'h': h, 'ghost': 1 if ghost else 0}
     if sp.get('nightWash'): ex['wash'] = sp['nightWash']
@@ -3139,7 +3186,7 @@ if MODEL.get('docks'):
         for i_, c_ in enumerate(ln_.split('|')[-1].split()): a_, b_ = map(int, c_.split(',')); x_, y_ = (a_, b_) if not i_ else (x_ + a_, y_ + b_); q_.append((x_, y_))
         if len(q_) > 3: pr_.append(P_(q_).buffer(0))
     pr_ = uu_(pr_ + [P_(d).buffer(0) for d in MODEL['docks'].get('decks', [])]); wt_ = uu_([P_(f['p']).buffer(0) for f in F if f['k'] == 'W' and len(f['p']) > 2])
-    fl_ = [P_(b['ring']).buffer(0) for b in json.load(open(fp, encoding='utf-8'))['buildings'] if 'shelter' in SP.get('@%d,%d' % tuple(b['first']), {})]
+    fl_ = [P_(b['ring']).buffer(0) for b in json.load(open(fp, encoding='utf-8'))['buildings'] if {'shelter', 'tiki'} & set(SP.get(b.get('name') or '@%d,%d' % tuple(b['first']), {}))]
     DOCKCUT = uu_([pr_, pr_.buffer(4.5).intersection(wt_)] + fl_)
 flat_polys('G_plaza', opened([f['p'] for f in F if f['k'] == 'FA'], DOCKCUT) + [[tuple(q) for q in pz['pts']] for pz in MODEL.get('plazas', [])], 0.05, MATS['pave'], 6)
 if MODEL.get('playColor'): MATS['play'] = mat('playpack', None, (*[v for v in hexc(MODEL['playColor'])[:3]], 1))   # the pack's own colour for mapped play areas
@@ -3179,6 +3226,31 @@ def crags():
             x, y = B(w[0], w[1]); t = math.radians(w[3]); d = (-math.cos(t), math.sin(t)); hit = tree.ray_cast(Vector((x - d[0] * 4, y - d[1] * 4, .9)), Vector((*d, 0)), 9)[0]
             if hit is None: raise SystemExit(f'model.json rocks.crags: no rock behind the fall at {w[:2]}')
             top = tree.ray_cast(Vector((hit.x + d[0] * .5, hit.y + d[1] * .5, 30)), Vector((0, 0, -1)))[0]; waterfall(M, hit.x - d[0] * .12, hit.y - d[1] * .12, w[2], .05, top.z, w[3], hexc('#8fcbe0'), hexc('#e4f5fb'))
+    CA = [(c, w) for c in rk.get('crags', []) for w in c.get('cascades', [])]
+    if CA:   # {at, heading, w, end}: water that runs down the rock from a map point, always the lowest way within its heading (degrees, 0 = up the map, clockwise); w = width at the top and at the foot
+        from mathutils.bvhtree import BVHTree
+        M.bm.verts.ensure_lookup_table(); M.bm.faces.ensure_lookup_table(); tree = BVHTree.FromBMesh(M.bm); Fl = Mesh(); c0, c1 = hexc('#b4d6e2'), hexc('#f4fafc')
+        zat = lambda x, y: (lambda q: q.z if q else None)(tree.ray_cast(Vector((x, y, 200)), Vector((0, 0, -1)))[0])
+        for n, (c_, w) in enumerate(CA):
+            x, y = B(*w['at']); h0 = math.radians(90 - w['heading']); h = h0; path = [(x, y)]; rr = random.Random(n + 3)
+            for _ in range(int(w.get('max', 70))):
+                best = None
+                for k in range(-4, 5):
+                    t = h * .6 + h0 * .4 + k * .2; z = zat(x + 1.6 * math.cos(t), y + 1.6 * math.sin(t))
+                    q = (z if z is not None else -1) + abs(k) * .16
+                    if best is None or q < best[0]: best = (q, t, z)
+                h = best[1]; x += .9 * math.cos(h); y += .9 * math.sin(h); path.append((x, y))
+                if best[2] is None:   # over the edge: the last bit falls straight down
+                    path += [(x + .5 * math.cos(h), y + .5 * math.sin(h)), (x + .9 * math.cos(h), y + .9 * math.sin(h))]; break
+            m = len(path); rows = []; top = 1e9
+            for i, (x, y) in enumerate(path):
+                a, b = path[max(0, i - 2)], path[min(m - 1, i + 2)]; L_ = math.dist(a, b) or 1; dx, dy = (b[0] - a[0]) / L_, (b[1] - a[1]) / L_; half = (w['w'][0] + (w['w'][1] - w['w'][0]) * i / (m - 1)) / 2 * (1 + .25 * math.sin(i * .7 + n)); row = []
+                for s in (-1, -.4, .3, 1):
+                    px, py = x - dy * half * s, y + dx * half * s; row.append((px + dx * .25, py + dy * .25, (zat(px, py) or 0) + .28))
+                rows.append((row, dx, dy))
+            for (u, dx, dy), (v, *_ ) in zip(rows, rows[1:]):
+                for k in range(3): Fl.face([u[k], u[k + 1], v[k + 1], v[k]], mix(c0, c1, (.55, 1, .7)[k] * rr.uniform(.75, 1)), (dx, dy, .6))
+        Fl.finish('R_falls', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
     if M.bm.faces: M.finish('R_crags', [MATS['MAT_building']], {'nm': ''}, CB, ao=False)
     else: M.bm.free()
 crags()

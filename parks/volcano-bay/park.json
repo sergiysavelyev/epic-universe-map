@@ -1,0 +1,1058 @@
+{
+ "_about": "Park pack for Universal Volcano Bay, a water park. Facts checked 2026-12-29 against the sources named in each block; re-check before relying on them. Names are used only to say which place is meant: no logos, artwork, photos or characters.",
+ "id": "volcano-bay",
+ "name": "Universal Volcano Bay",
+ "shortName": "Volcano Bay",
+ "place": "Orlando, Florida",
+ "group": "Universal",
+ "icon": {
+  "glyph": "volcano",
+  "bg": "#0f7f95",
+  "fg": "#ffe2a0",
+  "_note": "Generic mountain with water, drawn by the app (no park logos or artwork). Colours are our own."
+ },
+ "timeZone": "America/New_York",
+ "geo": {
+  "lat": 28.465,
+  "lon": -81.476,
+  "x0": 0,
+  "y0": 0,
+  "_note": "Origin of the map grid (local metres, x east, y south): x = (lon - lon0) * kx - x0."
+ },
+ "gate": {
+  "xy": [
+   487,
+   224
+  ],
+  "_note": "Map point used for \"you are N km from the park entrance\": the outer doors of the entrance hall."
+ },
+ "bounds": {
+  "x": [
+   125,
+   610
+  ],
+  "y": [
+   60,
+   590
+  ],
+  "_note": "The mapped area (guest side) in map metres, the bus stop included: inside it the location dot is followed."
+ },
+ "boundary": {
+  "osm": "way/392502551",
+  "_note": "The park grounds (tourism=theme_park) from OpenStreetMap, in map metres.",
+  "p": [
+   [
+    142.2,
+    231.4
+   ],
+   [
+    151.4,
+    225.3
+   ],
+   [
+    158.9,
+    223.4
+   ],
+   [
+    169.8,
+    222.8
+   ],
+   [
+    196.7,
+    224.2
+   ],
+   [
+    207.2,
+    231.6
+   ],
+   [
+    219.9,
+    238.8
+   ],
+   [
+    226.8,
+    241.0
+   ],
+   [
+    235.9,
+    241.7
+   ],
+   [
+    243.7,
+    240.5
+   ],
+   [
+    250.3,
+    237.8
+   ],
+   [
+    266.6,
+    226.7
+   ],
+   [
+    276.4,
+    212.7
+   ],
+   [
+    280.3,
+    208.7
+   ],
+   [
+    286.5,
+    205.3
+   ],
+   [
+    295.4,
+    203.0
+   ],
+   [
+    340.8,
+    205.1
+   ],
+   [
+    344.8,
+    213.4
+   ],
+   [
+    344.5,
+    221.4
+   ],
+   [
+    348.6,
+    225.0
+   ],
+   [
+    350.2,
+    222.8
+   ],
+   [
+    358.5,
+    225.8
+   ],
+   [
+    397.3,
+    244.3
+   ],
+   [
+    405.7,
+    237.4
+   ],
+   [
+    411.8,
+    234.1
+   ],
+   [
+    430.1,
+    233.6
+   ],
+   [
+    435.1,
+    235.4
+   ],
+   [
+    436.5,
+    235.1
+   ],
+   [
+    449.8,
+    226.1
+   ],
+   [
+    459.6,
+    216.0
+   ],
+   [
+    473.0,
+    218.2
+   ],
+   [
+    487.3,
+    224.3
+   ],
+   [
+    486.6,
+    229.9
+   ],
+   [
+    488.3,
+    235.8
+   ],
+   [
+    488.5,
+    250.8
+   ],
+   [
+    496.2,
+    254.5
+   ],
+   [
+    499.0,
+    256.6
+   ],
+   [
+    501.7,
+    261.6
+   ],
+   [
+    503.1,
+    269.7
+   ],
+   [
+    507.2,
+    283.3
+   ],
+   [
+    487.9,
+    288.8
+   ],
+   [
+    495.6,
+    292.7
+   ],
+   [
+    502.0,
+    298.2
+   ],
+   [
+    504.9,
+    307.9
+   ],
+   [
+    502.8,
+    320.4
+   ],
+   [
+    499.3,
+    329.6
+   ],
+   [
+    473.9,
+    352.3
+   ],
+   [
+    469.8,
+    352.3
+   ],
+   [
+    463.3,
+    357.4
+   ],
+   [
+    464.1,
+    361.6
+   ],
+   [
+    463.4,
+    365.2
+   ],
+   [
+    460.3,
+    369.3
+   ],
+   [
+    433.6,
+    394.3
+   ],
+   [
+    411.0,
+    413.9
+   ],
+   [
+    406.9,
+    409.1
+   ],
+   [
+    392.4,
+    421.9
+   ],
+   [
+    394.0,
+    424.1
+   ],
+   [
+    387.4,
+    431.4
+   ],
+   [
+    389.6,
+    433.9
+   ],
+   [
+    369.5,
+    454.5
+   ],
+   [
+    366.8,
+    452.1
+   ],
+   [
+    355.2,
+    464.1
+   ],
+   [
+    356.8,
+    467.7
+   ],
+   [
+    350.0,
+    474.9
+   ],
+   [
+    343.7,
+    475.0
+   ],
+   [
+    343.1,
+    478.3
+   ],
+   [
+    343.9,
+    478.9
+   ],
+   [
+    324.2,
+    502.7
+   ],
+   [
+    319.0,
+    498.4
+   ],
+   [
+    298.0,
+    526.6
+   ],
+   [
+    299.3,
+    527.2
+   ],
+   [
+    285.4,
+    545.8
+   ],
+   [
+    276.5,
+    550.6
+   ],
+   [
+    267.7,
+    562.0
+   ],
+   [
+    270.9,
+    565.7
+   ],
+   [
+    271.9,
+    569.2
+   ],
+   [
+    256.5,
+    593.6
+   ],
+   [
+    237.7,
+    579.0
+   ],
+   [
+    215.5,
+    565.9
+   ],
+   [
+    210.2,
+    566.7
+   ],
+   [
+    208.0,
+    570.4
+   ],
+   [
+    198.3,
+    568.3
+   ],
+   [
+    191.3,
+    565.8
+   ],
+   [
+    182.0,
+    558.8
+   ],
+   [
+    182.8,
+    556.8
+   ],
+   [
+    150.5,
+    537.2
+   ],
+   [
+    135.1,
+    509.0
+   ],
+   [
+    135.3,
+    458.7
+   ],
+   [
+    138.1,
+    449.3
+   ],
+   [
+    138.1,
+    414.1
+   ],
+   [
+    152.4,
+    414.2
+   ],
+   [
+    156.9,
+    413.0
+   ],
+   [
+    157.3,
+    409.3
+   ],
+   [
+    157.1,
+    404.8
+   ],
+   [
+    153.7,
+    404.9
+   ],
+   [
+    151.3,
+    401.8
+   ],
+   [
+    140.4,
+    401.8
+   ],
+   [
+    140.4,
+    383.1
+   ],
+   [
+    146.9,
+    383.0
+   ],
+   [
+    146.1,
+    379.5
+   ],
+   [
+    148.6,
+    378.2
+   ],
+   [
+    143.7,
+    368.8
+   ],
+   [
+    140.8,
+    366.9
+   ],
+   [
+    140.0,
+    364.4
+   ],
+   [
+    141.1,
+    359.6
+   ],
+   [
+    140.0,
+    359.6
+   ],
+   [
+    140.8,
+    333.5
+   ],
+   [
+    135.6,
+    333.3
+   ],
+   [
+    136.5,
+    323.4
+   ],
+   [
+    138.9,
+    314.4
+   ],
+   [
+    140.5,
+    263.9
+   ],
+   [
+    137.3,
+    258.3
+   ],
+   [
+    136.0,
+    252.7
+   ],
+   [
+    136.4,
+    245.0
+   ],
+   [
+    138.0,
+    239.2
+   ],
+   [
+    142.2,
+    231.4
+   ]
+  ]
+ },
+ "passages": [
+  [
+   [
+    487,
+    224
+   ],
+   [
+    468,
+    245
+   ]
+  ],
+  [
+   [
+    440,
+    299
+   ],
+   [
+    456,
+    311
+   ]
+  ]
+ ],
+ "_passages": "The way through the entrance hall and through the open market hall: OpenStreetMap ends the walks at their walls, so the short straight lines between are estimates.",
+ "live": {
+  "provider": "themeparks.wiki",
+  "name": "ThemeParks.wiki",
+  "entityId": "fe78a026-b91b-470c-b906-9d2266b692da"
+ },
+ "hours": {
+  "open": "10:00 AM",
+  "close": "6:00 PM",
+  "note": "Usual hours in spring 2026, used while no hours are posted. Check the park's app that morning.",
+  "closed": [
+   {
+    "from": "2026-10-26",
+    "to": "2027-03-31",
+    "label": "Closed until spring",
+    "note": "Closed for maintenance. Universal plans to reopen on or before April 1, 2027; the date may change."
+   }
+  ],
+  "_source": "Closure: universalorlando.com Volcano Bay page and hours page, 2026-12-29 (planned reopening on or before April 1, 2027). Usual hours: ThemeParks.wiki schedule of April and May 2026.",
+  "checked": "2026-12-29"
+ },
+ "closedWalks": [],
+ "solidGaps": true,
+ "strollerParking": {
+  "_about": "Stroller parking is outside the attractions, look for signs. The app draws it beside each ride's entrance; the exact spot is estimated.",
+  "kinds": [
+   "ride"
+  ]
+ },
+ "rideWalk": {
+  "_about": "Walking inside a ride for the day's walked total: the line, the walk to the ride vehicle and the exit, never the ride itself. Queue paths are not surveyed, so it is an estimate: k x the square root of the ride building's floor area (OSM outline), between min and max metres; outdoor = a ride with no building of its own.",
+  "k": 2.5,
+  "min": 60,
+  "max": 500,
+  "outdoor": 120
+ },
+ "mobileOrder": {
+  "app": "Universal Orlando Resort app",
+  "prepare": "Prepare My Order",
+  "leadMin": 30,
+  "_note": "Mobile ordering works only on Universal property: order and pick a pickup time in the app, then tap Prepare My Order at the restaurant; the kitchen starts only then (universalorlando.com mobile food ordering page; Orlando Informer and Undercover Tourist guides, checked 2026-12-19). On very busy days pickup can close for a while (Undercover Tourist). leadMin (remind this long before you get there) is our estimate."
+ },
+ "lunchWindow": [
+  "11:30 AM",
+  "2:30 PM"
+ ],
+ "mealSlots": [
+  {
+   "id": "lunch",
+   "label": "Lunch",
+   "window": [
+    "11:30 AM",
+    "2:30 PM"
+   ],
+   "hint": "11:30 AM to 2:30 PM, placed where it fits best"
+  },
+  {
+   "id": "early",
+   "label": "Early lunch",
+   "window": [
+    "11:00 AM",
+    "12:00 PM"
+   ],
+   "hint": "11 AM to noon, ahead of the lunch rush"
+  },
+  {
+   "id": "late",
+   "label": "Late lunch",
+   "window": [
+    "1:30 PM",
+    "3:00 PM"
+   ],
+   "hint": "1:30 to 3 PM, after the lunch rush"
+  }
+ ],
+ "typicalDownMin": 45,
+ "weather": {
+  "provider": "nws",
+  "name": "US National Weather Service",
+  "short": "NWS forecast",
+  "note": "Hourly forecast for the park area. The slides and pools close while lightning is near, so thunderstorm chances shape the plan; this is an estimate, not the park's own call.",
+  "stormSeason": {
+   "from": "06-01",
+   "to": "09-30",
+   "hours": [
+    "2:00 PM",
+    "6:00 PM"
+   ],
+   "risk": 0.35,
+   "note": "Summer afternoons often bring storms, and every slide and pool stops while lightning is near. The plan keeps slides out of 2 to 6 PM where it can (estimate). Lines are often shorter right after a storm.",
+   "source": "orlandoinformer.com and undercovertourist.com guides, read 2026-12-29; hours and risk are our estimate"
+  }
+ },
+ "holidays": "us",
+ "crowdCurve": [
+  [
+   570,
+   0.25
+  ],
+  [
+   600,
+   0.35
+  ],
+  [
+   630,
+   0.6
+  ],
+  [
+   660,
+   0.85
+  ],
+  [
+   720,
+   1.05
+  ],
+  [
+   780,
+   1.12
+  ],
+  [
+   870,
+   1.1
+  ],
+  [
+   930,
+   1.0
+  ],
+  [
+   990,
+   0.9
+  ],
+  [
+   1050,
+   0.8
+  ],
+  [
+   1110,
+   0.65
+  ],
+  [
+   1170,
+   0.55
+  ]
+ ],
+ "lands": [
+  {
+   "id": "wave",
+   "name": "Wave Village",
+   "hub": true
+  },
+  {
+   "id": "volcano",
+   "name": "The Volcano"
+  },
+  {
+   "id": "river",
+   "name": "River Village"
+  },
+  {
+   "id": "rainforest",
+   "name": "Rainforest Village"
+  }
+ ],
+ "lineSkip": {
+  "id": "express",
+  "name": "Universal Express",
+  "plan": "Express plan",
+  "uses": "oncePerRide",
+  "noneBadge": "No Express",
+  "badge": "Express",
+  "planHint": "Express lines, in the best order for your picks",
+  "repeatNote": "The regular Express pass here is one use per slide. Express Unlimited from a hotel stay is not valid at this park.",
+  "repeatSource": "undercovertourist.com Volcano Bay guide (May 31, 2026) and universalorlando.com Express page: regular Express leaves out the body slides from the volcano and the drop slides, Express Plus has them; Express Unlimited is for the other parks. Checked 2026-12-29."
+ },
+ "riderHeights": [
+  {
+   "in": null,
+   "label": "Everyone 48 in+"
+  },
+  {
+   "in": 42,
+   "label": "42 to 47 in"
+  },
+  {
+   "in": 0,
+   "label": "Under 42 in"
+  }
+ ],
+ "needs": [
+  {
+   "id": "chair",
+   "label": "Stay in wheelchair",
+   "avoid": [
+    "transfer"
+   ]
+  },
+  {
+   "id": "swim",
+   "label": "Not a strong swimmer",
+   "avoid": [
+    "swim"
+   ]
+  },
+  {
+   "id": "calm",
+   "label": "No drops or spins",
+   "avoid": [
+    "drop",
+    "spin"
+   ]
+  }
+ ],
+ "needsSource": {
+  "name": "Universal Volcano Bay Safety and Accessibility Guide (effective July 2026)",
+  "url": "https://www.universalorlando.com/webdata/k2/pt/br/files/Documents/volcano-bays-guide-for-rider-safety-and-accessibility.pdf",
+  "checked": "2026-12-29"
+ },
+ "presets": [
+  {
+   "id": "all",
+   "label": "Everything",
+   "rule": {}
+  },
+  {
+   "id": "top",
+   "label": "Top picks",
+   "rule": {
+    "picks": true
+   }
+  },
+  {
+   "id": "thrills",
+   "label": "Big thrills",
+   "rule": {
+    "intensity": [
+     "thrill",
+     "moderate"
+    ]
+   }
+  },
+  {
+   "id": "little",
+   "label": "Little ones",
+   "rule": {
+    "ids": [
+     "tottiki",
+     "runamukka",
+     "pukauli",
+     "reef",
+     "kopiko",
+     "waturi",
+     "lunch"
+    ]
+   }
+  },
+  {
+   "id": "none",
+   "label": "Clear",
+   "rule": {
+    "none": true
+   }
+  }
+ ],
+ "arrival": {
+  "default": "drive",
+  "beforeOpenMin": 45,
+  "carAt": "the CityWalk garage",
+  "modes": [
+   {
+    "id": "drive",
+    "label": "Drive and park",
+    "hint": "There is no parking at this park. Use the CityWalk garages, follow the signs to the Volcano Bay section on the lowest level of the South garage, then take the free shuttle. Save your car spot.",
+    "car": true,
+    "from": [
+     534,
+     128
+    ],
+    "title": "Shuttle from the garage",
+    "short": "Entrance",
+    "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
+    "desc": "Security and the free shuttle bus are on the lowest level of the South garage. The bus stops outside the park. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus stop · opens {open} · allow ~20 min from your car",
+    "walk": 3
+   },
+   {
+    "id": "shuttle",
+    "label": "Universal hotel shuttle",
+    "hint": "Free buses from Universal's other hotels stop at the park.",
+    "from": [
+     534,
+     128
+    ],
+    "title": "Shuttle to the entrance",
+    "short": "Entrance",
+    "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
+    "desc": "The hotel bus stops outside the park. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus stop · opens {open}",
+    "walk": 3
+   },
+   {
+    "id": "cabana",
+    "label": "Walk from Cabana Bay",
+    "hint": "The hotel has its own path to the park, under 10 min. Bring your room key.",
+    "from": [
+     438,
+     203
+    ],
+    "title": "Path from Cabana Bay",
+    "short": "Entrance",
+    "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
+    "desc": "The path runs past the hotel's tall tower to the entrance hall. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} on this map · opens {open}",
+    "walk": 2
+   },
+   {
+    "id": "walk",
+    "label": "Walk from Aventura or Sapphire Falls",
+    "hint": "Garden paths, ~5 to 15 min.",
+    "from": [
+     494,
+     72
+    ],
+    "title": "Hotel path to the entrance",
+    "short": "Entrance",
+    "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
+    "desc": "The path from the hotels comes in past the bus stop. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} on this map · opens {open}",
+    "walk": 3
+   },
+   {
+    "id": "rideshare",
+    "label": "Rideshare or drop-off",
+    "hint": "Rideshare stops at the CityWalk garages. The free shuttle takes you on from there.",
+    "from": [
+     534,
+     128
+    ],
+    "title": "Shuttle from the garage",
+    "short": "Entrance",
+    "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
+    "desc": "From the drop-off, go down to the lowest level of the South garage for security and the free shuttle. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus stop · opens {open}",
+    "walk": 3
+   },
+   {
+    "id": "hop",
+    "label": "Shuttle from the park next door",
+    "hint": "From Universal Studios Florida or Islands of Adventure: walk back to the garages, then the free shuttle.",
+    "hop": true,
+    "from": [
+     534,
+     128
+    ],
+    "title": "Shuttle from the garage",
+    "short": "Entrance",
+    "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
+    "desc": "Walk back through CityWalk to the lowest level of the South garage, then take the free shuttle. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus stop · opens {open}",
+    "walk": 3
+   }
+  ],
+  "_source": "universalorlando.com, undercovertourist.com (May 31, 2026) and touringplans.com Volcano Bay guides, read 2026-12-29. Walking times from the hotels are estimates."
+ },
+ "stays": {
+  "_about": "Where the group is staying. extra = extraHours ids that come with the stay; arrival = the arrival mode usually used from there.",
+  "default": "elsewhere",
+  "checked": "2026-12-29",
+  "options": [
+   {
+    "id": "cabana",
+    "label": "Cabana Bay",
+    "hint": "Next door, with its own path to the park",
+    "extra": [
+     "early"
+    ],
+    "arrival": "cabana"
+   },
+   {
+    "id": "near",
+    "label": "Aventura or Sapphire Falls",
+    "hint": "Garden path, ~5 to 15 min",
+    "extra": [
+     "early"
+    ],
+    "arrival": "walk"
+   },
+   {
+    "id": "universal",
+    "label": "Another Universal hotel",
+    "hint": "Free shuttle bus. Express Unlimited does not cover this park",
+    "extra": [
+     "early"
+    ],
+    "arrival": "shuttle"
+   },
+   {
+    "id": "partner",
+    "label": "Partner hotel, Universal package",
+    "hint": "Only if the package includes park tickets",
+    "extra": [
+     "early"
+    ]
+   },
+   {
+    "id": "elsewhere",
+    "label": "Somewhere else",
+    "hint": "Home, a day trip or another hotel"
+   }
+  ]
+ },
+ "extraHours": [
+  {
+   "id": "early",
+   "when": "morning",
+   "label": "Early entry",
+   "fromSchedule": true,
+   "minutes": 30,
+   "who": "Guests of Universal Orlando's own hotels, and of partner hotels booked as a Universal vacation package with park tickets (room key and park ticket)",
+   "whoShort": "Universal hotel guests",
+   "rides": [
+    "krakatau",
+    "kookiri",
+    "honu",
+    "ikamoana",
+    "waturi"
+   ],
+   "note": "Usually 30 minutes, an hour on busy summer dates. Shown when the posted schedule lists it.",
+   "source": "undercovertourist.com (May 31, 2026); slides: touringplans.com (November 2026)",
+   "checked": "2026-12-29"
+  }
+ ],
+ "crowdModel": {
+  "_about": "Crowd estimate weights for any date (1-10, 5 = this pack's typical waits). Our reading: a water park fills on warm days, weekends and school holidays and is quiet in winter. All values are estimates; re-check yearly.",
+  "base": 4.6,
+  "dow": [
+   0.5,
+   0,
+   -0.1,
+   -0.2,
+   -0.1,
+   0.2,
+   0.9
+  ],
+  "month": [
+   -2,
+   -1.5,
+   0.6,
+   0.5,
+   0.5,
+   1.5,
+   1.8,
+   0.7,
+   -0.8,
+   -1.2,
+   -1.8,
+   -1.8
+  ],
+  "holidays": {
+   "easterWeek": 1.2,
+   "longWeekend": 1.2,
+   "holiday": 0.5
+  },
+  "periods": [
+   {
+    "name": "spring break season",
+    "from": "03-07",
+    "to": "04-12",
+    "add": 0.8
+   }
+  ],
+  "schoolBreaks": [
+   {
+    "name": "Orlando school break",
+    "add": 0.5,
+    "ranges": [
+     [
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     [
+      "2026-12-21",
+      "2027-01-04"
+     ],
+     [
+      "2027-01-18",
+      "2027-01-18"
+     ],
+     [
+      "2027-02-15",
+      "2027-02-15"
+     ],
+     [
+      "2027-03-12",
+      "2027-03-19"
+     ],
+     [
+      "2027-04-23",
+      "2027-04-23"
+     ]
+    ]
+   }
+  ],
+  "hours": {
+   "typicalMin": 480,
+   "perHour": 0.5,
+   "max": 1.2
+  },
+  "weather": {
+   "rainPop": 60,
+   "rainAdd": -1.2,
+   "thunderAdd": -0.9
+  }
+ },
+ "seasons": [],
+ "pathLight": {
+  "step": 7,
+  "_about": "OpenStreetMap has no street lamps here, so the mapped walks get soft light after dark, without posts (illustrative)."
+ },
+ "mapLook": {
+  "_about": "Pools in light turquoise and violet light on the waterfalls after dark, by eye from photos.",
+  "water": [
+   "#1f86a6",
+   "#48bfd2"
+  ],
+  "falls": "#7b4be0"
+ }
+}

@@ -1366,8 +1366,9 @@ float puddle(vec2 p){float n=wNoise(p*0.085)*0.65+wNoise(p*0.29+7.3)*0.35;return
 // rain rings: one drop per 1.6 m cell at a random spot and time, the ring grows and fades
 float ripple(vec2 p,float t){vec2 c=floor(p/1.6),q=fract(p/1.6)-0.5;float h=wHash(c);vec2 o=vec2(wHash(c+3.1),wHash(c+7.7))-0.5;float ph=fract(t*0.8+h);float d=length(q-o*0.5);return smoothstep(0.06,0.0,abs(d-ph*0.45))*(1.0-ph);}
 `;
+const WCOL=(PACK.mapLook||{}).water||['#17587f','#2f86b4'];   // pack mapLook.water: deep and light tone of the water
 const WATER=new THREE.ShaderMaterial({transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,extensions:{derivatives:true},
-  uniforms:{uT:UT,uRain:RAINU,uCloud:CLOUDU,uDeep:{value:C(0x17587f)},uMid:{value:C(0x2f86b4)},uSky:{value:C(0xa8d3ec)},uSun:{value:SUNDIR.clone().normalize()}},
+  uniforms:{uT:UT,uRain:RAINU,uCloud:CLOUDU,uDeep:{value:C(new THREE.Color(WCOL[0]))},uMid:{value:C(new THREE.Color(WCOL[1]))},uSky:{value:C(0xa8d3ec)},uSun:{value:SUNDIR.clone().normalize()}},
   vertexShader:'varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.0);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}',
   fragmentShader:`uniform float uT,uRain,uCloud;uniform vec3 uDeep,uMid,uSky,uSun;varying vec3 vW;
 ${WETGLSL}
@@ -1555,7 +1556,9 @@ new THREE.GLTFLoader().load('__PARK_MODEL__',g=>{const root=g.scene;const aniso=
         if(top==='G_base'&&!far.userData.base){const uv=far.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*750,uv.getY(i)*750);uv.needsUpdate=true;far.userData.base=1;
           const fm=o.material.clone();fm.vertexColors=false;fm.userData={c0:fm.color.clone(),e0:fm.emissive?fm.emissive.clone():null,sw:1};wetable(fm,0.4);SEASONMATS.base.push(fm);far.material=fm;far.receiveShadow=true}
         if(top==='G_water'){o.material=WATER;o.receiveShadow=false}}
-      else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}}});
+      else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}
+        // water running down a rock (pack rocks.crags cascades): lit after dark in the pack's colour (mapLook.falls)
+        if(top==='R_falls'){o.castShadow=false;o.material=o.material.clone();const f=(PACK.mapLook||{}).falls;if(f&&o.material.emissive)WASH.push({u:{value:o.material.emissive},c:C(new THREE.Color(f)).multiplyScalar(1.5)})}}});
   scene.add(root);MODELR=root;hotelGrounds(root);
   // the turning part of a spinning ride: extras spin = axis x, y, z and seconds per turn; hubs = x, height, z, start phase of each copy (modelled at the first one)
   root.children.slice().forEach(o=>{const q=o.userData.spin,h=o.userData.hubs;if(!q||!h)return;o.traverse(c=>{if(c.isMesh)c.castShadow=false});
@@ -1581,17 +1584,19 @@ let FOUNTIM=null;const CIRCUITS=[],TRAINS=[],SPINS=[];
   const im=new THREE.InstancedMesh(g,m,FOUNT.length+40);const M=new THREE.Matrix4();FOUNT.forEach((f,i)=>{M.makeTranslation(f.x-CX,0,f.y-CY);im.setMatrixAt(i,M)});im.count=FOUNT.length;scene.add(im);FOUNTIM=im}
 /* A whole circuit with a height profile from the park pack (PACK.coasters): a spine tube with two rails that bank into
    the turns, on slim supports. The line is the surveyed one; heights are the pack's estimates. */
-function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layout(line,tk.z,tk.roll,4,tk),shut=!tk.open,wd=!!co.wood,g=new THREE.Group();
+function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layout(line,tk.z,tk.roll,tk.step||4,tk),shut=!tk.open,wd=!!co.wood,g=new THREE.Group();
   const V=(q,s,u)=>new THREE.Vector3(q.x-CX+q.side[0]*s+q.up[0]*u,q.z+q.side[2]*s+q.up[2]*u,q.y-CY+q.side[1]*s+q.up[1]*u);
   const loop=(s,u)=>new THREE.CatmullRomCurve3(lay.pts.map(q=>V(q,s,u)),shut,'centripetal');
   const mt=(c,k)=>{const m=C(new THREE.Color(c));m.multiplyScalar(k||1);return new THREE.MeshStandardMaterial({color:m,metalness:wd?0:0.2,roughness:wd?0.9:0.45})};
   const body=mt(tk.color,0.82),rail=mt(tk.color,1.08),runs=PARKTRACK.showing(lay,tk.inside)||[null];   // pack `inside`: stretches in a tunnel or a building aren't drawn; null = the whole circuit
-  if(tk.deck){   // a car road instead of rails (pack track `deck`: width, metres): a banked slab with a low wall on both sides
+  if(co.speed)for(const q of lay.pts)q.v=co.speed;
+  if(tk.flume)g.add(flume(lay,tk,V,runs,shut));
+  else if(tk.deck){   // a car road instead of rails (pack track `deck`: width, metres): a banked slab with a low wall on both sides
     const h=tk.deck/2,E=[[-h,0.75],[-h,-0.5],[h,-0.5],[h,0.75],[h-0.28,0.75],[h-0.28,0],[-h+0.28,0],[-h+0.28,0.75]],road=mt(tk.road||'#6f777d'),wall=mt(tk.color);road.metalness=wall.metalness=0;
     for(const run of runs){const P=run||lay.pts,N=P.length,round=shut&&!run;for(const [m,faces] of [[wall,[0,1,2,3,4,6,7]],[road,[5]]]){const pos=[];for(let i=0;i<(round?N:N-1);i++){const a=P[i],b=P[(i+1)%N];for(const e of faces){const f=(e+1)%8,q=[V(a,...E[e]),V(b,...E[e]),V(b,...E[f]),V(a,...E[f])];for(const k of [0,1,2,0,2,3])pos.push(q[k].x,q[k].y,q[k].z)}}
       const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.computeVertexNormals();m.side=THREE.DoubleSide;const w=new THREE.Mesh(o,m);w.castShadow=w.receiveShadow=true;g.add(w)}}}
   else for(const run of runs){const n=Math.max(2,Math.round((run?run[run.length-1].d-run[0].d:lay.L)/2.5));for(const [s,u,r,m,sd] of [[0,-0.55,0.42,body,6],[-0.75,0,0.17,rail,4],[0.75,0,0.17,rail,4]]){const cv=run?new THREE.CatmullRomCurve3(run.map(q=>V(q,s,u)),false,'centripetal'):loop(s,u),o=new THREE.Mesh(new THREE.TubeGeometry(cv,n,r,sd,shut&&!run),m);o.castShadow=true;g.add(o)}}
-  if(co.mouth&&runs[0]){   // pack `mouth`: a frame in this colour with a dark opening where the track goes into rock; a building's wall has its own opening (trackMouths)
+  if(co.mouth&&runs[0]&&!tk.flume){   // pack `mouth`: a frame in this colour with a dark opening where the track goes into rock; a building's wall has its own opening (trackMouths)
     const fr=mt(co.mouth),dk=new THREE.MeshBasicMaterial({color:C(0x15171a),side:THREE.DoubleSide}),w=(tk.deck||1.5)/2+0.85,hi=3.1;dk.name=fr.name='mouth';
     for(const run of runs)for(const [q,o] of [[run[0],-1],[run[run.length-1],1]]){const rock=(tk.frames||[]).some(d=>Math.abs(d-q.d%lay.L)<1.5),back=rock?3.4:0.65,lo=rock?Math.max(1,q.z):1;   // pack `frames`: mouths in the rock of a building; their frame reaches back into the slope
       if(tk.open&&(q.d<0.5||q.d>lay.L-0.5)||q.d%lay.L===(lay.sw<0?-1:lay.pts[lay.sw].d)||!rock&&BLD.some(b=>!b.ghost&&(inPoly(q.x,q.y,b.p)||edgeD(q.x,q.y,b.p)<2.5)))continue;
@@ -1600,8 +1605,20 @@ function circuit(line,spec){const {coaster:co,track:tk}=spec,lay=PARKTRACK.layou
       for(const k of [-1,1])add(k*(w+0.25),(hi-lo)/2,(back-0.65)/2,0.5,hi+lo,back+0.65,fr);add(0,hi+0.25,(back-0.65)/2,w*2+1.5,0.55,back+0.85,fr);add(0,(hi-lo)/2,0.5,w*2+0.1,hi+lo,0.1,dk);g.add(p)}}
   scene.add(g);
   CIRCUITS.push({co,tk,lay,line:loop(0,0),up:lay.pts.map(q=>new THREE.Vector3(q.up[0],q.up[2],q.up[1])),times:PARKTRACK.clock(lay,tk.slow)})}
+/* A water slide (pack slides.json, track `flume`): r = its radius, open at the top; `cover` [[from, to], …] = metres where it is a closed
+   tube; `wide` [[metre, radius], …] = where it opens into a bowl or a wall; `tints` [[from, to], …] in the colour `flume.tint`. */
+function flume(lay,tk,V,runs,shut){const f=tk.flume,K=10,pos=[],col=[],idx=[],c0=C(new THREE.Color(tk.color)),c1=C(new THREE.Color(f.tint||tk.color)),wt=C(new THREE.Color(f.water||'#bfe4f0')),inr=(l,d)=>(l||[]).some(([a,b])=>d>=a&&d<=b);
+  const rad=d=>{let r=f.r;const w=f.wide;if(!w||d<=w[0][0]||d>=w[w.length-1][0])return r;let i=0;while(w[i+1][0]<d)i++;const u=(d-w[i][0])/(w[i+1][0]-w[i][0]),k=u*u*(3-2*u);return w[i][1]+(w[i+1][1]-w[i][1])*k};
+  for(const run of runs){const P=run||(shut?lay.pts.concat(lay.pts[0]):lay.pts);let last=null;
+    P.forEach((q,i)=>{const d=q.d%lay.L,cov=inr(f.cover,d),R=rad(d),top=cov?Math.PI:Math.min(1.75,1.75*f.r/R+(R-f.r)*0.12),c=inr(tk.tints,d)?c1:c0,at=pos.length/3;
+      const put=(a,k,c,m)=>{const v=V(q,Math.sin(a)*R*k,R-Math.cos(a)*R*k);pos.push(v.x,v.y,v.z);col.push(c.r*m,c.g*m,c.b*m)};
+      for(let j=0;j<=K;j++)put(-top+2*top*j/K,1,c,cov&&i%4===0?0.86:1);
+      for(const a of [-0.55,0.55])put(a,0.96,wt,1);
+      if(last!==null){for(let j=0;j<K;j++){const a=last+j,b=at+j;idx.push(a,b,a+1,a+1,b,b+1)}const a=last+K+1,b=at+K+1;if(!cov)idx.push(a,b,a+1,a+1,b,b+1)}last=at})}
+  const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));o.setAttribute('color',new THREE.Float32BufferAttribute(col,3));o.setIndex(idx);o.computeVertexNormals();
+  const m=new THREE.Mesh(o,new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:0.35,metalness:0.05}));m.castShadow=m.receiveShadow=true;m.name='flume';return m}
 // the end of an open track that stops in the air: high up, not hidden, not on another track of the ride
-function deadEnd(tk,lay,q){return !!tk.open&&!!tk.first&&!tk.deck&&q.z>3&&!PARKTRACK.isInside(tk.inside,Math.min(lay.L-0.5,Math.max(0.5,q.d)))&&!CIRCUITS.some(c=>c.lay!==lay&&c.lay.pts.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<3))&&!BLD.some(b=>!b.ghost&&(inPoly(q.x,q.y,b.p)||edgeD(q.x,q.y,b.p)<3))}
+function deadEnd(tk,lay,q){return !!tk.open&&!!tk.first&&!tk.deck&&!tk.flume&&q.z>3&&!PARKTRACK.isInside(tk.inside,Math.min(lay.L-0.5,Math.max(0.5,q.d)))&&!CIRCUITS.some(c=>c.lay!==lay&&c.lay.pts.some(p=>Math.hypot(p.x-q.x,p.y-q.y)<3))&&!BLD.some(b=>!b.ghost&&(inPoly(q.x,q.y,b.p)||edgeD(q.x,q.y,b.p)<3))}
 // a dark opening where a track runs into or out of a building (its size is estimated): a grid of rays along the track finds the wall or rock
 function trackMouths(){const P=[],by=new Map(),R=new THREE.Raycaster(),X=new THREE.Vector3(),D=new THREE.Vector3();for(const m of BMESH){const k=m.userData.root.userData.bid;(by.get(k)||by.set(k,[]).get(k)).push(m);m.updateWorldMatrix(true,false)}
   for(const c of CIRCUITS){const Q=c.lay.pts,N=Q.length,hw=(c.tk.deck||1.5)/2+0.9;for(let i=0;i<(c.tk.open?N-1:N);i++){const a=Q[i],b=Q[(i+1)%N],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);if(l<0.1)continue;
@@ -1621,10 +1638,9 @@ function circuitPosts(){const by=new Map();for(const c of CIRCUITS){if(!by.has(c
     for(const [x,y,z,a,b,c] of [[0,0.45,0.1,2.5,0.5,0.5],[0,-0.55,0.1,2.5,0.5,0.5],[-1,-0.05,0.1,0.4,1.2,0.5],[1,-0.05,0.1,0.4,1.2,0.5],[-0.45,0.45,-0.35,0.35,0.35,0.6],[0.45,0.45,-0.35,0.35,0.35,0.6]]){const e=new THREE.Mesh(new THREE.BoxGeometry(a,b,c),m);e.position.set(x,y,z);e.castShadow=true;p.add(e)}scene.add(p)}
   for(const [co,cs] of by){const legs=[],all=cs.flatMap(c=>c.lay.pts);
     const free=(x,y,z)=>!all.some(q=>q.z<z-1.5&&Math.hypot(q.x-x,q.y-y)<2.4);
-    const gap=Math.max(1,Math.round((co.every||12)/4));
-    for(const c of cs)c.lay.pts.forEach((q,k)=>{const tip=(!k||k===c.lay.pts.length-1)&&deadEnd(c.tk,c.lay,q);if(k%gap&&!tip||!tip&&c.tk.open&&Math.min(k,c.lay.pts.length-1-k)<2&&deadEnd(c.tk,c.lay,c.lay.pts[k<2?0:c.lay.pts.length-1])||q.z<(co.wood?1.2:2.5)||q.up[2]<0.3||PARKTRACK.isInside(c.tk.inside,q.d))return;const x=q.x-q.up[0]*0.55,y=q.y-q.up[1]*0.55,z=q.z-0.9;
+    for(const c of cs){const gap=Math.max(1,Math.round((co.every||12)/(c.tk.step||4))),low=c.tk.flume?0.35:0.9;c.lay.pts.forEach((q,k)=>{const tip=(!k||k===c.lay.pts.length-1)&&deadEnd(c.tk,c.lay,q);if(k%gap&&!tip||!tip&&c.tk.open&&Math.min(k,c.lay.pts.length-1-k)<2&&deadEnd(c.tk,c.lay,c.lay.pts[k<2?0:c.lay.pts.length-1])||q.z<(co.wood||c.tk.flume?1.2:2.5)||q.up[2]<0.3||PARKTRACK.isInside(c.tk.inside,q.d))return;const x=q.x-q.up[0]*0.55,y=q.y-q.up[1]*0.55,z=q.z-low;
       const f=Math.hypot(q.dir[0],q.dir[1])||1,sx=-q.dir[1]/f,sy=q.dir[0]/f,w=z>13?z*0.2:0;
-      for(const s of w?[-1,1]:[0]){const fx=x+sx*w*s,fy=y+sy*w*s;if(free(fx,fy,z)&&free((x+fx)/2,(y+fy)/2,z))legs.push([fx,fy,x,y,z])}});
+      for(const s of w?[-1,1]:[0]){const fx=x+sx*w*s,fy=y+sy*w*s;if(free(fx,fy,z)&&free((x+fx)/2,(y+fy)/2,z))legs.push([fx,fy,x,y,z])}})}
     if(!legs.length)continue;
     const cg=co.wood?new THREE.BoxGeometry(0.5,1,0.5):new THREE.CylinderGeometry(0.24,0.34,1,6);cg.translate(0,0.5,0);const im=new THREE.InstancedMesh(cg,new THREE.MeshStandardMaterial({color:C(new THREE.Color(co.support)),metalness:co.wood?0:0.25,roughness:co.wood?0.95:0.55}),legs.length);
     const M=new THREE.Matrix4(),Y=new THREE.Vector3(0,1,0),Q=new THREE.Quaternion();
@@ -1646,6 +1662,7 @@ function circuitPosts(){const by=new Map();for(const c of CIRCUITS){if(!by.has(c
         const l=Math.hypot(q[0]-r[0],q[1]-r[1]),go=[1,2,3,4,5].find(k=>BLD.some(b=>!b.ghost&&inPoly(q[0]+(q[0]-r[0])/l*k,q[1]+(q[1]-r[1])/l*k,b.p)));
         if(go){c.line[e*n]=[q[0]+(q[0]-r[0])/l*(go+1),q[1]+(q[1]-r[1])/l*(go+1)];if(e)z[0]+=go+1;else for(const w of c.z.slice(1))w[0]+=go+1}else z[1]=Math.min(z[1],1.2)}
       circuit(c.line,{coaster:part?LOOK.get(part):PLAIN,track:{color:part?part.track:'#5f6870',z:c.z,open:c.open,bank:0.7}})}}}
+for(const co of PACK.coasters||[])for(const tk of co.tracks||[])if(tk.line)circuit(tk.line,{coaster:co,track:tk});   // water slides bring their own line (slides.json)
 circuitPosts();
 
 /* ---------- your route as a ribbon on the ground ---------- */
@@ -1756,7 +1773,7 @@ function garage(l,aisles,stairs,am){const H=l.levels*LEVELH,wells=l.wells||[],cl
   scene.add(root);seeThru(m.material);BMESH.push(m);BROOT.push(root)}   // like any building: see-through along the walk you are on
 const PARKRAW=`__PARK__`;const LOTS=[],AISLES=[];let WALK=[];const PKD=PACK.parking||{},PKLOT={};for(const l of PKD.lots||[])PKLOT[l.n]=l;
 
-for(const ln of PARKRAW.trim().split('\n')){const parts=ln.split('|');const pts=parts[parts.length-1].trim().split(' ').map(s=>s.split(',').map(Number));
+for(const ln of PARKRAW.trim().split('\n').filter(Boolean)){const parts=ln.split('|');const pts=parts[parts.length-1].trim().split(' ').map(s=>s.split(',').map(Number));
   if(parts[0]==='PK')LOTS.push({n:parts[1],p:pts});else if(parts[0]==='AI')AISLES.push(pts);else if(parts[0]==='WK')WALK=pts}
 {const mk=(pts,y,col)=>{const sh=new THREE.Shape(pts.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ShapeGeometry(sh);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(col),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m)};
   for(const L of LOTS)if(!(PKLOT[L.n]||{}).levels)mk(L.p,0.02,area(L.p)>20000?0x6a6e70:0x7a7e80);
@@ -1818,7 +1835,7 @@ let SHRUB=[],SPRAY=[];
 
 /* ---------- real-world detail from the survey: walls, planters, railings, shrubs, statues, pier ---------- */
 const EXRAW=`__EXTRA__`;const EX=[];
-for(const ln of EXRAW.trim().split('\n')){const f=ln.split('|');let x=0,y=0;const p=f[3].trim().split(' ').map((s,i)=>{const q=s.split(',').map(Number);if(i===0){x=q[0];y=q[1]}else{x+=q[0];y+=q[1]}return [x,y]});EX.push({k:f[0],n:f[1],p})}
+for(const ln of EXRAW.trim().split('\n').filter(Boolean)){const f=ln.split('|');let x=0,y=0;const p=f[3].trim().split(' ').map((s,i)=>{const q=s.split(',').map(Number);if(i===0){x=q[0];y=q[1]}else{x+=q[0];y+=q[1]}return [x,y]});EX.push({k:f[0],n:f[1],p})}
 const landAt=(x,y)=>{for(const l of LANDS){if(inPoly(x,y,l.p))return l.n}return ''};
 function inPoly(x,y,p){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){if(((p[i][1]>y)!==(p[j][1]>y))&&(x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0]))c=!c}return c}
 function polyArea(p){let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]+p[i][0])*(p[j][1]-p[i][1]);return Math.abs(a/2)}
@@ -2084,11 +2101,14 @@ function rideOn(id){const now=Date.now(),key=Math.floor(now/15000)+'|'+SCHED.v;i
     const own=d=>{if(!a)return null;const l=x&&d===n.date?feedHours(x,n.min):{};return l.until!==undefined?l:PLANSETUP.runs(a,sunsetOn(d),n.min)};
     RIDEON.m[id]=PLANSETUP.running({days:[{h:hoursFor(n.date,{}),t:n.min,own:own(n.date)},{h:hoursFor(y,{}),t:n.min+1440,own:own(y)}],ride:a,status:x?x.status:null})}
   return RIDEON.m[id]}
+// a raft on a slide with two ends: down, a pause, and the next one starts at the top; it waits up there while the slide is closed
+function slideRaft(c,m,up,t,i){const n=c.up.length-1,T=c.times[c.times.length-1],s=(t+i*7+CIRCUITS.indexOf(c)*3.7)%(T+6),go=rideOn(c.co.ride),u=go?Math.min(0.999,s/T):0;m.visible=(!go||s<T)&&!PARKTRACK.isInside(c.tk.inside,u*c.lay.L);
+  const k=u*n,a=Math.floor(k),p=c.line.getPoint(u),q=c.line.getPoint(Math.min(1,u+0.004));m.up.copy(c.up[a]).lerp(c.up[a+1],k-a).normalize();p.addScaledVector(m.up,up);q.addScaledVector(m.up,up);m.position.copy(p);m.lookAt(q)}
 /* one train on each circuit; speed follows the track height, slow through the station (illustrative, not live) */
 function moveTrains(t){
-  if(!TRAINS.length)CIRCUITS.forEach(c=>{if(!c.co.cars||c.lay.open)return;const z=c.co.carSize||[1.7,1.0,2.3],cg=new THREE.BoxGeometry(...z);   // pack `carSize`: width, height, length; `trains`: how many run
+  if(!TRAINS.length)CIRCUITS.forEach(c=>{if(!c.co.cars||c.lay.open&&!c.tk.flume)return;const z=c.co.carSize||[1.7,1.0,2.3],cg=c.co.round?new THREE.CylinderGeometry(z[0]/2,z[0]*0.4,z[1],14):new THREE.BoxGeometry(...z);   // pack `carSize`: width, height, length; `trains`: how many run
     for(let i=0;i<(c.co.trains||1);i++){const cars=c.co.cars.map(h=>{const col=C(new THREE.Color(h)),m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:0.35,metalness:0.3,roughness:0.4}));m.castShadow=true;scene.add(m);return m});TRAINS.push({c,cars,i,gap:z[2]+0.4,up:z[1]/2+0.25})}});
-  for(const {c,cars,i,gap,up} of TRAINS){const n=c.up.length,len=cars.length*gap,T=c.times[c.times.length-1],u=rideOn(c.co.ride)?PARKTRACK.lapAt(c.times,t+20+T*i/(c.co.trains||1)):PARKTRACK.rest(c.lay,c.tk.slow,((c.co.trains||1)*(len+1)-1))-i*(len+1)/c.lay.L;
+  for(const {c,cars,i,gap,up} of TRAINS){if(c.lay.open){slideRaft(c,cars[0],up,t,i);continue}const n=c.up.length,len=cars.length*gap,T=c.times[c.times.length-1],u=rideOn(c.co.ride)?PARKTRACK.lapAt(c.times,t+20+T*i/(c.co.trains||1)):PARKTRACK.rest(c.lay,c.tk.slow,((c.co.trains||1)*(len+1)-1))-i*(len+1)/c.lay.L;
     cars.forEach((m,j)=>{const w=(((u-j*gap/c.lay.L)%1)+1)%1,k=w*n,a=Math.floor(k)%n;m.visible=!PARKTRACK.isInside(c.tk.inside,w*c.lay.L);
       const p=c.line.getPoint(w),q=c.line.getPoint((w+0.0015)%1);m.up.copy(c.up[a]).lerp(c.up[(a+1)%n],k-Math.floor(k)).normalize();
       p.addScaledVector(m.up,up);q.addScaledVector(m.up,up);m.position.copy(p);m.lookAt(q)})}}
@@ -2215,9 +2235,9 @@ function prePins(){const sel=pop.style.display==='block'?PRE.sel:'';for(const a 
     a._pc=[t[0],t[1],r+6];a._scr=[t[0]+Math.sign(fo)*22,t[1]-r-4];PB.push([t[0]-r-3,t[1]-r-3,t[0]+r+3,t[1]+r+3,a.id]);const lv=liveText(preLive(a));if(lv)BQ.push({i:a.id,lv,x:t[0],y:t[1],r,on})}}
 // today's live waits, only while the park is open now (after close every ride would just say Closed)
 function preLive(a){return LIVE.t&&!LIVE.off&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')&&LIVE.map[norm(a.title)]||null}
-function preBar(){const h=hoursFor(TODAY(),{}),est=h.src==='schedule'||h.src==='posted'?'':'~';
+function preBar(){const h=hoursFor(TODAY(),{}),est=h.closed||h.src==='schedule'||h.src==='posted'?'':'~';
   if(nowB.parentNode!==barEl)barEl.prepend(nowB);
-  nowB.innerHTML=`<span class="tx"><span class="l1"><span class="nm">${esc(PACK.shortName||PACK.name)}</span></span><span class="l2">Preview · today ${est}${esc(hoursText(h,true))}</span></span>`;nowB.setAttribute('aria-label',`Preview of ${PACK.shortName||PACK.name}. Show the whole park`)}
+  nowB.innerHTML=`<span class="tx"><span class="l1"><span class="nm">${esc(PACK.shortName||PACK.name)}</span></span><span class="l2">Preview · ${h.closed?'':'today '}${est}${esc(hoursText(h,true))}</span></span>`;nowB.setAttribute('aria-label',`Preview of ${PACK.shortName||PACK.name}. Show the whole park`)}
 // a place's card: what it is and where, and for rides today's wait, height and length. Nothing here adds it to a day
 function prePop(d){const at=ATTR[d.sid]||null,ln=landAt(d.xy[0],d.xy[1]),lv=at?liveText(preLive({title:CSTEPS[CIDX[at.id]].title})):null,f=[];
   if(lv)f.push(`<b class="lv ${lv.c}">${esc(lv.t)}</b>`);else if(at&&at.kind==='ride'&&at.typicalWait)f.push(`Usually ~${at.typicalWait} min wait (estimate)`);
@@ -2287,7 +2307,7 @@ const CURVE=PACK.crowdCurve,OPEN0=PLANSETUP.toMin(PACK.hours.open),LUNCH=PACK.lu
 const SCHED={list:[],months:{},v:0};let HOURS=PLANSETUP.hoursFor(PACK,VDAY.date,null),OPEN=HOURS.open,CLOSE=HOURS.close;
 function setHours(){HOURS=PLANSETUP.hoursFor(PACK,VDAY.date,SCHED.list,SETUP.extra);OPEN=HOURS.open;CLOSE=HOURS.close}
 const hoursFor=(d,ex)=>PLANSETUP.hoursFor(PACK,d,SCHED.list,ex===undefined?SETUP.extra:ex);
-function hoursText(h,short){const r=`${fmt(h.regOpen)} to ${fmt(h.regClose)}`;if(short)return `${fmt(h.open)} to ${fmt(h.close)}`;
+function hoursText(h,short){const r=`${fmt(h.regOpen)} to ${fmt(h.regClose)}`;if(h.closed)return short?h.closed.label||'Closed':`${h.closed.note||'The park is closed on this date.'} The plan uses the usual hours, ${r}, so you can try out a day.`;if(short)return `${fmt(h.open)} to ${fmt(h.close)}`;
   const ex=(h.used||[]).map(x=>` ${x.when==='morning'?'Early entry':esc(x.label)} ${fmt(x.start)} to ${fmt(x.end)}${x.src==='usual'?' (usual timing, an estimate)':x.src==='expected'?' (not announced yet, an estimate)':''}.`).join('');
   return (h.src==='schedule'?`Park hours ${r} (the park's published schedule).`:h.src==='posted'?`Park hours ${r} (posted). Check the park's app that morning.`:`Park hours ${r} are usual hours, an estimate: the park's schedule for this date hasn't loaded. Check the park's app.`)+ex}
 const liveDay=()=>VDAY.date===TODAY();
@@ -2302,6 +2322,8 @@ try{const h=JSON.parse(localStorage.getItem(HEREKEY)||'null');if(h&&h.key&&h.day
 const HOPKEY='parkHops',HOPC={n:0,m:{}},HOP0={order:[],hops:[]},HOPNAMES=Object.fromEntries(PARKCAT.map(p=>[p.id,p.short]));
 const lsObj=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},parkCat=id=>PARKCAT.find(p=>p.id===id)||{id,name:id,short:id};
 const schedKey=(id,ym)=>'parkSched:'+id+':'+ym;
+// a park that is shut on a date (pack hours.closed), unless its loaded schedule has opening hours for it
+function parkShut(id,date){const c=lsObj(schedKey(id,date.slice(0,7)));return PLANSETUP.parkClosed(parkCat(id),date,c&&c.list)}
 function hopHours(id,date){const c=lsObj(schedKey(id,date.slice(0,7))),h=PLANSETUP.hoursFor({hours:parkCat(id).hours},date,c&&c.list);return {open:h.regOpen,close:h.regClose}}
 const parksOn=date=>(((lsObj('parkVisits')||{}).visits)||[]).filter(v=>v&&v.date===date&&PARKCAT.some(p=>p.id===v.park)).map(v=>v.park);
 const doneIn=(id,date)=>(id===PACK.id&&date===VDAY.date?DONEID:lsObj('parkDone:'+id+':'+date))||{};
@@ -2457,7 +2479,7 @@ function liveC(ci){return liveDay()&&LIVE.map[norm(CSTEPS[ci].title)]||null}
 function parkOpen(){return liveDay()&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')}
 function liveCrowd(){if(!parkOpen())return null;const pairs=[];for(const id in TYPWAIT){const x=liveC(CIDX[id]);const w=x&&x.status==='OPERATING'&&x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')pairs.push({posted:w,typical:TYPWAIT[id]*crowdM(nowMin())})}return PARKCROWD.live(pairs)}
 /* crowd estimate for any date (labelled an estimate): day, season, holidays, school breaks, that day's hours and forecast */
-function crowdEst(date){if(!PACK.crowdModel||!PLANSETUP.isDate(date))return null;const h=date===VDAY.date?HOURS:hoursFor(date);
+function crowdEst(date){if(!PACK.crowdModel||!PLANSETUP.isDate(date))return null;const h=date===VDAY.date?HOURS:hoursFor(date);if(h.closed)return null;
   return PARKCROWD.estimate(PACK.crowdModel,date,{hoursMin:h.src==='schedule'?h.regClose-h.regOpen:null,rain:wxFor(date,h)})}
 function wxFor(date,h){try{return PARKCROWD.rainFor(WX.all,date,h.regOpen,h.regClose)}catch(e){return null}}
 function crowdFor(date){const l=date===TODAY()?liveCrowd():null;if(l!==null)return {level:l,word:PARKCROWD.word(l),reasons:[],live:true};return crowdEst(date)}
@@ -2570,9 +2592,9 @@ function planStandby(){const W=walkMatrix();const now=nowMin(),nowDay=liveDay()?
     if(LOCKG.key!==key){LOCKG.key=key;let g=null;try{g=PLANNER.lockGain(Object.assign({},po,{useFit}),10)}catch(e){}LOCKG.g=g?{id:CSTOPS[g.k].id,save:g.save,fits:g.fits,at:(g.det[g.seq.indexOf(g.k)]||{}).arr}:null}lockTip=LOCKG.g}
   const order=[0,...doneIds.map(id=>CIDX[id]).filter(ci=>ci!==0),...best.seq,...nofit,...later,...closed,...ended];
   const det={};best.seq.forEach((ci,k)=>det[ci]=best.det[k]);
-  const notes=[];const back=best.seq.filter(ci=>st[ci].availFrom!==undefined&&!st[ci].notEarly);
+  const notes=HOURS.closed?[hoursText(HOURS)]:[];const back=best.seq.filter(ci=>st[ci].availFrom!==undefined&&!st[ci].notEarly);
   if(back.length)notes.push(back.map(ci=>st[ci].posted!==undefined?`${CSTEPS[ci].short} is closed for now, so it's planned for after ${fmt(st[ci].availFrom)}, when the park says it opens again.`:`${CSTEPS[ci].short} is down${st[ci].weather?' (likely weather)':''}, so it's planned for after ~${fmt(st[ci].availFrom)}, when it's likely back (estimate).`).join(' '));
-  const storm=WX.summary&&risk&&best.seq.some(ci=>st[ci].outdoor);if(storm)notes.push(`Weather: ${WX.summary} Outdoor rides that close for lightning or heavy rain are planned around it (estimate).`);
+  if(stormSeason())notes.push(STORMS.note);const storm=WX.summary&&VDAY.date===TODAY()&&risk&&best.seq.some(ci=>st[ci].outdoor);if(storm)notes.push(`Weather: ${WX.summary} Outdoor rides that close for lightning or heavy rain are planned around it (estimate).`);
   if(later.length)notes.push(later.map(ci=>CSTEPS[ci].short).join(', ')+' '+(later.length>1?'are':'is')+' down, so moved to the end; the plan updates when '+(later.length>1?'they reopen':'it reopens')+'.');
   const over=best.det.length?Math.round(PLANNER.overrun(best,st,END,T0)):0;
   if(!nofit.length&&over>0&&!(PS.live&&now>=CLOSE))notes.push(HO?`Your stops run ~${over} min past the time ${endText()} (estimate).`:`Your day runs ~${over} min past the ${fmt(CLOSE)} close (estimate).`);
@@ -2673,7 +2695,7 @@ function hopNudge(now){const h=hopOut();if(!h||h.left!==null||document.hidden)re
   nudge(`<span><span class="tl"><b>Time to go to ${esc(HOPNAMES[h.to])}</b></span><small>${esc(h.opt.label)} at ${fmt(h.leave)} · ${w} min walk${hopStorm(h)?'. '+esc(stormText(h)):''}</small></span>`,'Show way',()=>{const j=STOPS.findIndex(s=>s.hop);if(j>0){if(window.HOME&&HOME.toMap)HOME.toMap();pick(j);focus(j)}});return true}
 // on the way: the next park's map is one tap away
 function hopGone(){const h=hopOut();if(!h)return;nudge(`<span><span class="tl"><b>On your way to ${esc(HOPNAMES[h.to])}</b></span><small>There ~${fmt(h.arrive)}</small></span>`,'Open map',()=>{if(window.HOME&&HOME.openPark)HOME.openPark(h.to,VDAY.date)},null,60000)}
-function checkNudges(){if(S.pre||!visitToday()||!activeHere()||(toast.classList.contains('show')))return;const now=nowMin();if(now<OPEN||now>CLOSE)return;
+function checkNudges(){if(S.pre||HOURS.closed||!visitToday()||!activeHere()||(toast.classList.contains('show')))return;const now=nowMin();if(now<OPEN||now>CLOSE)return;
   try{if(hopNudge(now))return;if(hopOut()&&now>dayEnd()-20)return;if(orderNudge(now))return;if(slowNudge(now)||paceNudge(now))return;if(!LIVE.off&&parkOpen()&&(riseNudge(now)||dropNudge(now)))return;if(!behindNudge(now))lockNudge()}catch(e){}}
 /* ---------- slow lines ----------
    Two signals, both estimates: (1) the posted wait of your next ride climbs fast (fewer riders an hour than usual, or a crowd
@@ -2732,7 +2754,7 @@ function riseNudge(now){if(MODE!=='standby')return false;const L=lineCur(),nx=ne
    visit, so the stop card keeps only the stop's own instructions and tips. */
 function planHTML(){const prg=dayProgress(),p=PLANINFO,H=HOURS,stand=MODE==='standby';
   let h=prg.n&&prg.d>=prg.n?`<button type="button" class="rlink" data-recap="1">${ring(prg.d,prg.n)}Your day recap</button>`:'';
-  const est=H.src==='schedule'||H.src==='posted'?'':'~';
+  const est=H.closed||H.src==='schedule'||H.src==='posted'?'':'~';
   h+=`<div class="plantop"><b>${esc(PLANSETUP.dayLabel(VDAY.date,TODAY()))}</b> <span class="hrs">${est}${esc(hoursText(H,true))}</span></div><p class="dsm">${(H.used||[]).map(x=>`${x.when==='morning'?'Early entry':esc(x.label)} ${fmt(x.start)} to ${fmt(x.end)} · `).join('')}${sunDay().replace(/^ · /,'')}</p>`;
   const bits=[];
   bits.push(`<b>${stand?'Smart standby':esc(PACK.lineSkip?PACK.lineSkip.plan:'Fixed plan')}</b>`);
@@ -2956,7 +2978,9 @@ pullLive();setInterval(()=>{if(!document.hidden||alertsBg())pullLive()},300000);
 function liveAgo(){if(!LIVE.t)return LIVE.err?esc(LIVE.err):'';const m=Math.round((Date.now()-LIVE.t)/60000);return `${LIVE.off?'Offline: waits from':'Live waits'} ${m<1?'just now':m+' min ago'}`}
 /* ---------- weather: hourly forecast for the park area -> storm risk for outdoor rides (estimate) ---------- */
 const WX={t:0,periods:null,all:[],risk:null,summary:'',err:''};const WXKEY='wx:'+PACK.id;
-function wxRisk(){return WX.risk&&VDAY.date===TODAY()?WX.risk:null}
+const STORMS=PACK.weather&&PACK.weather.stormSeason?Object.assign({},PACK.weather.stormSeason,{hours:PACK.weather.stormSeason.hours.map(PLANSETUP.toMin)}):null;
+function stormSeason(){return STORMS&&!(WX.risk&&VDAY.date===TODAY())?PLANNER.seasonRisk(STORMS,VDAY.date):null}
+function wxRisk(){return WX.risk&&VDAY.date===TODAY()?WX.risk:stormSeason()}
 function wxApply(raw){const today=TODAY();const ps=[];WX.all=[];for(const p of raw||[]){const a=Date.parse(p.startTime),b=Date.parse(p.endTime);if(isNaN(a)||isNaN(b))continue;const ta=parkTime(a),tb=parkTime(b);WX.all.push({date:ta.date,min:ta.min,pop:p.probabilityOfPrecipitation&&typeof p.probabilityOfPrecipitation.value==='number'?p.probabilityOfPrecipitation.value:0,text:p.shortForecast||'',thunder:/thunder|t-storm/i.test(p.shortForecast||'')});if(ta.date!==today)continue;
     ps.push({start:ta.min,end:tb.date===today?tb.min:1440,pop:p.probabilityOfPrecipitation&&typeof p.probabilityOfPrecipitation.value==='number'?p.probabilityOfPrecipitation.value:0,thunder:/thunder|t-storm/i.test(p.shortForecast||'')})}
   WX.periods=ps;WX.risk=ps.length?PLANNER.stormRisk(ps):null;try{LIGHT.key='';req()}catch(e){}
@@ -2978,7 +3002,7 @@ function buildGraph(){const nodes=[],adj=[],key=new Map();
   const nid=(x,y)=>{const k=Math.round(x*2)+','+Math.round(y*2);let i=key.get(k);if(i===undefined){i=nodes.length;key.set(k,i);nodes.push([x,y]);adj.push([])}return i};
   const edge=(a,b,f)=>{if(a===b)return;const d=Math.hypot(nodes[a][0]-nodes[b][0],nodes[a][1]-nodes[b][1])*(f||1);adj[a].push([b,d]);adj[b].push([a,d])};
   const line=(p,solid)=>{for(let j=1;j<p.length;j++){const a=p[j-1],b=p[j];const n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/6));let pv=nid(a[0],a[1]);for(let k=1;k<=n;k++){const c=nid(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n);if(!solid||!walled(nodes[pv],nodes[c]))edge(pv,c);pv=c}}};
-  for(const f of F)if(f.k==='F'||f.k==='ST'||f.k==='FA')line(f.p,PACK.solidGaps&&f.k==='FA');for(const L of LEGS)line(L.path);for(const a of AISLES)line(a);line(WALK);const n0=nodes.length;if(PACK.parkingWalks)for(const w of PKD.walks||[])line(w.p);
+  for(const f of F)if(f.k==='F'||f.k==='ST'||f.k==='FA')line(f.p,PACK.solidGaps&&f.k==='FA');for(const p of PACK.passages||[])line(p);for(const L of LEGS)line(L.path);for(const a of AISLES)line(a);line(WALK);const n0=nodes.length;if(PACK.parkingWalks)for(const w of PKD.walks||[])line(w.p);
   const cs=9,G=new Map();nodes.forEach((p,i)=>{const k=Math.floor(p[0]/cs)+','+Math.floor(p[1]/cs);if(!G.has(k))G.set(k,[]);G.get(k).push(i)});
   nodes.forEach((p,i)=>{const gx=Math.floor(p[0]/cs),gy=Math.floor(p[1]/cs);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(const j of G.get((gx+dx)+','+(gy+dy))||[]){if(j<=i)continue;const d=Math.hypot(p[0]-nodes[j][0],p[1]-nodes[j][1]);if(d>0&&d<9&&!(PACK.solidGaps&&!(d<1.5&&j>=n0&&i<n0)&&walled(p,nodes[j])))edge(i,j,1.3)}});   // i < n0 <= j: a walk from the parking meets the park's own at the same surveyed point, rounded
   /* walkways the park keeps closed (pack closedWalks): e.g. the centre gate between the security canopies at the main
@@ -3737,7 +3761,7 @@ const SICO={hop:'<g fill="none" stroke="currentColor" stroke-width="2" stroke-li
    browser, else the clipboard). Nothing is uploaded by this app and no account is needed; live posted waits stay out. */
 function dayShareText(withFile){const stops=STEPS.map((s,k)=>({time:DONE[k]!==undefined?fmt(DONE[k]):s.time,name:k===0?(ARR?ARR.label:s.short):s.short,
     kind:k===0?'start':s.own?'own':s.type==='show'?'show':s.type==='food'?'food':'ride',icon:capKind(k),done:DONE[k]!==undefined}));
-  return PARKSHARE.dayText({park:PACK.name,date:PLANSETUP.dayLabel(VDAY.date,TODAY())+(PLANSETUP.dayLabel(VDAY.date,TODAY())===VDAY.date?'':' ('+VDAY.date+')'),hours:hoursText(HOURS,true)+(HOURS.src==='typical'?' (usual hours)':''),stops,
+  return PARKSHARE.dayText({park:PACK.name,date:PLANSETUP.dayLabel(VDAY.date,TODAY())+(PLANSETUP.dayLabel(VDAY.date,TODAY())===VDAY.date?'':' ('+VDAY.date+')'),hours:hoursText(HOURS,true)+(HOURS.src==='typical'&&!HOURS.closed?' (usual hours)':''),stops,
     mode:MODE==='standby'?'Smart standby plan':(PACK.lineSkip?PACK.lineSkip.name:'Fixed')+' plan',file:withFile?'The plan file is attached: open it with Parkloop to get this day on your phone.':'',credit:'Planned with Parkloop, not affiliated with any theme park.'})}
 /* the plan itself, as a small file a friend opens in their Parkloop (PARKSHARE.planFile). Your access needs, rider height,
    finished stops, car spot and live waits stay on this phone; the file holds only what you picked and the planned times. */
@@ -3919,7 +3943,7 @@ function hopHTML(){const D=DRAFT,d=hopDay(D.date),C=hopChain(D.date),ic=id=>wind
     if(hopStorm(x)&&D.date===TODAY())h+=`<p class="snew">${esc(stormText(x))}</p>`});
   // the car: parked at the first park while you go on without it
   const f=C[0],st=f===PACK.id?D:lsObj('parkSetup:'+f+':'+D.date)||{},ar=parkCat(f).arr||{},car=(ar.car||[]).includes(st.arrival||ar.by),any=H.some(x=>x.opt.car);
-  h+=`<ul class="hopn"><li>${hopIc('pass')}<span>${esc(G.ticket||'')}</span></li>${any?`<li>${hopIc('parking')}<span>${esc(G.car||'')}</span></li>`:car?`<li>${hopIc('car')}<span>Your car stays at ${esc(HOPNAMES[f])}, so keep time to go back for it.</span></li>`:''}</ul><p class="snote">Travel times are estimates with the usual wait.</p>`;return h}
+  h+=`<ul class="hopn"><li>${hopIc('pass')}<span>${esc(G.ticket||'')}</span></li>${any?`<li>${hopIc('parking')}<span>${esc(G.car||'')}</span></li>`:car?`<li>${hopIc('car')}<span>Your car stays at ${esc((parkCat(f).arr||{}).at||HOPNAMES[f])}, so keep time to go back for it.</span></li>`:''}</ul><p class="snote">Travel times are estimates with the usual wait.</p>`;return h}
 const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 function hopSet(i,ch,keep){const D=DRAFT,C=hopChain(D.date);if(!C[i+1])return;hopSave(s=>PARKHOP.setGo(s,D.date,C[i],C[i+1],ch));hopDrawn(keep)}
 function hopDrawn(keep){if(DRAFT)drawSetup(keep);if(window.HOME&&HOME.redraw)HOME.redraw()}
@@ -4172,7 +4196,7 @@ function dayList(){return STEPS.map((x,k)=>({k,id:STOPS[k]?STOPS[k].id:undefined
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].hop?d.wait:STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={stormText,footH,CIRCUITS,hopDay,hopActive,hopAdd,hopSync,hopSig,hopIn,hopOut,dayEnd,hopHours,hopSave,hopLink:(a,b)=>!!PARKHOP.linkOf(HOPDATA,a,b),endShort:()=>fmt(dayEnd()),dive,skyLook,DV,stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,fitSoon,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={parkShut,stormText,footH,CIRCUITS,hopDay,hopActive,hopAdd,hopSync,hopSig,hopIn,hopOut,dayEnd,hopHours,hopSave,hopLink:(a,b)=>!!PARKHOP.linkOf(HOPDATA,a,b),endShort:()=>fmt(dayEnd()),dive,skyLook,DV,stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,fitSoon,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -4263,6 +4287,7 @@ const GLYPH={
   lighthouse:(f)=>`<path d="M29 11l13-4.500v9zM19 11L6 6.500v9z" fill="#fff" opacity=".6"/><path d="M18.500 41l2-23h7l2 23z" fill="${f}"/><path d="M19.900 25h8.200l.5 5.500h-9.200z" fill="#fff"/><path d="M17 18h14v-2.200H17z" fill="${f}"/><rect x="20.500" y="8.500" width="7" height="7.300" fill="#fff"/><path d="M19 8.500L24 3.500l5 5z" fill="${f}"/><path d="M22.300 41v-3.500a1.700 1.700 0 0 1 3.400 0V41z" fill="#1c2550" opacity=".55"/><path d="M7 41c3-2.600 5.500-2.600 8.500 0s14 0 17 0 5.500-2.600 8.500 0v2H7z" fill="#fff"/>`,
   orbit:(f)=>`<g transform="rotate(-22 24 25)"><path d="M7.5 25a16.5 5.6 0 0 1 33 0" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><circle cx="24" cy="25" r="9.6" fill="${f}"/><circle cx="21" cy="21.6" r="3.2" fill="#fff" opacity=".35"/><path d="M7.5 25a16.5 5.6 0 0 0 33 0" fill="none" stroke="${f}" stroke-width="2.6" stroke-linecap="round"/></g><path d="M36.5 7.5l1.3 3.4 3.4 1.3-3.4 1.3-1.3 3.4-1.3-3.4-3.4-1.3 3.4-1.3z" fill="#fff"/><circle cx="12" cy="12" r="1.2" fill="#fff" opacity=".8"/>`,
   wheel:(f)=>`<circle cx="24" cy="21" r="12" fill="none" stroke="${f}" stroke-width="2.4"/><g stroke="${f}" stroke-width="1.6">${[0,45,90,135].map(a=>{const c=(12*Math.cos(a*Math.PI/180)).toFixed(1),s=(12*Math.sin(a*Math.PI/180)).toFixed(1);return `<path d="M24 21l${c} ${s}M24 21l${-c} ${-s}"/>`}).join('')}</g><path d="M24 21l-7 17M24 21l7 17" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="21" r="2.6" fill="${f}"/>`,
+  volcano:(f)=>`<path d="M5 37L17.500 14l3.200 2.600L24 13.500l3.200 3 3.300-2.500L43 37z" fill="${f}"/><path d="M24 14.500c-1.500 5 2.500 7.500 1 12.500-.9 3.200 1.300 5.500 1 10h-5.500c.3-4.500-1.500-6 0-10.500 1.200-3.800-.3-7.500 1.500-10.500z" fill="#fff" opacity=".85"/><path d="M20 9.500c-1.500-2 1.500-3 0-5M25.500 8.500c-1.500-2 1.500-3 0-5" fill="none" stroke="#fff" stroke-width="1.800" stroke-linecap="round" opacity=".6"/><path d="M4 41c3.300 0 3.300-2 6.700-2s3.300 2 6.600 2 3.400-2 6.700-2 3.300 2 6.700 2 3.300-2 6.600-2 3.400 2 6.700 2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
   coaster:(f)=>`<path d="M6 36c5 0 6-22 12-22s5 22 10 22 6-14 9-14 4 14 5 14" fill="none" stroke="${f}" stroke-width="2.8" stroke-linecap="round"/><path d="M6 39h36" stroke="${f}" stroke-width="2" opacity=".6"/><path d="M18 16v20M28 30v6M37 24v12" stroke="${f}" stroke-width="1.4" opacity=".6"/>`};
 const colOf=p=>{const ic=p.icon||{};return {bg:ic.bg||'#3a3a8c',fg:ic.fg||'#f2d27a'}};
 function icon(p,label){const ic=p.icon||{},c=colOf(p),g=GLYPH[ic.glyph]||GLYPH.wheel;
@@ -4302,14 +4327,14 @@ const monHi=()=>ymAdd(ymOf(today()),AHEAD);
 const mpkHTML=(mon,lo)=>`<button type="button" class="mpk" data-mpk="${lo.y}-${lo.m}" aria-haspopup="dialog" aria-expanded="false" aria-label="${esc(MNAME.format(new Date(Date.UTC(mon.y,mon.m-1,1)))+' '+mon.y)}, pick a month">${monTitle(mon)}${IC.down}</button>`;
 const monTitle=o=>`${MNAME.format(new Date(Date.UTC(o.y,o.m-1,1)))}${o.y!==+today().slice(0,4)?` <span>${o.y}</span>`:''}`;
 // expected crowd: a visit's own calendar uses its park; before a park is picked it is the average of the parks (opt.all)
-const CROWDS=PARKS.filter(p=>p.map&&p.crowdModel).map(p=>p.crowdModel),crN=c=>c?(c.level<=3?1:c.level<=6?2:3):0,crDots=n=>n?`<span class="cr c${n}" aria-hidden="true"><i></i><i></i><i></i></span>`:'';
+const CROWDP=PARKS.filter(p=>p.map&&p.crowdModel),crowdsOn=d=>CROWDP.filter(p=>!PLANSETUP.parkClosed(p,d)).map(p=>p.crowdModel),crN=c=>c?(c.level<=3?1:c.level<=6?2:3):0,crDots=n=>n?`<span class="cr c${n}" aria-hidden="true"><i></i><i></i><i></i></span>`:'';
 function gridHTML(o,opt){const t=today(),cells=PARKVISITS.monthGrid(o.y,o.m,WK0);
   const lead=cells.findIndex(c=>c.inMonth),days=cells.filter(c=>c.inMonth).length,rows=Math.ceil((lead+days)/7);let h='';
   for(const c of cells.slice(0,rows*7)){if(!c.inMonth){h+='<span class="d x" aria-hidden="true"></span>';continue}
     const vs=PARKVISITS.on(V,c.date),sel=opt.sel===c.date,off=opt.min&&c.date<opt.min,has=vs.length&&!sel;
     const cls=['d',c.date<t?'past':'',c.date===t?'today':'',has?'has':'',sel?'sel':'',off?'off':''].filter(Boolean).join(' ');
     const lab=`${dLong(c.date)}${c.date===t?', today':''}${sel?', selected':''}${vs.length?': '+vs.map(v=>parkOf(v.park).short).join(' and '):''}`;
-    const cr=off||c.date<t?null:opt.all?PARKCROWD.overall(CROWDS,c.date):M&&M.crowdFor?M.crowdFor(c.date):null,cd=crN(cr);
+    const cr=off||c.date<t?null:opt.all?PARKCROWD.overall(crowdsOn(c.date),c.date):M&&M.crowdFor?M.crowdFor(c.date):null,cd=crN(cr);
     h+=`<button type="button" class="${cls}" data-d="${c.date}"${has?` style="--pc:${colOf(parkOf(vs[0].park)).bg}"`:''} aria-label="${esc(lab+(cr?`. Expected crowd ${cr.level} of 10, ${cr.word.toLowerCase()} (estimate)`:''))}"${c.date===t?' aria-current="date"':''}${off?' disabled':''}><span class="n">${c.day}</span>${crDots(cd)}</button>`}
   return {h,rows}}
 function calHTML(mon,opt,label){const g=gridHTML(mon,opt),lo=opt.min?ymOf(opt.min):ymOf(today());
@@ -4386,7 +4411,7 @@ let FRT=0;function freshen(){clearTimeout(FRT);const d=selDay();if(!M||d<today()
   try{sessionStorage.setItem('hopFresh',JSON.stringify(seen.concat(k).slice(-20)))}catch(e){}hop(v.park,{do:'home',date:d,say:hToast.classList.contains('show')?$('hToastT').textContent:''})}
 function drawVisits(){const t=today(),d=selDay(),ord=HD(d).order,list=PARKVISITS.on(V,d).sort((a,b)=>ord.indexOf(a.park)-ord.indexOf(b.park));clearTimeout(FRT);if(list.length)FRT=setTimeout(freshen,60);
   vis.innerHTML=list.map(v=>{const p=parkOf(v.park),n=PARKVISITS.daysBetween(t,v.date),kick=n===0?'Today':n===1?'Tomorrow':n>1?`In ${n} days`:'';
-    let h=`<div class="tlv" role="listitem"><div class="tlh"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the map: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span><b>${esc(p.short)}</b><small>${esc(kick)}${(()=>{const ov=here(v.park)?null:oldView(v);if(ov&&ov.hrs)return (kick?' · ':'')+esc(ov.hrs);if(!M||!M.hoursFor||!here(v.park))return '';try{const hr=M.hoursFor(v.date);return hr&&hr.text?(kick?' · ':'')+esc(hr.text):''}catch(e){return ''}})()}</small></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit this visit">${IC.pen}</button></div>`;
+    let h=`<div class="tlv" role="listitem"><div class="tlh"><button type="button" class="vgo" data-open="${esc(v.id)}" aria-label="Open the map: ${esc(p.short)}, ${esc(dLong(v.date))}">${icon(p)}<span><b>${esc(p.short)}</b><small>${esc(kick)}${(()=>{const sh=M&&M.parkShut&&M.parkShut(v.park,v.date);if(sh)return (kick?' · ':'')+esc(sh.label||'Closed');const ov=here(v.park)?null:oldView(v);if(ov&&ov.hrs)return (kick?' · ':'')+esc(ov.hrs);if(!M||!M.hoursFor||!here(v.park))return '';try{const hr=M.hoursFor(v.date);return hr&&hr.text?(kick?' · ':'')+esc(hr.text):''}catch(e){return ''}})()}</small></span></button><button type="button" class="ved" data-edit="${esc(v.id)}" aria-label="Edit this visit">${IC.pen}</button></div>`;
     if(here(v.park)&&M&&M.dayList&&M.VDAY.date!==v.date)M.openDay(v.date);
     const D=dayLine(v);if(D){const L=D.L,tm=L.map(x=>hhm(x.time)),op=`data-open="${esc(v.id)}"`,at=k=>D.own?`data-stop="${k}"`:`data-far="${k}"`,
       nowM=n===0?(()=>{const z=new Date(new Date().toLocaleString('en-US',{timeZone:p.timeZone||mapPark.timeZone}));return z.getHours()*60+z.getMinutes()})():null;
@@ -4512,7 +4537,7 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     h=`<p class="pkick">${esc(WEEKDAY.format(U(s.date)))}</p><h2 id="hPageH" tabindex="-1">${s.hopTo?'Add a park':esc(MDAY.format(U(s.date)))}</h2>`;
     // a park of the same resort as one planned already: a park hop
     const via=p=>on.find(q=>M&&M.hopLink&&M.hopLink(q,p.id));
-    h+=parkGroups(p=>{const dup=on.includes(p.id),vp=dup?null:via(p);if(s.hopTo&&!vp)return '';return `<button type="button" class="row" data-pick="${esc(p.id)}"${p.map&&!dup?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${vp&&p.map?`Park hop with ${esc(parkOf(vp).short)}`:esc(p.place)}${dup?' · already planned':p.map?'':' · coming later'}</small></span>${dup||!p.map||!p.crowdModel?'':(c=>`<span class="pcr" role="img" aria-label="Expected crowd ${c.level} of 10, ${esc(c.word.toLowerCase())} (estimate)">${crDots(crN(c))}</span>`)(PARKCROWD.overall([p.crowdModel],s.date))}${IC.chev}</button>`});
+    h+=parkGroups(p=>{const dup=on.includes(p.id),vp=dup?null:via(p);if(s.hopTo&&!vp)return '';const shut=M&&M.parkShut?M.parkShut(p.id,s.date):PLANSETUP.parkClosed(p,s.date);return `<button type="button" class="row" data-pick="${esc(p.id)}"${p.map&&!dup?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${shut?esc(shut.label||'Closed'):vp&&p.map?`Park hop with ${esc(parkOf(vp).short)}`:esc(p.place)}${dup?' · already planned':p.map?'':' · coming later'}</small></span>${dup||shut||!p.map||!p.crowdModel?'':(c=>`<span class="pcr" role="img" aria-label="Expected crowd ${c.level} of 10, ${esc(c.word.toLowerCase())} (estimate)">${crDots(crN(c))}</span>`)(PARKCROWD.overall([p.crowdModel],s.date))}${IC.chev}</button>`});
     // past visits: tap one to start from its picks (the plan is made fresh for this day), or delete it
     const past=s.hopTo?[]:allPast();
     if(s.like){const x=past.find(q=>q.date===s.like&&q.park===s.likePark)||{date:s.like,park:s.likePark||mapPark.id,sum:''},xp=parkOf(x.park),n=Object.entries(doneOf(x.park,x.date)).filter(([id,q])=>id!=='start'&&typeof q==='number').length;

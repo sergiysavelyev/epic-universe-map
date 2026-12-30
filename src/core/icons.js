@@ -79,6 +79,18 @@ const P = {
   spincoaster: '<path d="M13 25h22l-2.500 7h-17z"/><path d="M15 25v-4a4 4 0 0 1 8 0v4M25 25v-4a4 4 0 0 1 8 0v4"/><path d="M4 40q20-6 40 0M4 44.500q20-6 40 0"/><path d="M40 21C40 11 33 5.500 24 5.500S8 11 8 20"/><path d="M4.500 16.500 8 21l4.500-3.500"/>',
   // a rocket on its way up (space flight simulator)
   rocket: '<path d="M24 3c6 5 8.500 11 8.500 18v9h-17v-9C15.500 14 18 8 24 3z"/><circle cx="24" cy="17.500" r="3.800"/><path d="M15.500 20 9 27.500V36l6.500-4M32.500 20 39 27.500V36l-6.500-4"/><path d="M18 30v4h12v-4"/><path d="M20 38.500v3M24 38.500V45M28 38.500v3"/>',
+  // water park kinds: a tower with a slide winding down into the water
+  waterslide: '<path d="M7 7h11v5H7zM9.500 12v26M15.500 12v26M9.500 21h6M9.500 30h6"/><path d="M18 8.500h12a8 8 0 0 1 0 16h-3a5.500 5.500 0 0 0 0 11h15"/><path d="M18 13h12a3.500 3.500 0 0 1 0 7h-3a10 10 0 0 0-7 17"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
+  // a steep body slide: a capsule at the top and the drop into the pool
+  bodydrop: '<path d="M8 6a5 5 0 0 1 10 0v7H8z"/><path d="M8 13c0 16 6 24 34 24M18 13c0 10 6 17 24 17"/><circle cx="17.500" cy="22" r="2.300"/><path d="M19 25l5 5"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
+  // a round raft with riders on a wave
+  raftslide: '<path d="M7 27a17 7 0 0 0 34 0a17 7 0 0 0-34 0z"/><path d="M12 25.500a12 3.500 0 0 1 24 0"/><circle cx="17" cy="15.500" r="3"/><circle cx="31" cy="15.500" r="3"/><circle cx="24" cy="12.500" r="3"/><path d="M13 23c0-3 1.500-4.500 4-4.500M35 23c0-3-1.500-4.500-4-4.500M20 21.500c0-4 1.500-5.500 4-5.500s4 1.500 4 5.500"/><path d="M9 32c3 6 27 6 30 0"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
+  // a floating ring on calm water (a lazy river)
+  tubering: '<path d="M6 26a18 8 0 0 0 36 0a18 8 0 0 0-36 0z"/><path d="M16 25a8 3 0 0 0 16 0a8 3 0 0 0-16 0z"/><path d="M12 20l5 3M36 20l-5 3M24 34v-6"/><path d="M33 7a4.500 4.500 0 1 0 5 7"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
+  // a curling wave
+  wave: '<path d="M4 36c8 0 11-6 13-13 2-8 8-13 16-13 6 0 10 4 10 9 0 4-3 7-6.500 7-3 0-5-2-5-4.500"/><path d="M31.500 21.500c-5 1-7 5-6 9 1 3.500 4 5.500 8 5.500h10"/><path d="M11 24c1-2 2-4 3.500-6"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
+  // a long raft going over a hump of its channel
+  canoe: '<path d="M3 38c10 0 12-16 21-16s11 16 21 16"/><path d="M10 17c8-6 20-6 28 0l-3.500 5c-6-4-15-4-21 0z"/><circle cx="18" cy="8.500" r="2.600"/><circle cx="29" cy="8.500" r="2.600"/><path d="M4 43.500c3 0 3-2 6.500-2s3.500 2 7 2 3.500-2 6.500-2 3.500 2 7 2 3.500-2 6.500-2 3.500 2 6.500 2"/>',
   // a fountain with three jets over a basin (water walk)
   fountain: '<path d="M24 32V9M24 13c-5-6-12-3.500-12.500 5M24 13c5-6 12-3.500 12.500 5M24 20c-3-3.500-7-2-7.200 3M24 20c3-3.500 7-2 7.200 3"/><path d="M6 32h36l-4 7.500a3 3 0 0 1-2.600 1.500H12.600A3 3 0 0 1 10 39.500z"/><path d="M17 41l-1 4h16l-1-4"/><path d="M11.500 22v3M36.500 22v3"/>',
   // a winged coaster car on its track

@@ -1,4 +1,4 @@
-import os
+import json, os
 def source(park, name):
     """A park's map file. New parks keep theirs in the pack (map.txt, extra.txt, parking.txt, stops.json, legs.json);
     the first park's still sit in src/ (data.txt and the same names)."""
@@ -6,6 +6,14 @@ def source(park, name):
     if os.path.exists(p): return p
     if os.path.basename(os.path.normpath(park)) != 'epic-universe': raise SystemExit('%s has no %s' % (park, os.path.basename(p)))
     return os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+def rides(park):
+    """Everything that runs on a track of its own: park.json `coasters` (their lines are in the map data) and the water slides of
+    slides.json, which carry their own `line` (map metres with one decimal, tools/osm-extract/slides.py)."""
+    J = lambda f: json.load(open(os.path.join(park, f), encoding='utf-8')) if os.path.exists(os.path.join(park, f)) else {}
+    out = list(J('park.json').get('coasters', []))
+    for s in J('slides.json').get('slides', []):
+        out.append(dict(s, tracks=[dict({'first': t['line'][0], 'step': 1.5}, **{k: v for k, v in t.items() if k not in ('osm', 'tunnels', 'top', 'end')}) for t in s['tracks']]))
+    return out
 def load(path='data.txt'):
     feats=[];pts=[]
     for line in open(path,encoding='utf-8').read().split('\n'):

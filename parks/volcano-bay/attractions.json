@@ -1,0 +1,374 @@
+{
+ "_about": "Attractions the day planner can include. Heights, weight limits, companions, water depths and flags from the Universal Volcano Bay Safety and Accessibility Guide (effective July 2026): transfer = leave the wheelchair; drop, spin = what the guide lists; swim = strong swimming needed. Play areas have a tallest height for their slides, given in the note. typicalWait: a visitor guide's summer estimates (deeparrival.com, 2026) for the big slides, our estimate for the others; used when there is no live data. rideMin (time in a pool or river: our suggestion) and expressMin are our estimates. pick false = not ticked to begin with.",
+ "checked": "2026-12-29",
+ "attractions": [
+  {
+   "id": "krakatau",
+   "name": "Krakatau Aqua Coaster",
+   "land": "volcano",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "canoe",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 60,
+   "expressMin": 20,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Canoes for up to 4, 700 lb together",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "kookiri",
+   "name": "Ko'okiri Body Plunge",
+   "land": "volcano",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "bodydrop",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 45,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Up to 300 lb. Regular Express leaves this one out, Express Plus has it"
+  },
+  {
+   "id": "kala",
+   "name": "Kala & Tai Nui Serpentine Body Slides",
+   "land": "volcano",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "bodydrop",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 40,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin"
+   ],
+   "note": "Up to 300 lb. Regular Express leaves this one out, Express Plus has it"
+  },
+  {
+   "id": "punga",
+   "name": "Punga Racers",
+   "land": "volcano",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "waterslide",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 20,
+   "expressMin": 10,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Four lanes side by side, on a mat. Up to 300 lb"
+  },
+  {
+   "id": "honu",
+   "name": "Honu",
+   "land": "river",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "raftslide",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 30,
+   "expressMin": 12,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin"
+   ],
+   "liveName": "Honu of Honu ika Moana",
+   "note": "Rafts for 2 to 5, 700 lb together"
+  },
+  {
+   "id": "ikamoana",
+   "name": "ika Moana",
+   "land": "river",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "raftslide",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 25,
+   "expressMin": 12,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin"
+   ],
+   "liveName": "ika Moana of Honu ika Moana",
+   "note": "Rafts for 2 to 5, 750 lb together",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "maku",
+   "name": "Maku",
+   "land": "rainforest",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "raftslide",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 35,
+   "expressMin": 14,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin"
+   ],
+   "liveName": "Maku of Maku Puihi Round Raft Rides™",
+   "note": "Rafts for up to 6, 1,050 lb together",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "puihi",
+   "name": "Puihi",
+   "land": "rainforest",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "raftslide",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 35,
+   "expressMin": 14,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin"
+   ],
+   "liveName": "Puihi of Maku Puihi Round Raft Rides™",
+   "note": "Rafts for up to 6, 850 lb together",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "taniwha",
+   "name": "Taniwha Tubes",
+   "land": "rainforest",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "waterslide",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 20,
+   "expressMin": 10,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "liveName": "Taniwha Tubes™",
+   "note": "Tubes for 1 or 2, 450 lb together",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "ohyah",
+   "name": "Ohyah Drop Slide",
+   "land": "rainforest",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "waterslide",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 1,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "drop",
+    "swim"
+   ],
+   "liveName": "Ohyah of Ohyah & Ohno Drop Slides",
+   "note": "Ends 4 ft above a 10 ft deep pool. Regular Express leaves this one out, Express Plus has it"
+  },
+  {
+   "id": "ohno",
+   "name": "Ohno Drop Slide",
+   "land": "rainforest",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "waterslide",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 1,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "drop",
+    "swim"
+   ],
+   "liveName": "Ohno of Ohyah & Ohno Drop Slides",
+   "note": "Ends 6 ft above a 10 ft deep pool. Regular Express leaves this one out, Express Plus has it"
+  },
+  {
+   "id": "teawa",
+   "name": "TeAwa The Fearless River",
+   "land": "rainforest",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "tubering",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 15,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Fast river. A life vest for everyone, free",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "kopiko",
+   "name": "Kopiko Wai Winding River",
+   "land": "river",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tubering",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 20,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Slow river, 3 ft deep. Under 48 in: life vest and a companion",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "waturi",
+   "name": "Waturi Beach",
+   "land": "wave",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "wave",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 40,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Wave pool, up to 6 ft deep. Under 48 in: life vest"
+  },
+  {
+   "id": "reef",
+   "name": "The Reef",
+   "land": "wave",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "fountain",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 20,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "pick": false,
+   "note": "Calm pool by the volcano, up to 6 ft deep. Under 48 in: life vest"
+  },
+  {
+   "id": "pukauli",
+   "name": "Puka Uli Lagoon",
+   "land": "rainforest",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "fountain",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 20,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "pick": false,
+   "note": "Pool with water toys, up to 4 ft deep. Under 48 in: life vest"
+  },
+  {
+   "id": "tottiki",
+   "name": "Tot Tiki Reef",
+   "land": "river",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 20,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "noun": "play",
+   "pick": false,
+   "note": "Play pool for the smallest. Its slides are for kids up to 48 in"
+  },
+  {
+   "id": "runamukka",
+   "name": "Runamukka Reef",
+   "land": "river",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 25,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "noun": "play",
+   "pick": false,
+   "note": "Three-story water fort. Its slides are for kids up to 54 in"
+  },
+  {
+   "id": "caverns",
+   "name": "Vol's Caverns",
+   "land": "volcano",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "mountain",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 10,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "exhibit",
+   "pick": false,
+   "note": "Walk-through caves inside the volcano"
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch break",
+   "land": null,
+   "kind": "meal",
+   "mealMin": 40
+  }
+ ]
+}

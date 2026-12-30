@@ -8,8 +8,8 @@ const H = require('../src/core/hops.js'), I = require('../src/core/icons.js');
 const read = f => JSON.parse(readFileSync(new URL('../parks/' + f, import.meta.url), 'utf8'));
 const data = Object.assign(read('links.json'), read('links-lines.json'));
 const parks = readdirSync(new URL('../parks/', import.meta.url)).filter(p => existsSync(new URL(`../parks/${p}/park.json`, import.meta.url)));
-const EP = 'epcot', HS = 'hollywood-studios', AK = 'animal-kingdom', EU = 'epic-universe', US = 'universal-studios-florida', MK = 'magic-kingdom', IOA = 'islands-of-adventure', D = '2026-12-30';
-const hours = p => ({ [EP]: { open: 540, close: 1260 }, [HS]: { open: 540, close: 1260 }, [AK]: { open: 480, close: 1080 }, [MK]: { open: 540, close: 1380 }, [EU]: { open: 600, close: 1320 }, [US]: { open: 540, close: 1320 }, [IOA]: { open: 540, close: 1260 } }[p]);
+const EP = 'epcot', HS = 'hollywood-studios', AK = 'animal-kingdom', EU = 'epic-universe', US = 'universal-studios-florida', MK = 'magic-kingdom', IOA = 'islands-of-adventure', VB = 'volcano-bay', D = '2026-12-30';
+const hours = p => ({ [EP]: { open: 540, close: 1260 }, [HS]: { open: 540, close: 1260 }, [AK]: { open: 480, close: 1080 }, [MK]: { open: 540, close: 1380 }, [EU]: { open: 600, close: 1320 }, [US]: { open: 540, close: 1320 }, [IOA]: { open: 540, close: 1260 }, [VB]: { open: 600, close: 1080 } }[p]);
 const day = (ps, saved, x) => H.day(Object.assign({ data, saved, date: D, parks: ps, hours, names: { [EP]: 'EPCOT', [HS]: 'Hollywood Studios' } }, x));
 
 test('links name real parks of one group, real arrival modes and drawn icons', () => {
@@ -41,6 +41,12 @@ test('Islands of Adventure: the train or a walk to the park next door, bus or ca
   assert.ok(a[0].m > 600 && a[0].m < 900, a[0].m); assert.ok(a[1].m > 300 && a[1].m < 900, a[1].m); assert.deepEqual(H.options(data, IOA, EU, D, nm).map(o => o.id), ['bus', 'drive']);
   for (const p of [IOA, US]) { const M = read(p + '/park.json').arrival.modes; assert.deepEqual(M.filter(m => m.hop).map(m => m.id), ['train', 'next']); assert.ok(M.find(m => m.id === 'train').xy); }
   const d = day([EU, IOA, US]); assert.equal(d.hops.length, 2); assert.match(data.groups.Universal.ticket, /park-to-park/);
+});
+test('Volcano Bay: its own shuttle from the parking hub, on its mapped road, and a day that ends when the water park closes', () => {
+  const nm = { [VB]: 'Volcano Bay', [IOA]: 'Islands of Adventure' }, a = H.options(data, IOA, VB, D, nm), b = H.options(data, VB, IOA, D, nm);
+  assert.deepEqual(a.map(o => o.id), ['shuttle']); assert.ok(a[0].m > 1000 && a[0].m < 2000, a[0].m); assert.match(b[0].steps[0], /in front of Volcano Bay/); assert.match(a[0].hint, /ticket/);
+  assert.deepEqual(H.options(data, EU, VB, D, nm).map(o => o.id), ['bus', 'drive']); assert.deepEqual(read(VB + '/park.json').arrival.modes.filter(m => m.hop).map(m => m.id), ['hop']);
+  const h = day([VB, US]).hops[0]; assert.ok(h.leave < 1080 && h.arrive > h.leave);
 });
 test('a way that is closed that day is not picked', () => {
   const d = H.day({ data, date: '2027-01-26', parks: [EP, HS], hours, saved: H.setGo(null, '2027-01-26', EP, HS, { by: 'skyliner' }) });
