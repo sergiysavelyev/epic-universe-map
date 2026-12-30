@@ -354,7 +354,7 @@ for i, (nd, t) in WAY.items():
         continue
     if INSIDE.contains(mid) or t.get('access') in ('no',): continue
     bus = hw == 'busway' or t.get('service') == 'busway'
-    if hw in ('service', 'secondary', 'unclassified', 'tertiary', 'busway', 'primary', 'secondary_link') and (bus or not t.get('access') == 'private') and L.distance(ROADS) == 0:
+    if hw in ('service', 'secondary', 'unclassified', 'tertiary', 'busway', 'primary', 'secondary_link') and (bus or not t.get('access') == 'private') and L.distance(ROADS) == 0 or i in PK.get('roads', []):   # roads: way numbers kept too, so that no approach ends in the grass
         pj['roads'].append({'k': 'aisle' if t.get('service') == 'parking_aisle' else 'bus' if bus else 'lane' if hw == 'service' else 'road', 'osm': 'way/' + i, 'p': r1(p)})
 for i, (nd, t) in WAY.items():
     p = line(i)

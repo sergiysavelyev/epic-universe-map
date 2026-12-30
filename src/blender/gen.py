@@ -3074,8 +3074,10 @@ def flat_polys(name, polys, z, m, uvscale=8.0, c=CG, extrude=0.0, tint=None, edg
     me.materials.append(m); ob = bpy.data.objects.new(name, me); c.objects.link(ob); ob['layer'] = name
     return ob
 xs = [v[0] for l in LANDS for v in l['p']]; ys = [v[1] for l in LANDS for v in l['p']]
-pad = 120
-flat_polys('G_base', [[(min(xs) - pad, min(ys) - pad), (max(xs) + pad, min(ys) - pad), (max(xs) + pad, max(ys) + pad), (min(xs) - pad, max(ys) + pad)]], -0.05, MATS['ground'], 16)
+pad = 120; BX = [min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad]
+hill_at(0, 0); HV = [v for q in HILLT for v in q]   # the ground reaches as far as the park's hill does
+if HV: BX = [min(BX[0], min(v[0] for v in HV)), min(BX[1], min(v[1] for v in HV)), max(BX[2], max(v[0] for v in HV)), max(BX[3], max(v[1] for v in HV))]
+flat_polys('G_base', [[(BX[0], BX[1]), (BX[2], BX[1]), (BX[2], BX[3]), (BX[0], BX[3])]], -0.05, MATS['ground'], 16)
 def paved_part(ring, gd):
     """The paved part of a land (pack ground): within `near` metres of a mapped walkway, `square` of a mapped paved area,
     `canopy` of a canopy, `wall` of a building and `edge` of water, inside the land's OSM outline, with small slivers closed. Needs shapely."""

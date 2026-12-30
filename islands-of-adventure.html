@@ -4871,7 +4871,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PARKGROUND
  * Unit tests: tests/test_terrain.mjs. Inlined into the app by build.py.
  */
 const PARKTERRAIN = (function () {
-  const FLAT = { any: false, at: () => 0, ground: () => 0, decks: [], soft: () => 0, top: 0, drape: null, near: () => false };
+  const FLAT = { any: false, at: () => 0, ground: () => 0, decks: [], soft: () => 0, top: 0, drape: null, dense: p => p, near: () => false };
   function make(T) {
     if (!T || !T.t || !T.t.length) return FLAT;
     const V = T.v, I = T.t, n = I.length / 3, C = 6;
@@ -4963,7 +4963,13 @@ const PARKTERRAIN = (function () {
     }
     return { any: true, at, ground, decks, soft, top, near, drape, dense, lids: T.lids || [], box: [x0, y0, x1, y1] };
   }
-  return { make };
+  // a line cut into pieces of at most `step` metres
+  function split(p, step) {
+    const out = [p[0]];
+    for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 1; k <= m; k++) out.push(k < m ? [a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m] : b); }
+    return out;
+  }
+  return { make, split };
 })();
 if (typeof module !== 'undefined') module.exports = PARKTERRAIN;
 
@@ -6786,8 +6792,8 @@ function ribbon(p,w,y,mat){if(TERRA.any){const b=p.reduce((a,q)=>[Math.min(a[0],
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);m.receiveShadow=true;return m}
 const RM={case:new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6}),red:new THREE.MeshBasicMaterial({color:C(0xe0342b),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-8,polygonOffsetUnits:-8}),grey:new THREE.MeshBasicMaterial({color:C(0x4a5852),transparent:true,opacity:0.55,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5})};
 // the same on a hill: six strips side by side that follow the ground, a little higher above it
-function hillRibbon(p,w,y,mat){const pos=[],idx=[],K=6;for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d;
-    for(let k=0;k<=K;k++){const e=w*(0.5-k/K),x=p[i][0]+nx*e,yy=p[i][1]+ny*e;pos.push(x-CX,y+GZ(x,yy)*1.004+(GZ(x,yy)?0.12:0),yy-CY);if(i&&k){const v=i*(K+1)+k,u=v-K-1;idx.push(u-1,u,v-1,u,v,v-1)}}}
+function hillRibbon(p,w,y,mat,at=GZ){const pos=[],idx=[],K=6;for(let i=0;i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(p.length-1,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/d,ny=(b[0]-a[0])/d;
+    for(let k=0;k<=K;k++){const e=w*(0.5-k/K),x=p[i][0]+nx*e,yy=p[i][1]+ny*e;const z=at(x,yy);pos.push(x-CX,y+(at===GZ||at===TERRA.ground?z*1.004+(z?0.12:0):z),yy-CY);if(i&&k){const v=i*(K+1)+k,u=v-K-1;idx.push(u-1,u,v-1,u,v,v-1)}}}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return new THREE.Mesh(g,mat)}
 const activeLeg=i=>!S.custom&&(S.all||i===S.step-1);
 /* the walk you are on, drawn from where you are (PARKFOLLOW): while you walk to your next stop on the visit day, or a
@@ -6869,24 +6875,53 @@ function buildRoute(){if(S.pre){if(routeKey!=='pre'){routeKey='pre';while(routeG
 
 /* ---------- parking lots, center walkway, saved car ---------- */
 const LEVELH=3.2;
-function garage(l,aisles,stairs,am){const H=l.levels*LEVELH,wells=l.wells||[],closed=p=>{const a=p[0],b=p[p.length-1];return Math.hypot(a[0]-b[0],a[1]-b[1])<0.2?p:p.concat([a])},rings=[l.p,...wells].map(closed),P=[],N=[],K=[];
+/* A garage is made of parts, each a deck at one height or a slope (pack parking.json lots[].parts, heights above the park's normal ground);
+   without parts it is one part, `levels` storeys high. Its walls run down into the ground, so in a hillside every side shows as many
+   levels as really stand clear of it: levels are counted down from the deck. `edge`, one digit per side of the outline: 2 = outside wall,
+   1 = parapet towards a deck at another height, 0 = open, one drives across. */
+const deckTop=(t,x,y)=>t.top.length?t.top[0]+(t.top[1]||0)*(x-t.p[0][0])+(t.top[2]||0)*(y-t.p[0][1]):t.top;
+const deckAt=(l,x,y)=>{for(const t of l.parts||[])if(inPoly(x,y,t.p)&&!(t.wells||[]).some(w=>inPoly(x,y,w.p)))return t;return null};
+function lotTop(l){const c=cen(l.p),t=l.parts&&(deckAt(l,c[0],c[1])||l.parts[l.parts.length-1]);return t?deckTop(t,c[0],c[1]):GZ(c[0],c[1])+(l.levels||0)*LEVELH}
+function garage(l,aisles,stairs,am){const shut=p=>{const a=p[0],b=p[p.length-1];return Math.hypot(a[0]-b[0],a[1]-b[1])<0.2?p.slice(0,-1):p},P=[],N=[],K=[];
+  const G=l.parts?l:{parts:[{p:l.p,top:l.levels*LEVELH,wells:(l.wells||[]).map(w=>({p:w}))}]};
+  const foot=Math.min(...TERRA.dense(l.p.concat([l.p[0]]),4).map(q=>TERRA.ground(q[0],q[1]))),bot=foot>0.5?foot-1:0;
   const put=(g,hex,y,top)=>{if(g.index)g=g.toNonIndexed();const c=C(hex),t=top===undefined?c:C(top),p=g.attributes.position.array,n=g.attributes.normal.array;for(let i=0;i<p.length;i+=3){const q=n[i+1]>0.9?t:c;P.push(p[i],p[i+1]+y,p[i+2]);N.push(n[i],n[i+1],n[i+2]);K.push(q.r,q.g,q.b)}};
-  const V=p=>p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))),sh=new THREE.Shape(V(l.p));for(const w of wells)sh.holes.push(new THREE.Path(V(w)));
-  const body=new THREE.ExtrudeGeometry(sh,{depth:H,bevelEnabled:false});body.rotateX(-Math.PI/2);put(body,0x565c62,0,0x9a9da0);
-  for(let k=1;k<=l.levels;k++)put(wallGeo(rings,1.25,0.7),0xd9d4c8,k*LEVELH-0.35);
-  for(const q of rings)for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(L/9);for(let j=0;j<n;j++){const t=(j+0.5)/n,g=new THREE.BoxGeometry(0.8,H-0.4,0.9);g.rotateY(-Math.atan2(b[1]-a[1],b[0]-a[0]));g.translate(a[0]+(b[0]-a[0])*t-CX,(H-0.4)/2,a[1]+(b[1]-a[1])*t-CY);put(g,0xc6c0b3,0)}}
-  for(const w of stairs){const a=w.p[0],b=w.p[w.p.length-1],g=new THREE.BoxGeometry(Math.hypot(b[0]-a[0],b[1]-a[1])+2,3,4);g.rotateY(-Math.atan2(b[1]-a[1],b[0]-a[0]));g.translate((a[0]+b[0])/2-CX,1.5,(a[1]+b[1])/2-CY);put(g,0xd9d4c8,H,0xeae6dc)}
+  const tri=(hex,n,...v)=>{const c=C(hex);for(let i=0;i<v.length;i+=3){let [a,b,d]=v.slice(i,i+3);const u=[0,1,2].map(k=>b[k]-a[k]),w=[0,1,2].map(k=>d[k]-a[k]);   // each triangle faces the way of its normal
+    if((u[1]*w[2]-u[2]*w[1])*n[0]+(u[2]*w[0]-u[0]*w[2])*n[1]+(u[0]*w[1]-u[1]*w[0])*n[2]<0)[b,d]=[d,b];for(const q of [a,b,d]){P.push(q[0]-CX,q[1],q[2]-CY);N.push(...n);K.push(c.r,c.g,c.b)}}};
+  // a beam along one side of a deck: between heights lo and hi above the deck's edge, th thick
+  const beam=(a,b,za,zb,lo,hi,th,hex)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.05)return;const nx=-(b[1]-a[1])/L,ny=(b[0]-a[0])/L,h=th/2,V=(q,z,s,e)=>[q[0]+nx*h*s,z+e,q[1]+ny*h*s];
+    for(const s of [1,-1]){const n=[nx*s,0,ny*s];tri(hex,n,V(a,za,s,lo),V(b,zb,s,lo),V(b,zb,s,hi),V(a,za,s,lo),V(b,zb,s,hi),V(a,za,s,hi))}
+    tri(hex,[0,1,0],V(a,za,1,hi),V(b,zb,1,hi),V(b,zb,-1,hi),V(a,za,1,hi),V(b,zb,-1,hi),V(a,za,-1,hi))};
+  for(const t of G.parts){const top=q=>deckTop(t,q[0],q[1]),rings=[{p:t.p,edge:t.edge},...(t.wells||[])].map(r=>({p:shut(r.p),edge:r.edge||''})),wall=t.roof?0xc6c0b3:0x565c62;
+    const pts=rings.flatMap(r=>r.p),V2=r=>r.p.map(q=>new THREE.Vector2(q[0],q[1])),c0=C(t.roof?0xd9d4c8:0x9a9da0);
+    for(const f of THREE.ShapeUtils.triangulateShape(V2(rings[0]),rings.slice(1).map(V2))){const [a,b,c]=f.map(k=>pts[k]),cw=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])>0;for(const q of cw?[a,c,b]:[a,b,c]){P.push(q[0]-CX,top(q),q[1]-CY);N.push(0,1,0);K.push(c0.r,c0.g,c0.b)}}
+    for(const r of rings)r.p.forEach((a,i)=>{const b=r.p[(i+1)%r.p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<0.05)return;const k=r.edge[i]===undefined?2:+r.edge[i],za=top(a),zb=top(b);
+      const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];let n=[(b[1]-a[1])/L,0,-(b[0]-a[0])/L];if(inPoly(m[0]+n[0]*0.05,m[1]+n[2]*0.05,rings[0].p)&&!rings.slice(1).some(w=>inPoly(m[0]+n[0]*0.05,m[1]+n[2]*0.05,w.p)))n=[-n[0],0,-n[2]];
+      tri(k<2?0x8d9194:wall,n,[a[0],bot,a[1]],[b[0],bot,b[1]],[b[0],zb,b[1]],[a[0],bot,a[1]],[b[0],zb,b[1]],[a[0],za,a[1]]);
+      if(k)beam(a,b,za,zb,-0.35,0.9,0.7,0xd9d4c8);if(k<2||t.roof)return;
+      for(let h=LEVELH;Math.max(za,zb)-h-0.35>bot+0.4;h+=LEVELH)beam(a,b,za,zb,-h-0.35,-h+0.9,0.7,0xd9d4c8);
+      for(let j=0,c=Math.round(L/9);j<c;j++){const u=(j+0.5)/c,h=za+(zb-za)*u-bot-0.4,g=new THREE.BoxGeometry(0.8,h,0.9);g.rotateY(-Math.atan2(b[1]-a[1],b[0]-a[0]));g.translate(a[0]+(b[0]-a[0])*u-CX,bot+h/2,a[1]+(b[1]-a[1])*u-CY);put(g,0xc6c0b3,0)}})}
+  // round ramps beside the decks (lots[].spirals): the road winds down round a core, with a wall on its outer side
+  for(const s of l.spirals||[]){const [x,y]=s.at,[r0,r1]=s.r,g0=TERRA.ground(x,y),n=36,step=s.drop/n,pt=(k,r)=>{const a=(s.from+(s.up||1)*-k*360/n)*Math.PI/180;return[x+Math.cos(a)*r,y+Math.sin(a)*r]};
+    for(let k=0;s.top-(k+1)*step>g0;k++){const a=pt(k,r0),b=pt(k,r1),c=pt(k+1,r1),d=pt(k+1,r0),z=s.top-k*step,w=z-step,A=[a[0],z,a[1]],B=[b[0],z,b[1]],E=[c[0],w,c[1]],D=[d[0],w,d[1]],u=q=>[q[0],q[1]-0.5,q[2]];
+      tri(0x9a9da0,[0,1,0],A,B,E,A,E,D);tri(0x565c62,[0,-1,0],u(A),u(E),u(B),u(A),u(D),u(E));beam(b,c,z,w,-0.5,0.9,0.4,0xd9d4c8);beam(a,d,z,w,-0.5,0.9,0.3,0xd9d4c8)}
+    const g=new THREE.CylinderGeometry(1.6,1.6,s.top-g0+1,14);g.translate(x-CX,(s.top+g0-1)/2,y-CY);put(g,0xc6c0b3,0,0xd9d4c8)}
+  for(const w of stairs){const a=w.p[0],b=w.p[w.p.length-1],m=[(a[0]+b[0])/2,(a[1]+b[1])/2],t=deckAt(G,m[0],m[1]);if(!t)continue;const g=new THREE.BoxGeometry(Math.hypot(b[0]-a[0],b[1]-a[1])+2,3,4);g.rotateY(-Math.atan2(b[1]-a[1],b[0]-a[0]));g.translate(m[0]-CX,1.5,m[1]-CY);put(g,0xd9d4c8,deckTop(t,m[0],m[1]),0xeae6dc)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('color',new THREE.Float32BufferAttribute(K,3));
   const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true})),root=new THREE.Group();m.castShadow=m.receiveShadow=true;root.userData={bid:'garage '+l.n,nm:l.n,ms:[m]};m.userData.root=root;root.add(m);
-  for(const r of aisles)root.add(ribbon(r.p,6,H+0.06,am));
-  // painted spaces on the top deck: along the mapped aisles; where none are mapped, in rows beside the light wells (illustrative)
-  let rows=aisles.map(r=>r.p);const w0=wells.slice().sort((a,b)=>polyArea(b)-polyArea(a))[0];
-  if(!rows.length&&w0){let e=[1,0],bl=0;const w=closed(w0);for(let i=1;i<w.length;i++){const L=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);if(L>bl){bl=L;e=[(w[i][0]-w[i-1][0])/L,(w[i][1]-w[i-1][1])/L]}}
+  // lanes lie on the deck they cross, painted spaces on the decks: along the mapped aisles; where none are mapped, in rows beside the light wells (illustrative)
+  for(const r of aisles){let run=[],on=null;const end=()=>{const t=on;if(t&&run.length>1&&!t.roof)root.add(hillRibbon(run,6,0.06,am,(x,y)=>deckTop(t,x,y)));run=[]};
+    if(!l.parts){on=G.parts[0];run=r.p;end();continue}
+    for(const q of PARKTERRAIN.split(r.p,1)){const t=deckAt(G,q[0],q[1]);if(t!==on){end();on=t}run.push(q)}end()}
+  let rows=aisles.map(r=>r.p);const w0=(l.wells||[]).slice().sort((a,b)=>polyArea(b)-polyArea(a))[0];
+  if(!rows.length&&w0){let e=[1,0],bl=0;const w=w0.concat([w0[0]]);for(let i=1;i<w.length;i++){const L=Math.hypot(w[i][0]-w[i-1][0],w[i][1]-w[i-1][1]);if(L>bl){bl=L;e=[(w[i][0]-w[i-1][0])/L,(w[i][1]-w[i-1][1])/L]}}
     const c=cen(l.p);for(let k=-14;k<=14;k++){const x=c[0]-e[1]*k*17,y=c[1]+e[0]*k*17;rows.push([[x-e[0]*400,y-e[1]*400],[x+e[0]*400,y+e[1]*400]])}}
-  const T=[],free=(x,y)=>inPoly(x,y,l.p)&&edgeD(x,y,l.p)>2&&wells.every(w=>!inPoly(x,y,w)&&edgeD(x,y,w)>2);
+  const T=[],free=(x,y)=>{const t=deckAt(G,x,y);return t&&!t.roof&&edgeD(x,y,t.p)>2&&(t.wells||[]).every(w=>edgeD(x,y,w.p)>2)?t:null};
+  const put1=[],cross=(x,y)=>aisles.some(r=>edgeD(x,y,r.p.concat(r.p.slice(1,-1).reverse()))<3);   // no space where another lane runs, or across a space of another lane
   for(const p of rows)for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<8)continue;const ux=(b[0]-a[0])/L,uy=(b[1]-a[1])/L;
-    for(let d=4;d<L-4;d+=2.8)for(const sd of [-1,1]){const x=a[0]+ux*d,y=a[1]+uy*d,x1=x-uy*sd*3.3,y1=y+ux*sd*3.3,x2=x-uy*sd*8,y2=y+ux*sd*8;if(!free(x1,y1)||!free(x2,y2))continue;
-      const h=0.14,q=[[x1-ux*h,y1-uy*h],[x1+ux*h,y1+uy*h],[x2+ux*h,y2+uy*h],[x2-ux*h,y2-uy*h]].map(v=>[v[0]-CX,H+0.05,v[1]-CY]);T.push(...q[0],...q[1],...q[2],...q[0],...q[2],...q[3])}}
+    for(let d=4;d<L-4;d+=2.8)for(const sd of [-1,1]){const x=a[0]+ux*d,y=a[1]+uy*d,x1=x-uy*sd*3.3,y1=y+ux*sd*3.3,x2=x-uy*sd*8,y2=y+ux*sd*8,t=free(x1,y1);if(!t||free(x2,y2)!==t||cross(x1,y1)||cross(x2,y2))continue;
+      const mx=(x1+x2)/2,my=(y1+y2)/2;if(put1.some(q=>Math.abs(q[2]*ux+q[3]*uy)<0.9&&Math.hypot(q[0]-mx,q[1]-my)<5))continue;put1.push([mx,my,ux,uy]);
+      const h=0.14,q=[[x1-ux*h,y1-uy*h],[x1+ux*h,y1+uy*h],[x2+ux*h,y2+uy*h],[x2-ux*h,y2-uy*h]].map(v=>[v[0]-CX,deckTop(t,v[0],v[1])+0.05,v[1]-CY]);T.push(...q[0],...q[1],...q[2],...q[0],...q[2],...q[3])}}
   if(T.length){const tg=new THREE.BufferGeometry();tg.setAttribute('position',new THREE.Float32BufferAttribute(T,3));root.add(new THREE.Mesh(tg,new THREE.MeshBasicMaterial({color:C(0xd6d8d8),side:THREE.DoubleSide})))}
   scene.add(root);seeThru(m.material);BMESH.push(m);BROOT.push(root)}   // like any building: see-through along the walk you are on
 const PARKRAW=`PK|South Garage|1250,597 1232,632 1234,633 1222,657 1227,660 1209,693 1216,696 1220,690 1227,693 1233,698 1391,776 1533,504 1505,489 1355,414 1348,427 1343,425 1337,435 1260,585 1251,581 1249,585 1247,596
@@ -6894,26 +6929,29 @@ PK|North Garage|1392,15 1375,333 1575,343 1591,25`;const LOTS=[],AISLES=[];let W
 
 for(const ln of PARKRAW.trim().split('\n').filter(Boolean)){const parts=ln.split('|');const pts=parts[parts.length-1].trim().split(' ').map(s=>s.split(',').map(Number));
   if(parts[0]==='PK')LOTS.push({n:parts[1],p:pts});else if(parts[0]==='AI')AISLES.push(pts);else if(parts[0]==='WK')WALK=pts}
-{const mk=(pts,y,col)=>{const sh=new THREE.Shape(pts.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ShapeGeometry(sh);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(col),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.rotation.x=-Math.PI/2;m.position.y=y;m.receiveShadow=true;scene.add(m)};
+{const mk=(pts,y,col)=>{const sh=new THREE.Shape(pts.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ShapeGeometry(sh);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:C(col),polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));m.rotation.x=-Math.PI/2;m.position.y=y;if(TERRA.any){m.rotation.x=0;m.position.y=0;const v=g.attributes.position,q=[];for(let i=0;i<v.count;i++)q.push(v.getX(i)+CX,y,CY-v.getY(i));const d=TERRA.drape(q,Array.from(g.index.array),[]),o=d?d.pos:q,G=new THREE.BufferGeometry();for(let i=0;i<o.length;i+=3){o[i]-=CX;o[i+2]-=CY;o[i+1]+=d&&d.z[i/3]?0.08:0}G.setAttribute('position',new THREE.Float32BufferAttribute(o,3));G.setIndex(d?d.idx:Array.from(g.index.array));if(d)G.setAttribute('normal',new THREE.Float32BufferAttribute(d.nor,3));else G.computeVertexNormals();m.geometry=G}m.receiveShadow=true;scene.add(m)};
   for(const L of LOTS)if(!(PKLOT[L.n]||{}).levels)mk(L.p,0.02,area(L.p)>20000?0x6a6e70:0x7a7e80);
   const am=new THREE.MeshBasicMaterial({color:C(0x9a9ea0),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
   /* surveyed parking detail from the pack (OpenStreetMap): drive lanes, kerbs, grass islands, light poles, small buildings */
   // a parking garage (pack lots[].levels, p, wells): a dark body with one pale band per level, open light wells, piers, an
   // open top deck with its mapped aisles and stair heads. Level height and piers are illustrative.
   const GAR=(PKD.lots||[]).filter(l=>l.levels>0&&l.p),onDeck=p=>GAR.find(l=>p.every(q=>inPoly(q[0],q[1],l.p)||edgeD(q[0],q[1],l.p)<1));
-  for(const l of GAR)garage(l,(PKD.roads||[]).filter(r=>r.k==='aisle'&&onDeck(r.p)===l),(PKD.walks||[]).filter(w=>w.k==='steps'&&onDeck(w.p)===l),am);
+  for(const l of GAR)garage(l,(PKD.roads||[]).filter(r=>(r.k==='aisle'||l.parts)&&onDeck(r.p)===l),(PKD.walks||[]).filter(w=>w.k==='steps'&&onDeck(w.p)===l),am);
+  // on a hill: a road or walk under a bridge stays on the ground, one that runs along the bridge lies on it
+  const under=p=>{if(!TERRA.any||!TERRA.decks.length)return false;const q=TERRA.dense(p,2);return q.filter(v=>GZ(v[0],v[1])-TERRA.ground(v[0],v[1])>1).length<=q.length*0.6},
+    lay=(p,w,y,m)=>under(p)?hillRibbon(TERRA.dense(p,2),w,y,m,TERRA.ground):ribbon(p,w,y,m);
   if(PKD.roads&&PKD.roads.length){const rm=new THREE.MeshBasicMaterial({color:C(0x8c9092),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});
-    for(const r of PKD.roads)if(!onDeck(r.p))scene.add(ribbon(r.p,r.k==='road'?10:r.k==='aisle'?6:7,0.06,r.k==='aisle'?am:rm))}
+    for(const r of PKD.roads)if(!onDeck(r.p))scene.add(lay(r.p,r.k==='road'?10:r.k==='aisle'?6:7,TERRA.any&&r.k==='aisle'?0.12:0.06,r.k==='aisle'?am:rm))}
   else for(const a of AISLES)scene.add(ribbon(a,7,0.04,am));
   {const km=new THREE.MeshBasicMaterial({color:C(0xd9d7d0),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});for(const k of PKD.kerbs||[])scene.add(ribbon(k,0.6,0.09,km))}
   for(const g of PKD.grass||[])mk(g,0.05,0x8fae78);
   // walkways from the lots to the gates (OSM footways and pedestrian ways; Sergiy 2026-12-16: none showed): pale paving with a kerb edge
   {const wm=new THREE.MeshBasicMaterial({color:C(0xe4ddcf),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}),we=new THREE.MeshBasicMaterial({color:C(0xb9b2a4),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
     const mv=new THREE.MeshBasicMaterial({color:C(0x59646b),side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-5,polygonOffsetUnits:-5});
-    for(const w of PKD.walks||[]){if(onDeck(w.p))continue;const wd=w.k==='wide'?6:w.k==='steps'?3:w.k==='moving'?3.4:2.6;scene.add(ribbon(w.p,wd+0.8,0.1,we));scene.add(ribbon(w.p,wd,0.12,wm));if(w.k==='moving')scene.add(ribbon(w.p,1.6,0.14,mv))}}   // a moving walkway: its dark belt between pale edges
-  for(const l of PKD.lamps||[])LAMPS.push({k:'l',n:'',x:l[0],y:l[1]});
-  {const bm=new THREE.MeshLambertMaterial({color:C(0xc9c4ba)});for(const b of PKD.buildings||[]){const sh=new THREE.Shape(b.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:b.k==='roof'?0.6:4,bevelEnabled:false});const m=new THREE.Mesh(g,bm);m.rotation.x=-Math.PI/2;m.position.y=b.k==='roof'?3.6:0;m.castShadow=m.receiveShadow=true;scene.add(m);
-    if(b.k==='roof')for(let i=1;i<b.p.length;i++){const u=b.p[i-1],v=b.p[i],L=Math.hypot(v[0]-u[0],v[1]-u[1]),n=Math.round(L/10);for(let j=0;j<n;j++){const t=(j+0.5)/n,o=new THREE.Mesh(new THREE.BoxGeometry(0.4,3.6,0.4),bm);o.position.set(u[0]+(v[0]-u[0])*t-CX,1.8,u[1]+(v[1]-u[1])*t-CY);scene.add(o)}}}}
+    for(const w of PKD.walks||[]){if(onDeck(w.p))continue;const wd=w.k==='wide'?6:w.k==='steps'?3:w.k==='moving'?3.4:2.6;scene.add(lay(w.p,wd+0.8,0.1,we));scene.add(lay(w.p,wd,0.12,wm));if(w.k==='moving')scene.add(lay(w.p,1.6,0.14,mv))}}   // a moving walkway: its dark belt between pale edges
+  for(const l of PKD.lamps||[])if(!TERRA.any||!GAR.some(g=>inPoly(l[0],l[1],g.p)))LAMPS.push({k:'l',n:'',x:l[0],y:l[1]});
+  {const bm=new THREE.MeshLambertMaterial({color:C(0xc9c4ba)});for(const b of PKD.buildings||[]){const sh=new THREE.Shape(b.p.map(q=>new THREE.Vector2(q[0]-CX,-(q[1]-CY))));const g=new THREE.ExtrudeGeometry(sh,{depth:b.k==='roof'?0.6:4,bevelEnabled:false});const m=new THREE.Mesh(g,bm);m.rotation.x=-Math.PI/2;const q=cen(b.p),z=GZ(q[0],q[1]);m.position.y=(b.k==='roof'?3.6:0)+z;m.castShadow=m.receiveShadow=true;scene.add(m);
+    if(b.k==='roof')for(let i=1;i<b.p.length;i++){const u=b.p[i-1],v=b.p[i],L=Math.hypot(v[0]-u[0],v[1]-u[1]),n=Math.round(L/10);for(let j=0;j<n;j++){const t=(j+0.5)/n,o=new THREE.Mesh(new THREE.BoxGeometry(0.4,3.6,0.4),bm);o.position.set(u[0]+(v[0]-u[0])*t-CX,z+1.8,u[1]+(v[1]-u[1])*t-CY);scene.add(o)}}}}
   scene.add(ribbon(WALK,5,0.05,new THREE.MeshLambertMaterial({color:C(0xe9dcc0),polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})))}
 /* ---------- simple entrance looks (pack looks[]): generic low-poly shapes, no logos, text, characters or photos ---------- */
 const LOOKG=new THREE.Group();LOOKG.name='looks';scene.add(LOOKG);
@@ -7602,7 +7640,7 @@ function labels(seed){ctx.textAlign='center';ctx.textBaseline='bottom';const box
   if(cam.s>=1.1)for(const d of DOORS){if(!d.stop||!d._scr)continue;const on=STOPS[S.step]&&STOPS[S.step].door===d.osm;if(!on)put(d._scr[0],d._scr[1],'Entrance','400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1c1c1e')}
   const zt=st>0.05;
   for(const l of LANDS){if(cam.s>2.2)continue;const c=cen(l.p);const s=P(c[0],c[1],0);put(s[0],s[1],sname(l.n),'600 14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
-  if(cam.s<3.2)for(const L of LOTS){const c=cen(L.p);const s=P(c[0],c[1],0);const ok=put(s[0],s[1],L.n,'600 14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34');const d=lotInfo(L.n);if(ok&&d&&cam.s>=0.9)put(s[0],s[1]+18,d,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
+  if(cam.s<3.2)for(const L of LOTS){const c=cen(L.p),k=PKLOT[L.n];const s=P(c[0],c[1],k&&k.parts?lotTop(k)-GZ(c[0],c[1]):0);const ok=put(s[0],s[1],L.n,'600 14px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34');const d=lotInfo(L.n);if(ok&&d&&cam.s>=0.9)put(s[0],s[1]+18,d,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
   if(cam.s>=1.15){const bays=PKPTS.filter(q=>q.k==='bay');if(bays.length>1){const c=cen(bays.map(q=>q.xy)),s=P(c[0],c[1],0);put(s[0],s[1]-16,'Bus bays','600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}
     for(const q of PKPTS){if(q.k==='bay')continue;const t=q.k==='ev'?`EV charging${q.count?' · '+q.count:''}`:sname(q.n);let x,y;if(q._scr){[x,y]=q._scr}else{const s=P(q.xy[0],q.xy[1],0);x=s[0];y=s[1]}put(x,y,t,'400 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#2c3a34')}}
   if(CAR&&!S.pre){const s=P(CAR.x,CAR.y,0);put(s[0],s[1]-15,'My car','600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif','#1a73e8')}
@@ -9754,7 +9792,7 @@ function dayList(){return STEPS.map((x,k)=>({k,id:STOPS[k]?STOPS[k].id:undefined
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].hop?d.wait:STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={TERRA,parkShut,stormText,footH,CIRCUITS,hopDay,hopActive,hopAdd,hopSync,hopSig,hopIn,hopOut,dayEnd,hopHours,hopSave,hopLink:(a,b)=>!!PARKHOP.linkOf(HOPDATA,a,b),endShort:()=>fmt(dayEnd()),dive,skyLook,DV,stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,fitSoon,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={TERRA,garages:()=>(PKD.lots||[]).filter(l=>l.p).map(l=>{const o=BROOT.find(r=>r.userData.bid==='garage '+l.n),b=o&&new THREE.Box3().setFromObject(o);return{n:l.n,p:l.p,lo:b&&b.min.y,hi:b&&b.max.y,deck:(x,y)=>{const t=deckAt(l,x,y);return t?deckTop(t,x,y):null}}}),parkShut,stormText,footH,CIRCUITS,hopDay,hopActive,hopAdd,hopSync,hopSig,hopIn,hopOut,dayEnd,hopHours,hopSave,hopLink:(a,b)=>!!PARKHOP.linkOf(HOPDATA,a,b),endShort:()=>fmt(dayEnd()),dive,skyLook,DV,stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,fitSoon,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
