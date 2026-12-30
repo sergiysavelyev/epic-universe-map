@@ -53,13 +53,14 @@ async def mday(pg,page='hub'):
         await pg.click('#setupBack');await pg.wait_for_timeout(150);c=await cur()
     if page!='hub' and c!=page:
         await pg.click(f'[data-go="{page}"]');await pg.wait_for_timeout(200)
-# the lists that pick a park: what the page shows, and what the packs in parks/ say (company, then folder order)
-PARKLISTS="[...document.querySelectorAll('#hPage .pgrp')].map(h=>[h.textContent,[...h.nextElementSibling.querySelectorAll('[data-peek],[data-pick]')].map(b=>b.dataset.peek||b.dataset.pick)])"
+# the lists that pick a park: what the page shows, and what the packs in parks/ say (area with the most parks first, company,
+# water parks last, then folder order), as [area, company, its other parks, its water parks]
+PARKLISTS="(()=>{const o=[];let a='',wet=0;for(const e of document.querySelectorAll('#hPage .parea,#hPage .pgrp,#hPage .pwet,#hPage [data-peek],#hPage [data-pick]')){if(e.matches('.parea'))a=e.textContent;else if(e.matches('.pgrp')){o.push([a,e.textContent,[],[]]);wet=0}else if(e.matches('.pwet'))wet=1;else o[o.length-1][2+wet].push(e.dataset.peek||e.dataset.pick)}return o})()"
 def parkgroups():
     import glob,json,os
-    out={}
-    for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../parks/*/park.json'))): d=json.load(open(f,encoding='utf-8'));out.setdefault(d['group'],[]).append(d['id'])
-    return [[g,out[g]] for g in sorted(out)]
+    P=[json.load(open(f,encoding='utf-8')) for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../parks/*/park.json')))];n={}
+    for d in P: n[d['area']]=n.get(d['area'],0)+1
+    return [[a,g,*[[d['id'] for d in P if (d['area'],d['group'],bool(d.get('waterPark')))==(a,g,w)] for w in (False,True)]] for a in sorted(n,key=lambda a:-n[a]) for g in sorted({d['group'] for d in P if d['area']==a})]
 
 # pick a time on the wheels: tap the field, roll each wheel there, Done. t = "HH:MM"
 async def pickt(pg,sel,t):
