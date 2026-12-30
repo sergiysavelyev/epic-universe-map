@@ -26,8 +26,8 @@
     "https://plandisney.disney.go.com/question/transportation-hollywood-studios-during-day-typhoon-637938/"
   ],
   "groups": {
-    "Disney": { "ticket": "Your ticket needs the Park Hopper option. You can hop at any time of day.", "car": "One parking fee covers every Disney park that day." },
-    "Universal": { "ticket": "Hopping, and the train between the parks, takes a park-to-park ticket. With Epic Universe it has to be one of 3 days or more.", "car": "Keep your parking receipt and ID: the same day's parking counts at both places." }
+    "Disney": { "tint": ["#6d4fd6", "#a996ff"], "ticket": "Your ticket needs the Park Hopper option. You can hop at any time of day.", "car": "One parking fee covers every Disney park that day." },
+    "Universal": { "tint": ["#965a00", "#ffc05c"], "ticket": "Hopping, and the train between the parks, takes a park-to-park ticket. With Epic Universe it has to be one of 3 days or more.", "car": "Keep your parking receipt and ID: the same day's parking counts at both places." }
   },
   "links": [
     {

@@ -55,7 +55,7 @@ async def mday(pg,page='hub'):
         await pg.click(f'[data-go="{page}"]');await pg.wait_for_timeout(200)
 # the lists that pick a park: what the page shows, and what the packs in parks/ say (area with the most parks first, company,
 # water parks last, then folder order), as [area, company, its other parks, its water parks]
-PARKLISTS="(()=>{const o=[];let a='',wet=0;for(const e of document.querySelectorAll('#hPage .parea,#hPage .pgrp,#hPage .pwet,#hPage [data-peek],#hPage [data-pick]')){if(e.matches('.parea'))a=e.textContent;else if(e.matches('.pgrp')){o.push([a,e.textContent,[],[]]);wet=0}else if(e.matches('.pwet'))wet=1;else o[o.length-1][2+wet].push(e.dataset.peek||e.dataset.pick)}return o})()"
+PARKLISTS="(()=>{const o=[];let wet=0;for(const e of document.querySelectorAll('#hPage .pfold,#hPage .pwet,#hPage [data-peek],#hPage [data-pick]')){if(e.matches('.pfold')){o.push([...['.parea','.pgrp'].map(k=>e.querySelector(k).textContent),[],[]]);wet=0}else if(e.matches('.pwet'))wet=1;else o[o.length-1][2+wet].push(e.dataset.peek||e.dataset.pick)}return o})()"
 def parkgroups():
     import glob,json,os
     P=[json.load(open(f,encoding='utf-8')) for f in sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)),'../parks/*/park.json')))];n={}

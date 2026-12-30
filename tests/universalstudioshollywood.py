@@ -74,19 +74,18 @@ async def zone(b):   # planned at home in New York: the park's own clock, and st
     t=await ev("__map.STEPS.map(s=>s.time).join(' ')");await pg.shot('zone_412');done(pg)
     q=await page(b,{'width':412,'height':915},'dark','2027-01-13T00:30:00-05:00',BASEP,home=True,live=False,visits=[{'date':'2027-01-12','park':ID}],pid=ID,tz='America/New_York');t=await q.inner_text('#hVis');check('Today' in t,f'half past nine in the evening at the park is still today ({t[:60]!r})')
     await q.evaluate("localStorage.setItem('parkSetup:epic-universe',%s)"%json.dumps(json.dumps(BASEP)));await q.goto(BASE+'index.html#map');await q.wait_for_function('window.__map');await q.clock.run_for(800);await q.click('#lyHome');await q.clock.run_for(800);t=await q.inner_text('#hVis');check('Today' in t and 'Hollywood' in t,f"on an Orlando park's page too ({t[:60]!r})");done(q)
-async def apart(b):   # Orlando and California: apart in the lists, never on one day
+async def apart(b):   # Florida and California: apart in the lists, never on one day
     A={'date':'2027-01-20','park':ID};B={'date':'2027-01-21','park':OR}
     pg=await page(b,{'width':412,'height':915},'dark',NOW,BASEP,home=True,visits=[A,B],live=False);ev=pg.evaluate
-    await pg.click('#hPeek');await pg.clock.run_for(600);t=await ev("[...document.querySelectorAll('#hPage h3,#hPage h4,#hPage h5,#hPage .row b')].map(x=>x.textContent)")
-    i=t.index;check(i('Orlando')<i('Magic Kingdom')<i('Water parks')<i('Blizzard Beach')<i('Typhoon Lagoon')<i('Universal')<i('Universal Studios')<i('Volcano Bay')<i('California')<i('Universal Hollywood'),f'areas, companies, water parks last {t}')
-    check(t[i('Volcano Bay')-1]=='Water parks' and t[i('Volcano Bay')+1]=='California','the water park closes its company');await pg.shot('lists_412');await pg.click('#hBack');await pg.clock.run_for(500)
+    await pg.click('#hPeek');await pg.clock.run_for(600);t=await ev("[...document.querySelectorAll('#hPage .pfold')].map(f=>f.querySelector('.parea').textContent+' '+f.querySelector('.pgrp').textContent+': '+[...f.querySelectorAll('.pwet,b')].map(x=>x.textContent).join(', '))")
+    check(t==['Florida Disney: Animal Kingdom, EPCOT, Hollywood Studios, Magic Kingdom, Water, Blizzard Beach, Typhoon Lagoon','Florida Universal: Epic Universe, Islands of Adventure, Universal Studios, Water, Volcano Bay','California Universal: Universal Hollywood'],f'a folder per state and company, water parks last {t}');await pg.shot('lists_412');await pg.click('#hBack');await pg.clock.run_for(500)
     async def pick(day):
         await pg.click('#hAddV');await pg.clock.run_for(600)
         if not await pg.query_selector(f'#hPage [data-d="{day}"]'): await pg.click('#hBack');await pg.clock.run_for(500)
         await pg.click(f'#hPage [data-d="{day}"]');await pg.clock.run_for(500);return await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick)"),await pg.inner_text('#hPage')
-    r,t=await pick('2027-01-20');check(r==[ID] and 'so parks in Orlando need another day' in t,f'a Hollywood day offers no Orlando park {r}');await pg.shot('apart_412')
+    r,t=await pick('2027-01-20');check(r==[ID] and 'so parks in Florida need another day' in t,f'a Hollywood day offers no Florida park {r}');await pg.shot('apart_412')
     await pg.click('#hBack');await pg.clock.run_for(400);await pg.click('#hPage [data-d="2027-01-21"]');await pg.clock.run_for(500)
-    r=await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick)");t=await pg.inner_text('#hPage');check(len(r)==10 and ID not in r and 'so parks in California need another day' in t,f'an Orlando day offers no Hollywood ({len(r)})')
+    r=await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick)");t=await pg.inner_text('#hPage');check(len(r)==10 and ID not in r and 'so parks in California need another day' in t,f'a Florida day offers no Hollywood ({len(r)})')
     await pg.click('#hBack');await pg.clock.run_for(400);await pg.click('#hPage [data-d="2027-01-22"]');await pg.clock.run_for(500);r=await ev("document.querySelectorAll('#hPage [data-pick]').length");check(r==11,f'a free day offers every park ({r})')
     # moving a visit onto the other's day is refused
     await pg.goto('about:blank');await pg.goto(BASE+ID+'.html');await pg.wait_for_function('window.__map');await pg.clock.run_for(1200)

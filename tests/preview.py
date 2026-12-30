@@ -39,6 +39,11 @@ async def novisit(b):
     await pg.click('#hPeek');await pg.wait_for_timeout(600)
     check(await pg.inner_text('#hPageH')=='Preview a park' and await pg.locator('#hPage [data-peek]').count()>=1,'a page to pick the park')
     want=parkgroups();check(len(want)>1 and await pg.evaluate(PARKLISTS)==want,f'parks are listed by the company that runs them {[g[0] for g in want]}')
+    c=await pg.evaluate("[...document.querySelectorAll('#hPage .pfold')].map(f=>[f.querySelector('.pgrp').textContent,getComputedStyle(f.querySelector('h3')).color])");check(len(set(map(tuple,c)))==len({g for g,_ in c})==len({k for _,k in c}),f'each company has one colour of its own {c}')
+    for w in (360,375,412):
+        await pg.set_viewport_size({'width':w,'height':800});r=await pg.evaluate("(()=>{const t=[...document.querySelectorAll('#hPage .ptile')].map(e=>[e.getBoundingClientRect(),e.scrollWidth-e.clientWidth]);return [Math.min(...t.map(x=>Math.min(x[0].width,x[0].height))),Math.max(...t.map(x=>x[1])),new Set(t.slice(0,4).map(x=>x[0].top)).size,document.getElementById('hPage').scrollWidth-innerWidth]})()")
+        check(r[0]>=44 and r[1]<=0 and r[2]==1 and r[3]<=0,f'{w} px: four parks in a row, names inside, easy to tap {r}')
+    await pg.set_viewport_size({'width':412,'height':915})
     await pg.evaluate("history.back()");await pg.wait_for_timeout(600);check(await pg.evaluate("!document.getElementById('home').hidden&&!location.hash"),'Back from the park page: Home')
     await peek(pg)
     check(await pg.evaluate("location.hash==='#preview'&&__map.S.pre&&document.getElementById('home').hidden"),'the map opens as a preview')

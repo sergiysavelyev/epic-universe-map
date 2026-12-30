@@ -69,7 +69,10 @@ PARKS.sort(key=lambda p:(not p['group'],p['group']))   # one company's parks tog
 # park hopping: which parks are linked and how to get from one to the next (parks/links.json), with the ways drawn from
 # OpenStreetMap (links-lines.json, made by tools/osm-extract/links.py)
 LINKS=json.load(open('../parks/links.json',encoding='utf-8'));LL=json.load(open('../parks/links-lines.json',encoding='utf-8'))
-LINKS=dict(groups=LINKS['groups'],links=[dict(parks=l['parks'],**({'ticket':l['ticket']} if l.get('ticket') else {}),options=[dict({k:v for k,v in o.items() if k!='osm'},**({'osm':{'stops':o['osm']['stops']}} if (o.get('osm') or {}).get('stops') else {})) for o in l['options']]) for l in LINKS['links']],lines=LL['lines'],water=LL['water'])
+for p in PARKS:   # the company's colour in the park lists
+    tint=(LINKS['groups'].get(p['group']) or {}).get('tint')
+    if tint: p['tint']=tint
+LINKS=dict(groups={g:{k:v for k,v in d.items() if k!='tint'} for g,d in LINKS['groups'].items()},links=[dict(parks=l['parks'],**({'ticket':l['ticket']} if l.get('ticket') else {}),options=[dict({k:v for k,v in o.items() if k!='osm'},**({'osm':{'stops':o['osm']['stops']}} if (o.get('osm') or {}).get('stops') else {})) for o in l['options']]) for l in LINKS['links']],lines=LL['lines'],water=LL['water'])
 def trench_ring(t):
     """Outline of a track trench (model.json trenches): the app's endless ground has a hole there too."""
     L=t['line'];l=[];r=[]

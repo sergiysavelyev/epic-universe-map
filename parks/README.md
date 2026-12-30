@@ -12,9 +12,9 @@ Every park is a folder here; the app, the planner and the 3D generator hold noth
 
 ## Fields worth knowing
 
-- `group`: the company that runs the park, in plain words (`Disney`, `Universal`). The lists that pick a park (adding a visit, **Preview a park**) keep one group's parks together under its name. A park without one comes last, under "More parks".
-- `area`: the part of the country a trip goes to (`Orlando`, `California`). The lists show areas first, the one with the most parks on top, then the companies in it. Parks of different areas can't share a day: adding, copying, moving or importing a visit onto such a day is refused with the reason (`apart` in `src/core/hops.js`).
-- `waterPark: true`: listed under **Water parks**, below its company's other parks.
+- `group`: the company that runs the park, in plain words (`Disney`, `Universal`). The lists that pick a park (adding a visit, **Preview a park**) show one folder per group and area, in the group's colour (`groups.<name>.tint` in `links.json`: for light and for dark mode, our own choice, not a brand colour, never red). A park without one comes last, under "More parks".
+- `area`: the part of the country a trip goes to (`Florida`, `California`). The lists show the area with the most parks first, then the companies in it. Parks of different areas can't share a day: adding, copying, moving or importing a visit onto such a day is refused with the reason (`apart` in `src/core/hops.js`).
+- `waterPark: true`: listed in the blue **Water** strip at the bottom of its company's folder.
 - `timeZone`: every page counts in its own park's time, whatever the phone is set to. Home's "today" is the open park's day, unless only a park in another time zone has a visit today (`today` in `src/core/visits.js`).
 - `lineSkip.products`: passes the visitor can buy. `kind: booked` = a return window per ride (`ahead` = how many can be held at once), `anytime` = one walk-up per ride, `alone` = replaces the others. `groups` = rides of which only `max` can be held until the first pass has been used (`name` is what the app calls them). `scheduleName` is the pass's name in the ThemeParks.wiki schedule, which says for each date whether any are left (the app shows no prices). A pack without `products` (Epic Universe) keeps the Express mode.
 - `extraHours`: `rides` or `lands` = what is open then; `match` = the name the schedule uses for these hours.

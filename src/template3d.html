@@ -576,9 +576,22 @@ body{background:var(--bg)}
 .hpage .pback{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .hpage .pkick.plike{margin:24px 8px 8px}
 .hpage .pkick{margin:12px 4px 0;font-size:16px;font-weight:600;color:var(--actink)}
-.hpage .pgrp{margin:20px 8px 8px}.hpage h2+.pgrp,.hpage .parea+.pgrp{margin-top:0}
-.hpage .parea{margin:32px 4px 12px;font-size:22px;font-weight:600;letter-spacing:-.02em}.hpage h2+.parea{margin-top:0}
-.hpage .pwet{margin:0 8px 8px;font-size:13px;font-weight:500;color:var(--soft)}
+/* the park lists: folders (parkGroups) */
+.hpage .pfold{--gt:var(--actink);margin-bottom:14px;padding:14px 8px 8px;border:1px solid color-mix(in srgb,var(--gt) 34%,var(--line));border-radius:26px;background:color-mix(in srgb,var(--gt) 8%,var(--card))}
+.hpage .pfold h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 8px 6px;font-size:17px;font-weight:600;color:var(--gt)}
+.hpage .pfold .parea{font-size:14px;font-weight:500;color:var(--soft)}
+.hpage .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));align-items:start}
+.hpage .pwater{margin-top:4px;border-radius:18px;background:color-mix(in srgb,#29a8d8 20%,transparent)}
+.hpage .pwet{display:flex;flex-direction:column;align-items:center;align-self:center;gap:5px;margin:0;font-size:13px;font-weight:500;color:light-dark(#0b5f85,#7fd6f7)}
+.hpage .ptile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-width:0;padding:8px 1px;border:0;border-radius:16px;background:transparent;color:var(--ink);text-align:center;font-size:13px;font-weight:500;line-height:1.2}
+.hpage .ptile .pi{width:58px;height:58px}
+.hpage .ptile b{font-weight:500;overflow-wrap:anywhere}
+.hpage .ptile small{color:var(--soft);font-size:12px;font-weight:400;line-height:1.2}
+.hpage .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hpage .pwater small{color:color-mix(in srgb,var(--ink) 74%,transparent)}
+.hpage .ptile .pcr{display:flex;height:8px;align-items:center;line-height:0}
+.hpage .ptile:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.hpage .ptile:disabled .pi,.hpage .ptile:disabled b{opacity:.45}
 .hpage h2{margin:2px 4px 20px;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .hpage .group{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:16px}
 .hpage .row{position:relative;width:100%;display:flex;align-items:center;gap:16px;padding:12px 16px;min-height:60px;background:transparent;border-radius:0;text-align:left;font-weight:600;font-size:16px;color:var(--ink)}
@@ -1060,6 +1073,9 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 .hpage .row{min-height:46px;padding:6px 14px;gap:12px;font-size:15px}
 .hpage .row .rt small{font-size:13px}
 .hpage .group{margin-bottom:10px}
+/* a folder's water parks stand beside its other parks where there is room, else below them */
+.hpage .pfold{display:flex;flex-wrap:wrap;column-gap:8px;margin-bottom:10px;padding-top:10px}.hpage .pfold h3{width:100%}
+.hpage .pgrid{display:flex;flex-wrap:wrap;flex:0 1 auto}.hpage .pwater{margin:0 0 0 auto}.hpage .ptile,.hpage .pwet{width:76px}.hpage .ptile .pi{width:50px;height:50px}
 .hpage .mcal .hmon{padding:0 0 2px 6px}.hpage .mcal .hmon h2{font-size:19px}
 .hpage .mcal .hwk{padding-bottom:2px}
 .hpage .mcal .hgrid .d{height:clamp(30px,calc((100vh - 150px) / 6 - 4px),40px)}
@@ -4298,13 +4314,18 @@ const $=id=>document.getElementById(id),home=$('home'),vis=$('hVis'),page=$('hPa
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // parks by the company that runs them (pack `group`), in catalog order; headings only when there is more than one company
 /* the park lists: by area first (pack `area`, the one with the most parks on top), then by company, with a company's water
-   parks (pack `waterPark`) together under its other parks (Sergiy 2026-12-30) */
+   parks (pack `waterPark`) together under its other parks */
 const by=(l,k)=>l.reduce((o,p)=>{const g=o.find(x=>x.name===(p[k]||''));if(g)g.parks.push(p);else o.push({name:p[k]||'',parks:[p]});return o},[]);
 const PARKAREAS=by(PARKS,'area').sort((a,b)=>b.parks.length-a.parks.length).map(a=>({name:a.name,groups:by(a.parks,'group')})),NGROUPS=by(PARKS,'group').length;
-const parkGroups=row=>{const A=PARKAREAS.map(a=>[a,a.groups.map(g=>{const [dry,wet]=[false,true].map(w=>g.parks.filter(p=>!!p.water===w).map(row).join('')),box=h=>h?`<div class="group">${h}</div>`:'';
-    return dry+wet?(NGROUPS>1?`<h4 class="pkick pgrp">${esc(g.name||'More parks')}</h4>`:'')+box(dry)+(wet?`<h5 class="pwet">Water parks</h5>`:'')+box(wet):''}).join('')]).filter(x=>x[1]);
-  return A.map(([a,h])=>(PARKAREAS.length>1?`<h3 class="parea">${esc(a.name||'More places')}</h3>`:'')+h).join('')};
-// a park planned that day in another area: the two can't share a day (nobody hops between Orlando and California)
+/* one folder per company and area, tinted with the company's own colour here (parks/links.json groups.tint, light and dark), park icons
+   inside, water parks in a blue strip, so the group shows without reading its label (Sergiy 2026-12-30). tile(p) = one park, or '' */
+const WAVE='<svg width="20" height="11" viewBox="0 0 18 10" aria-hidden="true"><path d="M1 6c2.7-4 5.300-4 8 0s5.300 4 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const parkGroups=tile=>PARKAREAS.map(a=>a.groups.map(g=>{const [dry,wet]=[false,true].map(w=>g.parks.filter(p=>!!p.water===w).map(tile).join('')),t=g.parks[0].tint;
+    return dry+wet?`<section class="pfold"${t?` style="--gt:light-dark(${t[0]},${t[1]})"`:''}><h3><span class="pgrp">${esc(g.name||'More parks')}</span> ${PARKAREAS.length>1?`<span class="parea">${esc(a.name||'More places')}</span>`:''}</h3>`+
+      (dry?`<div class="pgrid">${dry}</div>`:'')+(wet?`<div class="pgrid pwater"><h4 class="pwet" aria-label="Water parks">${WAVE}Water</h4>${wet}</div>`:'')+'</section>':''}).join('')).join('');
+// one park in a folder: note = the short line under its name, more = the rest of it for a screen reader, end = crowd dots
+const parkTile=(p,k,o={})=>`<button type="button" class="ptile" data-${k}="${esc(p.id)}"${p.map&&!o.off?'':' disabled'}>${icon(p)}<b>${esc(p.short)}</b>${p.map?o.note?`<small>${esc(o.note)}${o.more?`<i class="hid">${esc(o.more)}</i>`:''}</small>`:'':'<small>Coming later</small>'}${p.map&&o.end||''}</button>`;
+// a park planned that day in another area: the two can't share a day (nobody hops between Florida and California)
 const apart=(id,d)=>{const q=PARKHOP.apart(p=>parkOf(p).area,PARKVISITS.on(V,d).map(v=>v.park),id);return q?parkOf(q):null};
 const apartNote=(q,id)=>`${q.short} is planned for this day, so ${id?parkOf(id).short:'parks in '+PARKAREAS.filter(a=>a.name!==(q.area||'')).map(a=>a.name).join(' or ')} ${id?'needs':'need'} another day.`;
 function isApart(id,d){const q=apart(id,d);if(q)say(`${q.short} is planned for ${dLabel(d)}. ${parkOf(id).short} is in ${parkOf(id).area}, so it needs another day.`);return !!q}
@@ -4617,7 +4638,7 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     h=`<p class="pkick">${esc(WEEKDAY.format(U(s.date)))}</p><h2 id="hPageH" tabindex="-1">${s.hopTo?'Add a park':esc(MDAY.format(U(s.date)))}</h2>`;
     // a park of the same resort as one planned already: a park hop
     const via=p=>on.find(q=>M&&M.hopLink&&M.hopLink(q,p.id));
-    h+=parkGroups(p=>{const dup=on.includes(p.id),vp=dup?null:via(p);if(s.hopTo&&!vp||!dup&&apart(p.id,s.date))return '';const shut=M&&M.parkShut?M.parkShut(p.id,s.date):PLANSETUP.parkClosed(p,s.date);return `<button type="button" class="row" data-pick="${esc(p.id)}"${p.map&&!dup?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${shut?esc(shut.label||'Closed'):vp&&p.map?`Park hop with ${esc(parkOf(vp).short)}`:esc(p.place)}${dup?' · already planned':p.map?'':' · coming later'}</small></span>${dup||shut||!p.map||!p.crowdModel?'':(c=>`<span class="pcr" role="img" aria-label="Expected crowd ${c.level} of 10, ${esc(c.word.toLowerCase())} (estimate)">${crDots(crN(c))}</span>`)(PARKCROWD.overall([p.crowdModel],s.date))}${IC.chev}</button>`});
+    h+=parkGroups(p=>{const dup=on.includes(p.id),vp=dup?null:via(p);if(s.hopTo&&!vp||!dup&&apart(p.id,s.date))return '';const shut=M&&M.parkShut?M.parkShut(p.id,s.date):PLANSETUP.parkClosed(p,s.date);return parkTile(p,'pick',{off:dup,note:dup?'Already planned':shut?shut.label||'Closed':vp?'Park hop':'',more:!dup&&!shut&&vp?` with ${parkOf(vp).short}`:'',end:dup||shut||!p.crowdModel?'':(c=>`<span class="pcr" role="img" aria-label="Expected crowd ${c.level} of 10, ${esc(c.word.toLowerCase())} (estimate)">${crDots(crN(c))}</span>`)(PARKCROWD.overall([p.crowdModel],s.date))})});
     {const q=on.length&&!s.hopTo&&PARKS.some(p=>apart(p.id,s.date))?parkOf(on[0]):null;if(q)h+=`<p class="snote">${esc(apartNote(q))}</p>`}
     // past visits: tap one to start from its picks (the plan is made fresh for this day), or delete it
     const past=s.hopTo?[]:allPast();
@@ -4642,7 +4663,7 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     h+=calHTML(s.mon,{sel:v.date,min},'Move this visit to another day');
     h+=`<div class="group"><button type="button" class="row del" data-del="${esc(v.id)}">${IC.bin}<span class="rt">Remove visit</span></button></div>`}
   // preview: the park's map to look around, with no day and no visit
-  else if(s.kind==='preview')h=`<h2 id="hPageH" tabindex="-1">Preview a park</h2>`+parkGroups(p=>`<button type="button" class="row" data-peek="${esc(p.id)}"${p.map?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${p.map?'':' · coming later'}</small></span>${IC.chev}</button>`);
+  else if(s.kind==='preview')h=`<h2 id="hPageH" tabindex="-1">Preview a park</h2>`+parkGroups(p=>parkTile(p,'peek'));
   pageB.innerHTML=h}
 // a visit keeps its park: another park the same day is a Park hop, a different one is a new visit (Sergiy 2026-12-27)
 function moveVisit(v,d){if(v&&d!==v.date&&isApart(v.park,d))return;if(v&&away(v.park)){hop(v.park,{do:'move',date:v.date,to:d});return}if(!v||d===v.date)return;if(v.park===mapPark.id&&M)M.moveDay(v.date,d);

@@ -16,7 +16,7 @@ const PARKHOP = (function () {
 
   function linkOf(data, a, b) { return ((data && data.links) || []).find(l => l.parks.includes(a) && l.parks.includes(b) && a !== b) || null; }
 
-  /* Parks of different areas (Orlando, California) can't share a day: the park of `parks` that keeps `park` off it, or null.
+  /* Parks of different areas (Florida, California) can't share a day: the park of `parks` that keeps `park` off it, or null.
    * areaOf = parkId => area name. */
   function apart(areaOf, parks, park) { return (parks || []).find(q => (areaOf(q) || '') !== (areaOf(park) || '')) || null; }
 
