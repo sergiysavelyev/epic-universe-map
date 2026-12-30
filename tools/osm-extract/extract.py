@@ -258,7 +258,7 @@ for i, (nd, t) in WAY.items():
     elif t.get('barrier') in ('fence', 'guard_rail', 'gard_rail'): k = 'FN'
     elif t.get('man_made') == 'pier': k = 'PR'
     if not k: continue
-    for q in lines(L.intersection(FARM if k in ('RL', 'DR') else L.buffer(1) if i in CFG.get('wholeBarriers', []) else INSIDE if k == 'FN' else CLIP).difference(Polygon() if k in ('RL', 'DR') else SITE.buffer(-2)).difference(GAPS if k in ('RW', 'WL', 'FN') and CFG.get('openings') is not None else Polygon())):
+    for q in lines(L.intersection(L.buffer(1) if k == 'RL' and CFG.get('wholeRails') else FARM if k in ('RL', 'DR') else L.buffer(1) if i in CFG.get('wholeBarriers', []) else INSIDE if k == 'FN' else CLIP).difference(Polygon() if k in ('RL', 'DR') else SITE.buffer(-2)).difference(GAPS if k in ('RW', 'WL', 'FN') and CFG.get('openings') is not None else Polygon())):
         if q.length > 2: EXTRA.append('%s|%s||%s' % (k, CFG.get('railNames', {}).get(i) or name(t) if k in ('RL', 'DR') else '', ' '.join('%d,%d' % v if j == 0 else '%d,%d' % (v[0] - w[0], v[1] - w[1]) for j, (v, w) in enumerate(zip(ints(q.coords, False), [None] + ints(q.coords, False))))))
 for o, t, g in AREA:
     if t.get('natural') == 'scrub' and g.intersects(INSIDE):

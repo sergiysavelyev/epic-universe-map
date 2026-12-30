@@ -24,6 +24,18 @@
    296,
    345,
    560
+  ],
+  [
+   110,
+   60,
+   345,
+   296
+  ],
+  [
+   185,
+   -420,
+   230,
+   -300
   ]
  ],
  "sceneryKeep": 420,
@@ -267,7 +279,14 @@
   "Village Haus Fruit Cart": "",
   "Main Street Fruit Cart": "",
   "Fantasyland Merch Cart": "",
-  "Downtown Disney Guest Pick-Up/Drop-Off": ""
+  "Downtown Disney Guest Pick-Up/Drop-Off": "",
+  "Cast Costuming": "",
+  "DCA North Water Boiler Plant": "",
+  "Grand Canyon Diorama": "",
+  "Primeval World Diorama": "",
+  "The Roundhouse": "",
+  "East Boiler Plant": "",
+  "East Chiller Plant": ""
  },
  "noLabel": [
   "Bayou Country Fruit Cart",
@@ -304,6 +323,7 @@
  "rideTracks": [
   "Autopia"
  ],
+ "wholeRails": true,
  "railNames": {
   "107897102": "Monorail",
   "107897133": "Monorail",
@@ -531,7 +551,17 @@
   "w1296119871",
   "w1296119872",
   "w1296119873",
-  "w1296119874"
+  "w1296119874",
+  "w77339843",
+  "w77339844",
+  "w182805338",
+  "w826437522",
+  "w826437523",
+  "w826437525",
+  "w826437527",
+  "w1021933440",
+  "w1021933441",
+  "w1551121439"
  ],
  "cuts": {},
  "islands": [],
@@ -550,6 +580,18 @@
     296,
     345,
     560
+   ],
+   [
+    110,
+    60,
+    345,
+    296
+   ],
+   [
+    110,
+    -420,
+    345,
+    -230
    ]
   ],
   "trim": [

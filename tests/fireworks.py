@@ -37,7 +37,10 @@ async def one(b,park,days):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        for x in await asyncio.gather(*[one(b,k,v) for k,v in P.items() if not os.environ.get('ONLY') or k in os.environ['ONLY'].split(',')],return_exceptions=True):
+        few=asyncio.Semaphore(3)   # three pages at a time, so that a busy machine still opens them in time
+        async def go(k,v):
+            async with few: await one(b,k,v)
+        for x in await asyncio.gather(*[go(k,v) for k,v in P.items() if not os.environ.get('ONLY') or k in os.environ['ONLY'].split(',')],return_exceptions=True):
             if isinstance(x,Exception): check(False,repr(x)[:700])
         await b.close()
     print('ALL PASS' if ok else 'SOME FAILED');sys.exit(0 if ok else 1)
