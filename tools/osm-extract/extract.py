@@ -347,7 +347,7 @@ for i, (nd, t) in WAY.items():
     L = LineString(p); mid = L.interpolate(0.5, normalized=True)
     if walk(t):
         if closed(i) and t.get('area') == 'yes': continue
-        if L.distance(LOTS) >= PK.get('walkReach', 90): continue
+        if LOTS.is_empty or L.distance(LOTS) >= PK.get('walkReach', 90): continue   # no lot (a park reached by bus): no way in from one
         # mostly outside the map's area: as mapped; otherwise only what the edge of that area cut off
         for q in [p] if L.intersection(CLIP).length < 0.4 * L.length else [list(v.coords) for v in lines(L.difference(CLIP)) if v.length > 1]:
             pj['walks'].append({'k': 'steps' if hw == 'steps' else 'moving' if t.get('conveying') not in (None, 'no') else 'wide' if hw == 'pedestrian' else 'foot', 'osm': 'way/' + i, 'p': r1(q)})
@@ -391,6 +391,41 @@ if not GROUNDS.is_empty:
         q = [(round(a * 10), round(b * 10)) for a, b in p]; return ' '.join('%d,%d' % (v if i == 0 else (v[0] - q[i - 1][0], v[1] - q[i - 1][1])) for i, v in enumerate(q) if i == 0 or v != q[i - 1])
     def areas(g, small, simp):   # one outline each, holes joined on by a slit
         return [steps(keyhole(s)) for p in polys(g) if p.area >= small for s in polys(p.simplify(simp)) if s.area >= small]
+    def tidy(rows, near):
+        """osm.json grounds.trim: roads and walks that the edge of the drawn area cuts off go back to their last junction, and what then leads to no
+        building or parking lot is left out. The kinds of road in `trim` stay and fade out instead: rows of [width, points, 0 or 1 = start fades, 2 = end, 3 = both]."""
+        key = lambda p: (round(p[0], 1), round(p[1], 1)); at, seg = {}, {}
+        for r, (w, q, main) in enumerate(rows):
+            for k in range(len(q) - 1):
+                if key(q[k]) != key(q[k + 1]): seg[r, k] = (key(q[k]), key(q[k + 1]))
+        for e, ab in seg.items():
+            for a in ab: at.setdefault(a, set()).add(e)
+        todo = [a for a in at if GROUNDS.exterior.distance(Point(a)) < .2] if GROUNDS.geom_type == 'Polygon' else [a for a in at if GROUNDS.boundary.distance(Point(a)) < .2]; soft = set()
+        while todo:
+            a = todo.pop()
+            if len(at[a]) != 1: continue
+            e = next(iter(at[a]))
+            if rows[e[0]][2]: soft.add(a); continue
+            b = seg[e][0] if seg[e][1] == a else seg[e][1]; at[a].discard(e); at[b].discard(e); del seg[e]; todo.append(b)
+        seen = set()
+        for e in list(seg):
+            if e in seen: continue
+            comp, go = set(), [e]
+            while go:
+                f = go.pop()
+                if f not in comp: comp.add(f); go += [h for a in seg[f] for h in at[a] if h not in comp]
+            seen |= comp; g = unary_union([LineString(seg[f]) for f in comp])
+            if not any(rows[f[0]][2] for f in comp) and (g.length < 20 or not g.intersects(near)):
+                for f in comp: del seg[f]
+        out = []
+        for r, (w, q, main) in enumerate(rows):
+            run = []
+            for k in range(len(q)):
+                run.append(q[k])
+                if (r, k) not in seg and not (k + 1 < len(q) and key(q[k]) == key(q[k + 1])):
+                    if len(run) > 1: out.append([w, run, (key(run[0]) in soft) + 2 * (key(run[-1]) in soft)])
+                    run = []
+        return out
     tone = lambda t: 'sand' if t == 'sand' else 'wood' if t in ('wood', 'marsh') else 'lawn'
     lot, square, pool, huts, sheds = [], [], [], [], []
     for o, t, g in AREA:
@@ -408,13 +443,21 @@ if not GROUNDS.is_empty:
         g = cut([p for n, p in GREEN if tone(n) == k]).difference(unary_union([hard, seen])); seen = unary_union([seen, g]); green[k] = areas(g, 60, 1.0)
     drawn = {r['osm'] for r in pj['roads']} | {w['osm'] for w in pj['walks']}; WIDE = {'motorway': 8, 'trunk': 8, 'primary': 8, 'secondary': 8, 'tertiary': 7.5, 'unclassified': 7, 'residential': 7, 'busway': 7, 'service': 6}
     wide = lambda t: 5.6 if t.get('service') == 'parking_aisle' else 4.5 if t.get('service') == 'driveway' else float(t['lanes']) * 3.6 if t.get('lanes', '').isdigit() else WIDE.get(t['highway'].replace('_link', ''), 0)
-    roads, paths = [], []
+    roads, paths = [], []; TRIM = CFG['grounds'].get('trim'); cars, feet = [], []
     for i, (nd, t) in WAY.items():
         if 'highway' not in t or 'way/' + i in drawn or 'w' + i in SKIP or len(line(i)) < 2 or t.get('tunnel') not in (None, 'no') or t.get('indoor') == 'yes' or t.get('area') == 'yes': continue
         L = LineString(line(i)).intersection(GROUNDS)
+        if TRIM:
+            car = t['highway'] in WIDE or t['highway'].endswith('_link')
+            if not car and (t['highway'] not in ('footway', 'pedestrian', 'path', 'steps', 'living_street', 'cycleway') or i in KEEP or not walk(t) or any(PATHS[j][0] == i for g in groups if g is groups[0] or ISL & {PATHS[k][0] for k in g} for j in g)): continue
+            out = INSIDE.buffer(2) if car or t.get('footway') in ('sidewalk', 'crossing') else CLIP; w = wide(t) if car else 4 if t['highway'] in ('pedestrian', 'living_street') else 2.4
+            (cars if car else feet).extend([w, list(q.coords), t['highway'] in TRIM] for q in lines(L.difference(out)) if q.length > .1); continue
         if t['highway'] in WIDE or t['highway'].endswith('_link'): L = L.difference(INSIDE.buffer(2)); roads += [[wide(t), steps(q.simplify(.3).coords)] for q in lines(L) if q.length > 3]; continue
         if t['highway'] not in ('footway', 'pedestrian', 'path', 'steps', 'living_street', 'cycleway') or i in KEEP or not walk(t) or any(PATHS[j][0] == i for g in groups if g is groups[0] or ISL & {PATHS[k][0] for k in g} for j in g): continue
         paths += [[4 if t['highway'] in ('pedestrian', 'living_street') else 2.4, steps(q.simplify(.25).coords)] for q in lines(L.difference(INSIDE.buffer(2) if t.get('footway') in ('sidewalk', 'crossing') else CLIP)) if q.length > 2]
+    if TRIM:
+        near = unary_union([g for o, t, g in AREA if t.get('building') not in (None, 'no') and g.area >= 60 and GROUNDS.contains(g.representative_point())] + [lot]).buffer(25)
+        roads = [[w, steps(LineString(q).simplify(.3).coords)] + ([f] if f else []) for w, q, f in tidy(cars, near)]; paths = [[w, steps(LineString(q).simplify(.25).coords)] for w, q, f in tidy(feet, near)]
     gj = {'_about': 'The ground round the hotels, from OpenStreetMap (© OpenStreetMap contributors, ODbL), made by tools/osm-extract/extract.py. Drawn by the app, never routed. Each line is a first point and steps, in decimetres; roads and walks start with their width in metres (an estimate where no lane count is mapped).', **green, 'pool': areas(pool, 8, .3), 'lot': areas(lot, 40, .5), 'square': areas(square, 8, .4), 'roads': roads, 'walks': paths, 'huts': [steps(p.exterior.coords[:-1]) for p in huts], 'sheds': [steps(p.exterior.coords[:-1]) for p in sheds], 'styles': CFG['grounds'].get('styles', [])}
     json.dump(gj, open(os.path.join(PARK, 'grounds.json'), 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':')); print('grounds', {k: len(v) for k, v in gj.items() if k[0] != '_'}, os.path.getsize(os.path.join(PARK, 'grounds.json')))
 
