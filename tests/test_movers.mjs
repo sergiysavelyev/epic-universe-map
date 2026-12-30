@@ -73,3 +73,10 @@ test('a shuttle goes to the far end and straight back without turning round', ()
   for (let t = 0; t < p.T; t += 0.5) { const c = at(t); assert.ok(c.dx > 0.99, 'keeps its heading'); assert.ok(Math.abs(c.x - last) < 2.2); last = c.x; far = Math.max(far, c.x); }
   assert.ok(Math.abs(far - 380) < 0.5); assert.ok(Math.abs(at(p.T - 0.01).x - 20) < 0.5); assert.equal(at(null).x, 20);
 });
+
+test('a line that goes on past the map at both ends: vehicles shrink away there and are whole between', () => {
+  const m = { line: [[0, 0], [50, 0], [100, 0], [150, 0]], units: 1, speed: 5, fade: 'ends', cars: [['a', 2]] }, p = M.plan(m);
+  const l = []; for (let t = 0; t < 30; t += .25) l.push(M.cars(p, m, 0, t)[0]);
+  const near = l.filter(c => Math.min(c.x, 150 - c.x) < 4 && c.x > 0), mid = l.filter(c => c.x > 25 && c.x < 125);
+  assert.ok(near.length && near.every(c => c.k < .1)); assert.ok(mid.length && mid.every(c => c.k === 1));
+});

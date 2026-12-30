@@ -1,0 +1,625 @@
+{
+ "_about": "Attractions the day planner can include. minHeightIn from undercovertourist.com's height guide for this park (December 2026); under 48 in needs a companion of 14 or older. typicalWait: average posted waits of 2026 from queue-times.com, crowdlevels.com and thebettervacation.com, rounded; Hollywood Drift opened in September 2026 and has no published average yet, so its wait is our estimate, as are greetings and shows; used when there is no live data. rideMin and expressMin (minutes in the Express line plus the ride) are our estimates. The park publishes show times only in its own app: times here are estimates until the live feed has the day's times. singleRider: undercovertourist.com and thebettervacation.com. flags follow the ride descriptions and the matching rides in Universal Orlando's Riders Guide: transfer = leave the wheelchair; chairUnclear = not said clearly; drop, spin, backward, loud, wet. pick false = not ticked to begin with.",
+ "checked": "2026-12-30",
+ "attractions": [
+  {
+   "id": "drift",
+   "name": "Fast & Furious: Hollywood Drift",
+   "land": "upper",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "spincoaster",
+   "minHeightIn": 51,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 90,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin",
+    "inversion"
+   ],
+   "singleRider": true,
+   "note": "Express isn't valid; it has its own timed pass"
+  },
+  {
+   "id": "mariokart",
+   "name": "Mario Kart: Bowser's Challenge",
+   "land": "nintendo",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "kart",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 55,
+   "expressMin": 22,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "singleRider": true,
+   "liveName": "Mario Kart™: Bowser’s Challenge",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "tour",
+   "name": "Studio Tour",
+   "land": "upper",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tour",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 60,
+   "typicalWait": 15,
+   "expressMin": 68,
+   "flags": [
+    "loud"
+   ],
+   "note": "About an hour on a tram. The last one leaves 1 to 2 hours before the park closes"
+  },
+  {
+   "id": "forbidden",
+   "name": "Harry Potter and the Forbidden Journey",
+   "land": "hogsmeade",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "robotarm",
+   "minHeightIn": 48,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 30,
+   "expressMin": 16,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "singleRider": true,
+   "liveName": "Harry Potter and the Forbidden Journey™"
+  },
+  {
+   "id": "jurassicride",
+   "name": "Jurassic World - The Ride",
+   "land": "jurassic",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "boat",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 6,
+   "typicalWait": 35,
+   "expressMin": 17,
+   "flags": [
+    "transfer",
+    "drop",
+    "wet"
+   ],
+   "singleRider": true,
+   "note": "You get wet",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "mummy",
+   "name": "Revenge of the Mummy",
+   "land": "lower",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "loopcoaster",
+   "minHeightIn": 48,
+   "outdoor": false,
+   "rideMin": 3,
+   "typicalWait": 30,
+   "expressMin": 14,
+   "flags": [
+    "transfer",
+    "drop",
+    "backward",
+    "loud"
+   ],
+   "singleRider": true,
+   "liveName": "Revenge of the Mummy – The Ride"
+  },
+  {
+   "id": "transformers",
+   "name": "Transformers: The Ride-3D",
+   "land": "lower",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "rover",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 35,
+   "expressMin": 17,
+   "flags": [
+    "drop",
+    "spin",
+    "loud",
+    "chairUnclear"
+   ],
+   "singleRider": true,
+   "liveName": "TRANSFORMERS™: The Ride-3D",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "simpsons",
+   "name": "The Simpsons Ride",
+   "land": "springfield",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "cockpit",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 6,
+   "typicalWait": 35,
+   "expressMin": 17,
+   "flags": [
+    "drop",
+    "loud",
+    "chairUnclear"
+   ],
+   "liveName": "The Simpsons Ride™",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "pets",
+   "name": "The Secret Life of Pets: Off the Leash",
+   "land": "upper",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "cabin",
+   "minHeightIn": 34,
+   "outdoor": false,
+   "rideMin": 6,
+   "typicalWait": 30,
+   "expressMin": 16,
+   "flags": [],
+   "companionUnderIn": 48
+  },
+  {
+   "id": "despicable",
+   "name": "Despicable Me Minion Mayhem",
+   "land": "minion",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "film",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 30,
+   "expressMin": 17,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Stationary seats are available on request",
+   "pick": false,
+   "companionUnderIn": 48
+  },
+  {
+   "id": "hippogriff",
+   "name": "Flight of the Hippogriff",
+   "land": "hogsmeade",
+   "kind": "ride",
+   "intensity": "moderate",
+   "minHeightIn": 39,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 25,
+   "expressMin": 12,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "pick": false,
+   "liveName": "Flight of the Hippogriff™",
+   "companionUnderIn": 48
+  },
+  {
+   "id": "panda",
+   "name": "Kung Fu Panda Adventure",
+   "land": "upper",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "film",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 18,
+   "typicalWait": 12,
+   "expressMin": 24,
+   "flags": [
+    "loud"
+   ],
+   "noun": "show",
+   "pick": false
+  },
+  {
+   "id": "sillyswirly",
+   "name": "Silly Swirly",
+   "land": "minion",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "skyarm",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 12,
+   "expressMin": 9,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "pick": false,
+   "companionUnderIn": 48
+  },
+  {
+   "id": "ollivanders",
+   "name": "Ollivanders",
+   "land": "hogsmeade",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 8,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "show",
+   "pick": false,
+   "liveName": "Ollivanders™"
+  },
+  {
+   "id": "bowserjr",
+   "name": "Bowser Jr. Challenge",
+   "land": "nintendo",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 6,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [
+    "loud"
+   ],
+   "noun": "play",
+   "note": "Only with a Power-Up Band and keys won in the land's games",
+   "pick": false
+  },
+  {
+   "id": "mariomeet",
+   "name": "Meet Mario and Luigi",
+   "land": "nintendo",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "peachmeet",
+   "name": "Meet Princess Peach",
+   "land": "nintendo",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "toadmeet",
+   "name": "Meet Toad",
+   "land": "nintendo",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "raptor",
+   "name": "Raptor Encounter",
+   "land": "jurassic",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [
+    "loud"
+   ],
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "robotmeet",
+   "name": "Meet Optimus Prime, Bumblebee and Megatron",
+   "land": "lower",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false,
+   "liveName": "Meet Optimus Prime"
+  },
+  {
+   "id": "minionmeet",
+   "name": "Meet the Minions",
+   "land": "minion",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false,
+   "liveName": "Meet Characters from Illumination's Despicable Me"
+  },
+  {
+   "id": "simpsonsmeet",
+   "name": "Meet Characters from The Simpsons",
+   "land": "springfield",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false,
+   "liveName": "Meet Characters from The Simpsons™"
+  },
+  {
+   "id": "dwmeet",
+   "name": "Meet Shrek, Donkey and the Trolls",
+   "land": "upper",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false,
+   "liveName": "Meet DreamWorks Trolls"
+  },
+  {
+   "id": "grinch",
+   "name": "Meet the Grinch",
+   "land": "upper",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 45,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "meet",
+   "pick": false,
+   "liveName": "Meet & Greet With The Grinch™",
+   "note": "Through January 3, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "dinoplay",
+   "name": "DinoPlay",
+   "land": "jurassic",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 15,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "play",
+   "pick": false,
+   "note": "Digging and climbing for little ones"
+  },
+  {
+   "id": "sillyfun",
+   "name": "Super Silly Fun Land",
+   "land": "minion",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 20,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "wet"
+   ],
+   "noun": "play",
+   "pick": false,
+   "closedDates": [
+    {
+     "to": "2027-03-28",
+     "note": "Water play area closed until late March 2027"
+    }
+   ]
+  },
+  {
+   "id": "waterworld",
+   "name": "WaterWorld",
+   "land": "upper",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 20,
+   "times": [
+    "11:30 AM",
+    "1:00 PM",
+    "2:30 PM",
+    "4:00 PM"
+   ],
+   "line": false,
+   "flags": [
+    "loud",
+    "wet"
+   ],
+   "note": "Come 15 to 20 minutes early. The front rows get soaked"
+  },
+  {
+   "id": "frogchoir",
+   "name": "Holiday Frog Choir",
+   "land": "hogsmeade",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 10,
+   "times": [
+    "11:00 AM",
+    "12:00 PM",
+    "2:00 PM",
+    "3:00 PM",
+    "4:00 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "note": "Through January 3, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "triwizard",
+   "name": "Triwizard Spirit Rally",
+   "land": "hogsmeade",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 10,
+   "times": [
+    "11:30 AM",
+    "12:30 PM",
+    "2:30 PM",
+    "3:30 PM",
+    "4:30 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "flags": []
+  },
+  {
+   "id": "castleshow",
+   "name": "The Magic of Christmas at Hogwarts Castle",
+   "land": "hogsmeade",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 8,
+   "times": [
+    "5:30 PM",
+    "6:00 PM",
+    "6:30 PM",
+    "7:00 PM",
+    "7:30 PM",
+    "8:00 PM"
+   ],
+   "line": false,
+   "icon": "firework",
+   "main": true,
+   "flags": [
+    "loud"
+   ],
+   "dark": {
+    "after": 30,
+    "every": 20
+   },
+   "liveName": "The Magic of Christmas at Hogwarts™ Castle",
+   "note": "Lights on the castle about every 20 minutes after dark, through January 3, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "treelight",
+   "name": "Tree Lighting and Winter Snowfall",
+   "land": "upper",
+   "kind": "show",
+   "intensity": "gentle",
+   "outdoor": true,
+   "showMin": 10,
+   "times": [
+    "5:30 PM",
+    "6:30 PM",
+    "7:30 PM"
+   ],
+   "line": false,
+   "pick": false,
+   "note": "Through January 3, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-04",
+     "hide": true
+    }
+   ],
+   "flags": []
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch break",
+   "land": null,
+   "kind": "meal",
+   "mealMin": 40
+  }
+ ]
+}

@@ -5,6 +5,8 @@
  "shortName": "Blizzard Beach",
  "place": "Lake Buena Vista, Florida",
  "group": "Disney",
+ "area": "Orlando",
+ "waterPark": true,
  "icon": {
   "glyph": "slope",
   "bg": "#2f7fb5",

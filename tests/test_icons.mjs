@@ -20,7 +20,7 @@ test('rides of a different kind do not share the roller coaster icon', () => {
   assert.equal(ic('epic-universe', 'fyre'), 'waterboat');
   assert.equal(ic('epic-universe', 'carousel'), 'carousel');
   const plain = parks.flatMap(p => pack(p).filter(a => a.kind === 'ride' && !a.icon && !a.noun).map(a => a.id));
-  assert.deepEqual(plain, ['stardust', 'hippogriff', 'trolls']);   // the plain roller coasters
+  assert.deepEqual(plain, ['stardust', 'hippogriff', 'trolls', 'hippogriff']);   // the plain roller coasters
 });
 test('the shared day text uses the ride kind too', () => {
   const t = S.dayText({ park: 'P', stops: [{ name: 'A', kind: 'ride', icon: 'waterboat' }, { name: 'B', kind: 'ride', icon: 'ride' }, { name: 'C', kind: 'show', icon: 'show' }] });

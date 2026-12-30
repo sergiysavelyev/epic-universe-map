@@ -77,7 +77,7 @@ LAND = []
 for l in CFG['lands']:   # several lands can share one mapped outline: `within` (map points) cuts a part out of it, and each later one gets what is left
     g = geom(l['osm']); g = g.intersection(Polygon(l['within']).buffer(0)) if l.get('within') else g
     for m, h in LAND:
-        if m['osm'] == l['osm']: g = g.difference(h)
+        if m['osm'] == l['osm'] or l.get('rest'): g = g.difference(h)   # rest: the lands before it are mapped as areas of their own inside this outline
     LAND.append((l, make_valid(g)))
 # a part of a closed area that is open to guests moves to the land you reach it from (osm.json openParts, checked by hand)
 for m in CFG.get('openParts', []):
@@ -138,7 +138,7 @@ PTS = {}
 def spot(k, n, p): PTS.setdefault(CFG.get('kinds', {}).get(n, k), []).append((n, p))   # osm.json kinds: another kind of point for a name (lockers mapped as a shop)
 
 # ---------- lands
-for l, g in LAND: feat('LAND', l['name'], max(polys(g), key=lambda p: p.area).simplify(0.5).exterior.coords)
+for l, g in LAND: q = max(polys(g), key=lambda p: p.area).simplify(0.5); feat('LAND', l['name'], keyhole(q) if l.get('rest') else q.exterior.coords)
 
 # ---------- ground: water, planting, rock, sand
 PLANT = {'forest': 'wood', 'wood': 'wood', 'grass': '', 'meadow': 'meadow', 'garden': '', 'scrub': 'wood', 'wetland': 'marsh'}
@@ -160,6 +160,7 @@ for o, t, g in sorted(AREA, key=lambda a: -a[2].area):
     elif k == 'bare_rock': fill('K', name(t, o), g)
     elif t.get('leisure') == 'playground' and not g.intersects(SITE): fill('P', name(t, o), g)
 
+FIRSTS = set()   # map points the buildings' outlines start at
 # ---------- buildings, roofs (osm.json shelters: buildings a mapped walk runs under, drawn as a roof on posts)
 for o, t, g in AREA:
     b = t.get('building')
@@ -168,12 +169,16 @@ for o, t, g in AREA:
     if far and not (SCENE.contains(c) and g.area >= CFG.get('sceneryKeep', 60)): continue
     shut = SITE.contains(c) or far; n = '' if SITE.contains(c) else name(t, o)
     if shut and not far and g.area < CFG.get('siteKeep', 400): continue
+    if o in CFG.get('cuts', {}):   # osm.json cuts {id: metres}: a mapped walk runs through this building; its way is left open this wide
+        g = g.difference(unary_union([LineString(line(i)).buffer(CFG['cuts'][o] / 2, cap_style='square') for i, (nd, q) in WAY.items() if q.get('highway') in ('footway', 'pedestrian', 'path') and len(line(i)) > 1 and LineString(line(i)).intersection(g).length > 1.2]))
     for p in polys(g):
-        if p.area < 3: continue
-        if b == 'roof' or o.split('/')[-1] in CFG.get('shelters', {}): feat('R', n, p.exterior.coords); continue
-        first = feat('B', n, p.exterior.coords)
+        if p.area < (15 if o in CFG.get('cuts', {}) else 3): continue
+        ring = list(p.exterior.coords)[:-1]   # touching buildings can share their first corner: start the ring at one no other building starts at, it is the building's key
+        at = next((i for i, q in enumerate(ring) if tuple(round(v) for v in q[:2]) not in FIRSTS), 0); ring = ring[at:] + ring[:at + 1]; FIRSTS.add(tuple(round(v) for v in ring[0][:2]))
+        if b == 'roof' or o.split('/')[-1] in CFG.get('shelters', {}): feat('R', n, ring); continue
+        first = feat('B', n, ring)
         if first:
-            f = {'first': list(first), 'osm': o, 'ring': r2(p.exterior.coords)}
+            f = {'first': list(first), 'osm': o, 'ring': r2(ring)}
             if p.interiors: f['holes'] = [r2(h.coords) for h in p.interiors if Polygon(h).area > 4]
             for k in ('height', 'building:levels'):
                 if t.get(k): f[k] = t[k]
@@ -189,6 +194,7 @@ for o, t, g in AREA:
 FOOTWAY = ('footway', 'pedestrian', 'path', 'steps') + (('living_street',) if CFG.get('streets') else ())
 def walk(t): return t.get('highway') in FOOTWAY and t.get('foot') not in ('no', 'private') and (t.get('access') not in ('no', 'private') or t.get('foot') in ('yes', 'designated'))
 OPEN = CLIP.difference(SITE.buffer(CFG.get('siteEdge', -1)))
+RAISED = {i for d in CFG.get('terrain', {}).get('decks', []) for i in d.get('osm', [])}   # raised walks the app draws from terrain.json (tools/usgs-lidar/terrain.py)
 decks = [g for o, t, g in AREA if t.get('man_made') == 'bridge' and g.intersects(CLIP)]
 DECK = unary_union(decks) if decks else Polygon()
 for g in decks: fill('BR', '', g, ly='1')
@@ -197,6 +203,7 @@ KEEP = set(CFG.get('walks', [])); PATHS = []
 if CFG.get('sidewalks'): KEEP |= {i for i, (nd, t) in WAY.items() if walk(t) and t.get('footway') in ('sidewalk', 'crossing') and len(line(i)) > 1 and OPEN.intersection(INSIDE).contains(LineString(line(i)))}
 for i, (nd, t) in WAY.items():
     if not walk(t) or 'w' + i in SKIP or len(line(i)) < 2: continue
+    if closed(i) and i in RAISED: continue
     if closed(i) and (t.get('area') == 'yes' or t.get('area:highway')): fill('FA', '', ring_poly(line(i)).intersection(OPEN)); continue
     if t.get('footway') in ('sidewalk', 'crossing', 'traffic_island') and i not in KEEP: continue   # along service roads, not a guest path
     L = LineString(line(i)); L = L if i in KEEP else L.intersection(OPEN)
@@ -213,8 +220,8 @@ groups.sort(key=glen, reverse=True); ISL = set(CFG.get('islands', []))
 for g in groups[1:]: print('separate walkways', round(glen(g)), 'm', 'kept' if ISL & {PATHS[j][0] for j in g} else 'left out', [(PATHS[j][0], tuple(round(v) for v in PATHS[j][2].coords[0])) for j in g][:6])
 for i, t, p in [PATHS[j] for g in groups if g is groups[0] or ISL & {PATHS[j][0] for j in g} for j in sorted(g)]:
     if True:
-        k = 'ST' if t['highway'] == 'steps' else 'F'; up = t.get('bridge') not in (None, 'no')
-        if up and not DECK.contains(p.interpolate(0.5, normalized=True)): fill('BR', '', p.buffer(CFG.get('bridgeWidth', 5) / 2, cap_style=2), ly='1')
+        k = 'ST' if t['highway'] == 'steps' else 'F'; up = i in RAISED or t.get('bridge') not in (None, 'no')
+        if up and i not in RAISED and not DECK.contains(p.interpolate(0.5, normalized=True)): fill('BR', '', p.buffer(CFG.get('bridgeWidth', 5) / 2, cap_style=2), ly='1')
         feat(k, '', p.coords, h=CFG.get('wide', 5) if t['highway'] in ('pedestrian', 'living_street') else '', ly='1' if up else '', shut=False)
 for o, t, g in AREA:
     if o.startswith('relation/') and walk(t): fill('FA', '', g.intersection(OPEN))
@@ -226,8 +233,8 @@ for c in CFG.get('circuits', []):
     p = []
     for w in c['ways']:
         i = w.strip('-'); q = line(i)[::-1] if w.startswith('-') else line(i); JOINED.add(i); gap = math.dist(p[-1], q[0]) if p else 0
-        if gap > 0.5: raise SystemExit('circuit %s: way %s starts %.1f m from the last one' % (c['name'], i, gap))
-        p += q[1:] if p else q
+        if gap > c.get('join', 0.5): raise SystemExit('circuit %s: way %s starts %.1f m from the last one' % (c['name'], i, gap))
+        p += q if gap > 0.5 else q[1:] if p else q
     feat('C', c['name'], p, ly=c.get('layer', ''), shut=False)
 # ways through walls and fences: mapped entrances on them (OSM entrance=*), guest walks that cross them, and osm.json openings [[x, y, radius], ...].
 # A wall mapped straight over a lake or a ride's channel stands on nothing the map shows and would block the boats: only bridges keep their railings there.

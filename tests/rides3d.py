@@ -14,7 +14,7 @@ import glob, json, math, os, subprocess, sys
 import numpy as np, shapely
 from shapely.geometry import LineString, Point, Polygon
 from shapely.strtree import STRtree
-sys.path[:0] = ['src', 'tests']; from load import load, source, rides; from clean3d import mesh, lifted
+sys.path[:0] = ['src', 'tests']; from load import load, source, rides; from clean3d import mesh, lifted, ground
 JS = """const T=require('./src/core/track.js'),q=JSON.parse(require('fs').readFileSync(0));console.log(JSON.stringify(q.map(({line,track})=>{const l=T.layout(line,track.z,track.roll,track.step||4,track);
 return (T.showing(l,track.inside)||[[{d:0},{d:l.L}]]).map(r=>{const a=r[0].d,b=r[r.length-1].d,n=Math.round(b-a);return [...Array(n+1).keys()].map(k=>T.pointAt(l,a+(b-a)*k/n)).map(p=>[p.x,p.y,p.z,...p.side,...p.up])})})))"""
 
@@ -38,10 +38,10 @@ def room(park, J, X0, Y0):
     for m, L in zip(mv, lines):
         if (key := str(m['line'])) in seen: continue
         seen.add(key); bx = [b for n, _ in m['cars'] for b in q['shapes'][n] if b[0] == 'box']; k = m.get('scale', 1); half = max([abs(b[1]) + b[4] / 2 for b in bx] or [.8]) * k * .75; top = max([b[3] + b[6] for b in bx] or [1.8]) * k; fd = m.get('fade')
-        P = np.array(L); G = [g for g in outl if g.distance(shapely.linestrings(P[:, :2])) < 2.5]; deep = [np.array([g.boundary.distance(q) if g.contains(q) else 0 for q in map(Point, P[:, :2])]) for g in G]; at = lambda p, s, u, n: np.array([p[0] - X0 + n[0] * s, p[2] + u, p[1] - Y0 + n[1] * s])
+        P = np.array(L); hill = ground(park) if m.get('ground') else None; P[:, 2] += hill(P[:, 0], P[:, 1]) if hill else 0; ends = [m['line'][0], m['line'][-1]] if fd == 'ends' else [fd] if fd else []; G = [g for g in outl if g.distance(shapely.linestrings(P[:, :2])) < 2.5]; deep = [np.array([g.boundary.distance(q) if g.contains(q) else 0 for q in map(Point, P[:, :2])]) for g in G]; at = lambda p, s, u, n: np.array([p[0] - X0 + n[0] * s, p[2] + u, p[1] - Y0 + n[1] * s])
         for i, (p, r) in enumerate(zip(P, np.roll(P, -1, 0))):
             d = r[:2] - p[:2]; w = np.hypot(*d)
-            if not .1 < w < 3 or fd and np.hypot(p[0] - fd[0], p[1] - fd[1]) < (fd[2] if len(fd) > 2 else 5) + 12: continue
+            if not .1 < w < 3 or any(np.hypot(p[0] - e[0], p[1] - e[1]) < (e[2] if len(e) > 2 else 5) + 12 for e in ends): continue
             n = np.array([-d[1], d[0]]) / w; low = max(.4, top * .25)
             for a, b in ((at(p, -half, low, n), at(p, half, low, n)), (at(p, -half, top * .8, n), at(p, half, top * .8, n)), (at(p, 0, low, n), at(p, 0, top * .85, n)), (at(p, 0, top * .5, n), at(r, 0, top * .5, n)), (at(p, -half, top * .5, n), at(r, -half, top * .5, n)), (at(p, half, top * .5, n), at(r, half, top * .5, n))):
                 if G and all(e[max(0, i - 8):i + 9].max() < 1 for g, e in zip(G, deep) if g.distance(Point(p[:2])) < 2.5): continue   # only brushes past a corner: both are mapped to about a metre

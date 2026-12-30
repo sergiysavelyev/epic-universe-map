@@ -1,0 +1,331 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "8:15 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "mariokart",
+   "time": "9:00 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Mario Kart: Bowser's Challenge",
+   "short": "Mario Kart",
+   "desc": "A dark ride in karts with headsets and steering. 40 in minimum. The land fills up early in the day.",
+   "cue": "The big gray castle at the back of the land, up the stairs."
+  },
+  {
+   "id": "bowserjr",
+   "time": "9:20 AM",
+   "type": "no",
+   "badge": "Game",
+   "title": "Bowser Jr. Challenge",
+   "short": "Bowser Jr.",
+   "desc": "A short game for people with a Power-Up Band who have won three keys in the land.",
+   "cue": "The door on the left side of the land, by the castle."
+  },
+  {
+   "id": "mariomeet",
+   "time": "9:30 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Mario and Luigi",
+   "short": "Mario and Luigi",
+   "desc": "Photo stop in the middle of the land.",
+   "cue": "The open spot in the middle of the plaza."
+  },
+  {
+   "id": "peachmeet",
+   "time": "9:40 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Princess Peach",
+   "short": "Peach",
+   "desc": "Photo stop by the entrance of the land.",
+   "cue": "In the garden by the pink castle."
+  },
+  {
+   "id": "toadmeet",
+   "time": "9:50 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Toad",
+   "short": "Toad",
+   "desc": "Photo stop by the entrance of the land.",
+   "cue": "Next to the pink castle's door."
+  },
+  {
+   "id": "transformers",
+   "time": "10:00 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Transformers: The Ride-3D",
+   "short": "Transformers",
+   "desc": "A 3D dark ride in moving cars. 40 in minimum. Loud.",
+   "cue": "The tall silver building at the end of the Lower Lot."
+  },
+  {
+   "id": "robotmeet",
+   "time": "10:15 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Optimus Prime, Bumblebee and Megatron",
+   "short": "Robots",
+   "desc": "Giant talking robots, one at a time.",
+   "cue": "The open space beside the ride's shop."
+  },
+  {
+   "id": "mummy",
+   "time": "10:25 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Revenge of the Mummy",
+   "short": "Mummy",
+   "desc": "A fast indoor coaster in the dark, partly backward. 48 in minimum. Loose items go in the free lockers.",
+   "cue": "The Egyptian front across from the bar with the round roof."
+  },
+  {
+   "id": "raptor",
+   "time": "10:45 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Raptor Encounter",
+   "short": "Raptor",
+   "desc": "Stand next to a life-size raptor for a photo.",
+   "cue": "The paddock by the foot of the escalators."
+  },
+  {
+   "id": "jurassicride",
+   "time": "11:00 AM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Jurassic World - The Ride",
+   "short": "Jurassic World",
+   "desc": "A boat ride past dinosaurs that ends in an 84 ft drop. 42 in minimum. You get wet.",
+   "cue": "The open huts next to the play area, behind the restaurant."
+  },
+  {
+   "id": "dinoplay",
+   "time": "11:20 AM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "DinoPlay",
+   "short": "DinoPlay",
+   "desc": "A small play area with bones to dig up.",
+   "cue": "Beside the boat ride's line."
+  },
+  {
+   "id": "drift",
+   "time": "11:40 AM",
+   "type": "no",
+   "badge": "No Express",
+   "title": "Fast & Furious: Hollywood Drift",
+   "short": "Hollywood Drift",
+   "desc": "A launched coaster whose cars drift and spin down the hillside. 51 in minimum. Loose items go in the free lockers.",
+   "cue": "The brick garage across from the village arch."
+  },
+  {
+   "id": "simpsons",
+   "time": "12:00 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "The Simpsons Ride",
+   "short": "Simpsons",
+   "desc": "A simulator ride through a cartoon theme park. 40 in minimum.",
+   "cue": "The giant clown face in the middle of the fairground."
+  },
+  {
+   "id": "simpsonsmeet",
+   "time": "12:20 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Characters from The Simpsons",
+   "short": "Simpsons characters",
+   "desc": "Characters come out on the street through the day.",
+   "cue": "The street between the ride and the food hall."
+  },
+  {
+   "id": "lunch",
+   "time": "12:30 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch break",
+   "short": "Lunch",
+   "desc": "Any food spot works. The food hall in Springfield is one of the largest indoor ones.",
+   "cue": "The food hall in the middle of Springfield."
+  },
+  {
+   "id": "tour",
+   "time": "1:15 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Studio Tour",
+   "short": "Studio Tour",
+   "desc": "About an hour by tram through the working studio lot, with 3D shows on the way. No minimum height. Go before late afternoon.",
+   "cue": "The bridge at the end of Springfield; escalators go down to the trams."
+  },
+  {
+   "id": "ollivanders",
+   "time": "2:30 PM",
+   "type": "no",
+   "badge": "Show",
+   "title": "Ollivanders",
+   "short": "Ollivanders",
+   "desc": "A short show where a wand chooses one guest. Small groups go in together.",
+   "cue": "The crooked shop front in the middle of the village."
+  },
+  {
+   "id": "forbidden",
+   "time": "2:45 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Harry Potter and the Forbidden Journey",
+   "short": "Forbidden Journey",
+   "desc": "A robot-arm dark ride inside the castle. 48 in minimum. The line walks through the castle halls.",
+   "cue": "The gates at the foot of the castle."
+  },
+  {
+   "id": "hippogriff",
+   "time": "3:10 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Flight of the Hippogriff",
+   "short": "Hippogriff",
+   "desc": "A short family coaster next to the castle. 39 in minimum.",
+   "cue": "The path on the right, by the pumpkin patch."
+  },
+  {
+   "id": "frogchoir",
+   "time": "3:20 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Holiday Frog Choir",
+   "short": "Frog Choir",
+   "desc": "A short a cappella concert with singing frogs, through January 3, 2027.",
+   "cue": "The small stage by the castle end of the village."
+  },
+  {
+   "id": "triwizard",
+   "time": "3:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Triwizard Spirit Rally",
+   "short": "Triwizard",
+   "desc": "Students from two visiting schools dance and fence on the small stage.",
+   "cue": "The small stage by the castle end of the village."
+  },
+  {
+   "id": "panda",
+   "time": "3:50 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Kung Fu Panda Adventure",
+   "short": "Kung Fu Panda",
+   "desc": "A film with moving seats and light effects on every wall. Any height.",
+   "cue": "The theater between the plaza and the village arch."
+  },
+  {
+   "id": "dwmeet",
+   "time": "4:10 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Shrek, Donkey and the Trolls",
+   "short": "DreamWorks friends",
+   "desc": "Characters take turns through the day.",
+   "cue": "The east side of the plaza."
+  },
+  {
+   "id": "pets",
+   "time": "4:20 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "The Secret Life of Pets: Off the Leash",
+   "short": "Pets",
+   "desc": "A slow dark ride through a pet adoption day. 34 in minimum.",
+   "cue": "The city street front on the corner."
+  },
+  {
+   "id": "despicable",
+   "time": "4:40 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Despicable Me Minion Mayhem",
+   "short": "Minion Mayhem",
+   "desc": "A simulator ride in a big theater. 40 in minimum, or take a stationary seat.",
+   "cue": "The gray house on the left side of the street."
+  },
+  {
+   "id": "minionmeet",
+   "time": "5:00 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet the Minions",
+   "short": "Minions",
+   "desc": "Characters come out on the street through the day.",
+   "cue": "The street in front of the café."
+  },
+  {
+   "id": "sillyswirly",
+   "time": "5:05 PM",
+   "type": "ex",
+   "badge": "Express",
+   "title": "Silly Swirly",
+   "short": "Silly Swirly",
+   "desc": "Bug-shaped cars that go round and up and down. Any height.",
+   "cue": "At the end of the street, inside the seaside fair."
+  },
+  {
+   "id": "sillyfun",
+   "time": "5:15 PM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Super Silly Fun Land",
+   "short": "Fun Land",
+   "desc": "A play area with climbing and water jets.",
+   "cue": "At the end of the street, inside the seaside fair."
+  },
+  {
+   "id": "grinch",
+   "time": "5:25 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet the Grinch",
+   "short": "Grinch",
+   "desc": "A holiday greeting on the plaza, through January 3, 2027.",
+   "cue": "The west side of the plaza."
+  },
+  {
+   "id": "treelight",
+   "time": "5:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Tree Lighting and Winter Snowfall",
+   "short": "Tree lighting",
+   "desc": "A short tree lighting with make-believe snow, through January 3, 2027.",
+   "cue": "The big round plaza."
+  },
+  {
+   "id": "waterworld",
+   "time": "4:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "WaterWorld",
+   "short": "WaterWorld",
+   "desc": "A 20 minute stunt show on the water with boats and fire. Come early for a seat.",
+   "cue": "The gate to the arena, on the right just after the park's entrance."
+  },
+  {
+   "id": "castleshow",
+   "time": "6:30 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Magic of Christmas at Hogwarts Castle",
+   "short": "Castle lights",
+   "desc": "Lights and music on the castle, about every 20 minutes after dark, through January 3, 2027.",
+   "cue": "The open space in front of the castle gates."
+  }
+ ]
+}

@@ -12,12 +12,12 @@ const EP = 'epcot', HS = 'hollywood-studios', AK = 'animal-kingdom', EU = 'epic-
 const hours = p => ({ [EP]: { open: 540, close: 1260 }, [HS]: { open: 540, close: 1260 }, [AK]: { open: 480, close: 1080 }, [MK]: { open: 540, close: 1380 }, [EU]: { open: 600, close: 1320 }, [US]: { open: 540, close: 1320 }, [IOA]: { open: 540, close: 1260 }, [VB]: { open: 600, close: 1080 } }[p]);
 const day = (ps, saved, x) => H.day(Object.assign({ data, saved, date: D, parks: ps, hours, names: { [EP]: 'EPCOT', [HS]: 'Hollywood Studios' } }, x));
 
-test('links name real parks of one group, real arrival modes and drawn icons', () => {
+test('links name real parks of one group and area, real arrival modes and drawn icons', () => {
   for (const l of data.links) {
     const pk = l.parks.map(p => read(p + '/park.json')); assert.equal(pk[0].group, pk[1].group); assert.ok(data.groups[pk[0].group].ticket);
     for (const o of l.options) { assert.ok(I.NAMES.includes(o.icon), o.icon); o.modes.forEach((m, i) => assert.ok(pk[i].arrival.modes.some(x => x.id === m), `${pk[i].id} ${m}`)); assert.ok(o.min[0] < o.min[1]); }
   }
-  const by = {}; for (const p of parks) (by[read(p + '/park.json').group] = by[read(p + '/park.json').group] || []).push(p);
+  const by = {}; for (const p of parks) { const { group, area } = read(p + '/park.json'); (by[group + area] = by[group + area] || []).push(p); }
   for (const g of Object.values(by)) for (const a of g) for (const b of g) if (a !== b) assert.ok(H.linkOf(data, a, b), a + ' ' + b);
   assert.equal(H.linkOf(data, EP, EU), null);
 });
@@ -93,4 +93,10 @@ test('what the ticket needs: a water park says it in its own words, once, beside
   assert.match(W, /Water Park and Sports/); assert.deepEqual(H.tickets(data, 'Disney', [EP, HS]), [G]); assert.deepEqual(H.tickets(data, 'Disney', [AK, 'blizzard-beach']), [W]);
   for (const p of [AK, EP, HS, MK]) { const o = H.options(data, p, 'typhoon-lagoon', '2027-02-10', {}); assert.deepEqual(o.map(x => x.id), ['rideshare', 'drive', 'bus']); assert.ok(o[2].mins > o[0].mins, 'no direct bus: two changes'); }
   assert.deepEqual(H.tickets(data, 'Disney', [EP, AK, 'blizzard-beach']), [G, W]); assert.deepEqual(H.tickets(data, 'Disney', [AK, 'blizzard-beach', HS]), [W]); assert.deepEqual(H.tickets(data, 'Disney', [AK]), []);
+});
+test('parks of different areas never share a day', () => {
+  const area = p => read(p + '/park.json').area, CA = 'universal-studios-hollywood';
+  for (const p of parks) assert.ok(area(p), p + ' names its area');
+  assert.equal(H.apart(area, [EU], CA), EU); assert.equal(H.apart(area, [CA], MK), CA); assert.equal(H.apart(area, [EU, US], IOA), null); assert.equal(H.apart(area, [], CA), null); assert.equal(H.apart(area, [CA], CA), null);
+  for (const l of data.links) assert.equal(area(l.parks[0]), area(l.parks[1]), l.parks.join(' and ') + ' are linked, so in one area');
 });

@@ -5,6 +5,7 @@
  "shortName": "Magic Kingdom",
  "place": "Bay Lake, Florida",
  "group": "Disney",
+ "area": "Orlando",
  "icon": {
   "glyph": "castle",
   "bg": "#3a4f9e",

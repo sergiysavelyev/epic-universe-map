@@ -4,7 +4,7 @@
 import asyncio,datetime,json,math,os
 from helpers import route,SEED,visit
 from playwright.async_api import async_playwright
-DAY={'volcano-bay':('2027-04-14','-04:00'),'blizzard-beach':('2027-01-12','-05:00'),'typhoon-lagoon':('2027-02-10','-05:00')};ok=True   # a day the park is open
+DAY={'volcano-bay':('2027-04-14','-04:00'),'blizzard-beach':('2027-01-12','-05:00'),'typhoon-lagoon':('2027-02-10','-05:00'),'universal-studios-hollywood':('2027-01-12','-08:00')};ok=True   # a day the park is open
 def check(c,msg):
     global ok
     print(('PASS ' if c else 'FAIL ')+msg,flush=True); ok=ok and bool(c)
@@ -19,7 +19,7 @@ STATION="""()=>__map.TRAINS.map(({c,cars})=>{const [a,b]=c.tk.slow||[0,0],q=c.la
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        for park,page,off in (('epic-universe','index','stardust'),('epic-universe','index','drr'),('animal-kingdom','animal-kingdom','safari'),('hollywood-studios','hollywood-studios','slinky'),('epcot','epcot','testtrack'),('universal-studios-florida','universal-studios-florida','trolls'),('islands-of-adventure','islands-of-adventure','hulk'),('volcano-bay','volcano-bay','kopiko'),('blizzard-beach','blizzard-beach','chairlift'),('typhoon-lagoon','typhoon-lagoon','missadventure')):
+        for park,page,off in (('epic-universe','index','stardust'),('epic-universe','index','drr'),('animal-kingdom','animal-kingdom','safari'),('hollywood-studios','hollywood-studios','slinky'),('epcot','epcot','testtrack'),('universal-studios-florida','universal-studios-florida','trolls'),('islands-of-adventure','islands-of-adventure','hulk'),('volcano-bay','volcano-bay','kopiko'),('blizzard-beach','blizzard-beach','chairlift'),('typhoon-lagoon','typhoon-lagoon','missadventure'),('universal-studios-hollywood','universal-studios-hollywood','drift')):
             D,TZ=DAY.get(park,('2026-12-26','-05:00'))
             A={a['id']:a for a in pack(park,'attractions.json')['attractions']};names={}
             for hm,down,what in (('13:00',None,'open'),('23:30',None,'park closed'),('13:00','DOWN',off+' down'),('13:00','CLOSED',off+' closed')):

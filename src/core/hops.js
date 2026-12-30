@@ -16,6 +16,10 @@ const PARKHOP = (function () {
 
   function linkOf(data, a, b) { return ((data && data.links) || []).find(l => l.parks.includes(a) && l.parks.includes(b) && a !== b) || null; }
 
+  /* Parks of different areas (Orlando, California) can't share a day: the park of `parks` that keeps `park` off it, or null.
+   * areaOf = parkId => area name. */
+  function apart(areaOf, parks, park) { return (parks || []).find(q => (areaOf(q) || '') !== (areaOf(park) || '')) || null; }
+
   // What the ticket has to include for the parks of a day, in order: a link with its own words (a water park) says it, the others the group's
   function tickets(data, group, order) {
     const G = ((data && data.groups) || {})[group] || {}, out = [];
@@ -120,6 +124,6 @@ const PARKHOP = (function () {
     return { line: path(opt.line), water: (data.water || []).filter(inBox).map(l => path(l) + 'Z'), from: XY(opt.line[0]), to: XY(opt.line[opt.line.length - 1]), stops: opt.stops.map(q => { const c = XY(q.at); return { name: q.name, x: c[0], y: c[1] }; }) };
   }
 
-  return { tickets, VERSION, STEP, linkOf, options, normalize, orderOf, day, outOf, into, active, sig, setGo, setOrder, moveDay, sketch };
+  return { apart, tickets, VERSION, STEP, linkOf, options, normalize, orderOf, day, outOf, into, active, sig, setGo, setOrder, moveDay, sketch };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKHOP;

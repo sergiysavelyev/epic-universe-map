@@ -34,3 +34,7 @@ for (const f of ['blizzard-beach', 'typhoon-lagoon']) if (existsSync(new URL('..
         if ((t.tunnels || []).some(q => e > q[0] - 1 && e < q[1] + 1)) continue;   // there the slide runs inside the hill
         assert.ok(h.at(x, y) < z + .25, s.ride + ' ' + Math.round(e) + ' m: slide ' + z.toFixed(1) + ', ground ' + h.at(x, y).toFixed(1)); } d += L; } }
 });
+test('a raised walk: its own height on it, the hill beside and under it', () => {
+  const h = T.make(Object.assign({ decks: [{ p: [[0, 10, 12], [40, 10, 12]], half: 2 }] }, RIDGE));
+  near(h.at(10, 10), 12); near(h.ground(10, 10), 5); near(h.at(10, 15), 5); near(T.make(RIDGE).ground(10, 10), 5);
+});

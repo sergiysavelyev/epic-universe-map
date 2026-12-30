@@ -30,15 +30,20 @@ def mesh(file):   # every triangle that is not ground or a tree: corners (m), co
     T, C, O = np.concatenate(T), np.concatenate(C), np.array(O); N = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]); A = np.linalg.norm(N, axis=1) / 2; k = A > 1e-6
     return T[k], C[k], O[k], N[k] / (2 * A[k][:, None]), A[k], names, g['nodes']
 
-def lifted(park, T, O, names, X0, Y0):
-    """The same triangles as they stand on the park's hill (pack terrain.json), like onHill() in src/template3d.html: buildings and roofs on
-    posts go up as a whole, rock follows the ground, set pieces and cable towers come with their height. A flat park stays as it is."""
+def ground(park):
+    """The hill of a park (pack terrain.json) as a function of map x, y; None on a flat park."""
     fn = os.path.join(park, 'terrain.json')
-    if not os.path.exists(fn): return T
+    if not os.path.exists(fn): return None
     H = json.load(open(fn)); V = np.array(H['v'], float).reshape(-1, 3); V[:, 2] /= 10; I = np.array(H['t']).reshape(-1, 3); I = I[V[I, 2].any(1)]; P = V[I]
     tr = STRtree(shapely.polygons(P[:, :, :2])); up = np.cross(P[:, 1] - P[:, 0], P[:, 2] - P[:, 0])
     def at(x, y):
         z = np.zeros(len(x)); q, t = tr.query(shapely.points(x, y), predicate='intersects'); n = up[t]; z[q] = np.maximum(0, P[t, 0, 2] - (n[:, 0] * (x[q] - P[t, 0, 0]) + n[:, 1] * (y[q] - P[t, 0, 1])) / n[:, 2]); return z
+    return at
+def lifted(park, T, O, names, X0, Y0):
+    """The same triangles as they stand on the park's hill (pack terrain.json), like onHill() in src/template3d.html: buildings and roofs on
+    posts go up as a whole, rock follows the ground, set pieces and cable towers come with their height. A flat park stays as it is."""
+    at = ground(park)
+    if not at: return T
     T = T.copy()
     for o, (nm, _) in enumerate(names):
         if nm in ('R_props', 'R_cable'): continue

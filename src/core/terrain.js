@@ -3,10 +3,12 @@
  *   v: [x, y, height in decimetres, ...]   points in map metres
  *   t: [a, b, c, ...]                      three point numbers per triangle
  *   lids: [{ rows: [[[x, y, z], ...], ...] }]  the hill's own surface over a tunnel, as cross-sections
+ *   decks: [{ p: [[x, y, height], ...], half, roof: [[from, to], ...] }]  walks that stand above the hill (bridges, covered escalators):
+ *          `at` gives their height, `ground` the hill below them, and the drawn ground (drape) stays on the hill
  * Unit tests: tests/test_terrain.mjs. Inlined into the app by build.py.
  */
 const PARKTERRAIN = (function () {
-  const FLAT = { any: false, at: () => 0, soft: () => 0, top: 0, drape: null, near: () => false };
+  const FLAT = { any: false, at: () => 0, ground: () => 0, decks: [], soft: () => 0, top: 0, drape: null, near: () => false };
   function make(T) {
     if (!T || !T.t || !T.t.length) return FLAT;
     const V = T.v, I = T.t, n = I.length / 3, C = 6;
@@ -31,10 +33,25 @@ const PARKTERRAIN = (function () {
       return null;
     };
     const on = (q, x, y) => Math.max(0, q.az + q.gx * (x - q.ax) + q.gy * (y - q.ay));
-    const at = (x, y) => { const q = find(x, y); return q && !q.flat ? on(q, x, y) : 0; };
+    const ground = (x, y) => { const q = find(x, y); return q && !q.flat ? on(q, x, y) : 0; };
+    // raised walks: the height of the nearest point of a deck's line, within its width
+    const decks = (T.decks || []).map(d => ({ id: d.id, p: d.p, half: d.half, roof: d.roof || [], b: [0, 1].map(k => Math.min(...d.p.map(q => q[k])) - d.half - 1).concat([0, 1].map(k => Math.max(...d.p.map(q => q[k])) + d.half + 1)) }));
+    const raised = (x, y) => {
+      let best = null;
+      for (const d of decks) {
+        if (x < d.b[0] || y < d.b[1] || x > d.b[2] || y > d.b[3]) continue;
+        for (let i = 1; i < d.p.length; i++) {
+          const a = d.p[i - 1], b = d.p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy || 1, t = ((x - a[0]) * dx + (y - a[1]) * dy) / l, u = Math.max(0, Math.min(1, t));
+          const e = Math.hypot(x - a[0] - dx * u, y - a[1] - dy * u), end = t < 0 && i === 1 || t > 1 && i === d.p.length - 1 ? 0.6 : d.half;   // nothing beyond its two ends
+          if (e <= end && (!best || e < best[0])) best = [e, a[2] + (b[2] - a[2]) * u];
+        }
+      }
+      return best && best[1];
+    };
+    const at = decks.length ? (x, y) => { const z = raised(x, y); return z === null ? ground(x, y) : z; } : ground;
     // the same, evened out over about 40 m: what the camera looks at, so that the view doesn't jump over every step of the hill
     const G = 10, gx_ = Math.ceil((x1 - x0) / G) + 9, gy_ = Math.ceil((y1 - y0) / G) + 9, S = new Float32Array(gx_ * gy_), raw = new Float32Array(gx_ * gy_);
-    for (let j = 0; j < gy_; j++) for (let i = 0; i < gx_; i++) raw[j * gx_ + i] = at(x0 + (i - 4) * G, y0 + (j - 4) * G);
+    for (let j = 0; j < gy_; j++) for (let i = 0; i < gx_; i++) raw[j * gx_ + i] = ground(x0 + (i - 4) * G, y0 + (j - 4) * G);
     for (let j = 0; j < gy_; j++) for (let i = 0; i < gx_; i++) { let s = 0, w = 0; for (let b = -3; b <= 3; b++) for (let a = -3; a <= 3; a++) { const u = i + a, v = j + b, k = Math.exp(-(a * a + b * b) / 4); w += k; if (u >= 0 && v >= 0 && u < gx_ && v < gy_) s += k * raw[v * gx_ + u]; } S[j * gx_ + i] = s / w; }
     const soft = (x, y) => {
       const u = (x - x0) / G + 4, v = (y - y0) / G + 4, i = Math.floor(u), j = Math.floor(v); if (i < 0 || j < 0 || i >= gx_ - 1 || j >= gy_ - 1) return 0;
@@ -56,7 +73,7 @@ const PARKTERRAIN = (function () {
         const T3 = [corner(idx[f]), corner(idx[f + 1]), corner(idx[f + 2])], xs = T3.map(p => p.x), ys = T3.map(p => p.y), a = Math.min(...xs), c = Math.max(...xs), b = Math.min(...ys), d = Math.max(...ys);
         const area = (xs[1] - xs[0]) * (ys[2] - ys[0]) - (ys[1] - ys[0]) * (xs[2] - xs[0]);
         if (!near(a, b, c, d)) { fan(T3, () => 0, () => UP); continue; }
-        if (Math.abs(area) < 0.02) { hit = true; fan(T3, p => at(p.x, p.y), () => UP); continue; }   // an upright edge
+        if (Math.abs(area) < 0.02) { hit = true; fan(T3, p => ground(p.x, p.y), () => UP); continue; }   // an upright edge
         const ks = [];
         for (let j = Math.max(0, Math.floor((b - y0) / C)); j <= Math.min(ny - 1, Math.floor((d - y0) / C)); j++) for (let i = Math.max(0, Math.floor((a - x0) / C)); i <= Math.min(nx - 1, Math.floor((c - x0) / C)); i++)
           for (const k of bins[j * nx + i]) if (seen[k] !== f) { seen[k] = f; const q = tri[k]; if (q.x1 > a && q.x0 < c && q.y1 > b && q.y0 < d) ks.push(q); }
@@ -81,7 +98,7 @@ const PARKTERRAIN = (function () {
       }
       return out;
     }
-    return { any: true, at, soft, top, near, drape, dense, lids: T.lids || [], box: [x0, y0, x1, y1] };
+    return { any: true, at, ground, decks, soft, top, near, drape, dense, lids: T.lids || [], box: [x0, y0, x1, y1] };
   }
   return { make };
 })();

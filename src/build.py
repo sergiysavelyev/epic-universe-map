@@ -64,7 +64,7 @@ for d in sorted(os.listdir('../parks')):
     if not os.path.isfile(f): continue
     pk=json.load(open(f,encoding='utf-8'))
     ic={k:v for k,v in (pk.get('icon') or {}).items() if not k.startswith('_')}
-    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),group=pk.get('group',''),hours={k:v for k,v in pk['hours'].items() if k!='note'},sched=pk['live']['entityId'],**({'passes':True} if (pk.get('lineSkip') or {}).get('products') else {}),arr=dict(by=pk['arrival']['default'],car=[m['id'] for m in pk['arrival']['modes'] if m.get('car')],**({'at':pk['arrival']['carAt']} if pk['arrival'].get('carAt') else {})),icon=ic,timeZone=pk['timeZone'],geo=[pk['geo']['lat'],pk['geo']['lon']] if pk.get('geo') else None,**({'crowdModel':{k:v for k,v in pk['crowdModel'].items() if k[0]!='_'}} if pk.get('crowdModel') else {}),map=pk['id']==PACK['id'] or has_map(os.path.join('../parks',d)),**({} if pk['id']==PACK['id'] else {'page':page_of(pk)['html']})))
+    PARKS.append(dict(id=pk['id'],name=pk['name'],short=pk.get('shortName',pk['name']),place=pk.get('place',''),group=pk.get('group',''),area=pk.get('area',''),**({'water':True} if pk.get('waterPark') else {}),hours={k:v for k,v in pk['hours'].items() if k!='note'},sched=pk['live']['entityId'],**({'passes':True} if (pk.get('lineSkip') or {}).get('products') else {}),arr=dict(by=pk['arrival']['default'],car=[m['id'] for m in pk['arrival']['modes'] if m.get('car')],**({'at':pk['arrival']['carAt']} if pk['arrival'].get('carAt') else {})),icon=ic,timeZone=pk['timeZone'],geo=[pk['geo']['lat'],pk['geo']['lon']] if pk.get('geo') else None,**({'crowdModel':{k:v for k,v in pk['crowdModel'].items() if k[0]!='_'}} if pk.get('crowdModel') else {}),map=pk['id']==PACK['id'] or has_map(os.path.join('../parks',d)),**({} if pk['id']==PACK['id'] else {'page':page_of(pk)['html']})))
 PARKS.sort(key=lambda p:(not p['group'],p['group']))   # one company's parks together, in folder order
 # park hopping: which parks are linked and how to get from one to the next (parks/links.json), with the ways drawn from
 # OpenStreetMap (links-lines.json, made by tools/osm-extract/links.py)
@@ -168,6 +168,6 @@ PAGES={}
 for d in sorted(os.listdir('../parks')):
     f=os.path.join('../parks',d,'park.json')
     if os.path.isfile(f) and has_map(os.path.join('../parks',d)): q=json.load(open(f,encoding='utf-8'));PAGES[q['id']]=page_of(q)['html']
-out=out.replace('__PAGES__',json.dumps(PAGES,separators=(',',':'))).replace('__PARK_ID__',PACK['id']).replace('__PARK_SHORT__',PACK.get('shortName',PACK['name'])).replace('__PARK_NAME__',PACK['name']).replace('__PARK_MODEL__',page_of(PACK)['model'])
+out=out.replace('__PAGES__',json.dumps(PAGES,separators=(',',':'))).replace('__ZONES__',json.dumps({p['id']:p['timeZone'] for p in PARKS if p['id'] in PAGES},separators=(',',':'))).replace('__PARK_ID__',PACK['id']).replace('__PARK_SHORT__',PACK.get('shortName',PACK['name'])).replace('__PARK_NAME__',PACK['name']).replace('__PARK_MODEL__',page_of(PACK)['model'])
 open(OUT,'w',encoding='utf-8',newline='\n').write(out)   # the same bytes on Windows as on the build server
 print('built',len(out))

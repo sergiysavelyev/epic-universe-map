@@ -5,6 +5,7 @@
  "shortName": "EPCOT",
  "place": "Bay Lake, Florida",
  "group": "Disney",
+ "area": "Orlando",
  "icon": {
   "glyph": "globe",
   "bg": "#2b3f8f",

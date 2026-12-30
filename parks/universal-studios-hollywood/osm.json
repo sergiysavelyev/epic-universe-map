@@ -1,0 +1,712 @@
+{
+ "_about": "What belongs to this park in OpenStreetMap, for tools/osm-extract/extract.py. OSM download of 2026-12-30 (api.openstreetmap.org), © OpenStreetMap contributors, ODbL. The Wizarding World, Super Nintendo World and Springfield are mapped as areas; Jurassic World, the Lower Lot and Minion Land are cut out of the park's outline along mapped walks and buildings (within), so their edges are estimates. The boxes add the way in from the garages, past CityWalk; scenery = the studio's sound stages beside the park. Heights of the hill come from the US Geological Survey's laser scan (terrain.json, tools/usgs-lidar). The new coaster's mapped track stops 41 m before it meets itself again: joined straight (circuits join).",
+ "geo": {
+  "lat": 34.1405,
+  "lon": -118.36,
+  "x0": 0,
+  "y0": 0
+ },
+ "boundary": "way/1304528747",
+ "clipToBoundary": false,
+ "reach": 20,
+ "nature": 40,
+ "scenery": [
+  [
+   330,
+   -215,
+   1000,
+   330
+  ],
+  [
+   130,
+   -215,
+   330,
+   -160
+  ]
+ ],
+ "sceneryKeep": 420,
+ "sceneryGreen": 250,
+ "lands": [
+  {
+   "osm": "way/1302056036",
+   "name": "Super Nintendo World"
+  },
+  {
+   "osm": "way/926256725",
+   "name": "Wizarding World - Hogsmeade"
+  },
+  {
+   "osm": "way/1303724189",
+   "name": "Springfield"
+  },
+  {
+   "osm": "way/1304528747",
+   "name": "Jurassic World",
+   "rest": true,
+   "within": [
+    [
+     130,
+     -16
+    ],
+    [
+     201,
+     -16
+    ],
+    [
+     214,
+     -34
+    ],
+    [
+     228,
+     -43
+    ],
+    [
+     262,
+     -14
+    ],
+    [
+     283,
+     -2
+    ],
+    [
+     283,
+     28
+    ],
+    [
+     300,
+     45
+    ],
+    [
+     362,
+     45
+    ],
+    [
+     380,
+     60
+    ],
+    [
+     380,
+     112
+    ],
+    [
+     130,
+     112
+    ]
+   ]
+  },
+  {
+   "osm": "way/1304528747",
+   "name": "Lower Lot",
+   "rest": true,
+   "within": [
+    [
+     130,
+     -170
+    ],
+    [
+     480,
+     -170
+    ],
+    [
+     480,
+     -20
+    ],
+    [
+     362,
+     20
+    ],
+    [
+     362,
+     112
+    ],
+    [
+     130,
+     112
+    ]
+   ]
+  },
+  {
+   "osm": "way/1304528747",
+   "name": "Minion Land",
+   "rest": true,
+   "within": [
+    [
+     262,
+     155
+    ],
+    [
+     398,
+     155
+    ],
+    [
+     398,
+     181
+    ],
+    [
+     391,
+     197
+    ],
+    [
+     378,
+     201
+    ],
+    [
+     378,
+     214
+    ],
+    [
+     347,
+     221
+    ],
+    [
+     361,
+     247
+    ],
+    [
+     364,
+     262
+    ],
+    [
+     346,
+     309
+    ],
+    [
+     262,
+     309
+    ]
+   ]
+  },
+  {
+   "osm": "way/1304528747",
+   "name": "Upper Lot",
+   "rest": true
+  }
+ ],
+ "rename": {
+  "node/4757127043": "Starbucks Lower Lot",
+  "node/11704716901": "Starbucks Upper Lot",
+  "way/482936259": "Transformers: The Ride-3D",
+  "way/1258100927": "Mario Kart: Bowser's Challenge",
+  "way/1258100928": "",
+  "way/1302056035": "Princess Peach's Castle",
+  "way/1258100925": "",
+  "way/1302641378": "Revenge of the Mummy",
+  "Revenge of the Mummy Photo": "",
+  "Revenge of the Mummy Lockers": "Mummy Lockers",
+  "Mummy Eats": "Mummy Eats",
+  "way/482932577": "Jurassic World - The Ride",
+  "node/4757126982": "",
+  "Jurassic World-The Ride Lockers": "Jurassic World Lockers",
+  "Jurassic Cafe": "Jurassic Cafe",
+  "Isla Nu-Bar": "Isla Nu-Bar",
+  "Super Nintendo World Popcorn and Drink Cart": "Power-Up Popcorn",
+  "1-UP Factory": "1-UP Factory",
+  "Toadstool Cafe": "Toadstool Cafe",
+  "Snacks & Beverages": "",
+  "Bowser's Castle": "",
+  "Mount Beanpole": "",
+  "Meet Mario, Luigi & Princess Peach": "",
+  "Changing Room": "",
+  "Tram Dispatch": "Studio Tour",
+  "The World-Famous Studio Tour": "",
+  "relation/11207937": "Despicable Me Minion Mayhem",
+  "The Secret Life of Pets: Off The Leash": "The Secret Life of Pets: Off the Leash",
+  "Silly Swirly Fun Ride": "Silly Swirly",
+  "way/482932565": "Harry Potter and the Forbidden Journey",
+  "way/649252649": "",
+  "way/1304528749": "",
+  "Harry Potter and the Forbidden Journey Lockers": "Forbidden Journey Lockers",
+  "Flich's Emporium of Confiscated Goods": "Filch's Emporium of Confiscated Goods",
+  "Hogs Head": "Hog's Head",
+  "Gladrags Wizardwear": "Gladrags Wizardwear",
+  "First Aid and Theme Park Security": "First Aid",
+  "Family Center": "Family Center",
+  "Universal Box Office": "",
+  "Hollywood Photoland": "",
+  "Chiller Plant 3316": "",
+  "City Snack Shop": "City Snack Shop",
+  "Universal Tower": "",
+  "Universal Tower Snack Bar": "Universal Tower Snack Bar",
+  "way/1259122647": "WaterWorld",
+  "way/482920720": "",
+  "node/4756967368": "",
+  "Drinks & Snacks": "",
+  "Pump House": "",
+  "The Simpsons Ride": "The Simpsons Ride",
+  "Sideshow Games": "",
+  "Universal Studios Store": "Universal Studio Store",
+  "relation/17842308": "Jurassic Parking Garage",
+  "Curious George Parking Garage": "Curious George Garage",
+  "E.T. Parking Garage": "E.T. Garage",
+  "ET Tollbooths": "",
+  "West Hub": "",
+  "Central Hub Security Screening": "",
+  "King Kong 360 3D": "",
+  "Parking Lot W": "",
+  "Johnny Carson Building": "",
+  "Bud Westmore Building": "",
+  "Systems Command Bio-Release Facility": "",
+  "Security/Sheriff's Sub-Station": "",
+  "AMC Universal CityWalk 19": "Universal Cinema",
+  "Walter Lantz Building": "",
+  "5 Towers Stage": "5 Towers Stage",
+  "Universal Citywalk Directory": "",
+  "Los Angeles County Fire Department Station #51": "",
+  "V.I.P. Experience": "",
+  "Universal Studios Hollywood": "",
+  "way/1343003638": "Fast & Furious: Hollywood Drift",
+  "Sheraton Universal Hotel Parking Garage": "",
+  "101 Exchange": "101 Exchange",
+  "node/12056657423": ""
+ },
+ "parking": {
+  "lots": {
+   "Jurassic Parking Garage": {
+    "name": "Jurassic Parking Garage"
+   },
+   "Curious George Garage": {},
+   "E.T. Garage": {}
+  },
+  "walk": [],
+  "roadReach": 40,
+  "walkReach": 60,
+  "roofs": [
+   "way/1355009849"
+  ]
+ },
+ "boxes": [
+  [
+   300,
+   300,
+   480,
+   480
+  ],
+  [
+   405,
+   370,
+   800,
+   520
+  ]
+ ],
+ "drop": [
+  "w1300557735",
+  "w1304528749",
+  "w482932574",
+  "w482932572",
+  "w482932570",
+  "w926306995",
+  "w1304530166",
+  "w1300557741",
+  "w1355009849",
+  "w482930321",
+  "w482930322",
+  "r6394876",
+  "w482913693"
+ ],
+ "noLabel": [
+  "Antojitos Cocina Mexicana",
+  "Ben & Jerry's",
+  "Bubba Gump Shrimp Company",
+  "Bucca di Beppo",
+  "Cartooniversal",
+  "Celebrity Authentics",
+  "Cinnabon",
+  "Dodgers Clubhouse Store",
+  "Firehouse Subs",
+  "Habit Burger & Grill",
+  "Hello Kitty Café",
+  "Hot Topic",
+  "IT'SUGAR",
+  "Jamba",
+  "Jimmy Buffett's Margaritaville",
+  "KFC Express/Pizza Hut Express",
+  "Lids",
+  "Los Angeles Sock Market",
+  "Menchie's",
+  "NBA Store",
+  "NBC Sports Grill & Brew",
+  "Nectar Bath Treats",
+  "Pink's Famous Hot Dogs",
+  "Production Central",
+  "Raising Cane's",
+  "Security/Sheriff's Sub-Station",
+  "Sephora",
+  "Shoe Palace",
+  "Slice House",
+  "Sunsations",
+  "Super Nintendo World Store",
+  "Systems Command Bio-Release Facility",
+  "Taco Bell",
+  "The Toothsome Chocolate Emporium & Savory Feast Kitchen",
+  "Tillys",
+  "Uncle Sharkii Poke Bar",
+  "United Armenian Congregational Church",
+  "Universal Studios Store",
+  "VIVO Italian Kitchen",
+  "Voodoo Doughnut",
+  "Wasabi",
+  "Wetzel's Pretzels"
+ ],
+ "shelters": {
+  "1304780554": "the arcade round the gate",
+  "1259122647": "roof over the open stands"
+ },
+ "cuts": {
+  "way/1258100925": 4.4,
+  "way/816943264": 3
+ },
+ "islands": [
+  "1531449883",
+  "496815450",
+  "1307374499"
+ ],
+ "openings": [],
+ "circuits": [
+  {
+   "name": "Fast & Furious: Hollywood Drift",
+   "layer": "1",
+   "join": 45,
+   "ways": [
+    "1531590804",
+    "1553754909",
+    "1553754910",
+    "1531590800",
+    "1531590802",
+    "-1531590801",
+    "1531590795",
+    "1531590796",
+    "1553754911",
+    "-1553754912",
+    "-1553754913",
+    "-1553754914",
+    "-1531590797"
+   ]
+  },
+  {
+   "name": "Fast & Furious: Hollywood Drift",
+   "layer": "1",
+   "ways": [
+    "1531590798",
+    "1531590803",
+    "1531590799"
+   ]
+  },
+  {
+   "name": "Flight of the Hippogriff",
+   "layer": "1",
+   "ways": [
+    "926052543",
+    "926052544",
+    "926070914",
+    "671758253",
+    "671758252",
+    "649252648"
+   ]
+  },
+  {
+   "name": "Flight of the Hippogriff",
+   "layer": "1",
+   "ways": [
+    "926070915"
+   ]
+  },
+  {
+   "name": "Jurassic World - The Ride",
+   "layer": "1",
+   "ways": [
+    "1303818816",
+    "1303818811",
+    "1303818813",
+    "1303818819",
+    "1303818812",
+    "1303818814",
+    "1303818810",
+    "1303818817",
+    "1303818815",
+    "1303818820"
+   ]
+  }
+ ],
+ "terrain": {
+  "source": "CA_LosAngeles_1_B23",
+  "box": [
+   60,
+   -220,
+   1040,
+   800
+  ],
+  "base": 176.1,
+  "fade": 70,
+  "tol": 0.8,
+  "coarse": 4.5,
+  "coarseFrom": 12,
+  "levelMax": 15000,
+  "front": true,
+  "tolWalk": 0.4,
+  "level": {
+   "way/482932577": 1.0
+  },
+  "decks": [
+   {
+    "id": "StarWay",
+    "half": 4.4,
+    "p": [
+     [
+      306,
+      3,
+      0
+     ],
+     [
+      330,
+      17,
+      8.4
+     ],
+     [
+      346,
+      25,
+      8.4
+     ],
+     [
+      348,
+      26,
+      8.4
+     ],
+     [
+      387,
+      47,
+      28.5
+     ],
+     [
+      402,
+      49,
+      28.5
+     ],
+     [
+      443,
+      31,
+      48.4
+     ],
+     [
+      470,
+      50,
+      48.4
+     ],
+     [
+      489,
+      63,
+      48.4
+     ],
+     [
+      511,
+      87,
+      61.4
+     ],
+     [
+      531,
+      110,
+      61.4
+     ]
+    ],
+    "roof": [
+     [
+      0,
+      1
+     ],
+     [
+      3,
+      4
+     ],
+     [
+      5,
+      6
+     ],
+     [
+      8,
+      9
+     ]
+    ],
+    "osm": [
+     "815056031",
+     "815056030",
+     "482932573",
+     "815056029",
+     "815056028",
+     "482932571",
+     "815056027",
+     "815056026",
+     "482932569",
+     "815056025",
+     "815056024",
+     "482932567"
+    ]
+   },
+   {
+    "id": "Street escalator",
+    "half": 3,
+    "p": [
+     [
+      258,
+      249,
+      42.8
+     ],
+     [
+      266,
+      257,
+      42.8
+     ],
+     [
+      283,
+      274,
+      45.8
+     ],
+     [
+      294,
+      284,
+      48.8
+     ],
+     [
+      306,
+      296,
+      52
+     ],
+     [
+      316,
+      305,
+      55
+     ],
+     [
+      322,
+      306,
+      55
+     ],
+     [
+      346,
+      312,
+      62.4
+     ],
+     [
+      351,
+      313,
+      62.4
+     ],
+     [
+      374,
+      318,
+      62.2
+     ]
+    ],
+    "roof": [
+     [
+      1,
+      7
+     ]
+    ],
+    "osm": [
+     "815056023",
+     "1304530161"
+    ]
+   },
+   {
+    "id": "Hotel footbridge",
+    "half": 1.8,
+    "p": [
+     [
+      267,
+      375,
+      53.8
+     ],
+     [
+      270,
+      367,
+      57
+     ],
+     [
+      276,
+      369,
+      59.3
+     ],
+     [
+      312,
+      380,
+      60.4
+     ]
+    ],
+    "osm": [
+     "923606112",
+     "482910877"
+    ]
+   },
+   {
+    "id": "Tram bridge",
+    "half": 2.6,
+    "p": [
+     [
+      594,
+      165,
+      61.7
+     ],
+     [
+      631,
+      165,
+      60.9
+     ],
+     [
+      638,
+      171,
+      60.6
+     ],
+     [
+      640,
+      193,
+      52.9
+     ]
+    ],
+    "roof": [
+     [
+      2,
+      3
+     ]
+    ],
+    "osm": [
+     "496992372",
+     "649252651",
+     "649252653"
+    ]
+   },
+   {
+    "id": "Garage footbridge",
+    "half": 2,
+    "p": [
+     [
+      841,
+      486,
+      63.2
+     ],
+     [
+      848,
+      494,
+      64.4
+     ],
+     [
+      864,
+      496,
+      65.2
+     ],
+     [
+      870,
+      500,
+      65.7
+     ],
+     [
+      870,
+      517,
+      66.1
+     ]
+    ],
+    "osm": [
+     "536120149"
+    ]
+   }
+  ]
+ }
+}

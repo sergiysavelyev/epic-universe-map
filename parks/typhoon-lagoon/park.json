@@ -5,6 +5,8 @@
  "shortName": "Typhoon Lagoon",
  "place": "Lake Buena Vista, Florida",
  "group": "Disney",
+ "area": "Orlando",
+ "waterPark": true,
  "icon": {
   "glyph": "stranded",
   "bg": "#1f8a9c",

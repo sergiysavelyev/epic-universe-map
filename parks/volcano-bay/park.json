@@ -5,6 +5,8 @@
  "shortName": "Volcano Bay",
  "place": "Orlando, Florida",
  "group": "Universal",
+ "area": "Orlando",
+ "waterPark": true,
  "icon": {
   "glyph": "volcano",
   "bg": "#0f7f95",

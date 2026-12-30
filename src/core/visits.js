@@ -48,6 +48,13 @@ const PARKVISITS = (function () {
   function upcoming(state, today) { return normalize(state).visits.filter(x => x.date >= today); }
   function past(state, today) { return normalize(state).visits.filter(x => x.date < today).reverse(); }
 
+  /* What "today" is when parks lie in several time zones: base (the open park's date) unless its zone has no visit today and
+   * a park elsewhere has one on its own date. dayOf = parkId => the date there now. */
+  function today(state, base, dayOf) {
+    const l = normalize(state).visits.filter(x => x.date === dayOf(x.park));
+    return !l.length || l.some(x => x.date === base) ? base : l[0].date;
+  }
+
   // The days with visits from a date on, by month: [{ month: 'YYYY-MM', days: ['YYYY-MM-DD'] }]
   function byMonth(state, from) {
     const out = [];
@@ -120,6 +127,6 @@ const PARKVISITS = (function () {
   // Everything the app keeps for one visit besides the visit itself: picks, progress, stops left out, car spot, last drawn day line.
   const savedKeys = v => ['parkSetup:', 'parkDone:', 'parkFit:', 'parkCar:', 'parkDayView:'].map(k => k + v.park + ':' + v.date);
 
-  return { savedKeys, saveLine, readLine, VERSION, isDate, normalize, add, update, remove, find, on, upcoming, byMonth, past, current, monthGrid, addMonths, daysBetween, seed };
+  return { savedKeys, saveLine, readLine, VERSION, isDate, normalize, add, update, remove, find, on, today, upcoming, byMonth, past, current, monthGrid, addMonths, daysBetween, seed };
 })();
 if (typeof module === 'object' && module.exports) module.exports = PARKVISITS;

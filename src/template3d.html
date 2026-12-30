@@ -7,10 +7,11 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0f24">
 <title>Parkloop: __PARK_SHORT__ Day Map</title>
 <script>/* one page per park: the app opens on the page of today's visit, else the next one (visits: parkVisits on this device) */
-(function(){var P=__PAGES__,me='__PARK_ID__';try{if(!location.hash&&!sessionStorage.getItem('parkGo')){var d=new Date(),t=d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2),
-  v=(((JSON.parse(localStorage.getItem('parkVisits')||'null')||{}).visits)||[]).filter(function(x){return x&&x.date>=t&&P[x.park]}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
+(function(){var P=__PAGES__,me='__PARK_ID__';try{if(!location.hash&&!sessionStorage.getItem('parkGo')){var Z=__ZONES__,NOW={},t,
+  now=function(p){var z=Z[p];if(!NOW[z]){var o={};new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){o[x.type]=x.value});NOW[z]=[o.year+'-'+o.month+'-'+o.day,+o.hour*60+ +o.minute]}return NOW[z]},   // each park's own day and minute
+  v=(((JSON.parse(localStorage.getItem('parkVisits')||'null')||{}).visits)||[]).filter(function(x){return x&&P[x.park]&&x.date>=now(x.park)[0]}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0});
   // a park hop day today: the park you are in now (parkHopLegs: the day's parks with leave and arrive minutes, kept by the app)
-  if(v.length&&v[0].date===t){var L=(JSON.parse(localStorage.getItem('parkHopLegs')||'null')||{})[t],D=[],at=0,w=d.getHours()*60+d.getMinutes();
+  if(v.length&&v[0].date===(t=now(v[0].park)[0])){var L=(JSON.parse(localStorage.getItem('parkHopLegs')||'null')||{})[t],D=[],at=0,w=now(v[0].park)[1];
     if(L&&L.length>1&&L.every(function(l){return P[l[0]]&&v.some(function(x){return x.date===t&&x.park===l[0]})})){
       L.forEach(function(l,i){var o=JSON.parse(localStorage.getItem('parkDone:'+l[0]+':'+t)||'null')||{},m=-1;for(var k in o)if(k!=='hop'&&o[k]>m)m=o[k];D.push([o.hop,m]);if(m>=0)at=i});
       while(at<L.length-1&&L[at][1]!==null&&(D[at][0]!==undefined||(w>=L[at][2]&&!(D[at][1]>L[at][1]))))at++;
@@ -575,7 +576,9 @@ body{background:var(--bg)}
 .hpage .pback{width:44px;height:44px;min-width:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--ink)}
 .hpage .pkick.plike{margin:24px 8px 8px}
 .hpage .pkick{margin:12px 4px 0;font-size:16px;font-weight:600;color:var(--actink)}
-.hpage .pgrp{margin:20px 8px 8px}.hpage h2+.pgrp{margin-top:0}
+.hpage .pgrp{margin:20px 8px 8px}.hpage h2+.pgrp,.hpage .parea+.pgrp{margin-top:0}
+.hpage .parea{margin:32px 4px 12px;font-size:22px;font-weight:600;letter-spacing:-.02em}.hpage h2+.parea{margin-top:0}
+.hpage .pwet{margin:0 8px 8px;font-size:13px;font-weight:500;color:var(--soft)}
 .hpage h2{margin:2px 4px 20px;font-size:28px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .hpage .group{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;margin-bottom:16px}
 .hpage .row{position:relative;width:100%;display:flex;align-items:center;gap:16px;padding:12px 16px;min-height:60px;background:transparent;border-radius:0;text-align:left;font-weight:600;font-size:16px;color:var(--ink)}
@@ -1560,6 +1563,27 @@ function onHill(root){root.updateMatrixWorld(true);const B3=new THREE.Box3(),HL=
       for(let k=0;k<=N;k++){const g=-Math.PI*k/N,o=Math.cos(g+Math.PI)*wd,z=1.2+Math.sin(-g)*2.4,p=(o+wd)/(2*wd)*l-l/2,s=[at(c[0]+ux*o,k===0||k===N?0:z,c[1]+uy*o),at(c[0]+ux*p,Math.max(z,top(p)),c[1]+uy*p)];if(u)X.push(u[0],s[0],u[1],u[1],s[0],s[1]);u=s}
       for(const s of [-1,1]){const i=at(c[0]+ux*wd*s,0,c[1]+uy*wd*s),j=at(c[0]+ux*l/2*s,0,c[1]+uy*l/2*s),t=at(c[0]+ux*l/2*s,top(l/2*s),c[1]+uy*l/2*s);X.push(i,j,t)}}
     if(!hex.length)hex.push(C(0xcfd3cf),C(0x8a7d6c),C(0xb9b09c));const m=new THREE.Mesh(paint(P,X),PM.clone());m.name='R_lid';m.castShadow=m.receiveShadow=true;root.add(m)}}
+/* walks that stand above the hill (terrain.json decks): deck, railings, escalator steps and pillars, and a light curved cover over the
+   escalators. Line and heights are surveyed (map and laser scan); width, pillars, railings and the cover's shape are estimates. */
+function raisedWalks(root){if(!TERRA.decks.length)return;const P={},put=(k,...q)=>{(P[k]=P[k]||[]).push(...q.flat())},quad=(k,a,b,c,d)=>put(k,a,b,c,a,c,d);
+  for(const D of TERRA.decks){const p=D.p,h=D.half,n=p.length,off=p.map((q,i)=>{const a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)],u=(c,d)=>{const l=Math.hypot(d[0]-c[0],d[1]-c[1])||1;return[(d[0]-c[0])/l,(d[1]-c[1])/l]},s=i?u(a,q):u(q,b),e=i<n-1?u(q,b):s,m=[-(s[1]+e[1]),s[0]+e[0]],l=Math.hypot(...m)||1,k=1/Math.max(0.6,(m[0]*-s[1]+m[1]*s[0])/l);return[m[0]/l*k,m[1]/l*k]}),
+      V=(i,o,z)=>[p[i][0]+off[i][0]*o-CX,p[i][2]+z,p[i][1]+off[i][1]*o-CY];
+    for(let i=1;i<n;i++){const L=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]),dz=p[i][2]-p[i-1][2],esc=Math.abs(dz)/L>0.28&&h>2.2,at=(t,o,z)=>{const a=V(i-1,o,z),b=V(i,o,z);return a.map((v,k)=>v+(b[k]-v)*t)},T=0.7;
+      quad('deck',at(0,-h,0.06),at(0,h,0.06),at(1,h,0.06),at(1,-h,0.06));quad('side',at(0,-h,-T),at(1,-h,-T),at(1,h,-T),at(0,h,-T));
+      for(const s of [-1,1]){quad('side',at(0,s*h,-T),at(0,s*h,0.25),at(1,s*h,0.25),at(1,s*h,-T));quad('rail',at(0,s*(h-0.05),0.25),at(0,s*(h-0.05),1.1),at(1,s*(h-0.05),1.1),at(1,s*(h-0.05),0.25));quad('side',at(0,s*(h-0.13),1.1),at(0,s*(h+0.03),1.1),at(1,s*(h+0.03),1.1),at(1,s*(h-0.13),1.1))}
+      if(esc){const m=h>4?4:3,w=2*(h-0.35)/m,N=Math.max(4,Math.round(L/0.9));   // moving stairs side by side
+        for(let e=0;e<m;e++){const o0=-h+0.35+e*w+0.22,o1=o0+w-0.44;for(let k=0;k<N;k++){const a=k/N,b=(k+1)/N,z=dz>0?(b-a)*dz:0;quad(k%2?'step':'step2',at(a,o0,0.1+z),at(a,o1,0.1+z),at(b,o1,0.1+(dz>0?0:-(b-a)*dz)),at(b,o0,0.1+(dz>0?0:-(b-a)*dz)))}}
+        for(let e=1;e<m;e++){const o=-h+0.35+e*w;for(const s of [-0.2,0.2])quad('rail',at(0,o+s,0.1),at(0,o+s,1),at(1,o+s,1),at(1,o+s,0.1));quad('side',at(0,o-0.24,1),at(0,o+0.24,1),at(1,o+0.24,1),at(1,o-0.24,1))}}
+      const K=Math.max(1,Math.round(L/11));for(let k=0;k<K;k++){const t=(k+0.5)/K,c=at(t,0,-T);for(const o of h>3?[-h*0.62,h*0.62]:[0]){const q=at(t,o,-T),g=TERRA.ground(q[0]+CX,q[2]+CY),r=h>3?0.42:0.3;if(q[1]-g<1)continue;for(let j=0;j<6;j++){const a=j*1.0472,b=a+1.0472,f=(v,y)=>[q[0]+Math.cos(v)*r,y,q[2]+Math.sin(v)*r];quad('side',f(a,g-0.5),f(b,g-0.5),f(b,q[1]),f(a,q[1]))}}
+        if(h>3){const g=TERRA.ground(c[0]+CX,c[2]+CY);if(c[1]-g>1)for(const z of [-0.9,-T]){const w=0.45/L;quad('side',at(t-w,-h*0.8,z),at(t-w,h*0.8,z),at(t+w,h*0.8,z),at(t+w,-h*0.8,z))}}}}
+    for(const [a,b] of D.roof){const R=5,up=2.7,rise=Math.min(1.5,h*0.36),X=k=>{const f=-Math.PI/2+Math.PI*k/R;return[Math.sin(f)*(h+0.25),up+Math.cos(f)*rise]};
+      for(let i=a+1;i<=b;i++){const L=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]),at=(t,o,z)=>{const u=V(i-1,o,z),v=V(i,o,z);return u.map((q,k)=>q+(v[k]-q)*t)};
+        for(let k=1;k<=R;k++){const u=X(k-1),v=X(k);quad('roof',at(0,...u),at(1,...u),at(1,...v),at(0,...v))}
+        const N=Math.max(1,Math.round(L/5));for(let j=i===a+1?0:1;j<=N;j++){const t=j/N,w=0.1/L;for(let k=1;k<=R;k++){const u=X(k-1),v=X(k);quad('frame',at(t-w,u[0],u[1]+0.04),at(t+w,u[0],u[1]+0.04),at(t+w,v[0],v[1]+0.04),at(t-w,v[0],v[1]+0.04));quad('frame',at(t,u[0],u[1]-0.18),at(t,u[0],u[1]+0.04),at(t,v[0],v[1]+0.04),at(t,v[0],v[1]-0.18))}
+          for(const s of [-1,1]){quad('frame',at(t-w,s*(h-0.02),0),at(t+w,s*(h-0.02),0),at(t+w,s*(h+0.02),up),at(t-w,s*(h+0.02),up));quad('frame',at(t,s*(h-0.1),0),at(t,s*(h+0.1),0),at(t,s*(h+0.1),up),at(t,s*(h-0.1),up))}}}}}
+  const MT={deck:[0xc9c2b4],side:[0xb9bdc2],rail:[0xaebfca,0.45],step:[0x5b6168],step2:[0x6d747b],frame:[0xe9ecef],roof:[0xdfe8ee,0.5]};
+  for(const k in P){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P[k],3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:C(new THREE.Color(MT[k][0])),roughness:0.8,metalness:0,side:THREE.DoubleSide,transparent:!!MT[k][1],opacity:MT[k][1]||1,depthWrite:!MT[k][1]}));
+    m.name='R_walk_'+k;m.castShadow=!MT[k][1]&&k!=='step'&&k!=='step2';m.receiveShadow=true;root.add(m)}}
 function instance(proto,list,mk){proto.updateMatrixWorld(true);const meshes=[],out=[];proto.traverse(o=>{if(o.isMesh)meshes.push(o)});
   for(const m of meshes){const im=new THREE.InstancedMesh(m.geometry,m.material,list.length);im.castShadow=true;im.receiveShadow=true;const M=new THREE.Matrix4();
     list.forEach((it,i)=>{mk(M,it,i);im.setMatrixAt(i,M)});im.instanceMatrix.needsUpdate=true;scene.add(im);out.push(im)}return out}
@@ -1587,7 +1611,7 @@ new THREE.GLTFLoader().load('__PARK_MODEL__',g=>{const root=g.scene;const aniso=
       else if(ud.bid===undefined&&!(o.parent&&o.parent.userData&&o.parent.userData.bid!==undefined)){o.castShadow=true;o.receiveShadow=true}
         // water running down a rock (pack rocks.crags cascades): lit after dark in the pack's colour (mapLook.falls)
         if(top==='R_falls'){o.castShadow=false;o.material=o.material.clone();const f=(PACK.mapLook||{}).falls;if(f&&o.material.emissive)WASH.push({u:{value:o.material.emissive},c:C(new THREE.Color(f)).multiplyScalar(1.5)})}}});
-  if(TERRA.any)onHill(root);scene.add(root);MODELR=root;hotelGrounds(root);
+  if(TERRA.any){onHill(root);raisedWalks(root)}scene.add(root);MODELR=root;hotelGrounds(root);
   // the turning part of a spinning ride: extras spin = axis x, y, z and seconds per turn; hubs = x, height, z, start phase of each copy (modelled at the first one)
   root.children.slice().forEach(o=>{const q=o.userData.spin,h=o.userData.hubs;if(!q||!h)return;o.traverse(c=>{if(c.isMesh)c.castShadow=false});
     for(let i=h.length-4;i>=0;i-=4){const m=i?o.clone():o;if(i){m.position.x+=h[i]-h[0];m.position.y+=h[i+1]-h[1];m.position.z+=h[i+2]-h[2];root.add(m)}
@@ -1601,6 +1625,7 @@ new THREE.GLTFLoader().load('__PARK_MODEL__',g=>{const root=g.scene;const aniso=
   {const Q=CIRCUITS.flatMap(c=>c.lay.pts.filter(q=>!PARKTRACK.isInside(c.tk.inside,q.d)));
     if(Q.length)for(const t of TREES){if(t.fit===0)continue;const c=(/palm|slim|conifer/.test(t.kind)?1.5:2.5)*t.h/5.6*(0.9+t.g*0.25)*(t.wide||1);let d=99;for(const q of Q)if(Math.abs(q.x-t.x)<8&&Math.abs(q.y-t.y)<8&&q.z-GZ(t.x,t.y)<t.h*1.25)d=Math.min(d,Math.hypot(q.x-t.x,q.y-t.y));
       if(d<8){const k=(d-1.6)/c;t.fit=k<0.45?0:Math.min(t.fit===undefined?1:t.fit,k)}}}
+  for(const D of TERRA.decks)for(const t of TREES)if(TERRA.at(t.x,t.y)!==TERRA.ground(t.x,t.y)||[[2,0],[-2,0],[0,2],[0,-2]].some(o=>TERRA.at(t.x+o[0],t.y+o[1])-TERRA.ground(t.x+o[0],t.y+o[1])>0.5))t.fit=0;   // none through a raised walk
   for(const l of TERRA.lids||[])for(const t of TREES)if(l.rows.some(r=>Math.hypot(r[2][0]-t.x,r[2][1]-t.y)<l.half+1.5))t.fit=0;   // none in a tunnel
   for(const far of [0,1])for(const k in trees){const ix=TREES.map((t,i)=>i).filter(i=>TREES[i].fit!==0&&(trees[TREES[i].kind]?TREES[i].kind:'')===k&&(TREES[i].wood===2)===!!far);if(!ix.length)continue;const ims=instance(trees[k],ix.map(i=>TREES[i]),(M,t)=>{const s=t.h/5.6,w=s*(0.9+t.g*0.25)*(t.wide||1)*(t.fit||1),hi=s*(0.55+0.45*(t.fit||1));M.compose(new THREE.Vector3(t.x-CX,GZ(t.x,t.y),t.y-CY),new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),t.g*6.28),new THREE.Vector3(w,hi,w))});ix.forEach((i,n)=>{TREEIM[i]=[ims,n]});if(far)for(const m of ims){m.castShadow=false;m.receiveShadow=false}/* woods away from the walks: no shadows, to save the phone's battery */}
   if(lampP){lampP.traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>{if(m.name==='bulb')BULB=m})});instance(lampP,LAMPS,(M,l)=>{M.makeTranslation(l.x-CX,GZ(l.x,l.y),l.y-CY)})}
@@ -2164,7 +2189,7 @@ function moverGeo(parts){const P=[],Cl=[],m=new THREE.Matrix4(),add=(g,hex)=>{if
     if(m.heights){scene.add(o);return o}   // up in the air: no patch on the ground
     // a soft patch under it instead of a cast shadow: the shadow map is only redrawn when the view changes
     const w=b.max.x-b.min.x,l=b.max.z-b.min.z,q=new THREE.Mesh(m.spin?new THREE.CircleGeometry(w*0.56,18):new THREE.PlaneGeometry(w*1.12,l*1.03),sm);q.rotation.x=-Math.PI/2;q.position.set(0,0.06,(b.max.z+b.min.z)/2);q.renderOrder=1;o.add(q);scene.add(o);return o})})}}
-function moveVehicles(t0,on){for(const {m,plan,n,objs} of MOVERS){const go=!on||on(m.ride),t=go?t0:0;PARKMOVERS.cars(plan,m,n,go?t0:null).forEach((c,i)=>{const o=objs[i];if(m.fade)o.scale.setScalar((m.scale||1)*c.k);o.position.set(c.x-CX,c.z+(m.bob?m.bob*Math.sin(t*1.7+n*2):0),c.y-CY);o.rotation.y=m.spin?t/m.spin*6.2832+n:Math.atan2(-c.dx,-c.dy)})}}
+function moveVehicles(t0,on){for(const {m,plan,n,objs} of MOVERS){const go=!on||on(m.ride),t=go?t0:0;PARKMOVERS.cars(plan,m,n,go?t0:null).forEach((c,i)=>{const o=objs[i];if(m.fade)o.scale.setScalar((m.scale||1)*c.k);o.position.set(c.x-CX,c.z+(m.ground?GZ(c.x,c.y):0)+(m.bob?m.bob*Math.sin(t*1.7+n*2):0),c.y-CY);o.rotation.y=m.spin?t/m.spin*6.2832+n:Math.atan2(-c.dx,-c.dy)})}}
 moveVehicles(0);
 /* spinning rides turn at a steady pace while the map is moving (illustrative, not live) */
 function turnRides(t,on){for(const r of SPINS)r.g.quaternion.setFromAxisAngle(r.ax,!on||on(r.ride)?((t/r.turn+r.phase)%1)*Math.PI*2:0)}   // 0: the arm as modelled, at its lowest
@@ -2306,7 +2331,10 @@ const TC={no:'#ff9500',ex:'#0a84ff',show:'#af52de',food:'#a2845e',go:'#636366'};
 const info=document.getElementById('info'),nowB=document.getElementById('now'),doneB=document.getElementById('done');
 const pm=s=>{const m=s.match(/(\d+):(\d+)\s*(AM|PM)/);let h=+m[1]%12;if(m[3]==='PM')h+=12;return h*60+ +m[2]};
 const fmt=v=>{v=Math.round(v);let h=Math.floor(v/60)%24,m=((v%60)+60)%60;const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${String(m).padStart(2,'0')} ${ap}`};
-const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+// the clock of the park, whatever zone the phone is set to: someone at home in another zone sees the park's own time
+const PARKCLOCK=new Intl.DateTimeFormat('en-CA',{timeZone:PACK.timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+const ZONED={k:-1,o:0},zoneOff=ms=>{const k=Math.floor(ms/900000);if(ZONED.k!==k){const d=new Date(ms),o=parkTime(ms).min-d.getHours()*60-d.getMinutes();ZONED.o=((o+720)%1440+1440)%1440-720;ZONED.k=k}return ZONED.o};
+const nowMin=()=>msMin(Date.now());
 const A=STEPS.map(s=>pm(s.time));
 /* the visit day: a date in the park's time zone; done stops are saved per date, on this device only */
 const DAYKEY='parkDay:'+PACK.id,TODAY=()=>PLANSETUP.todayIn(PACK.timeZone);
@@ -2534,7 +2562,6 @@ const liveRuns=(ci,t)=>feedHours(liveC(ci),t);
 function feedHours(x,t){const l=x&&Array.isArray(x.operatingHours)?x.operatingHours.filter(o=>o&&/^operating$/i.test(o.type)).map(o=>[Date.parse(o.startTime),Date.parse(o.endTime)]).filter(o=>!isNaN(o[0])&&!isNaN(o[1])).map(o=>o.map(parkTime)).filter(o=>o[0].date===TODAY()&&o[1].date===TODAY()&&o[1].min>o[0].min):[];
   return PLANSETUP.openPart(l.map(o=>({from:o[0].min,until:o[1].min})),t)||{}}
 /* the park's own wait forecast, when the live feed carries one: [{time, waitTime}] -> [[minute, wait]] for today */
-const PARKCLOCK=new Intl.DateTimeFormat('en-CA',{timeZone:PACK.timeZone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
 function parkTime(ms){const p={};for(const x of PARKCLOCK.formatToParts(new Date(ms)))p[x.type]=x.value;return {date:p.year+'-'+p.month+'-'+p.day,min:(+p.hour)*60+(+p.minute)}}
 function liveForecast(x){if(!x||!Array.isArray(x.forecast))return null;const today=TODAY();const fc=[];
   for(const f of x.forecast){const ms=Date.parse(f&&f.time);if(isNaN(ms)||typeof f.waitTime!=='number')continue;const t=parkTime(ms);if(t.date===today)fc.push([t.min,f.waitTime])}
@@ -2885,7 +2912,7 @@ const norm=s=>String(s||'').toLowerCase().replace(/[™®]/g,'').replace(/[^a-z0
 function liveFor(i){const x=LIVE.map[norm(STEPS[i].title)]||null;if(!x)return null;return liveDay()||(liveToday()&&x.status!=='CLOSED'&&x.status!=='DOWN')?x:null}   // a ride closed or down just now says nothing about another day
 function liveToday(){return !liveDay()&&!!LIVE.t&&!LIVE.off&&Object.values(LIVE.map).some(x=>x&&x.status==='OPERATING'&&x.entityType==='ATTRACTION')}
 function nextShow(x){if(!x||!x.showtimes)return null;const now=Date.now();const n=x.showtimes.map(s=>new Date(s.startTime).getTime()).filter(v=>v>now-60000).sort((a,b)=>a-b);return n.length?n:null}
-const hm=ms=>{const d=new Date(ms);return fmt(d.getHours()*60+d.getMinutes())};
+const hm=ms=>fmt(Math.floor(msMin(ms)));
 function liveText(x){if(!x)return null;const st=x.status;if(st==='DOWN')return {t:'Down now',c:'dn',short:'Down'};if(st==='CLOSED'){const o=PARKLIVE.opensAt(x,Date.now()),p=o===null?null:parkTime(o);return p&&p.date===TODAY()?{t:'Closed now, opens '+fmt(p.min),c:'dn',later:true,short:'Opens '+fmt(p.min).replace(':00','')}:{t:'Closed now',c:'dn',short:'Closed'}}if(st==='REFURBISHMENT')return {t:'Closed for refurbishment',c:'dn',short:'Refurb'};
   const ns=nextShow(x);if(ns)return {t:'Next show '+hm(ns[0]),c:'ok',short:hm(ns[0])};
   const w=x.queue&&x.queue.STANDBY&&x.queue.STANDBY.waitTime;if(typeof w==='number')return {t:w+' min posted wait',c:'ok',short:w+'m'};return null}
@@ -2934,10 +2961,10 @@ const AKEY='parkAlerts',AOPT=PARKALERTS.opts(PACK);let ALERTS=PARKALERTS.normali
 let ASTAT=null,ASENT=null,ATIMER=0,ARESTART=false,ANOTE='',PENDNUDGE=null;
 const ATXT={following:'Following your day',next:'Next: %s',nextWalk:'Next: %s, about %d min walk',followBody:'Alerts on for your day. Location stays on this phone.',stop:'Stop for today',stoppedTitle:'Stopped for today',stoppedBody:'Turn alerts back on in My day > Alerts.',atTitle:'At %s?',atBody:"Tap Mark done when you're finished here.",atLeft:"About %d min here (estimate). Tap Mark done when you're finished.",done:'Mark done',doneTitle:'%s done',allDone:'That was your last stop.',min:'%d min',here:'Here',almost:'Almost there.',soon:'Soon',showMap:'Show map'};
 function saveAlerts(){try{localStorage.setItem(AKEY,JSON.stringify(ALERTS))}catch(e){}}
-const dayMs=m=>{const d=new Date();d.setHours(0,0,0,0);return d.getTime()+Math.round(m*60000)};   // the same clock as nowMin()
-const msMin=ms=>{const d=new Date(ms);return d.getHours()*60+d.getMinutes()+d.getSeconds()/60};
+const dayMs=m=>{const t=Date.now(),s=t%1000;return t-s+Math.round((m-msMin(t-s))*60000)};   // the same clock as nowMin()
+function msMin(ms){const d=new Date(ms),m=d.getHours()*60+d.getMinutes()+zoneOff(ms);return (m+1440)%1440+d.getSeconds()/60}
 /* a visit is planned for today, but another day or another park is open here: the phone keeps watching today's visit */
-const todayElsewhere=()=>{if(visitToday()&&activeHere())return false;try{return ((JSON.parse(localStorage.getItem('parkVisits')||'null')||{}).visits||[]).some(v=>v&&v.date===TODAY())}catch(e){return false}};
+const todayElsewhere=()=>{if(visitToday()&&activeHere())return false;try{return ((JSON.parse(localStorage.getItem('parkVisits')||'null')||{}).visits||[]).some(v=>v&&v.date===PLANSETUP.todayIn(parkCat(v.park).timeZone||PACK.timeZone))}catch(e){return false}};
 const alertsOn=()=>PARKALERTS.any(ALERTS)&&visitToday()&&activeHere()&&nowMin()<=PARKALERTS.untilMin(CLOSE,AOPT);
 function alertPayload(){const left=[],items=[],P0=proj(),HO=hopOut();
   for(let i=0;i<STOPS.length;i++){if(DONE[i]!==undefined||(HO&&HO.left!==null))continue;const st=STOPS[i],s=STEPS[i],[lat,lon]=ll(st.xy),e={id:st.id,name:String(s.hop?s.title:s.short).replace(/<[^>]*>/g,''),lat,lon,walk:i?s.walk:null};
@@ -4270,11 +4297,21 @@ const VKEY='parkVisits',SEEDKEY='parkVisitsSeeded';
 const $=id=>document.getElementById(id),home=$('home'),vis=$('hVis'),page=$('hPage'),pageB=$('hPageB'),hToast=$('hToast');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 // parks by the company that runs them (pack `group`), in catalog order; headings only when there is more than one company
-const PARKGROUPS=PARKS.reduce((o,p)=>{const g=o.find(x=>x.name===(p.group||''));if(g)g.parks.push(p);else o.push({name:p.group||'',parks:[p]});return o},[]);
-const parkGroups=row=>PARKGROUPS.map(g=>[g,g.parks.map(row).join('')]).filter(x=>x[1]).map(([g,h])=>(PARKGROUPS.length>1?`<h3 class="pkick pgrp">${esc(g.name||'More parks')}</h3>`:'')+`<div class="group">${h}</div>`).join('');
+/* the park lists: by area first (pack `area`, the one with the most parks on top), then by company, with a company's water
+   parks (pack `waterPark`) together under its other parks (Sergiy 2026-12-30) */
+const by=(l,k)=>l.reduce((o,p)=>{const g=o.find(x=>x.name===(p[k]||''));if(g)g.parks.push(p);else o.push({name:p[k]||'',parks:[p]});return o},[]);
+const PARKAREAS=by(PARKS,'area').sort((a,b)=>b.parks.length-a.parks.length).map(a=>({name:a.name,groups:by(a.parks,'group')})),NGROUPS=by(PARKS,'group').length;
+const parkGroups=row=>{const A=PARKAREAS.map(a=>[a,a.groups.map(g=>{const [dry,wet]=[false,true].map(w=>g.parks.filter(p=>!!p.water===w).map(row).join('')),box=h=>h?`<div class="group">${h}</div>`:'';
+    return dry+wet?(NGROUPS>1?`<h4 class="pkick pgrp">${esc(g.name||'More parks')}</h4>`:'')+box(dry)+(wet?`<h5 class="pwet">Water parks</h5>`:'')+box(wet):''}).join('')]).filter(x=>x[1]);
+  return A.map(([a,h])=>(PARKAREAS.length>1?`<h3 class="parea">${esc(a.name||'More places')}</h3>`:'')+h).join('')};
+// a park planned that day in another area: the two can't share a day (nobody hops between Orlando and California)
+const apart=(id,d)=>{const q=PARKHOP.apart(p=>parkOf(p).area,PARKVISITS.on(V,d).map(v=>v.park),id);return q?parkOf(q):null};
+const apartNote=(q,id)=>`${q.short} is planned for this day, so ${id?parkOf(id).short:'parks in '+PARKAREAS.filter(a=>a.name!==(q.area||'')).map(a=>a.name).join(' or ')} ${id?'needs':'need'} another day.`;
+function isApart(id,d){const q=apart(id,d);if(q)say(`${q.short} is planned for ${dLabel(d)}. ${parkOf(id).short} is in ${parkOf(id).area}, so it needs another day.`);return !!q}
 const parkOf=id=>PARKS.find(p=>p.id===id)||{id,name:id,short:id,place:'',icon:{},map:false};
 /* this page shows one park (PK); every other built park has a page of its own (p.page). Opening, planning or previewing
    another park goes to its page with a note of what to do there (sessionStorage parkGo, read once at the end of this file) */
+const DAYS={k:-1},dayIn=z=>{const k=Math.floor(Date.now()/60000);if(DAYS.k!==k){for(const x in DAYS)delete DAYS[x];DAYS.k=k}return DAYS[z]||(DAYS[z]=PLANSETUP.todayIn(z))};
 const mapPark=PARKS.find(p=>PK&&p.id===PK.id)||PARKS[0],here=id=>!!PK&&id===PK.id,away=id=>!here(id)&&!!parkOf(id).page;
 /* the map of a park on another page: the clouds come up here and that page carries on in them. Its own sun; the weather only
    when it is around the corner (same time zone), and it is checked again before the flight */
@@ -4286,7 +4323,7 @@ let HOPS=false;function hop(id,what){const p=parkOf(id);if(!p.page||HOPS)return 
 const viewKey=(park,d)=>'parkDayView:'+park+':'+d;
 function keepView(v,D){try{const o=JSON.stringify(PARKVISITS.saveLine(D.L,{hrs:D.hrs,close:D.close,sum:M.daySum(),hs:M.hopSig(v.date)}));if(localStorage.getItem(viewKey(v.park,v.date))!==o)localStorage.setItem(viewKey(v.park,v.date),o)}catch(e){}}
 function oldView(v){try{const o=JSON.parse(localStorage.getItem(viewKey(v.park,v.date))||'null');return o&&Array.isArray(o.l)?o:null}catch(e){return null}}
-try{const t0=PLANSETUP.todayIn(mapPark.timeZone);for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('parkDayView:')&&k.slice(-10)<t0){
+try{const t0=PARKS.map(p=>dayIn(p.timeZone)).sort()[0];for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('parkDayView:')&&k.slice(-10)<t0){
   // a past day keeps only what the Past visits list shows
   const o=JSON.parse(localStorage.getItem(k)||'null');if(!o||!o.sum)localStorage.removeItem(k);else if(o.l)localStorage.setItem(k,JSON.stringify({sum:o.sum}))}}}catch(e){}
 const doneOf=(park,d)=>{try{const o=JSON.parse(localStorage.getItem('parkDone:'+park+':'+d)||'null');return o&&typeof o==='object'?o:{}}catch(e){return {}}};
@@ -4300,13 +4337,14 @@ function dayLine(v){
 // changes made on the map or in My day are kept too when the page is left or the app goes to the background
 function keepNow(){if(!M||!M.dayList||PENDV||M.S.pre)return;const v=V.visits.find(x=>here(x.park)&&x.date===M.VDAY.date);if(v&&v.date>=today())keepView(v,dayLine(v))}
 addEventListener('pagehide',keepNow);document.addEventListener('visibilitychange',()=>{if(document.hidden)keepNow()});
-const today=()=>PLANSETUP.todayIn(mapPark.timeZone);
+/* today: the day in this page's park, unless only a park in another time zone has a visit today */
+const today=()=>PARKVISITS.today(V,dayIn(mapPark.timeZone),p=>dayIn(parkOf(p).timeZone||mapPark.timeZone));
 const addDay=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10);
 const buzz=()=>{try{if(navigator.vibrate)navigator.vibrate(12)}catch(e){}};
 let V;try{V=PARKVISITS.normalize(JSON.parse(localStorage.getItem(VKEY)||'null'))}catch(e){V=PARKVISITS.normalize(null)}
 const saveV=()=>{try{localStorage.setItem(VKEY,JSON.stringify({v:V.v,visits:V.visits.map(x=>({date:x.date,park:x.park}))}))}catch(e){}if(M&&M.hopSync)M.hopSync()};
 // a visit is added: on a day that has a linked park already it becomes a park hop
-const addV=(d,park)=>{if(M&&M.hopAdd)M.hopAdd(d,park);V=PARKVISITS.add(V,d,park);saveV()};
+const addV=(d,park)=>{if(apart(park,d))return;if(M&&M.hopAdd)M.hopAdd(d,park);V=PARKVISITS.add(V,d,park);saveV()};
 /* a new visit counts only once its planning steps are all done (Sergiy 2026-12-20: Back in the middle of the ride step
    kept the visit with every ride). Until then it is pending; leaving the steps takes it off again. If the app was
    closed during the steps, the pending visit and its half-made picks are cleared at the next start. */
@@ -4318,6 +4356,7 @@ try{if(PK&&PK.legacy&&!localStorage.getItem(SEEDKEY)){const lg=JSON.parse(localS
 
 /* park icons: generic glyphs drawn here (no logos or artwork); each park pack picks a glyph and its colours */
 const GLYPH={
+  searchlight:(f)=>`<path d="M15 31L5 6l8-3zM32 31l3-28 8 3z" fill="#fff" opacity=".38"/><path d="M4 37c4-7 9-9 14-6 4-7 11-8 15-1 4-2 8 1 11 7z" fill="${f}"/><path d="M4 41h40" stroke="${f}" stroke-width="2.4" stroke-linecap="round" opacity=".6"/><circle cx="24" cy="10" r="1.500" fill="#fff" opacity=".8"/>`,
   acacia:(f)=>`<circle cx="33" cy="17" r="6" fill="#fff" opacity=".55"/><path d="M7 22c1-6 8-9 16-9s15 3 17 8c.6 1.800-1 2.800-3 2.400-9-1.600-18-1.600-27 .4-2 .4-3.300-.4-3-1.800z" fill="${f}"/><path d="M24 39c.6-6 .2-10-1-14M24.600 32c2-3 4-5 6.500-7.500M23.600 30c-2-2.500-4-4-6-5.500" fill="none" stroke="${f}" stroke-width="2.600" stroke-linecap="round"/><path d="M8 39.500h32" stroke="${f}" stroke-width="2" stroke-linecap="round" opacity=".6"/>`,
   clapper:(f)=>`<path d="M9 21h30v17.500a2 2 0 0 1-2 2H11a2 2 0 0 1-2-2z" fill="${f}"/><g transform="rotate(-13 9 21)"><path d="M9 12.500h30V21H9z" fill="#fff"/><path d="M13 12.500h5.500L23 21h-5.500zM24 12.500h5.500L34 21h-5.500z" fill="${f}"/></g><path d="M21 26l8.500 5-8.500 5z" fill="#fff" opacity=".9"/><circle cx="37.500" cy="8" r="1.300" fill="#fff" opacity=".8"/>`,
   globe:(f)=>`<circle cx="24" cy="22" r="14" fill="${f}" opacity=".28"/><circle cx="24" cy="22" r="14" fill="none" stroke="${f}" stroke-width="2.4"/><path d="M24 8v28M10 22h28M12.600 14h22.800M12.600 30h22.800" stroke="${f}" stroke-width="1.6"/><ellipse cx="24" cy="22" rx="7" ry="14" fill="none" stroke="${f}" stroke-width="1.6"/><path d="M14 41h20" stroke="${f}" stroke-width="2.4" stroke-linecap="round"/><path d="M39.500 4.500l1.200 3 3 1.200-3 1.200-1.200 3-1.200-3-3-1.200 3-1.200z" fill="#fff"/>`,
@@ -4578,7 +4617,8 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
     h=`<p class="pkick">${esc(WEEKDAY.format(U(s.date)))}</p><h2 id="hPageH" tabindex="-1">${s.hopTo?'Add a park':esc(MDAY.format(U(s.date)))}</h2>`;
     // a park of the same resort as one planned already: a park hop
     const via=p=>on.find(q=>M&&M.hopLink&&M.hopLink(q,p.id));
-    h+=parkGroups(p=>{const dup=on.includes(p.id),vp=dup?null:via(p);if(s.hopTo&&!vp)return '';const shut=M&&M.parkShut?M.parkShut(p.id,s.date):PLANSETUP.parkClosed(p,s.date);return `<button type="button" class="row" data-pick="${esc(p.id)}"${p.map&&!dup?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${shut?esc(shut.label||'Closed'):vp&&p.map?`Park hop with ${esc(parkOf(vp).short)}`:esc(p.place)}${dup?' · already planned':p.map?'':' · coming later'}</small></span>${dup||shut||!p.map||!p.crowdModel?'':(c=>`<span class="pcr" role="img" aria-label="Expected crowd ${c.level} of 10, ${esc(c.word.toLowerCase())} (estimate)">${crDots(crN(c))}</span>`)(PARKCROWD.overall([p.crowdModel],s.date))}${IC.chev}</button>`});
+    h+=parkGroups(p=>{const dup=on.includes(p.id),vp=dup?null:via(p);if(s.hopTo&&!vp||!dup&&apart(p.id,s.date))return '';const shut=M&&M.parkShut?M.parkShut(p.id,s.date):PLANSETUP.parkClosed(p,s.date);return `<button type="button" class="row" data-pick="${esc(p.id)}"${p.map&&!dup?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${shut?esc(shut.label||'Closed'):vp&&p.map?`Park hop with ${esc(parkOf(vp).short)}`:esc(p.place)}${dup?' · already planned':p.map?'':' · coming later'}</small></span>${dup||shut||!p.map||!p.crowdModel?'':(c=>`<span class="pcr" role="img" aria-label="Expected crowd ${c.level} of 10, ${esc(c.word.toLowerCase())} (estimate)">${crDots(crN(c))}</span>`)(PARKCROWD.overall([p.crowdModel],s.date))}${IC.chev}</button>`});
+    {const q=on.length&&!s.hopTo&&PARKS.some(p=>apart(p.id,s.date))?parkOf(on[0]):null;if(q)h+=`<p class="snote">${esc(apartNote(q))}</p>`}
     // past visits: tap one to start from its picks (the plan is made fresh for this day), or delete it
     const past=s.hopTo?[]:allPast();
     if(s.like){const x=past.find(q=>q.date===s.like&&q.park===s.likePark)||{date:s.like,park:s.likePark||mapPark.id,sum:''},xp=parkOf(x.park),n=Object.entries(doneOf(x.park,x.date)).filter(([id,q])=>id!=='start'&&typeof q==='number').length;
@@ -4586,14 +4626,15 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
         `<button type="button" class="row" data-likego="plan" data-like2="${esc(x.date)}" data-park="${esc(x.park)}">${IC.day}<span class="rt"><b>Best order for this day</b><small>Same picks, planned for this day's waits and hours</small></span>${IC.chev}</button>`+
         (n?`<button type="button" class="row" data-likego="same" data-like2="${esc(x.date)}" data-park="${esc(x.park)}">${ILK.replace('width="18" height="18"','width="22" height="22"')}<span class="rt"><b>Same order as then</b><small>${n} stops locked in the order you did them. Unlock any in My day</small></span>${IC.chev}</button>`:'')+'</div>'}
     else if(past.length){const few=!s.pastAll&&past.length>PASTN+1,l=few?past.slice(0,PASTN):past;
-      h+=`<p class="pkick plike">Past visits</p><div class="group">`+l.map(x=>{const p=parkOf(x.park),dup=on.includes(x.park),why=dup?'already planned':x.plan?x.sum:'no saved picks';
+      h+=`<p class="pkick plike">Past visits</p><div class="group">`+l.map(x=>{const p=parkOf(x.park),dup=on.includes(x.park)||!!apart(x.park,s.date),why=on.includes(x.park)?'already planned':dup?'needs another day':x.plan?x.sum:'no saved picks';
         return `<div class="prow"><button type="button" class="row" data-like="${esc(x.date)}" data-park="${esc(x.park)}"${dup||!x.plan||!p.map?' disabled':''}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><span>${esc(wmdy(x.date))}</span>${why?`<small>${esc(why)}</small>`:''}</span></button><button type="button" class="pdel" data-pastdel="${esc(x.id)}" aria-label="Delete the past visit to ${esc(p.short)} on ${esc(dLong(x.date))}, ${x.date.slice(0,4)}">${IC.bin}</button></div>`}).join('')+
         (few?`<button type="button" class="row more" data-pastall="1"><span class="rt">Show all ${past.length}</span>${IC.down}</button>`:'')+'</div>'}}
   else if(s.kind==='share'){const p=s.plan,pk=parkOf(p.park),pv=M.sharedPreview(p),had=PARKVISITS.on(V,p.date).some(v=>v.park===p.park);
     h=`<div class="vhead">${icon(pk)}<p class="pkick">${IC.share} Shared day</p><h2 id="hPageH" tabindex="-1">${esc(pk.short)}</h2><p>${esc(dLong(p.date))}${p.date<t?' · already passed':''}</p></div>`;
     h+=`<div class="group">${[['rides',pv.summary],['arrive',pv.arrive],['lines',pv.lines]].map(([k,v])=>`<div class="row info">${SHI[k]}<span class="rt">${esc(v)}</span></div>`).join('')}</div>`;
     if(pv.replaces||pv.dropped)h+=`<p class="snote">${pv.replaces?`This replaces your current ${esc(pk.short)} plan${had?' for this day':''}. `:''}${pv.dropped?`${pv.dropped} ${pv.dropped===1?'ride is':'rides are'} left out for your group's access needs or height. `:''}Your finished stops stay.</p>`;
-    h+=`<button type="button" class="cta" data-take="1">${pv.replaces?'Replace my plan':had?'Use this plan':'Add to my days'}</button>`}
+    const far=apart(p.park,p.date);if(far)h+=`<p class="snote">${esc(apartNote(far,p.park))}</p>`;
+    h+=`<button type="button" class="cta" data-take="1"${far?' disabled':''}>${pv.replaces?'Replace my plan':had?'Use this plan':'Add to my days'}</button>`}
   else if(s.kind==='edit'){const v=PARKVISITS.find(V,s.id);if(!v){closePage();return}const p=parkOf(v.park);
     if(!s.mon)s.mon=ymOf(v.date);const min=v.date<t?v.date:t;
     h=`<div class="vhead vrow">${icon(p)}<div><h2 id="hPageH" tabindex="-1">${esc(p.short)}</h2><p>${esc(dLong(v.date))}</p></div></div>`;
@@ -4604,7 +4645,7 @@ function drawPage(){const s=PG;if(!s)return;let h='';const t=today();
   else if(s.kind==='preview')h=`<h2 id="hPageH" tabindex="-1">Preview a park</h2>`+parkGroups(p=>`<button type="button" class="row" data-peek="${esc(p.id)}"${p.map?'':' disabled'}>${icon(p)}<span class="rt"><b>${esc(p.short)}</b><small>${esc(p.place)}${p.map?'':' · coming later'}</small></span>${IC.chev}</button>`);
   pageB.innerHTML=h}
 // a visit keeps its park: another park the same day is a Park hop, a different one is a new visit (Sergiy 2026-12-27)
-function moveVisit(v,d){if(v&&away(v.park)){hop(v.park,{do:'move',date:v.date,to:d});return}if(!v||d===v.date)return;if(v.park===mapPark.id&&M)M.moveDay(v.date,d);
+function moveVisit(v,d){if(v&&d!==v.date&&isApart(v.park,d))return;if(v&&away(v.park)){hop(v.park,{do:'move',date:v.date,to:d});return}if(!v||d===v.date)return;if(v.park===mapPark.id&&M)M.moveDay(v.date,d);
   if(M&&M.hopSave)M.hopSave(s=>PARKHOP.moveDay(s,v.date,d));V=PARKVISITS.update(V,v.id,{date:d});saveV();focusDay(d);PG.id=d+'/'+v.park;PG.mon=ymOf(d);draw();drawPage();buzz();say(`Moved to ${dLabel(d)}.`)}
 // My day for any visit: the plan sheet opens over home for that date
 const setupEl=$('setup');
@@ -4624,8 +4665,9 @@ page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG|
   if(b.dataset.pastdel){dropPast(b.dataset.pastdel);return}
   if(b.dataset.pastall){PG.pastAll=true;drawPage();return}
   if(b.dataset.like&&PG.kind==='add'&&PG.date){PG.like=b.dataset.like;PG.likePark=b.dataset.park;drawPage();page.scrollTop=0;return}
-  if(b.dataset.likego&&PG.kind==='add'&&PG.date){const d=PG.date,park=b.dataset.park,from=b.dataset.like2,same=b.dataset.likego==='same';if(away(park)){hop(park,{do:'like',date:d,from,same});return}addV(d,park);if(M&&M.copyPlan)M.copyPlan(from,d,{order:same});focusDay(d);popId=d+'/'+park;buzz();tlBuild();draw();closePage();
+  if(b.dataset.likego&&PG.kind==='add'&&PG.date){const d=PG.date,park=b.dataset.park,from=b.dataset.like2,same=b.dataset.likego==='same';if(isApart(park,d))return;if(away(park)){hop(park,{do:'like',date:d,from,same});return}addV(d,park);if(M&&M.copyPlan)M.copyPlan(from,d,{order:same});focusDay(d);popId=d+'/'+park;buzz();tlBuild();draw();closePage();
     say(same?`${parkOf(park).short} on ${dLabel(d)}, in the same order as ${mdy(from)}. Those stops are locked; unlock any in My day.`:`${parkOf(park).short} on ${dLabel(d)}, with the picks from ${mdy(from)}. The order is planned for this day's waits.`);return}
+  if(b.dataset.pick&&isApart(b.dataset.pick,PG.date))return;
   if(b.dataset.pick&&away(b.dataset.pick)){hop(b.dataset.pick,{do:'new',date:PG.date});return}
   if(b.dataset.pick){const d=PG.date,park=b.dataset.pick;addV(d,park);focusDay(d);popId=d+'/'+park;buzz();
     const msg=`${parkOf(park).short} on ${dLabel(d)}. Tap it to open your plan.`,v=PARKVISITS.on(V,d).find(x=>x.park===park);
@@ -4633,7 +4675,7 @@ page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!PG|
     if(v&&parkOf(park).map&&M){afterPlan=msg;PENDV={id:v.id,date:d,park};try{localStorage.setItem(PENDK,JSON.stringify(PENDV))}catch(x){}openMyDay(v,true);setTimeout(()=>{tlBuild();draw();page.classList.add('quiet');closePage();setTimeout(()=>page.classList.remove('quiet'),400)},300)}else{draw();closePage();say(msg)}}
   else if(b.dataset.del){const v=PARKVISITS.find(V,b.dataset.del);if(!v)return;const undo=dropVisit(v);draw();closePage();
     say(`Removed ${parkOf(v.park).short} on ${dLabel(v.date)}.`,'Undo',()=>{undo();focusDay(v.date);draw()})}
-  else if(b.dataset.take&&PG.kind==='share'){const p=PG.plan;addV(p.date,p.park);focusDay(p.date);popId=p.date+'/'+p.park;draw();hidePage();buzz();
+  else if(b.dataset.take&&PG.kind==='share'){const p=PG.plan;if(isApart(p.park,p.date))return;addV(p.date,p.park);focusDay(p.date);popId=p.date+'/'+p.park;draw();hidePage();buzz();
     history.replaceState({v:'map'},'','#map');showMap();M.importShared(p)}
   else if(b.dataset.myday)openMyDay(PARKVISITS.find(V,PG.id));
   else if(b.dataset.mpk){const [y,m]=b.dataset.mpk.split('-').map(Number);openDrum(b,PG.mon,{y,m},monHi(),o=>{if(!PG)return;PG.mon=o;drawPage()})}

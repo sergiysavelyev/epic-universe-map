@@ -88,3 +88,12 @@ test('savedKeys: everything kept for one visit, and nothing of another park or d
   assert.deepEqual(k, ['parkSetup:a:2026-12-05', 'parkDone:a:2026-12-05', 'parkFit:a:2026-12-05', 'parkCar:a:2026-12-05', 'parkDayView:a:2026-12-05']);
   assert.ok(!k.some(x => V.savedKeys({ date: '2026-12-05', park: 'b' }).includes(x) || V.savedKeys({ date: '2026-12-06', park: 'a' }).includes(x)));
 });
+
+test('today with parks in several time zones', () => {
+  const s = V.normalize({ v: 1, visits: [{ date: '2027-01-05', park: 'west' }, { date: '2027-01-07', park: 'east' }] });
+  const at = (w, e) => p => p === 'west' ? w : e;
+  assert.equal(V.today(s, '2027-01-06', at('2027-01-05', '2027-01-06')), '2027-01-05', 'late evening in the west, past midnight in the east: the visit in the west is still today');
+  assert.equal(V.today(s, '2027-01-07', at('2027-01-06', '2027-01-07')), '2027-01-07');
+  assert.equal(V.today(V.add(s, '2027-01-06', 'east'), '2027-01-06', at('2027-01-05', '2027-01-06')), '2027-01-06', "the open park's own visit goes first");
+  assert.equal(V.today(s, '2027-01-02', at('2027-01-02', '2027-01-02')), '2027-01-02');
+});
