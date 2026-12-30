@@ -1,0 +1,131 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "9:30 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "crush",
+   "time": "10:00 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Crush 'n' Gusher",
+   "short": "Crush 'n' Gusher",
+   "desc": "A water coaster: strong jets push your raft up and over the hills. Three different slides. 48 in minimum.",
+   "cue": "The rusty old fruit factory on stilts."
+  },
+  {
+   "id": "missadventure",
+   "time": "10:30 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Miss Adventure Falls",
+   "short": "Miss Adventure",
+   "desc": "A family raft ride. A conveyor carries the raft up, so there are no stairs.",
+   "cue": "The long covered conveyor, and rafts by the water."
+  },
+  {
+   "id": "humunga",
+   "time": "11:05 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Humunga Kowabunga",
+   "short": "Humunga",
+   "desc": "A steep body slide in the dark, five storeys down. 48 in minimum.",
+   "cue": "The three closed tubes near the top of the hill."
+  },
+  {
+   "id": "storm",
+   "time": "11:30 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Storm Slides",
+   "short": "Storm Slides",
+   "desc": "Three winding body slides past rocks and small waterfalls.",
+   "cue": "The stairs on the north side of the hill."
+  },
+  {
+   "id": "keelhaul",
+   "time": "11:50 AM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Keelhaul Falls",
+   "short": "Keelhaul Falls",
+   "desc": "A gentle tube slide with one wide turn.",
+   "cue": "The south path up the hill, halfway to the top."
+  },
+  {
+   "id": "lunch",
+   "time": "12:15 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch break",
+   "short": "Lunch",
+   "desc": "Any food spot works. Leaning Palms is the largest one.",
+   "cue": "The yellow house with the crooked roof."
+  },
+  {
+   "id": "gangplank",
+   "time": "1:05 PM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Gangplank Falls",
+   "short": "Gangplank Falls",
+   "desc": "A short raft ride for the whole family, up to four in a raft.",
+   "cue": "The big round rafts by the south path."
+  },
+  {
+   "id": "mayday",
+   "time": "1:30 PM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Mayday Falls",
+   "short": "Mayday Falls",
+   "desc": "The park's longest tube slide, a little faster and bumpier.",
+   "cue": "The south path up the hill, near the top."
+  },
+  {
+   "id": "creek",
+   "time": "2:00 PM",
+   "type": "no",
+   "badge": "River",
+   "title": "Castaway Creek",
+   "short": "Castaway Creek",
+   "desc": "A slow river with tubes all round the park, through a cave and past small waterfalls.",
+   "cue": "The river steps with the rack of blue tubes."
+  },
+  {
+   "id": "surf",
+   "time": "2:35 PM",
+   "type": "no",
+   "badge": "Pool",
+   "title": "Typhoon Lagoon Surf Pool",
+   "short": "Surf Pool",
+   "desc": "One of the largest wave pools. Listen for the horn: a big wave follows.",
+   "cue": "The wide sandy beach."
+  },
+  {
+   "id": "bayslides",
+   "time": "3:25 PM",
+   "type": "no",
+   "badge": "Slide",
+   "title": "Bay Slides",
+   "short": "Bay Slides",
+   "desc": "Two tiny slides in calm, shallow water, for small kids.",
+   "cue": "The quiet south corner of the wave pool."
+  },
+  {
+   "id": "ketch",
+   "time": "3:45 PM",
+   "type": "no",
+   "badge": "Play area",
+   "title": "Ketchakiddee Creek",
+   "short": "Ketchakiddee",
+   "desc": "Small slides, sprays and shallow pools for kids up to 48 in.",
+   "cue": "The play area at the foot of the hill."
+  }
+ ]
+}

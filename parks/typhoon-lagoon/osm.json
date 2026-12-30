@@ -1,0 +1,426 @@
+{
+ "_about": "What belongs to this park in OpenStreetMap, for tools/osm-extract/extract.py. OSM download of 2026-12-30 (api.openstreetmap.org), © OpenStreetMap contributors, ODbL. The park is mapped as one outline; the four areas are cut out of it along the river and the mapped walks (within), so their edges are estimates. Water slides are not in map.txt but in slides.json, with a decimetre grid. Heights of the hill come from the US Geological Survey's laser scan (terrain.json, tools/usgs-lidar).",
+ "geo": {
+  "lat": 28.3685,
+  "lon": -81.533,
+  "x0": 0,
+  "y0": 0
+ },
+ "boundary": "way/515161033",
+ "clipToBoundary": false,
+ "reach": 12,
+ "nature": 60,
+ "lands": [
+  {
+   "osm": "way/515161033",
+   "name": "Mount Mayday",
+   "within": [
+    [
+     120,
+     40
+    ],
+    [
+     372,
+     40
+    ],
+    [
+     372,
+     200
+    ],
+    [
+     345,
+     215
+    ],
+    [
+     320,
+     224
+    ],
+    [
+     300,
+     229
+    ],
+    [
+     268,
+     228
+    ],
+    [
+     255,
+     240
+    ],
+    [
+     250,
+     262
+    ],
+    [
+     237,
+     297
+    ],
+    [
+     247,
+     315
+    ],
+    [
+     258,
+     325
+    ],
+    [
+     265,
+     350
+    ],
+    [
+     270,
+     385
+    ],
+    [
+     290,
+     402
+    ],
+    [
+     290,
+     470
+    ],
+    [
+     120,
+     470
+    ]
+   ]
+  },
+  {
+   "osm": "way/515161033",
+   "name": "Surf Pool Beach",
+   "within": [
+    [
+     237,
+     297
+    ],
+    [
+     250,
+     262
+    ],
+    [
+     255,
+     240
+    ],
+    [
+     268,
+     228
+    ],
+    [
+     300,
+     229
+    ],
+    [
+     320,
+     224
+    ],
+    [
+     345,
+     215
+    ],
+    [
+     370,
+     204
+    ],
+    [
+     385,
+     204
+    ],
+    [
+     400,
+     210
+    ],
+    [
+     413,
+     222
+    ],
+    [
+     421,
+     234
+    ],
+    [
+     427,
+     255
+    ],
+    [
+     424,
+     280
+    ],
+    [
+     421,
+     300
+    ],
+    [
+     424,
+     320
+    ],
+    [
+     421,
+     338
+    ],
+    [
+     415,
+     350
+    ],
+    [
+     400,
+     368
+    ],
+    [
+     370,
+     375
+    ],
+    [
+     340,
+     390
+    ],
+    [
+     310,
+     405
+    ],
+    [
+     290,
+     402
+    ],
+    [
+     270,
+     385
+    ],
+    [
+     265,
+     350
+    ],
+    [
+     258,
+     325
+    ],
+    [
+     247,
+     315
+    ]
+   ]
+  },
+  {
+   "osm": "way/515161033",
+   "name": "Hideaway Bay",
+   "within": [
+    [
+     372,
+     40
+    ],
+    [
+     760,
+     40
+    ],
+    [
+     760,
+     245
+    ],
+    [
+     480,
+     245
+    ],
+    [
+     462,
+     247
+    ],
+    [
+     448,
+     240
+    ],
+    [
+     434,
+     243
+    ],
+    [
+     421,
+     234
+    ],
+    [
+     413,
+     222
+    ],
+    [
+     400,
+     210
+    ],
+    [
+     385,
+     204
+    ],
+    [
+     372,
+     204
+    ]
+   ]
+  },
+  {
+   "osm": "way/515161033",
+   "name": "Entrance Village"
+  }
+ ],
+ "rename": {
+  "Typhoon Tillie's": "Typhoon Tilly's",
+  "Typhoon Tillie's Lockers": "Typhoon Tilly's Lockers",
+  "Happy Landings Ice Cream": "Happy Landings",
+  "Ketchadiee Creek": "Ketchakiddee Creek",
+  "Crush n' Gusher": "Crush 'n' Gusher",
+  "Crush 'n' Gusher Hot Dog Cart": "Tropical Amity Outpost",
+  "High N' Dry Lockers": "High 'N Dry Lockers",
+  "Disney's Typhoon Lagoon Parking Lot": "Main parking",
+  "Typhoon Lagoon Maintenance": "",
+  "Cast Cove": "",
+  "Staff Breakroom": "",
+  "Operation Base": "",
+  "Video Room": "",
+  "Admin Building": "",
+  "Changing Rooms": "Changing Rooms"
+ },
+ "boxes": [
+  [
+   500,
+   255,
+   640,
+   470
+  ]
+ ],
+ "parking": {
+  "lots": {
+   "Main parking": {
+    "name": "Main parking"
+   }
+  },
+  "walk": []
+ },
+ "drop": [
+  "n1287208742"
+ ],
+ "noLabel": [],
+ "islands": [
+  "293499900",
+  "293462366",
+  "293577064",
+  "293574709",
+  "293462354",
+  "293501730",
+  "293501709",
+  "293501724",
+  "293473096",
+  "293577062"
+ ],
+ "openings": [],
+ "scenery": [
+  [
+   440,
+   -40,
+   780,
+   120
+  ]
+ ],
+ "sceneryKeep": 60,
+ "sceneryGreen": 400,
+ "kinds": {},
+ "streams": {},
+ "terrain": {
+  "source": "FL_Peninsular_FDEM_Orange_2018",
+  "box": [
+   150,
+   80,
+   620,
+   450
+  ],
+  "base": 29.0,
+  "tol": 0.45,
+  "within": [
+   [
+    150,
+    150
+   ],
+   [
+    262,
+    150
+   ],
+   [
+    262,
+    203
+   ],
+   [
+    256,
+    203
+   ],
+   [
+    246,
+    216
+   ],
+   [
+    258,
+    222
+   ],
+   [
+    250,
+    240
+   ],
+   [
+    246,
+    262
+   ],
+   [
+    238,
+    284
+   ],
+   [
+    232,
+    296
+   ],
+   [
+    232,
+    304
+   ],
+   [
+    246,
+    312
+   ],
+   [
+    246,
+    322
+   ],
+   [
+    262,
+    350
+   ],
+   [
+    222,
+    352
+   ],
+   [
+    214,
+    385
+   ],
+   [
+    232,
+    406
+   ],
+   [
+    262,
+    412
+   ],
+   [
+    290,
+    420
+   ],
+   [
+    290,
+    440
+   ],
+   [
+    150,
+    440
+   ]
+  ],
+  "tunnels": []
+ },
+ "woods": {
+  "step": 5,
+  "near": 45,
+  "wideStep": 9
+ }
+}

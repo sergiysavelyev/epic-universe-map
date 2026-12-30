@@ -2,13 +2,13 @@
  "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt), the hill from the US Geological Survey's laser scan (terrain.json). Eaves and roof shapes are estimates that fit the scan's roof heights. Colours by eye from photos of the real park, simplified and generic: no logos, signs, statues or characters.",
  "heightsNote": "Metres above the ground at the building. Published: the tallest slide starts 120 ft (36.6 m) up (Disney); the laser scan agrees.",
  "heights": {
-  "@543,262": 4.6,
-  "@573,215": 4.2,
+  "Lottawatta Lodge": 4.6,
+  "Beach Haus": 4.2,
   "@535,204": 3.6,
   "@534,185": 3.4,
-  "@521,188": 3.2,
+  "Snowless Joe's": 3.2,
   "@385,162": 3.4,
-  "@413,368": 3.6,
+  "Warming Hut": 3.6,
   "@343,362": 3.4,
   "@576,393": 4.2,
   "@445,64": 4,
@@ -20,10 +20,10 @@
   "@220,183": 2.4,
   "@323,249": 4.4,
   "@433,190": 2.6,
-  "@508,211": 2.8,
-  "@510,198": 2.6,
-  "@421,180": 2.6,
-  "@577,260": 2.6,
+  "Sunglasses Hut": 2.8,
+  "Cooling Hut": 2.6,
+  "Sled Dog Expeditions": 2.6,
+  "First Aid": 2.6,
   "@325,110": 2.6,
   "@586,74": 2.5,
   "@601,62": 2.5,
@@ -31,7 +31,7 @@
   "@583,87": 2.5,
   "@618,52": 2.5,
   "@482,161": 2.6,
-  "@427,194": 2.6,
+  "Avalunch": 2.6,
   "@346,115": 2.6,
   "@344,157": 2.6,
   "@589,246": 2.6,
@@ -50,9 +50,9 @@
   "@427,148": 2.6,
   "@493,293": 2.6,
   "@487,269": 2.6,
-  "@446,191": 2.6,
-  "@395,188": 2.6,
-  "@529,273": 2.6,
+  "Arctic Expeditions": 2.6,
+  "I.C. Expeditions": 2.6,
+  "Mini Donuts": 2.6,
   "@572,161": 3.4,
   "@589,162": 2.6,
   "@557,150": 2.6,
@@ -675,7 +675,7 @@
   }
  },
  "special": {
-  "@543,262": {
+  "Lottawatta Lodge": {
    "roofStyle": "hipped",
    "roofMax": 2600,
    "roofPitch": 0.85,
@@ -684,7 +684,7 @@
    "wall": "#5b4334",
    "trim": "#8a7a62"
   },
-  "@573,215": {
+  "Beach Haus": {
    "roofStyle": "hipped",
    "roofMax": 2600,
    "roofPitch": 0.75,
@@ -706,7 +706,7 @@
    "wall": "#6f4c38",
    "trim": "#c9849a"
   },
-  "@521,188": {
+  "Snowless Joe's": {
    "roofStyle": "hipped",
    "roof": "#777f86",
    "wall": "#5f8a74",
@@ -717,7 +717,7 @@
    "roof": "#777f86",
    "roofRise": 4.6
   },
-  "@413,368": {
+  "Warming Hut": {
    "roofStyle": "hipped",
    "roof": "#777f86",
    "wall": "#7c5338",
@@ -849,7 +849,7 @@
    "noTrim": true,
    "noDoors": true
   },
-  "@508,211": {
+  "Sunglasses Hut": {
    "tiki": {
     "h": 2.8,
     "bay": 3,
@@ -885,7 +885,7 @@
    "noTrim": true,
    "noDoors": true
   },
-  "@510,198": {
+  "Cooling Hut": {
    "tiki": {
     "h": 2.6,
     "bay": 3,
@@ -921,7 +921,7 @@
    "noTrim": true,
    "noDoors": true
   },
-  "@421,180": {
+  "Sled Dog Expeditions": {
    "tiki": {
     "h": 2.6,
     "bay": 3,
@@ -957,7 +957,7 @@
    "noTrim": true,
    "noDoors": true
   },
-  "@577,260": {
+  "First Aid": {
    "tiki": {
     "h": 2.6,
     "bay": 3,
@@ -1233,7 +1233,7 @@
    "noTrim": true,
    "noDoors": true
   },
-  "@427,194": {
+  "Avalunch": {
    "tiki": {
     "h": 2.6,
     "bay": 3,
@@ -1874,7 +1874,7 @@
    "noTrim": true,
    "noDoors": true
   },
-  "@446,191": {
+  "Arctic Expeditions": {
    "tiki": {
     "h": 2.6,
     "bay": 3,
@@ -1908,7 +1908,7 @@
    "noTrim": true,
    "noDoors": true
   },
-  "@395,188": {
+  "I.C. Expeditions": {
    "tiki": {
     "h": 2.6,
     "bay": 3,
@@ -1944,7 +1944,7 @@
    "noTrim": true,
    "noDoors": true
   },
-  "@529,273": {
+  "Mini Donuts": {
    "tiki": {
     "h": 2.6,
     "bay": 3,

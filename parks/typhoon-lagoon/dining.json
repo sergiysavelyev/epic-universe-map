@@ -1,0 +1,121 @@
+{
+ "_about": "Places to eat, located by their OpenStreetMap names. Food and mobile order from Disney's dining pages and resortsgal.com (checked 2026-12-30); null = mobile order not confirmed. Some stands open only in the busy season. Meal lengths and lines are estimates.",
+ "services": [
+  {
+   "id": "quick",
+   "label": "Quick service",
+   "hint": "Order at a counter or ahead in the app"
+  },
+  {
+   "id": "snack",
+   "label": "Snacks",
+   "hint": "Carts and kiosks, little or no seating"
+  },
+  {
+   "id": "bar",
+   "label": "Bars",
+   "hint": "Drinks and light bites"
+  }
+ ],
+ "reservations": {
+  "how": "Book up to 60 days ahead on the Walt Disney World site or in the My Disney Experience app.",
+  "url": "https://disneyworld.disney.go.com/dining/"
+ },
+ "mobileOrder": {
+  "how": "Order in the My Disney Experience app, then tap I'm Here, Prepare My Order when you get there.",
+  "url": "https://disneyworld.disney.go.com/guest-services/mobile-order/"
+ },
+ "places": [
+  {
+   "id": "leaning",
+   "name": "Leaning Palms",
+   "osm": "Leaning Palms",
+   "land": "village",
+   "food": "Burgers, rice bowls, flatbreads and sandwiches",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "tillys",
+   "name": "Typhoon Tilly's",
+   "osm": "Typhoon Tilly's",
+   "land": "mayday",
+   "food": "Fried fish, shrimp, chicken strips and salads",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": true,
+   "mealMin": 35,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "landings",
+   "name": "Happy Landings",
+   "osm": "Happy Landings",
+   "land": "village",
+   "food": "Ice cream and sundaes",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": null,
+   "mealMin": 15,
+   "typicalWait": 10,
+   "mobileWait": 5
+  },
+  {
+   "id": "surfdoggies",
+   "name": "Surf Doggies",
+   "osm": "Surf Doggies",
+   "land": "beach",
+   "food": "Hot dogs and pretzels",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": null,
+   "mealMin": 25,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "amity",
+   "name": "Tropical Amity Outpost",
+   "osm": "Tropical Amity Outpost",
+   "land": "bay",
+   "food": "Hot dogs and wraps",
+   "service": "quick",
+   "reservations": false,
+   "mobileOrder": null,
+   "mealMin": 25,
+   "typicalWait": 15,
+   "mobileWait": 5
+  },
+  {
+   "id": "lowtide",
+   "name": "Lowtide Lou's",
+   "osm": "Lowtide Lou's",
+   "land": "beach",
+   "food": "Wraps and snacks",
+   "service": "snack",
+   "reservations": false,
+   "mobileOrder": null,
+   "mealMin": 15,
+   "typicalWait": 10,
+   "mobileWait": 5
+  },
+  {
+   "id": "slurpin",
+   "name": "Let's Go Slurpin'",
+   "osm": "Let's Go Slurpin'",
+   "land": "beach",
+   "food": "Drinks by the beach",
+   "service": "bar",
+   "reservations": false,
+   "mobileOrder": null,
+   "mealMin": 15,
+   "typicalWait": 10,
+   "mobileWait": 5
+  }
+ ]
+}

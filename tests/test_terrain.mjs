@@ -26,10 +26,11 @@ test('a flat square laid over the ridge is cut along it and keeps its size', () 
 test('a line gets points where the ground rises', () => {
   const h = T.make(RIDGE), p = [[-10, 10], [30, 10]]; assert.ok(h.dense(p, 2).length >= 20);
 });
-for (const f of ['blizzard-beach']) if (existsSync(new URL('../parks/' + f + '/terrain.json', import.meta.url))) test(f + ': the hill is whole, and its slides stay above it', () => {
+for (const f of ['blizzard-beach', 'typhoon-lagoon']) if (existsSync(new URL('../parks/' + f + '/terrain.json', import.meta.url))) test(f + ': the hill is whole, and its slides stay above it', () => {
   const R = n => JSON.parse(readFileSync(new URL('../parks/' + f + '/' + n, import.meta.url), 'utf8')), h = T.make(R('terrain.json')); assert.ok(h.top > 5);
   for (const s of R('slides.json').slides) for (const t of s.tracks) { let d = 0;
     for (let i = 1; i < t.line.length; i++) { const a = t.line[i - 1], b = t.line[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
       for (let k = 0; k < L; k += 1) { const x = a[0] + (b[0] - a[0]) * k / L, y = a[1] + (b[1] - a[1]) * k / L, e = d + k; let j = 0; while (j < t.z.length - 2 && t.z[j + 1][0] < e) j++; const u = t.z[j], v = t.z[j + 1], z = u[1] + (v[1] - u[1]) * (e - u[0]) / (v[0] - u[0]);
+        if ((t.tunnels || []).some(q => e > q[0] - 1 && e < q[1] + 1)) continue;   // there the slide runs inside the hill
         assert.ok(h.at(x, y) < z + .25, s.ride + ' ' + Math.round(e) + ' m: slide ' + z.toFixed(1) + ', ground ' + h.at(x, y).toFixed(1)); } d += L; } }
 });

@@ -91,5 +91,6 @@ test('the route picture stays inside its box', () => {
 test('what the ticket needs: a water park says it in its own words, once, beside the hopper rule of the others', () => {
   const G = data.groups.Disney.ticket, W = H.linkOf(data, AK, 'blizzard-beach').ticket;
   assert.match(W, /Water Park and Sports/); assert.deepEqual(H.tickets(data, 'Disney', [EP, HS]), [G]); assert.deepEqual(H.tickets(data, 'Disney', [AK, 'blizzard-beach']), [W]);
+  for (const p of [AK, EP, HS, MK]) { const o = H.options(data, p, 'typhoon-lagoon', '2027-02-10', {}); assert.deepEqual(o.map(x => x.id), ['rideshare', 'drive', 'bus']); assert.ok(o[2].mins > o[0].mins, 'no direct bus: two changes'); }
   assert.deepEqual(H.tickets(data, 'Disney', [EP, AK, 'blizzard-beach']), [G, W]); assert.deepEqual(H.tickets(data, 'Disney', [AK, 'blizzard-beach', HS]), [W]); assert.deepEqual(H.tickets(data, 'Disney', [AK]), []);
 });

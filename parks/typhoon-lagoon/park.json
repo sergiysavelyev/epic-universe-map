@@ -1,0 +1,828 @@
+{
+ "_about": "Park pack for Disney's Typhoon Lagoon, a water park. Facts checked 2026-12-30 against the sources named in each block; re-check before relying on them. Names are used only to say which place is meant: no logos, artwork, photos or characters.",
+ "id": "typhoon-lagoon",
+ "name": "Disney's Typhoon Lagoon",
+ "shortName": "Typhoon Lagoon",
+ "place": "Lake Buena Vista, Florida",
+ "group": "Disney",
+ "icon": {
+  "glyph": "stranded",
+  "bg": "#1f8a9c",
+  "fg": "#fff6e0",
+  "_note": "Generic small boat stuck on a rock above a wave, drawn by the app (no park logos or artwork). Colours are our own."
+ },
+ "timeZone": "America/New_York",
+ "geo": {
+  "lat": 28.3685,
+  "lon": -81.533,
+  "x0": 0,
+  "y0": 0,
+  "_note": "Origin of the map grid (local metres, x east, y south): x = (lon - lon0) * kx - x0."
+ },
+ "gate": {
+  "xy": [
+   501,
+   384
+  ],
+  "_note": "Map point used for \"you are N km from the park entrance\": the mapped ticket gate."
+ },
+ "bounds": {
+  "x": [
+   130,
+   745
+  ],
+  "y": [
+   -10,
+   640
+  ],
+  "_note": "The mapped area (guest side) in map metres, the bus stops and the guest parking included: inside it the location dot is followed."
+ },
+ "boundary": {
+  "osm": "way/515161033",
+  "_note": "The park grounds (tourism=theme_park) from OpenStreetMap, in map metres.",
+  "p": [
+   [
+    509.9,
+    404.1
+   ],
+   [
+    513.6,
+    397.9
+   ],
+   [
+    513.1,
+    394.2
+   ],
+   [
+    499.8,
+    393.5
+   ],
+   [
+    500.2,
+    391.1
+   ],
+   [
+    502.9,
+    390.7
+   ],
+   [
+    503.5,
+    389.5
+   ],
+   [
+    503.4,
+    387.7
+   ],
+   [
+    502.5,
+    386.7
+   ],
+   [
+    500.9,
+    386.4
+   ],
+   [
+    503.8,
+    368.3
+   ],
+   [
+    516.3,
+    369.5
+   ],
+   [
+    526.0,
+    331.1
+   ],
+   [
+    502.9,
+    324.3
+   ],
+   [
+    509.6,
+    305.5
+   ],
+   [
+    496.8,
+    304.0
+   ],
+   [
+    492.9,
+    293.5
+   ],
+   [
+    513.6,
+    286.3
+   ],
+   [
+    529.1,
+    281.9
+   ],
+   [
+    551.5,
+    262.1
+   ],
+   [
+    533.0,
+    243.4
+   ],
+   [
+    573.4,
+    203.8
+   ],
+   [
+    589.2,
+    192.0
+   ],
+   [
+    574.3,
+    178.8
+   ],
+   [
+    571.9,
+    164.3
+   ],
+   [
+    572.5,
+    151.9
+   ],
+   [
+    565.5,
+    141.9
+   ],
+   [
+    558.3,
+    134.9
+   ],
+   [
+    542.8,
+    127.4
+   ],
+   [
+    529.6,
+    125.9
+   ],
+   [
+    466.0,
+    129.7
+   ],
+   [
+    467.5,
+    109.2
+   ],
+   [
+    458.5,
+    94.5
+   ],
+   [
+    373.6,
+    90.9
+   ],
+   [
+    371.1,
+    102.8
+   ],
+   [
+    339.6,
+    119.7
+   ],
+   [
+    319.1,
+    109.0
+   ],
+   [
+    310.2,
+    107.2
+   ],
+   [
+    265.3,
+    87.0
+   ],
+   [
+    258.3,
+    75.5
+   ],
+   [
+    244.8,
+    81.4
+   ],
+   [
+    238.2,
+    74.6
+   ],
+   [
+    227.2,
+    52.2
+   ],
+   [
+    206.5,
+    61.7
+   ],
+   [
+    179.8,
+    80.0
+   ],
+   [
+    180.6,
+    115.4
+   ],
+   [
+    169.3,
+    115.9
+   ],
+   [
+    169.6,
+    167.4
+   ],
+   [
+    180.6,
+    176.8
+   ],
+   [
+    188.7,
+    176.8
+   ],
+   [
+    171.4,
+    210.6
+   ],
+   [
+    159.1,
+    246.6
+   ],
+   [
+    155.7,
+    288.2
+   ],
+   [
+    164.3,
+    340.5
+   ],
+   [
+    176.4,
+    370.7
+   ],
+   [
+    198.6,
+    419.4
+   ],
+   [
+    210.4,
+    435.2
+   ],
+   [
+    225.9,
+    446.2
+   ],
+   [
+    243.4,
+    452.9
+   ],
+   [
+    268.1,
+    455.0
+   ],
+   [
+    302.1,
+    447.7
+   ],
+   [
+    300.8,
+    477.9
+   ],
+   [
+    313.9,
+    493.5
+   ],
+   [
+    346.2,
+    502.9
+   ],
+   [
+    380.2,
+    498.5
+   ],
+   [
+    401.2,
+    494.3
+   ],
+   [
+    428.2,
+    493.0
+   ],
+   [
+    463.8,
+    503.4
+   ],
+   [
+    491.3,
+    500.8
+   ],
+   [
+    510.4,
+    491.7
+   ],
+   [
+    519.6,
+    491.5
+   ],
+   [
+    525.1,
+    496.7
+   ],
+   [
+    525.6,
+    505.0
+   ],
+   [
+    556.3,
+    514.1
+   ],
+   [
+    580.9,
+    510.2
+   ],
+   [
+    609.2,
+    507.8
+   ],
+   [
+    628.1,
+    510.2
+   ],
+   [
+    624.5,
+    474.0
+   ],
+   [
+    602.5,
+    475.8
+   ],
+   [
+    578.1,
+    473.4
+   ],
+   [
+    553.0,
+    465.9
+   ],
+   [
+    502.4,
+    423.0
+   ],
+   [
+    509.9,
+    404.1
+   ]
+  ]
+ },
+ "live": {
+  "provider": "themeparks.wiki",
+  "name": "ThemeParks.wiki",
+  "entityId": "b070cbc5-feaa-4b87-a8c1-f94cca037a18"
+ },
+ "hours": {
+  "open": "10:00 AM",
+  "close": "5:00 PM",
+  "note": "Usual hours in the cooler months, used while no hours are posted. Summer days are longer. Check the park's app that morning.",
+  "closed": [
+   {
+    "from": "2026-09-09",
+    "to": "2027-01-26",
+    "label": "Closed until January 27",
+    "note": "Closed for refurbishment. Typhoon Lagoon reopens on January 27, 2027."
+   }
+  ],
+  "_source": "Refurbishment from September 9, 2026 and reopening on January 27, 2027: blogmickey.com, wdwmagic.com, deeparrival.com, and ThemeParks.wiki's schedule (first open day January 27, 10 AM to 5 PM), read 2026-12-30.",
+  "checked": "2026-12-30"
+ },
+ "closedWalks": [],
+ "parkingWalks": true,
+ "strollerParking": {
+  "_about": "Stroller parking is outside the attractions; the park moves the areas around. The app draws it beside each ride's entrance; the exact spot is estimated.",
+  "kinds": [
+   "ride"
+  ]
+ },
+ "rideWalk": {
+  "_about": "Walking inside a ride for the day's walked total: the line, the walk to the ride vehicle and the exit, never the ride itself. Queue paths are not surveyed, so it is an estimate: k x the square root of the ride building's floor area (OSM outline), between min and max metres; outdoor = a ride with no building of its own.",
+  "k": 2.5,
+  "min": 60,
+  "max": 500,
+  "outdoor": 140
+ },
+ "mobileOrder": {
+  "app": "My Disney Experience app",
+  "prepare": "I'm Here, Prepare My Order",
+  "leadMin": 30,
+  "_note": "Order in the app, pick an arrival window, then tap I'm Here, Prepare My Order at the restaurant (disneyworld.disney.go.com mobile order pages). leadMin is our estimate."
+ },
+ "lunchWindow": [
+  "11:00 AM",
+  "2:00 PM"
+ ],
+ "mealSlots": [
+  {
+   "id": "lunch",
+   "label": "Lunch",
+   "window": [
+    "11:00 AM",
+    "2:00 PM"
+   ],
+   "hint": "11 AM to 2 PM, placed where it fits best"
+  },
+  {
+   "id": "early",
+   "label": "Early lunch",
+   "window": [
+    "10:30 AM",
+    "11:30 AM"
+   ],
+   "hint": "10:30 to 11:30 AM, ahead of the lunch rush"
+  },
+  {
+   "id": "late",
+   "label": "Late lunch",
+   "window": [
+    "1:30 PM",
+    "3:00 PM"
+   ],
+   "hint": "1:30 to 3 PM, after the lunch rush"
+  }
+ ],
+ "typicalDownMin": 45,
+ "weather": {
+  "provider": "nws",
+  "name": "US National Weather Service",
+  "short": "NWS forecast",
+  "note": "Hourly forecast for the park area. The slides and pools close while lightning is near, so thunderstorm chances shape the plan; this is an estimate, not the park's own call.",
+  "stormSeason": {
+   "from": "06-01",
+   "to": "09-30",
+   "hours": [
+    "2:00 PM",
+    "6:00 PM"
+   ],
+   "risk": 0.35,
+   "note": "Summer afternoons often bring storms, and every slide and pool stops while lightning is near. The plan keeps slides out of 2 to 6 PM where it can (estimate). Lines are often shorter right after a storm.",
+   "source": "orlandoinformer.com and undercovertourist.com guides, read 2026-12-29; hours and risk are our estimate"
+  },
+  "coldClose": {
+   "likely": 65,
+   "maybe": 70,
+   "months": [
+    "11",
+    "12",
+    "01",
+    "02",
+    "03"
+   ],
+   "likelyNote": "Likely closed: Disney usually shuts its water parks on days this cool (high near {hi}). Check the park's app before you go (estimate).",
+   "maybeNote": "May stay closed: Disney sometimes shuts its water parks on cool days (high near {hi}). Check the park's app before you go (estimate).",
+   "note": "On cool days the park may stay closed. Check its app that morning.",
+   "source": "deeparrival.com's count of Disney water park days over three winters, read 2026-12-29: closed on all 17 days with highs under 60°F, on 16 of 27 days with highs of 65 to 69 and on 7 of 43 with highs of 70 to 74. Not a rule published by Disney."
+  }
+ },
+ "holidays": "us",
+ "crowdCurve": [
+  [
+   570,
+   0.25
+  ],
+  [
+   600,
+   0.4
+  ],
+  [
+   630,
+   0.65
+  ],
+  [
+   660,
+   0.85
+  ],
+  [
+   720,
+   1.05
+  ],
+  [
+   780,
+   1.12
+  ],
+  [
+   870,
+   1.1
+  ],
+  [
+   930,
+   1.0
+  ],
+  [
+   990,
+   0.85
+  ],
+  [
+   1050,
+   0.7
+  ],
+  [
+   1110,
+   0.6
+  ],
+  [
+   1170,
+   0.5
+  ]
+ ],
+ "lands": [
+  {
+   "id": "village",
+   "name": "Entrance Village",
+   "hub": true
+  },
+  {
+   "id": "mayday",
+   "name": "Mount Mayday"
+  },
+  {
+   "id": "bay",
+   "name": "Hideaway Bay"
+  },
+  {
+   "id": "beach",
+   "name": "Surf Pool Beach"
+  }
+ ],
+ "riderHeights": [
+  {
+   "in": null,
+   "label": "Everyone 48 in+"
+  },
+  {
+   "in": 0,
+   "label": "Under 48 in"
+  }
+ ],
+ "needs": [
+  {
+   "id": "chair",
+   "label": "Stay in wheelchair",
+   "avoid": [
+    "transfer"
+   ]
+  },
+  {
+   "id": "swim",
+   "label": "Not a strong swimmer",
+   "avoid": [
+    "swim"
+   ]
+  },
+  {
+   "id": "calm",
+   "label": "No drops or spins",
+   "avoid": [
+    "drop",
+    "spin"
+   ]
+  }
+ ],
+ "needsSource": {
+  "name": "Walt Disney World's attraction pages and guide for guests with disabilities",
+  "url": "https://disneyworld.disney.go.com/guest-services/guests-with-disabilities/",
+  "checked": "2026-12-30"
+ },
+ "presets": [
+  {
+   "id": "all",
+   "label": "Everything",
+   "rule": {}
+  },
+  {
+   "id": "top",
+   "label": "Top picks",
+   "rule": {
+    "picks": true
+   }
+  },
+  {
+   "id": "thrills",
+   "label": "Big thrills",
+   "rule": {
+    "intensity": [
+     "thrill",
+     "moderate"
+    ]
+   }
+  },
+  {
+   "id": "little",
+   "label": "Little ones",
+   "rule": {
+    "ids": [
+     "ketch",
+     "bayslides",
+     "surf",
+     "creek",
+     "missadventure",
+     "gangplank",
+     "lunch"
+    ]
+   }
+  },
+  {
+   "id": "none",
+   "label": "Clear",
+   "rule": {
+    "none": true
+   }
+  }
+ ],
+ "arrival": {
+  "default": "drive",
+  "beforeOpenMin": 30,
+  "carAt": "the park's own lot",
+  "modes": [
+   {
+    "id": "drive",
+    "label": "Drive and park",
+    "hint": "Parking is free here. Save your car spot.",
+    "car": true,
+    "from": [
+     566.2,
+     444.6
+    ],
+    "title": "Parking to the entrance",
+    "short": "Entrance",
+    "cue": "Cream ticket huts with red trim, next to a ship's mast.",
+    "desc": "The lot is right in front of the park. Go through security and the ticket gate, then follow the path to the lockers and the beach. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the front of the lot · opens {open}",
+    "walk": 3
+   },
+   {
+    "id": "bus",
+    "label": "Disney bus",
+    "hint": "From most Disney hotels, change buses at Disney Springs. Allow an hour.",
+    "from": [
+     582,
+     273
+    ],
+    "title": "Bus stops to the entrance",
+    "short": "Entrance",
+    "cue": "Cream ticket huts with red trim, next to a ship's mast.",
+    "desc": "The bus stops are beside the lot. Go through security and the ticket gate, then follow the path to the lockers and the beach. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus stops · opens {open}",
+    "walk": 4
+   },
+   {
+    "id": "rideshare",
+    "label": "Rideshare or drop-off",
+    "hint": "Dropped off in front of the park. No parking.",
+    "title": "Drop-off to the entrance",
+    "short": "Entrance",
+    "cue": "Cream ticket huts with red trim, next to a ship's mast.",
+    "desc": "Cars stop near the bus stops. Go through security and the ticket gate, then follow the path to the lockers and the beach. The park opens at {open}.",
+    "meta": "Drop-off to the entrance: a short walk, not drawn · opens {open}",
+    "walk": 3
+   },
+   {
+    "id": "hop",
+    "label": "Bus from another park",
+    "hint": "No bus runs straight here from another park: change at a hotel and at Disney Springs.",
+    "hop": true,
+    "from": [
+     582,
+     273
+    ],
+    "title": "Bus stops to the entrance",
+    "short": "Entrance",
+    "cue": "Cream ticket huts with red trim, next to a ship's mast.",
+    "desc": "The bus stops are beside the lot. Go through security and the ticket gate, then follow the path to the lockers and the beach. The park opens at {open}.",
+    "meta": "Walk ~{min} min, about {m} from the bus stops · opens {open}",
+    "walk": 4
+   }
+  ],
+  "_source": "disneyworld.disney.go.com transportation pages, planDisney answers and planningthemouse.com, read 2026-12-30: buses to the water park leave from Disney Springs; none run between the theme parks and Disney Springs; free parking. Direct buses from the two Port Orleans hotels ran in summer 2026; whether they return is not announced."
+ },
+ "stays": {
+  "_about": "Where the group is staying. arrival = the arrival mode usually used from there. No early entry or evening hours at this park were found on 2026-12-30.",
+  "default": "elsewhere",
+  "checked": "2026-12-30",
+  "options": [
+   {
+    "id": "disney",
+    "label": "A Disney hotel",
+    "hint": "Bus to Disney Springs and change there, ~45 to 60 min",
+    "extra": [],
+    "arrival": "bus"
+   },
+   {
+    "id": "springs",
+    "label": "A hotel at Disney Springs",
+    "hint": "A short ride by car or rideshare",
+    "extra": [],
+    "arrival": "rideshare"
+   },
+   {
+    "id": "elsewhere",
+    "label": "Somewhere else",
+    "hint": "Home, a day trip or another hotel",
+    "extra": []
+   }
+  ]
+ },
+ "crowdModel": {
+  "_about": "Crowd estimate weights for any date (1-10, 5 = this pack's typical waits). Our reading: a water park fills on warm days, weekends and school holidays and is quiet in winter. All values are estimates; re-check yearly.",
+  "base": 4.6,
+  "dow": [
+   0.5,
+   0,
+   -0.1,
+   -0.2,
+   -0.1,
+   0.2,
+   0.9
+  ],
+  "month": [
+   -2,
+   -1.5,
+   0.6,
+   0.5,
+   0.6,
+   1.5,
+   1.8,
+   0.7,
+   -0.8,
+   -1.2,
+   -1.8,
+   -1.8
+  ],
+  "holidays": {
+   "easterWeek": 1.2,
+   "longWeekend": 1.2,
+   "holiday": 0.5
+  },
+  "periods": [
+   {
+    "name": "spring break season",
+    "from": "03-07",
+    "to": "04-12",
+    "add": 0.8
+   }
+  ],
+  "schoolBreaks": [
+   {
+    "name": "Orlando school break",
+    "add": 0.5,
+    "ranges": [
+     [
+      "2026-11-23",
+      "2026-11-27"
+     ],
+     [
+      "2026-12-21",
+      "2027-01-04"
+     ],
+     [
+      "2027-01-18",
+      "2027-01-18"
+     ],
+     [
+      "2027-02-15",
+      "2027-02-15"
+     ],
+     [
+      "2027-03-12",
+      "2027-03-19"
+     ],
+     [
+      "2027-04-23",
+      "2027-04-23"
+     ]
+    ]
+   }
+  ],
+  "hours": {
+   "typicalMin": 420,
+   "perHour": 0.5,
+   "max": 1.2
+  },
+  "weather": {
+   "rainPop": 60,
+   "rainAdd": -1.2,
+   "thunderAdd": -0.9
+  }
+ },
+ "seasons": [],
+ "pathLight": {
+  "step": 7,
+  "_about": "OpenStreetMap has no street lamps here, so the mapped walks get soft light after dark, without posts (illustrative)."
+ },
+ "mapLook": {
+  "_about": "Pools in light blue, by eye from photos.",
+  "water": [
+   "#2c84b4",
+   "#5fbfe0"
+  ],
+  "falls": "#8fb8e8"
+ }
+}

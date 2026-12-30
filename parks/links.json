@@ -1,5 +1,5 @@
 {
-  "_about": "How guests get from one park to another on the same day (park hopping), over the resorts' own transport. One entry per pair of parks. Each option names the arrival mode (park.json arrival.modes) that stands for its stop in each park, so the walk to the stop and from the stop to the gate come from that park's own map. min = usual minutes from the stop in the first park to the entrance of the next one, with the usual wait: estimates from guide sites, always shown with ~. minBack = the same for the way back, when it differs. from = when it starts running. closed = dates it doesn't run. storm: true = stops for lightning. ticket = what the ticket has to include, for a pair with a rule of its own (else the group's). steps = what to do, {a} and {b} are the parks, {m} the distance (from links-lines.json). osm = what tools/osm-extract/links.py draws the route from (links-lines.json); an option without it has no route picture. Nothing here is a timetable: neither resort publishes one.",
+  "_about": "How guests get from one park to another on the same day (park hopping), over the resorts' own transport. One entry per pair of parks. Each option names the arrival mode (park.json arrival.modes) that stands for its stop in each park, so the walk to the stop and from the stop to the gate come from that park's own map. min = usual minutes from the stop in the first park to the entrance of the next one, with the usual wait: estimates from guide sites, always shown with ~. minBack = the same for the way back, when it differs. from = when it starts running. closed = dates it doesn't run. storm: true = stops for lightning. ticket = what the ticket has to include, for a pair with a rule of its own (else the group's). ticket = what the ticket has to include, for a pair with a rule of its own (else the group's). steps = what to do, {a} and {b} are the parks, {m} the distance (from links-lines.json). osm = what tools/osm-extract/links.py draws the route from (links-lines.json); an option without it has no route picture. Nothing here is a timetable: neither resort publishes one.",
   "checked": "2026-12-27",
   "sources": [
     "https://www.themeparkcompass.com/routes/hollywood-studios-to-epcot/",
@@ -22,7 +22,8 @@
     "https://touringplans.com/volcano-bay/basics",
     "https://www.universalorlando.com/web/en/us/tickets-packages/park-tickets",
     "https://disneyworld.disney.go.com/guest-services/bus-transportation/",
-    "https://disneyworld.disney.go.com/admission/tickets/"
+    "https://disneyworld.disney.go.com/admission/tickets/",
+    "https://plandisney.disney.go.com/question/transportation-hollywood-studios-during-day-typhoon-637938/"
   ],
   "groups": {
     "Disney": { "ticket": "Your ticket needs the Park Hopper option. You can hop at any time of day.", "car": "One parking fee covers every Disney park that day." },
@@ -224,6 +225,72 @@
         "hint": "Your own car. Magic Kingdom parking is across the lagoon, with a ferry or monorail to the gate",
         "steps": ["Ferry or monorail to the Ticket Center, then your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
         "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security at the Ticket Center", "Ferry or monorail to the gate"]}
+    ]},
+    {"parks": ["animal-kingdom", "typhoon-lagoon"], "ticket": "Water parks take a ticket of their own. The Water Park and Sports option or Park Hopper Plus covers both on one day; the plain Park Hopper doesn't.", "options": [
+      {"id": "rideshare", "label": "Rideshare", "icon": "car", "modes": ["rideshare", "rideshare"], "min": [35, 50],
+        "hint": "A paid ride. The simplest way without a car: no bus runs straight there",
+        "steps": ["Follow the signs to the rideshare stop", "Ride to the {b} entrance"],
+        "stepsBack": ["Follow the signs to the rideshare stop", "Ride to {b} and go through security"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [35, 50], "car": true,
+        "hint": "Your own car. Parking at the water park is free",
+        "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
+        "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security again"]},
+      {"id": "bus", "label": "Disney buses", "icon": "bus", "modes": ["bus", "hop"], "min": [75, 110], "from": "10:00 AM",
+        "hint": "Free but slow, by way of a hotel and Disney Springs. Hotel buses may be for guests with a hotel stay or reservation",
+        "steps": ["Take the bus to Animal Kingdom Lodge", "Take the hotel's bus to Disney Springs", "Change to the {b} bus"],
+        "stepsBack": ["Take the bus to Disney Springs", "Change to the bus to Animal Kingdom Lodge", "Take the bus to Animal Kingdom and go through security"]}
+    ]},
+    {"parks": ["epcot", "typhoon-lagoon"], "ticket": "Water parks take a ticket of their own. The Water Park and Sports option or Park Hopper Plus covers both on one day; the plain Park Hopper doesn't.", "options": [
+      {"id": "rideshare", "label": "Rideshare", "icon": "car", "modes": ["rideshare", "rideshare"], "min": [25, 40],
+        "hint": "A paid ride. The simplest way without a car: no bus runs straight there",
+        "steps": ["Follow the signs to the rideshare stop", "Ride to the {b} entrance"],
+        "stepsBack": ["Follow the signs to the rideshare stop", "Ride to {b} and go through security"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [25, 40], "car": true,
+        "hint": "Your own car. Parking at the water park is free",
+        "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
+        "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security again"]},
+      {"id": "bus", "label": "Disney buses", "icon": "bus", "modes": ["bus", "hop"], "min": [60, 90], "from": "10:00 AM",
+        "hint": "Free but slow, by way of a hotel and Disney Springs. Hotel buses may be for guests with a hotel stay or reservation",
+        "steps": ["Walk out by the International Gateway to the Beach Club", "Take the hotel's bus to Disney Springs", "Change to the {b} bus"],
+        "stepsBack": ["Take the bus to Disney Springs", "Change to the bus to Beach Club", "Walk to the International Gateway and go through security"]}
+    ]},
+    {"parks": ["hollywood-studios", "typhoon-lagoon"], "ticket": "Water parks take a ticket of their own. The Water Park and Sports option or Park Hopper Plus covers both on one day; the plain Park Hopper doesn't.", "options": [
+      {"id": "rideshare", "label": "Rideshare", "icon": "car", "modes": ["rideshare", "rideshare"], "min": [25, 40],
+        "hint": "A paid ride. The simplest way without a car: no bus runs straight there",
+        "steps": ["Follow the signs to the rideshare stop", "Ride to the {b} entrance"],
+        "stepsBack": ["Follow the signs to the rideshare stop", "Ride to {b} and go through security"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [25, 40], "car": true,
+        "hint": "Your own car. Parking at the water park is free",
+        "steps": ["Walk or take the tram to your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
+        "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security again"]},
+      {"id": "bus", "label": "Disney buses", "icon": "bus", "modes": ["bus", "hop"], "min": [65, 95], "from": "10:00 AM",
+        "hint": "Free but slow, by way of a hotel and Disney Springs. Hotel buses may be for guests with a hotel stay or reservation",
+        "steps": ["Walk or take the boat to the BoardWalk", "Take the hotel's bus to Disney Springs", "Change to the {b} bus"],
+        "stepsBack": ["Take the bus to Disney Springs", "Change to the bus to BoardWalk", "Walk or take the boat to the park and go through security"]}
+    ]},
+    {"parks": ["magic-kingdom", "typhoon-lagoon"], "ticket": "Water parks take a ticket of their own. The Water Park and Sports option or Park Hopper Plus covers both on one day; the plain Park Hopper doesn't.", "options": [
+      {"id": "rideshare", "label": "Rideshare", "icon": "car", "modes": ["rideshare", "rideshare"], "min": [45, 60],
+        "hint": "A paid ride. The simplest way without a car: no bus runs straight there",
+        "steps": ["Ferry or monorail to the Ticket Center", "Follow the signs to the rideshare stop", "Ride to the {b} entrance"],
+        "stepsBack": ["Follow the signs to the rideshare stop", "Ride to the Ticket Center and go through security", "Ferry or monorail to the gate"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [45, 60], "car": true,
+        "hint": "Your own car. Magic Kingdom parking is across the lagoon, with a ferry or monorail to the gate",
+        "steps": ["Ferry or monorail to the Ticket Center, then your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
+        "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security at the Ticket Center", "Ferry or monorail to the gate"]},
+      {"id": "bus", "label": "Disney buses", "icon": "bus", "modes": ["bus", "hop"], "min": [70, 105], "from": "10:00 AM",
+        "hint": "Free but slow, by way of a hotel and Disney Springs. Hotel buses may be for guests with a hotel stay or reservation",
+        "steps": ["Walk or take the monorail to the Contemporary", "Take the hotel's bus to Disney Springs", "Change to the {b} bus"],
+        "stepsBack": ["Take the bus to Disney Springs", "Change to the bus to the Contemporary", "Walk or take the monorail to the park and go through security"]}
+    ]},
+    {"parks": ["blizzard-beach", "typhoon-lagoon"], "ticket": "Your ticket has to include the water parks. Often only one of the two is open: check both parks' hours.", "options": [
+      {"id": "rideshare", "label": "Rideshare", "icon": "car", "modes": ["rideshare", "rideshare"], "min": [25, 40],
+        "hint": "A paid ride. The simplest way without a car: no bus runs straight there",
+        "steps": ["Follow the signs to the rideshare stop", "Ride to the {b} entrance"],
+        "stepsBack": ["Follow the signs to the rideshare stop", "Ride to {b} and go through security"]},
+      {"id": "drive", "label": "Drive", "icon": "car", "modes": ["drive", "drive"], "min": [25, 40], "car": true,
+        "hint": "Your own car. Parking at the water park is free",
+        "steps": ["Walk to your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
+        "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security again"]}
     ]}
   ]
 }

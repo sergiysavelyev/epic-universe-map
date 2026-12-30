@@ -533,7 +533,7 @@ test('every park: its Starbucks is marked, listed with the brand and found by it
   for (const id of parks) {
     const pack = { dining: JSON.parse(readFileSync(new URL(`../parks/${id}/dining.json`, import.meta.url), 'utf8')) };
     const p = pack.dining.places.find(x => x.brand === 'Starbucks');
-    if (id === 'volcano-bay' || id === 'blizzard-beach') { assert.equal(p, undefined); continue; }   // the water parks have none
+    if (['volcano-bay', 'blizzard-beach', 'typhoon-lagoon'].includes(id)) { assert.equal(p, undefined); continue; }   // the water parks have none
     assert.ok(p, id);
     const f = P.foodInfo(pack, p.osm);
     assert.equal(f.name, p.name, id); assert.match(f.name, /Starbucks/, id); assert.equal(f.brand, 'Starbucks'); assert.match(f.words, /coffee/i, id);

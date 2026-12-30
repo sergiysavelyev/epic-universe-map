@@ -36,7 +36,7 @@ async def add(b,vp,scheme):
     await pg.goto(BASE+EP+'.html');await ready(pg,EP)
     await pg.click(f'#hVis [data-edit="{D}/{EP}"]');await pg.wait_for_timeout(500);await shot(pg,f'edit_{w}')
     await pg.click('#hPage [data-hopadd]');await pg.wait_for_timeout(300)
-    l=await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick+' '+x.querySelector('small').textContent)");check(sorted(x.split()[0] for x in l)==[AK,'blizzard-beach',HS,MK] and all(('Closed for cold weather' if 'blizzard' in x else 'Park hop with EPCOT') in x for x in l),f'{w} edit a visit > Park hop lists the linked parks {l}')
+    l=await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick+' '+x.querySelector('small').textContent)");check(sorted(x.split()[0] for x in l)==[AK,'blizzard-beach',HS,MK,'typhoon-lagoon'] and all(('Closed for cold weather' if 'blizzard' in x else 'Closed until January 27' if 'typhoon' in x else 'Park hop with EPCOT') in x for x in l),f'{w} edit a visit > Park hop lists the linked parks {l}')
     await shot(pg,f'pick_{w}');await pg.click(f'#hPage [data-pick="{HS}"]');await ready(pg,HS)
     check(await ev("document.getElementById('setup').dataset.page")=='hop','the first planning step is the hop');await shot(pg,f'step_{w}')
     t=await pg.inner_text('#setupBody');check(all(x in t for x in ('Skyliner','Walk','Boat','Disney bus','Drive','Park Hopper')) and '$' not in t and '{' not in t,'every way there is offered, no prices')

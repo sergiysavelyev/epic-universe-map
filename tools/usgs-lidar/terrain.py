@@ -6,7 +6,8 @@
 osm.json `terrain`: base = height above sea level that counts as 0 (the park's normal ground); within = the part of the map that may
 have hills (it fades to flat ground over 12 m at its edge); keep = how many separate hills to keep, largest first (1); tol = how far the drawn surface may lie from the scan (0.35 m); tunnels = [{line: [[x, y], …] or osm:
 [way ids], half: metres either side}]: mapped tunnels under the hill, kept open below. Everything within about a metre of the
-base is flat ground. The surface is level under mapped pools, squares and buildings, and stays below the slides in slides.json.
+base is flat ground. The surface is level under mapped pools, squares and buildings, and stays below the slides in slides.json,
+except where the survey maps a tunnel that the hill really covers.
 Writes triangles: v = [x, y, height in decimetres] flat, t = three point numbers per triangle, lids = the hill's own surface over the
 tunnels, as cross-sections. Run it after extract.py and slides.py. Needs numpy, scipy, shapely.
 """
@@ -43,7 +44,9 @@ for s in J('slides.json')['slides'] if os.path.exists(os.path.join(PK, 'slides.j
             L = math.dist(a, b)
             for k in range(max(1, int(L))):
                 q = (k + .5) / max(1, int(L)); x, y = a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q; z = np.interp(d + L * q, *zip(*t['z'])) - .3
-                j, i = int((y - y0) / C), int((x - x0) / C); w = slice(j - 4, j + 5), slice(i - 4, i + 5); Z[w] = np.where(np.hypot(X[w] - x, Y[w] - y) < r, np.minimum(Z[w], max(0, z)), Z[w])
+                j, i = int((y - y0) / C), int((x - x0) / C); w = slice(j - 4, j + 5), slice(i - 4, i + 5)
+                deep = any(a <= d + L * q <= b for a, b in t.get('tunnels', []))   # mapped tunnel: the hill stays where it covers the slide
+                Z[w] = np.where((np.hypot(X[w] - x, Y[w] - y) < r) & ~(deep & (RAW[w] > z + 2 * t['flume']['r'] + .3)), np.minimum(Z[w], max(0, z)), Z[w])
             d += L
 lids = []
 for t in T.get('tunnels', []):

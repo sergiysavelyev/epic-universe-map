@@ -1929,8 +1929,9 @@ def butte(M, x, y, w, top, cols, cap, seed=1, n=9):
     M.face(rg[-1], mul(cap or cols[-1], 1.05), (0, 0, 1))
 def mountain(M, ring, mt, seed=1, holes=()):
     """Rock massif on a building outline (pack special mountain). peaks: [x, y, top, spread, sharpness]; edge: height at the outline;
+    foot: the least height anywhere (1.5; near 0 for boulders that rise out of the ground);
     snow: height where the snow line starts, or [from, to] for streaks that grow denser with height; rock colours from low to high; step: size of the facets in metres."""
-    pk = [(*B(q[0], q[1]), q[2], q[3], q[4] if len(q) > 4 else 1.35) for q in mt['peaks']]; low = mt.get('edge', 6); ru = mt.get('rough', 2.2); cl = mt.get('columns')
+    pk = [(*B(q[0], q[1]), q[2], q[3], q[4] if len(q) > 4 else 1.35) for q in mt['peaks']]; low = mt.get('edge', 6); foot = mt.get('foot', 1.5); ru = mt.get('rough', 2.2); cl = mt.get('columns')
     def hz(x, y):
         d_ = min(seg_dist((x, y), r_[i - 1], r_[i]) for r_ in (ring, *holes) for i in range(len(r_))); t = 0.0
         for px, py, top, sp_, pw in pk: t = max(t, top * max(0.0, 1 - math.dist((x, y), (px, py)) / sp_) ** pw)
@@ -1941,8 +1942,8 @@ def mountain(M, ring, mt, seed=1, holes=()):
                 for iy in range(math.floor(gy) - 1, math.floor(gy) + 2):
                     q_ = random.Random(ix * 7919 + iy * 104729 + seed); e_ = (ix + q_.random() - gx) ** 2 + (iy + q_.random() - gy) ** 2
                     if e_ < bd: bd = e_; bx = q_.random()
-            return max(1.5, base_ + max(0, t - base_) * (.45 + .55 * k) + cl[1] * (bx - .35))
-        return max(1.5, base_ * (1 - k * .15) + max(0, t - base_) * (.35 + .65 * k) + ru * k * (rough(x, y, 9, seed) + .6 * rough(x, y, 4.3, seed + 3)) * (0.4 if any(math.dist((x, y), q[:2]) < 2 for q in pk) else 1))
+            return max(foot, base_ + max(0, t - base_) * (.45 + .55 * k) + cl[1] * (bx - .35))
+        return max(foot, base_ * (1 - k * .15) + max(0, t - base_) * (.35 + .65 * k) + ru * k * (rough(x, y, 9, seed) + .6 * rough(x, y, 4.3, seed + 3)) * (0.4 if any(math.dist((x, y), q[:2]) < 2 for q in pk) else 1))
     more = []
     if mt.get('track'): hz, more = round_track(hz, mt)
     vs, tr, ed = surface(ring, hz, mt.get('step', 3.2), [q[:2] for q in pk] + more, holes, inner := []); cols = [hexc(c) for c in mt['rock']]; sn = mt.get('snow'); hi = max(q[2] for q in pk); rr = random.Random(seed)

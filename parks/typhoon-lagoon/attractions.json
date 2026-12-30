@@ -1,0 +1,208 @@
+{
+ "_about": "Attractions the day planner can include. Heights and riding rules from Disney's water park questions and attraction pages: transfer = leave the wheelchair; drop, spin = our reading of the ride; swim = strong swimming needed. typicalWait: a visitor guide's estimates (orlando-themeparks.com), used when there is no live data. rideMin (time in a pool or river: our suggestion) are our estimates. pick false = not ticked to begin with.",
+ "checked": "2026-12-30",
+ "attractions": [
+  {
+   "id": "crush",
+   "name": "Crush 'n' Gusher",
+   "land": "bay",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "raftslide",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 22,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin"
+   ],
+   "note": "Water coaster: jets push your raft uphill. Three slides, for one or two people"
+  },
+  {
+   "id": "missadventure",
+   "name": "Miss Adventure Falls",
+   "land": "bay",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "raftslide",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 20,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "note": "Family raft for up to four. A conveyor carries the raft up, no stairs"
+  },
+  {
+   "id": "humunga",
+   "name": "Humunga Kowabunga",
+   "land": "mayday",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "bodydrop",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 1,
+   "typicalWait": 18,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Steep body slide in the dark, five storeys down. It was already shut before the refurbishment, so check that it has reopened"
+  },
+  {
+   "id": "storm",
+   "name": "Storm Slides",
+   "land": "mayday",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "waterslide",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 10,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Three winding body slides"
+  },
+  {
+   "id": "mayday",
+   "name": "Mayday Falls",
+   "land": "mayday",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "tubering",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 10,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "The park's longest tube slide",
+   "pick": false,
+   "closedDates": [
+    {
+     "from": "2026-01-12",
+     "note": "Closed since January 2026, no reopening date announced"
+    }
+   ]
+  },
+  {
+   "id": "keelhaul",
+   "name": "Keelhaul Falls",
+   "land": "mayday",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "tubering",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 8,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "note": "Gentle tube slide with one wide turn"
+  },
+  {
+   "id": "gangplank",
+   "name": "Gangplank Falls",
+   "land": "mayday",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "raftslide",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 10,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "note": "Short family raft ride for up to four"
+  },
+  {
+   "id": "creek",
+   "name": "Castaway Creek",
+   "land": "beach",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tubering",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 25,
+   "typicalWait": 0,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Slow river all round the park, about 2,100 ft. Five places to get in"
+  },
+  {
+   "id": "surf",
+   "name": "Typhoon Lagoon Surf Pool",
+   "land": "beach",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "wave",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 45,
+   "typicalWait": 0,
+   "flags": [
+    "transfer",
+    "swim"
+   ],
+   "note": "Big wave pool. Waves can reach 6 ft; at other times they are small"
+  },
+  {
+   "id": "ketch",
+   "name": "Ketchakiddee Creek",
+   "land": "mayday",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "play",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 30,
+   "typicalWait": 0,
+   "flags": [
+    "transfer"
+   ],
+   "noun": "play",
+   "note": "Water play area with small slides, for kids up to 48 in",
+   "pick": false
+  },
+  {
+   "id": "bayslides",
+   "name": "Bay Slides",
+   "land": "beach",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "waterslide",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 10,
+   "typicalWait": 0,
+   "flags": [
+    "transfer"
+   ],
+   "note": "Two tiny slides in the calm corner of the wave pool, for kids up to 60 in",
+   "pick": false
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch break",
+   "land": null,
+   "kind": "meal",
+   "mealMin": 40
+  }
+ ]
+}
