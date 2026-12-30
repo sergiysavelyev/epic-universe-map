@@ -8,7 +8,7 @@
  * Unit tests: tests/test_terrain.mjs. Inlined into the app by build.py.
  */
 const PARKTERRAIN = (function () {
-  const FLAT = { any: false, at: () => 0, ground: () => 0, decks: [], soft: () => 0, top: 0, drape: null, near: () => false };
+  const FLAT = { any: false, at: () => 0, ground: () => 0, decks: [], soft: () => 0, top: 0, drape: null, dense: p => p, near: () => false };
   function make(T) {
     if (!T || !T.t || !T.t.length) return FLAT;
     const V = T.v, I = T.t, n = I.length / 3, C = 6;
@@ -100,6 +100,12 @@ const PARKTERRAIN = (function () {
     }
     return { any: true, at, ground, decks, soft, top, near, drape, dense, lids: T.lids || [], box: [x0, y0, x1, y1] };
   }
-  return { make };
+  // a line cut into pieces of at most `step` metres
+  function split(p, step) {
+    const out = [p[0]];
+    for (let i = 1; i < p.length; i++) { const a = p[i - 1], b = p[i], m = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step)); for (let k = 1; k <= m; k++) out.push(k < m ? [a[0] + (b[0] - a[0]) * k / m, a[1] + (b[1] - a[1]) * k / m] : b); }
+    return out;
+  }
+  return { make, split };
 })();
 if (typeof module !== 'undefined') module.exports = PARKTERRAIN;

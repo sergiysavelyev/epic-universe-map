@@ -68,6 +68,13 @@ async def levels(b):   # two lots on a real hill, with the covered escalators be
     dk=await ev("__map.TERRA.decks.map(d=>d.p.length)");check(len(dk)>=2,f'raised walks {dk}')
     seen=await ev("(()=>{const D=__map.TERRA.decks,on=(x,y)=>D.some(d=>d.p.some((q,i)=>i&&(()=>{const p=d.p[i-1],a=q[0]-p[0],b=q[1]-p[1],t=Math.max(0,Math.min(1,((x-p[0])*a+(y-p[1])*b)/(a*a+b*b||1)));return Math.hypot(x-p[0]-a*t,y-p[1]-b*t)<d.half})()));return __map.LEGS.filter(l=>(l.path||[]).some(p=>on(p[0],p[1]))).length})()")
     check(seen>=1,f'the route rides the escalators {seen}');done(pg)
+async def garages(b):   # the three garages stand on the hillside: no ground over a deck, walls down into the ground all round, several levels clear of it
+    pg=await page(b,{'width':412,'height':915},'dark',NOW,BASEP,live=False);ev=pg.evaluate
+    G=await ev("""(()=>{const T=__map.TERRA;return __map.garages().map(g=>{const X=g.p.map(q=>q[0]),Y=g.p.map(q=>q[1]);let n=0,over=0;for(let x=Math.min(...X);x<Math.max(...X);x+=4)for(let y=Math.min(...Y);y<Math.max(...Y);y+=4){const d=g.deck(x,y);if(d===null)continue;n++;if(T.ground(x,y)>d-1)over++}
+      const z=T.dense(g.p,4).map(q=>T.ground(...q));return {n:g.n,cells:n,over,lo:g.lo,hi:g.hi,low:Math.min(...z),high:Math.max(...z)}})})()""")
+    check(len(G)==3 and all(g['cells']>300 and g['over']==0 for g in G),f"no ground over the decks {[(g['n'],g['cells'],g['over']) for g in G]}")
+    check(all(g['lo']<=g['low'] and g['hi']-g['high']>9 for g in G),f"walls from the ground up, at least three levels clear {[(g['n'],round(g['lo'],1),round(g['low'],1),round(g['high'],1),round(g['hi'],1)) for g in G]}")
+    done(pg)
 async def zone(b):   # planned at home in New York: the park's own clock, and still today after midnight there
     pg=await page(b,{'width':412,'height':915},'dark','2027-01-12T13:30:00-05:00',BASEP,live=True,tz='America/New_York');ev=pg.evaluate
     d=await ev(DET);first=min(v[0] for v in d.values());check(620<=first<=700,f"the day goes on from the park's 10:30 AM ({first/60:.2f} h)")
@@ -103,7 +110,7 @@ async def look(b):
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
-        F=[f for f in (plan,live,express,levels,zone,apart,wide,look) if not os.environ.get('ONLY') or f.__name__ in os.environ['ONLY'].split(',')]
+        F=[f for f in (plan,live,express,levels,garages,zone,apart,wide,look) if not os.environ.get('ONLY') or f.__name__ in os.environ['ONLY'].split(',')]
         for i in range(0,len(F),3):   # three pages at a time, so that a busy machine still opens them in time
             for f,x in zip(F[i:],await asyncio.gather(*[f(b) for f in F[i:i+3]],return_exceptions=True)):
                 if isinstance(x,Exception): check(False,f.__name__+' '+repr(x)[:600])
