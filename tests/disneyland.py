@@ -1,7 +1,7 @@
 # Disneyland Park's own page: a day by land, live waits by the feed's names, shows and closed rides by date, Lightning Lane with its own booking note,
 # search, the park's clock on a phone set to another zone, apart from the parks in Florida, preview and phone sizes. Writes dl_*.png. Run from tests/ with the site served at :8765 (or BASE=...).
 import asyncio,datetime,json,os,re,sys
-from helpers import route,FITOFF
+from helpers import route,FITOFF,DRAWN
 from twoparks import NODRAW
 from playwright.async_api import async_playwright
 BASE=os.environ.get('BASE','http://localhost:8765/');ID='disneyland';MK='magic-kingdom'
@@ -28,7 +28,7 @@ async def page(b,vp,scheme,now,setup,home=False,live=True,mode='standby',visits=
         await rt.fulfill(status=200,content_type='application/json',body=json.dumps(LIVE if u.endswith('/live') else SCHED if '/schedule' in u else {"schedule":[]}),headers={'access-control-allow-origin':'*'})
     await pg.route('**/*',rr);await pg.goto(BASE+('index' if pid=='epic-universe' else pid)+'.html'+('' if home else '#map'));await pg.wait_for_function('window.__map');await pg.clock.run_for(1500);await pg.wait_for_timeout(300)
     async def shot(name):
-        await pg.evaluate("window.__noDraw=false;__map.req&&__map.req()");await pg.clock.run_for(60);await pg.screenshot(path=f'dl_{name}.png');await pg.evaluate("window.__noDraw=true")
+        await pg.evaluate(DRAWN);await pg.clock.run_for(60);await pg.screenshot(path=f'dl_{name}.png');await pg.evaluate("window.__noDraw=true")
     pg.shot=shot;return pg
 def done(pg): check(not pg.errs,pg.errs[:2] or 'no script errors')
 DET="(()=>{const m=__map,I=m.PLANINFO,o={};for(const k in I.det){const d=I.det[k];o[m.CSTOPS[k].id]=[d.arr,d.start,d.end]}return o})()"

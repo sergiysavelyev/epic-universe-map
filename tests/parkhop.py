@@ -3,7 +3,7 @@
 # Home, the map, My day and the notices say the same whichever park's page is open.
 # Run from tests/ with the site served at :8765; ONLY=add,day,universal,car,three,magic runs parts. Writes hop_*.png.
 import asyncio,datetime,json,os,sys
-from helpers import FITOFF
+from helpers import FITOFF,DRAWN
 from twoparks import NODRAW,r
 from playwright.async_api import async_playwright
 BASE=os.environ.get('BASE','http://localhost:8765/');EP,HS,AK,EU,US,MK='epcot','hollywood-studios','animal-kingdom','epic-universe','universal-studios-florida','magic-kingdom'
@@ -28,7 +28,7 @@ async def watched(pg,park):   # what the phone was last told to watch, once that
     except Exception: pass
     return await pg.evaluate("__pa.calls.filter(x=>x.park).pop()")
 async def shot(pg,name):
-    await pg.evaluate("window.__noDraw=false;window.__map&&__map.req&&__map.req()");await pg.wait_for_timeout(500);await pg.screenshot(path=f'hop_{name}.png');await pg.evaluate("window.__noDraw=true")
+    await pg.evaluate(DRAWN);await pg.wait_for_timeout(500);await pg.screenshot(path=f'hop_{name}.png');await pg.evaluate("window.__noDraw=true")
 ROWS="()=>[...document.querySelectorAll('#hVis .tlv')].map(v=>[v.querySelector('.vgo b').textContent,[...v.querySelectorAll('.tl>li')].filter(l=>!l.matches('.gap,.nowl')).map(l=>l.className+'|'+l.innerText.replace(/\\s+/g,' ').trim())])"
 MIN="t=>{const m=/(\\d+):(\\d+)\\s*(AM|PM)/.exec(t);return m?(+m[1]%12+(m[3]==='PM'?12:0))*60+ +m[2]:null}"
 async def add(b,vp,scheme):

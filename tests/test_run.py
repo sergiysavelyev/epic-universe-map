@@ -97,4 +97,18 @@ class Result(unittest.TestCase):
     def test_pass(self): self.assertEqual(R.verdict(0,'PASS no FAIL here\nok x\n'),[])
     def test_page_not_on_the_list(self): self.assertEqual(R.unlisted({'/a.html','/b.html','/a.json','/x.png'},['a.html']),['b.html'])
 
+class Places(unittest.TestCase):
+    def test_a_big_test_waits_for_its_places_and_gives_them_back(self):
+        import threading
+        room=R.Room(3);now=[0];most=[0];lock=threading.Lock()
+        def work(k):
+            with room.take(k):
+                with lock: now[0]+=k;most[0]=max(most[0],now[0])
+                threading.Event().wait(.01)
+                with lock: now[0]-=k
+        T=[threading.Thread(target=work,args=(k,)) for k in (2,1,1,2,1,2)]
+        for t in T: t.start()
+        for t in T: t.join(5)
+        self.assertLessEqual(most[0],3);self.assertEqual(room.n,3)
+
 if __name__=='__main__': unittest.main()

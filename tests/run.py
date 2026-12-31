@@ -5,6 +5,7 @@
   python3 tests/run.py --since <commit> --list   only say which tests and why
   python3 tests/run.py                           every test
   python3 tests/run.py home.py food.py           just these
+  python3 tests/run.py home.py --pictures        also saves the screenshots a test makes for people to look at (slow)
   python3 tests/run.py --check-3d                proves that the tests not marked 3d don't need the 3D model (see below)
 
 <commit> is the last one that passed its tests: the build your work started from, not your own last commit.
@@ -247,13 +248,13 @@ def one(test,how):
     try: r=subprocess.run([sys.executable,test],cwd=HERE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=900);code,text=r.returncode,r.stdout.decode('utf-8','replace')
     except subprocess.TimeoutExpired as e: code,text='no end after 15 minutes',(e.stdout or b'').decode('utf-8','replace')
     print(json.dumps({'code':code,'text':text,'seen':sorted(seen),'sec':round(time.time()-b)}))
-QUIET=2   # tests that don't draw the 3D (helpers.py) and fit in the place of one that does
+QUIET=2   # how many small tests fit in the place of a big one: small ones have one page open and don't draw the 3D (helpers.py)
 class Room:
     """Places shared by the tests that run at the same time."""
-    def __init__(self,n): self.n=n;self.c=threading.Condition()
+    def __init__(self,n): self.n=n;self.c=threading.Condition();self.door=threading.Lock()
     @contextlib.contextmanager
     def take(self,k):
-        with self.c: self.c.wait_for(lambda:self.n>=k);self.n-=k
+        with self.door,self.c: self.c.wait_for(lambda:self.n>=k);self.n-=k   # one at the door at a time, so small ones don't slip past a big one for ever
         try: yield
         finally:
             with self.c: self.n+=k;self.c.notify_all()
@@ -271,12 +272,13 @@ def launch(test,how,apart):
 
 def main():
     a=argparse.ArgumentParser(description=__doc__,formatter_class=argparse.RawDescriptionHelpFormatter)
-    a.add_argument('tests',nargs='*');a.add_argument('--since');a.add_argument('--list',action='store_true');a.add_argument('--check-3d',action='store_true')
+    a.add_argument('tests',nargs='*');a.add_argument('--since');a.add_argument('--list',action='store_true');a.add_argument('--check-3d',action='store_true');a.add_argument('--pictures',action='store_true',help='also save the screenshots some tests make for people to look at')
     a.add_argument('--jobs',type=int,default=max(1,(os.cpu_count() or 2)-1));a.add_argument('--one',help=argparse.SUPPRESS);a.add_argument('--how',help=argparse.SUPPRESS);a.add_argument('--apart',action='store_true',help=argparse.SUPPRESS)
     a=a.parse_args()
     if a.one:
         if a.apart: loopback()
         return one(a.one,a.how)
+    if not a.pictures: os.environ['NOPICTURES']='1'
     areas=json.load(open(AREAS_FILE,encoding='utf-8'));B=areas['browser']
     texts={os.path.basename(f):open(f,encoding='utf-8').read() for f in glob.glob(os.path.join(HERE,'*.py'))}
     texts={t:s for t,s in texts.items() if 'playwright' in s and t not in areas['notTests'] and t not in ('run.py','test_run.py')}
@@ -310,12 +312,14 @@ def main():
         for l in v[:12]: print('        '+l,flush=True)
         if v: bad[t]=v
     room=Room(jobs*QUIET)
-    def turn(t,how):   # a test that draws the 3D takes the place of QUIET others
-        with room.take(QUIET if t not in B or B[t].get('3d') or not apart else 1): return launch(t,how,apart)
+    # a test that draws the 3D or opens several pages at the same time takes the place of QUIET others
+    big=lambda t:not apart or t not in B or bool(B[t].get('draws')) or 'gather(' in texts.get(t,'')
+    def turn(t,how):
+        with room.take(QUIET if big(t) else 1): return launch(t,how,apart)
     with concurrent.futures.ThreadPoolExecutor(max(jobs,1)) as ex:
         for t,v in ex.map(check,quick): report(t,v)
     with concurrent.futures.ThreadPoolExecutor(max(jobs,1)*QUIET) as ex:
-        todo=[(t,how) for how in (('bare','tall') if a.check_3d else (None,)) for t in want];again=[]
+        todo=sorted([(t,how) for how in (('bare','tall') if a.check_3d else (None,)) for t in want],key=lambda x:not big(x[0]));again=[]
         doing={ex.submit(turn,t,how):(t,how) for t,how in todo};name=lambda t,how:t+(f' ({how})' if how else '')
         for f in concurrent.futures.as_completed(doing):
             (t,how),r=doing[f],f.result();v=verdict(r['code'],r['text'])
@@ -326,6 +330,6 @@ def main():
     # a test that failed beside others gets one more try on its own: some depend on how fast the machine draws
     for t,how in sorted(again,key=str):
         r=launch(t,how,apart);v=verdict(r['code'],r['text']);report(name(t,how)+('' if v else ' (failed once, passed on its own)'),v,r['sec'])
-    print(f"\n{'FAILED: '+', '.join(bad) if bad else 'All passed'}. {len(todo)+len(quick)} run in {round((time.time()-b)/60,1)} min, {jobs} at a time, or {jobs*QUIET if apart else 1} that don't draw.")
+    print(f"\n{'FAILED: '+', '.join(bad) if bad else 'All passed'}. {len(todo)+len(quick)} run in {round((time.time()-b)/60,1)} min, {jobs} at a time, or {jobs*QUIET if apart else 1} small ones.")
     sys.exit(bool(bad))
 if __name__=='__main__': main()

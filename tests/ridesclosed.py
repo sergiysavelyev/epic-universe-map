@@ -26,6 +26,8 @@ LOOK="async s=>{window.__skip+=s;__map.req();await new Promise(r=>requestAnimati
 def waits(park,k,x):   # a train at one of its mapped stations stands there for its stop (longer than this test looks)
     m=next((m for m in pack(park,'movers.json').get('movers',[]) if m['id']==k),None)
     return bool(m) and any(math.dist((x[0]+520,x[2]+500),q['at'])<60 for q in m.get('stops') or [])
+LOOKS={'magic-kingdom':(2.7,2.7,22)}   # its steam train stands 25 s at each end of its line
+LINE={'magic-kingdom':24}   # metres: five logs of the flume line up behind each other
 # park, page, the rides that go down or close one by one
 PARKS=(('epic-universe','index',('stardust','drr')),('animal-kingdom','animal-kingdom',('safari',)),('magic-kingdom','magic-kingdom',('bigthunder',)),('hollywood-studios','hollywood-studios',('slinky',)),('epcot','epcot',('testtrack',)),('universal-studios-florida','universal-studios-florida',('trolls',)),('islands-of-adventure','islands-of-adventure',('hulk',)),('volcano-bay','volcano-bay',('kopiko',)),('blizzard-beach','blizzard-beach',('chairlift',)),('typhoon-lagoon','typhoon-lagoon',('missadventure',)),('universal-studios-hollywood','universal-studios-hollywood',('drift',)),('disneyland','disneyland',('matterhorn',)),('disney-california-adventure','disney-california-adventure',('incredicoaster',)))
 async def park_test(b,park,page,offs):
@@ -51,14 +53,14 @@ async def park_test(b,park,page,offs):
             names.update(await pg.evaluate("Object.fromEntries(__map.PACK.attractions.filter(a=>a.kind==='ride').map(a=>[a.id,[a.liveName||__map.rideTitle(a.id)].flat()[0]]))"))
             await pg.wait_for_selector('#loadmsg',state='hidden',timeout=60000)
         await pg.evaluate("__map.pullLive()");await pg.evaluate("__map.cam.x+=0.1;document.dispatchEvent(new Event('visibilitychange'))");await pg.wait_for_timeout(300)   # as after a glance away: the map rests 45 s after the last touch
-        a=await pg.evaluate(LOOK,0);S=[await pg.evaluate(LOOK,s) for s in ((2.7,)*3 if park in DAY else (1.5,))]   # a slide pauses 6 s between two rafts, and two looks can both fall into a pause
+        a=await pg.evaluate(LOOK,0);S=[await pg.evaluate(LOOK,s) for s in (LOOKS.get(park) or ((2.7,)*3 if park in DAY else (1.5,)))]   # a slide pauses 6 s between two rafts, and two looks can both fall into a pause
         c=S[-1];tag=f'{park}, {what}: '
         moved={};[moved.setdefault((r_,k),[]).append(any(max(abs(u-v) for u,v in zip(x,q[i][2]))>1e-3 for q in S) or hm=='13:00' and not (down and r_==off) and waits(park,k,x)) for i,(r_,k,x) in enumerate(a)]
         run=sorted({str(k[0] or k[1]) for k,v in moved.items() if all(v)});still=sorted({str(k[0] or k[1]) for k,v in moved.items() if not any(v)})
         every=sorted({str(k[0] or k[1]) for k in moved});want=every if what=='open' else [] if hm=='23:30' else [x for x in every if x!=off]
         check(every and run==want and sorted(set(run)|set(still))==every,tag+f'moving {run}, still {still}')
         if off in still or hm=='23:30':
-            if not down or off in ('stardust','slinky','testtrack','trolls'): s=await pg.evaluate(STATION);check(all(d<(10 if park in DAY else 3) for d in s),tag+f'trains wait in their station ({[round(d,1) for d in s]} m off)')
+            if not down or off in ('stardust','slinky','testtrack','trolls'): s=await pg.evaluate(STATION);check(all(d<LINE.get(park,10 if park in DAY else 3) for d in s),tag+f'trains wait in their station ({[round(d,1) for d in s]} m off)')
             if off=='safari':
                 at=pack(park,'movers.json')['movers'][0]['stops'][0]['at'];t=[(x[0]+520,x[2]+500) for i,k,x in c if i=='safari']
                 check(all(math.dist(q,at)<30 for q in t) and math.dist(*t)>10,tag+f'trucks line up at their stop ({[round(math.dist(q,at)) for q in t]} m)')

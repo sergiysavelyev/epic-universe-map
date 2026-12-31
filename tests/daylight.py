@@ -2,7 +2,7 @@
 # a cool blue night with lit windows and street lights, and the moon button flips day/night until the light changes.
 # Run from tests/ with the site served at :8765. Writes daylight_*.png.
 import asyncio,datetime,sys
-from helpers import route,SEED
+from helpers import route,SEED,PICTURES
 from playwright.async_api import async_playwright
 ok=True
 def check(c,msg):
@@ -73,7 +73,7 @@ async def main():
             check(not errs,f'no page errors {errs[:2]}')
             await ctx.close()
         # close-ups for the eye
-        for hm in ('13:00','17:25','21:00'):
+        for hm in ('13:00','17:25','21:00') if PICTURES else ():
             ctx,pg,errs=await open_at(b,hm,f'daylight_zoom_{hm[:2]}.png',zoom=(470,300,2.4));await ctx.close()
         await b.close()
 asyncio.run(main())

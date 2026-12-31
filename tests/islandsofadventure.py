@@ -2,7 +2,7 @@
 # waits and show times by the feed's names, early entry, the way in on foot, a day that goes on here by train, seasonal shows only on their
 # dates, preview and the screen at phone sizes. Writes ioa_*.png. Run from tests/ with the site served at :8765 (or BASE=...).
 import asyncio,datetime,json,os,re,sys
-from helpers import route,FITOFF
+from helpers import route,FITOFF,DRAWN
 from twoparks import NODRAW
 from playwright.async_api import async_playwright
 BASE=os.environ.get('BASE','http://localhost:8765/');ID='islands-of-adventure'
@@ -34,7 +34,7 @@ async def page(b,vp,scheme,now,setup,home=False,live=True,mode='standby'):
         await rt.fulfill(status=200,content_type='application/json',body=json.dumps(o),headers={'access-control-allow-origin':'*'})
     await pg.route('**/*',rr);await pg.goto(BASE+ID+'.html'+('' if home else '#map'));await pg.wait_for_function('window.__map');await pg.clock.run_for(1500);await pg.wait_for_timeout(100)
     async def shot(name):
-        await pg.evaluate("window.__noDraw=false;__map.req&&__map.req()");await pg.clock.run_for(60);await pg.screenshot(path=f'ioa_{name}.png');await pg.evaluate("window.__noDraw=true")
+        await pg.evaluate(DRAWN);await pg.clock.run_for(60);await pg.screenshot(path=f'ioa_{name}.png');await pg.evaluate("window.__noDraw=true")
     pg.shot=shot;return pg
 def done(pg): check(not pg.errs,pg.errs[:2] or 'no script errors')
 DET="(()=>{const m=__map,I=m.PLANINFO,o={};for(const k in I.det){const d=I.det[k];o[m.CSTOPS[k].id]=[d.arr,d.start,d.end]}return o})()"

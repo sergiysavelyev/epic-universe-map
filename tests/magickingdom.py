@@ -2,7 +2,7 @@
 # passes, live waits and show times by the feed's names, early entry, the way in across the lagoon (ferry or monorail), preview and the
 # screen at phone sizes. Writes mk_*.png. Run from tests/ with the site served at :8765 (or BASE=...). ONLY=plan,live,... runs parts.
 import asyncio,datetime,json,os,re,sys
-from helpers import route,FITOFF
+from helpers import route,FITOFF,DRAWN
 from twoparks import NODRAW
 from playwright.async_api import async_playwright
 BASE=os.environ.get('BASE','http://localhost:8765/')
@@ -32,7 +32,7 @@ async def page(b,vp,scheme,now,setup,home=False,live=True,date=None):
         return await rt.abort() if 'weather.gov' in u else await route(rt)
     await pg.route('**/*',rr);await pg.goto(BASE+PK+'.html'+('' if home else '#map'));await pg.wait_for_function('window.__map');await pg.clock.run_for(1500);await pg.wait_for_timeout(100)
     async def shot(name):
-        await pg.evaluate("window.__noDraw=false;__map.req&&__map.req()");await pg.clock.run_for(60);await pg.screenshot(path=f'mk_{name}.png');await pg.evaluate("window.__noDraw=true")
+        await pg.evaluate(DRAWN);await pg.clock.run_for(60);await pg.screenshot(path=f'mk_{name}.png');await pg.evaluate("window.__noDraw=true")
     pg.shot=shot;return pg
 DET="(()=>{const m=__map,I=m.PLANINFO,o={};for(const k in I.det){const id=m.CSTOPS[k].id,d=I.det[k];o[id]=[d.arr,d.start,d.end,d.wait]}return o})()"
 BASEP={"v":1,"rides":None,"stay":"elsewhere","arrival":"drive"}

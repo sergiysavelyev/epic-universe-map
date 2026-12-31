@@ -1,5 +1,5 @@
 {
- "_about": "What each test looks at; read by tests/run.py (see its first lines). browser: the pages a test opens, and \"3d\": true when what it checks can change with the 3D model or the drawing code; python3 tests/run.py --check-3d proves the rest. drawing: how the pieces of src/template3d.html start that only draw the 3D map (each begins at the left edge). notTests: scripts without checks of their own, and one that is a quick check.",
+ "_about": "What each test looks at; read by tests/run.py (see its first lines). browser: the pages a test opens, and \"3d\": true when what it checks can change with the 3D model or the drawing code; python3 tests/run.py --check-3d proves the rest. \"draws\": true when the 3D picture itself has to be drawn (slow; the others leave it out, see helpers.py). drawing: how the pieces of src/template3d.html start that only draw the 3D map (each begins at the left edge). notTests: scripts without checks of their own, and one that is a quick check.",
  "browser": {
   "abouthome.py": { "pages": ["index.html"] },
   "addstop.py": { "pages": ["index.html"] },
@@ -19,12 +19,12 @@
   "dbltap.py": { "pages": ["index.html"] },
   "disneycaliforniaadventure.py": { "pages": ["disney-california-adventure.html", "disneyland.html", "index.html"] },
   "disneyland.py": { "pages": ["disneyland.html", "index.html"] },
-  "dive.py": { "pages": ["epcot.html", "index.html"], "3d": true },
+  "dive.py": { "pages": ["epcot.html", "index.html"], "3d": true, "draws": true },
   "donemeta.py": { "pages": ["index.html"] },
   "doors.py": { "pages": ["index.html"], "3d": true },
   "downnext.py": { "pages": ["index.html"] },
   "epcot.py": { "pages": ["epcot.html"] },
-  "errchk.py": { "pages": ["animal-kingdom.html", "blizzard-beach.html", "disney-california-adventure.html", "disneyland.html", "epcot.html", "hollywood-studios.html", "index.html", "islands-of-adventure.html", "magic-kingdom.html", "typhoon-lagoon.html", "universal-studios-florida.html", "universal-studios-hollywood.html", "volcano-bay.html"], "3d": true },
+  "errchk.py": { "pages": ["animal-kingdom.html", "blizzard-beach.html", "disney-california-adventure.html", "disneyland.html", "epcot.html", "hollywood-studios.html", "index.html", "islands-of-adventure.html", "magic-kingdom.html", "typhoon-lagoon.html", "universal-studios-florida.html", "universal-studios-hollywood.html", "volcano-bay.html"], "3d": true, "draws": true },
   "exitwalk.py": { "pages": ["index.html"] },
   "express.py": { "pages": ["index.html"] },
   "extra.py": { "pages": ["index.html"] },
@@ -66,7 +66,7 @@
   "rainlook.py": { "pages": ["index.html"], "3d": true },
   "realfollow.py": { "pages": ["index.html"] },
   "recentre.py": { "pages": ["index.html"] },
-  "ridesclosed.py": { "pages": ["animal-kingdom.html", "blizzard-beach.html", "disney-california-adventure.html", "disneyland.html", "epcot.html", "hollywood-studios.html", "index.html", "islands-of-adventure.html", "typhoon-lagoon.html", "universal-studios-florida.html", "universal-studios-hollywood.html", "volcano-bay.html"], "3d": true },
+  "ridesclosed.py": { "pages": ["animal-kingdom.html", "blizzard-beach.html", "disney-california-adventure.html", "disneyland.html", "epcot.html", "hollywood-studios.html", "index.html", "islands-of-adventure.html", "magic-kingdom.html", "typhoon-lagoon.html", "universal-studios-florida.html", "universal-studios-hollywood.html", "volcano-bay.html"], "3d": true },
   "season.py": { "pages": ["index.html"], "3d": true },
   "seethrough.py": { "pages": ["index.html"], "3d": true },
   "sharefile.py": { "pages": ["index.html"] },
@@ -101,6 +101,7 @@
   "weather.py": { "pages": ["index.html"] }
  },
  "notTests": [
+  "helpers.py",
   "reg3d.py",
   "shotphone.py",
   "uishots.py",

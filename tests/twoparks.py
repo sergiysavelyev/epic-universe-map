@@ -2,7 +2,7 @@
 # early entry by hotel, booked return times; Home shows both parks' days and opens each on its own page; the app starts on
 # the page of the next visit. Run from tests/ with the site served at :8765. Writes two_*.png.
 import asyncio,datetime,os,sys
-from helpers import route,FITOFF,NODRAW
+from helpers import route,FITOFF,NODRAW,DRAWN
 from playwright.async_api import async_playwright
 BASE=os.environ.get('BASE','http://localhost:8765/')
 ok=True
@@ -23,7 +23,7 @@ async def run(b,vp,scheme):
     async def tick(ms=600):
         await pg.clock.run_for(ms);await pg.wait_for_timeout(60)
     async def shot(name):
-        await ev("window.__noDraw=false;window.__map&&__map.req&&__map.req()");await pg.clock.run_for(50);await pg.screenshot(path=f'{name}_{w}.png');await ev("window.__noDraw=true")
+        await ev(DRAWN);await pg.clock.run_for(50);await pg.screenshot(path=f'{name}_{w}.png');await ev("window.__noDraw=true")
     async def tap(sel):
         await pg.click(sel);await tick()
     await pg.goto(BASE+'index.html');await tick()
