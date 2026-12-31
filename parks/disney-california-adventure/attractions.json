@@ -1,0 +1,816 @@
+{
+ "_about": "Attractions the day planner can include. Names, hours and show times: ThemeParks.wiki live feed of 2026-12-30. minHeightIn: disneyland.disney.go.com height requirements. rideMin: published ride lengths, rounded; typicalWait: all-time average posted waits from queue-times.com (read 2026-12-31), else our estimate; both are used when there is no live data. times = show times of that day's feed, used until the live feed has the day's times. closedDates = announced closures and seasons (disneylandnews, micechat.com, allears.net, mickeyvisit.com, December 2026); dates can move. pick false = not ticked to begin with. Which passes cover an attraction is in park.json lineSkip. flags: transfer = leave the wheelchair (Disneyland Resort mobility guide, January 2026), drop, spin, backward, wet, loud, inversion. Checked 2026-12-31.",
+ "checked": "2026-12-31",
+ "attractions": [
+  {
+   "id": "racers",
+   "name": "Radiator Springs Racers",
+   "land": "cars",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "kart",
+   "minHeightIn": 40,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 75,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ],
+   "singleRider": true
+  },
+  {
+   "id": "mater",
+   "name": "Mater's Junkyard Jamboree",
+   "land": "cars",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "kart",
+   "minHeightIn": 32,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 17,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "liveName": [
+    "Mater's Junkyard Jamboree",
+    "Mater's Jingle Jamboree"
+   ],
+   "note": "Called Jingle Jamboree through January 6, 2027"
+  },
+  {
+   "id": "luigi",
+   "name": "Luigi's Rollickin' Roadsters",
+   "land": "cars",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "kart",
+   "minHeightIn": 32,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 25,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "liveName": [
+    "Luigi's Rollickin' Roadsters",
+    "Luigi's Joy to the Whirl"
+   ],
+   "note": "Called Joy to the Whirl through January 6, 2027",
+   "pick": false
+  },
+  {
+   "id": "carsmeet",
+   "name": "Meet the Residents of Radiator Springs",
+   "land": "cars",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [],
+   "liveName": "Meet the Residents of Radiator Springs in Cars Land",
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "guardians",
+   "name": "Guardians of the Galaxy - Mission: BREAKOUT!",
+   "land": "avengers",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "droptower",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 3,
+   "typicalWait": 46,
+   "flags": [
+    "transfer",
+    "drop",
+    "loud"
+   ],
+   "building": "Guardians of the Galaxy"
+  },
+  {
+   "id": "webslingers",
+   "name": "WEB SLINGERS: A Spider-Man Adventure",
+   "land": "avengers",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "shooter",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 34,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "singleRider": true,
+   "building": "WEB SLINGERS"
+  },
+  {
+   "id": "heroes",
+   "name": "Meet Heroes at Avengers Headquarters",
+   "land": "avengers",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 15,
+   "lineSkip": false,
+   "flags": [],
+   "liveName": "Avengers Headquarters",
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "monsters",
+   "name": "Monsters, Inc. Mike & Sulley to the Rescue!",
+   "land": "hollywood",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tour",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 4,
+   "typicalWait": 23,
+   "flags": [],
+   "building": "Monsters, Inc.",
+   "note": "Closes for good sometime in 2027, no date yet"
+  },
+  {
+   "id": "philhar",
+   "name": "Mickey's PhilharMagic",
+   "land": "hollywood",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "film",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 12,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [
+    "loud"
+   ],
+   "noun": "film",
+   "hours": {
+    "from": "9:00 AM",
+    "until": "10:00 PM"
+   },
+   "building": "Mickey's PhilharMagic"
+  },
+  {
+   "id": "turtle",
+   "name": "Turtle Talk with Crush",
+   "land": "hollywood",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "film",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 15,
+   "typicalWait": 14,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "show",
+   "hours": {
+    "from": "9:00 AM"
+   },
+   "building": "Disney Animation",
+   "note": "Every 30 minutes"
+  },
+  {
+   "id": "academy",
+   "name": "Animation Academy",
+   "land": "hollywood",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "pencil",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 20,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "show",
+   "hours": {
+    "from": "9:00 AM"
+   },
+   "building": "Disney Animation",
+   "note": "A drawing lesson, every 30 minutes",
+   "pick": false
+  },
+  {
+   "id": "workshop",
+   "name": "Sorcerer's Workshop",
+   "land": "hollywood",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "exhibit",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 10,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [],
+   "noun": "exhibit",
+   "building": "Disney Animation",
+   "pick": false
+  },
+  {
+   "id": "royalwelcome",
+   "name": "Anna & Elsa's Royal Welcome",
+   "land": "hollywood",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "hours": {
+    "from": "9:00 AM"
+   },
+   "building": "Disney Animation",
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "soarin",
+   "name": "Soarin' Across America",
+   "land": "grizzly",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "glider",
+   "minHeightIn": 40,
+   "outdoor": false,
+   "rideMin": 5,
+   "typicalWait": 32,
+   "flags": [
+    "transfer"
+   ],
+   "singleRider": true,
+   "liveName": [
+    "Soarin’ Across America",
+    "Soarin' Across America",
+    "Soarin' Around the World",
+    "Soarin' Over California"
+   ],
+   "building": "Soarin'"
+  },
+  {
+   "id": "grizzly",
+   "name": "Grizzly River Run",
+   "land": "grizzly",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "boat",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 7,
+   "typicalWait": 23,
+   "flags": [
+    "transfer",
+    "drop",
+    "spin",
+    "wet"
+   ],
+   "singleRider": true,
+   "note": "You get wet",
+   "hours": {
+    "from": "9:00 AM"
+   },
+   "closedDates": [
+    {
+     "from": "2027-01-11",
+     "note": "Closed for work from January 11, no end date yet"
+    }
+   ]
+  },
+  {
+   "id": "redwood",
+   "name": "Redwood Creek Challenge Trail",
+   "land": "grizzly",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "treehouse",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 20,
+   "typicalWait": 0,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "noun": "trail",
+   "hours": {
+    "from": "10:00 AM",
+    "until": "sunset"
+   },
+   "note": "The zip line is for 42 to 63 in",
+   "closedDates": [
+    {
+     "from": "2027-01-07",
+     "to": "2027-01-23",
+     "note": "Closed while the holiday decorations come down"
+    }
+   ],
+   "pick": false
+  },
+  {
+   "id": "mermaid",
+   "name": "The Little Mermaid - Ariel's Undersea Adventure",
+   "land": "paradise",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "tour",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 6,
+   "typicalWait": 11,
+   "flags": [
+    "backward"
+   ],
+   "building": "The Little Mermaid"
+  },
+  {
+   "id": "goofy",
+   "name": "Goofy's Sky School",
+   "land": "paradise",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "loopcoaster",
+   "minHeightIn": 42,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 28,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "singleRider": true
+  },
+  {
+   "id": "swings",
+   "name": "Silly Symphony Swings",
+   "land": "paradise",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "skyarm",
+   "minHeightIn": 40,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "note": "40 in to ride, 48 in to ride alone",
+   "pick": false
+  },
+  {
+   "id": "jellyfish",
+   "name": "Jumpin' Jellyfish",
+   "land": "paradise",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "droptower",
+   "minHeightIn": 40,
+   "outdoor": true,
+   "rideMin": 1,
+   "typicalWait": 10,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "drop"
+   ],
+   "pick": false
+  },
+  {
+   "id": "zephyr",
+   "name": "Golden Zephyr",
+   "land": "paradise",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "rocket",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 7,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "note": "Doesn't fly in strong wind",
+   "pick": false
+  },
+  {
+   "id": "incredicoaster",
+   "name": "Incredicoaster",
+   "land": "pixar",
+   "kind": "ride",
+   "intensity": "thrill",
+   "icon": "ride",
+   "minHeightIn": 48,
+   "outdoor": true,
+   "rideMin": 3,
+   "typicalWait": 27,
+   "flags": [
+    "transfer",
+    "drop",
+    "inversion",
+    "loud"
+   ],
+   "singleRider": true
+  },
+  {
+   "id": "toystory",
+   "name": "Toy Story Midway Mania!",
+   "land": "pixar",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "shooter",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 7,
+   "typicalWait": 44,
+   "flags": [
+    "spin"
+   ],
+   "building": "Toy Story Midway Mania!"
+  },
+  {
+   "id": "palaround",
+   "name": "Pixar Pal-A-Round, swinging",
+   "land": "pixar",
+   "kind": "ride",
+   "intensity": "moderate",
+   "icon": "ferris",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 9,
+   "typicalWait": 25,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "liveName": "Pixar Pal-A-Round - Swinging",
+   "hours": {
+    "until": "7:30 PM"
+   },
+   "note": "The cabins slide on rails as the wheel turns. Closes early on World of Color nights"
+  },
+  {
+   "id": "palstill",
+   "name": "Pixar Pal-A-Round, not swinging",
+   "land": "pixar",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "ferris",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 9,
+   "typicalWait": 23,
+   "lineSkip": false,
+   "flags": [
+    "transfer"
+   ],
+   "liveName": "Pixar Pal-A-Round – Non-Swinging",
+   "hours": {
+    "until": "7:30 PM"
+   },
+   "note": "Closes early on World of Color nights",
+   "pick": false
+  },
+  {
+   "id": "insideout",
+   "name": "Inside Out Emotional Whirlwind",
+   "land": "pixar",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "skyarm",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 16,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "pick": false
+  },
+  {
+   "id": "carousel",
+   "name": "Jessie's Critter Carousel",
+   "land": "pixar",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "carousel",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 2,
+   "typicalWait": 6,
+   "lineSkip": false,
+   "flags": [
+    "transfer",
+    "spin"
+   ],
+   "pick": false
+  },
+  {
+   "id": "games",
+   "name": "Games of Pixar Pier",
+   "land": "pixar",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "shooter",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 10,
+   "typicalWait": 5,
+   "lineSkip": false,
+   "flags": [],
+   "hours": {
+    "until": "9:00 PM"
+   },
+   "pick": false
+  },
+  {
+   "id": "bakerytour",
+   "name": "The Bakery Tour",
+   "land": "sanfran",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "exhibit",
+   "minHeightIn": null,
+   "outdoor": false,
+   "rideMin": 8,
+   "typicalWait": 5,
+   "lineSkip": false,
+   "flags": [],
+   "hours": {
+    "until": "6:00 PM"
+   },
+   "noun": "exhibit",
+   "pick": false
+  },
+  {
+   "id": "pals",
+   "name": "Meet Disney Pals on Buena Vista Street",
+   "land": "street",
+   "kind": "ride",
+   "intensity": "gentle",
+   "icon": "meet",
+   "minHeightIn": null,
+   "outdoor": true,
+   "rideMin": 5,
+   "typicalWait": 20,
+   "lineSkip": false,
+   "flags": [],
+   "hours": {
+    "until": "5:00 PM"
+   },
+   "noun": "meet",
+   "pick": false
+  },
+  {
+   "id": "lunch",
+   "name": "Lunch or dinner break",
+   "land": "sanfran",
+   "kind": "meal",
+   "icon": "food",
+   "mealMin": 40
+  },
+  {
+   "id": "seasonlight",
+   "name": "World of Color - Season of Light",
+   "land": "paradise",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "fountain",
+   "outdoor": true,
+   "showMin": 28,
+   "line": false,
+   "times": [
+    "9:00 PM"
+   ],
+   "main": true,
+   "flags": [
+    "loud"
+   ],
+   "timesOn": [
+    {
+     "to": "2027-01-06",
+     "times": [
+      "9:00 PM",
+      "10:30 PM"
+     ]
+    }
+   ],
+   "note": "Through January 6, 2027. A free virtual queue in the Disneyland app gives places close to the water",
+   "closedDates": [
+    {
+     "from": "2027-01-07",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "worldofcolor",
+   "name": "World of Color",
+   "land": "paradise",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "fountain",
+   "outdoor": true,
+   "showMin": 28,
+   "line": false,
+   "times": [
+    "9:00 PM"
+   ],
+   "main": true,
+   "flags": [
+    "loud"
+   ],
+   "note": "Back from February 19, 2027. A free virtual queue in the Disneyland app gives places close to the water",
+   "closedDates": [
+    {
+     "to": "2027-02-18",
+     "note": "Back from February 19, 2027",
+     "hide": true
+    }
+   ]
+  },
+  {
+   "id": "clubhouse",
+   "name": "Disney Jr. Mickey Mouse Clubhouse Live!",
+   "land": "hollywood",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "show",
+   "outdoor": false,
+   "showMin": 25,
+   "line": false,
+   "times": [
+    "10:00 AM",
+    "11:00 AM",
+    "12:00 PM",
+    "2:45 PM",
+    "3:55 PM"
+   ],
+   "pick": false,
+   "note": "Songs and dancing for little ones, in the Disney Theater",
+   "flags": []
+  },
+  {
+   "id": "danceoff",
+   "name": "Guardians of the Galaxy: Awesome Dance Off!",
+   "land": "avengers",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "music",
+   "outdoor": true,
+   "showMin": 20,
+   "line": false,
+   "times": [
+    "4:55 PM",
+    "5:50 PM",
+    "7:10 PM",
+    "8:05 PM",
+    "9:00 PM"
+   ],
+   "pick": false,
+   "flags": [
+    "loud"
+   ]
+  },
+  {
+   "id": "spidershow",
+   "name": "The Amazing Spider-Man!",
+   "land": "avengers",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "show",
+   "outdoor": true,
+   "showMin": 10,
+   "line": false,
+   "times": [
+    "9:50 AM",
+    "10:20 AM",
+    "10:50 AM",
+    "11:20 AM",
+    "1:50 PM",
+    "2:20 PM",
+    "2:50 PM",
+    "3:20 PM",
+    "3:50 PM",
+    "4:20 PM"
+   ],
+   "pick": false,
+   "note": "A short stunt show on the rooftops",
+   "flags": []
+  },
+  {
+   "id": "wakanda",
+   "name": "Warriors of Wakanda",
+   "land": "avengers",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "show",
+   "outdoor": true,
+   "showMin": 15,
+   "line": false,
+   "times": [
+    "10:45 AM",
+    "11:45 AM"
+   ],
+   "pick": false,
+   "liveName": "Warriors of Wakanda: The Disciplines of the Dora Milaje",
+   "flags": []
+  },
+  {
+   "id": "fivedime",
+   "name": "Five & Dime",
+   "land": "street",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "music",
+   "outdoor": true,
+   "showMin": 20,
+   "line": false,
+   "times": [
+    "9:00 AM",
+    "10:00 AM",
+    "11:00 AM",
+    "2:45 PM"
+   ],
+   "pick": false,
+   "note": "A jazz band by the fountain",
+   "flags": []
+  },
+  {
+   "id": "bandstand",
+   "name": "Live music at Paradise Garden Bandstand",
+   "land": "paradise",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "music",
+   "outdoor": true,
+   "showMin": 25,
+   "line": false,
+   "times": [
+    "2:00 PM",
+    "3:00 PM",
+    "4:00 PM",
+    "5:30 PM",
+    "6:30 PM",
+    "7:30 PM"
+   ],
+   "pick": false,
+   "liveName": "Paradise Garden Bandstand",
+   "flags": []
+  },
+  {
+   "id": "treelight",
+   "name": "Buena Vista Street Holiday Tree Lighting",
+   "land": "street",
+   "kind": "show",
+   "intensity": "gentle",
+   "icon": "show",
+   "outdoor": true,
+   "showMin": 10,
+   "line": false,
+   "times": [
+    "4:50 PM"
+   ],
+   "pick": false,
+   "note": "Through January 6, 2027",
+   "closedDates": [
+    {
+     "from": "2027-01-07",
+     "hide": true
+    }
+   ],
+   "flags": []
+  }
+ ]
+}

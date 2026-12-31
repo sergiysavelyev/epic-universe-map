@@ -2315,6 +2315,18 @@
     "desc": "From Harbor Boulevard go through security, then on to the esplanade. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
     "meta": "Walk ~{min} min, about {m} from the east end of the esplanade · doors open {open}",
     "walk": 3
+   },
+   {
+    "id": "next",
+    "label": "Walk from the park next door",
+    "hint": "From Disney California Adventure, straight across the esplanade.",
+    "hop": true,
+    "title": "Walk over from the park next door",
+    "short": "Turnstiles",
+    "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
+    "desc": "Leave through the turnstiles under the green wing roofs and walk straight across the esplanade. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
+    "meta": "The walk between the parks isn't drawn here",
+    "walk": 1
    }
   ],
   "_source": "disneyland.disney.go.com parking and transportation pages, disneytouristblog.com and micechat.com (east entrance work, 2026), checked 2026-12-30. Walks, stops and the tram line are OpenStreetMap, which still shows the east side as it was before that work."

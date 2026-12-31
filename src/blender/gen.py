@@ -2313,16 +2313,16 @@ def walk_near(p, n):
         DOORS['seen'][key] = res
     return DOORS['seen'][key]
 def off_walk(posts, p, keep=1.5):
-    """Posts of a canopy moved off the mapped walkways and the lines of the vehicles in model.json `mouths`: `keep` metres from their middle line, still under the canopy p, or left out when there is no such spot (at least two stay)."""
+    """Posts of a canopy moved off the mapped walkways and the lines of the vehicles (or, by name, coaster tracks) in model.json `mouths`: `keep` metres from their middle line, still under the canopy p, or left out when there is no such spot (at least two stay)."""
     from shapely.geometry import Polygon, Point, LineString
     from shapely.ops import unary_union
-    if 'lines' not in DOORS: DOORS['lines'] = unary_union([LineString([B(*v) for v in f['p']]) for f in F if f['k'] in ('F', 'ST') and f['ly'] != '1' and len(f['p']) > 1] + [LineString([B(*v) for v in m['line']]) for m in (json.load(open(os.path.join(PARK, 'movers.json'), encoding='utf-8'))['movers'] if MODEL.get('mouths') else []) if m['id'] in MODEL['mouths']])
+    if 'lines' not in DOORS: DOORS['lines'] = unary_union([LineString([B(*v) for v in f['p']]) for f in F if f['k'] in ('F', 'ST') and f['ly'] != '1' and len(f['p']) > 1 or f['k'] == 'C' and f['n'] in (MODEL.get('mouths') or [])] + [LineString([B(*v) for v in m['line']]) for m in (json.load(open(os.path.join(PARK, 'movers.json'), encoding='utf-8'))['movers'] if MODEL.get('mouths') else []) if m['id'] in MODEL['mouths']])
     g = Polygon(p).buffer(0); ln = DOORS['lines'].intersection(g.buffer(keep)); out = []; lost = []
     if ln.is_empty: return posts
     ok = lambda q, k: g.buffer(-.25).contains(Point(q)) and ln.distance(Point(q)) >= k and all(math.dist(q, o) > 1.6 for o in out)
     for x, y in posts:
         if ln.distance(Point(x, y)) >= keep: out.append((x, y)); continue
-        c = [q for kp in (keep, 1.1, .8) for r in (.4, .8, 1.2, 1.6, 2, 2.5, 3) for k in range(12) for q in [(x + r * math.cos(k * math.pi / 6), y + r * math.sin(k * math.pi / 6))] if ok(q, kp)]   # a roof hardly wider than its walk: at least at its edge
+        c = [q for kp in (keep, 1.1, .8, .65) for r in (.4, .8, 1.2, 1.6, 2, 2.5, 3) for k in range(12) for q in [(x + r * math.cos(k * math.pi / 6), y + r * math.sin(k * math.pi / 6))] if ok(q, kp)]   # a roof hardly wider than its walk: at least at its edge
         out.append(c[0]) if c else lost.append((x, y))
     if len(out) < 2:   # a small roof over a bending walk: up to four posts along its edge, as far apart as they go
         ins = g.buffer(-.3); edge = [e.interpolate(k * .5) for e in [q.exterior for q in getattr(ins, 'geoms', [ins]) if not q.is_empty] for k in range(int(e.length * 2) + 1)]

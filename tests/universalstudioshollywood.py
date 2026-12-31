@@ -90,7 +90,7 @@ async def apart(b):   # Florida and California: apart in the lists, never on one
         await pg.click('#hAddV');await pg.clock.run_for(600)
         if not await pg.query_selector(f'#hPage [data-d="{day}"]'): await pg.click('#hBack');await pg.clock.run_for(500)
         await pg.click(f'#hPage [data-d="{day}"]');await pg.clock.run_for(500);return await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick)"),await pg.inner_text('#hPage')
-    r,t=await pick('2027-01-20');check(r==['disneyland',ID] and 'so parks in Florida need another day' in t,f'a Hollywood day offers no Florida park {r}');await pg.shot('apart_412')
+    r,t=await pick('2027-01-20');check(sorted(r)==['disney-california-adventure','disneyland',ID] and 'so parks in Florida need another day' in t,f'a Hollywood day offers no Florida park {r}');await pg.shot('apart_412')
     await pg.click('#hBack');await pg.clock.run_for(400);await pg.click('#hPage [data-d="2027-01-21"]');await pg.clock.run_for(500)
     r=await ev("[...document.querySelectorAll('#hPage [data-pick]')].map(x=>x.dataset.pick)");t=await pg.inner_text('#hPage');check(len(r)==10 and ID not in r and 'so parks in California need another day' in t,f'a Florida day offers no Hollywood ({len(r)})')
     await pg.click('#hBack');await pg.clock.run_for(400);await pg.click('#hPage [data-d="2027-01-22"]');await pg.clock.run_for(500);r=await ev("document.querySelectorAll('#hPage [data-pick]').length");check(r==12,f'a free day offers every park ({r})')

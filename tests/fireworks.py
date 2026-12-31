@@ -15,7 +15,8 @@ P={'epic-universe':[('2026-12-28',['goodnight'],[]),('2027-01-20',['goodnight'],
  'epcot':[('2026-12-31',['luminous','newyear'],[]),('2027-01-20',['luminous'],['newyear'])],
  'hollywood-studios':[('2026-12-31',['fantasmic','wonderful','newyear'],[]),('2027-01-20',['fantasmic','wonderful'],['newyear']),('2027-01-03',['fantasmic'],['wonderful','newyear'])],
  'magic-kingdom':[('2026-12-28',['xmasfire'],['skyfire','fireworks']),('2026-12-31',['skyfire'],['xmasfire','fireworks']),('2027-01-20',['fireworks'],['xmasfire','skyfire']),('2027-01-26',[],['fireworks','xmasfire','skyfire'])],
- 'disneyland':[('2026-12-31',['believe','fantasmic'],['remember','magicparade']),('2027-01-20',['fantasmic'],['believe','remember','xmasparade'])]}
+ 'disneyland':[('2026-12-31',['believe','fantasmic'],['remember','magicparade']),('2027-01-20',['fantasmic'],['believe','remember','xmasparade'])],
+ 'disney-california-adventure':[('2026-12-31',['seasonlight'],['worldofcolor']),('2027-01-20',[],['seasonlight','worldofcolor']),('2027-02-20',['worldofcolor'],['seasonlight'])]}
 async def one(b,park,days):
     for d,on,off in days:
         ctx=await b.new_context(viewport={'width':412,'height':915},device_scale_factor=2,color_scheme='dark',has_touch=True,is_mobile=True,timezone_id='America/New_York')

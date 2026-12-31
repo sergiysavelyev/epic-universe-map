@@ -45,6 +45,8 @@ const P = {
   firework: '<path d="M19 6v6M19 24v6M7 18h6M25 18h6M10.500 9.500l4 4M23.500 22.500l4 4M27.500 9.500l-4 4M14.500 22.500l-4 4"/><path d="M37 24v4M37 34v4M30 31h4M40 31h4"/><path d="M19 34v9M37 41v3"/>',
   // a parade float: flags, a star and wheels
   parade: '<path d="M6 34V24h12l4-8h20v18z"/><path d="M32 20l1.500 3.200 3.500.4-2.600 2.400.7 3.500-3.100-1.700-3.100 1.700.7-3.500-2.600-2.400 3.500-.4z"/><circle cx="14" cy="38" r="4"/><circle cx="34" cy="38" r="4"/><path d="M12 24V8l7 3-7 3M27 16V6l6 2.500-6 2.500"/>',
+  // a big wheel: rim, spokes, cabins, two legs
+  ferris: '<circle cx="24" cy="20" r="11"/><circle cx="24" cy="20" r="3"/><path d="M27.0 20.0L35.0 20.0M26.1 22.1L31.8 27.8M24.0 23.0L24.0 31.0M21.9 22.1L16.2 27.8M21.0 20.0L13.0 20.0M21.9 17.9L16.2 12.2M24.0 17.0L24.0 9.0M26.1 17.9L31.8 12.2"/><circle cx="37.4" cy="20.0" r="2.4"/><circle cx="33.5" cy="29.5" r="2.4"/><circle cx="24.0" cy="33.4" r="2.4"/><circle cx="14.5" cy="29.5" r="2.4"/><circle cx="10.6" cy="20.0" r="2.4"/><circle cx="14.5" cy="10.5" r="2.4"/><circle cx="24.0" cy="6.6" r="2.4"/><circle cx="33.5" cy="10.5" r="2.4"/><path d="M22 23 15 44M26 23l7 21M9 44h30"/>',
   // a carousel: scalloped canopy, poles, two seats, the platform
   carousel: '<path d="M24 4v3M24 7 6 17h36z"/><path d="M6 17v2a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0a3 3 0 0 0 6 0v-2"/><path d="M24 23v16M13 23v16M35 23v16"/><path d="M8.500 29q4.500 4 9 0M30.500 32q4.500 4 9 0"/><path d="M5 39h38M9 43h30"/>',
   // a little coaster car on a stretched spring, over low humps

@@ -1,0 +1,411 @@
+{
+ "_about": "The hand-made day the planner starts from: one entry per stop in stops.json, in order. Times are placeholders until the planner runs. Texts are our own.",
+ "steps": [
+  {
+   "id": "start",
+   "time": "7:00 AM",
+   "type": "go",
+   "badge": "Arrive"
+  },
+  {
+   "id": "racers",
+   "time": "8:05 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Radiator Springs Racers",
+   "short": "Racers",
+   "desc": "A drive through the desert town, then a side by side race. 40 in minimum. Go first, or buy the Single Pass.",
+   "cue": "The desert garden at the end of the main road, under the stone arch."
+  },
+  {
+   "id": "luigi",
+   "time": "8:23 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Luigi's Rollickin' Roadsters",
+   "short": "Luigi's",
+   "desc": "Little cars dance and spin together on a big floor. 32 in minimum.",
+   "cue": "The tire shop on the corner, with the leaning tower of tires."
+  },
+  {
+   "id": "mater",
+   "time": "8:41 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Mater's Junkyard Jamboree",
+   "short": "Mater's",
+   "desc": "Small tractors swing you round in figure eights. 32 in minimum.",
+   "cue": "The junkyard on the left at the start of the road."
+  },
+  {
+   "id": "carsmeet",
+   "time": "8:59 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet the Residents of Radiator Springs",
+   "short": "Meet the cars",
+   "desc": "The town's cars park here for photos, one at a time.",
+   "cue": "The road in front of the diner and the curio shop."
+  },
+  {
+   "id": "webslingers",
+   "time": "9:17 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "WEB SLINGERS: A Spider-Man Adventure",
+   "short": "WEB SLINGERS",
+   "desc": "You throw webs with your hands at little robots in a 3D ride. Any height.",
+   "cue": "The glass workshop with the big round window."
+  },
+  {
+   "id": "heroes",
+   "time": "9:35 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Heroes at Avengers Headquarters",
+   "short": "Meet heroes",
+   "desc": "Heroes come and go in front of their headquarters all day.",
+   "cue": "The building with the jet on its roof."
+  },
+  {
+   "id": "guardians",
+   "time": "9:53 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Guardians of the Galaxy - Mission: BREAKOUT!",
+   "short": "BREAKOUT!",
+   "desc": "A drop tower with music and a different set of drops each time. 40 in minimum.",
+   "cue": "The tall tower covered in golden pipes."
+  },
+  {
+   "id": "spidershow",
+   "time": "9:50 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "The Amazing Spider-Man!",
+   "short": "Spider-Man",
+   "desc": "A short stunt show with a leap over the roofs.",
+   "cue": "The open space in front of the headquarters."
+  },
+  {
+   "id": "wakanda",
+   "time": "10:45 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Warriors of Wakanda",
+   "short": "Warriors of Wakanda",
+   "desc": "Learn a few moves from the royal guard, about 15 minutes.",
+   "cue": "The steps of the headquarters."
+  },
+  {
+   "id": "danceoff",
+   "time": "4:55 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Guardians of the Galaxy: Awesome Dance Off!",
+   "short": "Dance Off",
+   "desc": "Dance along with the space crew, about 20 minutes.",
+   "cue": "The small stage at the foot of the tower."
+  },
+  {
+   "id": "monsters",
+   "time": "10:11 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Monsters, Inc. Mike & Sulley to the Rescue!",
+   "short": "Monsters, Inc.",
+   "desc": "A slow taxi ride through a monster city. Any height. Closes for good in 2027.",
+   "cue": "The city theater front at the back of the backlot."
+  },
+  {
+   "id": "philhar",
+   "time": "10:29 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Mickey's PhilharMagic",
+   "short": "PhilharMagic",
+   "desc": "A 3D film with music, wind and splashes, 12 minutes. Cool and dark inside.",
+   "cue": "The theater front on the right side of the boulevard."
+  },
+  {
+   "id": "turtle",
+   "time": "10:47 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Turtle Talk with Crush",
+   "short": "Turtle Talk",
+   "desc": "A sea turtle on the screen talks with the audience, 15 minutes.",
+   "cue": "Inside the Animation building, a room on the right."
+  },
+  {
+   "id": "academy",
+   "time": "11:05 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Animation Academy",
+   "short": "Animation Academy",
+   "desc": "An artist shows you how to draw a character, 20 minutes.",
+   "cue": "Inside the Animation building, at the back."
+  },
+  {
+   "id": "workshop",
+   "time": "11:23 AM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Sorcerer's Workshop",
+   "short": "Sorcerer's Workshop",
+   "desc": "Rooms with mirrors, drawing and voices. Look round at your own pace.",
+   "cue": "Inside the Animation building, a door at the back."
+  },
+  {
+   "id": "royalwelcome",
+   "time": "11:41 AM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Anna & Elsa's Royal Welcome",
+   "short": "Anna & Elsa",
+   "desc": "Meet the two royal sisters indoors.",
+   "cue": "Inside the Animation building, on the left."
+  },
+  {
+   "id": "clubhouse",
+   "time": "10:00 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Disney Jr. Mickey Mouse Clubhouse Live!",
+   "short": "Clubhouse Live",
+   "desc": "A sing-along show for little ones, about 25 minutes.",
+   "cue": "The Disney Theater, left of the Animation building."
+  },
+  {
+   "id": "soarin",
+   "time": "11:59 AM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Soarin' Across America",
+   "short": "Soarin'",
+   "desc": "A gentle flight over landscapes on a giant screen. 40 in minimum. The line has little shade.",
+   "cue": "The big hangar at the airfield."
+  },
+  {
+   "id": "grizzly",
+   "time": "12:17 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Grizzly River Run",
+   "short": "Grizzly River Run",
+   "desc": "A raft down a mountain with two drops, spinning all the way. 42 in minimum. You get wet.",
+   "cue": "The mining camp on the far side of the bear-shaped peak."
+  },
+  {
+   "id": "redwood",
+   "time": "12:35 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Redwood Creek Challenge Trail",
+   "short": "Redwood Creek",
+   "desc": "Rope bridges, slides, a rock wall and a small zip line between the trees.",
+   "cue": "The ranger camp gate across from the river."
+  },
+  {
+   "id": "bakerytour",
+   "time": "12:53 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "The Bakery Tour",
+   "short": "Bakery Tour",
+   "desc": "See how sourdough bread is made, about 8 minutes. Often a free piece of bread.",
+   "cue": "The bakery on the way into the square."
+  },
+  {
+   "id": "lunch",
+   "time": "1:11 PM",
+   "type": "food",
+   "badge": "Lunch",
+   "title": "Lunch or dinner break",
+   "short": "Lunch",
+   "desc": "Any food spot works. This square has several counters and many tables by the water.",
+   "cue": "The tables in the middle of the square."
+  },
+  {
+   "id": "incredicoaster",
+   "time": "1:29 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Incredicoaster",
+   "short": "Incredicoaster",
+   "desc": "A long coaster with a fast launch over the water and one loop. 48 in minimum.",
+   "cue": "The house front at the start of the pier."
+  },
+  {
+   "id": "carousel",
+   "time": "1:47 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Jessie's Critter Carousel",
+   "short": "Jessie's Carousel",
+   "desc": "A small carousel with woodland animals. Any height.",
+   "cue": "The round roof on the left of the pier."
+  },
+  {
+   "id": "toystory",
+   "time": "2:05 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Toy Story Midway Mania!",
+   "short": "Toy Story Mania",
+   "desc": "A shooting gallery ride with 3D glasses. Any height. The line stays long all day.",
+   "cue": "The grand white hall with towers, on the left."
+  },
+  {
+   "id": "games",
+   "time": "2:23 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Games of Pixar Pier",
+   "short": "Pier games",
+   "desc": "Old-time boardwalk games. They cost extra.",
+   "cue": "The booths under the coaster hill."
+  },
+  {
+   "id": "palaround",
+   "time": "2:41 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Pixar Pal-A-Round, swinging",
+   "short": "Swinging wheel",
+   "desc": "A giant wheel whose cabins swing and slide. Any height. Not for weak stomachs.",
+   "cue": "The left line at the big wheel."
+  },
+  {
+   "id": "palstill",
+   "time": "2:59 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Pixar Pal-A-Round, not swinging",
+   "short": "Still wheel",
+   "desc": "The same giant wheel in a cabin that doesn't slide. Any height.",
+   "cue": "The right line at the big wheel."
+  },
+  {
+   "id": "insideout",
+   "time": "3:17 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Inside Out Emotional Whirlwind",
+   "short": "Inside Out",
+   "desc": "Eight balloon-like cars that circle and rise. Any height.",
+   "cue": "The colorful round ride at the far end of the pier."
+  },
+  {
+   "id": "swings",
+   "time": "3:35 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Silly Symphony Swings",
+   "short": "Swings",
+   "desc": "A classic swing ride over the edge of the water. 40 in minimum.",
+   "cue": "The tall striped top with chairs on chains."
+  },
+  {
+   "id": "jellyfish",
+   "time": "3:53 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Jumpin' Jellyfish",
+   "short": "Jellyfish",
+   "desc": "Two towers lift you up and let you float down. 40 in minimum.",
+   "cue": "The two towers in the kelp garden."
+  },
+  {
+   "id": "zephyr",
+   "time": "4:11 PM",
+   "type": "no",
+   "badge": "Standby",
+   "title": "Golden Zephyr",
+   "short": "Golden Zephyr",
+   "desc": "Silver rocket ships swing out in a slow circle. Any height.",
+   "cue": "The silver ships under the tall tower."
+  },
+  {
+   "id": "goofy",
+   "time": "4:29 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "Goofy's Sky School",
+   "short": "Sky School",
+   "desc": "A small wild mouse coaster with sharp turns. 42 in minimum. Bumpy.",
+   "cue": "The barn and hayfield with the crooked billboard."
+  },
+  {
+   "id": "mermaid",
+   "time": "4:47 PM",
+   "type": "ex",
+   "badge": "Lightning Lane",
+   "title": "The Little Mermaid - Ariel's Undersea Adventure",
+   "short": "Little Mermaid",
+   "desc": "A slow ride in shells through songs from under the sea. Any height. The line is usually short.",
+   "cue": "The white hall with the green dome across from the water."
+  },
+  {
+   "id": "bandstand",
+   "time": "2:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Live music at Paradise Garden Bandstand",
+   "short": "Live music",
+   "desc": "A band plays by the garden restaurants, about 25 minutes.",
+   "cue": "The little stage between the two garden restaurants."
+  },
+  {
+   "id": "worldofcolor",
+   "time": "9:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "World of Color",
+   "short": "World of Color",
+   "desc": "A big night show with fountains, lights and water screens, 28 minutes.",
+   "cue": "The steps down to the water across from the big wheel."
+  },
+  {
+   "id": "seasonlight",
+   "time": "9:00 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "World of Color - Season of Light",
+   "short": "Season of Light",
+   "desc": "The holiday version of the big fountain show, 28 minutes, through January 6, 2027.",
+   "cue": "The steps down to the water across from the big wheel."
+  },
+  {
+   "id": "pals",
+   "time": "5:05 PM",
+   "type": "no",
+   "badge": "Greeting",
+   "title": "Meet Disney Pals on Buena Vista Street",
+   "short": "Meet Disney pals",
+   "desc": "Characters in 1920s clothes stroll along the street.",
+   "cue": "The street just inside the gate."
+  },
+  {
+   "id": "fivedime",
+   "time": "9:00 AM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Five & Dime",
+   "short": "Five & Dime",
+   "desc": "A jazz band in an old car, about 20 minutes.",
+   "cue": "The round plaza with the fountain."
+  },
+  {
+   "id": "treelight",
+   "time": "4:50 PM",
+   "type": "show",
+   "badge": "Show",
+   "title": "Buena Vista Street Holiday Tree Lighting",
+   "short": "Tree lighting",
+   "desc": "A short tree lighting with music, through January 6, 2027.",
+   "cue": "The tall tree at the end of the street."
+  }
+ ]
+}

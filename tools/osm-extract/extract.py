@@ -229,12 +229,65 @@ for o, t, g in AREA:
 # ---------- tracks, rails, walls
 # a circuit mapped in pieces is written as one line when osm.json circuits lists its ways in riding order ("-" = against the way's direction)
 JOINED = set()
+def shorten(p, d):
+    """Cut d metres off both ends: the middle line runs into a corner there."""
+    l = LineString(p); return list(substring(l, d, l.length - d).coords) if d and l.length > 3 * d else p
+
+
+def spine(i, tol=0.25):   # a track mapped as an area only (the outline of a car track): the line along its middle, from one short end to the other
+    from shapely.geometry import MultiPoint
+    from shapely.ops import voronoi_diagram
+    import heapq
+    a = ring_poly(line(i)); a = max(polys(a), key=lambda q: q.area); edge = [a.exterior.interpolate(d * 0.7) for d in range(int(a.exterior.length / 0.7))]; E = {}; R = lambda q: (round(q[0], 2), round(q[1], 2))
+    for g in lines(voronoi_diagram(MultiPoint(edge), edges=True)):
+        for u, v in zip(g.coords, g.coords[1:]):
+            u, v = R(u), R(v)
+            if u != v and a.contains(LineString([u, v])): E.setdefault(u, {})[v] = E.setdefault(v, {})[u] = math.dist(u, v) * (1 + 4 / max(.3, a.boundary.distance(Point(u))))
+    def far(s):
+        best, back, H = {s: 0}, {}, [(0, s)]
+        while H:
+            d, u = heapq.heappop(H)
+            if d > best[u]: continue
+            for v, w in E[u].items():
+                if d + w < best.get(v, 1e9): best[v] = d + w; back[v] = u; heapq.heappush(H, (d + w, v))
+        # length along the line decides which end is farthest, not the weight that keeps the line in the middle
+        n = {s: 0}
+        for v in sorted(best, key=best.get):
+            if v != s: n[v] = n[back[v]] + math.dist(v, back[v])
+        t = max(n, key=n.get); o = [t]
+        while o[-1] != s: o.append(back[o[-1]])
+        return o
+    m = LineString(far(far(max(E, key=lambda u: a.boundary.distance(Point(u))))[0])); w = 2 * a.area / a.exterior.length
+    # the last few metres of the middle line run into a corner: cut them and go straight on to the short end
+    m = substring(m, w * .8, m.length - w * .8); q = list(m.coords)
+    def out(u, v):
+        d = math.dist(u, v); z = LineString([v, (v[0] + (v[0] - u[0]) / d * w * 2, v[1] + (v[1] - u[1]) / d * w * 2)]).intersection(a); z = min(lines(z), key=lambda l: l.distance(Point(v)), default=None)
+        return z.coords[-1] if z is not None else v
+    k = m.interpolate(min(3, m.length / 3)).coords[0]; e = m.interpolate(max(m.length - 3, m.length * 2 / 3)).coords[0]
+    q = [out(k, q[0])] + q + [out(e, q[-1])]
+    return [tuple(v) for v in LineString(q).simplify(tol).coords]
 for c in CFG.get('circuits', []):
+    if c.get('areas'):   # osm.json circuits `areas`: outlines in riding order; gaps between them (a bridge over the track, a building) are closed with a straight piece up to `join` metres
+        parts = []; p = []
+        for i in (a if isinstance(a, list) else a.strip('-') for a in c['areas']):   # a nearly square piece has no long way: its middle point is enough
+            if isinstance(i, list): parts.append([tuple(i)]); continue
+            r = list(ring_poly(line(i)).minimum_rotated_rectangle.exterior.coords); u, v = math.dist(r[0], r[1]), math.dist(r[1], r[2]); m = ring_poly(line(i)).centroid
+            parts.append([(m.x, m.y)] if max(u, v) < 1.8 * min(u, v) and ring_poly(line(i)).area > .8 * u * v else shorten(spine(i), c.get('trim', 0)))
+        for n, q in enumerate(parts):
+            if not p and len(parts) > 1 and min(math.dist(q[0], v) for v in (parts[1][0], parts[1][-1])) < min(math.dist(q[-1], v) for v in (parts[1][0], parts[1][-1])): q = q[::-1]
+            if p and math.dist(p[-1], q[-1]) < math.dist(p[-1], q[0]): q = q[::-1]
+            if isinstance(c['areas'][n], str) and c['areas'][n].startswith('-'): q = q[::-1]   # entered at the end that is farther away (the track crosses itself there)
+            gap = math.dist(p[-1], q[0]) if p else 0
+            if gap > c.get('join', 0.5): raise SystemExit('circuit %s: area %s starts %.1f m from the last one' % (c['name'], c['areas'][n], gap))
+            p += q
+        if c.get('close'): p += ([tuple(q) for q in c['close']] if isinstance(c['close'], list) else []) + [p[0]]
+        feat('C', c['name'], p, ly=c.get('layer', ''), shut=False); continue
     p = []
     for w in c['ways']:
         i = w.strip('-'); q = line(i)[::-1] if w.startswith('-') else line(i); JOINED.add(i); gap = math.dist(p[-1], q[0]) if p else 0
         if gap > c.get('join', 0.5): raise SystemExit('circuit %s: way %s starts %.1f m from the last one' % (c['name'], i, gap))
         p += q if gap > 0.5 else q[1:] if p else q
+    if c.get('close'): p += ([tuple(q) for q in c['close']] if isinstance(c['close'], list) else []) + [p[0]]
     feat('C', c['name'], p, ly=c.get('layer', ''), shut=False)
 # ways through walls and fences: mapped entrances on them (OSM entrance=*), guest walks that cross them, and osm.json openings [[x, y, radius], ...].
 # A wall mapped straight over a lake or a ride's channel stands on nothing the map shows and would block the boats: only bridges keep their railings there.

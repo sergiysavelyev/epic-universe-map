@@ -23,7 +23,8 @@
     "https://www.universalorlando.com/web/en/us/tickets-packages/park-tickets",
     "https://disneyworld.disney.go.com/guest-services/bus-transportation/",
     "https://disneyworld.disney.go.com/admission/tickets/",
-    "https://plandisney.disney.go.com/question/transportation-hollywood-studios-during-day-typhoon-637938/"
+    "https://plandisney.disney.go.com/question/transportation-hollywood-studios-during-day-typhoon-637938/",
+    "https://wdwnt.com/2026/06/disneyland-removes-11-am-park-hopping-restriction/"
   ],
   "groups": {
     "Disney": { "tint": ["#6d4fd6", "#a996ff"], "ticket": "Your ticket needs the Park Hopper option. You can hop at any time of day.", "car": "One parking fee covers every Disney park that day." },
@@ -291,6 +292,16 @@
         "hint": "Your own car. Parking at the water park is free",
         "steps": ["Walk to your car", "Follow the resort signs to {b}", "Park and walk to the entrance"],
         "stepsBack": ["Walk back to your car", "Follow the resort signs to {b}", "Park and go through security again"]}
-    ]}
+    ]},
+    {
+      "parks": ["disneyland", "disney-california-adventure"],
+      "options": [
+        { "id": "walk", "label": "Walk", "icon": "walk", "modes": ["next", "next"], "min": [5, 10],
+          "hint": "The gates face each other across the open square",
+          "steps": ["Leave through the turnstiles by the train station", "Walk straight across the square", "Scan your ticket at the gate of {b}"],
+          "stepsBack": ["Leave through the turnstiles under the green roofs", "Walk straight across the square", "Scan your ticket at the gate of {b}"],
+          "osm": { "walk": [[33.8094188, -117.9189568], [33.8088363, -117.9189568]] } }
+      ]
+    }
   ]
 }

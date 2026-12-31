@@ -530,6 +530,8 @@ test('fireworks and seasonal shows of every park are on the list only on dates t
   const DL = d => { const k = read('disneyland'), h = P.hoursFor(k, d, null); return k.attractions.filter(a => a.kind !== 'meal' && !P.shutOn(a, d, h)).map(a => a.id); }, some2 = ['believe', 'xmasparade', 'treelight', 'remember', 'magicparade', 'fantasmic'], at = d => some2.filter(x => DL(d).includes(x));
   assert.deepEqual(at('2027-01-02'), ['believe', 'xmasparade', 'treelight', 'fantasmic']); assert.deepEqual(at('2027-01-12'), ['fantasmic']); assert.deepEqual(at('2027-02-20'), ['remember', 'fantasmic']); assert.deepEqual(at('2027-06-15'), ['remember', 'magicparade', 'fantasmic']);
   assert.ok(!DL('2027-01-12').includes('mansion') && DL('2027-01-22').includes('mansion') && !DL('2027-02-10').includes('matterhorn') && DL('2027-02-07').includes('matterhorn') && !DL('2027-01-30').includes('smallworld'));
+  const CA = d => { const k = read('disney-california-adventure'), h = P.hoursFor(k, d, null); return k.attractions.filter(a => a.kind !== 'meal' && !P.shutOn(a, d, h)).map(a => a.id); }, lagoon = d => ['seasonlight', 'worldofcolor', 'treelight'].filter(x => CA(d).includes(x));
+  assert.deepEqual(lagoon('2027-01-02'), ['seasonlight', 'treelight']); assert.deepEqual(lagoon('2027-01-12'), []); assert.deepEqual(lagoon('2027-02-20'), ['worldofcolor']); assert.ok(CA('2027-01-02').includes('grizzly') && !CA('2027-01-12').includes('grizzly'));
 });
 
 test('every park: its Starbucks is marked, listed with the brand and found by it', async () => {

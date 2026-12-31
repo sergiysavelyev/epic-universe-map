@@ -1,0 +1,6882 @@
+{
+ "_about": "How the 3D model is styled for this park. Read by src/blender/gen.py (./build.sh model) and, for heights, by the app. Outlines always come from OpenStreetMap (footprints.json, map.txt). Heights of buildings, rocks and the ride tower follow the U.S. Geological Survey's laser scan of 2011 where they stood then; newer buildings (Avengers Campus fronts, parts of Buena Vista Street and Cars Land), colours, roof shapes and set pieces are by eye from photos (look only). Illustrative style: no logos, signs, characters or branded detail; red stays reserved for the route (real-life red is drawn wine, orange or brown).",
+ "heightsNote": "Metres above the ground at the building, median of the roof points of the laser scan (USGS, 2011). Buildings the scan does not show, or that were built later, get an estimate.",
+ "heights": {
+  "@139,187": 6.5,
+  "@287,162": 8.4,
+  "@-156,-162": 0.5,
+  "Grand Californian Hotel": 17.0,
+  "@-66,-31": 4.4,
+  "@-98,42": 4.4,
+  "Cocina Cucamonga": 6.47,
+  "Knick's Knacks": 6.4,
+  "Adorable Snowman Frosted Treats": 4.2,
+  "@-100,197": 10.3,
+  "@-138,166": 8.4,
+  "@-358,196": 5.7,
+  "@-410,170": 8.6,
+  "@-365,112": 4.8,
+  "@-221,157": 4.07,
+  "Boardwalk Pizza & Pasta": 6.2,
+  "Paradise Garden Grill": 4.6,
+  "@-376,106": 3.2,
+  "@-304,51": 3.0,
+  "@-289,64": 3.0,
+  "@-75,-20": 5.6,
+  "@-346,-23": 0.7,
+  "@-337,-29": 0.7,
+  "Bayside Brews": 4.0,
+  "Toy Story Midway Mania!": 5.6,
+  "@-290,120": 5.2,
+  "@-392,-33": 4.4,
+  "Lucky Fortune Cookery": 8.1,
+  "@-49,8": 4.1,
+  "@-62,-2": 4.8,
+  "@-211,150": 3.6,
+  "@-249,129": 8.4,
+  "@-380,92": 2.6,
+  "@-186,56": 4.6,
+  "@-174,53": 5.8,
+  "Willy's Butte": 3.4,
+  "Lemonade Paradise Park": 2.6,
+  "@-27,-11": 3.4,
+  "@-7,108": 3.4,
+  "@-291,86": 4.0,
+  "Lamplight Lounge": 6.4,
+  "@-143,29": 5.6,
+  "@22,-50": 6.2,
+  "@-339,107": 7.0,
+  "@-133,126": 4.6,
+  "@-101,57": 2.6,
+  "@-280,155": 9.2,
+  "@-141,66": 4.0,
+  "@-212,166": 3.2,
+  "@-390,-41": 4.2,
+  "The Little Mermaid": 9.8,
+  "Flo's V8 Cafe": 4.6,
+  "@-60,22": 2.7,
+  "Fillmore's Taste-in": 2.6,
+  "@-120,119": 3.2,
+  "Poultry Palace": 3.6,
+  "@35,153": 6.0,
+  "@-342,3": 0.6,
+  "Rita's Turbine Blenders": 3.6,
+  "@-163,49": 5.8,
+  "@-172,49": 5.8,
+  "@-172,62": 5.8,
+  "@-76,-19": 6.6,
+  "@-164,-12": 3.2,
+  "@-52,-30": 3.2,
+  "@-355,26": 3.2,
+  "@-42,-12": 5.0,
+  "@-41,-11": 7.4,
+  "@-179,146": 3.1,
+  "@-366,75": 3.2,
+  "@-363,74": 3.2,
+  "@-70,173": 9.6,
+  "@-96,45": 4.2,
+  "@-133,-9": 1.1,
+  "@247,-10": 9.2,
+  "@279,236": 11.3,
+  "@96,186": 6.0,
+  "@250,42": 10.4,
+  "@126,160": 18.0,
+  "Radiator Springs Curios": 4.6,
+  "@269,-60": 9.2,
+  "@48,20": 4.6,
+  "@61,51": 6.6,
+  "@23,-8": 3.6,
+  "@12,109": 3.0,
+  "@62,93": 4.6,
+  "@21,-27": 2.6,
+  "@33,-25": 2.6,
+  "@39,-27": 3.4,
+  "@26,-27": 2.6,
+  "@38,-19": 2.6,
+  "@38,-13": 2.6,
+  "@114,1": 3.0,
+  "@7,115": 3.2,
+  "Ramone's House of Body Art": 5.2,
+  "@112,49": 2.6,
+  "@58,169": 6.0,
+  "@86,44": 4.4,
+  "@97,-45": 5.0,
+  "Humphrey's Service & Supplies": 4.6,
+  "@-55,-389": 3.5,
+  "@-251,-132": 4.4,
+  "@-246,-142": 6.4,
+  "@-155,-139": 4.6,
+  "@-55,-377": 3.5,
+  "Eureka Gold and Timber Co.": 6.0,
+  "@-260,-110": 4.0,
+  "@-227,-139": 4.0,
+  "@-265,-97": 3.8,
+  "@-228,-104": 3.4,
+  "Corn Dog Castle": 3.4,
+  "@-111,-382": 3.0,
+  "@-414,-74": 3.0,
+  "@-178,-147": 4.6,
+  "@-161,-71": 7.3,
+  "@-352,-51": 3.4,
+  "@-239,-102": 5.4,
+  "@-223,-101": 2.6,
+  "@-389,-74": 4.5,
+  "@-364,-76": 3.8,
+  "@-150,-267": 3.4,
+  "@-343,-371": 3.2,
+  "@-17,-279": 3.7,
+  "@-151,-150": 3.6,
+  "@-131,-133": 5.0,
+  "Grizzly Peak": 9.0,
+  "@-182,-195": 3.2,
+  "@-375,-385": 3.2,
+  "@-389,-360": 10.8,
+  "@-388,-356": 3.2,
+  "@-63,-97": 5.6,
+  "@-377,-383": 3.2,
+  "@-365,-382": 10.9,
+  "@-348,-368": 3.2,
+  "@-21,-309": 4.8,
+  "@-4,-91": 3.0,
+  "Paradise Pier Sunglass Hut": 3.6,
+  "@-361,-298": 7.0,
+  "@-403,-58": 3.2,
+  "@-17,-425": 3.2,
+  "@-263,-78": 4.0,
+  "@-267,-71": 2.6,
+  "Sonoma Terrace": 3.6,
+  "@-31,-174": 3.4,
+  "@-270,-143": 3.2,
+  "@-134,-254": 4.6,
+  "@-165,-152": 2.8,
+  "@-177,-115": 3.2,
+  "Soarin'": 9.4,
+  "@-190,-124": 7.4,
+  "@-267,-60": 3.2,
+  "@-43,-295": 3.2,
+  "@-41,-280": 2.6,
+  "@-17,-303": 3.8,
+  "Seaside Souvenirs": 4.6,
+  "@-149,-65": 2.7,
+  "@-422,-331": 2.6,
+  "@-262,-68": 3.2,
+  "Carthay Circle Restaurant": 9.4,
+  "@-74,-318": 3.2,
+  "@-91,-223": 2.8,
+  "@-142,-79": 2.6,
+  "@-446,-346": 11.9,
+  "@-146,-80": 2.6,
+  "@-261,-116": 6.6,
+  "@-100,-224": 3.2,
+  "@-288,-427": 2.6,
+  "Wine Country Trattoria": 6.4,
+  "Rushin' River Outfitters": 5.2,
+  "@-38,-313": 2.6,
+  "@-42,-287": 2.6,
+  "@-177,-399": 2.6,
+  "@-192,-399": 2.7,
+  "@-111,-252": 4.4,
+  "@-71,-319": 2.6,
+  "@-289,-357": 11.0,
+  "Smokejumpers Grill": 5.0,
+  "@-389,-391": 4.6,
+  "WEB SLINGERS": 9.6,
+  "@-370,-447": 9.7,
+  "@-366,-366": 3.7,
+  "Grizzly Peak Lockers": 3.2,
+  "@83,-119": 6.4,
+  "@97,-270": 14.2,
+  "Hyperion Theater": 17.6,
+  "@240,-168": 4.0,
+  "@169,-230": 4.8,
+  "@225,-87": 4.8,
+  "@211,-278": 3.2,
+  "@159,-237": 3.2,
+  "@88,-211": 7.2,
+  "@207,-262": 9.8,
+  "@89,-223": 6.8,
+  "@130,-302": 4.2,
+  "@223,-215": 27.4,
+  "@182,-262": 3.2,
+  "@183,-263": 3.2,
+  "@184,-259": 4.0,
+  "@146,-288": 7.8,
+  "@104,-330": 3.2,
+  "@151,-329": 4.6,
+  "Disney Theater": 6.4,
+  "Mickey's PhilharMagic": 9.2,
+  "@86,-179": 4.8,
+  "@33,-157": 3.1,
+  "@242,-186": 26.6,
+  "@183,-212": 3.2,
+  "@39,-63": 5.0,
+  "Studio Catering Co.": 2.9,
+  "Disney Animation": 9.2,
+  "Monsters, Inc.": 7.8,
+  "Guardians of the Galaxy": 9.0,
+  "@125,-241": 4.4,
+  "@49,-154": 3.2,
+  "@20,-312": 4.4,
+  "Los Feliz Five and Dime": 5.2,
+  "@189,-62": 2.6,
+  "@181,-195": 5.4,
+  "Big Top Toys": 3.7,
+  "Elias & Company": 7.0,
+  "@222,-127": 2.6,
+  "@218,-126": 2.6,
+  "@220,-120": 3.2,
+  "@221,-117": 3.2,
+  "@217,-120": 3.2,
+  "@217,-117": 3.2,
+  "@227,-97": 3.1,
+  "@223,-286": 2.8,
+  "@253,-203": 2.6,
+  "@235,-236": 2.6,
+  "WEB Suppliers": 5.4,
+  "@82,-52": 4.6,
+  "@150,-95": 5.8,
+  "@91,-61": 3.2,
+  "Pym Test Kitchen": 9.0,
+  "@90,-92": 3.2,
+  "@67,-59": 5.0,
+  "@127,-64": 9.4,
+  "Shawarma Palace": 3.2,
+  "@-453,-372": 3.2,
+  "@-435,-344": 6.4,
+  "@-438,-360": 4.6,
+  "@-458,-371": 3.2,
+  "@-145,-16": 1.1,
+  "@-154,197": 4.6
+ },
+ "defaultHeights": [
+  [
+   30,
+   3
+  ],
+  [
+   100,
+   3.4
+  ],
+  [
+   300,
+   4.6
+  ],
+  [
+   900,
+   6
+  ],
+  [
+   2500,
+   8.5
+  ],
+  [
+   99999,
+   11
+  ]
+ ],
+ "ghost": {
+  "gate": "Portal",
+  "solidGates": [],
+  "firstPoints": [],
+  "unnamedLayer": "2",
+  "solidRefs": []
+ },
+ "style": {
+  "plainBack": true,
+  "floor": 4.2,
+  "show": 1400,
+  "plinth": 0.6,
+  "coping": 0.35,
+  "parapet": 0.9
+ },
+ "paths": {
+  "_about": "Path width is an estimate (OpenStreetMap footways have no width tag here).",
+  "width": 4.2,
+  "edge": 0.4,
+  "tol": 0.8,
+  "core": "#e6d6c6",
+  "border": "#c4ab98"
+ },
+ "lawnTint": [
+  0.88,
+  0.98,
+  0.78
+ ],
+ "woods": {
+  "mix": {
+   "wood": 0.45,
+   "round": 0.2,
+   "pine": 0.2,
+   "palm": 0.1
+  },
+  "size": 0.75
+ },
+ "mouths": [
+  "monorail",
+  "Incredicoaster",
+  "Goofy's Sky School",
+  "Grizzly River Run",
+  "Radiator Springs Racers"
+ ],
+ "lands": {
+  "": {
+   "name": "Outside the lands",
+   "wall": "#d3cdc1",
+   "roof": "#b9b9b3",
+   "trim": "#e2ded4",
+   "glass": "#3e4a55",
+   "base": "#b7b1a4",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "plain": true,
+   "facade": {},
+   "canopy": {
+    "roof": "#d9d5ca",
+    "trim": "#f0ece2",
+    "post": "#a5a8a6",
+    "postW": 0.3,
+    "h": 4.4
+   },
+   "trees": {
+    "round": 0.4,
+    "tallpalm": 0.2,
+    "wood": 0.25
+   }
+  },
+  "Buena Vista Street": {
+   "name": "Buena Vista Street",
+   "wall": "#e9dcbf",
+   "roof": "#a08a72",
+   "trim": "#f8f3e6",
+   "glass": "#3e4a55",
+   "base": "#a3917c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#d9c39a",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     4,
+     10,
+     6
+    ],
+    "w": 1.2,
+    "h": 2.0,
+    "bay": 5.1,
+    "floor": 3.9,
+    "sill": 0.8,
+    "shop": true
+   },
+   "showWall": "#d6c9ae",
+   "showRoof": "#a7aaa6",
+   "trees": {
+    "round": 0.4,
+    "tallpalm": 0.3,
+    "wood": 0.2
+   },
+   "canopy": {
+    "roof": "#7fb0ae",
+    "trim": "#f3ecd9",
+    "post": "#f3ecd9",
+    "postW": 0.22,
+    "h": 3.8,
+    "rise": 0.4
+   }
+  },
+  "Hollywood Land": {
+   "name": "Hollywood Land",
+   "wall": "#e3d3b4",
+   "roof": "#a9a49a",
+   "trim": "#f6efdf",
+   "glass": "#3e4a55",
+   "base": "#9c8f7e",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#cfbfb4",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     5,
+     11
+    ],
+    "w": 1.4,
+    "h": 2.2,
+    "bay": 5.8,
+    "floor": 4.2,
+    "sill": 0.8,
+    "shop": true
+   },
+   "showWall": "#cfc4ae",
+   "showRoof": "#b0aea6",
+   "trees": {
+    "tallpalm": 0.4,
+    "round": 0.35
+   },
+   "canopy": {
+    "roof": "#8fa6b0",
+    "trim": "#f0e6d0",
+    "post": "#6f7f88",
+    "postW": 0.25,
+    "h": 4.2,
+    "rise": 0.3
+   }
+  },
+  "Avengers Campus": {
+   "name": "Avengers Campus",
+   "wall": "#a9705a",
+   "roof": "#8f9294",
+   "trim": "#c3c8ca",
+   "glass": "#3e4a55",
+   "base": "#6f6a66",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.88,
+    0.88,
+    0.88
+   ],
+   "lowWall": "#a9aaa8",
+   "wallAlt": "#b9bdbf",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     5,
+     11
+    ],
+    "w": 2.4,
+    "h": 2.0,
+    "bay": 7.4,
+    "floor": 4.4,
+    "sill": 0.9,
+    "shop": false
+   },
+   "showWall": "#a8a7a2",
+   "showRoof": "#9fa2a3",
+   "trees": {
+    "wood": 0.5,
+    "round": 0.3,
+    "pine": 0.1
+   },
+   "canopy": {
+    "roof": "#6f7a82",
+    "trim": "#b8c0c5",
+    "post": "#59626a",
+    "postW": 0.35,
+    "h": 4.4
+   }
+  },
+  "Cars Land": {
+   "name": "Cars Land",
+   "wall": "#e0c596",
+   "roof": "#b08a68",
+   "trim": "#f6ecd4",
+   "glass": "#3e4a55",
+   "base": "#a8825f",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.93,
+    0.82,
+    0.72
+   ],
+   "lowWall": "#c39a78",
+   "wallAlt": "#c9a27a",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     4,
+     5
+    ],
+    "w": 2.0,
+    "h": 2.0,
+    "bay": 6.4,
+    "floor": 4.0,
+    "sill": 0.7,
+    "shop": true
+   },
+   "showWall": "#c9a68a",
+   "showRoof": "#b59c86",
+   "trees": {
+    "round": 0.3,
+    "palm": 0.15,
+    "slim": 0.15,
+    "wood": 0.2
+   },
+   "canopy": {
+    "roof": "#7fb7b4",
+    "trim": "#f6ecd4",
+    "post": "#c9a27a",
+    "postW": 0.28,
+    "h": 3.8,
+    "rise": 0.4
+   }
+  },
+  "San Fransokyo Square": {
+   "name": "San Fransokyo Square",
+   "wall": "#8f4a3f",
+   "roof": "#8a8f90",
+   "trim": "#efe6d2",
+   "glass": "#3e4a55",
+   "base": "#6f5f54",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#5f7f78",
+   "wallAltShare": 0.45,
+   "roofAlt": "#6f6a66",
+   "roofAltShare": 0.4,
+   "facade": {
+    "cells": [
+     10,
+     13
+    ],
+    "w": 1.4,
+    "h": 1.8,
+    "bay": 6.4,
+    "floor": 3.8,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#9c8f80",
+   "showRoof": "#94938f",
+   "trees": {
+    "round": 0.4,
+    "pine": 0.25
+   },
+   "canopy": {
+    "roof": "#6f7f7c",
+    "trim": "#efe6d2",
+    "post": "#7a5a48",
+    "postW": 0.26,
+    "h": 3.8,
+    "rise": 0.6
+   },
+   "rail": "#c9673a"
+  },
+  "Pixar Pier": {
+   "name": "Pixar Pier",
+   "wall": "#f3ecda",
+   "roof": "#7fa0ad",
+   "trim": "#ffffff",
+   "glass": "#3e4a55",
+   "base": "#b7a58c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#e4d8c0",
+   "roofAlt": "#c98a5a",
+   "roofAltShare": 0.3,
+   "wallAlt": "#d6e4e6",
+   "wallAltShare": 0.35,
+   "facade": {
+    "cells": [
+     10,
+     4
+    ],
+    "w": 1.4,
+    "h": 2.0,
+    "bay": 5.8,
+    "floor": 3.8,
+    "sill": 0.8,
+    "shop": true
+   },
+   "showWall": "#d9d2c2",
+   "showRoof": "#b9b8b1",
+   "trees": {
+    "palm": 0.35,
+    "tallpalm": 0.3,
+    "round": 0.2
+   },
+   "canopy": {
+    "roof": "#e0a858",
+    "trim": "#ffffff",
+    "post": "#f3ecda",
+    "postW": 0.24,
+    "h": 3.8,
+    "rise": 1.0
+   }
+  },
+  "Paradise Gardens Park": {
+   "name": "Paradise Gardens Park",
+   "wall": "#efe2c4",
+   "roof": "#6f9a98",
+   "trim": "#ffffff",
+   "glass": "#3e4a55",
+   "base": "#b7a58c",
+   "roofStyle": "flat",
+   "roofMax": 0,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "wallAlt": "#dfe6dc",
+   "wallAltShare": 0.35,
+   "facade": {
+    "cells": [
+     10,
+     4
+    ],
+    "w": 1.4,
+    "h": 2.0,
+    "bay": 5.8,
+    "floor": 3.8,
+    "sill": 0.8,
+    "shop": true
+   },
+   "showWall": "#cfcab6",
+   "showRoof": "#b4b5ac",
+   "trees": {
+    "palm": 0.3,
+    "tallpalm": 0.3,
+    "round": 0.3
+   },
+   "canopy": {
+    "roof": "#7fa9a4",
+    "trim": "#ffffff",
+    "post": "#f3ecda",
+    "postW": 0.24,
+    "h": 3.8,
+    "rise": 1.0
+   }
+  },
+  "Grizzly Peak": {
+   "name": "Grizzly Peak",
+   "wall": "#9a7350",
+   "roof": "#6f7a66",
+   "trim": "#c9ad82",
+   "glass": "#3e4a55",
+   "base": "#84786a",
+   "roofStyle": "hipped",
+   "roofMax": 520,
+   "groundTint": [
+    0.88,
+    0.84,
+    0.76
+   ],
+   "lowWall": "#9a9284",
+   "roofPitch": 0.6,
+   "roofRise": 3,
+   "roofTidy": 1.6,
+   "wallAlt": "#8a5a48",
+   "wallAltShare": 0.35,
+   "facade": {
+    "cells": [
+     10,
+     13
+    ],
+    "w": 1.4,
+    "h": 1.8,
+    "bay": 6.1,
+    "floor": 3.6,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#a09a86",
+   "showRoof": "#8f9084",
+   "trees": {
+    "conifer": 0.45,
+    "pine": 0.35,
+    "wood": 0.15
+   },
+   "canopy": {
+    "roof": "#6f6656",
+    "trim": "#7a5238",
+    "post": "#7a5238",
+    "postW": 0.3,
+    "h": 3.8,
+    "rise": 0.9
+   },
+   "rail": "#7a5f45"
+  },
+  "Performance Corridor": {
+   "name": "Performance Corridor",
+   "wall": "#d9c39a",
+   "roof": "#8a7a62",
+   "trim": "#f0e6d0",
+   "glass": "#3e4a55",
+   "base": "#a3917c",
+   "roofStyle": "hipped",
+   "roofMax": 300,
+   "groundTint": [
+    0.95,
+    0.9,
+    0.84
+   ],
+   "lowWall": "#c9bda8",
+   "roofPitch": 0.6,
+   "roofRise": 3,
+   "roofTidy": 1.6,
+   "wallAlt": "#c9ad86",
+   "wallAltShare": 0.4,
+   "facade": {
+    "cells": [
+     10,
+     13
+    ],
+    "w": 1.4,
+    "h": 1.8,
+    "bay": 6.1,
+    "floor": 3.6,
+    "sill": 0.9,
+    "shop": true
+   },
+   "showWall": "#b9ad94",
+   "showRoof": "#a39c8a",
+   "trees": {
+    "round": 0.35,
+    "wood": 0.35,
+    "slim": 0.15
+   },
+   "canopy": {
+    "roof": "#8a7452",
+    "trim": "#6f5a3e",
+    "post": "#6f5a3e",
+    "postW": 0.24,
+    "h": 3.4,
+    "rise": 0.5
+   }
+  }
+ },
+ "special": {
+  "@-17,-279": {
+   "wall": "#e9dcbf",
+   "roof": "#a7aaa6",
+   "trim": "#f8f3e6",
+   "roofStyle": "flat",
+   "facade": {},
+   "showWall": "#d6c9ae",
+   "showRoof": "#a7aaa6",
+   "masses": [
+    {
+     "ring": [
+      [
+       -29.24,
+       -271.09
+      ],
+      [
+       -5.02,
+       -271.11
+      ],
+      [
+       -4.85,
+       -279.67
+      ],
+      [
+       -16.55,
+       -279.27
+      ],
+      [
+       -16.79,
+       -278.67
+      ],
+      [
+       -18.49,
+       -278.64
+      ],
+      [
+       -18.78,
+       -279.04
+      ],
+      [
+       -29.17,
+       -278.94
+      ]
+     ],
+     "top": 7.4,
+     "style": "flat",
+     "wall": "#e9dcbf"
+    },
+    {
+     "ring": [
+      [
+       -44.32,
+       -224.33
+      ],
+      [
+       -42.03,
+       -220.39
+      ],
+      [
+       -40.87,
+       -218.78
+      ],
+      [
+       -39.49,
+       -219.94
+      ],
+      [
+       -38.0,
+       -217.67
+      ],
+      [
+       -29.46,
+       -223.24
+      ],
+      [
+       -30.29,
+       -224.72
+      ],
+      [
+       -26.75,
+       -227.02
+      ],
+      [
+       -23.45,
+       -226.86
+      ],
+      [
+       -23.34,
+       -237.52
+      ],
+      [
+       -13.88,
+       -237.58
+      ],
+      [
+       -13.74,
+       -237.44
+      ],
+      [
+       -13.71,
+       -236.37
+      ],
+      [
+       -7.17,
+       -236.24
+      ],
+      [
+       -4.93,
+       -239.55
+      ],
+      [
+       -4.97,
+       -250.55
+      ],
+      [
+       -4.79,
+       -257.31
+      ],
+      [
+       -6.08,
+       -257.27
+      ],
+      [
+       -6.23,
+       -257.43
+      ],
+      [
+       -6.4,
+       -263.67
+      ],
+      [
+       -5.65,
+       -264.71
+      ],
+      [
+       -38.84,
+       -264.69
+      ],
+      [
+       -38.84,
+       -261.59
+      ],
+      [
+       -42.61,
+       -261.52
+      ],
+      [
+       -43.03,
+       -225.17
+      ]
+     ],
+     "top": 7.4,
+     "style": "flat",
+     "wall": "#e9dcbf"
+    }
+   ]
+  },
+  "@-21,-309": {
+   "wall": "#dfe6dc",
+   "roof": "#a7aaa6",
+   "trim": "#f8f3e6",
+   "roofStyle": "flat",
+   "facade": {},
+   "showWall": "#d6c9ae",
+   "showRoof": "#a7aaa6"
+  },
+  "Los Feliz Five and Dime": {
+   "wall": "#ead9b4",
+   "roof": "#a7aaa6",
+   "trim": "#f8f3e6",
+   "roofStyle": "flat",
+   "facade": {},
+   "showWall": "#d6c9ae",
+   "showRoof": "#a7aaa6",
+   "masses": [
+    {
+     "ring": [
+      [
+       51.92,
+       -293.55
+      ],
+      [
+       29.96,
+       -293.66
+      ],
+      [
+       29.92,
+       -294.88
+      ],
+      [
+       24.06,
+       -294.99
+      ],
+      [
+       24.04,
+       -293.72
+      ],
+      [
+       16.84,
+       -293.84
+      ],
+      [
+       16.82,
+       -292.98
+      ],
+      [
+       16.55,
+       -293.0
+      ],
+      [
+       15.68,
+       -290.49
+      ],
+      [
+       17.28,
+       -291.36
+      ],
+      [
+       17.28,
+       -273.46
+      ],
+      [
+       15.68,
+       -273.44
+      ],
+      [
+       15.68,
+       -271.88
+      ],
+      [
+       42.87,
+       -272.14
+      ],
+      [
+       42.9,
+       -269.5
+      ],
+      [
+       47.42,
+       -269.5
+      ],
+      [
+       47.42,
+       -270.85
+      ],
+      [
+       44.44,
+       -271.1
+      ],
+      [
+       47.32,
+       -272.6
+      ],
+      [
+       47.32,
+       -274.1
+      ],
+      [
+       50.32,
+       -274.1
+      ],
+      [
+       50.32,
+       -292.0
+      ],
+      [
+       51.92,
+       -291.99
+      ]
+     ],
+     "top": 6.5,
+     "style": "flat"
+    }
+   ]
+  },
+  "Elias & Company": {
+   "wall": "#f1e9d8",
+   "roof": "#a7aaa6",
+   "trim": "#f8f3e6",
+   "roofStyle": "flat",
+   "facade": {},
+   "showWall": "#d6c9ae",
+   "showRoof": "#a7aaa6"
+  },
+  "Big Top Toys": {
+   "wall": "#d9c39a",
+   "roof": "#a7aaa6",
+   "trim": "#f8f3e6",
+   "roofStyle": "flat",
+   "facade": {},
+   "showWall": "#d6c9ae",
+   "showRoof": "#a7aaa6",
+   "masses": []
+  },
+  "@20,-312": {
+   "wall": "#dfe6dc",
+   "roof": "#a7aaa6",
+   "trim": "#f8f3e6",
+   "roofStyle": "flat",
+   "facade": {},
+   "showWall": "#d6c9ae",
+   "showRoof": "#a7aaa6"
+  },
+  "@-17,-303": {
+   "facade": {},
+   "wall": "#f3f0e6",
+   "roof": "#7fb0ae",
+   "trim": "#5f94a4",
+   "base": "#f3f0e6",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-31,-174": {
+   "wall": "#ead9b4",
+   "roof": "#a8765a"
+  },
+  "Carthay Circle Restaurant": {
+   "_about": "White restaurant and theatre: outline OpenStreetMap, low roof from the 2011 laser scan (the tower was still being built then); tower height, arches and colours by eye (props: carthay).",
+   "wall": "#f4eedf",
+   "roof": "#b07a5a",
+   "trim": "#ffffff",
+   "base": "#d9cdb4",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.3,
+    "h": 2.4,
+    "bay": 5.8,
+    "floor": 4.4,
+    "sill": 0.9
+   },
+   "roofStyle": "flat",
+   "masses": [
+    {
+     "ring": [
+      [
+       3.15,
+       -188.21
+      ],
+      [
+       -0.08,
+       -187.86
+      ],
+      [
+       -0.56,
+       -188.23
+      ],
+      [
+       -2.0,
+       -188.15
+      ],
+      [
+       -2.0,
+       -172.0
+      ],
+      [
+       15.0,
+       -172.0
+      ],
+      [
+       15.0,
+       -190.0
+      ],
+      [
+       3.2,
+       -190.0
+      ]
+     ],
+     "top": 12.4,
+     "wall": "#f4eedf",
+     "style": "hipped",
+     "pitch": 0.45,
+     "rise": 2.4,
+     "eaves": 0.6,
+     "roof": "#b07a5a"
+    }
+   ]
+  },
+  "@25,-197": {
+   "canopy": {
+    "roof": "#b07a5a",
+    "trim": "#ffffff",
+    "post": "#f4eedf",
+    "postW": 0.3,
+    "h": 3.8,
+    "rise": 0.8
+   }
+  },
+  "@-12,-163": {
+   "canopy": {
+    "roof": "#b07a5a",
+    "trim": "#ffffff",
+    "post": "#f4eedf",
+    "postW": 0.3,
+    "h": 3.8,
+    "rise": 0.8
+   }
+  },
+  "@-27,-324": {
+   "canopy": {
+    "roof": "#6fb0ac",
+    "trim": "#e4f0ec",
+    "post": "#7fb8b2",
+    "postW": 0.4,
+    "h": 5.2
+   }
+  },
+  "@19,-312": {
+   "canopy": {
+    "roof": "#7fb0ae",
+    "trim": "#f6f1e4",
+    "post": "#f6f1e4",
+    "postW": 0.26,
+    "h": 4.0
+   }
+  },
+  "@-9,-294": {
+   "canopy": {
+    "roof": "#7fb0ae",
+    "trim": "#f6f1e4",
+    "post": "#f6f1e4",
+    "postW": 0.26,
+    "h": 4.0
+   }
+  },
+  "Mickey's PhilharMagic": {
+   "_about": "Theatre in a former soundstage; roof steps from the 2011 laser scan.",
+   "wall": "#dccbb0",
+   "roof": "#b0aea6",
+   "trim": "#f6efdf",
+   "facade": {},
+   "showWall": "#cfc4ae",
+   "showRoof": "#b0aea6",
+   "masses": [
+    {
+     "ring": [
+      [
+       85.63,
+       -228.55
+      ],
+      [
+       96.88,
+       -228.5
+      ],
+      [
+       96.88,
+       -230.06
+      ],
+      [
+       95.28,
+       -230.06
+      ],
+      [
+       95.23,
+       -253.29
+      ],
+      [
+       96.83,
+       -253.29
+      ],
+      [
+       95.57,
+       -254.85
+      ],
+      [
+       95.62,
+       -260.94
+      ],
+      [
+       63.58,
+       -260.88
+      ],
+      [
+       63.58,
+       -259.32
+      ],
+      [
+       65.18,
+       -259.35
+      ],
+      [
+       65.24,
+       -229.53
+      ],
+      [
+       80.24,
+       -229.56
+      ],
+      [
+       80.24,
+       -228.06
+      ],
+      [
+       84.09,
+       -228.07
+      ],
+      [
+       84.1,
+       -226.47
+      ],
+      [
+       85.66,
+       -226.47
+      ]
+     ],
+     "top": 16.3,
+     "style": "flat",
+     "wall": "#cfc4ae"
+    }
+   ]
+  },
+  "Disney Animation": {
+   "_about": "Animation building: long 1930s cinema fronts to the boulevard (props), plain halls behind; heights from the 2011 laser scan.",
+   "wall": "#e9dcc4",
+   "roof": "#b0aea6",
+   "trim": "#f6efdf",
+   "facade": {},
+   "showWall": "#cfc4ae",
+   "showRoof": "#b0aea6",
+   "masses": [
+    {
+     "ring": [
+      [
+       166.75,
+       -147.92
+      ],
+      [
+       165.72,
+       -189.35
+      ],
+      [
+       164.16,
+       -189.35
+      ],
+      [
+       164.2,
+       -187.75
+      ],
+      [
+       135.54,
+       -187.74
+      ],
+      [
+       135.54,
+       -189.24
+      ],
+      [
+       125.0,
+       -189.23
+      ],
+      [
+       125.0,
+       -187.73
+      ],
+      [
+       116.0,
+       -187.73
+      ],
+      [
+       113.0,
+       -183.23
+      ],
+      [
+       96.71,
+       -183.22
+      ],
+      [
+       96.68,
+       -184.82
+      ],
+      [
+       95.12,
+       -184.82
+      ],
+      [
+       95.23,
+       -182.72
+      ],
+      [
+       95.18,
+       -180.96
+      ],
+      [
+       95.02,
+       -180.96
+      ],
+      [
+       94.13,
+       -147.83
+      ]
+     ],
+     "top": 13.8,
+     "style": "flat",
+     "wall": "#d3c8b2"
+    }
+   ]
+  },
+  "Disney Theater": {
+   "wall": "#e3d3b4",
+   "roof": "#b0aea6",
+   "facade": {},
+   "showWall": "#cfc4ae",
+   "showRoof": "#b0aea6",
+   "masses": [
+    {
+     "ring": [
+      [
+       72.27,
+       -173.2
+      ],
+      [
+       72.31,
+       -188.02
+      ],
+      [
+       73.57,
+       -188.02
+      ],
+      [
+       73.66,
+       -192.81
+      ],
+      [
+       72.11,
+       -192.87
+      ],
+      [
+       72.07,
+       -191.27
+      ],
+      [
+       62.96,
+       -191.62
+      ],
+      [
+       62.99,
+       -193.22
+      ],
+      [
+       61.43,
+       -193.28
+      ],
+      [
+       61.39,
+       -190.75
+      ],
+      [
+       56.44,
+       -190.79
+      ],
+      [
+       56.4,
+       -191.85
+      ],
+      [
+       54.43,
+       -191.63
+      ],
+      [
+       54.4,
+       -190.98
+      ],
+      [
+       48.09,
+       -190.93
+      ],
+      [
+       46.59,
+       -190.29
+      ],
+      [
+       46.32,
+       -187.27
+      ],
+      [
+       47.97,
+       -188.59
+      ],
+      [
+       47.08,
+       -165.08
+      ],
+      [
+       45.54,
+       -166.76
+      ],
+      [
+       45.46,
+       -164.54
+      ],
+      [
+       47.84,
+       -162.03
+      ],
+      [
+       50.11,
+       -161.95
+      ],
+      [
+       48.47,
+       -163.61
+      ],
+      [
+       66.55,
+       -162.92
+      ],
+      [
+       66.61,
+       -164.42
+      ],
+      [
+       72.6,
+       -164.19
+      ],
+      [
+       72.88,
+       -171.63
+      ],
+      [
+       74.48,
+       -171.58
+      ],
+      [
+       74.54,
+       -173.14
+      ]
+     ],
+     "top": 8.2,
+     "style": "flat",
+     "wall": "#cfc4ae"
+    },
+    {
+     "ring": [
+      [
+       72.27,
+       -173.2
+      ],
+      [
+       72.31,
+       -188.02
+      ],
+      [
+       73.57,
+       -188.02
+      ],
+      [
+       73.64,
+       -191.31
+      ],
+      [
+       72.08,
+       -191.37
+      ],
+      [
+       72.05,
+       -189.77
+      ],
+      [
+       62.94,
+       -190.12
+      ],
+      [
+       62.96,
+       -191.72
+      ],
+      [
+       61.4,
+       -191.63
+      ],
+      [
+       61.39,
+       -190.75
+      ],
+      [
+       56.44,
+       -190.79
+      ],
+      [
+       56.41,
+       -191.36
+      ],
+      [
+       54.42,
+       -191.25
+      ],
+      [
+       54.4,
+       -190.98
+      ],
+      [
+       47.96,
+       -190.89
+      ],
+      [
+       47.9,
+       -189.37
+      ],
+      [
+       49.5,
+       -189.41
+      ],
+      [
+       48.81,
+       -171.1
+      ],
+      [
+       71.33,
+       -170.25
+      ],
+      [
+       71.38,
+       -171.67
+      ],
+      [
+       72.98,
+       -171.62
+      ],
+      [
+       72.92,
+       -173.19
+      ]
+     ],
+     "top": 10.7,
+     "style": "flat",
+     "wall": "#cfc4ae"
+    }
+   ]
+  },
+  "@86,-179": {
+   "wall": "#d9cbb4",
+   "roof": "#b0aea6",
+   "facade": {}
+  },
+  "Hyperion Theater": {
+   "plain": true,
+   "_about": "Theatre at the end of the boulevard: flat painted sky in front (props: sky-wall), plain halls behind; heights from the 2011 laser scan.",
+   "facade": {},
+   "wall": "#c9c2b2",
+   "roof": "#b5b3ab",
+   "trim": "#d8d2c4",
+   "base": "#c9c2b2",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@242,-186": {
+   "facade": {},
+   "wall": "#c4bdae",
+   "roof": "#b0aea6",
+   "trim": "#d3cdbf",
+   "base": "#c4bdae",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@223,-215": {
+   "facade": {},
+   "wall": "#bfb8a8",
+   "roof": "#aeaca4",
+   "trim": "#cfc9bb",
+   "base": "#bfb8a8",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "Monsters, Inc.": {
+   "wall": "#b9b4a6",
+   "roof": "#a9a8a2",
+   "facade": {},
+   "showWall": "#b9b4a6",
+   "showRoof": "#a9a8a2",
+   "masses": [
+    {
+     "ring": [
+      [
+       172.02,
+       -287.03
+      ],
+      [
+       173.46,
+       -288.36
+      ],
+      [
+       202.1,
+       -288.86
+      ],
+      [
+       202.14,
+       -294.47
+      ],
+      [
+       200.26,
+       -294.46
+      ],
+      [
+       200.25,
+       -296.1
+      ],
+      [
+       201.26,
+       -296.12
+      ],
+      [
+       200.97,
+       -302.2
+      ],
+      [
+       200.22,
+       -302.38
+      ],
+      [
+       200.14,
+       -320.13
+      ],
+      [
+       146.33,
+       -319.88
+      ],
+      [
+       146.45,
+       -295.61
+      ],
+      [
+       143.68,
+       -295.63
+      ],
+      [
+       143.69,
+       -294.07
+      ],
+      [
+       145.29,
+       -294.06
+      ],
+      [
+       145.3,
+       -291.51
+      ],
+      [
+       146.8,
+       -291.51
+      ],
+      [
+       148.31,
+       -288.52
+      ],
+      [
+       171.5,
+       -288.62
+      ],
+      [
+       169.39,
+       -287.01
+      ]
+     ],
+     "top": 8.4,
+     "style": "flat",
+     "wall": "#aeb0ac"
+    }
+   ]
+  },
+  "@146,-288": {
+   "facade": {},
+   "wall": "#bdb8aa",
+   "roof": "#aaa9a3",
+   "trim": "#bdb8aa",
+   "base": "#bdb8aa",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@97,-270": {
+   "facade": {},
+   "wall": "#c9b898",
+   "roof": "#aaa9a3",
+   "trim": "#dccfb4",
+   "base": "#c9b898",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@184,-259": {
+   "wall": "#e9dcc4",
+   "roof": "#b0aea6",
+   "trim": "#f6efdf",
+   "facade": {}
+  },
+  "@207,-262": {
+   "facade": {},
+   "wall": "#c2b9a4",
+   "roof": "#aaa9a3",
+   "trim": "#c2b9a4",
+   "base": "#c2b9a4",
+   "wallAlt": null,
+   "roofAlt": null,
+   "masses": [
+    {
+     "ring": [
+      [
+       208.75,
+       -248.2
+      ],
+      [
+       209.01,
+       -246.66
+      ],
+      [
+       210.57,
+       -247.01
+      ],
+      [
+       211.02,
+       -244.98
+      ],
+      [
+       209.45,
+       -244.65
+      ],
+      [
+       210.24,
+       -243.22
+      ],
+      [
+       211.08,
+       -243.4
+      ],
+      [
+       211.7,
+       -240.58
+      ],
+      [
+       245.83,
+       -247.95
+      ],
+      [
+       245.49,
+       -249.47
+      ],
+      [
+       243.93,
+       -249.13
+      ],
+      [
+       238.19,
+       -275.29
+      ],
+      [
+       236.73,
+       -274.97
+      ],
+      [
+       234.62,
+       -277.58
+      ],
+      [
+       218.57,
+       -274.06
+      ],
+      [
+       218.22,
+       -275.62
+      ],
+      [
+       216.7,
+       -275.29
+      ],
+      [
+       217.22,
+       -272.95
+      ],
+      [
+       203.88,
+       -270.04
+      ],
+      [
+       204.22,
+       -268.51
+      ],
+      [
+       205.78,
+       -268.85
+      ],
+      [
+       206.89,
+       -263.81
+      ],
+      [
+       205.32,
+       -263.47
+      ],
+      [
+       205.66,
+       -261.95
+      ],
+      [
+       207.0,
+       -262.24
+      ],
+      [
+       210.03,
+       -248.48
+      ]
+     ],
+     "top": 11.6,
+     "style": "flat"
+    }
+   ]
+  },
+  "@169,-230": {
+   "wall": "#e0cba6",
+   "roof": "#a9a49a",
+   "masses": [
+    {
+     "ring": [
+      [
+       168.37,
+       -229.43
+      ],
+      [
+       166.92,
+       -229.09
+      ],
+      [
+       166.8,
+       -228.16
+      ],
+      [
+       162.21,
+       -228.03
+      ],
+      [
+       154.3,
+       -221.35
+      ],
+      [
+       154.15,
+       -216.36
+      ],
+      [
+       154.57,
+       -219.54
+      ],
+      [
+       157.88,
+       -222.33
+      ],
+      [
+       153.46,
+       -214.01
+      ],
+      [
+       166.07,
+       -214.25
+      ],
+      [
+       168.01,
+       -216.18
+      ],
+      [
+       166.4,
+       -217.01
+      ],
+      [
+       166.42,
+       -221.75
+      ],
+      [
+       166.54,
+       -225.73
+      ],
+      [
+       167.51,
+       -226.03
+      ]
+     ],
+     "top": 8.2,
+     "style": "flat",
+     "wall": "#d3bf9e"
+    },
+    {
+     "ring": [
+      [
+       166.07,
+       -214.25
+      ],
+      [
+       168.01,
+       -216.18
+      ],
+      [
+       166.4,
+       -217.01
+      ],
+      [
+       166.4,
+       -220.26
+      ],
+      [
+       164.0,
+       -218.61
+      ],
+      [
+       161.94,
+       -221.57
+      ],
+      [
+       157.9,
+       -221.48
+      ],
+      [
+       157.02,
+       -215.59
+      ],
+      [
+       155.42,
+       -215.58
+      ],
+      [
+       155.46,
+       -214.02
+      ]
+     ],
+     "top": 11.4,
+     "style": "flat",
+     "wall": "#d3bf9e"
+    }
+   ]
+  },
+  "@88,-211": {
+   "wall": "#e9dcc4",
+   "roof": "#a9a49a",
+   "facade": {}
+  },
+  "@89,-223": {
+   "wall": "#dccbb0",
+   "roof": "#a9a49a",
+   "facade": {}
+  },
+  "@125,-241": {
+   "wall": "#9fb0a4",
+   "roof": "#7f8a84"
+  },
+  "@181,-195": {
+   "facade": {},
+   "wall": "#d9cbb4",
+   "roof": "#a9a49a",
+   "trim": "#d9cbb4",
+   "base": "#d9cbb4",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@150,-240": {
+   "canopy": {
+    "roof": "#c9bfa9",
+    "trim": "#f0e6d0",
+    "post": "#6f7f88",
+    "postW": 0.3,
+    "h": 4.6,
+    "rise": 1.0
+   }
+  },
+  "@91,-276": {
+   "canopy": {
+    "roof": "#8f9a9c",
+    "trim": "#d9d2c0",
+    "post": "#6f7f88",
+    "postW": 0.3,
+    "h": 3.7,
+    "rise": 0
+   }
+  },
+  "@150,-273": {
+   "canopy": {
+    "roof": "#5f8f9a",
+    "trim": "#e0c27a",
+    "post": "#5f6f78",
+    "postW": 0.35,
+    "h": 3.7,
+    "rise": 0
+   }
+  },
+  "@136,-195": {
+   "canopy": {
+    "roof": "#6f9a9c",
+    "trim": "#f6efdf",
+    "post": "#f6efdf",
+    "postW": 0.3,
+    "h": 4.0
+   }
+  },
+  "@77,-180": {
+   "canopy": {
+    "roof": "#8a9fb0",
+    "trim": "#f0e6d0",
+    "post": "#6f7f88",
+    "postW": 0.25,
+    "h": 4.0
+   }
+  },
+  "Guardians of the Galaxy": {
+   "_about": "Fortress tower: outlines OpenStreetMap, steps and height from the 2011 laser scan (the building kept its shape), pipes and colours by eye (props: fortress).",
+   "facade": {},
+   "wall": "#8f7a6a",
+   "roof": "#7f7a74",
+   "trim": "#b0885f",
+   "base": "#6f655c",
+   "wallAlt": null,
+   "roofAlt": null,
+   "masses": [
+    {
+     "ring": [
+      [
+       171.53,
+       -86.75
+      ],
+      [
+       176.82,
+       -80.78
+      ],
+      [
+       176.75,
+       -80.71
+      ],
+      [
+       177.1,
+       -80.33
+      ],
+      [
+       187.63,
+       -69.08
+      ],
+      [
+       187.79,
+       -69.21
+      ],
+      [
+       191.7,
+       -64.95
+      ],
+      [
+       195.65,
+       -68.53
+      ],
+      [
+       195.78,
+       -68.38
+      ],
+      [
+       214.97,
+       -85.64
+      ],
+      [
+       193.6,
+       -109.2
+      ],
+      [
+       189.59,
+       -105.64
+      ],
+      [
+       180.45,
+       -115.97
+      ],
+      [
+       177.91,
+       -113.75
+      ],
+      [
+       179.1,
+       -112.39
+      ],
+      [
+       173.07,
+       -107.15
+      ],
+      [
+       172.82,
+       -107.33
+      ],
+      [
+       173.24,
+       -106.86
+      ],
+      [
+       169.81,
+       -103.9
+      ],
+      [
+       172.58,
+       -100.72
+      ],
+      [
+       175.39,
+       -103.14
+      ],
+      [
+       180.89,
+       -96.85
+      ],
+      [
+       170.36,
+       -87.78
+      ],
+      [
+       171.38,
+       -86.62
+      ]
+     ],
+     "top": 23.6,
+     "wall": "#8f7a66",
+     "roof": "#857a70",
+     "style": "flat",
+     "trim": "#a98658"
+    },
+    {
+     "ring": [
+      [
+       171.75,
+       -86.68
+      ],
+      [
+       176.99,
+       -80.77
+      ],
+      [
+       176.79,
+       -80.59
+      ],
+      [
+       187.55,
+       -69.16
+      ],
+      [
+       187.8,
+       -69.37
+      ],
+      [
+       191.71,
+       -65.12
+      ],
+      [
+       195.66,
+       -68.7
+      ],
+      [
+       195.87,
+       -68.46
+      ],
+      [
+       214.97,
+       -85.64
+      ],
+      [
+       198.8,
+       -103.49
+      ],
+      [
+       193.82,
+       -99.12
+      ],
+      [
+       190.34,
+       -103.04
+      ]
+     ],
+     "top": 33.4,
+     "wall": "#997f66",
+     "roof": "#857a70",
+     "style": "flat",
+     "trim": "#a98658",
+     "base": 23.61
+    },
+    {
+     "ring": [
+      [
+       187.81,
+       -69.54
+      ],
+      [
+       191.72,
+       -65.29
+      ],
+      [
+       195.67,
+       -68.87
+      ],
+      [
+       195.96,
+       -68.54
+      ],
+      [
+       214.97,
+       -85.64
+      ],
+      [
+       205.5,
+       -96.04
+      ],
+      [
+       182.31,
+       -74.77
+      ],
+      [
+       187.47,
+       -69.25
+      ]
+     ],
+     "top": 46.6,
+     "wall": "#a18767",
+     "roof": "#857a70",
+     "style": "flat",
+     "trim": "#a98658",
+     "base": 33.41
+    },
+    {
+     "ring": [
+      [
+       187.81,
+       -69.71
+      ],
+      [
+       191.72,
+       -65.46
+      ],
+      [
+       195.68,
+       -69.05
+      ],
+      [
+       196.04,
+       -68.63
+      ],
+      [
+       214.97,
+       -85.64
+      ],
+      [
+       209.55,
+       -91.59
+      ],
+      [
+       186.19,
+       -70.63
+      ],
+      [
+       187.39,
+       -69.34
+      ]
+     ],
+     "top": 50.2,
+     "wall": "#a68a68",
+     "roof": "#857a70",
+     "style": "flat",
+     "trim": "#a98658",
+     "base": 46.61
+    }
+   ]
+  },
+  "@225,-87": {
+   "facade": {},
+   "wall": "#b9b5aa",
+   "roof": "#b9b5aa",
+   "trim": "#b9b5aa",
+   "base": "#b9b5aa",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "WEB SLINGERS": {
+   "_about": "Brick workshop with a glass and steel corner; OpenStreetMap outline, height an estimate (rebuilt after the scan).",
+   "wall": "#a4654e",
+   "roof": "#93928e",
+   "trim": "#c3c8ca",
+   "base": "#7d5144",
+   "facade": {
+    "cells": [
+     5,
+     11
+    ],
+    "w": 2.4,
+    "h": 2.4,
+    "bay": 7.7,
+    "floor": 4.6,
+    "sill": 0.9,
+    "shop": false
+   },
+   "showWall": "#a8a099",
+   "showRoof": "#93928e"
+  },
+  "@83,-119": {
+   "wall": "#a4654e",
+   "roof": "#93928e",
+   "trim": "#c3c8ca",
+   "base": "#7d5144",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 2.2,
+    "h": 2.2,
+    "bay": 7.4,
+    "floor": 4.6,
+    "sill": 0.9,
+    "shop": false
+   }
+  },
+  "Pym Test Kitchen": {
+   "wall": "#a9705a",
+   "roof": "#8f9294",
+   "trim": "#c3c8ca",
+   "base": "#7d5144",
+   "facade": {
+    "cells": [
+     5,
+     11
+    ],
+    "w": 2.4,
+    "h": 2.2,
+    "bay": 7.7,
+    "floor": 4.4,
+    "sill": 0.9,
+    "shop": false
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       95.5,
+       -126.32
+      ],
+      [
+       95.49,
+       -121.36
+      ],
+      [
+       94.72,
+       -121.36
+      ],
+      [
+       94.21,
+       -118.17
+      ],
+      [
+       95.77,
+       -118.18
+      ],
+      [
+       95.77,
+       -119.78
+      ],
+      [
+       109.97,
+       -118.89
+      ],
+      [
+       109.94,
+       -121.89
+      ],
+      [
+       112.94,
+       -122.92
+      ],
+      [
+       112.89,
+       -128.17
+      ],
+      [
+       114.49,
+       -128.17
+      ],
+      [
+       114.48,
+       -129.73
+      ],
+      [
+       93.24,
+       -129.61
+      ],
+      [
+       93.27,
+       -126.35
+      ]
+     ],
+     "top": 9.6,
+     "style": "flat",
+     "wall": "#a8a7a2"
+    }
+   ]
+  },
+  "@127,-64": {
+   "_about": "Grey angular hangar with a parked jet on the roof (props: hq); outline OpenStreetMap, height an estimate.",
+   "wall": "#b3b6b5",
+   "roof": "#9fa4a6",
+   "trim": "#d3d8da",
+   "base": "#7f8689",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 2.6,
+    "h": 2.2,
+    "bay": 7.7,
+    "floor": 4.6,
+    "sill": 0.9,
+    "shop": false
+   },
+   "noTrim": true
+  },
+  "@150,-95": {
+   "facade": {},
+   "wall": "#b3b6b5",
+   "roof": "#9fa4a6",
+   "trim": "#d3d8da",
+   "base": "#b3b6b5",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@97,-45": {
+   "facade": {},
+   "wall": "#a8a7a2",
+   "roof": "#9fa2a3",
+   "trim": "#a8a7a2",
+   "base": "#a8a7a2",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@82,-52": {
+   "facade": {},
+   "wall": "#a39a88",
+   "roof": "#938b7c",
+   "trim": "#b8ae9a",
+   "base": "#a39a88",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@67,-59": {
+   "facade": {},
+   "wall": "#9a917f",
+   "roof": "#8f8775",
+   "trim": "#b3a994",
+   "base": "#9a917f",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "WEB Suppliers": {
+   "facade": {},
+   "wall": "#a9acac",
+   "roof": "#8f9496",
+   "trim": "#c9ced0",
+   "base": "#a9acac",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@64,-101": {
+   "canopy": {
+    "roof": "#6f7a82",
+    "trim": "#b8c0c5",
+    "post": "#59626a",
+    "postW": 0.35,
+    "h": 4.6
+   }
+  },
+  "@64,-93": {
+   "canopy": {
+    "roof": "#6f7a82",
+    "trim": "#b8c0c5",
+    "post": "#59626a",
+    "postW": 0.35,
+    "h": 4.6
+   }
+  },
+  "@60,-106": {
+   "canopy": {
+    "roof": "#6f7a82",
+    "trim": "#b8c0c5",
+    "post": "#59626a",
+    "postW": 0.35,
+    "h": 4.6
+   }
+  },
+  "@67,-96": {
+   "canopy": {
+    "roof": "#6f7a82",
+    "trim": "#b8c0c5",
+    "post": "#59626a",
+    "postW": 0.35,
+    "h": 4.6
+   }
+  },
+  "@61,-125": {
+   "canopy": {
+    "roof": "#6f7a82",
+    "trim": "#b8c0c5",
+    "post": "#59626a",
+    "postW": 0.35,
+    "h": 4.6
+   }
+  },
+  "@188,-114": {
+   "canopy": {
+    "roof": "#8a7a68",
+    "trim": "#c09a64",
+    "post": "#6f655c",
+    "postW": 0.4,
+    "h": 5.0
+   }
+  },
+  "@110,-103": {
+   "canopy": {
+    "roof": "#7f8a90",
+    "trim": "#b0885f",
+    "post": "#59626a",
+    "postW": 0.4,
+    "h": 5.4
+   }
+  },
+  "Pym Tasting Lab": {
+   "canopy": {
+    "roof": "#7f8a90",
+    "trim": "#b0885f",
+    "post": "#59626a",
+    "postW": 0.4,
+    "h": 5.4
+   }
+  },
+  "@35,153": {
+   "_about": "Red rock range over the ride buildings: outline OpenStreetMap, height and place of the peaks from the 2011 laser scan, rock shape and colour by eye.",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "mountain": {
+    "track": "racers",
+    "half": 4.2,
+    "bank": 2.6,
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "sides": 8,
+    "cap": "#e2ba9a",
+    "moss": "#cb9270",
+    "mossTop": 0,
+    "edge": 6.5,
+    "foot": 4.0,
+    "rough": 1.6,
+    "step": 5.2,
+    "peaks": [
+     [
+      23.9,
+      140.7,
+      24,
+      15,
+      1.05
+     ],
+     [
+      11.2,
+      137,
+      23.4,
+      14,
+      1.05
+     ],
+     [
+      1.7,
+      137.6,
+      20.6,
+      12,
+      1.1
+     ],
+     [
+      -20.6,
+      138.4,
+      20,
+      13,
+      1.1
+     ],
+     [
+      -8.1,
+      139.6,
+      18,
+      11,
+      1.1
+     ],
+     [
+      -31,
+      142,
+      19.4,
+      13,
+      1.05
+     ],
+     [
+      -55.1,
+      143.1,
+      20.5,
+      15,
+      1.05
+     ],
+     [
+      -64.9,
+      143.5,
+      22,
+      14,
+      1.05
+     ],
+     [
+      -76.1,
+      143.4,
+      21.4,
+      13,
+      1.05
+     ],
+     [
+      -78,
+      127,
+      16.6,
+      14,
+      1.0
+     ],
+     [
+      -78.6,
+      106,
+      13.8,
+      16,
+      1.0
+     ],
+     [
+      -79.6,
+      84,
+      15.4,
+      15,
+      1.0
+     ],
+     [
+      -75,
+      68,
+      14.8,
+      13,
+      1.05
+     ],
+     [
+      -64,
+      58,
+      13.6,
+      11,
+      1.1
+     ],
+     [
+      30.6,
+      152,
+      21,
+      11,
+      1.05
+     ]
+    ],
+    "buttes": [
+     [
+      23.9,
+      140.7,
+      3.4,
+      25
+     ],
+     [
+      -64.9,
+      143.5,
+      3.4,
+      23.5
+     ],
+     [
+      -79,
+      83,
+      2.8,
+      17
+     ]
+    ]
+   }
+  },
+  "@58,169": {
+   "_about": "Red rock range, east half: outline OpenStreetMap, height and place of the peaks from the 2011 laser scan, shape by eye.",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "mountain": {
+    "track": "racers",
+    "half": 4.2,
+    "bank": 2.6,
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "sides": 8,
+    "cap": "#e2ba9a",
+    "moss": "#cb9270",
+    "mossTop": 0,
+    "edge": 6.0,
+    "foot": 4.0,
+    "rough": 1.6,
+    "step": 5.2,
+    "peaks": [
+     [
+      96.8,
+      120.1,
+      35.4,
+      16,
+      1.05
+     ],
+     [
+      89.6,
+      127.4,
+      32.4,
+      15,
+      1.05
+     ],
+     [
+      80.7,
+      140.2,
+      32,
+      15,
+      1.05
+     ],
+     [
+      71,
+      150,
+      28.6,
+      14,
+      1.05
+     ],
+     [
+      62,
+      160.4,
+      26.4,
+      12,
+      1.05
+     ],
+     [
+      110,
+      101.5,
+      31.4,
+      15,
+      1.05
+     ],
+     [
+      104.9,
+      112,
+      27,
+      14,
+      1.1
+     ],
+     [
+      115,
+      82,
+      27,
+      14,
+      1.05
+     ],
+     [
+      118,
+      72,
+      19.6,
+      12,
+      1.1
+     ],
+     [
+      116,
+      64,
+      16.6,
+      10,
+      1.1
+     ]
+    ],
+    "buttes": [
+     [
+      96.8,
+      120.1,
+      3.8,
+      37
+     ],
+     [
+      110.6,
+      101.5,
+      3.4,
+      32.4
+     ],
+     [
+      80.7,
+      140,
+      3.4,
+      33.6
+     ],
+     [
+      115,
+      82,
+      3,
+      28
+     ]
+    ]
+   }
+  },
+  "@62,93": {
+   "_about": "Rock with tail-fin shapes: outline OpenStreetMap, heights from the 2011 laser scan, shape by eye.",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "mountain": {
+    "track": "racers",
+    "half": 5.8,
+    "bank": 2.6,
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "sides": 8,
+    "cap": "#e2ba9a",
+    "moss": "#cb9270",
+    "mossTop": 0,
+    "edge": 2.6,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      80,
+      88,
+      17,
+      13,
+      1.0
+     ],
+     [
+      74,
+      84,
+      14.6,
+      9,
+      1.1
+     ],
+     [
+      88,
+      85.6,
+      14.4,
+      9,
+      1.1
+     ],
+     [
+      89.4,
+      92,
+      13.8,
+      9,
+      1.1
+     ],
+     [
+      75,
+      96,
+      13.8,
+      9,
+      1.1
+     ]
+    ]
+   }
+  },
+  "Willy's Butte": {
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "mountain": {
+    "half": 4.2,
+    "bank": 2.6,
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "sides": 8,
+    "cap": "#e2ba9a",
+    "moss": "#cb9270",
+    "mossTop": 0,
+    "edge": 3.4,
+    "foot": 2.2,
+    "rough": 1.0,
+    "step": 2.6,
+    "peaks": [
+     [
+      -38.2,
+      87.6,
+      10.6,
+      6,
+      1.1
+     ],
+     [
+      -44,
+      86.6,
+      12,
+      6,
+      1.1
+     ],
+     [
+      -52,
+      85,
+      9.4,
+      6,
+      1.1
+     ]
+    ],
+    "buttes": [
+     [
+      -43.4,
+      86.4,
+      1.9,
+      14.6
+     ]
+    ]
+   }
+  },
+  "@-70,173": {
+   "plain": true,
+   "facade": {},
+   "wall": "#b59c86",
+   "roof": "#a99c8f",
+   "trim": "#b59c86",
+   "base": "#b59c86",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@86,44": {
+   "plain": true,
+   "facade": {},
+   "wall": "#c39a78",
+   "roof": "#b39a84",
+   "trim": "#c39a78",
+   "base": "#c39a78",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@114,1": {
+   "facade": {},
+   "wall": "#b59c86",
+   "roof": "#a99c8f",
+   "trim": "#b59c86",
+   "base": "#b59c86",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@39,-63": {
+   "facade": {},
+   "wall": "#a9825f",
+   "roof": "#8f8478",
+   "trim": "#a9825f",
+   "base": "#a9825f",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@22,-50": {
+   "wall": "#a87c5c",
+   "roof": "#94796a",
+   "trim": "#c9a27a",
+   "base": "#7f6450",
+   "facade": {},
+   "roofStyle": "flat"
+  },
+  "@8,100": {
+   "canopy": {
+    "roof": "#a8835f",
+    "trim": "#7a5a40",
+    "post": "#8a7a68",
+    "postW": 0.5,
+    "h": 5.2,
+    "rise": 1.0
+   }
+  },
+  "@-28,104": {
+   "canopy": {
+    "roof": "#a8835f",
+    "trim": "#7a5a40",
+    "post": "#7a5a40",
+    "postW": 0.3,
+    "h": 3.8,
+    "rise": 0.9
+   }
+  },
+  "@-20,106": {
+   "canopy": {
+    "roof": "#a8835f",
+    "trim": "#7a5a40",
+    "post": "#7a5a40",
+    "postW": 0.3,
+    "h": 3.8,
+    "rise": 0.9
+   }
+  },
+  "@-7,108": {
+   "wall": "#b08a68",
+   "roof": "#8f7355",
+   "trim": "#7a5a40"
+  },
+  "@12,109": {
+   "wall": "#b9a48a",
+   "roof": "#8f7355",
+   "trim": "#7a5a40"
+  },
+  "Flo's V8 Cafe": {
+   "_about": "1950s roadside cafe: outline OpenStreetMap, low roof and raised middle from the 2011 laser scan, fins and colours by eye (props: flo).",
+   "wall": "#eaf2ee",
+   "roof": "#d9e4e0",
+   "trim": "#5fb0ae",
+   "base": "#6fa9a8",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 3.2,
+    "h": 2.3,
+    "bay": 6.7,
+    "floor": 4.4,
+    "sill": 0.5
+   },
+   "roofStyle": "flat",
+   "masses": [
+    {
+     "ring": [
+      [
+       -6.24,
+       27.49
+      ],
+      [
+       -7.64,
+       25.74
+      ],
+      [
+       -8.89,
+       26.68
+      ],
+      [
+       -6.99,
+       29.13
+      ],
+      [
+       -9.39,
+       30.94
+      ],
+      [
+       -7.88,
+       35.43
+      ],
+      [
+       -9.08,
+       36.34
+      ],
+      [
+       -5.37,
+       41.26
+      ],
+      [
+       -4.82,
+       44.64
+      ],
+      [
+       -3.85,
+       41.62
+      ],
+      [
+       1.4,
+       41.52
+      ],
+      [
+       5.02,
+       38.83
+      ],
+      [
+       6.5,
+       32.9
+      ],
+      [
+       3.64,
+       27.82
+      ],
+      [
+       -1.15,
+       25.99
+      ]
+     ],
+     "top": 8.1,
+     "style": "flat",
+     "wall": "#eaf2ee"
+    }
+   ]
+  },
+  "@-1,22": {
+   "canopy": {
+    "roof": "#eaf2ee",
+    "trim": "#5fb0ae",
+    "post": "#e9c25f",
+    "postW": 0.4,
+    "h": 3.9
+   }
+  },
+  "@8,32": {
+   "canopy": {
+    "roof": "#eaf2ee",
+    "trim": "#5fb0ae",
+    "post": "#e9c25f",
+    "postW": 0.4,
+    "h": 3.9
+   }
+  },
+  "Ramone's House of Body Art": {
+   "_about": "Art deco body shop: outline OpenStreetMap, front by eye (props: ramone).",
+   "wall": "#e6c3a0",
+   "roof": "#c9a98c",
+   "trim": "#7fb0a4",
+   "base": "#7f94a0",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 1.8,
+    "h": 2.2,
+    "bay": 6.1,
+    "floor": 4.2,
+    "sill": 0.7
+   },
+   "roofStyle": "flat"
+  },
+  "@61,51": {
+   "wall": "#efe3c8",
+   "roof": "#a8958a",
+   "trim": "#ffffff",
+   "base": "#b9a48a",
+   "facade": {
+    "cells": [
+     4
+    ],
+    "w": 1.4,
+    "h": 2.3,
+    "bay": 5.1,
+    "floor": 4.2,
+    "sill": 0.8
+   },
+   "roofStyle": "flat"
+  },
+  "@48,20": {
+   "wall": "#f0d28c",
+   "roof": "#b0785a",
+   "trim": "#f8f0da",
+   "base": "#a8825f",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 2.4,
+    "h": 2.2,
+    "bay": 6.1,
+    "floor": 4.2,
+    "sill": 0.6
+   },
+   "roofStyle": "flat"
+  },
+  "Radiator Springs Curios": {
+   "wall": "#b98a5f",
+   "roof": "#8f7355",
+   "trim": "#f0dfb8",
+   "base": "#8a6a4c",
+   "roofStyle": "flat"
+  },
+  "@23,-8": {
+   "wall": "#f3e6cc",
+   "roof": "#d98a4a",
+   "trim": "#ffffff",
+   "base": "#d98a4a",
+   "roofStyle": "flat"
+  },
+  "@21,-27": {
+   "facade": {},
+   "wall": "#efe0c4",
+   "roof": "#e8dcc4",
+   "trim": "#d98a4a",
+   "base": "#d98a4a",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@26,-27": {
+   "facade": {},
+   "wall": "#efe0c4",
+   "roof": "#e8dcc4",
+   "trim": "#d98a4a",
+   "base": "#d98a4a",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@33,-25": {
+   "facade": {},
+   "wall": "#efe0c4",
+   "roof": "#e8dcc4",
+   "trim": "#d98a4a",
+   "base": "#d98a4a",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@38,-19": {
+   "facade": {},
+   "wall": "#efe0c4",
+   "roof": "#e8dcc4",
+   "trim": "#d98a4a",
+   "base": "#d98a4a",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@38,-13": {
+   "facade": {},
+   "wall": "#efe0c4",
+   "roof": "#e8dcc4",
+   "trim": "#d98a4a",
+   "base": "#d98a4a",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@39,-27": {
+   "wall": "#f3e6cc",
+   "roof": "#cfa27a",
+   "trim": "#d98a4a"
+  },
+  "Fillmore's Taste-in": {
+   "facade": {},
+   "wall": "#8aa07a",
+   "roof": "#8a9a78",
+   "trim": "#c98f5c",
+   "base": "#7f7a5f",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-27,-11": {
+   "facade": {},
+   "wall": "#8a8f6c",
+   "roof": "#7f8464",
+   "trim": "#b9b48a",
+   "base": "#6f7358",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-4,-91": {
+   "wall": "#a9825f",
+   "roof": "#8f7a68"
+  },
+  "@52,-5": {
+   "canopy": {
+    "roof": "#c9a27a",
+    "trim": "#f0dfb8",
+    "post": "#8a6a4c",
+    "postW": 0.12,
+    "h": 3.4,
+    "rise": 0.5
+   }
+  },
+  "@61,30": {
+   "canopy": {
+    "roof": "#c9a27a",
+    "trim": "#f0dfb8",
+    "post": "#8a6a4c",
+    "postW": 0.24,
+    "h": 3.4,
+    "rise": 0.5
+   }
+  },
+  "@27,6": {
+   "canopy": {
+    "roof": "#c9a27a",
+    "trim": "#f0dfb8",
+    "post": "#8a6a4c",
+    "postW": 0.24,
+    "h": 3.4,
+    "rise": 0.5
+   }
+  },
+  "@-28,42": {
+   "canopy": {
+    "roof": "#c9a27a",
+    "trim": "#f0dfb8",
+    "post": "#8a6a4c",
+    "postW": 0.24,
+    "h": 3.4,
+    "rise": 0.5
+   }
+  },
+  "@47,-48": {
+   "canopy": {
+    "roof": "#c9a27a",
+    "trim": "#f0dfb8",
+    "post": "#8a6a4c",
+    "postW": 0.24,
+    "h": 3.4,
+    "rise": 0.5
+   }
+  },
+  "@19,46": {
+   "canopy": {
+    "roof": "#c9a27a",
+    "trim": "#f0dfb8",
+    "post": "#8a6a4c",
+    "postW": 0.24,
+    "h": 3.4,
+    "rise": 0.5
+   }
+  },
+  "@31,42": {
+   "canopy": {
+    "roof": "#c9a27a",
+    "trim": "#f0dfb8",
+    "post": "#8a6a4c",
+    "postW": 0.24,
+    "h": 3.4,
+    "rise": 0.5
+   }
+  },
+  "@-76,-19": {
+   "_about": "Waterfront cannery: outline OpenStreetMap, roof steps from the 2011 laser scan (this pier kept its buildings), colours from the 2023 fronts.",
+   "wall": "#8f4a3f",
+   "roof": "#8a8f90",
+   "trim": "#efe6d2",
+   "base": "#7a6a5c",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.3,
+    "h": 1.7,
+    "bay": 6.7,
+    "floor": 4.0,
+    "sill": 0.9,
+    "shop": false
+   },
+   "roofStyle": "flat",
+   "masses": [
+    {
+     "ring": [
+      [
+       -92.46,
+       -28.52
+      ],
+      [
+       -92.63,
+       -28.74
+      ],
+      [
+       -96.76,
+       -26.41
+      ],
+      [
+       -95.83,
+       -25.16
+      ],
+      [
+       -99.29,
+       -22.63
+      ],
+      [
+       -100.45,
+       -24.21
+      ],
+      [
+       -101.7,
+       -23.28
+      ],
+      [
+       -100.75,
+       -21.99
+      ],
+      [
+       -104.01,
+       -21.56
+      ],
+      [
+       -102.33,
+       -19.41
+      ],
+      [
+       -108.81,
+       -14.37
+      ],
+      [
+       -108.9,
+       -14.48
+      ],
+      [
+       -109.49,
+       -14.02
+      ],
+      [
+       -108.48,
+       -12.66
+      ],
+      [
+       -107.22,
+       -13.64
+      ],
+      [
+       -101.27,
+       -5.64
+      ],
+      [
+       -102.57,
+       -4.69
+      ],
+      [
+       -101.26,
+       -3.72
+      ],
+      [
+       -100.7,
+       -4.13
+      ],
+      [
+       -99.36,
+       -2.3
+      ],
+      [
+       -98.11,
+       -3.23
+      ],
+      [
+       -99.05,
+       -4.52
+      ],
+      [
+       -82.25,
+       -16.99
+      ],
+      [
+       -90.48,
+       -29.95
+      ]
+     ],
+     "top": 9.1,
+     "style": "flat",
+     "wall": "#5f7f78"
+    },
+    {
+     "ring": [
+      [
+       -74.81,
+       -20.15
+      ],
+      [
+       -68.67,
+       -24.87
+      ],
+      [
+       -69.6,
+       -26.12
+      ],
+      [
+       -70.89,
+       -25.17
+      ],
+      [
+       -75.72,
+       -31.67
+      ],
+      [
+       -74.41,
+       -32.6
+      ],
+      [
+       -75.34,
+       -33.85
+      ],
+      [
+       -76.76,
+       -32.85
+      ],
+      [
+       -79.2,
+       -36.24
+      ],
+      [
+       -80.46,
+       -35.31
+      ],
+      [
+       -79.52,
+       -34.01
+      ],
+      [
+       -88.66,
+       -27.23
+      ],
+      [
+       -80.89,
+       -16.76
+      ],
+      [
+       -78.25,
+       -18.72
+      ],
+      [
+       -77.29,
+       -17.44
+      ],
+      [
+       -76.11,
+       -18.46
+      ],
+      [
+       -76.54,
+       -19.04
+      ]
+     ],
+     "top": 9.1,
+     "style": "flat",
+     "wall": "#5f7f78"
+    }
+   ]
+  },
+  "@-41,-11": {
+   "wall": "#c9b48a",
+   "roof": "#8f8a7e",
+   "trim": "#efe6d2"
+  },
+  "@-42,-12": {
+   "wall": "#d3c096",
+   "roof": "#8f8a7e",
+   "trim": "#efe6d2",
+   "facade": {}
+  },
+  "@-62,-2": {
+   "wall": "#d3c096",
+   "roof": "#8f8a7e"
+  },
+  "@-49,8": {
+   "wall": "#c4ad82",
+   "roof": "#8f8a7e"
+  },
+  "Lucky Fortune Cookery": {
+   "wall": "#a85a48",
+   "roof": "#5f6f6c",
+   "trim": "#efe0b8",
+   "roofStyle": "flat"
+  },
+  "Cocina Cucamonga": {
+   "wall": "#e0cf9e",
+   "roof": "#a86f54",
+   "trim": "#7a5a48",
+   "base": "#a8937a",
+   "roofStyle": "flat",
+   "masses": [
+    {
+     "ring": [
+      [
+       -135.97,
+       22.54
+      ],
+      [
+       -143.18,
+       28.04
+      ],
+      [
+       -136.49,
+       36.68
+      ],
+      [
+       -135.25,
+       35.73
+      ],
+      [
+       -136.24,
+       34.47
+      ],
+      [
+       -131.26,
+       30.61
+      ],
+      [
+       -132.31,
+       27.62
+      ],
+      [
+       -130.28,
+       26.0
+      ],
+      [
+       -131.24,
+       24.77
+      ],
+      [
+       -133.24,
+       26.24
+      ]
+     ],
+     "top": 8.7,
+     "style": "flat",
+     "wall": "#d9bf86"
+    },
+    {
+     "ring": [
+      [
+       -108.5,
+       36.12
+      ],
+      [
+       -122.11,
+       17.64
+      ],
+      [
+       -119.88,
+       15.79
+      ],
+      [
+       -123.05,
+       11.81
+      ],
+      [
+       -133.27,
+       19.66
+      ],
+      [
+       -130.16,
+       23.97
+      ],
+      [
+       -131.43,
+       24.91
+      ],
+      [
+       -130.47,
+       26.14
+      ],
+      [
+       -126.81,
+       23.36
+      ],
+      [
+       -123.59,
+       25.87
+      ],
+      [
+       -126.32,
+       30.52
+      ],
+      [
+       -125.88,
+       32.71
+      ],
+      [
+       -116.43,
+       45.17
+      ],
+      [
+       -115.2,
+       44.21
+      ],
+      [
+       -116.29,
+       42.89
+      ]
+     ],
+     "top": 8.7,
+     "style": "flat",
+     "wall": "#d9bf86"
+    }
+   ]
+  },
+  "@-98,42": {
+   "wall": "#d9c08e",
+   "roof": "#a86f54"
+  },
+  "@-96,45": {
+   "wall": "#7f9a9c",
+   "roof": "#6f7a7c"
+  },
+  "Rita's Turbine Blenders": {
+   "facade": {},
+   "wall": "#c9b48a",
+   "roof": "#8aa09a",
+   "trim": "#a86f54",
+   "base": "#c9b48a",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-143,29": {
+   "wall": "#8f4a3f",
+   "roof": "#8a8f90"
+  },
+  "@-66,-31": {
+   "wall": "#5f7f78",
+   "roof": "#8a8f90"
+  },
+  "@-75,-20": {
+   "wall": "#c9b48a",
+   "roof": "#8f8a7e"
+  },
+  "@-52,-30": {
+   "wall": "#c9b48a",
+   "roof": "#8f8a7e"
+  },
+  "@-145,-16": {
+   "facade": {},
+   "wall": "#9a958a",
+   "roof": "#a5a095",
+   "trim": "#9a958a",
+   "base": "#9a958a",
+   "wallAlt": null,
+   "roofAlt": null,
+   "noDoors": true,
+   "noTrim": true
+  },
+  "@-133,-9": {
+   "facade": {},
+   "wall": "#9a958a",
+   "roof": "#a5a095",
+   "trim": "#9a958a",
+   "base": "#9a958a",
+   "wallAlt": null,
+   "roofAlt": null,
+   "noDoors": true,
+   "noTrim": true
+  },
+  "@-71,10": {
+   "canopy": {
+    "roof": "#a85a48",
+    "trim": "#e0b45c",
+    "post": "#7a5a48",
+    "postW": 0.24,
+    "h": 3.6,
+    "rise": 0.8
+   }
+  },
+  "@-62,-16": {
+   "canopy": {
+    "roof": "#5f7f78",
+    "trim": "#efe6d2",
+    "post": "#7a5a48",
+    "postW": 0.24,
+    "h": 3.6,
+    "rise": 0.6
+   }
+  },
+  "@-131,13": {
+   "canopy": {
+    "roof": "#d9a85c",
+    "trim": "#efe6d2",
+    "post": "#7a5a48",
+    "postW": 0.24,
+    "h": 3.4,
+    "rise": 0.7
+   }
+  },
+  "@-138,46": {
+   "canopy": {
+    "roof": "#a86f54",
+    "trim": "#efe6d2",
+    "post": "#7a5a48",
+    "postW": 0.22,
+    "h": 3.2,
+    "rise": 0.5
+   }
+  },
+  "Wine Country Trattoria": {
+   "wall": "#d9c39a",
+   "roof": "#a5785a",
+   "trim": "#f0e6d0",
+   "base": "#a3917c",
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.4,
+    "h": 2.2,
+    "bay": 6.1,
+    "floor": 4.0,
+    "sill": 0.8
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       -94.0,
+       -92.72
+      ],
+      [
+       -110.0,
+       -88.83
+      ],
+      [
+       -110.0,
+       -72.0
+      ],
+      [
+       -94.0,
+       -72.0
+      ]
+     ],
+     "top": 8.4,
+     "wall": "#cfb78c",
+     "style": "hipped",
+     "pitch": 0.5,
+     "rise": 2.6,
+     "eaves": 0.7,
+     "roof": "#a5785a"
+    },
+    {
+     "ring": [
+      [
+       -76.0,
+       -86.43
+      ],
+      [
+       -76.0,
+       -96.0
+      ],
+      [
+       -83.89,
+       -96.0
+      ],
+      [
+       -88.0,
+       -95.11
+      ],
+      [
+       -88.0,
+       -74.0
+      ],
+      [
+       -85.35,
+       -74.0
+      ],
+      [
+       -86.34,
+       -79.85
+      ],
+      [
+       -85.67,
+       -80.7
+      ],
+      [
+       -84.06,
+       -80.79
+      ],
+      [
+       -85.26,
+       -83.21
+      ]
+     ],
+     "top": 7.8,
+     "wall": "#d9c39a",
+     "style": "hipped",
+     "pitch": 0.5,
+     "rise": 2.6,
+     "eaves": 0.7,
+     "roof": "#a5785a"
+    }
+   ]
+  },
+  "@-63,-97": {
+   "wall": "#ead9b4",
+   "roof": "#a5785a",
+   "trim": "#7a5a40"
+  },
+  "Sonoma Terrace": {
+   "wall": "#b98a62",
+   "roof": "#8a7452"
+  },
+  "@-161,-71": {
+   "facade": {},
+   "wall": "#a9a48f",
+   "roof": "#a3a294",
+   "trim": "#c4bda6",
+   "base": "#a9a48f",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-107,-65": {
+   "canopy": {
+    "roof": "#8a7452",
+    "trim": "#6f5a3e",
+    "post": "#6f5a3e",
+    "postW": 0.22,
+    "h": 3.2
+   }
+  },
+  "@-127,-57": {
+   "canopy": {
+    "roof": "#8a7452",
+    "trim": "#6f5a3e",
+    "post": "#6f5a3e",
+    "postW": 0.22,
+    "h": 3.2
+   }
+  },
+  "The Little Mermaid": {
+   "_about": "Seaside palace front on a plain show building: outline and height OpenStreetMap and the 2011 laser scan; arches, domes and shells by eye (props: mermaid).",
+   "wall": "#efe9da",
+   "roof": "#b9c4bd",
+   "trim": "#ffffff",
+   "base": "#c9bfa6",
+   "facade": {},
+   "showWall": "#c9cbb8",
+   "showRoof": "#b4b5ac",
+   "front": {
+    "near": [
+     -224,
+     -38
+    ],
+    "r": 44,
+    "top": 8.6,
+    "depth": 8
+   }
+  },
+  "@-193,-54": {
+   "canopy": {
+    "roof": "#8fbcb8",
+    "trim": "#ffffff",
+    "post": "#efe9da",
+    "postW": 0.5,
+    "h": 6.4,
+    "rise": 2.6
+   }
+  },
+  "@-240,-46": {
+   "canopy": {
+    "roof": "#8fbcb8",
+    "trim": "#ffffff",
+    "post": "#efe9da",
+    "postW": 0.4,
+    "h": 5.4,
+    "rise": 1.4
+   }
+  },
+  "@-210,-47": {
+   "canopy": {
+    "roof": "#8fbcb8",
+    "trim": "#ffffff",
+    "post": "#efe9da",
+    "postW": 0.35,
+    "h": 4.6,
+    "rise": 1.0
+   }
+  },
+  "@-257,-44": {
+   "canopy": {
+    "roof": "#8fbcb8",
+    "trim": "#ffffff",
+    "post": "#efe9da",
+    "postW": 0.25,
+    "h": 3.8
+   }
+  },
+  "@-263,-48": {
+   "canopy": {
+    "roof": "#8fbcb8",
+    "trim": "#ffffff",
+    "post": "#efe9da",
+    "postW": 0.25,
+    "h": 3.8,
+    "rise": 0.8
+   }
+  },
+  "Boardwalk Pizza & Pasta": {
+   "wall": "#f3ecda",
+   "roof": "#7fa9a4",
+   "trim": "#ffffff",
+   "base": "#b7a58c",
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.5,
+    "h": 2.2,
+    "bay": 5.4,
+    "floor": 4,
+    "sill": 0.7
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       -414.0,
+       16.0
+      ],
+      [
+       -396.0,
+       16.0
+      ],
+      [
+       -396.0,
+       -6.0
+      ],
+      [
+       -414.0,
+       -6.0
+      ]
+     ],
+     "top": 8.4,
+     "wall": "#f6f0e0",
+     "style": "hipped",
+     "pitch": 0.6,
+     "rise": 3.0,
+     "eaves": 0.7,
+     "roof": "#6f9a98"
+    }
+   ]
+  },
+  "Paradise Garden Grill": {
+   "wall": "#f0dcae",
+   "roof": "#6f9a98",
+   "trim": "#ffffff"
+  },
+  "@-392,-33": {
+   "facade": {},
+   "wall": "#f3ecda",
+   "roof": "#7fa9a4",
+   "trim": "#ffffff",
+   "base": "#f3ecda",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "Seaside Souvenirs": {
+   "wall": "#f3ecda",
+   "roof": "#cbb79a",
+   "trim": "#ffffff",
+   "roofStyle": "flat"
+  },
+  "Corn Dog Castle": {
+   "facade": {},
+   "wall": "#e6b95c",
+   "roof": "#b06a4a",
+   "trim": "#ffffff",
+   "base": "#b9805a",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "Paradise Pier Sunglass Hut": {
+   "wall": "#dfe6dc",
+   "roof": "#6f9a98",
+   "trim": "#ffffff"
+  },
+  "Bayside Brews": {
+   "wall": "#d6e4e6",
+   "roof": "#7fa0ad",
+   "trim": "#ffffff"
+  },
+  "@-352,-51": {
+   "wall": "#e6b95c",
+   "roof": "#7fa0ad"
+  },
+  "@-364,-76": {
+   "wall": "#d6c096",
+   "roof": "#9a7a5a"
+  },
+  "@-365,-81": {
+   "canopy": {
+    "roof": "#c98a5a",
+    "trim": "#f0dfb8",
+    "post": "#8a6a4c",
+    "postW": 0.26,
+    "h": 5.6,
+    "rise": 0.8
+   }
+  },
+  "@-346,-23": {
+   "facade": {},
+   "wall": "#e6d8b8",
+   "roof": "#8fbcb8",
+   "trim": "#ffffff",
+   "base": "#e6d8b8",
+   "wallAlt": null,
+   "roofAlt": null,
+   "noDoors": true,
+   "noTrim": true
+  },
+  "@-337,-29": {
+   "facade": {},
+   "wall": "#e6d8b8",
+   "roof": "#8fbcb8",
+   "trim": "#ffffff",
+   "base": "#e6d8b8",
+   "wallAlt": null,
+   "roofAlt": null,
+   "noDoors": true,
+   "noTrim": true
+  },
+  "@-342,3": {
+   "facade": {},
+   "wall": "#b9a48a",
+   "roof": "#cdbfa4",
+   "trim": "#d9ccb0",
+   "base": "#b9a48a",
+   "wallAlt": null,
+   "roofAlt": null,
+   "noDoors": true,
+   "noTrim": true
+  },
+  "@-376,-21": {
+   "canopy": {
+    "roof": "#e6d3a0",
+    "trim": "#ffffff",
+    "post": "#b98a62",
+    "postW": 0.22,
+    "h": 3.4,
+    "rise": 0.8
+   }
+  },
+  "@-362,-32": {
+   "canopy": {
+    "roof": "#e6d3a0",
+    "trim": "#ffffff",
+    "post": "#b98a62",
+    "postW": 0.22,
+    "h": 3.4,
+    "rise": 0.8
+   }
+  },
+  "@-381,2": {
+   "canopy": {
+    "roof": "#e6d3a0",
+    "trim": "#ffffff",
+    "post": "#b98a62",
+    "postW": 0.22,
+    "h": 3.4,
+    "rise": 0.8
+   }
+  },
+  "Lamplight Lounge": {
+   "_about": "Victorian pier hall with corner towers: outline OpenStreetMap, height from the 2011 laser scan, colours by eye.",
+   "wall": "#dfeaec",
+   "roof": "#6f94a6",
+   "trim": "#ffffff",
+   "base": "#b7a58c",
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.3,
+    "h": 2.1,
+    "bay": 5.1,
+    "floor": 3.8,
+    "sill": 0.6
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       -188.0,
+       66.0
+      ],
+      [
+       -176.0,
+       66.0
+      ],
+      [
+       -176.0,
+       50.0
+      ],
+      [
+       -188.0,
+       50.0
+      ]
+     ],
+     "top": 9.4,
+     "wall": "#dfeaec",
+     "style": "hipped",
+     "pitch": 0.8,
+     "rise": 3.4,
+     "eaves": 0.6,
+     "roof": "#6f94a6"
+    }
+   ],
+   "towers": [
+    [
+     -184.4,
+     49.6,
+     1.7,
+     11.4,
+     4.6
+    ],
+    [
+     -178.4,
+     70,
+     1.5,
+     9.4,
+     3.8
+    ]
+   ],
+   "towerRoof": "#b07a52"
+  },
+  "Knick's Knacks": {
+   "wall": "#f3e3c0",
+   "roof": "#6f94a6",
+   "trim": "#ffffff",
+   "base": "#b7a58c",
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     10
+    ],
+    "w": 1.3,
+    "h": 2.1,
+    "bay": 5.1,
+    "floor": 3.8,
+    "sill": 0.6
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       -149.52,
+       57.01
+      ],
+      [
+       -151.26,
+       54.65
+      ],
+      [
+       -151.3,
+       48.0
+      ],
+      [
+       -158.0,
+       48.0
+      ],
+      [
+       -158.0,
+       62.0
+      ],
+      [
+       -146.0,
+       62.0
+      ],
+      [
+       -146.0,
+       58.22
+      ]
+     ],
+     "top": 9.0,
+     "wall": "#f3e3c0",
+     "style": "hipped",
+     "pitch": 0.8,
+     "rise": 3.4,
+     "eaves": 0.6,
+     "roof": "#6f94a6"
+    }
+   ],
+   "towers": [
+    [
+     -158.4,
+     51,
+     1.7,
+     11.4,
+     4.6
+    ]
+   ],
+   "towerRoof": "#b07a52"
+  },
+  "@-186,56": {
+   "facade": {},
+   "wall": "#f6f1e2",
+   "roof": "#e6dcc4",
+   "trim": "#f6f1e2",
+   "base": "#f6f1e2",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-172,49": {
+   "facade": {},
+   "wall": "#f6f1e2",
+   "roof": "#e6dcc4",
+   "trim": "#f6f1e2",
+   "base": "#f6f1e2",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-172,62": {
+   "facade": {},
+   "wall": "#f6f1e2",
+   "roof": "#e6dcc4",
+   "trim": "#f6f1e2",
+   "base": "#f6f1e2",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-163,49": {
+   "facade": {},
+   "wall": "#f6f1e2",
+   "roof": "#e6dcc4",
+   "trim": "#f6f1e2",
+   "base": "#f6f1e2",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-174,53": {
+   "facade": {},
+   "wall": "#f6f1e2",
+   "roof": "#e6dcc4",
+   "trim": "#f6f1e2",
+   "base": "#f6f1e2",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "Adorable Snowman Frosted Treats": {
+   "wall": "#cfe2ea",
+   "roof": "#ffffff",
+   "trim": "#7fa0ad"
+  },
+  "@-141,66": {
+   "wall": "#cfe2ea",
+   "roof": "#ffffff"
+  },
+  "@-173,49": {
+   "canopy": {
+    "roof": "#6f94a6",
+    "trim": "#ffffff",
+    "post": "#f6f1e2",
+    "postW": 0.4,
+    "h": 6.0,
+    "rise": 2.2
+   }
+  },
+  "@-163,76": {
+   "canopy": {
+    "roof": "#6f94a6",
+    "trim": "#ffffff",
+    "post": "#f6f1e2",
+    "postW": 0.4,
+    "h": 5.2,
+    "rise": 2.4
+   }
+  },
+  "@-156,43": {
+   "canopy": {
+    "roof": "#6f94a6",
+    "trim": "#ffffff",
+    "post": "#f6f1e2",
+    "postW": 0.24,
+    "h": 3.6,
+    "rise": 1.4
+   }
+  },
+  "@-186,82": {
+   "canopy": {
+    "roof": "#6f94a6",
+    "trim": "#ffffff",
+    "post": "#f6f1e2",
+    "postW": 0.24,
+    "h": 3.6,
+    "rise": 1.4
+   }
+  },
+  "@-188,58": {
+   "canopy": {
+    "roof": "#e0a858",
+    "trim": "#ffffff",
+    "post": "#f6f1e2",
+    "postW": 0.22,
+    "h": 3.4
+   }
+  },
+  "@-204,57": {
+   "canopy": {
+    "roof": "#e6d3a0",
+    "trim": "#ffffff",
+    "post": "#b98a62",
+    "postW": 0.22,
+    "h": 3.4
+   }
+  },
+  "Toy Story Midway Mania!": {
+   "_about": "Boardwalk arcade: outline OpenStreetMap, steps from the 2011 laser scan, arches and towers by eye (props: toystory).",
+   "wall": "#f8f1dc",
+   "roof": "#7fa9a4",
+   "trim": "#ffffff",
+   "base": "#b7a58c",
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     4
+    ],
+    "w": 1.6,
+    "h": 2.2,
+    "bay": 5.8,
+    "floor": 4,
+    "sill": 0.6
+   },
+   "masses": [
+    {
+     "ring": [
+      [
+       -259.79,
+       134.45
+      ],
+      [
+       -265.43,
+       131.65
+      ],
+      [
+       -266.73,
+       133.95
+      ],
+      [
+       -270.93,
+       131.72
+      ],
+      [
+       -271.67,
+       133.1
+      ],
+      [
+       -270.26,
+       133.85
+      ],
+      [
+       -274.03,
+       140.79
+      ],
+      [
+       -275.44,
+       140.04
+      ],
+      [
+       -276.19,
+       141.41
+      ],
+      [
+       -259.69,
+       150.09
+      ],
+      [
+       -254.92,
+       141.65
+      ],
+      [
+       -252.77,
+       142.8
+      ],
+      [
+       -252.03,
+       141.43
+      ],
+      [
+       -258.9,
+       136.31
+      ],
+      [
+       -258.26,
+       134.84
+      ],
+      [
+       -259.68,
+       134.21
+      ]
+     ],
+     "top": 7.6,
+     "style": "flat",
+     "wall": "#e9dfc6"
+    },
+    {
+     "ring": [
+      [
+       -222.26,
+       140.04
+      ],
+      [
+       -223.75,
+       133.39
+      ],
+      [
+       -229.58,
+       130.97
+      ],
+      [
+       -233.64,
+       132.2
+      ],
+      [
+       -234.7,
+       134.15
+      ],
+      [
+       -232.52,
+       133.49
+      ],
+      [
+       -241.04,
+       146.05
+      ],
+      [
+       -234.42,
+       149.65
+      ],
+      [
+       -227.49,
+       143.17
+      ],
+      [
+       -224.85,
+       144.6
+      ],
+      [
+       -223.09,
+       141.36
+      ],
+      [
+       -221.66,
+       142.08
+      ],
+      [
+       -220.92,
+       140.71
+      ]
+     ],
+     "top": 7.6,
+     "style": "flat",
+     "wall": "#e9dfc6"
+    }
+   ]
+  },
+  "@-249,129": {
+   "facade": {},
+   "wall": "#f0e6cc",
+   "roof": "#7fa9a4",
+   "trim": "#ffffff",
+   "base": "#f0e6cc",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-280,155": {
+   "plain": true,
+   "facade": {},
+   "wall": "#d3ccba",
+   "roof": "#b9b8b1",
+   "trim": "#e0d9c6",
+   "base": "#d3ccba",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-290,120": {
+   "wall": "#f3ecda",
+   "roof": "#c4bba6",
+   "trim": "#ffffff",
+   "roofStyle": "flat",
+   "facade": {}
+  },
+  "@-339,107": {
+   "facade": {},
+   "wall": "#d9d2c2",
+   "roof": "#b9b8b1",
+   "trim": "#d9d2c2",
+   "base": "#d9d2c2",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-221,157": {
+   "wall": "#f3ecda",
+   "roof": "#a87c5c",
+   "facade": {}
+  },
+  "@-211,150": {
+   "facade": {},
+   "wall": "#e0b98a",
+   "roof": "#a87c5c",
+   "trim": "#f3ecda",
+   "base": "#e0b98a",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "Poultry Palace": {
+   "facade": {},
+   "wall": "#e9c25f",
+   "roof": "#b0785a",
+   "trim": "#ffffff",
+   "base": "#e9c25f",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "Angry Dogs": {
+   "canopy": {
+    "roof": "#d98a4a",
+    "trim": "#ffffff",
+    "post": "#f6f1e2",
+    "postW": 0.22,
+    "h": 3.4,
+    "rise": 0.8
+   }
+  },
+  "@-221,112": {
+   "canopy": {
+    "roof": "#7fa0ad",
+    "trim": "#ffffff",
+    "post": "#f6f1e2",
+    "postW": 0.22,
+    "h": 3.4,
+    "rise": 0.8
+   }
+  },
+  "@-209,111": {
+   "canopy": {
+    "roof": "#e0a858",
+    "trim": "#ffffff",
+    "post": "#f6f1e2",
+    "postW": 0.22,
+    "h": 3.4,
+    "rise": 0.8
+   }
+  },
+  "@-291,86": {
+   "facade": {},
+   "wall": "#d6e4e6",
+   "roof": "#7fa0ad",
+   "trim": "#ffffff",
+   "base": "#d6e4e6",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-198,131": {
+   "canopy": {
+    "roof": "#b9805a",
+    "trim": "#f3ecda",
+    "post": "#8a6a4c",
+    "postW": 0.3,
+    "h": 4.4,
+    "rise": 2.0
+   }
+  },
+  "Incredicoaster": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.5,
+    "h": 5.6,
+    "rise": 0.8
+   }
+  },
+  "@-135,125": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.45,
+    "h": 5.6
+   }
+  },
+  "@-133,126": {
+   "facade": {},
+   "wall": "#f4f3ee",
+   "roof": "#dfe3e2",
+   "trim": "#d98a4a",
+   "base": "#f4f3ee",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-169,130": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.3,
+    "h": 4.0
+   }
+  },
+  "@-141,123": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.3,
+    "h": 4.0
+   }
+  },
+  "@-144,125": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-155,130": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-149,128": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-152,136": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-154,126": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-148,124": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-147,133": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-151,132": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-148,137": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-145,129": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-158,139": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-156,134": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-154,141": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-175,125": {
+   "canopy": {
+    "roof": "#f4f3ee",
+    "trim": "#d98a4a",
+    "post": "#8a9297",
+    "postW": 0.16,
+    "h": 3.0
+   }
+  },
+  "@-138,166": {
+   "facade": {},
+   "wall": "#c9c5b8",
+   "roof": "#b5b3ab",
+   "trim": "#c9c5b8",
+   "base": "#c9c5b8",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-154,197": {
+   "facade": {},
+   "wall": "#c9c5b8",
+   "roof": "#b5b3ab",
+   "trim": "#c9c5b8",
+   "base": "#c9c5b8",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-368,59": {
+   "canopy": {
+    "roof": "#8a7ab0",
+    "trim": "#e9c25f",
+    "post": "#7fb0b8",
+    "postW": 0.3,
+    "h": 4.2,
+    "rise": 0.7
+   }
+  },
+  "Grizzly Peak": {
+   "_about": "Granite peak over the river: outline OpenStreetMap, place and height of the peaks from the 2011 laser scan (highest point about 33 m), rock shape by eye.",
+   "facade": {},
+   "noDoors": true,
+   "noTrim": true,
+   "mountain": {
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 8,
+    "track": "grizzly",
+    "half": 3.0,
+    "bank": 2.4,
+    "rough": 1.7,
+    "step": 3.6,
+    "edge": 8,
+    "foot": 5,
+    "peaks": [
+     [
+      -90,
+      -137,
+      33.2,
+      12,
+      1.05
+     ],
+     [
+      -88,
+      -142,
+      32,
+      12,
+      1.05
+     ],
+     [
+      -87.8,
+      -148.3,
+      27.6,
+      12,
+      1.05
+     ],
+     [
+      -83,
+      -152,
+      26,
+      11,
+      1.05
+     ],
+     [
+      -81,
+      -158,
+      23.4,
+      10,
+      1.1
+     ],
+     [
+      -88,
+      -160,
+      22.6,
+      9,
+      1.1
+     ],
+     [
+      -75,
+      -167,
+      22,
+      8,
+      1.1
+     ],
+     [
+      -98,
+      -134.2,
+      21,
+      8,
+      1.1
+     ]
+    ],
+    "buttes": [
+     [
+      -90,
+      -137.6,
+      4.4,
+      33.4
+     ],
+     [
+      -88.4,
+      -144.6,
+      4.6,
+      30.6
+     ],
+     [
+      -85.6,
+      -151,
+      4.0,
+      27.4
+     ]
+    ],
+    "sides": 9
+   }
+  },
+  "Soarin'": {
+   "_about": "Airfield hangar with a round roof over a plain show building: outline and heights OpenStreetMap and the 2011 laser scan, front by eye (props: hangar).",
+   "wall": "#b5bab4",
+   "roof": "#8f9a94",
+   "trim": "#d9ddd4",
+   "base": "#8a8f88",
+   "facade": {},
+   "showWall": "#a5aa9f",
+   "showRoof": "#9aa098",
+   "masses": [
+    {
+     "ring": [
+      [
+       -117.49,
+       -271.85
+      ],
+      [
+       -66.25,
+       -271.86
+      ],
+      [
+       -67.87,
+       -274.41
+      ],
+      [
+       -66.37,
+       -274.41
+      ],
+      [
+       -66.48,
+       -300.49
+      ],
+      [
+       -64.88,
+       -300.5
+      ],
+      [
+       -64.88,
+       -302.06
+      ],
+      [
+       -73.94,
+       -302.03
+      ],
+      [
+       -73.96,
+       -304.52
+      ],
+      [
+       -75.52,
+       -304.52
+      ],
+      [
+       -75.51,
+       -302.92
+      ],
+      [
+       -78.77,
+       -304.5
+      ],
+      [
+       -78.72,
+       -301.99
+      ],
+      [
+       -84.28,
+       -301.98
+      ],
+      [
+       -84.27,
+       -304.48
+      ],
+      [
+       -85.83,
+       -304.47
+      ],
+      [
+       -85.84,
+       -302.87
+      ],
+      [
+       -102.58,
+       -302.8
+      ],
+      [
+       -102.6,
+       -304.4
+      ],
+      [
+       -104.16,
+       -304.4
+      ],
+      [
+       -104.13,
+       -301.98
+      ],
+      [
+       -109.43,
+       -301.95
+      ],
+      [
+       -109.45,
+       -304.37
+      ],
+      [
+       -111.01,
+       -304.37
+      ],
+      [
+       -110.99,
+       -302.77
+      ],
+      [
+       -113.66,
+       -304.36
+      ],
+      [
+       -113.65,
+       -301.91
+      ],
+      [
+       -119.12,
+       -301.88
+      ],
+      [
+       -119.11,
+       -300.32
+      ],
+      [
+       -117.51,
+       -300.33
+      ],
+      [
+       -117.4,
+       -274.2
+      ],
+      [
+       -115.9,
+       -274.21
+      ]
+     ],
+     "top": 16.8,
+     "style": "flat",
+     "wall": "#a5aa9f"
+    }
+   ]
+  },
+  "@-88,-272": {
+   "canopy": {
+    "roof": "#8f9a94",
+    "trim": "#d9ddd4",
+    "post": "#7f8780",
+    "postW": 0.4,
+    "h": 3.7,
+    "rise": 0
+   }
+  },
+  "@-71,-266": {
+   "canopy": {
+    "roof": "#8f9a94",
+    "trim": "#c9ad82",
+    "post": "#7a5238",
+    "postW": 0.3,
+    "h": 4.0,
+    "rise": 0.8
+   }
+  },
+  "@-127,-263": {
+   "canopy": {
+    "roof": "#6f7a66",
+    "trim": "#c9ad82",
+    "post": "#7a5238",
+    "postW": 0.3,
+    "h": 3.7,
+    "rise": 0
+   }
+  },
+  "Smokejumpers Grill": {
+   "wall": "#a8b09a",
+   "roof": "#7f8a80",
+   "trim": "#d9ddd4",
+   "base": "#8a8f88",
+   "roofStyle": "flat",
+   "facade": {
+    "cells": [
+     5
+    ],
+    "w": 2.6,
+    "h": 2.4,
+    "bay": 6.7,
+    "floor": 4.6,
+    "sill": 0.8
+   }
+  },
+  "@-60,-231": {
+   "canopy": {
+    "roof": "#7f8a80",
+    "trim": "#c9ad82",
+    "post": "#7a5238",
+    "postW": 0.3,
+    "h": 4.0,
+    "rise": 0.8
+   }
+  },
+  "Humphrey's Service & Supplies": {
+   "wall": "#e6dcc0",
+   "roof": "#6f7a66",
+   "trim": "#a8765a",
+   "base": "#8a8f88"
+  },
+  "@-134,-254": {
+   "wall": "#9a7350",
+   "roof": "#6f7a66",
+   "trim": "#c9ad82"
+  },
+  "@-111,-252": {
+   "facade": {},
+   "wall": "#9a7350",
+   "roof": "#6f7a66",
+   "trim": "#c9ad82",
+   "base": "#9a7350",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-91,-223": {
+   "facade": {},
+   "wall": "#a8654a",
+   "roof": "#8a7a68",
+   "trim": "#a8654a",
+   "base": "#a8654a",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "Rushin' River Outfitters": {
+   "wall": "#8f4f42",
+   "roof": "#6b6156",
+   "trim": "#7a5238",
+   "base": "#8a857a",
+   "roofStyle": "flat",
+   "masses": [
+    {
+     "ring": [
+      [
+       -172.42,
+       -171.44
+      ],
+      [
+       -176.44,
+       -174.0
+      ],
+      [
+       -186.61,
+       -174.0
+      ],
+      [
+       -190.0,
+       -167.39
+      ],
+      [
+       -190.0,
+       -166.08
+      ],
+      [
+       -187.85,
+       -164.77
+      ],
+      [
+       -188.53,
+       -163.91
+      ],
+      [
+       -182.8,
+       -160.49
+      ],
+      [
+       -183.57,
+       -159.37
+      ],
+      [
+       -173.59,
+       -153.48
+      ],
+      [
+       -172.74,
+       -154.74
+      ],
+      [
+       -168.39,
+       -152.0
+      ],
+      [
+       -166.82,
+       -152.0
+      ],
+      [
+       -165.0,
+       -155.53
+      ],
+      [
+       -165.0,
+       -167.01
+      ]
+     ],
+     "top": 6.2,
+     "wall": "#8f4f42",
+     "style": "hipped",
+     "pitch": 0.6,
+     "rise": 3.4,
+     "eaves": 0.9,
+     "roof": "#6b6156"
+    }
+   ]
+  },
+  "@-190,-124": {
+   "wall": "#8a6a4c",
+   "roof": "#6b6156",
+   "trim": "#7a5238",
+   "roofStyle": "flat",
+   "masses": [
+    {
+     "ring": [
+      [
+       -186.51,
+       -117.38
+      ],
+      [
+       -186.61,
+       -116.0
+      ],
+      [
+       -184.42,
+       -115.9
+      ],
+      [
+       -184.48,
+       -114.0
+      ],
+      [
+       -180.58,
+       -114.0
+      ],
+      [
+       -180.47,
+       -116.32
+      ],
+      [
+       -176.0,
+       -116.11
+      ],
+      [
+       -176.0,
+       -123.0
+      ],
+      [
+       -189.0,
+       -123.0
+      ],
+      [
+       -189.0,
+       -117.52
+      ]
+     ],
+     "top": 9.4,
+     "wall": "#8a6a4c",
+     "style": "hipped",
+     "pitch": 0.7,
+     "rise": 2.6,
+     "eaves": 0.6,
+     "roof": "#6b6156"
+    }
+   ]
+  },
+  "Eureka Gold and Timber Co.": {
+   "wall": "#c9954f",
+   "roof": "#8a7a68",
+   "trim": "#7a5238",
+   "base": "#8a857a"
+  },
+  "@-155,-139": {
+   "wall": "#8a6a4c",
+   "roof": "#6b6156"
+  },
+  "@-178,-147": {
+   "wall": "#a88a5f",
+   "roof": "#8a7a68"
+  },
+  "@-131,-133": {
+   "wall": "#a87c50",
+   "roof": "#6b6156"
+  },
+  "@-150,-267": {
+   "wall": "#9a7350",
+   "roof": "#6f7a66"
+  },
+  "@-165,-152": {
+   "facade": {},
+   "wall": "#8f8674",
+   "roof": "#a5987f",
+   "trim": "#7a5238",
+   "base": "#8f8674",
+   "wallAlt": null,
+   "roofAlt": null,
+   "noDoors": true,
+   "noTrim": true
+  },
+  "@-156,-162": {
+   "facade": {},
+   "wall": "#8f8674",
+   "roof": "#a5987f",
+   "trim": "#7a5238",
+   "base": "#8f8674",
+   "wallAlt": null,
+   "roofAlt": null,
+   "noDoors": true,
+   "noTrim": true
+  },
+  "@-151,-150": {
+   "facade": {},
+   "wall": "#8f8674",
+   "roof": "#a5987f",
+   "trim": "#7a5238",
+   "base": "#8f8674",
+   "wallAlt": null,
+   "roofAlt": null,
+   "noDoors": true,
+   "noTrim": true
+  },
+  "@-143,-163": {
+   "canopy": {
+    "roof": "#6b6156",
+    "trim": "#7a5238",
+    "post": "#7a5238",
+    "postW": 0.34,
+    "h": 3.8,
+    "rise": 1.6
+   }
+  },
+  "@-167,-188": {
+   "canopy": {
+    "roof": "#6b6156",
+    "trim": "#7a5238",
+    "post": "#7a5238",
+    "postW": 0.34,
+    "h": 3.8,
+    "rise": 1.6
+   }
+  },
+  "@-182,-219": {
+   "canopy": {
+    "roof": "#6b6156",
+    "trim": "#7a5238",
+    "post": "#7a5238",
+    "postW": 0.3,
+    "h": 3.6,
+    "rise": 1.2
+   }
+  },
+  "@-163,-179": {
+   "canopy": {
+    "roof": "#6b6156",
+    "trim": "#7a5238",
+    "post": "#7a5238",
+    "postW": 0.3,
+    "h": 3.8,
+    "over": "grizzly",
+    "clear": 4.4,
+    "droop": 0.6,
+    "gap": 3.5,
+    "step": 3
+   }
+  },
+  "@-142,-174": {
+   "canopy": {
+    "roof": "#6b6156",
+    "trim": "#7a5238",
+    "post": "#7a5238",
+    "postW": 0.3,
+    "h": 3.4,
+    "rise": 1.0
+   }
+  },
+  "@-246,-142": {
+   "shelter": {
+    "h": 5.0,
+    "bay": 3.4,
+    "post": "#7a5238",
+    "floor": "#a5835c",
+    "flat": 0.3,
+    "w": 0.26,
+    "roofs": []
+   },
+   "noTrim": true,
+   "noDoors": true,
+   "facade": {},
+   "wall": "#9a7350",
+   "roof": "#6f6656",
+   "trim": "#7a5238",
+   "base": "#9a7350",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-239,-102": {
+   "shelter": {
+    "h": 4.0,
+    "bay": 3.4,
+    "post": "#7a5238",
+    "floor": "#a5835c",
+    "flat": 0.3,
+    "w": 0.26,
+    "roofs": []
+   },
+   "noTrim": true,
+   "noDoors": true,
+   "facade": {},
+   "wall": "#9a7350",
+   "roof": "#6f6656",
+   "trim": "#7a5238",
+   "base": "#9a7350",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-228,-104": {
+   "shelter": {
+    "h": 2.0,
+    "bay": 3.4,
+    "post": "#7a5238",
+    "floor": "#a5835c",
+    "flat": 0.3,
+    "w": 0.26,
+    "roofs": []
+   },
+   "noTrim": true,
+   "noDoors": true,
+   "facade": {},
+   "wall": "#9a7350",
+   "roof": "#6f6656",
+   "trim": "#7a5238",
+   "base": "#9a7350",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-261,-116": {
+   "shelter": {
+    "h": 5.2,
+    "bay": 3.4,
+    "post": "#7a5238",
+    "floor": "#a5835c",
+    "flat": 0.3,
+    "w": 0.26,
+    "roofs": []
+   },
+   "noTrim": true,
+   "noDoors": true,
+   "facade": {},
+   "wall": "#9a7350",
+   "roof": "#6f6656",
+   "trim": "#7a5238",
+   "base": "#9a7350",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-251,-132": {
+   "shelter": {
+    "h": 3.0,
+    "bay": 3.4,
+    "post": "#7a5238",
+    "floor": "#a5835c",
+    "flat": 0.3,
+    "w": 0.26,
+    "roofs": []
+   },
+   "noTrim": true,
+   "noDoors": true,
+   "facade": {},
+   "wall": "#9a7350",
+   "roof": "#6f6656",
+   "trim": "#7a5238",
+   "base": "#9a7350",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-260,-110": {
+   "shelter": {
+    "h": 2.6,
+    "bay": 3.4,
+    "post": "#7a5238",
+    "floor": "#a5835c",
+    "flat": 0.3,
+    "w": 0.26,
+    "roofs": []
+   },
+   "noTrim": true,
+   "noDoors": true,
+   "facade": {},
+   "wall": "#9a7350",
+   "roof": "#6f6656",
+   "trim": "#7a5238",
+   "base": "#9a7350",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-265,-97": {
+   "shelter": {
+    "h": 2.4,
+    "bay": 3.4,
+    "post": "#7a5238",
+    "floor": "#a5835c",
+    "flat": 0.3,
+    "w": 0.26,
+    "roofs": []
+   },
+   "noTrim": true,
+   "noDoors": true,
+   "facade": {},
+   "wall": "#9a7350",
+   "roof": "#6f6656",
+   "trim": "#7a5238",
+   "base": "#9a7350",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-227,-139": {
+   "shelter": {
+    "h": 2.6,
+    "bay": 3.4,
+    "post": "#7a5238",
+    "floor": "#a5835c",
+    "flat": 0.3,
+    "w": 0.26,
+    "roofs": []
+   },
+   "noTrim": true,
+   "noDoors": true,
+   "facade": {},
+   "wall": "#9a7350",
+   "roof": "#6f6656",
+   "trim": "#7a5238",
+   "base": "#9a7350",
+   "wallAlt": null,
+   "roofAlt": null
+  },
+  "@-207,-95": {
+   "canopy": {
+    "roof": "#7a5238",
+    "trim": "#8a6040",
+    "post": "#7a5238",
+    "postW": 0.14,
+    "h": 3.6,
+    "rise": 0.6
+   }
+  },
+  "Grand Californian Hotel": {
+   "_about": "Craftsman hotel: outline and height OpenStreetMap and the 2011 laser scan, roofs and colours by eye.",
+   "wall": "#8f7a62",
+   "roof": "#6f7f6c",
+   "trim": "#c9ad82",
+   "base": "#8a8278",
+   "roofStyle": "hipped",
+   "roofMax": 40000,
+   "roofPitch": 0.7,
+   "roofRise": 4.4,
+   "roofTidy": 2.4,
+   "wallAlt": null,
+   "facade": {
+    "cells": [
+     6,
+     10
+    ],
+    "w": 1.6,
+    "h": 1.7,
+    "bay": 7.0,
+    "floor": 3.4,
+    "sill": 1.0
+   },
+   "showWall": "#8f7a62",
+   "showRoof": "#6f7f6c"
+  },
+  "@-361,-298": {
+   "wall": "#9a8468",
+   "roof": "#7a8574",
+   "trim": "#c9ad82",
+   "base": "#8a8278",
+   "facade": {
+    "cells": [
+     6
+    ],
+    "w": 1.6,
+    "h": 1.9,
+    "bay": 8.0,
+    "floor": 3.8,
+    "sill": 1.0
+   },
+   "showWall": "#9a8468",
+   "showRoof": "#8a9084"
+  }
+ },
+ "rocks": {
+  "_about": "Granite of the peak and the river banks on OpenStreetMap rock outlines; heights follow the 2011 laser scan, shapes by eye.",
+  "gap": 3,
+  "step": 5,
+  "crags": [
+   {
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 8,
+    "track": "grizzly",
+    "half": 3.0,
+    "bank": 2.4,
+    "rough": 1.7,
+    "step": 3.6,
+    "at": [
+     -56,
+     -150
+    ],
+    "edge": 6,
+    "foot": 3,
+    "peaks": [
+     [
+      -92,
+      -112,
+      24,
+      11,
+      1.1
+     ],
+     [
+      -76,
+      -122,
+      17,
+      10,
+      1.1
+     ],
+     [
+      -66,
+      -128,
+      14,
+      10,
+      1.1
+     ],
+     [
+      -58,
+      -140,
+      15,
+      11,
+      1.1
+     ],
+     [
+      -52,
+      -158,
+      14,
+      12,
+      1.1
+     ],
+     [
+      -62,
+      -176,
+      15,
+      11,
+      1.1
+     ],
+     [
+      -60,
+      -196,
+      13,
+      11,
+      1.1
+     ],
+     [
+      -86,
+      -216,
+      10,
+      10,
+      1.2
+     ],
+     [
+      -104,
+      -112,
+      17,
+      9,
+      1.1
+     ]
+    ]
+   },
+   {
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 8,
+    "track": "grizzly",
+    "half": 3.0,
+    "bank": 2.4,
+    "rough": 1.7,
+    "step": 3.6,
+    "at": [
+     -106,
+     -152
+    ],
+    "edge": 5,
+    "foot": 3,
+    "peaks": [
+     [
+      -92.6,
+      -163,
+      22,
+      8,
+      1.1
+     ],
+     [
+      -104,
+      -146,
+      17,
+      8,
+      1.1
+     ],
+     [
+      -108,
+      -160,
+      14,
+      8,
+      1.1
+     ],
+     [
+      -114,
+      -186,
+      12,
+      8,
+      1.1
+     ],
+     [
+      -101,
+      -196,
+      9,
+      7,
+      1.1
+     ]
+    ]
+   },
+   {
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 8,
+    "track": "grizzly",
+    "half": 3.0,
+    "bank": 2.4,
+    "rough": 1.7,
+    "step": 3.6,
+    "at": [
+     -79,
+     -180
+    ],
+    "edge": 6,
+    "foot": 4,
+    "peaks": [
+     [
+      -82,
+      -176,
+      22,
+      8,
+      1.1
+     ],
+     [
+      -76,
+      -184,
+      17,
+      8,
+      1.1
+     ]
+    ]
+   },
+   {
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 8,
+    "track": "grizzly",
+    "half": 3.0,
+    "bank": 2.4,
+    "rough": 1.7,
+    "step": 3.6,
+    "at": [
+     -70,
+     -182
+    ],
+    "edge": 5,
+    "foot": 3,
+    "peaks": [
+     [
+      -70,
+      -188,
+      16,
+      6,
+      1.1
+     ]
+    ]
+   },
+   {
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 8,
+    "track": "grizzly",
+    "half": 3.0,
+    "bank": 2.4,
+    "rough": 1.7,
+    "step": 3.6,
+    "at": [
+     -106,
+     -160
+    ],
+    "edge": 5,
+    "foot": 3,
+    "peaks": [
+     [
+      -107,
+      -140,
+      18,
+      7,
+      1.1
+     ]
+    ]
+   },
+   {
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 8,
+    "track": "grizzly",
+    "half": 3.0,
+    "bank": 2.4,
+    "rough": 1.7,
+    "step": 3.6,
+    "at": [
+     -77,
+     -146
+    ],
+    "edge": 6,
+    "foot": 4,
+    "peaks": [
+     [
+      -78,
+      -150,
+      21,
+      6,
+      1.1
+     ]
+    ]
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -156.06,
+     -216.5
+    ],
+    "edge": 0.8,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -156.1,
+      -216.5,
+      1.2,
+      11.6,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "racers",
+    "half": 5.6,
+    "at": [
+     103.0,
+     89.5
+    ],
+    "edge": 1.5,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      103.0,
+      89.5,
+      2.1,
+      9.1,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -195.96,
+     -135.0
+    ],
+    "edge": 0.8,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -196.0,
+      -135.0,
+      1.2,
+      8.2,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "racers",
+    "half": 5.6,
+    "at": [
+     33.69,
+     157.5
+    ],
+    "edge": 3.3,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      33.7,
+      157.5,
+      4.7,
+      7.3,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "at": [
+     -2.67,
+     75.5
+    ],
+    "edge": 0.8,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -2.7,
+      75.5,
+      1.2,
+      6.8,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -134.54,
+     -193.5
+    ],
+    "edge": 1.8,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -134.5,
+      -193.5,
+      2.5,
+      7.0,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     -11.25,
+     84.5
+    ],
+    "edge": 1.5,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -11.2,
+      84.5,
+      2.1,
+      6.7,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "at": [
+     -57.55,
+     101.0
+    ],
+    "edge": 2.0,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -57.5,
+      101.0,
+      2.8,
+      7.0,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "at": [
+     -80.92,
+     -41.0
+    ],
+    "edge": 0.8,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -80.9,
+      -41.0,
+      1.2,
+      6.4,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     -73.46,
+     -46.5
+    ],
+    "edge": 2.1,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -73.5,
+      -46.5,
+      3.0,
+      6.2,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -111.25,
+     -156.5
+    ],
+    "edge": 6.3,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -111.2,
+      -156.5,
+      9,
+      6.0,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     -265.5,
+     -119.5
+    ],
+    "edge": 2.0,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -265.5,
+      -119.5,
+      2.9,
+      5.4,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "racers",
+    "half": 5.6,
+    "at": [
+     48.67,
+     84.5
+    ],
+    "edge": 0.8,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      48.7,
+      84.5,
+      1.2,
+      5.0,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "track": "racers",
+    "half": 5.6,
+    "at": [
+     7.2,
+     104.0
+    ],
+    "edge": 2.7,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      7.2,
+      104.0,
+      3.8,
+      4.4,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "track": "racers",
+    "half": 5.6,
+    "at": [
+     -25.5,
+     96.0
+    ],
+    "edge": 0.8,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -25.5,
+      96.0,
+      1.2,
+      4.2,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -66.5,
+     -180.0
+    ],
+    "edge": 3.5,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -66.5,
+      -180.0,
+      5,
+      4.3,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "racers",
+    "half": 5.6,
+    "at": [
+     -28.0,
+     103.5
+    ],
+    "edge": 0.8,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -28.0,
+      103.5,
+      1.2,
+      4.8,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "at": [
+     -141.89,
+     -209.0
+    ],
+    "edge": 0.8,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -141.9,
+      -209.0,
+      1.2,
+      4.3,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -197.35,
+     -156.0
+    ],
+    "edge": 0.8,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -197.3,
+      -156.0,
+      1.2,
+      4.5,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -168.05,
+     -213.0
+    ],
+    "edge": 0.8,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -168.1,
+      -213.0,
+      1.2,
+      4.6,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     52.71,
+     92.0
+    ],
+    "edge": 0.8,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      52.7,
+      92.0,
+      1.2,
+      4.4,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "track": "racers",
+    "half": 5.6,
+    "at": [
+     56.42,
+     97.5
+    ],
+    "edge": 1.1,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      56.4,
+      97.5,
+      1.6,
+      3.8,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#c08560",
+     "#cb9270",
+     "#d6a382",
+     "#e0b596"
+    ],
+    "moss": "#cb9270",
+    "mossTop": 0
+   },
+   {
+    "at": [
+     -266.19,
+     -132.5
+    ],
+    "edge": 2.9,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -266.2,
+      -132.5,
+      4.1,
+      4.0,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -128.75,
+     -201.0
+    ],
+    "edge": 3.5,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -128.8,
+      -201.0,
+      5,
+      3.6,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     -138.25,
+     -182.5
+    ],
+    "edge": 3.5,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -138.2,
+      -182.5,
+      5,
+      3.8,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     -12.5,
+     -139.5
+    ],
+    "edge": 0.8,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -12.5,
+      -139.5,
+      1.2,
+      3.6,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -92.0,
+     -148.0
+    ],
+    "edge": 3.5,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -92.0,
+      -148.0,
+      5,
+      3.3,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     -231.5,
+     -163.0
+    ],
+    "edge": 2.9,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -231.5,
+      -163.0,
+      4.1,
+      3.0,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     -199.67,
+     98.5
+    ],
+    "edge": 0.8,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -199.7,
+      98.5,
+      1.2,
+      3.1,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     -30.38,
+     -131.5
+    ],
+    "edge": 3.5,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -30.4,
+      -131.5,
+      5,
+      3,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "at": [
+     -66.25,
+     -125.5
+    ],
+    "edge": 3.5,
+    "foot": 0.5,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -66.2,
+      -125.5,
+      5,
+      3,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   },
+   {
+    "track": "grizzly",
+    "half": 2.8,
+    "at": [
+     -139.5,
+     -216.0
+    ],
+    "edge": 0.8,
+    "foot": 0.02,
+    "rough": 0.8,
+    "step": 3.2,
+    "peaks": [
+     [
+      -139.5,
+      -216.0,
+      1.2,
+      3,
+      1.0
+     ]
+    ],
+    "rock": [
+     "#8f8b83",
+     "#9c9890",
+     "#aba79e",
+     "#b9b5ab"
+    ],
+    "moss": "#7d8f62",
+    "mossTop": 2
+   }
+  ]
+ },
+ "beams": [
+  {
+   "_about": "Monorail beam on its OpenStreetMap line; height from the 2011 laser scan, width and pylon spots are estimates.",
+   "names": [
+    "Monorail"
+   ],
+   "tol": 0.4,
+   "head": false,
+   "h": 5.4,
+   "depth": 1.1,
+   "width": 0.95,
+   "gap": 28,
+   "clear": 2.8,
+   "color": "#d8d4ca",
+   "side": "#c9c4b8",
+   "pylon": "#cfcabe"
+  }
+ ]
+}
