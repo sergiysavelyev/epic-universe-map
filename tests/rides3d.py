@@ -8,6 +8,8 @@
 # - a stop (where the walk ends and the pin stands) isn't inside a building, on a lawn or a flower bed, or closed off from the walkways by a fence;
 # - a track is only left out (`inside`) where something covers it: a roof, rock, a tube or a bridge, else the rails end in the air
 #   (Islands of Adventure, December 2026);
+# - a track that ends in rock (`mountain`) has a tunnel mouth there (`frames`), and nothing cuts through the ropes of a spinning ride: a roof mapped over
+#   the Golden Zephyr hid its rockets (Disneyland and California Adventure, December 2026);
 # - a track that goes into a building reaches its wall, and a side track meets the track it branches off from.
 # Usage: python3 tests/rides3d.py [parks/<park-id> ...]   (needs node, numpy and shapely; run from the repo root, after ./build.sh model)
 import glob, json, math, os, subprocess, sys
@@ -84,6 +86,7 @@ def check(park):
                         if not len(c): bad.setdefault('over', []).append((round(p[0]), round(p[1]), round(float(p[2]), 1)))
             fails += [f'{ride}: {len(v)} m of track run into {k}, for example at x, y, height {v[len(v) // 2]}' if k != 'over' else f'{ride}: {len(v)} m of track on top of the roof that belongs over it, for example at {v[len(v) // 2]}' for k, v in bad.items() if len(v) > 1]
         ends = json.loads(subprocess.run(['node', '-e', EJS], input=json.dumps([dict(line=l, track=t) for _, t, l in Q]), capture_output=True, text=True, check=True).stdout)
+        special = J('model.json').get('special', {}); rocky = [Polygon(f['p']).buffer(0) for f in F if f['k'] in ('B', 'R', 'RF') and len(f['p']) > 2 and any((special.get(k) or {}).get('mountain') for k in (f.get('n'), '@%d,%d' % tuple(f['p'][0])) if k)]
         for (ride, t, _), E in zip(Q, ends):   # where a shown stretch begins or ends
             for d, x, y, z, hx, hy, tip in E:
                 p = Point(x, y); go = LineString([(x, y), (x + 3.5 * hx, y + 3.5 * hy)])
@@ -91,6 +94,7 @@ def check(park):
                 if tip:   # the end of a side track: on the ride's other track, or a real dead end
                     near = min([LineString([q[:2] for q in r]).distance(p) for (r2, t2, _), R in zip(Q, RUNS) if r2 == ride and t2 is not t for r in R if len(r) > 1] or [99])
                     if .5 < near < 6: fails.append(f'{ride}: the side track ends {near:.1f} m short of the other track at {x:.0f}, {y:.0f}')
+                elif t.get('inside') and any(g.contains(p) for g in rocky) and not any(abs(d - k) < 1.5 for k in t.get('frames', [])): fails.append(f'{ride}: the track ends in bare rock without an opening at {x:.0f}, {y:.0f} (metre {d:.0f})')
                 elif not any(abs(d - k) < 1.5 for k in t.get('frames', [])) and not any(g.contains(p) for _, g in B) and (hit := [(round(g.distance(p), 1), n) for n, g in B if .4 < g.distance(p) < 2.5 and go.intersects(g)]): fails.append(f'{ride}: the track stops {min(hit)[0]} m in front of {min(hit)[1]} at {x:.0f}, {y:.0f} (metre {d:.0f})')
     path = shapely.union_all([Polygon(f['p']).buffer(1) for f in F if f['k'] in ('FA', 'BR') and len(f['p']) > 3] + [LineString(f['p']).buffer(4.5) for f in F if f['k'] == 'F' and len(f['p']) > 1])
     if Q:   # hidden track with open sky above it
@@ -102,6 +106,16 @@ def check(park):
                 if len(run) > (20 if framed.get(ride) else 5): fails.append(f'{ride}: {len(run)} m of track left out in the open, from {round(run[0][1])}, {round(run[0][2])} to {round(run[-1][1])}, {round(run[-1][2])} (metre {run[0][0]} to {run[-1][0]})')
                 run = [(d, x, y)] if sky else []
     fails += [f'{v}: no room for it in {b} {nm}, for example at x, y, height {q[len(q) // 2]} ({len(q)} spots)' for (v, b, nm), q in room(park, J, X0, Y0).items()]
+    for s in J('props.json').get('spinRides', []) if J('props.json') else []:   # nothing cuts through what hangs from a spinning ride on its way round
+        if not s['spots'] or s.get('tilt'): continue
+        T, _, O, N, _, names, nodes = mesh('park.json' if pid == 'epic-universe' else pid + '.json'); T = lifted(park, T, O, names, X0, Y0); keep = np.array([not names[o][0].startswith('R_spin') for o in O]); T, N = T[keep], N[keep]; lo, hi = T.min(1), T.max(1); tr3 = STRtree(shapely.box(lo[:, 0], lo[:, 2], hi[:, 0], hi[:, 2]))
+        ropes = [q for q in s['parts'] if q[0] == 'bar' and abs(q[1][2] - q[2][2]) > 1.5 and min(math.hypot(*q[1][:2]), math.hypot(*q[2][:2])) > 1.5]; sc = s.get('scale', 1); bad = 0
+        for x, y, *r_ in s['spots']:
+            for q in {(round(math.hypot(*q[1][:2]), 1), q[1][2], round(math.hypot(*q[2][:2]), 1), q[2][2]) for q in ropes}:
+                for k in range(24):
+                    c, d = math.cos(k * math.pi / 12), math.sin(k * math.pi / 12); lo_, up = sorted([(q[1], q[0]), (q[3], q[2])]); P3 = lambda e: np.array([x + c * e[1] * sc - X0, e[0] * sc, y + d * e[1] * sc - Y0])
+                    a, b = P3(lo_), P3(up); bad += len(cuts(T, N, tr3, a + (b - a) * .01, b - (b - a) * .1)) > 0
+        if bad: fails.append(f'{s["id"]}: a roof or wall cuts through what hangs from it, at {bad} places on its way round')
     outl = [g for _, g in B] + [Polygon(f['p']).buffer(0) for f in F if f['k'] in 'RW' and len(f['p']) > 3]
     for s in J('props.json').get('spinRides', []) if J('props.json') else []:
         for x, y, *_ in s['spots']:
