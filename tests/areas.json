@@ -66,12 +66,8 @@
   "rainlook.py": { "pages": ["index.html"], "3d": true },
   "realfollow.py": { "pages": ["index.html"] },
   "recentre.py": { "pages": ["index.html"] },
-<<<<<<< HEAD
   "ridesclosed.py": { "pages": ["animal-kingdom.html", "blizzard-beach.html", "disney-california-adventure.html", "disneyland.html", "epcot.html", "hollywood-studios.html", "index.html", "islands-of-adventure.html", "magic-kingdom.html", "typhoon-lagoon.html", "universal-studios-florida.html", "universal-studios-hollywood.html", "volcano-bay.html"], "3d": true },
-=======
-  "ridesclosed.py": { "pages": ["animal-kingdom.html", "blizzard-beach.html", "disney-california-adventure.html", "disneyland.html", "epcot.html", "hollywood-studios.html", "index.html", "islands-of-adventure.html", "typhoon-lagoon.html", "universal-studios-florida.html", "universal-studios-hollywood.html", "volcano-bay.html"], "3d": true },
   "search.py": { "pages": ["animal-kingdom.html", "blizzard-beach.html", "disney-california-adventure.html", "disneyland.html", "epcot.html", "hollywood-studios.html", "index.html", "islands-of-adventure.html", "magic-kingdom.html", "typhoon-lagoon.html", "universal-studios-florida.html", "universal-studios-hollywood.html", "volcano-bay.html"] },
->>>>>>> 0cfe9ef70de189df4ac614a1d970951d86164afd
   "season.py": { "pages": ["index.html"], "3d": true },
   "seethrough.py": { "pages": ["index.html"], "3d": true },
   "sharefile.py": { "pages": ["index.html"] },
