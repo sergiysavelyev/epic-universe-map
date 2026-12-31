@@ -1372,6 +1372,7 @@
    ],
    "support": "#8f6b4a",
    "mouth": "#9a6a44",
+   "cave": "#c08058",
    "cars": [
     "#2f6f9a"
    ],
@@ -1535,6 +1536,7 @@
    ],
    "support": "#7d6a52",
    "mouth": "#7a6248",
+   "cave": "#a39f97",
    "round": true,
    "cars": [
     "#c8a04a"

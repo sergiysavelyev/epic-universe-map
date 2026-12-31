@@ -85,7 +85,10 @@ python3 tests/run.py --since <commit>              # the tests that what changed
 python3 tests/run.py --since <commit> --list       # only say which, and why
 python3 tests/run.py                               # every test
 python3 tests/run.py home.py food.py               # just these
+python3 tests/run.py home.py --pictures            # and save the screenshots they make for people to look at (slow)
 ```
+
+The tests don't draw the 3D park unless `tests/areas.json` says `"draws": true`: drawing without a graphics card is by far the slowest part. A test that needs time to pass on the map should put the page's clock forward (as `tests/ridesclosed.py` does) rather than wait, and change the clock or the live feed on one open page rather than open the park again.
 
 `<commit>` is the build your work started from (the last one that passed), not your own last commit. The script builds the pages, compares them park by park with that commit's and picks the tests:
 
