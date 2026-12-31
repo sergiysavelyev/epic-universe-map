@@ -19,7 +19,7 @@
   "dbltap.py": { "pages": ["index.html"] },
   "disneycaliforniaadventure.py": { "pages": ["disney-california-adventure.html", "disneyland.html", "index.html"] },
   "disneyland.py": { "pages": ["disneyland.html", "index.html"] },
-  "dive.py": { "pages": ["epcot.html", "index.html"], "3d": true, "draws": true },
+  "dive.py": { "pages": ["epcot.html", "index.html"], "3d": true },
   "donemeta.py": { "pages": ["index.html"] },
   "doors.py": { "pages": ["index.html"], "3d": true },
   "downnext.py": { "pages": ["index.html"] },
