@@ -2,7 +2,7 @@
 # early entry by hotel, booked return times; Home shows both parks' days and opens each on its own page; the app starts on
 # the page of the next visit. Run from tests/ with the site served at :8765. Writes two_*.png.
 import asyncio,datetime,os,sys
-from helpers import route,FITOFF
+from helpers import route,FITOFF,NODRAW
 from playwright.async_api import async_playwright
 BASE=os.environ.get('BASE','http://localhost:8765/')
 ok=True
@@ -13,8 +13,6 @@ async def r(rt):
     u=rt.request.url
     if 'themeparks.wiki' in u or 'weather.gov' in u: return await rt.abort()
     return await route(rt)
-# the 3D park is only drawn for the screenshots (software drawing is slow and nothing here depends on it)
-NODRAW="window.__noDraw=true;for(const C of [WebGLRenderingContext,WebGL2RenderingContext])for(const m of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const f=C.prototype[m];if(f)C.prototype[m]=function(...a){if(!window.__noDraw)return f.apply(this,a)}}"
 VPS=[({'width':412,'height':915},'dark'),({'width':375,'height':667},'light')][:int(sys.argv[1]) if len(sys.argv)>1 else 2]
 async def run(b,vp,scheme):
     w=vp['width'];ctx=await b.new_context(viewport=vp,device_scale_factor=2,color_scheme=scheme,has_touch=True,is_mobile=True,timezone_id='America/New_York')

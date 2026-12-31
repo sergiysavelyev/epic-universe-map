@@ -1,4 +1,4 @@
-import json,os
+import json,os,sys
 # three.js r128 from /tmp/node_modules, else the app's own copy (cd apps/mobile && npm ci)
 THREE=next((d for d in ('/tmp/node_modules/three',os.path.join(os.path.dirname(os.path.abspath(__file__)),'../apps/mobile/node_modules/three')) if os.path.isdir(d)),'/tmp/node_modules/three')
 LOC={'three.min.js':THREE+'/build/three.min.js','GLTFLoader.js':THREE+'/examples/js/loaders/GLTFLoader.js'}
@@ -8,6 +8,26 @@ async def route(r):
         if u.endswith(k): return await r.fulfill(path=v,content_type='application/javascript')
     if 'fonts.g' in u: return await r.abort()
     await r.continue_()
+# The 3D park is not drawn in a test that doesn't look at it (no "3d" in areas.json): software drawing takes half a second a
+# picture on every core, all the time, and made the tests slow. Everything else runs as always: the plan, the model, the labels
+# on the map, where things stand. A screenshot is still drawn. DRAW=1 draws all the time.
+NODRAW="window.__noDraw=true;for(const C of [WebGLRenderingContext,WebGL2RenderingContext])for(const m of ['clear','drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){const f=C.prototype[m];if(f)C.prototype[m]=function(...a){if(!window.__noDraw)return f.apply(this,a)}}"
+def looks3d(test):
+    a=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'areas.json'),encoding='utf-8'))
+    return test not in a['browser'] or bool(a['browser'][test].get('3d'))
+def dont_draw():
+    from playwright.async_api import Browser,Page
+    context,page,shot=Browser.new_context,Browser.new_page,Page.screenshot
+    async def new_context(self,**k): c=await context(self,**k);await c.add_init_script(NODRAW);return c
+    async def new_page(self,**k): p=await page(self,**k);await p.add_init_script(NODRAW);return p
+    async def screenshot(self,**k):   # a test that turned drawing on by itself is left alone
+        on=await self.evaluate("()=>{if(!window.__noDraw||!window.__map||!__map.req)return false;window.__noDraw=false;__map.req();return true}")
+        if on: await self.wait_for_timeout(250)
+        try: return await shot(self,**k)
+        finally:
+            if on: await self.evaluate("()=>{window.__noDraw=true}")
+    Browser.new_context,Browser.new_page,Page.screenshot=new_context,new_page,screenshot
+if not os.environ.get('DRAW') and not looks3d(os.path.basename(sys.argv[0])): dont_draw()
 LIVEJ={"liveData":[
  {"name":"Dragon Racer's Rally","entityType":"ATTRACTION","status":"OPERATING","queue":{"STANDBY":{"waitTime":35}}},
  {"name":"Hiccup's Wing Gliders","entityType":"ATTRACTION","status":"OPERATING","queue":{"STANDBY":{"waitTime":55}}},

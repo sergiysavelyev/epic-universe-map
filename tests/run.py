@@ -24,7 +24,7 @@ fails there looks at the 3D after all: mark it "3d": true. It runs them a second
 A test fails on a FAIL line too: many of the scripts print FAIL and still end with exit code 0.
 Needs: pip install playwright==1.63.0 shapely numpy; npm i three@0.128.0 --prefix /tmp (or npm ci in apps/mobile).
 """
-import argparse,concurrent.futures,functools,glob,http.server,json,os,re,shutil,socket,struct,subprocess,sys,tempfile,threading,time
+import argparse,concurrent.futures,contextlib,functools,glob,http.server,json,os,re,shutil,socket,struct,subprocess,sys,tempfile,threading,time
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(HERE);PORT=8765
 AREAS_FILE=os.path.join(HERE,'areas.json')
 # parts of the park pack that only the drawing code reads (movers: see split_pack)
@@ -247,6 +247,16 @@ def one(test,how):
     try: r=subprocess.run([sys.executable,test],cwd=HERE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=900);code,text=r.returncode,r.stdout.decode('utf-8','replace')
     except subprocess.TimeoutExpired as e: code,text='no end after 15 minutes',(e.stdout or b'').decode('utf-8','replace')
     print(json.dumps({'code':code,'text':text,'seen':sorted(seen),'sec':round(time.time()-b)}))
+QUIET=2   # tests that don't draw the 3D (helpers.py) and fit in the place of one that does
+class Room:
+    """Places shared by the tests that run at the same time."""
+    def __init__(self,n): self.n=n;self.c=threading.Condition()
+    @contextlib.contextmanager
+    def take(self,k):
+        with self.c: self.c.wait_for(lambda:self.n>=k);self.n-=k
+        try: yield
+        finally:
+            with self.c: self.n+=k;self.c.notify_all()
 def loopback():
     import fcntl
     s=socket.socket(socket.AF_INET,socket.SOCK_DGRAM);fcntl.ioctl(s,0x8914,struct.pack('16sH14s',b'lo',0x1|0x40,b''))
@@ -299,10 +309,14 @@ def main():
         print(('ok    ' if not v else 'FAIL  ')+t+(f'  {sec} s' if sec!='' else ''),flush=True)
         for l in v[:12]: print('        '+l,flush=True)
         if v: bad[t]=v
+    room=Room(jobs*QUIET)
+    def turn(t,how):   # a test that draws the 3D takes the place of QUIET others
+        with room.take(QUIET if t not in B or B[t].get('3d') or not apart else 1): return launch(t,how,apart)
     with concurrent.futures.ThreadPoolExecutor(max(jobs,1)) as ex:
         for t,v in ex.map(check,quick): report(t,v)
+    with concurrent.futures.ThreadPoolExecutor(max(jobs,1)*QUIET) as ex:
         todo=[(t,how) for how in (('bare','tall') if a.check_3d else (None,)) for t in want];again=[]
-        doing={ex.submit(launch,t,how,apart):(t,how) for t,how in todo};name=lambda t,how:t+(f' ({how})' if how else '')
+        doing={ex.submit(turn,t,how):(t,how) for t,how in todo};name=lambda t,how:t+(f' ({how})' if how else '')
         for f in concurrent.futures.as_completed(doing):
             (t,how),r=doing[f],f.result();v=verdict(r['code'],r['text'])
             if v: again.append((t,how));print(f"again {name(t,how)}  {r['sec']} s: {v[0][:160]}",flush=True);continue
@@ -312,6 +326,6 @@ def main():
     # a test that failed beside others gets one more try on its own: some depend on how fast the machine draws
     for t,how in sorted(again,key=str):
         r=launch(t,how,apart);v=verdict(r['code'],r['text']);report(name(t,how)+('' if v else ' (failed once, passed on its own)'),v,r['sec'])
-    print(f"\n{'FAILED: '+', '.join(bad) if bad else 'All passed'}. {len(todo)+len(quick)} run in {round((time.time()-b)/60,1)} min, {jobs} at a time.")
+    print(f"\n{'FAILED: '+', '.join(bad) if bad else 'All passed'}. {len(todo)+len(quick)} run in {round((time.time()-b)/60,1)} min, {jobs} at a time, or {jobs*QUIET if apart else 1} that don't draw.")
     sys.exit(bool(bad))
 if __name__=='__main__': main()
