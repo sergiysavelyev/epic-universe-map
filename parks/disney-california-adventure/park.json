@@ -667,7 +667,7 @@
     1.1,
     2.6
    ],
-   "trains": 3,
+   "trains": 2,
    "_note": "Track line from OpenStreetMap; z = [metres along the line, metres above ground], read from the U.S. Geological Survey's 2011 laser scan of the same track, set so crossing tracks stay clear of each other. Parts below ground level are drawn at the ground. The tubes round the tops of the hills are left open.",
    "tracks": [
     {

@@ -67,7 +67,7 @@ async def apart(b):   # in the lists with California; never on one day with a Di
     A={'date':'2027-01-20','park':ID};B={'date':'2027-01-21','park':MK}
     pg=await page(b,{'width':412,'height':915},'dark',NOW,BASEP,home=True,visits=[A,B],live=False);ev=pg.evaluate
     await pg.click('#hPeek');await pg.clock.run_for(600);t=await ev("[...document.querySelectorAll('#hPage .pfold')].map(f=>f.querySelector('.parea').textContent+' '+f.querySelector('.pgrp').textContent+': '+[...f.querySelectorAll('.pwet,b')].map(x=>x.textContent).join(', '))")
-    check('California Disney: Disneyland' in t and len(t)==4,f'its own folder {t}')
+    check('California Disney: California Adventure, Disneyland' in t and len(t)==4,f'its own folder {t}')
     tile=pg.locator(f'#hPage [data-peek="{ID}"]');await tile.scroll_into_view_if_needed();await pg.clock.run_for(300);await pg.shot('lists_412');await pg.click('#hBack');await pg.clock.run_for(500)
     async def pick(day):
         await pg.click('#hAddV');await pg.clock.run_for(600)
