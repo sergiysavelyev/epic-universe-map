@@ -82,6 +82,9 @@ async def withvisit(b):
     check(await pg.evaluate("(()=>{const l=[...document.querySelectorAll('#hVis .tl>li')].pop().getBoundingClientRect();return l.bottom<=innerHeight-12})()"),'the last stop scrolls clear of the edge')
     await pg.click('#hAddV');await pg.wait_for_timeout(600);check(await pg.inner_text('#hPageH')=='Pick a day' and 'Preview' not in await pg.inner_text('#hPage'),'the plus opens the calendar, with no Preview in it')
     await pg.evaluate("history.back()");await pg.wait_for_timeout(600)
+    # live updates re-plan the day: the first ones after a new plan can still change its order (the planner then holds the next stop),
+    # so let it settle on Home; what changes after this comes from the preview
+    for _ in range(3): await pg.evaluate("__map.pullLive()");await pg.wait_for_timeout(300)
     await pg.click('#hVis .vgo');await ready(pg);await pg.evaluate("__map.pick(3)");await pg.wait_for_timeout(500)
     await pg.evaluate("Object.assign(__map.cam,{x:300,y:300,s:2.2,t:0});__map.S.shop=true;__map.req()")
     ST="JSON.stringify({c:__map.cam,s:__map.S.step,v:__map.VDAY,o:__map.STOPS.map(x=>x.id),f:__map.S.food,h:__map.S.shop,w:__map.S.wc,a:__map.S.all,b:document.getElementById('now').innerText})"
