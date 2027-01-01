@@ -1,5 +1,5 @@
 # The round park icons: no part of a drawing reaches the edge of its circle (Sergiy 2026-12-31), and the water parks' strip has its pool
-# background, no icon and readable names. Run from tests/ with the site served at :8765 (or BASE=...).
+# background, no icon and no word. Run from tests/ with the site served at :8765 (or BASE=...).
 import asyncio,os,sys
 from helpers import route,SEED
 from playwright.async_api import async_playwright
@@ -18,7 +18,9 @@ async def main():
         await pg.route('**/*',route);await pg.add_init_script(SEED);await pg.goto(BASE+'index.html');await pg.wait_for_function('window.__map')
         await pg.evaluate("document.getElementById('hPeek').click()");await pg.wait_for_selector('#hPage .ptile')
         r=await pg.evaluate(REACH);n=await pg.evaluate("document.querySelectorAll('#hPage .ptile').length");check(len(r)==n>=13 and all(8<m<=21.5 for _,m in r),f'every icon stays inside its circle (edge 24) {r}')
-        w=await pg.evaluate("[...document.querySelectorAll('#hPage .pwater')].map(e=>[e.querySelectorAll('.pwet svg').length,e.querySelector('.pwet').getAttribute('aria-label'),getComputedStyle(e,'::before').animationName,getComputedStyle(e,'::before').maskImage.slice(0,3),e.scrollWidth<=e.clientWidth||getComputedStyle(e).overflow])")
-        check(len(w)>=2 and all(x[0]==0 and x[1]=='Water parks' and x[2]=='none' and x[3]=='url' and x[4] in (True,'hidden') for x in w),f'water parks: a pool and no icon, still with reduced motion {w}')
+        w=await pg.evaluate("[...document.querySelectorAll('#hPage .pwater')].map(e=>[e.querySelectorAll('.pwet svg').length,e.querySelector('.pwet').textContent+e.querySelector('.pwet').offsetWidth,getComputedStyle(e,'::before').animationName,getComputedStyle(e,'::before').maskImage.slice(0,3),e.scrollWidth<=e.clientWidth||getComputedStyle(e).overflow])")
+        check(len(w)>=2 and all(x[0]==0 and x[1]=='Water parks1' and x[2]=='none' and x[3]=='url' and x[4] in (True,'hidden') for x in w),f'water parks: a pool and no icon, still with reduced motion {w}')
+        l=await pg.evaluate("[...document.querySelectorAll('#hPage .pwater')].map(e=>[e.closest('.pfold').querySelector('.pgrid .ptile'),e.querySelector('.ptile')].map(t=>Math.round(t.getBoundingClientRect().left)))")
+        check(all(a==b for a,b in l),f'water parks start at the left like the other parks {l}')
         check(not errs,f'no errors {errs}');await b.close()
 asyncio.run(main());sys.exit(0 if ok else 1)

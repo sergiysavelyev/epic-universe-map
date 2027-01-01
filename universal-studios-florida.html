@@ -581,21 +581,22 @@ body{background:var(--bg)}
 .hpage .pfold h3{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 8px 6px;font-size:17px;font-weight:600;color:var(--gt)}
 .hpage .pfold .parea{font-size:14px;font-weight:500;color:var(--soft)}
 .hpage .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));align-items:start}
-/* water parks sit in a pool: two soft swells along the bottom and a few bubbles behind the names, no icon (Sergiy 2026-12-31).
+/* water parks sit in a pool: two soft swells along the bottom and a few bubbles at the free end, no icon
+   and no word (Sergiy 2026-12-31); the heading is there for screen readers only.
    The swells glide in when the page opens, then rest (no drawing while idle) */
 .hpage .pwater{--wv:light-dark(#1593c9,#3cc0f2);position:relative;isolation:isolate;overflow:hidden;margin-top:4px;border-radius:18px;
-  background:radial-gradient(circle at var(--b1,94% 26%),transparent 4px,color-mix(in srgb,var(--wv) 42%,transparent) 4.5px 5.500px,transparent 6px),radial-gradient(circle at var(--b2,89.5% 46%),transparent 2.500px,color-mix(in srgb,var(--wv) 38%,transparent) 3px 4px,transparent 4.500px),radial-gradient(circle at 5% 22%,transparent 3px,color-mix(in srgb,var(--wv) 36%,transparent) 3.500px 4.500px,transparent 5px),linear-gradient(color-mix(in srgb,var(--wv) 13%,transparent),color-mix(in srgb,var(--wv) 22%,transparent))}
+  background:radial-gradient(circle at calc(100% - 20px) 26%,transparent 4px,color-mix(in srgb,var(--wv) 42%,transparent) 4.5px 5.500px,transparent 6px),radial-gradient(circle at calc(100% - 36px) 48%,transparent 2.500px,color-mix(in srgb,var(--wv) 38%,transparent) 3px 4px,transparent 4.500px),radial-gradient(circle at calc(100% - 13px) 62%,transparent 3px,color-mix(in srgb,var(--wv) 36%,transparent) 3.500px 4.500px,transparent 5px),linear-gradient(color-mix(in srgb,var(--wv) 13%,transparent),color-mix(in srgb,var(--wv) 22%,transparent))}
 .hpage .pwater::before,.hpage .pwater::after{content:'';position:absolute;z-index:-1;left:-130px;right:-130px;bottom:0;background:var(--wv);pointer-events:none}
 .hpage .pwater::before{height:58%;opacity:.13;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cpath d='M0 8C20 8 40 0 60 0S100 8 120 8V40H0z'/%3E%3C/svg%3E") 0 0/120px 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40' preserveAspectRatio='none'%3E%3Cpath d='M0 8C20 8 40 0 60 0S100 8 120 8V40H0z'/%3E%3C/svg%3E") 0 0/120px 100%;--go:120px;animation:pswell 5s cubic-bezier(.2,.6,.3,1)}
 .hpage .pwater::after{height:32%;opacity:.17;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0C15 0 30 9 45 9S75 0 90 0V40H0z'/%3E%3C/svg%3E") 0 0/90px 100%;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 40' preserveAspectRatio='none'%3E%3Cpath d='M0 0C15 0 30 9 45 9S75 0 90 0V40H0z'/%3E%3C/svg%3E") 0 0/90px 100%;--go:-90px;animation:pswell 6.500s cubic-bezier(.2,.6,.3,1)}
 @keyframes pswell{from{transform:translateX(var(--go))}}
 @media (prefers-reduced-motion:reduce){.hpage .pwater::before,.hpage .pwater::after{animation:none}}
-.hpage .pwet{display:flex;flex-direction:column;align-items:center;align-self:center;gap:5px;margin:0;font-size:13px;font-weight:500;color:light-dark(#0b5f85,#7fd6f7)}
 .hpage .ptile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;min-width:0;padding:8px 1px;border:0;border-radius:16px;background:transparent;color:var(--ink);text-align:center;font-size:13px;font-weight:500;line-height:1.2}
 .hpage .ptile .pi{width:58px;height:58px}
 .hpage .ptile b{font-weight:500;overflow-wrap:anywhere}
 .hpage .ptile small{color:var(--soft);font-size:12px;font-weight:400;line-height:1.2}
-.hpage .hid{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hpage .hid{position:absolute;margin:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.hpage .pwater b{padding:0 5px}
 .hpage .pwater small{color:color-mix(in srgb,var(--ink) 74%,transparent)}
 .hpage .ptile .pcr{display:flex;height:8px;align-items:center;line-height:0}
 .hpage .ptile:active{background:color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -1083,7 +1084,7 @@ html .ctl{right:var(--pr)!important;bottom:var(--sb)!important;top:auto!importan
 .hpage .group{margin-bottom:10px}
 /* a folder's water parks stand beside its other parks where there is room, else below them */
 .hpage .pfold{display:flex;flex-wrap:wrap;column-gap:8px;margin-bottom:10px;padding-top:10px}.hpage .pfold h3{width:100%}
-.hpage .pgrid{display:flex;flex-wrap:wrap;flex:0 1 auto}.hpage .pwater{--b1:64px 20%;--b2:56px 80%;margin:0 0 0 auto}.hpage .ptile,.hpage .pwet{width:76px}.hpage .ptile .pi{width:50px;height:50px}
+.hpage .pgrid{display:flex;flex-wrap:wrap;flex:0 1 auto}.hpage .pwater{margin:0 0 0 auto;padding-right:44px}.hpage .ptile{width:76px}.hpage .ptile .pi{width:50px;height:50px}
 .hpage .mcal .hmon{padding:0 0 2px 6px}.hpage .mcal .hmon h2{font-size:19px}
 .hpage .mcal .hwk{padding-bottom:2px}
 .hpage .mcal .hgrid .d{height:clamp(30px,calc((100vh - 150px) / 6 - 4px),40px)}
@@ -9537,7 +9538,7 @@ const PARKAREAS=by(PARKS,'area').sort((a,b)=>b.parks.length-a.parks.length).map(
    inside, water parks in a blue strip, so the group shows without reading its label (Sergiy 2026-12-30). tile(p) = one park, or '' */
 const parkGroups=tile=>PARKAREAS.map(a=>a.groups.map(g=>{const [dry,wet]=[false,true].map(w=>g.parks.filter(p=>!!p.water===w).map(tile).join('')),t=g.parks[0].tint;
     return dry+wet?`<section class="pfold"${t?` style="--gt:light-dark(${t[0]},${t[1]})"`:''}><h3><span class="pgrp">${esc(g.name||'More parks')}</span> ${PARKAREAS.length>1?`<span class="parea">${esc(a.name||'More places')}</span>`:''}</h3>`+
-      (dry?`<div class="pgrid">${dry}</div>`:'')+(wet?`<div class="pgrid pwater"><h4 class="pwet" aria-label="Water parks">Water</h4>${wet}</div>`:'')+'</section>':''}).join('')).join('');
+      (dry?`<div class="pgrid">${dry}</div>`:'')+(wet?`<div class="pgrid pwater"><h4 class="pwet hid">Water parks</h4>${wet}</div>`:'')+'</section>':''}).join('')).join('');
 // one park in a folder: note = the short line under its name, more = the rest of it for a screen reader, end = crowd dots
 const parkTile=(p,k,o={})=>`<button type="button" class="ptile" data-${k}="${esc(p.id)}"${p.map&&!o.off?'':' disabled'}>${icon(p)}<b>${esc(p.short)}</b>${p.map?o.note?`<small>${esc(o.note)}${o.more?`<i class="hid">${esc(o.more)}</i>`:''}</small>`:'':'<small>Coming later</small>'}${p.map&&o.end||''}</button>`;
 // a park planned that day in another area: the two can't share a day (nobody hops between Florida and California)

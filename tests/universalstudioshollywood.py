@@ -85,7 +85,7 @@ async def apart(b):   # Florida and California: apart in the lists, never on one
     A={'date':'2027-01-20','park':ID};B={'date':'2027-01-21','park':OR}
     pg=await page(b,{'width':412,'height':915},'dark',NOW,BASEP,home=True,visits=[A,B],live=False);ev=pg.evaluate
     await pg.click('#hPeek');await pg.clock.run_for(600);t=await ev("[...document.querySelectorAll('#hPage .pfold')].map(f=>f.querySelector('.parea').textContent+' '+f.querySelector('.pgrp').textContent+': '+[...f.querySelectorAll('.pwet,b')].map(x=>x.textContent).join(', '))")
-    check(t==['Florida Disney: Animal Kingdom, EPCOT, Hollywood Studios, Magic Kingdom, Water, Blizzard Beach, Typhoon Lagoon','Florida Universal: Epic Universe, Islands of Adventure, Universal Studios, Water, Volcano Bay','California Disney: California Adventure, Disneyland','California Universal: Universal Hollywood'],f'a folder per state and company, water parks last {t}');await pg.shot('lists_412');await pg.click('#hBack');await pg.clock.run_for(500)
+    check(t==['Florida Disney: Animal Kingdom, EPCOT, Hollywood Studios, Magic Kingdom, Water parks, Blizzard Beach, Typhoon Lagoon','Florida Universal: Epic Universe, Islands of Adventure, Universal Studios, Water parks, Volcano Bay','California Disney: California Adventure, Disneyland','California Universal: Universal Hollywood'],f'a folder per state and company, water parks last {t}');await pg.shot('lists_412');await pg.click('#hBack');await pg.clock.run_for(500)
     async def pick(day):
         await pg.click('#hAddV');await pg.clock.run_for(600)
         if not await pg.query_selector(f'#hPage [data-d="{day}"]'): await pg.click('#hBack');await pg.clock.run_for(500)
