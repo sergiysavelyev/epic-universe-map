@@ -57,6 +57,7 @@
   "nowline.py": { "pages": ["index.html"] },
   "offpath.py": { "pages": ["index.html"] },
   "orderahead.py": { "pages": ["index.html"] },
+  "parkicons.py": { "pages": ["index.html"] },
   "parkhop.py": { "pages": ["animal-kingdom.html", "epcot.html", "hollywood-studios.html", "index.html", "islands-of-adventure.html", "magic-kingdom.html", "universal-studios-florida.html"] },
   "pastdelete.py": { "pages": ["index.html", "magic-kingdom.html"] },
   "pastplan.py": { "pages": ["index.html"] },
