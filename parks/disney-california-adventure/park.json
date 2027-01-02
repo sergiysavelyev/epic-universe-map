@@ -582,6 +582,14 @@
   }
  ],
  "_transit": "The tram from the garages to the esplanade is part of the way in. Line: OpenStreetMap. min = ride and usual wait, our estimate.",
+ "_holds": "Morning holding areas (src/core/holds.js). Separate ropes since April 2026 in front of Hollywood Land (for Guardians too), at Avengers Campus, in Cars Land by Flo's V8 Cafe and before Pixar Pier, and one toward Soarin' (mickeyvisit.com 2026-04-13; enchantedinsider.com 2026; undercovertourist.com). Checked 2027-01-02. Spots are placed on the mapped walks from these descriptions, so they are estimates; staff can move them any day.",
+ "holds": [
+  {"id": "hollywood", "xy": [36, -208.5], "dir": [0.97, 0.2], "width": 14, "lands": ["hollywood"], "rides": ["guardians", "danceoff"], "_note": "In front of Hollywood Land."},
+  {"id": "avengers", "xy": [-11.5, -119.7], "dir": [0.48, 0.88], "width": 12, "lands": ["avengers"], "_note": "Before the Avengers Campus entrance."},
+  {"id": "cars", "xy": [0.4, -15.1], "dir": [0.62, 0.78], "width": 12, "lands": ["cars"], "_note": "The crossing near Flo's V8 Cafe."},
+  {"id": "pixar", "xy": [-57.4, -68.8], "dir": [-0.81, 0.59], "width": 14, "lands": ["pixar", "sanfran", "paradise"], "_note": "On the way to Pixar Pier, before San Fransokyo Square."},
+  {"id": "grizzly", "xy": [-56.7, -223.5], "dir": [-0.89, -0.46], "width": 12, "lands": ["grizzly"], "_note": "On the way to Soarin' and Grizzly Peak."}
+ ],
  "live": {
   "provider": "themeparks.wiki",
   "name": "ThemeParks.wiki",
@@ -2054,7 +2062,7 @@
      -891
     ],
     "title": "Parking to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the curved green wing roofs, across the open square from Disneyland Park.",
     "desc": "Take the escalators down from your level, go through security, then ride the tram to the square between the parks or walk through Downtown Disney. Go to the turnstiles on the south side of the square; the north side is Disneyland Park. The park opens at {open}; guests can often walk along Buena Vista Street about 30 minutes earlier.",
     "meta": "About {min} min from security with the tram, plus 5 to 10 min from your level · doors open {open}",
@@ -2070,7 +2078,7 @@
     ],
     "cue": "The small timber gate between the hotel and Grizzly Peak.",
     "title": "Hotel gate into the park",
-    "short": "Turnstiles",
+    "short": "Hotel gate",
     "desc": "Use the park gate at the Grand Californian, near its pool side. A cast member checks your room key and park ticket. It opens with the park at {open}.",
     "meta": "You start at Grizzly Peak, inside the park",
     "walk": 0
@@ -2084,7 +2092,7 @@
      -389
     ],
     "title": "Hotel walk to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the curved green wing roofs, across the open square from Disneyland Park.",
     "desc": "Go through the security check at Downtown Disney, then walk along the shops to the square between the parks. Go to the turnstiles on the south side of the square; the north side is Disneyland Park. The park opens at {open}; guests can often walk along Buena Vista Street about 30 minutes earlier.",
     "meta": "Walk ~{min} min, about {m} from the west end of Downtown Disney · doors open {open}",
@@ -2099,7 +2107,7 @@
      -389
     ],
     "title": "Harbor Boulevard to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the curved green wing roofs, across the open square from Disneyland Park.",
     "desc": "Go through the security check on the east side, then straight on to the square between the parks. Work on a new entrance has moved this check a little. Go to the turnstiles on the south side of the square; the north side is Disneyland Park. The park opens at {open}; guests can often walk along Buena Vista Street about 30 minutes earlier.",
     "meta": "Walk ~{min} min, about {m} from the east end of the square · doors open {open}",
@@ -2114,7 +2122,7 @@
      -389
     ],
     "title": "Shuttle stop to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the curved green wing roofs, across the open square from Disneyland Park.",
     "desc": "From the shuttle stop go through security, then on to the square between the parks. Go to the turnstiles on the south side of the square; the north side is Disneyland Park. The park opens at {open}; guests can often walk along Buena Vista Street about 30 minutes earlier.",
     "meta": "Walk ~{min} min, about {m} from the east end of the square · doors open {open}",
@@ -2129,7 +2137,7 @@
      -389
     ],
     "title": "Drop-off to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the curved green wing roofs, across the open square from Disneyland Park.",
     "desc": "From Harbor Boulevard go through security, then on to the square between the parks. Go to the turnstiles on the south side of the square; the north side is Disneyland Park. The park opens at {open}; guests can often walk along Buena Vista Street about 30 minutes earlier.",
     "meta": "Walk ~{min} min, about {m} from the east end of the square · doors open {open}",
@@ -2141,7 +2149,7 @@
     "hint": "From Disneyland Park, straight across the square.",
     "hop": true,
     "title": "Walk over from the park next door",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the curved green wing roofs, across the open square from Disneyland Park.",
     "desc": "Leave through the turnstiles by the train station and walk straight across the square. Go to the turnstiles on the south side of the square; the north side is Disneyland Park. The park opens at {open}; guests can often walk along Buena Vista Street about 30 minutes earlier.",
     "meta": "The walk between the parks isn't drawn here",

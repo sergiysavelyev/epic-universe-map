@@ -533,6 +533,10 @@
   ]
  },
  "parkingWalks": true,
+ "_holds": "Morning holding areas (src/core/holds.js). After the gates open, staff hold everyone at a temporary gate on the main street by the Universal Plaza tower (goingawesomeplaces.com; thewholeworldisaplayground.com). Checked 2027-01-02. Spots are placed on the mapped walks from these descriptions, so they are estimates; staff can move them any day.",
+ "holds": [
+  {"id": "plaza", "xy": [457.2, 290.4], "dir": [0.35, -0.94], "width": 16, "_note": "The top of the main street, by the Universal Plaza tower."}
+ ],
  "live": {
   "provider": "themeparks.wiki",
   "name": "ThemeParks.wiki",

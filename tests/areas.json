@@ -34,7 +34,7 @@
   "food.py": { "pages": ["index.html"] },
   "guided.py": { "pages": ["index.html"] },
   "heightpick.py": { "pages": ["index.html"] },
-  "holdline.py": { "pages": ["index.html"] },
+  "holdline.py": { "pages": ["blizzard-beach.html", "epcot.html", "index.html"] },
   "hollywoodstudios.py": { "pages": ["hollywood-studios.html"] },
   "home.py": { "pages": ["index.html"] },
   "homeanim.py": { "pages": ["animal-kingdom.html", "hollywood-studios.html"] },

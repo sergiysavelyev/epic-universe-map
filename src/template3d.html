@@ -1247,6 +1247,7 @@ const UNITS=PARKUNITS.system(navigator.languages&&navigator.languages.length?Arr
 /*__FRONTS_CORE__*/
 /*__PATHLIGHT_CORE__*/
 /*__FOLLOW_CORE__*/
+/*__HOLDS_CORE__*/
 </script>
 <script>
 /* the time wheels: one sheet for every time in the app. A time field is a button (TIMEPICK.field) that holds its time as
@@ -2288,27 +2289,41 @@ function pkMarks(){for(const q of PKPTS)q._scr=null;if(cam.s<0.9||!PKPTS.length)
     else{ctx.fillRect(s[0]-5,s[1]-3.5,10,6);ctx.fillStyle='#1c1c1e';ctx.fillRect(s[0]-3.5,s[1]-2,7,2.2);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s[0]-2.8,s[1]+3.6,1.4,0,7);ctx.arc(s[0]+2.8,s[1]+3.6,1.4,0,7);ctx.fill()}
     q._scr=[s[0],s[1]+r+18];DB.push([s[0]-r-2,s[1]-r-2,s[0]+r+2,s[1]+r+2])}
   ctx.restore()}
-/* Morning holding line (Sergiy 2026-12-19, at the park: "the exact spot where the entrance line is held by employees for all
-   people entering, right side is for regular admission and left is for early hours"). From the park pack `holds`, which
-   says where (an estimated spot, as reported) and when (minutes around the regular opening). Drawn on the ground as a
-   white dashed line across the walk with its two lanes named, only in the morning. Never red (red is your route). */
-const HOLDS=(PACK.holds||[]).filter(h=>h&&Array.isArray(h.xy)&&Array.isArray(h.dir));
-function holdsNow(){const reg=Number.isFinite(HOURS.regOpen)?HOURS.regOpen:OPEN,t=nowMin();return HOLDS.filter(h=>t>=reg+(h.showFrom??-120)&&t<reg+(h.showUntil??30))}
-function holdMarks(){if(S.pre||cam.s<0.9||!HOLDS.length)return;const L=holdsNow();if(!L.length)return;ctx.save();ctx.globalAlpha=Math.min(1,(cam.s-0.9)/0.25);
+/* Morning holding area (Sergiy 2026-12-19, at the park: "the exact spot where the entrance line is held by employees";
+   2027-01-02: in every park, a mark on the map, not a stop, until you cross it or your first ride is done). The spots and
+   lanes come from the park pack `holds`, the rules from PARKHOLDS (src/core/holds.js): only the one on the way to the day's
+   first ride is drawn, on the ground as a white dashed line across the walk. Never red (red is your route). */
+const HOLDS=(PACK.holds||[]),HOLDKEY='parkHeld:'+PACK.id,HOLDW={k:'',h:null};
+let HELD='';try{HELD=localStorage.getItem(HOLDKEY)||''}catch(e){}   // the day you crossed it, on this phone only
+const rideAt=s=>{const a=s&&ATTR[s.ref||s.id];return a&&a.kind==='ride'?a:null};
+function holdsNow(){if(S.pre||!HOLDS.length||HOURS.closed||!ARR)return [];
+  const i=STOPS.findIndex((s,k)=>k>0&&!s.hop&&rideAt(s));if(i<0)return [];
+  const s=STOPS[i],a=rideAt(s),early=(HOURS.used||[]).some(x=>x.when==='morning'),k=[s.id,s.xy,STOPS[0].xy,early,ARR.id].join('|');
+  if(HOLDW.k!==k){let path=null;try{path=walkRoute(STOPS[0].xy,s.xy).path}catch(e){}
+    Object.assign(HOLDW,{k,h:PARKHOLDS.pick(HOLDS,{ride:a.id,land:a.land,path,early,arrive:ARR.id,ownDoor:!!ARR.xy})})}
+  const T=TODAY(),h=HOLDW.h;if(!h)return [];
+  return PARKHOLDS.ahead(h,{day:VDAY.date<T?-1:VDAY.date>T?1:0,now:nowMin(),start:A[0],regOpen:HOURS.regOpen,crossed:HELD===VDAY.date,
+    rideDone:STOPS.some((x,n)=>DONE[n]!==undefined&&rideAt(x))||!!rideAt(STOPS.find(x=>x.id===hereId()))})?[h]:[]}
+// a GPS fix past the line on the visit day: it's behind you, for the rest of the day
+function holdPass(x,y,acc){if(!liveDay()||HELD===VDAY.date)return;const h=holdsNow()[0];if(h&&PARKHOLDS.crossed(h,x,y,acc)){HELD=VDAY.date;try{localStorage.setItem(HOLDKEY,HELD)}catch(e){}req()}}
+// from far away just the name and a short line; the two lanes get their names closer in
+function holdMarks(){if(S.pre||cam.s<0.4||!HOLDS.length)return;const L=holdsNow();if(!L.length)return;const near=cam.s>=1.1;ctx.save();ctx.globalAlpha=Math.min(1,(cam.s-0.4)/0.15);
   const F='600 12px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif',F2='600 11px Bricolage,-apple-system,BlinkMacSystemFont,system-ui,Roboto,sans-serif';
   const pill=(x,y,t,font,bg,fg,pad)=>{ctx.font=font;const w=ctx.measureText(t).width+pad*2,h=font===F?24:20,x0=x-w/2,y0=y-h/2;
     ctx.fillStyle=bg;ctx.beginPath();ctx.roundRect?ctx.roundRect(x0,y0,w,h,h/2):ctx.rect(x0,y0,w,h);ctx.fill();ctx.fillStyle=fg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(t,x,y+0.5);DB.push([x0,y0,x0+w,y0+h])};
   for(const h of L){const d=Math.hypot(h.dir[0],h.dir[1])||1,ux=h.dir[0]/d,uy=h.dir[1]/d,lx=uy,ly=-ux,w=(h.width||8)/2;   // left of the walking direction
-    const A=P(h.xy[0]+lx*w,h.xy[1]+ly*w,0.2),B=P(h.xy[0]-lx*w,h.xy[1]-ly*w,0.2),C=P(h.xy[0],h.xy[1],0.2);if([A,B,C].some(s=>s[0]===-9999))continue;
+    let A=P(h.xy[0]+lx*w,h.xy[1]+ly*w,0.2),B=P(h.xy[0]-lx*w,h.xy[1]-ly*w,0.2);const C=P(h.xy[0],h.xy[1],0.2);if([A,B,C].some(s=>s[0]===-9999))continue;
+    // never shorter on screen than you can see
+    const len=Math.hypot(A[0]-B[0],A[1]-B[1]),grow=len>0.5?Math.max(1,18/len):1;if(grow>1){A=[C[0]+(A[0]-C[0])*grow,C[1]+(A[1]-C[1])*grow];B=[C[0]+(B[0]-C[0])*grow,C[1]+(B[1]-C[1])*grow]}
     if(C[0]<-80||C[0]>W+80||C[1]<-80||C[1]>H+80)continue;
     ctx.lineCap='round';ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.strokeStyle='rgba(28,28,30,.85)';ctx.lineWidth=7;ctx.stroke();
     ctx.strokeStyle='#fff';ctx.lineWidth=3.5;ctx.setLineDash([7,5]);ctx.stroke();ctx.setLineDash([]);
     // the two lanes, each named on its own half, just before the line (where you queue)
     const LA=P(h.xy[0]+lx*w*0.5-ux*3,h.xy[1]+ly*w*0.5-uy*3,0.2),RA=P(h.xy[0]-lx*w*0.5-ux*3,h.xy[1]-ly*w*0.5-uy*3,0.2);
-    if(LA[0]!==-9999&&RA[0]!==-9999){const gap=Math.abs(LA[0]-RA[0]);ctx.font=F2;const need=(ctx.measureText(h.left||'').width+ctx.measureText(h.right||'').width)/2+22;
+    if(near&&LA[0]!==-9999&&RA[0]!==-9999){const gap=Math.abs(LA[0]-RA[0]);ctx.font=F2;const need=(ctx.measureText(h.left||'').width+ctx.measureText(h.right||'').width)/2+22;
       const push=gap<need?(need-gap)/2:0,sx=LA[0]<RA[0]?-1:1;
       if(h.left)pill(LA[0]+sx*push,LA[1]+16,h.left,F2,'rgba(28,28,30,.82)','#fff',8);if(h.right)pill(RA[0]-sx*push,RA[1]+16,h.right,F2,'rgba(28,28,30,.82)','#fff',8)}
-    pill(C[0],Math.min(A[1],B[1])-18,h.name||'Entry line',F,'#1c1c1e','#fff',12)}
+    pill(C[0],Math.min(A[1],B[1])-18,h.name||'Holding area',F,'#1c1c1e','#fff',12)}
   ctx.restore()}
 let DB=[];function doorMarks(){DB=[];for(const d of DOORS)d._scr=null;return;/* door icons are not drawn (owner's choice, 2026-12-12): pins sit at the entrances instead */const k=Math.min(1,(cam.s-0.7)/0.25),cur=STOPS[S.step]&&STOPS[S.step].door;ctx.save();
   for(const d of DOORS){const s=P(d.x,d.y,0);if(s[0]<-30||s[0]>W+30||s[1]<-30||s[1]>H+30)continue;const on=cur&&cur===d.osm;const r=(on?12:Math.max(8,Math.min(11,7+cam.s*1.5)));
@@ -3235,7 +3250,7 @@ const kIcon=k=>PARKICON.svg(k,16,2.8);
 // what a place is called in the list, and its icon: a trail or a character greeting is not a ride
 const kindOf=d=>{const a=(d.k==='Ride'||d.k==='Show')&&d.sid&&ATTR[d.sid]||{};return a.noun?[a.noun==='meet'?'Meet and greet':a.noun[0].toUpperCase()+a.noun.slice(1),a.icon||a.noun]:[d.k,a.icon||d.k]};
 const findEl=document.getElementById('find'),fq=document.getElementById('fq'),fres=document.getElementById('fres'),custEl=document.getElementById('cust');
-function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short:'Security'):STEPS[S.step-1].short,gps:false}}
+function origin(){if(S.gps&&inPark(S.gps.x,S.gps.y))return {xy:[S.gps.x,S.gps.y],label:'your location',gps:true};const i=Math.max(0,S.step-1);const xy=S.step===0?STOPS[0].xy:STOPS[S.step-1].xy;return {xy,label:S.step===0?(ARR?ARR.short:'Gate'):STEPS[S.step-1].short,gps:false}}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 const FIND={pick:false};
 const IPLUS='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',ICHECK='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -3500,7 +3515,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)AWAKE=fals
 /* start following your location. auto: started by the app (location already allowed), quietly: no "Finding you",
    no distance notice, and it only takes the map to you once you are in the park */
 function startWatch(auto){if(watch!==null||!('geolocation' in navigator))return;if(auto){wantMe='auto';FARSAID=-1;quiet=true}
-  try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};try{lineWatch()}catch(e){}
+  try{watch=navigator.geolocation.watchPosition(p=>{const x=(p.coords.longitude-LON0)*KX-X0,y=-(p.coords.latitude-LAT0)*KY-Y0;S.gps={x,y,acc:Math.max(3,p.coords.accuracy||10)};try{lineWatch()}catch(e){}try{holdPass(x,y,S.gps.acc)}catch(e){}
     const inside=inPark(x,y);
     // far away: say it once, for a few seconds; it never comes back after that (Sergiy 2026-12-16: it kept returning)
     if(!inside&&!FARSAID){FARSAID=SAYK+1;say(`You're about ${udist(Math.hypot(x-GATE[0],y-GATE[1]))} from the park entrance.`);sayClear(5000)}else if(inside&&FARSAID===SAYK)say('');
@@ -4353,7 +4368,7 @@ function dayList(){return STEPS.map((x,k)=>({k,id:STOPS[k]?STOPS[k].id:undefined
 /* a show's block is the show plus up to 10 minutes to find a seat; a longer wait for its start time is free time before it */
 const showDet=k=>k&&DONE[k]===undefined&&PLANINFO.det&&PLANINFO.det[CIDX[STOPS[k].id]]||null;
 const showFree=(k,d)=>STEPS[k].hop?d.wait:STEPS[k].type==='show'&&d.wait>10?d.wait-10:0;
-window.__map={get found(){return FOUNDP.d&&{n:FOUNDP.d.n,k:FOUNDP.d.k,xy:FOUNDP.d.xy,at:FOUNDP.at}},get GROUNDS(){return GROUNDS},TERRA,garages:()=>(PKD.lots||[]).filter(l=>l.p).map(l=>{const o=BROOT.find(r=>r.userData.bid==='garage '+l.n),b=o&&new THREE.Box3().setFromObject(o);return{n:l.n,p:l.p,lo:b&&b.min.y,hi:b&&b.max.y,deck:(x,y)=>{const t=deckAt(l,x,y);return t?deckTop(t,x,y):null}}}),parkShut,stormText,footH,CIRCUITS,hopDay,hopActive,hopAdd,hopSync,hopSig,hopIn,hopOut,dayEnd,hopHours,hopSave,hopLink:(a,b)=>!!PARKHOP.linkOf(HOPDATA,a,b),endShort:()=>fmt(dayEnd()),dive,skyLook,DV,stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,fitSoon,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
+window.__map={get found(){return FOUNDP.d&&{n:FOUNDP.d.n,k:FOUNDP.d.k,xy:FOUNDP.d.xy,at:FOUNDP.at}},get GROUNDS(){return GROUNDS},TERRA,garages:()=>(PKD.lots||[]).filter(l=>l.p).map(l=>{const o=BROOT.find(r=>r.userData.bid==='garage '+l.n),b=o&&new THREE.Box3().setFromObject(o);return{n:l.n,p:l.p,lo:b&&b.min.y,hi:b&&b.max.y,deck:(x,y)=>{const t=deckAt(l,x,y);return t?deckTop(t,x,y):null}}}),parkShut,stormText,footH,CIRCUITS,hopDay,hopActive,hopAdd,hopSync,hopSig,hopIn,hopOut,dayEnd,hopHours,hopSave,hopLink:(a,b)=>!!PARKHOP.linkOf(HOPDATA,a,b),endShort:()=>fmt(dayEnd()),dive,skyLook,DV,stopBld,MOVERS,TRAINS,SPINS,rideOn,rideTitle:id=>CSTEPS[CIDX[id]].title,moveVehicles,preview,get PRE(){return PRE},doneOrder,stopGoing,openPlacePop,pastPlans,copyPlan,rideWalkM,recapStats,get CAR(){return CAR},get ARRV(){return ARRV},orderNudge,orderDue,get MCI(){return MCI},alertPayload,awake,get AWAKE(){return AWAKE},hereKey,strollPark,moveStopTo,seePaths,get SEEP(){return SEEP},activePaths,dropStopAt,lockStopAt,lockNudge,walkRoute,holdsNow,holdPass,get HELD(){return HELD},meOff(){if(!S.gps)return null;camUpdate();const s=P(S.gps.x,S.gps.y,0),d=meAt();return Math.round(Math.hypot(s[0]-d[0],s[1]-d[1]))},get LIVEL(){return LIVEL},legPath,toLL:(x,y)=>({latitude:LAT0-(y+Y0)/KY,longitude:(x+X0)/KX+LON0}),get follow(){return follow},forgetDay,restoreDay,dayList,CAPI,fmt,openPop,resetView,get MARK(){return Object.assign({now:markNow()},MARK)},SKYW,WX,get FOG(){return [scene.fog.near,scene.fog.far]},daySum(){return PLANSETUP.summary(PACK,SETUP.rides,SETUP.food,SETUP.adds)},planText(){const d=document.createElement('div');d.innerHTML=planHTML();return d.textContent},get LINE(){return lineCur()},lineWatch,setPace,get LHIST(){return LHIST},set LHIST(v){LHIST=v},get PLANINFO(){return PLANINFO},get DONEID(){return DONEID},get ALERTS(){return ALERTS},alertsSync,PACK,LIGHT,setMode,cam,req,pick,STOPS,CSTOPS,STEPS,LEGS,DOORS,S,TAPS,get LIVE(){return LIVE},checkNudges,dayShareText,liveAgo,get SETUP(){return SETUP},get VDAY(){return VDAY},get HOURS(){return HOURS},openSetup,openDay,moveDay,hasProgress,closeSetup,crowdFor,get SEASON(){return SEASON},seasonFor:d=>PLANSETUP.seasonFor(PACK,d),openRecap,markDone,closeTop,sharedPreview,importShared,get recapOpen(){return !recapEl.hidden},get fitOpen(){return !fitEl.hidden},openFit,fitPrompt,fitSoon,addStopFrom,setupBack,get DEST(){return DEST},get setupOpen(){return !setupEl.hidden},arClose,get arOn(){return AR.on},pullLive,get scene(){return scene},get camera(){return camera},THREE};
 }
 </script>
 <script>
@@ -4372,7 +4387,7 @@ window.ABOUT=(()=>{const el=document.getElementById('about'),b=document.getEleme
     b.innerHTML=`<h2 id="aboutH" tabindex="-1">Parkloop</h2><p class="rsub">__BUILD__</p><ul>
 <li>Not affiliated with or endorsed by any theme park.</li>
 <li>Your plans, location and progress stay on this phone.</li>
-<li>Times with ~ are estimates. Buildings, land gates, coaster hills, entrances, turning rides, lawns, tree shapes and the light on the paths at night are drawn to help you find your way, not exact, and a few places, like concierge desks and stroller parking, are shown at an estimated spot. Follow park signs on the day.</li>
+<li>Times with ~ are estimates. Buildings, land gates, coaster hills, entrances, turning rides, lawns, tree shapes and the light on the paths at night are drawn to help you find your way, not exact, and a few places, like concierge desks, stroller parking and the morning holding area, are shown at an estimated spot. Follow park signs on the day.</li>
 <li>GPS, the compass and AR can be a few metres off, so watch where you walk. Camera images are never saved.</li></ul>
 <p class="acred">${c.join('<br>')}</p>`;back=document.activeElement;el.hidden=false;document.getElementById('aboutH').focus()}
   function close(){if(el.hidden)return false;el.hidden=true;if(back&&back.focus)back.focus();return true}

@@ -74,7 +74,7 @@ async def main():
         check(n1['id']!=a['id'],'the plan moves the ride that went down')
         n1x=n1
         check(f"{a['name']} is down" in t and f"Go to {n1x['name']} next" in t and 'estimate' in t,'Home tells you it is down and where to go instead')
-        first=await pg.evaluate("(()=>{const b=[...document.querySelectorAll('.tl li button[data-stop]')].find(b=>!b.closest('li').classList.contains('dn')&&!/Security/.test(b.innerText));return b?b.innerText:''})()")
+        first=await pg.evaluate("(()=>{const b=[...document.querySelectorAll('.tl li button[data-stop]')].find(b=>!b.closest('li').classList.contains('dn')&&!/\\bGate\\b/.test(b.innerText));return b?b.innerText:''})()")
         print('Home first row:',first.replace('\n',' | '))
         check(n1x['name'] in first,'Home redraws after the live check: the new next stop is on top')
         # 2) a posted opening time: the new next ride closes "until 11:50" (a show may be next: mark stops done until a ride is)

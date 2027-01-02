@@ -655,6 +655,13 @@
    "min": 15
   }
  ],
+ "_holds": "Morning holding areas (src/core/holds.js). Where people wait before opening: at the bridges from the hub to each land (disneyfoodblog.com 2026-05-26; mousehacking.com; wdwmagic.com 2025-03-18). Early entry uses the Fantasyland and Tomorrowland bridges. Checked 2027-01-02. Spots are placed on the mapped walks from these descriptions, so they are estimates; staff can move them any day.",
+ "holds": [
+  {"id": "fantasy", "xy": [630.0, 590.0], "dir": [0.72, -0.69], "width": 14, "lands": ["fantasy", "circus"], "_note": "The hub side of the bridge to Fantasyland, right of the castle."},
+  {"id": "tomorrow", "xy": [629, 645], "dir": [0.98, 0.17], "width": 12, "lands": ["tomorrow"], "_note": "The hub side of the Tomorrowland bridge."},
+  {"id": "adventure", "xy": [473.8, 669.3], "dir": [-0.98, 0.21], "width": 12, "lands": ["adventure", "frontier"], "_note": "The hub side of the Adventureland bridge; the walk to Frontierland goes this way too."},
+  {"id": "liberty", "xy": [517.3, 608.5], "dir": [-0.86, -0.51], "width": 12, "lands": ["liberty"], "_note": "The hub side of the Liberty Square bridge."}
+ ],
  "live": {
   "provider": "themeparks.wiki",
   "name": "ThemeParks.wiki",
@@ -1243,7 +1250,7 @@
      2286
     ],
     "title": "Parking to the park",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
     "desc": "Park where you are sent and note the lot and row. Walk or take the tram to the ticket center and go through security. Then take the ferry or the express monorail across the lagoon, whichever has the shorter line; both take about 15 minutes with the wait. The park opens at {open}.",
     "meta": "About {min} min from security with the ferry or monorail, plus 5 to 15 min from your parking row · doors open {open}",
@@ -1257,8 +1264,8 @@
      480,
      944
     ],
-    "title": "Monorail station to the turnstiles",
-    "short": "Turnstiles",
+    "title": "Monorail station to the gate",
+    "short": "Gate",
     "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
     "desc": "The station is right beside the park. Take the ramp down and turn left to the turnstiles. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} from the station · doors open {open}",
@@ -1272,8 +1279,8 @@
      762,
      968
     ],
-    "title": "Bus stops to the turnstiles",
-    "short": "Turnstiles",
+    "title": "Bus stops to the gate",
+    "short": "Gate",
     "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
     "desc": "The bus bays are east of the entrance. Follow the walk to security, then on to the turnstiles. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} from the bus bays · doors open {open}",
@@ -1287,8 +1294,8 @@
      568,
      998
     ],
-    "title": "Boat dock to the turnstiles",
-    "short": "Turnstiles",
+    "title": "Boat dock to the gate",
+    "short": "Gate",
     "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
     "desc": "The docks are in front of the park. Go through security beside the dock, then up to the turnstiles. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} from the dock · doors open {open}",
@@ -1302,8 +1309,8 @@
      1177,
      881
     ],
-    "title": "Hotel path to the turnstiles",
-    "short": "Turnstiles",
+    "title": "Hotel path to the gate",
+    "short": "Gate",
     "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
     "desc": "From the Contemporary you come past the bus stops, from the Grand Floridian along the lagoon. There is a security check at the park end of both paths. The park opens at {open}.",
     "meta": "The walk from the Contemporary is about {m}, ~{min} min · doors open {open}",
@@ -1318,7 +1325,7 @@
      2286
     ],
     "title": "Shuttle to the park",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
     "desc": "Your hotel's shuttle stops at the ticket center. Go through security there, then take the ferry or the express monorail across the lagoon. The park opens at {open}.",
     "meta": "About {min} min from the ticket center with the ferry or monorail · doors open {open}",
@@ -1333,7 +1340,7 @@
      2286
     ],
     "title": "Drop-off to the park",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the long canopy, with the brick train station right behind them.",
     "desc": "Rideshare cars stop at the ticket center. Go through security there, then take the ferry or the express monorail across the lagoon. The park opens at {open}.",
     "meta": "About {min} min from the ticket center with the ferry or monorail · doors open {open}",

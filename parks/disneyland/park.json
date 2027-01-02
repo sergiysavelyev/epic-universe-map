@@ -714,6 +714,13 @@
   }
  ],
  "_transit": "The tram from the garages to the esplanade is part of the way in. Line: OpenStreetMap. min = ride and usual wait, our estimate.",
+ "_holds": "Morning holding areas (src/core/holds.js). Ropes in the hub close off each land until opening (undercovertourist.com rope drop guide; mickeyvisit.com 2026-04-13 and 2026-11-05; wdwnt.com 2025-10). Checked 2027-01-02. Spots are placed on the mapped walks from these descriptions, so they are estimates; staff can move them any day.",
+ "holds": [
+  {"id": "castle", "xy": [4, 9], "dir": [0.0, -1.0], "width": 12, "lands": ["fantasy"], "_note": "In front of the castle bridge."},
+  {"id": "matterhorn", "xy": [32.6, 7.6], "dir": [0.65, -0.76], "width": 12, "lands": ["toontown"], "_note": "The walk right of the castle, toward the Matterhorn."},
+  {"id": "tomorrow", "xy": [47.9, 60.7], "dir": [0.96, -0.29], "width": 14, "lands": ["tomorrow"], "_note": "The hub side of the Tomorrowland entrance."},
+  {"id": "adventure", "xy": [-24.0, 88.0], "dir": [-0.95, -0.31], "width": 10, "lands": ["adventure", "neworleans", "bayou", "frontier", "galaxy"], "_note": "The hub side of the Adventureland entrance; the mapped walks to the west lands go this way."}
+ ],
  "live": {
   "provider": "themeparks.wiki",
   "name": "ThemeParks.wiki",
@@ -2292,7 +2299,7 @@
      -150
     ],
     "title": "Parking to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
     "desc": "Take the escalators down from your level, go through security, then ride the tram to the esplanade or walk through Downtown Disney. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
     "meta": "About {min} min from security with the tram, plus 5 to 10 min from your level · doors open {open}",
@@ -2308,7 +2315,7 @@
     ],
     "cue": "The raised station above the submarine lagoon.",
     "title": "Monorail into the park",
-    "short": "Turnstiles",
+    "short": "Station",
     "desc": "The monorail ends inside the park. Your ticket is checked at the Downtown Disney station. The park opens at {open}.",
     "meta": "You start at the station in Tomorrowland, inside the park",
     "walk": 0
@@ -2322,7 +2329,7 @@
      352
     ],
     "title": "Hotel walk to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
     "desc": "Go through the security check at Downtown Disney, then walk along the shops to the esplanade. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
     "meta": "Walk ~{min} min, about {m} from the west end of Downtown Disney · doors open {open}",
@@ -2337,7 +2344,7 @@
      352
     ],
     "title": "Harbor Boulevard to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
     "desc": "Go through the security check on the east side, then straight on to the esplanade. Work on a new entrance has moved this check a little. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
     "meta": "Walk ~{min} min, about {m} from the east end of the esplanade · doors open {open}",
@@ -2352,7 +2359,7 @@
      352
     ],
     "title": "Shuttle stop to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
     "desc": "From the shuttle stop go through security, then on to the esplanade. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
     "meta": "Walk ~{min} min, about {m} from the east end of the esplanade · doors open {open}",
@@ -2367,7 +2374,7 @@
      352
     ],
     "title": "Drop-off to the gate",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
     "desc": "From Harbor Boulevard go through security, then on to the esplanade. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
     "meta": "Walk ~{min} min, about {m} from the east end of the esplanade · doors open {open}",
@@ -2379,7 +2386,7 @@
     "hint": "From Disney California Adventure, straight across the esplanade.",
     "hop": true,
     "title": "Walk over from the park next door",
-    "short": "Turnstiles",
+    "short": "Gate",
     "cue": "The turnstiles under the row of small roofs, with the brick train station right behind them.",
     "desc": "Leave through the turnstiles under the green wing roofs and walk straight across the esplanade. Go to the turnstiles. The park opens at {open}; guests can often walk to the end of Main Street about 30 minutes earlier.",
     "meta": "The walk between the parks isn't drawn here",

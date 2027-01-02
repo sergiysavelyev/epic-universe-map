@@ -532,6 +532,10 @@
   ]
  ],
  "_passages": "The way through the entrance hall and through the open market hall: OpenStreetMap ends the walks at their walls, so the short straight lines between are estimates.",
+ "_holds": "Morning holding areas (src/core/holds.js). Just inside the turnstiles early admission goes left and everyone else waits on the right (touringplans.com rope drop page). Checked 2027-01-02. Spots are placed on the mapped walks from these descriptions, so they are estimates; staff can move them any day.",
+ "holds": [
+  {"id": "entrance", "xy": [467.5, 253], "dir": [-0.1, 1], "width": 12, "left": "Early entry", "right": "Regular", "_note": "Just inside the entrance."}
+ ],
  "live": {
   "provider": "themeparks.wiki",
   "name": "ThemeParks.wiki",
@@ -809,7 +813,7 @@
      128
     ],
     "title": "Shuttle from the garage",
-    "short": "Entrance",
+    "short": "Gate",
     "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
     "desc": "Security and the free shuttle bus are on the lowest level of the South garage. The bus stops outside the park. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} from the bus stop · opens {open} · allow ~20 min from your car",
@@ -823,8 +827,8 @@
      534,
      128
     ],
-    "title": "Shuttle to the entrance",
-    "short": "Entrance",
+    "title": "Shuttle to the gate",
+    "short": "Gate",
     "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
     "desc": "The hotel bus stops outside the park. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} from the bus stop · opens {open}",
@@ -839,7 +843,7 @@
      203
     ],
     "title": "Path from Cabana Bay",
-    "short": "Entrance",
+    "short": "Gate",
     "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
     "desc": "The path runs past the hotel's tall tower to the entrance hall. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} on this map · opens {open}",
@@ -853,8 +857,8 @@
      494,
      72
     ],
-    "title": "Hotel path to the entrance",
-    "short": "Entrance",
+    "title": "Hotel path to the gate",
+    "short": "Gate",
     "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
     "desc": "The path from the hotels comes in past the bus stop. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} on this map · opens {open}",
@@ -869,7 +873,7 @@
      128
     ],
     "title": "Shuttle from the garage",
-    "short": "Entrance",
+    "short": "Gate",
     "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
     "desc": "From the drop-off, go down to the lowest level of the South garage for security and the free shuttle. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} from the bus stop · opens {open}",
@@ -885,7 +889,7 @@
      128
     ],
     "title": "Shuttle from the garage",
-    "short": "Entrance",
+    "short": "Gate",
     "cue": "The wide straw-roofed hall behind a row of tall turquoise panels.",
     "desc": "Walk back through CityWalk to the lowest level of the South garage, then take the free shuttle. Go through the straw-roofed entrance hall. Lockers and towels are just inside. The park opens at {open}.",
     "meta": "Walk ~{min} min, about {m} from the bus stop · opens {open}",

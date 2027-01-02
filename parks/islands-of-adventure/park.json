@@ -617,6 +617,11 @@
   ]
  },
  "parkingWalks": true,
+ "_holds": "Morning holding areas (src/core/holds.js). People for Hogsmeade wait at the Seuss Landing bridge, where early admission is checked too; the others at the Marvel Super Hero Island bridge (touringplans.com rope drop page and guide, 2026; mousehacking.com). Checked 2027-01-02. Spots are placed on the mapped walks from these descriptions, so they are estimates; staff can move them any day.",
+ "holds": [
+  {"id": "seuss", "xy": [623.4, 583.5], "dir": [0, -1], "width": 12, "lands": ["seuss", "hogsmeade"], "rides": ["velocicoaster"], "_note": "Before the bridge to Seuss Landing."},
+  {"id": "marvel", "xy": [634.5, 655.0], "dir": [-0.06, 1.0], "width": 12, "lands": ["marvel", "toon", "skull", "jurassic"], "_note": "Before the bridge to Marvel Super Hero Island."}
+ ],
  "live": {
   "provider": "themeparks.wiki",
   "name": "ThemeParks.wiki",

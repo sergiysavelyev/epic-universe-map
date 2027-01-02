@@ -17,8 +17,8 @@ async def main():
         await pg.click('[data-pick="epic-universe"]');await pg.wait_for_timeout(1000)
         check(await pg.is_visible('#setupGo'),'the first plan has its Next button')
         await pg.evaluate(GO);await pg.wait_for_timeout(1200)
-        check(await pg.evaluate(FIRST)=='Security','Home starts at security')
-        for arr,want in (('helios','Hotel entrance'),('drive','Security')):
+        check(await pg.evaluate(FIRST)=='Gate','Home starts at security')
+        for arr,want in (('helios','Hotel gate'),('drive','Gate')):
             await pg.click('#hVis [data-edit="2026-12-19/epic-universe"]');await pg.wait_for_timeout(700)
             await pg.click('.hpage:not([hidden]) >> text=My day');await pg.wait_for_timeout(800)
             check(not await pg.is_visible('#setupGo'),'no Update button in My day')
@@ -32,7 +32,7 @@ async def main():
             check(await pg.evaluate(FIRST)==want,f'{arr}: Home timeline starts at {want}')
         # a change is kept after a reload
         await pg.reload();await pg.wait_for_timeout(2500)
-        check(await pg.evaluate(FIRST)=='Security','after a reload Home still starts at security')
+        check(await pg.evaluate(FIRST)=='Gate','after a reload Home still starts at security')
         check(not errs,'no page errors '+str(errs[:3]))
         await b.close()
     print('ALL PASS' if ok else 'SOME FAILED')

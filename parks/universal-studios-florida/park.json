@@ -677,6 +677,11 @@
   ]
  },
  "parkingWalks": true,
+ "_holds": "Morning holding areas (src/core/holds.js). The gates open about 30 minutes early and people are held at Despicable Me Minion Mayhem and at The Bourne Stuntacular (touringplans.com rope drop guide, 2026). Checked 2027-01-02. Spots are placed on the mapped walks from these descriptions, so they are estimates; staff can move them any day.",
+ "holds": [
+  {"id": "minion", "xy": [654.1, 893.1], "dir": [-0.93, -0.37], "width": 18, "lands": ["minion", "newyork", "sanfran", "diagon"], "_note": "Beside Despicable Me Minion Mayhem."},
+  {"id": "hollywood", "xy": [710.3, 852.2], "dir": [0.33, -0.94], "width": 16, "lands": ["hollywood", "springfield", "dreamworks", "expo"], "_note": "On Hollywood Boulevard by The Bourne Stuntacular."}
+ ],
  "live": {
   "provider": "themeparks.wiki",
   "name": "ThemeParks.wiki",
