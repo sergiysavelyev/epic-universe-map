@@ -55,6 +55,12 @@ async def main():
             await pg.evaluate("document.getElementById('toast').classList.remove('show')");await pg.click('#strip .cap.on .nm');await pg.wait_for_timeout(300)
             check(await pg.evaluate("document.getElementById('info').classList.contains('open')"),'a tap on the selected ride opens its card')
             await pg.click('#now');await pg.wait_for_timeout(300);check(not await pg.evaluate("document.getElementById('info').classList.contains('open')"),'a tap on its time closes it')
+            # a finished stop picked again: punched, no Mark done; its card takes it back, and the button returns
+            await pg.evaluate("__map.pick(1)");await pg.wait_for_timeout(300);x=(await pg.evaluate(COLS))[1]
+            check(x['on'] and x['dn'] and x['hole'] and not await pg.is_visible('#done'),'a finished stop has no Mark done button')
+            await pg.click('#strip .cap.on .nm');await pg.wait_for_timeout(300);await pg.click('#infoBody [data-adj=undo]');await pg.wait_for_timeout(600)
+            x=next(y for y in await pg.evaluate(COLS) if y['on']);check(not x['dn'] and not x['hole'] and await pg.is_visible('#done'),'Undo on its card brings the button back')
+            await pg.click('#done');await pg.wait_for_timeout(900);await pg.evaluate("document.getElementById('info').classList.remove('open')")
             # the paper
             q=await pg.evaluate(PAPER);check(near(q['A'][0],q['barTop']) and near(q['A'][1],q['barBot'] if land else q['navTop']) and q['BH']==0,'the ticket has two parts that meet')
             await pg.click('#lyLayers');await pg.wait_for_timeout(700);q=await pg.evaluate(PAPER)
@@ -65,7 +71,7 @@ async def main():
             # a ride that is down says so instead of a line
             await pg.evaluate("__map.pick(__map.STOPS.findIndex(s=>s.id==='fyre'))");await pg.wait_for_timeout(300);t=await pg.inner_text('#now');check('Down' in t or "Won't fit" in t,f'a ride that is down: {t!r}')
             # nothing sticks out of its coupon, whatever the name
-            bad=await pg.evaluate("""(()=>{const o=[];for(let k=0;k<__map.STEPS.length;k++){__map.pick(k);const c=document.querySelector('#strip .col.on').getBoundingClientRect(),d=document.getElementById('done').getBoundingClientRect(),n=document.querySelector('#strip .on .nm').getBoundingClientRect(),t=document.querySelector('#now .tx');
+            bad=await pg.evaluate("""(()=>{const o=[];for(let k=0;k<__map.STEPS.length;k++){__map.pick(k);const c=document.querySelector('#strip .col.on').getBoundingClientRect(),d=(document.querySelector('#strip .col.on .hole')||document.getElementById('done')).getBoundingClientRect(),n=document.querySelector('#strip .on .nm').getBoundingClientRect(),t=document.querySelector('#now .tx');
               if(t.scrollWidth>t.clientWidth+1||n.right>d.left+8||d.right>c.right+1)o.push(k)}return o})()""");check(bad==[],f'names, times and Mark done never overlap {bad}')
             if w==412:
                 await pg.evaluate("__map.pick(3)");hb=(await pg.evaluate(COLS))[1]['hill'];await pg.reload();await ready(pg)

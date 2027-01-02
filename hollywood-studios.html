@@ -136,11 +136,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @keyframes upIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes downIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
 @keyframes swapIn{from{opacity:.15;transform:translateX(10px)}to{opacity:1;transform:none}}
-@keyframes popTick{0%{transform:scale(1)}40%{transform:scale(1.18)}100%{transform:scale(1)}}
 #info.open,#pop,#toast.show,#cust,#gpsmsg{animation:upIn .26s cubic-bezier(.2,.8,.2,1)}
 #find{animation:downIn .22s cubic-bezier(.2,.8,.2,1)}
 #now.sw .tx{animation:swapIn .28s cubic-bezier(.2,.8,.2,1)}
-#bar #done.is{animation:popTick .32s ease-out}
 button{transition:transform .12s ease,background-color .2s ease,color .2s ease,border-color .2s ease}
 button:active{transform:scale(.95)}
 #mapwrap{position:absolute;inset:0;overflow:hidden;background:#cdd8c3;touch-action:none}
@@ -986,7 +984,9 @@ html:not(.lyon) #tkt .ub,html.pre:not(.lyon) #tkt .ub{opacity:0}
 #now .tx{display:flex;justify-content:center;gap:6px;height:100%}#now .ln{color:var(--actink)}#now .ln.nx{color:var(--soft)}
 #bar #done{position:absolute;right:0;bottom:0;width:48px;height:44px;min-height:0;padding:0;border:0;background:none;display:grid;place-items:center;color:light-dark(#00728a,#00728a)}
 #done .dck{box-sizing:border-box;width:34px;height:34px;padding:6px;border-radius:12px;background:#fff}
-#bar #done.is .dck{background:var(--act);color:var(--onact)}
+#bar #done[hidden]{display:none}
+/* a finished stop has nothing left to press: the punched hole takes the tick's place (Sergiy 2027-01-02) */
+#strip .col.on .hole{left:auto;right:16px;margin:0}
 @media (max-height:700px){#strip .cap{height:40px}#bar #done{height:40px}#strip .hole{bottom:11px}}
 @media (prefers-reduced-motion:reduce){.ic *,#tkt i,#tkt u,#strip .cap{transition:none!important}#strip .hole.new,#layersP{animation:none!important}}
 /* preview of a park: one line with its name */
@@ -8182,8 +8182,8 @@ function drawStrip(){const W=STEPS.map((x,k)=>lineMin(k)),nx=nextUndone(),was=st
   if(keep!==null)nowB.classList.remove('sw');try{localStorage.setItem(HILL.key,JSON.stringify(HILL.w))}catch(e){}
   stripEl.innerHTML=STEPS.map((x,k)=>{const on=k===S.step,dn=DONE[k]!==undefined,w=W[k],H=hillSvg(w,max,on),name=esc(String(x.short).replace(/<[^>]*>/g,'')),ic=`<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${CAPI[capKind(k)]}</g></svg>`;
     return `<div role="listitem" class="col${on?' on':''}${dn?' dn':''}"><svg class="trk" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">${H.h}</svg>${k===nx?CARSVG:''}${w&&!on&&!dn?`<span class="wt" style="top:${(H.t-21).toFixed(1)}px" aria-hidden="true">~${w}m</span>`:''}`
-      +`<button type="button" class="cap${on?' on':''}" data-k="${k}" style="background:${capCol(k)}" aria-label="${k}. ${name}${dn?', done':w?`, about ${w} minutes in line`:''}"${on?' aria-current="step"':''}>${on?`<span class="ci">${ic}</span><span class="nm">${x.short}</span>`:ic}</button>${dn&&!on?`<span class="hole${PUNCH===STOPS[k].id?' new':''}" aria-hidden="true"></span>`:''}</div>`}).join('');
-  PUNCH=null;const c=stripEl.querySelector('.col.on');if(c){c.insertBefore(nowB,c.querySelector('.cap'));c.append(doneB);if(foc)foc.focus({preventScroll:true});
+      +`<button type="button" class="cap${on?' on':''}" data-k="${k}" style="background:${capCol(k)}" aria-label="${k}. ${name}${dn?', done':w?`, about ${w} minutes in line`:''}"${on?' aria-current="step"':''}>${on?`<span class="ci">${ic}</span><span class="nm">${x.short}</span>`:ic}</button>${dn?`<span class="hole${PUNCH===STOPS[k].id?' new':''}" aria-hidden="true"></span>`:''}</div>`}).join('');
+  PUNCH=null;const c=stripEl.querySelector('.col.on');if(c){c.insertBefore(nowB,c.querySelector('.cap'));c.append(doneB);doneB.hidden=DONE[S.step]!==undefined;if(foc)(doneB.hidden?nowB:foc).focus({preventScroll:true});
     stripEl.scrollLeft=keep!==null?keep:Math.max(0,c.offsetLeft-(stripEl.clientWidth-c.offsetWidth)/2)}}
 stripEl.addEventListener('click',e=>{const b=e.target.closest('.cap');if(b){e.stopPropagation();const same=+b.dataset.k===S.step;exploring();pick(+b.dataset.k);focus(S.step);if(same)nowB.click()}});
 function render(){alertsSync();menuIcons();if(S.pre){preBar();req();return}const s=STEPS[S.step],P0=proj(),i=S.step,dn=DONE[i]!==undefined;
@@ -8192,7 +8192,6 @@ function render(){alertsSync();menuIcons();if(S.pre){preBar();req();return}const
   const lvn=i&&!dn?liveText(liveFor(i)):null,w=lineMin(i),nl=w||dn?0:STEPS.findIndex((x,k)=>k>i&&DONE[k]===undefined&&lineMin(k)),off=s.nofit||s.ended?s.badge:lvn&&lvn.c==='dn'?lvn.t:'';
   const ln=dn?'':off?`<span class="ln late">${esc(off)}</span>`:w?`<span class="ln">~${w} min in line</span>`:s.type==='ex'&&s.badge?`<span class="ln nx">${esc(s.badge)}</span>`:nl>0?`<span class="ln nx">next line ~${lineMin(nl)} min</span>`:'';
   drawStrip();nowB.innerHTML=`<span class="tx">${tm?`<span class="t">${tm}</span>`:''}${ln}</span>`;nowB.setAttribute('aria-label',`${String(s.short).replace(/<[^>]*>/g,'')}, ${[...nowB.firstChild.children].map(x=>x.textContent).join(', ')}. Show stop details`);
-  doneB.classList.toggle('is',dn);doneB.setAttribute('aria-label',dn?'Stop done: adjust or undo':'Mark this stop done');
   const showNote=s.type==='show'?' Show times are set by the park, so check the app for the next showing.':'';
   let body=`<h2>${i}. ${s.title}</h2><div><span class="badge b-${s.type}">${s.badge}</span> <b>${s.time}</b> planned`;
   if(!dn&&P0.k>=0&&i>P0.k&&Math.abs(P0.shift)>2)body+=` · now about <b>${fmt(P0.t[i])}</b> (${stat(P0.shift)})`;
@@ -8618,7 +8617,7 @@ document.getElementById('infoBody').addEventListener('click',e=>{const b=e.targe
   if(v==='sr'){srToggle(b.dataset.lsr,+b.dataset.k);return}
   if(v==='walk'){const s=STEPS[i];startCustom({n:String(s.title).replace(/<[^>]*>/g,''),k:'Ride',xy:STOPS[i].xy,step:i});return}
   if(v==='now'){markDone(i);return}if(v==='skip'||v==='rm'){skipStop(i);return}if(v==='undo'){delete DONE[i];save();replan();render();return}DONE[i]+= +v;save();render()});
-doneB.onclick=()=>{if(DONE[S.step]===undefined)markDone(S.step);else info.classList.add('open')};
+doneB.onclick=()=>{if(DONE[S.step]===undefined)markDone(S.step)};
 function pick(i){const prevStep=S.step;S.step=Math.max(0,Math.min(STEPS.length-1,i));if(prevStep!==S.step){nowB.classList.remove('sw');void nowB.offsetWidth;nowB.classList.add('sw')}if(S.custom){S.custom=null;custEl.style.display='none'}render();focus(S.step);distText()}
 nowB.onclick=()=>{if(S.pre){document.getElementById('popX').click();closeLayers();exploring();glide(preFit);return}toast.classList.remove('show');pop.style.display='none';closeLayers();findEl.style.display='none';document.getElementById('lyFind').setAttribute('aria-pressed','false');info.classList.toggle('open')};
 document.getElementById('infoX').onclick=()=>info.classList.remove('open');
