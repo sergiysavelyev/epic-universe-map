@@ -52,7 +52,7 @@ async def main():
             check(await pg.evaluate("__map.STOPS[0].xy.join()")=='293,394','starts at the Helios Grand entrance')
             await pg.evaluate("__map.pick(0)");await pg.wait_for_timeout(300)
             body=await pg.inner_text('#infoBody')
-            check('Helios Grand hotel entrance' in body and 'Save my car' not in body,'arrival card: hotel entrance, no car button')
+            check('Helios Grand hotel gate' in body and 'Save my car' not in body,'arrival card: hotel entrance, no car button')
             check(await pg.evaluate("localStorage.getItem('epicMode')")=='standby' and 'Smart standby' in await pg.evaluate("__map.planText()"),'line type switched to standby')
             # mid-visit: finish the first ride, then swap rides
             # the first ride (the plan may start with lunch, depending on the time of day the test runs)

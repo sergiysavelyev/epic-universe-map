@@ -40,7 +40,7 @@ async def main():
         ctx,pg=await at(b,'2026-12-19T11:30');check(await pg.evaluate(IDS)==[],'not on a day that starts after opening');await ctx.close()
         ctx,pg=await at(b,'2026-12-19T21:00',day='2027-01-20');check(len(await pg.evaluate(IDS))==1,'shown the evening before, for a later visit');await ctx.close()
         # regular and early entry wait in different places; the back entrance has its own
-        for name,setup,want in (('regular',{'rides':['testtrack']},'regular'),('hotel guest',{'rides':['testtrack'],'extra':['early'],'stay':'boardwalk'},'early'),('by Skyliner',{'rides':['testtrack'],'arrival':'skyliner'},'gateway')):
+        for name,setup,want in (('regular',{'rides':['testtrack']},'regular'),('hotel guest',{'rides':['testtrack'],'extra':{'early':True},'stay':'disney'},'early'),('by Skyliner',{'rides':['testtrack'],'arrival':'skyliner'},'gateway')):
             ctx,pg=await at(b,'2027-01-12T07:10','epcot',setup);used=await pg.evaluate("(__map.HOURS.used||[]).some(x=>x.when==='morning')")
             check(await pg.evaluate(IDS)==[want],f'EPCOT, {name} (early hour {used}): {want}');await ctx.close()
         ctx,pg=await at(b,'2027-01-12T07:10','blizzard-beach');check(await pg.evaluate(IDS)==[],'none in a park where none is known');check(not pg.errs,pg.errs[:2] or 'no page errors');await ctx.close()
